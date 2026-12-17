@@ -1,0 +1,101 @@
+   Compiling action-dispatch v0.1.0 (src/action-dispatch)
+   Compiling exchange v0.1.0 (src/exchange)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 07s
+     Running unittests src/lib.rs (src/exchange/target/debug/deps/exchange-859f5b91af24d83b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/end_block.rs (src/exchange/target/debug/deps/end_block-22f148ba58a712f1)
+
+running 3 tests
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/funding.rs (src/exchange/target/debug/deps/funding-2ac4261faa70d6e0)
+
+running 5 tests
+test clocks_and_unsigned_bucket_boundaries ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test only_normally_returning_rows_reset ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/funding_settlement.rs (src/exchange/target/debug/deps/funding_settlement-71f4270c850dfdcd)
+
+running 5 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/exchange/target/debug/deps/integration-fbcaafaeba15d537)
+
+running 6 tests
+test bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115 ... ok
+test bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115 ... ok
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle ... ok
+test stake_requirement_table_cooldown_and_gates_match_node115_0x2c59480 ... ok
+test token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/maintenance.rs (src/exchange/target/debug/deps/maintenance-bcd163787ff3ec4b)
+
+running 3 tests
+test invokes_all_present_wrappers_even_when_disabled ... ok
+test oracle_checks_both_activation_paths_before_reading_row_zero ... ok
+test oracle_delay_applies_to_argument_time_at_nanosecond_precision ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nonce_admission.rs (src/exchange/target/debug/deps/nonce_admission-6c656b0683db6364)
+
+running 3 tests
+test counters_saturate_independently_at_both_inc_cmove_pairs ... ok
+test lookup_precedes_rejection_and_only_success_advances_both_counters ... ok
+test two_addresses_select_window_and_ring_independently ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/outcome.rs (src/exchange/target/debug/deps/outcome-dc682e026b34f7eb)
+
+running 2 tests
+test absent_and_zero_addresses_still_signal_rejection ... ok
+test diagnostics_precede_insertion_and_repeat_for_duplicates ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reserve_record.rs (src/exchange/target/debug/deps/reserve_record-e8c0a292e7e883a5)
+
+running 3 tests
+test exact_word_equality_bypasses_math_but_same_millisecond_does_not ... ok
+test different_raw_clock_with_zero_elapsed_time_still_stamps ... ok
+test exactly_a_julian_year_updates_both_indices_and_reports_both_saturations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stake_clock.rs (src/exchange/target/debug/deps/stake_clock-2d2ffbfd1c2d9f39)
+
+running 2 tests
+test a_nanosecond_past_the_deadline_releases_both_kinds_of_stake ... ok
+test calendar_carry_and_static_maximum_are_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests exchange
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

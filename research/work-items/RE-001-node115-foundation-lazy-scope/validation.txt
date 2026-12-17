@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+
+running 2 tests
+test bypass_and_admission_return_zero_after_one_call ... ok
+test release_on_unwind_before_and_during_operation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+Two tracking scopes, 14 exception regions, 104 raw LSDA bytes.
+Rejected 16 code changes, two TLS opcode changes and 50 redirects.
+Scopes {'bytes': 1074, 'raw_equal_bytes': 886, 'relocation_bytes': 206, 'non_relocation_bytes': 868, 'equal_non_relocation_bytes': 868, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Rechecked {'bytes': 5753, 'raw_equal_bytes': 5016, 'relocation_bytes': 766, 'non_relocation_bytes': 4987, 'equal_non_relocation_bytes': 4987, 'windows': 15, 'raw_equal_windows': 0, 'relocation_qualified_windows': 15}
+Two local five-byte operation shims versus 2184 and 1211 bytes.
+b6abe549fc8e0cb81530d0fdf18d831e1f8b78743178eef3e70f72ce896afca3  lock_id.rs
+3c03d7e50eef1a69a88d4c4ae67e935c03cb1362cff0831de8eb2cb4b0c60a08  driver.rs
+build b
+
+running 2 tests
+test bypass_and_admission_return_zero_after_one_call ... ok
+test release_on_unwind_before_and_during_operation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+Two tracking scopes, 14 exception regions, 104 raw LSDA bytes.
+Rejected 16 code changes, two TLS opcode changes and 50 redirects.
+Scopes {'bytes': 1074, 'raw_equal_bytes': 886, 'relocation_bytes': 206, 'non_relocation_bytes': 868, 'equal_non_relocation_bytes': 868, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Rechecked {'bytes': 5753, 'raw_equal_bytes': 5016, 'relocation_bytes': 766, 'non_relocation_bytes': 4987, 'equal_non_relocation_bytes': 4987, 'windows': 15, 'raw_equal_windows': 0, 'relocation_qualified_windows': 15}
+Two local five-byte operation shims versus 2184 and 1211 bytes.
+b6abe549fc8e0cb81530d0fdf18d831e1f8b78743178eef3e70f72ce896afca3  lock_id.rs
+3c03d7e50eef1a69a88d4c4ae67e935c03cb1362cff0831de8eb2cb4b0c60a08  driver.rs

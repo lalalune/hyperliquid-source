@@ -31,6 +31,8 @@ def main():
     # --- CPU feature probe: leaf<=6 -> 0; else both BMI bits -> 1.
     n += check("feature leaf 0", cpu_feature_flag(0, 0) == 0)
     n += check("feature leaf 6", cpu_feature_flag(6, 0x108) == 0)
+    n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
+    n += check("low dword below leaf 7", cpu_feature_flag((1 << 32) + 6, 0x108) == 0)
     n += check("feature both bits", cpu_feature_flag(7, 0x108) == 1)
     n += check("feature bmi1 only", cpu_feature_flag(7, 0x8) == 0)
     n += check("feature bmi2 only", cpu_feature_flag(7, 0x100) == 0)
@@ -241,6 +243,32 @@ def main():
     owner4 = {"kind": 7, "flag44": 1, "flag18": 1, "holder": None, "array": None}
     n += check("refresh emit failure", add_compression_type_record(owner4, lambda t, p: 5, mk_create(), set_parameter) == 5)
     n += check("refresh failure clears kind", owner4["kind"] == 0 and owner4["holder"] is None)
+
+    # --- native-width fields: param/value int32, kind byte.
+    n += check("bounds param int32 width",
+               bounds_for((1 << 32) + 201) == bounds_for(201))
+    n += check("range value int32 width",
+               range_ok(201, (1 << 32) + 1) == 1)
+    p = {}
+    n += check("apply param/value int32 width",
+               apply_param(p, (1 << 32) + 201, 1 << 32) == 0
+               and p[0x24] == 0)
+    ctx = {"params": {}, 0xE18: 0, 0x388: 0}
+    n += check("setter param int32 width",
+               set_parameter(ctx, (1 << 32) + 201, (1 << 32) + 1) == 1)
+    template = ((1 << 64) + 5, 0, 0, 0, 0, 0)
+    h2 = make_holder(7 + 256, template, (1 << 32) + 2,
+                     (1 << 64) + (1 << 32) + 3, mk_create(), set_parameter)
+    n += check("holder kind byte / +0x40 dword / +0x48 qword",
+               h2 is not None and h2["template"] == (5, 0, 0, 0, 0, 0)
+               and h2["field_40"] == 2 and h2["field_48"] == (1 << 32) + 3)
+    n += check("flag18 byte width", refresh_template(256)[1] == 0x7FF9)
+    owner5 = {"kind": 256, "flag44": 1, "flag18": 1,
+              "holder": None, "array": None}
+    n += check("owner kind byte width",
+               add_compression_type_record(
+                   owner5, emit_ok, mk_create(), set_parameter) == 0
+               and owner5["holder"] is None)
 
     print("all %d tests passed" % n)
     return 0

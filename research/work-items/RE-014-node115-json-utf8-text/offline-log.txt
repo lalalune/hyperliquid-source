@@ -1,0 +1,102 @@
+Focused static verifier, reused byte-stage verifier, Rust debug/release tests, Clippy and rustfmt:
+node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3 indexed FDEs, 11 operand anchors, 5 call edges and 2 relative slots verified
+18/18 local mutations rejected below the whole-ELF digest guard
+{
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 7,
+  "selected_bytes": 2694,
+  "selected_instructions": 682,
+  "semantic_facts": 708,
+  "semantic_corruptions_rejected": [
+    "wrong helper 0x5c56bbf",
+    "wrong helper 0x5c56baa",
+    "wrong helper 0x5c56105",
+    "wrong helper 0x5c56130",
+    "wrong helper 0x5c56229",
+    "wrong helper 0x5c568ea",
+    "escape delimiter altered",
+    "quote delimiter altered",
+    "surrogate strictness disabled",
+    "scratch ownership reversed",
+    "scratch tag borrowed",
+    "borrowed tag scratch",
+    "EOF code",
+    "control byte code",
+    "control byte cursor decremented",
+    "quote escape wrong byte",
+    "escape cursor wrongfield",
+    "bad escape code",
+    "low surrogate test wrongrange",
+    "high surrogate branch reversed",
+    "second escape uppercaseU",
+    "low surrogate range limit",
+    "supplementary plane offset",
+    "four-byte UTF8 count",
+    "invalid surrogate code",
+    "missing low escape code",
+    "hex requiresfive bytes",
+    "hex consumes three",
+    "truncated hex cursor wrongfield",
+    "space treatedcontrol",
+    "slot bypasses parser",
+    "uppercase F rejected"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests lib.rs (CARGO_TARGET_DIR/debug/deps/node115_json_string_scanner-f3f86558ad5ff442)
+
+running 5 tests
+test tests::borrowed_and_existing_scratch_lifetimes ... ok
+test tests::malformed_cursor_and_partial_scratch ... ok
+test tests::ordinary_escapes_and_raw_high_bytes ... ok
+test tests::every_byte_and_special_offset ... ok
+test tests::all_unicode_scalars_against_standard_encoder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.80s
+
+     Running tests/utf8.rs (CARGO_TARGET_DIR/debug/deps/utf8-bd5076dc2176df5f)
+
+running 3 tests
+test preserves_borrowed_and_scratch_backing_for_valid_text ... ok
+test preserves_strict_escape_failure_stops ... ok
+test reports_invalid_utf8_only_after_a_successful_byte_scan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_json_string_scanner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests lib.rs (CARGO_TARGET_DIR/release/deps/node115_json_string_scanner-6af5a936abd5f749)
+
+running 5 tests
+test tests::malformed_cursor_and_partial_scratch ... ok
+test tests::ordinary_escapes_and_raw_high_bytes ... ok
+test tests::borrowed_and_existing_scratch_lifetimes ... ok
+test tests::every_byte_and_special_offset ... ok
+test tests::all_unicode_scalars_against_standard_encoder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+
+     Running tests/utf8.rs (CARGO_TARGET_DIR/release/deps/utf8-2a641b0d3838fa7e)
+
+running 3 tests
+test preserves_borrowed_and_scratch_backing_for_valid_text ... ok
+test reports_invalid_utf8_only_after_a_successful_byte_scan ... ok
+test preserves_strict_escape_failure_stops ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_json_string_scanner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s

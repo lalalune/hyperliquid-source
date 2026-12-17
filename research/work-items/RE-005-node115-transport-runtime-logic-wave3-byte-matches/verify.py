@@ -251,6 +251,10 @@ def check_disjoint_against_repo(records: list[dict]) -> None:
                 continue
             obj = json.loads(p.read_text(encoding="utf-8"))
             items = obj if isinstance(obj, list) else obj.get("windows", obj.get("records", []))
+            if isinstance(items, int) and "records" in obj:
+                if not isinstance(obj["records"], list) or len(obj["records"]) != items:
+                    raise ValueError(f"Window count disagrees with records in {p}")
+                items = obj["records"]
             for w in items:
                 if not isinstance(w, dict):
                     continue

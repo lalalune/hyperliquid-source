@@ -68,3 +68,57 @@ def test_mixed_short_and_heap():
 def test_buffer_free_size_passes_through():
     ops = record_loop_teardown({"records": [], "buffer_size": 0x5A0})
     assert ops == [("free_buffer", 0x5A0)]
+
+
+def _expect_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_capacities_and_buffer_read_at_native_qword_width():
+    record = [("heap", (1 << 64) + 7), ("heap", -1)] + [SHORT] * 9
+    ops = record_loop_teardown(
+        {"records": [record], "buffer_size": (1 << 64) + 0x1D8})
+    assert (0, 0, "free_string", 8) in ops, ops
+    assert (0, 1, "free_string", 0) in ops, ops
+    assert ops[-1] == ("free_buffer", 0x1D8), ops
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [[("heap", True)] + [SHORT] * 10], "buffer_size": 0}))
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [], "buffer_size": True}))
+
+
+def test_wrong_field_count_is_rejected():
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [[SHORT] * 10], "buffer_size": 0x1D8}))
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [[SHORT] * 12], "buffer_size": 0x1D8}))
+
+
+def test_unknown_field_kind_is_rejected():
+    record = [("shrot", 3)] + [SHORT] * 10
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [record], "buffer_size": 0x1D8}))
+
+
+def test_invalid_capacity_and_buffer_are_rejected():
+    for bad in (True, 1.5, "7"):
+        record = [("heap", bad)] + [SHORT] * 10
+        _expect_value_error(lambda record=record: record_loop_teardown(
+            {"records": [record], "buffer_size": 0x1D8}))
+        _expect_value_error(lambda bad=bad: record_loop_teardown(
+            {"records": [], "buffer_size": bad}))
+
+
+def test_null_buffer_with_records_is_rejected():
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [[SHORT] * 11], "buffer_size": None}))
+
+
+def test_capacity_plus_one_wraps_at_qword_width():
+    record = [("heap", (1 << 64) - 1)] + [SHORT] * 10
+    ops = record_loop_teardown({"records": [record], "buffer_size": 0x1D8})
+    assert ops[0] == (0, 0, "free_string", 0)

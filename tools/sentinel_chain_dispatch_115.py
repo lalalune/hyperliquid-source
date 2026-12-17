@@ -39,6 +39,15 @@ SENTINELS = {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070}
 
 MAX_NODES = 9
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a vtable slot field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 
 def run_sentinel(receiver, slot_offset):
     """Run one sentinel dispatch. `slot_offset` must be 0x70, 0x78, or 0x98.
@@ -55,7 +64,7 @@ def run_sentinel(receiver, slot_offset):
         node = node["next"]
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
-        slot_id = node["slot_id"]
+        slot_id = _qword("slot_id", node["slot_id"])
         if i == MAX_NODES or slot_id != prev:
             return node["handler"](node)
         prev = slot_id

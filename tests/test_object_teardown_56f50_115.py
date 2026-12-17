@@ -145,3 +145,16 @@ def test_elems_08_two_strings_in_order_and_tail_exit():
     assert ops[tail - 2] == ("dispose_string", "obj+0x08[0]+0x20", "short")
     assert ops[tail - 1] == ("dispose_string", "obj+0x08[0]+0x00", "sized", 0x05)
     assert ops[-1] == ("tail_free_buffer", "obj+0x08", 0x40)
+
+
+def test_capacities_and_buffer_sizes_read_at_qword_width():
+    obj = _empty()
+    obj["strvec_68"] = [("a", (1 << 64) + 7), ("b", -1)]
+    obj["buf_68"] = {"begin": True, "size": (1 << 64) + 0x50}
+    obj["buf_50"] = {"begin": False, "size": True}  # unread
+    obj["buf_08"] = {"begin": True, "size": (1 << 64) + 0x40}
+    ops = teardown(obj)
+    assert ("dispose_string", "obj+0x68[0]", "sized", 8) in ops
+    assert ("dispose_string", "obj+0x68[1]", "sized", 0) in ops
+    assert ("free_buffer", "obj+0x68", 0x50) in ops
+    assert ("tail_free_buffer", "obj+0x08", 0x40) in ops

@@ -1,12 +1,13 @@
-//! Bucketed per-IP + global rate limiter matching node #115
-//! `net_utils/src/rate_limiter.rs` (`0x59db700..0x59dbc1d`, `AlertConfig` at `0x7e1c28`).
+//! Node #115 rate accounting. The native IP path at 0x59db3a0 charges
+//! rejected requests. The legacy facade adds a separate global allowance.
 
-use std::collections::HashMap;
+use node115_base::bucket_guard::BucketGuard;
+use node115_base::time::NaiveDateTime;
+use std::collections::{HashMap, HashSet};
+use std::hash::Hash;
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
-/// Alert configuration observed in `.rodata` `0x7e1c28` (`struct AlertConfig`,
-/// `bucket_limit_mult_threshold`, `ip_rate_limiter_alert_config`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AlertConfig {
     pub bucket_limit_mult_threshold: f64,
@@ -20,7 +21,6 @@ impl Default for AlertConfig {
     }
 }
 
-/// Rate-limit admission result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RateLimitDecision {
     Allowed,
@@ -29,19 +29,173 @@ pub enum RateLimitDecision {
     RejectedGlobal,
 }
 
-/// Per-IP + global sliding-window byte/request rate limiter with periodic window
-/// reset clearing all per-IP maps (matching `0x59db700`).
+/// Optional configuration reloaded between clearing usage and the first-rejection set.
+pub trait LimitSource {
+    fn multiplier(&self) -> u64;
+    #[track_caller]
+    fn refresh(&mut self);
+}
+
+impl LimitSource for u64 {
+    fn multiplier(&self) -> u64 {
+        *self
+    }
+
+    fn refresh(&mut self) {}
+}
+
+/// One per-key counter pair at the end of a 40-byte IP entry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(C)]
+pub struct Usage {
+    pub amount: u64,
+    pub requests: u64,
+}
+
+/// The entry callback runs at most once per key and UTC bucket.
+pub trait ExcessObserver<K> {
+    fn exceeded(&mut self, start: NaiveDateTime, key: K);
+}
+
+impl<K> ExcessObserver<K> for fn(NaiveDateTime, K) {
+    fn exceeded(&mut self, start: NaiveDateTime, key: K) {
+        self(start, key);
+    }
+}
+
+#[derive(Clone, Debug)]
+#[repr(C)]
+pub struct RateBuckets<K, C = u64, O = fn(NaiveDateTime, K)> {
+    alert: Option<AlertConfig>,
+    name: String,
+    source: Option<C>,
+    observer: Option<O>,
+    usage: HashMap<K, Usage>,
+    window: BucketGuard,
+    exempt: fn(K) -> bool,
+    over_multiplier: HashMap<K, u64>,
+    rejected: HashSet<K>,
+    alerts: HashMap<K, u64>,
+}
+
+impl<K: Hash + Eq + Copy, C: LimitSource, O> RateBuckets<K, C, O> {
+    pub fn new(
+        name: String,
+        seconds: std::num::NonZeroU64,
+        exempt: fn(K) -> bool,
+        alert: Option<AlertConfig>,
+        source: Option<C>,
+        observer: Option<O>,
+    ) -> Self {
+        // The constructor caps the interval before converting to milliseconds.
+        let bucket_millis = seconds.get().min(0x2a300) * 1_000;
+        Self {
+            alert,
+            name,
+            source,
+            observer,
+            usage: HashMap::new(),
+            window: BucketGuard {
+                bucket_millis,
+                last_bucket: 0x757b12c00 / bucket_millis,
+            },
+            exempt,
+            over_multiplier: HashMap::new(),
+            rejected: HashSet::new(),
+            alerts: HashMap::new(),
+        }
+    }
+
+    pub fn usage(&self, key: &K) -> Option<Usage> {
+        self.usage.get(key).copied()
+    }
+
+    pub fn alert_limit(&self, key: &K) -> Option<u64> {
+        self.alerts.get(key).copied()
+    }
+
+    pub fn multiplier_limit(&self, key: &K) -> Option<u64> {
+        self.over_multiplier.get(key).copied()
+    }
+
+    #[inline(never)]
+    pub fn reset(&mut self) {
+        self.collect_limits(&self.over_multiplier);
+        if self.alert.is_some_and(|_| !self.alerts.is_empty()) {
+            self.collect_limits(&self.alerts);
+        }
+        self.usage.clear();
+        self.over_multiplier.clear();
+        self.alerts.clear();
+        if let Some(source) = &mut self.source {
+            source.refresh();
+        }
+        self.rejected.clear();
+    }
+
+    // Each of 0x5b98500 and 0x5b6e420 produces a Vec of optional
+    // three-reference rows. The reset callers free this allocation
+    // immediately without publishing the contents.
+    #[inline(always)]
+    fn collect_limits(&self, limits: &HashMap<K, u64>) {
+        if !limits.is_empty() {
+            let rows: Vec<_> = limits
+                .iter()
+                .map(|(key, limit)| self.usage.get(key).map(|usage| (key, limit, usage)))
+                .collect();
+            drop(rows);
+        }
+    }
+}
+
+impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C, O> {
+    /// Guard runs even for exempt keys. Return true for excess, as at 0x59db629.
+    pub fn exceeds(&mut self, key: K, amount: u64, limit: u64, unix_millis: u64) -> bool {
+        if self.window.guard(unix_millis) {
+            self.reset();
+        }
+        self.charge(&key, amount, limit)
+    }
+
+    fn charge(&mut self, key: &K, amount: u64, limit: u64) -> bool {
+        if (self.exempt)(*key) {
+            return false;
+        }
+        let row = self.usage.entry(*key).or_default();
+        row.amount = row.amount.saturating_add(amount);
+        if let Some(config) = self.alert
+            && row.amount as f64 > limit as f64 * config.bucket_limit_mult_threshold
+        {
+            self.alerts.insert(*key, limit);
+        }
+        row.requests = row.requests.saturating_add(1);
+        if let Some(source) = &self.source
+            && row.amount > limit.saturating_mul(source.multiplier())
+        {
+            self.over_multiplier.insert(*key, limit);
+        }
+        if row.amount <= limit {
+            return false;
+        }
+        if self.rejected.insert(*key)
+            && let Some(observer) = &mut self.observer
+        {
+            observer.exceeded(self.window.last_bucket_start_time(), *key);
+        }
+        true
+    }
+}
+
+/// Compatibility facade with an Instant-based reset and a global byte budget.
+/// The additional global gate is specific to this Rust interface.
 #[derive(Debug)]
 pub struct RateLimiter {
     window: Duration,
     window_start: Instant,
     per_ip_bytes_limit: u64,
     global_bytes_limit: u64,
-    alert_config: Option<AlertConfig>,
-    ip_bytes: HashMap<IpAddr, u64>,
+    buckets: RateBuckets<IpAddr>,
     ip_rejected_bytes: HashMap<IpAddr, u64>,
-    ip_requests: HashMap<IpAddr, u64>,
-    ip_alerts: HashMap<IpAddr, u64>,
     global_bytes: u64,
 }
 
@@ -57,21 +211,22 @@ impl RateLimiter {
             window_start: Instant::now(),
             per_ip_bytes_limit,
             global_bytes_limit,
-            alert_config,
-            ip_bytes: HashMap::new(),
+            buckets: RateBuckets::new(
+                String::new(),
+                std::num::NonZeroU64::new(window.as_secs()).unwrap_or(std::num::NonZeroU64::MIN),
+                |_| false,
+                alert_config,
+                None,
+                None,
+            ),
             ip_rejected_bytes: HashMap::new(),
-            ip_requests: HashMap::new(),
-            ip_alerts: HashMap::new(),
             global_bytes: 0,
         }
     }
 
-    /// Clear all per-IP buckets and reset the window anchor (matching `0x59db700`).
     pub fn reset_window(&mut self, now: Instant) {
-        self.ip_bytes.clear();
+        self.buckets.reset();
         self.ip_rejected_bytes.clear();
-        self.ip_requests.clear();
-        self.ip_alerts.clear();
         self.global_bytes = 0;
         self.window_start = now;
     }
@@ -82,40 +237,28 @@ impl RateLimiter {
         }
     }
 
-    /// Check and charge `bytes` for `ip` at timestamp `now`.
     pub fn check_and_charge(&mut self, ip: IpAddr, bytes: u64, now: Instant) -> RateLimitDecision {
         self.maybe_reset(now);
-        *self.ip_requests.entry(ip).or_insert(0) += 1;
-
         let next_global = self.global_bytes.saturating_add(bytes);
-        if next_global > self.global_bytes_limit {
-            *self.ip_rejected_bytes.entry(ip).or_insert(0) += bytes;
-            return RateLimitDecision::RejectedGlobal;
-        }
-
-        let current_ip = self.ip_bytes.get(&ip).copied().unwrap_or(0);
-        let next_ip = current_ip.saturating_add(bytes);
-        if next_ip > self.per_ip_bytes_limit {
-            *self.ip_rejected_bytes.entry(ip).or_insert(0) += bytes;
-            return RateLimitDecision::RejectedPerIp;
-        }
-
-        self.ip_bytes.insert(ip, next_ip);
-        self.global_bytes = next_global;
-
-        if let Some(alert) = self.alert_config {
-            let threshold = (self.per_ip_bytes_limit as f64) * alert.bucket_limit_mult_threshold;
-            if (next_ip as f64) >= threshold {
-                *self.ip_alerts.entry(ip).or_insert(0) += 1;
-                return RateLimitDecision::AllowedWithAlert;
-            }
-        }
-
-        RateLimitDecision::Allowed
+        let rejection = if next_global > self.global_bytes_limit {
+            RateLimitDecision::RejectedGlobal
+        } else if self.buckets.charge(&ip, bytes, self.per_ip_bytes_limit) {
+            RateLimitDecision::RejectedPerIp
+        } else {
+            self.global_bytes = next_global;
+            return if self.buckets.alert_limit(&ip).is_some() {
+                RateLimitDecision::AllowedWithAlert
+            } else {
+                RateLimitDecision::Allowed
+            };
+        };
+        let rejected = self.ip_rejected_bytes.entry(ip).or_default();
+        *rejected = rejected.saturating_add(bytes);
+        rejection
     }
 
     pub fn ip_bytes(&self, ip: IpAddr) -> u64 {
-        self.ip_bytes.get(&ip).copied().unwrap_or(0)
+        self.buckets.usage(&ip).map_or(0, |row| row.amount)
     }
 
     pub fn ip_rejected_bytes(&self, ip: IpAddr) -> u64 {

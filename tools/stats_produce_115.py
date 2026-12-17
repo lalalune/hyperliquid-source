@@ -56,6 +56,20 @@ class LengthError(Exception):
     pass
 
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _double(value, name):
+    # A native double field: bool spellings never alias 1.0.
+    if type(value) not in (int, float):
+        raise ValueError("%s must be a number" % name)
+    return float(value)
+
+
 def _append(out, line):
     """The binary's _M_append gate: remaining capacity is
     0x3fffffffffffffff - len(out); a longer line throws."""
@@ -68,15 +82,25 @@ def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
     shard_base + shard*0xce40 + ticker*8. `shards` is a list of
     dicts {ticker: count}; missing entries count as 0."""
+    if type(shard_bits) is not int or shard_bits < 0:
+        raise ValueError("shard_bits must be an exact non-negative integer")
+    ticker = _exact(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        total += shards[shard].get(ticker, 0)
+        # Shard keys are ticker ids: a bool/float key hashes and
+        # compares equal to the exact ticker, so scan keys exactly
+        # instead of using dict membership.
+        for key, count in shards[shard].items():
+            if type(key) is not int:
+                raise ValueError("ticker key must be an exact integer")
+            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+                total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
 def ticker_line(name, count):
     """One ticker line, exactly as snprintf formats it."""
-    return TICKER_FORMAT % (name, count)
+    return TICKER_FORMAT % (name, _exact(count, "count"))
 
 
 def histogram_data(p50, p95, p99, average, stddev, p100, count, sum_, min_):
@@ -86,10 +110,13 @@ def histogram_data(p50, p95, p99, average, stddev, p100, count, sum_, min_):
     +0x20 stddev, +0x28 P100, +0x30 count (u64),
     +0x38 sum (u64), +0x40 min (double)."""
     return {
-        "p50": p50, "p95": p95, "p99": p99,
-        "average": average, "stddev": stddev, "p100": p100,
-        "count": count & 0xFFFFFFFFFFFFFFFF,
-        "sum": sum_ & 0xFFFFFFFFFFFFFFFF, "min": min_,
+        "p50": _double(p50, "p50"), "p95": _double(p95, "p95"),
+        "p99": _double(p99, "p99"),
+        "average": _double(average, "average"),
+        "stddev": _double(stddev, "stddev"),
+        "p100": _double(p100, "p100"),
+        "count": _exact(count, "count"),
+        "sum": _exact(sum_, "sum"), "min": _double(min_, "min"),
     }
 
 
@@ -98,8 +125,9 @@ def histogram_line(name, data):
     printed; average, stddev and min are computed but not
     printed by this format."""
     return HISTOGRAM_FORMAT % (
-        name, data["p50"], data["p95"], data["p99"], data["p100"],
-        data["count"], data["sum"])
+        name, _double(data["p50"], "p50"), _double(data["p95"], "p95"),
+        _double(data["p99"], "p99"), _double(data["p100"], "p100"),
+        _exact(data["count"], "count"), _exact(data["sum"], "sum"))
 
 
 def statistics_to_string(tickers, histograms, shard_bits):
@@ -141,12 +169,19 @@ def shared_ptr_copy(dst, src):
     which matches copy-construction into fresh storage.
     Returns the new use count, or None when there is no
     control."""
+    # The use count is the dword at control+8 (addl): validate it
+    # before overwriting dst so a refused spelling changes nothing.
+    control = src["control"]
+    new_count = None
+    if control is not None:
+        new_count = (_exact(control["use_count"], "use count",
+                            0xFFFFFFFF) + 1) & 0xFFFFFFFF
     dst["ptr"] = src["ptr"]
-    dst["control"] = src["control"]
-    if src["control"] is None:
+    dst["control"] = control
+    if control is None:
         return None
-    src["control"]["use_count"] += 1
-    return src["control"]["use_count"]
+    control["use_count"] = new_count
+    return new_count
 
 
 def stats_copy_site(dst, src):
@@ -157,10 +192,23 @@ def stats_copy_site(dst, src):
     dst+0x540 = src+0x2b0. `dst`/`src` are dicts keyed by
     offset holding ints; the control is a dict with
     'use_count'. Returns the use count after the copy."""
-    dst[0x530] = src[0x2A0]
-    dst[0x538] = src[0x2A8]
-    dst[0x540] = src[0x2B0] & 0xFF
-    raw = {"ptr": src[0x2B8], "control": src[0x2C0]}
+    # Offset keys are native field addresses: a float key such as
+    # 672.0 hashes and compares equal to 0x2a0, so refuse any
+    # non-exact key before reading through it.
+    for key in src:
+        if type(key) is not int:
+            raise ValueError("src offset key must be an exact integer")
+    # Validate every copied field before the first dst store.
+    qword530 = _exact(src[0x2A0], "src+0x2a0")
+    qword538 = _exact(src[0x2A8], "src+0x2a8")
+    byte540 = _exact(src[0x2B0], "src+0x2b0", 0xFF)
+    ptr = _exact(src[0x2B8], "src+0x2b8")
+    if src[0x2C0] is not None:
+        _exact(src[0x2C0]["use_count"], "use count", 0xFFFFFFFF)
+    dst[0x530] = qword530
+    dst[0x538] = qword538
+    dst[0x540] = byte540
+    raw = {"ptr": ptr, "control": src[0x2C0]}
     dst_slot = {"ptr": dst.get(0x548), "control": dst.get(0x550)}
     use = shared_ptr_copy(dst_slot, raw)
     dst[0x548] = dst_slot["ptr"]
@@ -173,4 +221,4 @@ def histogram_delete_check(slot1, known=0x5D8B3B0):
     vtable slot 1 is compared against the GOT slot 0x64ed2f0
     (which holds 0x5d8b3b0). Equal -> plain sized delete of
     0x3c8 bytes; different -> virtual call of slot 1."""
-    return "direct" if slot1 == known else "virtual"
+    return "direct" if _exact(slot1, "slot 1") == _exact(known, "known slot") else "virtual"

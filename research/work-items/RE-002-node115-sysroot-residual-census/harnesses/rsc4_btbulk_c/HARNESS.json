@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btbulk_c",
+ "bin_crate": "hl_rsc4_btbulk_c_bin",
+ "harness_crates": [
+  "hl_rsc4_btbulk_c_lib",
+  "hl_rsc4_btbulk_c_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_btbulk_c_lib",
+ "global_allocator": "hl_rsc4_btbulk_c_bin",
+ "description": "btbulk round 4: VecDeque<(X, BTreeSet<Y>)> / Vec clone menu (VecDeque<([u8;20], BTreeSet<[u8;4]>)>::clone and VecDeque<([u8;20], bool)>::clone shapes), BTreeSet clones and Reverse<Result<..>> clones from a cold branch; std types only; codegen-units 2.",
+ "build_minutes": 1
+}

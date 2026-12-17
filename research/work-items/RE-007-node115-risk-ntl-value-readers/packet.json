@@ -1,0 +1,29 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-ntl-value-readers",
+ "recipe": "thin-local",
+ "windows": [
+  {
+   "id": "node115-risk-user-net-ntl-4479470",
+   "function": "user_net_ntl",
+   "start": "0x4479470",
+   "role": "Clearinghouse user summary notional minus debit",
+   "attribution": "Reads the user-state map at self+0x60 through 0x4716be0 with the clearinghouse fallback static 0x64fda80 (also used by 0x447fe90, l1/src/clearinghouse/clearinghouse.rs:1224); its arithmetic Location 0x64765a0 is l1/src/qtys/impl_ntl.rs:70."
+  },
+  {
+   "id": "node115-risk-user-free-ntl-446bdd0",
+   "function": "user_free_ntl",
+   "start": "0x446bdd0",
+   "role": "Clearinghouse user mode-4 net notional less entry amount (floored)",
+   "attribution": "Same user-state map, fallback static 0x64fda80 and summary routine (GOT 0x64e6d20) as 0x4479470; adjacent to 0x446b840 and 0x446c200, which carry l1/src/clearinghouse panic locations."
+  },
+  {
+   "id": "node115-risk-user-net-less-reserve-447c3b0",
+   "function": "user_net_less_reserve",
+   "start": "0x447c3b0",
+   "role": "Clearinghouse user net notional less 1.01x entry amount, with state flag",
+   "attribution": "Same user-state map, fallback static 0x64fda80, summary routine and entry map (self+0xa8 through 0x47171f0) as 0x446bdd0; lies in the clearinghouse code range."
+  }
+ ]
+}

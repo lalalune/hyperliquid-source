@@ -152,6 +152,24 @@ TYPEINFO_NAMES = {
 SUFFIX_SHIFTS = {"K": 10, "M": 20, "G": 30, "T": 40}
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 # --- Records ---------------------------------------------------------------
 
 class Record:
@@ -160,9 +178,9 @@ class Record:
     SIZE = 0x30
 
     def __init__(self, key, a, b):
-        self.key = key
-        self.a = a
-        self.b = b
+        self.key = _text(key, "record key")
+        self.a = _exact(a, "record a")
+        self.b = _exact(b, "record b")
 
     def __eq__(self, other):
         return (isinstance(other, Record) and self.key == other.key
@@ -186,9 +204,14 @@ class Holder:
     """A factory holder object: vtable, record vector, +0x20 field."""
 
     def __init__(self, vtable, size, records):
-        self.vtable = vtable
-        self.size = size
-        self.records = list(records)  # the vector at +0x08
+        self.vtable = _exact(vtable, "vtable")
+        self.size = _exact(size, "holder size")
+        # Snapshot the vector, validating each record's fields.
+        self.records = []
+        for record in records:
+            if not isinstance(record, Record):
+                raise ValueError("records must be Record values")
+            self.records.append(Record(record.key, record.a, record.b))
 
     @property
     def field_0x20(self):
@@ -208,6 +231,11 @@ def build_hashlink_holder(value, rsi=0, rdx=0x1000, rcx=1, r8=0x100):
     Layout: +0x20 = value, +0x28 = r8, +0x30 = rsi, +0x38 = rdx,
     +0x3c = rcx (low byte).
     """
+    # +0x28/+0x30 are qwords, +0x38 a dword, +0x3c a byte.
+    r8 = _exact(r8, "field +0x28")
+    rsi = _exact(rsi, "field +0x30")
+    rdx = _exact(rdx, "field +0x38", 0xFFFFFFFF)
+    rcx = _exact(rcx, "field +0x3c", 0xFF)
     holder = Holder(HASH_FACTORY_VTABLE, HASH_HOLDER_SIZE,
                     [hashlink_record(value)])
     holder.field_0x28 = r8
@@ -219,6 +247,20 @@ def build_hashlink_holder(value, rsi=0, rdx=0x1000, rcx=1, r8=0x100):
 
 # --- Shared_ptr installation (options +0x128/+0x130) ------------------------
 
+def _validate_holder(holder):
+    if not isinstance(holder, Holder):
+        raise ValueError("holder must be a Holder")
+    _exact(holder.vtable, "vtable")
+    _exact(holder.size, "holder size")
+    for record in holder.records:
+        if not isinstance(record, Record):
+            raise ValueError("records must be Record values")
+        _text(record.key, "record key")
+        _exact(record.a, "record a")
+        _exact(record.b, "record b")
+    return holder
+
+
 class SharedPtrSlot:
     """The inline shared_ptr pair {object at +0x128, control at +0x130}."""
 
@@ -228,6 +270,7 @@ class SharedPtrSlot:
 
     def install_separate(self, holder):
         """Base init: 0x18-byte control pointing at the heap holder."""
+        holder = _validate_holder(holder)
         self.object = holder
         self.control = (SEPARATE_CONTROL_VTABLE, SEPARATE_CONTROL_SIZE,
                         REFCOUNT_ONE_ONE, holder)
@@ -235,6 +278,7 @@ class SharedPtrSlot:
 
     def install_inplace(self, holder):
         """Replacement: 0x38-byte inplace control, holder at +0x10."""
+        holder = _validate_holder(holder)
         self.object = holder
         self.control = (INPLACE_CONTROL_VTABLE, INPLACE_CONTROL_SIZE,
                         REFCOUNT_ONE_ONE, holder)
@@ -260,6 +304,7 @@ def replacement_gate_passes(name):
     """
     if name is None:
         return False
+    name = _text(name, "factory name")
     length = len(name)
     if length != GATE_LENGTH:
         return False
@@ -277,11 +322,14 @@ def parse_decimal(text):
     digits, one optional suffix character shifting the value,
     throw on no digits or overflow. Returns the integer value.
     """
-    if not text or not text[0].isdigit():
+    text = _text(text, "decimal text")
+    # ASCII digits only: str.isdigit/int() would also accept
+    # unicode decimal digits the native parser never sees.
+    if not text or not ("0" <= text[0] <= "9"):
         raise ValueError("no digits in %r" % text)
     i = 0
     value = 0
-    while i < len(text) and text[i].isdigit():
+    while i < len(text) and "0" <= text[i] <= "9":
         value = value * 10 + int(text[i])
         if value > 0xFFFFFFFFFFFFFFFF:
             raise ValueError("overflow in %r" % text)
@@ -301,11 +349,23 @@ def parse_decimal(text):
 
 # --- ":" setters ------------------------------------------------------------
 
+def _validate_slot(slot):
+    # The slot and its current holder validate before any parse,
+    # build or destroy, so a refused setter mutates nothing.
+    if type(slot) is not list or len(slot) != 1:
+        raise ValueError("slot must be a one-element list")
+    old = slot[0]
+    if old is not None:
+        _validate_holder(old)
+    return old
+
+
 def split_colon(text):
     """basic_string::find(":") then substr after it. Returns
     (found, head, tail). Raises ValueError (out_of_range,
     "basic_string::substr") when the tail start is past the end.
     """
+    text = _text(text, "setter text")
     pos = text.find(":")
     if pos == -1:
         return False, text, None
@@ -319,10 +379,10 @@ def setter_skip(text, slot):
     install it at slot[0], destroying the old holder through its
     vtable slot 1. `slot` is a one-element list holding the current
     holder (or None). Returns the new holder."""
+    old = _validate_slot(slot)
     found, _head, tail = split_colon(text)
     value = parse_decimal(tail) if found else SKIP_DEFAULT_A
     new = build_skiplist_holder(value)
-    old = slot[0]
     slot[0] = new
     if old is not None:
         old.destroyed_via_slot1 = True
@@ -333,11 +393,11 @@ def setter_hash(text, slot):
     """0x6193390: build a HashLinkListRepFactory from `text` and
     install it at slot[0], destroying the old one through its
     vtable slot 1."""
+    old = _validate_slot(slot)
     found, _head, tail = split_colon(text)
     value = parse_decimal(tail) if found else HASH_DEFAULT_VALUE
     rsi, rdx, rcx, r8 = HASH_FIXED_ARGS
     new = build_hashlink_holder(value, rsi=rsi, rdx=rdx, rcx=rcx, r8=r8)
-    old = slot[0]
     slot[0] = new
     if old is not None:
         old.destroyed_via_slot1 = True
@@ -350,6 +410,9 @@ def accessor(skip, index, value=None):
     """0x6192860 (skip=True) / 0x6192890: (out, value, index).
     index 0 stores a constant address; index 1 stores `value`;
     anything else stores nothing. Always returns 0."""
+    if type(skip) is not bool:
+        raise ValueError("skip selector must be exact")
+    index = _exact(index, "accessor index", 0xFFFFFFFF)
     entry = REGISTRY["skip_list" if skip else "hash_linkedlist"]
     if index == 0:
         return entry["accessor_index0"]

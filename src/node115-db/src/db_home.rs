@@ -7,18 +7,25 @@
 //! - `0x25d3f20..0x25d4cab`, `0x4468e30..0x44699c0`, `0x59ffa30..0x5a007bb` (`db_home.rs:21:24`):
 //!   checkpoint directory discovery (`node115-checkpoint-discovery`).
 
+use crate::owned_db_home::OwnedDbDir;
+use crate::rocks_db::RocksDbShard;
 use std::fmt;
-use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub use node115_checkpoint_discovery::{Candidate as CheckpointCandidate, candidates, find_checkpoint};
+pub use node115_checkpoint_discovery::{Candidate as CheckpointCandidate, ScanError, candidates, find_checkpoint};
 pub use node115_checkpoint_plan::{CheckpointMode, CheckpointPlan, plan as checkpoint_plan};
 pub use node115_replica_end_height::{
     Error as ReplicaHeightError, directory_end_height, latest_end_height,
 };
 pub use node115_restore_copy::prepare_first_copy;
+
+mod checkpoint;
+pub use checkpoint::CheckpointHome;
+
+mod restore;
+pub use restore::{COPY_HEIGHT_FILE, RestoreWrites};
 
 /// Subdirectory name checked at `0x4469a72` (`rodata 0x459a58`) and `node115-restore-copy`.
 pub const EVM_STATE_SUBDIR: &str = "EvmState";
@@ -46,18 +53,54 @@ pub const EXCHANGE_ROOT_CAPTURE_OFFSETS: [u16; 74] = [
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DbHomeError {
-    ContainsDbBundle { path: PathBuf },
+    ContainsDbBundle { path: PathBuf, shard: RocksDbShard },
 }
 
-/// Validates a `DbHome` path per `db_home.rs:85` (`0x44699c0` / `0x5a007c0`):
-/// rejects paths containing `"db_bundle"`.
-pub fn validate_db_home_path(path: &Path) -> Result<PathBuf, DbHomeError> {
-    let raw = path.as_os_str().as_encoded_bytes();
-    if raw.windows(9).any(|w| w == b"db_bundle") {
-        return Err(DbHomeError::ContainsDbBundle {
-            path: path.to_path_buf(),
-        });
+impl fmt::Display for DbHomeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ContainsDbBundle { shard, .. } => {
+                write!(f, "db_home contains db_bundle in path: {shard:?}")
+            }
+        }
     }
+}
+
+impl std::error::Error for DbHomeError {}
+
+/// 0x452470c checks EvmState only. At 0x57c65df either core shard
+/// checks Exchange first and then Rpc. The native panic becomes a typed error.
+pub(crate) fn check_shard_home(path: &Path, shard: RocksDbShard) -> Result<(), DbHomeError> {
+    use RocksDbShard::{EvmState, Exchange, Rpc};
+    let group: &[RocksDbShard] = match shard {
+        EvmState => &[EvmState],
+        Exchange | Rpc => &[Exchange, Rpc],
+    };
+    let rendered = path.to_str();
+    for &candidate in group {
+        let name = candidate.dir_name();
+        let found = match rendered {
+            Some(dir) => dir.contains(name),
+            None => path
+                .as_os_str()
+                .as_encoded_bytes()
+                .windows(name.len())
+                .any(|w| w == name.as_bytes()),
+        };
+        if found {
+            return Err(DbHomeError::ContainsDbBundle {
+                path: path.to_path_buf(),
+                shard: candidate,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// A shared offline home must be usable by both open paths.
+pub fn validate_db_home_path(path: &Path) -> Result<PathBuf, DbHomeError> {
+    check_shard_home(path, RocksDbShard::Exchange)?;
+    check_shard_home(path, RocksDbShard::EvmState)?;
     Ok(path.to_path_buf())
 }
 
@@ -83,41 +126,63 @@ impl DbHome {
     }
 
     pub fn checkpoint_subdir(&self) -> PathBuf {
-        self.root.join(CHECKPOINT_SUBDIR)
+        match self.root.to_str() {
+            Some(home) if !home.is_empty() => format!("{home}/checkpoint").into(),
+            _ => self.root.join(CHECKPOINT_SUBDIR),
+        }
     }
 
     pub fn checkpoint_dir_for_height(&self, height: u64) -> PathBuf {
-        self.checkpoint_subdir().join(height.to_string())
+        match self.root.to_str() {
+            Some(home) if !home.is_empty() => CheckpointHome(home.to_owned()).path(height),
+            // Keep empty fixture homes relative and preserve non-UTF-8 Unix paths.
+            _ => self.checkpoint_subdir().join(height.to_string()),
+        }
     }
 
     pub fn lt_hashes_path(&self, height: u64) -> PathBuf {
         self.checkpoint_dir_for_height(height).join(LT_HASHES_FILENAME)
     }
 
+    /// Exact-height and latest scans both format "{home}/checkpoint" before listing.
+    /// Only the standalone candidates and find_checkpoint functions take the outer directory.
     pub fn discover_checkpoints(&self) -> io::Result<Vec<CheckpointCandidate>> {
-        candidates(&self.root)
+        match self.scan_checkpoints() {
+            Ok(rows) => Ok(rows),
+            Err(ScanError::Listing(error)) => Err(error),
+            Err(_) => Ok(Vec::new()),
+        }
     }
 
     pub fn find_checkpoint_at(&self, height: u64) -> Option<CheckpointCandidate> {
-        find_checkpoint(&self.root, height)
+        node115_checkpoint_discovery::find_with_mode(
+            &self.checkpoint_subdir(),
+            height,
+            OwnedDbDir::initialize_build_mode,
+        )
     }
 
     pub fn prepare_evm_restore_command(
         &self,
         selected_checkpoint_dir: &Path,
     ) -> io::Result<Command> {
-        prepare_first_copy(selected_checkpoint_dir, &self.root)
+        node115_restore_copy::prepare_first_copy_with_mode(
+            selected_checkpoint_dir,
+            &self.root,
+            OwnedDbDir::initialize_build_mode,
+        )
     }
 
-    /// Exact 3-stage latest-checkpoint loader proven in `db/src/db_home.rs:21:24`
-    /// (`0x4468e30`, `0x25d3f20`, `0x59ffa30`):
-    /// 1. Verifies `<db_home>/checkpoint` exists (`"checkpoint outer dir does not exist ..."`).
-    /// 2. Scans directories and parses unsigned decimal heights with an optional
-    ///    leading plus, then renders canonical decimal paths. An empty height list
-    ///    produces `"no checkpoints to load: ..."`.
-    /// 3. Sorts descending by height and requires a regular global or EVM completion
-    ///    marker plus any supplied `required_subdir`. If none qualify, returns
-    ///    `"unable to load any current checkpoint from ..."`.
+    /// Complete result of the marker scan at 0x4468e30, before selection.
+    pub fn scan_checkpoints(&self) -> Result<Vec<CheckpointCandidate>, ScanError> {
+        node115_checkpoint_discovery::scan_with_mode(
+            &self.checkpoint_subdir(),
+            OwnedDbDir::initialize_build_mode,
+        )
+    }
+
+    /// Select the first row satisfying the caller's optional payload check.
+    /// Use scan_checkpoints to retain the native path lists on failure.
     pub fn load_latest_checkpoint(
         &self,
         required_subdir: Option<&str>,
@@ -139,45 +204,27 @@ impl DbHome {
         &self,
         has_payload: impl Fn(&Path) -> bool,
     ) -> Result<CheckpointCandidate, LoadLatestCheckpointError> {
-        let outer = self.checkpoint_subdir();
-        if !outer.is_dir() {
-            return Err(LoadLatestCheckpointError::OuterDirDoesNotExist { dir: outer });
-        }
-        let mut parsed = Vec::new();
-        let entries = fs::read_dir(&outer).map_err(LoadLatestCheckpointError::Io)?;
-        for entry in entries.filter_map(Result::ok) {
-            if !entry.path().is_dir() {
-                continue;
+        use LoadLatestCheckpointError as LoadError;
+        let dir = self.checkpoint_subdir();
+        let rows = match node115_checkpoint_discovery::scan_with_mode(
+            &dir,
+            OwnedDbDir::initialize_build_mode,
+        ) {
+            Ok(rows) => rows,
+            Err(ScanError::Listing(e)) => return Err(LoadError::Io(e)),
+            Err(ScanError::Missing(dir)) => return Err(LoadError::OuterDirDoesNotExist { dir }),
+            Err(ScanError::NoHeights(_)) => return Err(LoadError::NoCheckpointsToLoad { dir }),
+            Err(ScanError::NoComplete(_)) => {
+                return Err(LoadError::UnableToLoadAnyCurrentCheckpoint { dir });
             }
-            let name = entry.file_name();
-            let Some(name_str) = name.to_str() else {
-                continue;
-            };
-            if let Ok(height) = name_str.parse::<u64>() {
-                parsed.push(height);
-            }
-        }
-        if parsed.is_empty() {
-            return Err(LoadLatestCheckpointError::NoCheckpointsToLoad { dir: outer });
-        }
-        parsed.sort_unstable_by(|a, b| b.cmp(a));
-        for height in parsed {
-            let path = outer.join(height.to_string());
-            if !path.join("CHECKPOINT_COMPLETE").is_file()
-                && !path.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file()
-            {
-                continue;
-            }
-            if !has_payload(&path) {
-                continue;
-            }
-            return Ok(CheckpointCandidate { height, path });
-        }
-        Err(LoadLatestCheckpointError::UnableToLoadAnyCurrentCheckpoint { dir: outer })
+        };
+        rows.into_iter()
+            .find(|row| has_payload(&row.path))
+            .ok_or(LoadError::UnableToLoadAnyCurrentCheckpoint { dir })
     }
 }
 
-/// Exact 3-variant checkpoint load error ladder proven in `db/src/db_home.rs:21:24` (`0x4468e30`).
+/// Directory-only error view retained for callers of the latest-row helpers.
 #[derive(Debug)]
 pub enum LoadLatestCheckpointError {
     OuterDirDoesNotExist { dir: PathBuf },

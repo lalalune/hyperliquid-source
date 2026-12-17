@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_g",
+ "bin_crate": "hl_dqg_bin",
+ "harness_crates": [
+  "hl_dqg_lib",
+  "hl_dqg_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_dqg_bin",
+ "description": "dequemap round 5 (g): the T224 set of rsc5_dequemap_a (VecDeque<(K, V216)>, Result<VecDeque<(K, V216)>, BTreeMap<K, V216>>, BTreeMap<K, V216> with IntoIter context, S88 = (BTreeSet<u64>, (VecDeque<u64>, R)) and BTreeMap<[u8; 20], S88> operations) repeated in eight modules under layout-equal key (u64, i64, 1-tuples, 1-arrays) and V200 tail ([u64; 11], [i64; 11], [u32; 22]) spellings, half with a V200 context, so each copy gets its own inlining context; codegen-units default (16).",
+ "build_minutes": 2
+}

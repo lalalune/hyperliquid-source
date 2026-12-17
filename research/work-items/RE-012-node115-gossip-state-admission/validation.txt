@@ -1,0 +1,298 @@
+RE-012-node115-gossip-state-admission
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f09cc8c6334f0647897535c33b818e8708025e20aa7746b4bdc3edf914594170  src/node-runtime/Cargo.toml
+b414c2a3ef66acfc6b6612064b166e121008fe78e78235b7bd3f3b68d1c5b311  src/node-runtime/Cargo.lock
+894d3ec30b025b2248bc633977e4450f53a961ba3dca8b53041e48a60ac1d047  src/node-runtime/src/connections/startup.rs
+ed1b0b9bdb4537581fa0ae67a816d232c391fad67907c90820f292181702e417  src/hl-node/tests/gossip_checkpoint.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Capstone 5.0.7
+GNU ld (GNU Binutils) 2.47
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 44.76s
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 40.95s
+bash research/work-items/RE-012-node115-gossip-state-admission/link.sh work/runtime-gossip-115
+    Finished `release` profile [optimized] target(s) in 0.05s
+880 work/runtime-gossip-115/state9/observed.txt
+880 work/runtime-gossip-115/state10/observed.txt
+bash work/runtime-gossip-115/link-retained.sh
+python3 -B research/work-items/RE-012-node115-gossip-evm-checkpoint/verify.py work/runtime-gossip-115/checkpoint{9,10} (earlier exact object identity)
+fb1ee473f98748d24a77f3ca42d1d22e90342148bc4c4aa5a92984909c995793  work/runtime-gossip-115/checkpoint9/replay.node_runtime-e844e9519b0c98d0.node_runtime.f5688dcc9a6c75e3-cgu.0.rcgu.o.rcgu.o
+0000000000000000 00000000000000c9 T _ZN12node_runtime11connections10checkpoint17EvmCheckpointHome9directory17h1999f2dedccd70b7E
+384 work/runtime-gossip-115/checkpoint9/observed.txt
+fb1ee473f98748d24a77f3ca42d1d22e90342148bc4c4aa5a92984909c995793  work/runtime-gossip-115/checkpoint10/replay.node_runtime-e844e9519b0c98d0.node_runtime.f5688dcc9a6c75e3-cgu.0.rcgu.o.rcgu.o
+0000000000000000 00000000000000c9 T _ZN12node_runtime11connections10checkpoint17EvmCheckpointHome9directory17h1999f2dedccd70b7E
+384 work/runtime-gossip-115/checkpoint10/observed.txt
+work/runtime-gossip-115/checkpoint9 384 event traces and next frames agree
+work/runtime-gossip-115/checkpoint10 384 event traces and next frames agree
+ValueError: drift records.json
+python3 -B tools/l1_hash_input_115.py --check
+l1_calls=2 helper_calls=7
+python3 -B research/work-items/RE-012-node115-gossip-state-admission/verify.py work/runtime-gossip-115
+work/runtime-gossip-115/state9 880 traces agree
+work/runtime-gossip-115/state10 880 traces agree
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 24, 'instructions': 1414, 'bindings': 84, 'slots': 3}
+{'branch_inversions': {'0x2ad884a': 434, '0x2ad886c': 240, '0x2ad8bdc': 434, '0x2ad8df6': 383}, 'mutated_displacements': {'0x2ce2170': '8b5102', '0x2ce21ad': '88442431', '0x2ce2970': '0f108c2460090000', '0x2ad8cfe': '0f104c0511', '0x56471fe': '660f104141', '0x2739337': '0f104c2418', '0x2ce2417': '8b510a', '0x2ce2498': '48894b5e', '0x2ceb26c': '4889ab99000000', '0x26fed67': '0f11842481010000', '0x2ad86ab': '48898359040000', '0x2ad8d41': '0f118b19050000', '0x2ad8d48': 'f30f6f8351040000'}}
+retained checkpoint bytes and 384 cases on each build
+cargo +1.95.0 test --locked --offline --manifest-path src/net-utils/Cargo.toml
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test rw_lock::tests::acquisition_and_compute_have_different_names_and_limits ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test rw_lock::tests::check_target_field_widths ... ok
+test rw_lock::tests::disabled_origin_runs_both_closures_without_a_report ... ok
+test rw_lock::tests::empty_tick_consumes_the_deadline_and_accumulators_saturate ... ok
+test rw_lock::tests::slow_driver_override_is_for_one_action_on_writes_only ... ok
+test rw_lock::tests::writer_marker_and_reader_overlap_have_distinct_zero_semantics ... ok
+test rw_lock::tests::both_map_representations_override_independently ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test rw_lock::tests::one_waiting_writer_can_overlap_two_reads ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test exempt_key_still_advances_window_and_clears_usage ... ok
+test facade_counts_rejections_without_consuming_the_global_allowance ... ok
+test twenty_byte_keys_cap_interval_refresh_and_use_strict_binary64_threshold ... ok
+test amount_and_product_saturate_and_unordered_threshold_does_not_alert ... ok
+test exact_limit_rejection_and_report_once_per_utc_bucket ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test absent_file_creates_default_without_reading_and_starts_at_epoch ... ok
+test changed_multiplier_is_used_on_the_first_charge_after_reset ... ok
+test initial_failures_retain_error_until_a_successful_read ... ok
+test failure_creating_default_is_fatal - should panic ... ok
+test metadata_errors_advance_cadence_but_only_success_advances_version ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test evm_batch_reserves_32_bytes_per_row_and_refunds_before_decoding_each_pair ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test connections::evm_kvs::tests::send_failure_stops_before_another_scan_or_done ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test connections::evm_kvs::tests::receive_total_includes_both_lengths_and_descriptors_before_submission ... ok
+test connections::evm_kvs::tests::initial_iterator_result_can_be_eof_error_or_mismatch ... ok
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test connections::evm_kvs::tests::cumulative_miss_rescans_inclusively_and_empty_key_is_a_real_cursor ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test connections::evm_kvs::tests::size_saturates_and_diagnostics_precede_both_rejections ... ok
+test connections::evm_kvs::tests::iterator_and_oversize_errors_discard_prefix_even_at_full_budget ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test abci_window_uses_utc_ten_minute_buckets_and_private_ipv4_exemption ... ok
+test reserved_addresses_bypass_capacity_and_are_excluded_when_recounting ... ok
+test admission_clips_but_preserves_the_file_value ... ok
+test rejection_tags_select_exact_diagnostics ... ok
+test admission_order_prevents_charging_rejected_requests ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test an_empty_batch_is_an_error_even_if_done_follows ... ok
+test compressed_size_is_checked_before_processing_the_block ... ok
+test failed_submission_stops_before_the_next_frame ... ok
+test corrupt_or_incomplete_next_frame_leaves_only_the_prior_batch_submitted ... ok
+test snapshot_submits_ordered_batches_then_yields_the_same_stream ... ok
+test wire_limit_applies_before_reading_payload_and_accepts_equality ... ok
+test decoded_length_budget_is_independent_of_the_wire_and_sender_limits ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test file_routes_and_retries_use_real_decoders ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test evm_pages_and_done_follow_the_greeting_on_the_admitted_stream ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+test empty_scan_ends_immediately_and_scan_error_sends_no_partial_page ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test admission_precedes_span_then_cache_and_bounds ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test timeout_link_and_successor_are_independent ... ok
+test response_caps_and_request_wire_limit ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_unsigned_saturation_edges_and_rejection_order ... ok
+test every_address_is_polled_and_only_successful_duplicates_replace ... ok
+test remote_hardfork_selects_window_lexicographically_and_consensus_max_is_independent ... ok
+test root_deadline_uses_rewrite_result_and_accepts_exact_equality ... ok
+test past_freeze_is_rejected_before_the_age_check - should panic ... ok
+test replacing_a_peer_at_and_above_the_tree_threshold_preserves_other_statuses ... ok
+test one_ip_exception_uses_input_length_before_deduplication ... ok
+test saturated_version_still_rewrites_round_and_empty_roots_do_not_select_validators ... ok
+test validators_ignore_age_and_retry_with_the_same_peers_and_a_fresh_map ... ok
+test raw_loopback_status_missing_wrong_variant_and_malformed_option ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test cli_parsing_and_node115_validators ... ok
+test node_port_exact_mapping_and_compression_exemption ... ok
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test errors_preserve_field_names_and_decode_order ... ok
+test two_claims_use_one_peer_row_and_last_release_removes_it ... ok
+test no_registry_still_requires_a_well_formed_greeting ... ok
+test four_prefixes_and_the_u32_tag_budget ... ok
+test checked_stream_reads_before_quorum_and_only_state_needs_quorum ... ok
+test first_flag_alone_charges_the_state_budget ... ok
+test restricted_listener_resolves_both_roles_after_verification ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.137s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+test_all_scope_is_node115_with_no_unearned_gates (test_node115_catalogue.CatalogueTests.test_all_scope_is_node115_with_no_unearned_gates) ... ok
+test_census_relaxed_match_uses_the_comparator_rule (test_node115_catalogue.CatalogueTests.test_census_relaxed_match_uses_the_comparator_rule) ... ok
+test_census_relocation_pointer_must_name_the_window_record (test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+test_completed_gate_requires_evidence (test_node115_catalogue.CatalogueTests.test_completed_gate_requires_evidence) ... ok
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite (test_node115_catalogue.CatalogueTests.test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite) ... ok
+test_index_coverage_counts_coincident_starts_independently_of_the_end (test_node115_catalogue.CatalogueTests.test_index_coverage_counts_coincident_starts_independently_of_the_end) ... ok
+test_multi_copy_windows_are_native_and_fully_explained (test_node115_catalogue.CatalogueTests.test_multi_copy_windows_are_native_and_fully_explained) ... ok
+test_old_target_cannot_enter_generated_scope (test_node115_catalogue.CatalogueTests.test_old_target_cannot_enter_generated_scope) ... ok
+test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes (test_node115_catalogue.CatalogueTests.test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes) ... ok
+test_relocation_field_rejections_cannot_widen_credit (test_node115_catalogue.CatalogueTests.test_relocation_field_rejections_cannot_widen_credit) ... ok
+test_rustc_195_std_windows_are_relocation_qualified_dependencies (test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies) ... ok
+test_vendored_crate_windows_are_own_crate_dependencies (test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies) ... ok
+test_wrong_owner_target_and_changed_evidence_rejected (test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 44.432s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+test_all_21_node_runtime_source_paths (test_node_runtime_115.TestNodeRuntime115.test_all_21_node_runtime_source_paths) ... ok
+test_all_7_node_port_jump_table_arms_and_ports (test_node_runtime_115.TestNodeRuntime115.test_all_7_node_port_jump_table_arms_and_ports) ... ok
+test_artifact_digest_pinned (test_node_runtime_115.TestNodeRuntime115.test_artifact_digest_pinned) ... ok
+test_packet_manifest_valid (test_node_runtime_115.TestNodeRuntime115.test_packet_manifest_valid) ... ok
+test_rodata_cli_config_and_build_stamp_anchors (test_node_runtime_115.TestNodeRuntime115.test_rodata_cli_config_and_build_stamp_anchors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.257s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+test_manifest_integrity (test_node_runtime_closure_115.TestNodeRuntimeClosure115.test_manifest_integrity) ... ok
+test_verify_self_test (test_node_runtime_closure_115.TestNodeRuntimeClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.252s
+
+OK
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

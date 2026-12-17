@@ -98,6 +98,20 @@ def widen(inp, out):
     Raises ValueError for an out-of-contract tag (model guard
     only; the binary itself performs no bounds check).
     """
+    # Both slots are raw byte buffers: list spellings refuse and a
+    # multi-byte-format memoryview is measured in underlying bytes,
+    # not elements. The output must be writable.
+    if not isinstance(inp, (bytes, bytearray, memoryview)):
+        raise ValueError("input slot must be a byte buffer")
+    inp = bytes(inp)
+    if not isinstance(out, (bytearray, memoryview)):
+        raise ValueError("output slot must be a writable byte buffer")
+    try:
+        out = memoryview(out).cast("B")
+    except (TypeError, ValueError):
+        raise ValueError("output slot must be a writable byte buffer")
+    if out.readonly:
+        raise ValueError("output slot must be a writable byte buffer")
     if len(inp) < 32:
         raise ValueError("input slot must expose 32 bytes")
     if len(out) < 24:

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_kvnode_b",
+ "bin_crate": "hl_r5kvb_bin",
+ "harness_crates": [
+  "hl_r5kvb_lib",
+  "hl_r5kvb_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_r5kvb_bin",
+ "description": "kvnode round 5 (b): BTreeSet::insert/remove and BTreeMap<K, ()>::insert over [u8; 20], (u8, u64), Option<u64>, (bool, u64) keys; remove/remove_entry/OccupiedEntry::remove contexts over u64/i64 keys with (u64, bool, [u8; 79]) values; [u8; 20]-keyed remove with 4-byte and String/Vec values; [u8; 32]-keyed remove_entry with 8-byte align-4 values; pop_first over 12- and 24-byte entries (niche keys, &str/Box<str>/Arc<str> values); range(RangeInclusive) over u64 keys; insert/entry over ZST keys with BTreeMap<String, Option<String>> and Box<dyn Any> values. Fn-pointer instantiation, one #[inline(never)] context per (K, V); Also instantiated: ops::<u64, (u64, f64)> (entry, VacantEntry::insert, every range kind, range_mut), rrg::<u64, (i64, u64)> (range over Range) and a Box<dyn Error + Send + Sync> value; default codegen-units.",
+ "build_minutes": 1
+}

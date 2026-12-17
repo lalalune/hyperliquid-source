@@ -15,7 +15,8 @@ The site helpers model only the two call sites: site 1
 (0x5f76388) passes the loaded pointer plus 0x18, but only when
 that pointer is nonzero, after zeroing the byte at the unshifted
 pointer + 0x321; site 2 (0x5fa1796) passes the object at
-[rsp + 0x30]. Caller semantics beyond the sites are not modelled.
+[rsp + 0x30]. Its empty arm tests the byte
+at [rsp + 0x70]. The loop exit bypasses this test.
 An unaligned or inverted range raises instead of being silently
 modelled, because the literal loop advances by 0x180 until the
 cursor equals end.
@@ -25,11 +26,17 @@ MASK64 = (1 << 64) - 1
 STEP = 0x180
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def element_visit_reset(obj, visit):
     """Apply the 0x5f6eac0 rule.
 
     ``obj`` maps field offsets to values; 0x00, 0x08 and 0x10 are
-    all read. Raises ValueError when any of them is absent, or
+    required. The first is write-only. Raises ValueError when any of them is absent, or
     when the range is not a non-negative multiple of 0x180.
     ``visit`` is called once per element pointer, in increasing
     order, and its return value is discarded. Returns the list of
@@ -39,14 +46,17 @@ def element_visit_reset(obj, visit):
     for offset in (0x00, 0x08, 0x10):
         if offset not in obj:
             raise ValueError("obj is missing field %#x" % offset)
-    begin = obj[0x08] & MASK64
-    end = obj[0x10] & MASK64
+    begin = _exact_int(obj[0x08], "begin") & MASK64
+    end = _exact_int(obj[0x10], "end") & MASK64
+    # Validate before any write: an unaligned/inverted range raises
+    # instead of being modelled, and must not leave field 0 already
+    # zeroed behind the exception. On a valid range field 0 is still
+    # stored before the first visit, as the routine does.
+    if begin != end and (end < begin or (end - begin) % STEP != 0):
+        raise ValueError("range is not a non-negative multiple of 0x180")
     obj[0x00] = 0
     if begin == end:
         return []
-    span = (end - begin) & MASK64
-    if end < begin or span % STEP != 0:
-        raise ValueError("range is not a non-negative multiple of 0x180")
     visited = []
     cursor = begin
     while cursor != end:
@@ -57,20 +67,27 @@ def element_visit_reset(obj, visit):
     return visited
 
 
-def site1_call_arg(loaded_pointer):
-    """Argument for the 0x5f76388 call site.
+def site1_call_arg(loaded_pointer, *, store_byte=None):
+    """Return the argument at 0x5f76388 or None for the null branch.
 
-    Returns None when the loaded pointer is zero (the caller jumps
-    away and never calls); otherwise the loaded pointer plus 0x18.
-    The caller also zeroes the byte at the unshifted pointer +
-    0x321 before the call; that byte is outside this routine's
-    object and is not modelled here.
+    A supplied store_byte(address, value) observes the write at
+    0x5f7637d before the caller adds 0x18. Addresses are qwords.
     """
-    if loaded_pointer == 0:
+    pointer = _exact_int(loaded_pointer, "loaded_pointer") & MASK64
+    if pointer == 0:
         return None
-    return (loaded_pointer + 0x18) & MASK64
+    if store_byte is not None:
+        store_byte((pointer + 0x321) & MASK64, 0)
+    return (pointer + 0x18) & MASK64
 
 
-def site2_call_arg(stack_object):
-    """Argument for the 0x5fa1796 call site: the object itself."""
-    return stack_object
+def site2_call_arg(stack_object, *, empty_arm_byte=None):
+    """Return the argument at 0x5fa1796 or None if the empty arm skips it.
+
+    Supply [rsp + 0x70] for the edge from 0x5fa15ba to 0x5fa1786.
+    The loop exit at 0x5fa15dc goes straight to the qword load at
+    0x5fa1791. Omit the byte for this path.
+    """
+    if empty_arm_byte is not None and _exact_int(empty_arm_byte, "empty_arm_byte") & 0xff:
+        return None
+    return _exact_int(stack_object, "stack_object") & MASK64

@@ -1,0 +1,233 @@
+//! Recurring POSIX transition classification, without TZ strings, files or locale state.
+
+const DAY: i64 = 86_400;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RuleDay {
+    JulianSkippingLeap(u16),
+    JulianZeroBased(u16),
+    /// Sunday is zero; week five means the last occurrence in the month.
+    MonthWeekday {
+        month: u8,
+        week: u8,
+        weekday: u8,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Transition {
+    pub day: RuleDay,
+    /// Civil seconds relative to rule midnight; may be negative or exceed one day.
+    pub seconds: i32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LocalOffset {
+    Gap,
+    Unique(i32),
+    /// Ordered by offset, from lower to higher.
+    Fold {
+        lower: i32,
+        higher: i32,
+    },
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct RecurringOffset {
+    standard: i32,
+    daylight: i32,
+    start: Transition,
+    end: Transition,
+}
+
+fn leap(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn months(year: i32) -> [i64; 12] {
+    [
+        31,
+        if leap(year) { 29 } else { 28 },
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+    ]
+}
+
+fn january_first(year: i32) -> i64 {
+    let before = i64::from(year) - 1;
+    365 * before + before.div_euclid(4) - before.div_euclid(100) + before.div_euclid(400) - 719_162
+}
+
+fn calendar_year(seconds: i64) -> Option<i32> {
+    let ce_days = i32::try_from(seconds.div_euclid(DAY) + 719_163).ok()?;
+    let date = node115_daycount_date::node115_date_from_ce_days(ce_days);
+    (date != 0).then_some((date as i32) >> 13)
+}
+
+impl RuleDay {
+    fn valid(self) -> bool {
+        match self {
+            Self::JulianSkippingLeap(n) => (1..=365).contains(&n),
+            Self::JulianZeroBased(n) => n <= 365,
+            Self::MonthWeekday {
+                month,
+                week,
+                weekday,
+            } => (1..=12).contains(&month) && (1..=5).contains(&week) && weekday <= 6,
+        }
+    }
+
+    /// Zero-based ordinal and nominal month index. A nonleap ordinal 365 rolls
+    /// into next January when projected to seconds, but has nominal month December.
+    fn date(self, year: i32) -> (i64, usize) {
+        let lengths = months(year);
+        let ordinal = match self {
+            Self::JulianSkippingLeap(n) => i64::from(n - 1) + i64::from(n >= 60 && leap(year)),
+            Self::JulianZeroBased(n) => i64::from(n),
+            Self::MonthWeekday {
+                month,
+                week,
+                weekday,
+            } => {
+                let index = usize::from(month - 1);
+                let prior_days = lengths[..index].iter().sum::<i64>();
+                let first = (january_first(year) + prior_days + 4).rem_euclid(7);
+                let mut day = (i64::from(weekday) - first).rem_euclid(7) + 7 * i64::from(week - 1);
+                if day >= lengths[index] {
+                    day -= 7;
+                }
+                return (prior_days + day, index);
+            }
+        };
+        let mut cumulative = 0;
+        for (i, length) in lengths.into_iter().enumerate() {
+            cumulative += length;
+            if ordinal < cumulative {
+                return (ordinal, i);
+            }
+        }
+        (ordinal, 11)
+    }
+}
+
+impl Transition {
+    fn valid(self) -> bool {
+        self.day.valid() && i64::from(self.seconds).abs() < 7 * DAY
+    }
+
+    fn civil(self, year: i32) -> (i64, usize) {
+        let (ordinal, month) = self.day.date(year);
+        (
+            (january_first(year) + ordinal) * DAY + i64::from(self.seconds),
+            month,
+        )
+    }
+}
+
+impl RecurringOffset {
+    /// Offsets are seconds east of UTC, subject to the fixed-offset bound.
+    pub fn new(standard: i32, daylight: i32, start: Transition, end: Transition) -> Option<Self> {
+        let valid_offset = |offset: i32| i64::from(offset).abs() < DAY;
+        (valid_offset(standard) && valid_offset(daylight) && start.valid() && end.valid())
+            .then_some(Self {
+                standard,
+                daylight,
+                start,
+                end,
+            })
+    }
+
+    fn utc_transitions(self, year: i32) -> (i64, i64) {
+        (
+            self.start.civil(year).0 - i64::from(self.standard),
+            self.end.civil(year).0 - i64::from(self.daylight),
+        )
+    }
+
+    /// Select an offset from an absolute Unix second within the packed calendar's range.
+    pub fn offset_at_utc(self, seconds: i64) -> Option<i32> {
+        let year = calendar_year(seconds)?;
+        let (start, end) = self.utc_transitions(year);
+        let daylight = if start <= end {
+            let (s, e) = if seconds < start {
+                self.utc_transitions(year - 1)
+            } else if seconds >= end {
+                self.utc_transitions(year + 1)
+            } else {
+                (start, end)
+            };
+            (s..e).contains(&seconds)
+        } else if seconds < end {
+            let (s, e) = self.utc_transitions(year - 1);
+            seconds >= s || seconds < e
+        } else if seconds >= start {
+            let (s, e) = self.utc_transitions(year + 1);
+            seconds < e || seconds >= s
+        } else {
+            false
+        };
+        Some(if daylight {
+            self.daylight
+        } else {
+            self.standard
+        })
+    }
+
+    /// Classify a wall-clock second projected on the Unix civil calendar,
+    /// before applying an offset. This is not the inverse of `offset_at_utc`:
+    /// the selected native helper includes both endpoints of its fold interval.
+    pub fn offset_at_local(self, civil_seconds: i64) -> Option<LocalOffset> {
+        let year = calendar_year(civil_seconds)?;
+        if self.standard == self.daylight {
+            return Some(LocalOffset::Unique(self.standard));
+        }
+        let (start, start_month) = self.start.civil(year);
+        let (end, end_month) = self.end.civil(year);
+        let rising_at_start = self.standard < self.daylight;
+        let (rise, fall, low, high) = if rising_at_start {
+            (start, end, self.standard, self.daylight)
+        } else {
+            (end, start, self.daylight, self.standard)
+        };
+        let rise_after = rise + i64::from(high - low);
+        let fall_after = fall - i64::from(high - low);
+        let fold = LocalOffset::Fold {
+            lower: low,
+            higher: high,
+        };
+        let t = civil_seconds;
+        // The native civil selector compares nominal months, including ties.
+        let rise_first = rising_at_start == (start_month < end_month);
+        Some(if rise_first {
+            if t <= rise {
+                LocalOffset::Unique(low)
+            } else if t < rise_after {
+                LocalOffset::Gap
+            } else if t < fall_after {
+                LocalOffset::Unique(high)
+            } else if t <= fall {
+                fold
+            } else {
+                LocalOffset::Unique(low)
+            }
+        } else if t < fall_after {
+            LocalOffset::Unique(high)
+        } else if t <= fall {
+            fold
+        } else if t < rise {
+            LocalOffset::Unique(low)
+        } else if t < rise_after {
+            LocalOffset::Gap
+        } else {
+            LocalOffset::Unique(high)
+        })
+    }
+}

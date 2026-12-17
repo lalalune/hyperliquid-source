@@ -6,17 +6,20 @@
 //! - `0x3d4c7c0..0x3d4d420`, `0x57c58d0..0x57c6530` (`db_hub.rs:51:18`: 29-kind 3-shard routing + `.data.rel.ro 0x6479df0`)
 //! - `0x1692ca0..0x1692fe9` (`db_hub.rs:62/66/68`)
 
+pub mod snapshot_key;
+pub mod storage_scan;
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Default `DbHub` root suffix formatted relative to `STATIC_CONFIG.home_dir` (`0x4e33f70`, `.rodata 0x443e3b`).
+/// Default `DbHub` root suffix formatted relative to `STATIC_CONFIG.cham_dir` (+0x18) (`0x4e33f70`, `.rodata 0x443e3b`).
 pub const DEFAULT_DB_HUB_SUBDIR: &str = "hyperliquid_data/db_hub";
 
-/// Build `{home_dir}/hyperliquid_data/db_hub` matching `db/src/db_hub.rs:25:38` (`0x4e33ef0`).
-pub fn default_db_hub_path(home_dir: &Path) -> PathBuf {
-    home_dir.join(DEFAULT_DB_HUB_SUBDIR)
+/// Build `{cham_dir}/hyperliquid_data/db_hub` matching `db/src/db_hub.rs:25:38` (`0x4e33ef0`).
+pub fn default_db_hub_path(cham_dir: &Path) -> PathBuf {
+    cham_dir.join(DEFAULT_DB_HUB_SUBDIR)
 }
 
 pub use node115_db_hub_byte_key::{LayoutError, Lookup as ByteKeyLookup, Node as ByteKeyNode, lookup as byte_key_lookup};
@@ -40,7 +43,7 @@ pub enum DbKind {
     FundingLedgerUpdates = 1,
     NonFundingLedgerUpdates = 2,
     BoleInterest = 3,
-    KindPs = 4,
+    PortfolioSamples = 4,
     UserFills = 5,
     AssetTrades = 6,
     LegacyRewardHistory = 7,
@@ -61,19 +64,37 @@ pub enum DbKind {
     EvmBlockNumbers = 22,
     EvmBlocks = 23,
     SettledOutcomes = 24,
-    KindSq = 25,
+    SettledQuestions = 25,
     EvmStateAccounts = 26,
     EvmStateContracts = 27,
     EvmStateStorage = 28,
 }
 
 impl DbKind {
+    // Earlier projections exposed the two prefixes before the names were recovered.
+    #[allow(non_upper_case_globals)]
+    pub const KindPs: Self = Self::PortfolioSamples;
+    #[allow(non_upper_case_globals)]
+    pub const KindSq: Self = Self::SettledQuestions;
+
+    /// Relative name passed to the daily writer before hourly conversion.
+    /// `aws_name` is the configuration byte at +0x48. This is independent
+    /// of shard selection: ExplorerUserTxs shares shard 1 but has no writer.
+    pub fn dhs_writer_name(self, aws_name: u8) -> Option<String> {
+        if !matches!(self, Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks)
+            || matches!(aws_name, 10 | 19..=26 | 32)
+        {
+            return None;
+        }
+        Some(format!("dhs/{self:?}"))
+    }
+
     pub const ALL: [Self; 29] = [
         Self::Candle,
         Self::FundingLedgerUpdates,
         Self::NonFundingLedgerUpdates,
         Self::BoleInterest,
-        Self::KindPs,
+        Self::PortfolioSamples,
         Self::UserFills,
         Self::AssetTrades,
         Self::LegacyRewardHistory,
@@ -94,20 +115,20 @@ impl DbKind {
         Self::EvmBlockNumbers,
         Self::EvmBlocks,
         Self::SettledOutcomes,
-        Self::KindSq,
+        Self::SettledQuestions,
         Self::EvmStateAccounts,
         Self::EvmStateContracts,
         Self::EvmStateStorage,
     ];
 
-    /// Exact 2-byte RocksDB key prefix loaded from `0x6479df0[kind * 8]` (`.rodata 0x7bd4ed`).
+    /// Exact 2-byte RocksDB key prefix loaded from `0x6479df0[kind * 8]` or `0x64b1038[kind * 8]`.
     pub const fn prefix_bytes(self) -> &'static [u8; 2] {
         match self {
             Self::Candle => b"cA",
             Self::FundingLedgerUpdates => b"lu",
             Self::NonFundingLedgerUpdates => b"nf",
             Self::BoleInterest => b"bi",
-            Self::KindPs => b"Ps",
+            Self::PortfolioSamples => b"Ps",
             Self::UserFills => b"uf",
             Self::AssetTrades => b"aT",
             Self::LegacyRewardHistory => b"rh",
@@ -128,7 +149,7 @@ impl DbKind {
             Self::EvmBlockNumbers => b"En",
             Self::EvmBlocks => b"Eb",
             Self::SettledOutcomes => b"so",
-            Self::KindSq => b"sq",
+            Self::SettledQuestions => b"sq",
             Self::EvmStateAccounts => b"Ea",
             Self::EvmStateContracts => b"Ec",
             Self::EvmStateStorage => b"Es",
@@ -259,6 +280,18 @@ impl OfflineDbHub {
         key: &[u8],
     ) -> Option<Result<DecodedStorageValue, InvalidValue>> {
         self.get(namespace, key).map(decode_storage_value)
+    }
+
+    /// Read block keys in a caller-selected namespace. The reader receives
+    /// the prefix dynamically, so no particular DbKind is assumed here.
+    pub fn block_table(
+        &self,
+        namespace: u8,
+        prefix: Vec<u8>,
+    ) -> Option<crate::block_reader::BlockTable<'_>> {
+        self.namespaces
+            .get(&namespace)
+            .map(|entries| crate::block_reader::BlockTable::new(prefix, entries))
     }
 
     pub fn namespace_count(&self) -> usize {

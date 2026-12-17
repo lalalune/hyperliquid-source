@@ -39,8 +39,21 @@ FORMS = [
 ]
 
 
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError(f"{name} must be a byte buffer")
+    return bytes(value)
+
+
+def _exact(value, bits, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
 def decode(body):
     """Strictly match each entire instruction and validate the sole branch target."""
+    body = _bytes_like(body, "body")
     pos = 0
     rows = []
     for raw, text in FORMS:
@@ -58,7 +71,13 @@ def decode(body):
 
 def direct_refs(data, text, target=START):
     """Scan every byte, including unaligned bytes; candidates are not proven callers."""
-    lo, hi = text['offset'], text['offset'] + text['size']
+    if isinstance(data, memoryview):
+        data = bytes(data)
+    offset = _exact(text['offset'], 64, 'offset')
+    size = _exact(text['size'], 64, 'size')
+    address = _exact(text['address'], 64, 'address')
+    target = _exact(target, 64, 'target')
+    lo, hi = offset, offset + size
     out = []
     for opcode in (b'\xe8', b'\xe9'):
         p = lo
@@ -66,7 +85,7 @@ def direct_refs(data, text, target=START):
             p = data.find(opcode, p, hi - 4)
             if p < 0:
                 break
-            va = text['address'] + p - lo
+            va = address + p - lo
             dest = va + 5 + struct.unpack_from('<i', data, p + 1)[0]
             if dest == target:
                 out.append({'address': va, 'opcode': opcode.hex(), 'target': dest})
@@ -115,14 +134,24 @@ def inspect(data, authenticate=True):
 
 def model(index, slots):
     """Independent raw-slot model; returns status and updated list without mutation."""
-    if not 0 <= index < 2**64:
+    if isinstance(index, bool) or not isinstance(index, int):
         raise ValueError('index must be u64')
+    # Index is the qword at [rdi+0x30] (mov rax,[rdi+0x30]):
+    # read it at native qword width.
+    index &= (1 << 64) - 1
     result = list(slots)
     if index < 4 or index > 1023:
         return 45, index, result
-    if len(result) <= index or any(len(x) != 32 for x in result):
+    if len(result) <= index:
         raise ValueError('need complete 32-byte slots through index')
-    result[index] = result[index - 4]
+    # Only the source slot four back is read (two 16-byte movups);
+    # every other slot, including the overwritten destination, is
+    # unread. The source is 32 raw bytes, measured in underlying
+    # bytes for multi-byte-format memoryviews.
+    source = _bytes_like(result[index - 4], 'source slot')
+    if len(source) != 32:
+        raise ValueError('need complete 32-byte slots through index')
+    result[index] = source
     return 0, index + 1, result
 
 

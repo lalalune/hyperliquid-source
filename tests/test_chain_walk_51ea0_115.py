@@ -58,7 +58,35 @@ def chain(slots):
     return head
 
 
+def native_width_exactness():
+    # Gate fields, sentinel/node slots and temp capacity are
+    # qwords: bool must not alias 1; field_0x420 stays unread
+    # when field_0x418 is nonzero.
+    for fn in (lambda: TempString("p", True, False),
+               lambda: run(bytearray(16),
+                           source_with(chain([SENTINEL]), f418=True)),
+               lambda: run(bytearray(16),
+                           source_with(chain([SENTINEL]), f418=0,
+                                       f420=True)),
+               lambda: run(bytearray(16),
+                           source_with(chain([True]))),
+               lambda: run(bytearray(16),
+                           source_with(chain([SENTINEL])),
+                           sentinel=True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    check("field_0x420 unread when 0x418 nonzero",
+          run(bytearray(16),
+              source_with(chain([0x2222]), f418=1, f420=True))[0]
+          == "returned")
+
+
 def main():
+    native_width_exactness()
     check("sentinel address constant", SENTINEL_ADDRESS == 0x64ED1B8)
     check("max nodes constant", MAX_NODES == 5)
 
@@ -134,6 +162,39 @@ def main():
         check("short chain raises", False)
     except ValueError:
         check("short chain raises", True)
+
+    # 8. Gate fields and vtable slots are qwords: values that
+    # truncate to the compared qword take the binary's arm.
+    dest = bytearray(b"\xaa" * 16)
+    _r, events, calls = run(dest, source_with(chain([9]), 2 ** 64, 0))
+    check("gate qword wrap zero path", calls == []
+          and events == ["zero path: destination bytes 0-5, 8-15 zeroed"])
+    _r, _e, calls = run(bytearray(16),
+                        source_with(chain([SENTINEL + 2 ** 64, 7])))
+    check("slot qword wrap equals sentinel",
+          calls[-1] == ("virtual", "n1", "heap-ptr"))
+
+    # 9. A throwing virtual call still disposes the temp: the
+    # landing pad runs _M_dispose and resumes unwinding, for both
+    # the heap and inline temp forms.
+    for inline, tail in ((False, "delete temp pointer size 8"),
+                         (True, "temp inline: no free")):
+        events = []
+
+        def setup2_form(slot, value, inline=inline):
+            return TempString("ptr", 7, inline)
+
+        def virtual_throws(dst, node, temp):
+            raise RuntimeError("virtual threw")
+
+        try:
+            chain_walk(bytearray(16), source_with(chain([3])), SENTINEL,
+                       lambda a, s: "v", setup2_form,
+                       virtual_throws, events)
+            check("virtual throw propagates", False)
+        except RuntimeError:
+            check("virtual throw propagates", True)
+        check("virtual throw disposes temp", events[-1] == tail)
 
     print("%d checks pass" % len(CHECKS))
 

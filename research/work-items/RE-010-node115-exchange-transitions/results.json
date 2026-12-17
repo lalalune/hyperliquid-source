@@ -1,0 +1,138 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "controls": {
+    "boundary_first_differences": {
+      "0x2be1f42": 0,
+      "0x2be65ae": 19,
+      "0x2c59393": 2,
+      "0x2c5965f": 11
+    },
+    "wrong_bucket_branch": [
+      "16728 1 4294967",
+      "16728 0 1"
+    ],
+    "stride_first_difference": 1,
+    "subsecond_changed": true,
+    "end_first_differences": {
+      "0x2c718db": 1,
+      "0x2c71c12": 2
+    }
+  },
+  "maintenance": {
+    "cases": {
+      "maintenance": 384
+    },
+    "mismatches": 0,
+    "sha256": {
+      "maintenance.input": "fa265c5cbb1e4893176197335885695ff58fef9186255592dd7533e61dca01e0",
+      "maintenance.target": "c0724ebf49f30e4cdea7c18777fcf9e422be11ecea45bf7a98f16e4ae495f588",
+      "maintenance.rust": "c0724ebf49f30e4cdea7c18777fcf9e422be11ecea45bf7a98f16e4ae495f588"
+    }
+  },
+  "oracle": {
+    "cases": {
+      "oracle": 2048
+    },
+    "mismatches": 0,
+    "sha256": {
+      "oracle.input": "beb6d648ffc3614f654a8f4c2ee4fe3f1d32f26892fabba4902f33083e218ee7",
+      "oracle.target": "9eff51447bb4606f9a8df7591151fc516ba583df9a8d5dc74565f57c55be7a33",
+      "oracle.rust": "9eff51447bb4606f9a8df7591151fc516ba583df9a8d5dc74565f57c55be7a33"
+    }
+  },
+  "stake": {
+    "cases": {
+      "stake": 1600
+    },
+    "mismatches": 0,
+    "sha256": {
+      "stake.input": "9f4d4f467f10a29648201bc772f0526f1f2adbf8fd1cf88812c64fc5e69bf49c",
+      "stake.target": "3fd72465c3783ce39013357fba01839c4047872c52311f7c2f52f3c7f03fe41e",
+      "stake.rust": "3fd72465c3783ce39013357fba01839c4047872c52311f7c2f52f3c7f03fe41e"
+    }
+  },
+  "cooldown": {
+    "cases": {
+      "cooldown": 5100
+    },
+    "mismatches": 0,
+    "sha256": {
+      "cooldown.input": "f8507dcf8f580923be98b85c8572d13f65aff2a285e464a23bc38f1adbb4aa07",
+      "cooldown.target": "f770d983860e3901334fa8b2d7071b03956ff34b6343ae72ad8d0e7f90c564e1",
+      "cooldown.rust": "f770d983860e3901334fa8b2d7071b03956ff34b6343ae72ad8d0e7f90c564e1"
+    }
+  },
+  "ending": {
+    "cases": {
+      "end": 512
+    },
+    "mismatches": 0,
+    "sha256": {
+      "ending.input": "3a64e0bf5bd735c778a56d1b0cd8c65c7e26bba4a99d8ef11add44f5e6a9059a",
+      "ending.target": "96ec0792b6cacdd2874cc5970460a851b3a5b4a4979b8d4b7522e90703166286",
+      "ending.rust": "96ec0792b6cacdd2874cc5970460a851b3a5b4a4979b8d4b7522e90703166286"
+    }
+  },
+  "guards": {
+    "cases": {
+      "guard": 1176
+    },
+    "mismatches": 0,
+    "sha256": {
+      "guards.input": "f6493606686d02b4defd6fc8193bf588541695e986f8a049fe0143a5d8e3aff4",
+      "guards.target": "ae9207927fc410fa0685a4eca928e312d9a50061ce6afa639e59cdbac52abea5",
+      "guards.rust": "ae9207927fc410fa0685a4eca928e312d9a50061ce6afa639e59cdbac52abea5"
+    }
+  },
+  "distribution": {
+    "cases": {
+      "distribution": 400
+    },
+    "mismatches": 0,
+    "sha256": {
+      "distribution.input": "4783377f7f6b8798aef118baa2fc404cf7fd9852b395a2d5ccef7e1f0b0fd707",
+      "distribution.target": "1c48f0ac2f5e3de4b4c500c8246fc4d102bdd4a410e4b858691786bc04a76ed6",
+      "distribution.rust": "1c48f0ac2f5e3de4b4c500c8246fc4d102bdd4a410e4b858691786bc04a76ed6"
+    }
+  },
+  "reads": {
+    "cases": {
+      "scaled": 2369,
+      "equity": 2369,
+      "delta": 4738,
+      "bps": 2369,
+      "float": 2369,
+      "rate_bps": 2369,
+      "rate_float": 2369
+    },
+    "mismatches": 0,
+    "sha256": {
+      "reads.input": "f6f25eb2a3be2fea45b318094abb67b6c997d5b475850e82c26326f61a930393",
+      "reads.target": "c20540c8a7e15eb681caf680b6cfd9df7cfc356b0364acd515ff613fac7d52d8",
+      "reads.rust": "c20540c8a7e15eb681caf680b6cfd9df7cfc356b0364acd515ff613fac7d52d8"
+    }
+  },
+  "accruals": {
+    "cases": {
+      "accrue": 11636
+    },
+    "mismatches": 0,
+    "sha256": {
+      "accruals.input": "1d3ab8d16a081af2567344452059d41ff80f632ac77d8f80b59fbd9ae2d04937",
+      "accruals.target": "42cd745a3f8ddf403361a18fd77e21d5bf3ee1937cfffd525d1b850488914120",
+      "accruals.rust": "42cd745a3f8ddf403361a18fd77e21d5bf3ee1937cfffd525d1b850488914120"
+    }
+  },
+  "nonces": {
+    "cases": {
+      "nonce": 4500
+    },
+    "mismatches": 0,
+    "sha256": {
+      "nonces.input": "bbe1d50b5f762fc87e6898ceb0ce7e4bc7737ce44466b4d34fc2911aa8f3515b",
+      "nonces.target": "6d719b93f17b9f93d06e4459f65870c5ab896dbd396f51905cdee0ca9c14f90a",
+      "nonces.rust": "6d719b93f17b9f93d06e4459f65870c5ab896dbd396f51905cdee0ca9c14f90a"
+    }
+  },
+  "comparisons": 46308
+}

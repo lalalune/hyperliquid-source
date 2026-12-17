@@ -134,22 +134,81 @@ INNERS = {"put": 0x5FBF0B0, "delete": 0x5FBFF40,
           "merge": 0x5FC3B00}
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
+def _bytes(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
+def _ts_size(value):
+    # Timestamp size is a size_t count at +0x28.
+    if type(value) is not int or value < 0:
+        raise ValueError("timestamp size must be an exact count")
+    return value & ((1 << 64) - 1)
+
+
+def _exact_op(op):
+    # The operation is one of the five pinned names. Membership
+    # alone is shape-blind: a str subclass spelling "put" aliases
+    # the pinned op (and is recorded as-is in dispatches), and an
+    # unhashable spelling raises TypeError instead of the model's
+    # ValueError.
+    if type(op) is not str or op not in RECORD_TYPES:
+        raise ValueError("unknown operation %r" % (op,))
+    return op
+
+
+def _slice_data(value, name):
+    # A Slice is the {ptr, len} view itself: exact type, read
+    # once into a snapshot. A subclass could override __len__ or
+    # make .data a property, so the gate/resolver length check
+    # and the bytes actually appended could disagree.
+    if type(value) is not Slice:
+        raise ValueError("%s must be an exact Slice" % name)
+    return _bytes(value.data, name)
+
+
 class Status:
     """The 16-byte Status: code u16 +0x00, subcode u32 +0x02,
     message pointer +0x08 (modelled as a str or None)."""
 
     def __init__(self, code=OK, subcode=0, message=None):
-        self.code = code
-        self.subcode = subcode
-        self.message = message
+        self.code = _exact(code, "status code", 0xFFFF)
+        self.subcode = _exact(subcode, "status subcode", 0xFFFFFFFF)
+        self.message = (None if message is None
+                        else _text(message, "status message"))
 
     def ok(self):
-        return self.code == OK
+        return _exact(self.code, "status code", 0xFFFF) == OK
 
     def copy(self):
         # The wrappers deep-copy a failure message (strdup helper).
         return Status(self.code, self.subcode,
-                      None if self.message is None else str(self.message))
+                      None if self.message is None
+                      else _text(self.message, "status message"))
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, message=%r)" % (
@@ -157,14 +216,14 @@ class Status:
 
 
 def invalid_argument(message):
-    return Status(INVALID_ARGUMENT, 0, message)
+    return Status(INVALID_ARGUMENT, 0, _text(message, "message"))
 
 
 class Slice:
     """A {ptr, len} view; the model holds the bytes directly."""
 
     def __init__(self, data=b""):
-        self.data = bytes(data)
+        self.data = _bytes(data, "slice data")
 
     def __len__(self):
         return len(self.data)
@@ -175,8 +234,8 @@ class Slice:
 
 def nibble(value):
     """The 0x61c7da0 helper: 0-9 -> '0'+n, else 'A'+n-10."""
-    if not 0 <= value <= 15:
-        raise ValueError("nibble out of range: %r" % value)
+    if type(value) is not int or not 0 <= value <= 15:
+        raise ValueError("nibble out of range: %r" % (value,))
     if value <= 9:
         return chr(ord("0") + value)
     return chr(ord("A") + value - 10)
@@ -185,8 +244,10 @@ def nibble(value):
 def hex_or_copy(data, hex_flag):
     """The 0x61c7e30 helper: hex_flag 0 copies the bytes
     verbatim; nonzero returns UPPERCASE hex, high nibble first."""
-    data = bytes(data)
-    if not hex_flag:
+    data = _bytes(data, "hex data")
+    if type(hex_flag) is bool:
+        hex_flag = int(hex_flag)
+    if _exact(hex_flag, "hex flag", 0xFF) == 0:
         return data
     out = []
     for byte in data:
@@ -202,7 +263,9 @@ class Resolved:
     always-OK stub 0x5d48400, or a callable)."""
 
     def __init__(self, ts_size, slot_c8=OK_STUB):
-        self.ts_size = ts_size
+        self.ts_size = _ts_size(ts_size)
+        if not callable(slot_c8):
+            slot_c8 = _exact(slot_c8, "slot 0xc8")
         self.slot_c8 = slot_c8
 
 
@@ -215,21 +278,26 @@ class Factory:
 
     def __init__(self, resolved, name="", low=b"",
                  default_ts_size=None):
+        if not isinstance(resolved, Resolved):
+            raise ValueError("resolved must be a Resolved object")
         self.resolved = resolved
-        self.name = name
-        self.low = bytes(low)
-        self.default_ts_size = (resolved.ts_size
-                                if default_ts_size is None
-                                else default_ts_size)
+        self.name = _text(name, "column family name")
+        self.low = _bytes(low, "low watermark")
+        self.default_ts_size = _ts_size(
+            resolved.ts_size if default_ts_size is None
+            else default_ts_size)
 
     def describe(self):
+        if not isinstance(self.resolved, Resolved):
+            raise ValueError("resolved must be a Resolved object")
+        _ts_size(self.resolved.ts_size)
         return self.resolved
 
     def cf_name(self):
-        return self.name
+        return _text(self.name, "column family name")
 
     def low_string(self):
-        return self.low
+        return _bytes(self.low, "low watermark")
 
 
 class CfObj:
@@ -238,42 +306,54 @@ class CfObj:
     slot 0x18 returns the CF id."""
 
     def __init__(self, ts_size, cf_id=0):
-        self.ts_size = ts_size
-        self.cf_id = cf_id
+        self.ts_size = _ts_size(ts_size)
+        self.cf_id = _cf_id(cf_id)
 
     def describe(self):
+        _ts_size(self.ts_size)
         return self
 
     def cf_id_of(self):
-        return self.cf_id
+        return _cf_id(self.cf_id)
 
 
 def gate(factory, ts_slice, flag):
     """The gate 0x5e882b0(out, factory, ts_slice, flag)."""
     if factory is None:
         return invalid_argument(NO_CF_HANDLE_MSG)
+    if not isinstance(factory, Factory):
+        raise ValueError("gate needs a Factory and a timestamp Slice")
     resolved = factory.describe()
-    ts = resolved.ts_size
+    ts = _ts_size(resolved.ts_size)
     if ts == 0:
         return invalid_argument(
             NO_TIMESTAMP_PREFIX + factory.cf_name() +
             NO_TIMESTAMP_SUFFIX)
-    if ts != len(ts_slice):
+    ts_data = _slice_data(ts_slice, "timestamp slice")
+    if ts != len(ts_data):
         return invalid_argument(
-            "%s%d, %d given" % (TS_MISMATCH_PREFIX, ts, len(ts_slice)))
+            "%s%d, %d given" % (TS_MISMATCH_PREFIX, ts, len(ts_data)))
+    if type(flag) is bool:
+        flag = int(flag)
+    flag = _exact(flag, "gate flag", 0xFF)
     if not flag:
         return Status()
     low = factory.low_string()
     if len(low) == 0:
         return Status()
     slot = resolved.slot_c8
-    if slot == OK_STUB:
-        return Status()
+    if not callable(slot):
+        if _exact(slot, "slot 0xc8") == OK_STUB:
+            return Status()
+        raise ValueError("slot 0xc8 must be callable or the OK stub")
     result = slot(resolved, ts_slice, low)
-    if result >= 0:
+    if type(result) is not int:
+        raise ValueError("validator must return an exact integer")
+    # 0x5e88d43 tests EAX, then jns checks bit 31.
+    if (result & 0x80000000) == 0:
         return Status()
     return invalid_argument(
-        READ_TS_PREFIX + hex_or_copy(ts_slice.data, 1).decode("ascii") +
+        READ_TS_PREFIX + hex_or_copy(ts_data, 1).decode("ascii") +
         READ_TS_SUFFIX + hex_or_copy(low, 1).decode("ascii"))
 
 
@@ -281,19 +361,31 @@ def resolve(cf_obj, ts_slice):
     """The resolver 0x5fb6910(out, cf_obj, ts_slice)."""
     if cf_obj is None:
         return invalid_argument(NO_CF_HANDLE_MSG)
+    if not isinstance(cf_obj, CfObj):
+        raise ValueError("resolver needs a CfObj and a timestamp Slice")
     resolved = cf_obj.describe()
-    ts = resolved.ts_size
+    ts = _ts_size(resolved.ts_size)
     if ts == 0:
         return invalid_argument(TS_DISABLED_MSG)
-    if ts != len(ts_slice):
+    ts_data = _slice_data(ts_slice, "timestamp slice")
+    if ts != len(ts_data):
         return invalid_argument(TS_SIZE_MISMATCH_MSG)
     return Status()
 
 
+def _cf_id(value):
+    # A cf id is an unsigned dword argument, not a stored field:
+    # negative spellings refuse instead of wrapping huge.
+    if type(value) is int and value < 0:
+        raise ValueError("column family id must not be negative")
+    return _exact(value, "column family id", 0xFFFFFFFF)
+
+
 def put_varint32(value):
     """Unsigned LEB128, as the inner appenders encode lengths."""
-    if value < 0:
+    if type(value) is int and value < 0:
         raise ValueError("varint32 of negative value")
+    value = _exact(value, "varint32 value", 0xFFFFFFFF)
     out = bytearray()
     while True:
         byte = value & 0x7F
@@ -314,43 +406,74 @@ class WriteBatch:
 
     def __init__(self, ts_size=0, protector=None):
         self.rep = bytearray(b"\x00" * 12)
-        self.ts_size = ts_size
+        self.ts_size = _ts_size(ts_size)
         self.protector = protector
         self.flag_22 = 0
         self.destroyed = False
         self.records = []
 
+    def _live(self):
+        if type(self.destroyed) is not bool:
+            raise ValueError("batch destroyed flag must be exact")
+        if self.destroyed:
+            raise ValueError("batch already destroyed")
+        return self
+
+    def _rep(self):
+        if type(self.rep) is not bytearray or len(self.rep) < 12:
+            raise ValueError("batch rep must hold the 12-byte header")
+        return self.rep
+
     def sequence(self):
-        return int.from_bytes(self.rep[0:8], "little")
+        return int.from_bytes(self._rep()[0:8], "little")
 
     def count(self):
-        return int.from_bytes(self.rep[8:12], "little")
+        return int.from_bytes(self._rep()[8:12], "little")
 
     def append_record(self, op, cf_id, key_parts, value_parts=None,
                       end_parts=None):
         """The inner appender's pinned record shape (the
         length-encoding, count bump and hash epilogue are the
         inner's internals; the model records the parts)."""
+        # Op, cf id and every part validate before rep_ or the
+        # record count moves.
+        op = _exact_op(op)
+        cf_id = _cf_id(cf_id)
+        def joined(parts, name):
+            # Parts are the pinned Slice-parts array: an exact
+            # list/tuple of exact Slices. A dict/generator/other
+            # iterable would alias the array (consuming a
+            # generator, reading dict keys) instead of refusing.
+            if type(parts) not in (list, tuple):
+                raise ValueError("%s parts are required" % name)
+            return b"".join(
+                _slice_data(part, name + " part") for part in parts)
+        key = joined(key_parts, "key")
+        value = joined(value_parts, "value") \
+            if op in ("put", "merge") else None
+        end = joined(end_parts, "end key") \
+            if op == "deleterange" else None
+        self._live()
+        self._rep()
+        if type(self.records) is not list:
+            raise ValueError("records must be the exact record list")
         default, with_cf = RECORD_TYPES[op]
         type_byte = with_cf if cf_id != 0 else default
         record = bytearray()
         record.append(type_byte)
         if cf_id != 0:
             record += put_varint32(cf_id)
-        key = b"".join(p.data for p in key_parts)
         record += put_varint32(len(key))
         record += key
-        if op in ("put", "merge"):
-            value = b"".join(p.data for p in value_parts)
+        if value is not None:
             record += put_varint32(len(value))
             record += value
-        elif op == "deleterange":
-            end = b"".join(p.data for p in end_parts)
+        elif end is not None:
             record += put_varint32(len(end))
             record += end
         self.rep += record
         self.records.append(bytes(record))
-        count = self.count() + 1
+        count = (self.count() + 1) & 0xFFFFFFFF
         self.rep[8:12] = count.to_bytes(4, "little")
         return bytes(record)
 
@@ -364,11 +487,28 @@ def middle(op, batch, cf_obj, key1, ts_slice, extra=None):
     append one record to the impl's batch. Returns
     (status, record|None). extra is the value slice
     (put/merge) or the end-key slice (deleterange)."""
+    op = _exact_op(op)
+    if not isinstance(batch, WriteBatch):
+        raise ValueError("middle needs a WriteBatch and key Slice")
+    batch._live()
     status = resolve(cf_obj, ts_slice)
     if not status.ok():
         return status, None
+    _slice_data(key1, "key slice")
+    if op in ("put", "merge", "deleterange"):
+        _slice_data(extra, "extra slice")
+    batch._rep()
+    if type(batch.records) is not list:
+        raise ValueError("records must be the exact record list")
+    # All five middles store +0x22 before the +0x18 id callback.
+    # Restore it only on refusal of a malformed model id.
+    previous = batch.flag_22
     batch.flag_22 = 1
-    cf_id = cf_obj.cf_id_of()
+    try:
+        cf_id = _cf_id(cf_obj.cf_id_of())
+    except ValueError:
+        batch.flag_22 = previous
+        raise
     key_parts = [key1, ts_slice]
     if op in ("put", "merge"):
         record = batch.append_record(op, cf_id, key_parts, [extra])
@@ -389,7 +529,15 @@ class DbStub:
         self.dispatches = []
 
     def write(self, out, batch, op):
-        self.dispatches.append((op, bytes(batch.rep), batch.ts_size))
+        op = _exact_op(op)
+        if not isinstance(out, Status) \
+                or not isinstance(batch, WriteBatch):
+            raise ValueError("dispatch needs Status/WriteBatch/op")
+        batch._live()
+        if type(self.dispatches) is not list:
+            raise ValueError("dispatches must be the exact list")
+        self.dispatches.append(
+            (op, bytes(batch._rep()), _ts_size(batch.ts_size)))
         return Status()
 
 
@@ -397,15 +545,18 @@ def run_operation(op, factory, cf_obj, ts_slice, key1, extra=None,
                   flag=0, db=None):
     """The full wrapper -> gate -> impl -> middle -> dispatch
     pipeline. Returns (out Status, batch|None, db)."""
+    op = _exact_op(op)
     if db is None:
         db = DbStub()
+    if not isinstance(db, DbStub):
+        raise ValueError("db must be a DbStub")
     out = Status()
     gate_status = gate(factory, ts_slice, flag)
     if not gate_status.ok():
         return gate_status.copy(), None, db
     # Implementation: default timestamp size via slot 0x3e8
     # then slot 0x28 then *(result+0x28).
-    ts_size = factory.default_ts_size
+    ts_size = _ts_size(factory.default_ts_size)
     batch = WriteBatch(ts_size=ts_size,
                        protector=getattr(cf_obj, "protector", None))
     status, _record = middle(op, batch, cf_obj, key1, ts_slice, extra)

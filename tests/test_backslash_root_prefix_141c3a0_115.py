@@ -13,6 +13,7 @@ drive-letter-style ``?:\`` case returns byte[1]==':' & byte[2]=='\'.
 """
 
 import sys
+from array import array
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -108,6 +109,14 @@ def main():
     # Model safety guard (not a binary claim).
     expect_raises(lambda: backslash_root_prefix("C:\\"), "str argument raises")
     expect_raises(lambda: backslash_root_prefix(None), "None argument raises")
+    expect_raises(lambda: backslash_root_prefix([0x43, 0x3A, 0x5C]),
+                  "list of ints raises")
+    # A multi-byte-format memoryview spells the same raw bytes:
+    # b"C:\\" as two little-endian words is length 4, not 2.
+    check(backslash_root_prefix(memoryview(array("H", [0x3A43, 0x005C])))
+          is True, "memoryview drive root measured in bytes")
+    check(backslash_root_prefix(memoryview(array("H", [0x5C5C])))
+          is True, "memoryview leading backslash")
 
     print("%d checks pass" % CHECKS[0])
 

@@ -30,6 +30,7 @@ def test_empty_holder_buffer_phase_still_runs():
     holder = Holder(sub_buf_begin=0x1088)
     trace = destruct(holder, inline_base=0x1000)
     assert trace == [
+        ("call", MEMBER_CALL, "+0x110"),
         ("memset", PLT_MEMSET, None, 0),
         ("zero", "+0xf0"),
         ("zero", "+0xe8"),
@@ -79,10 +80,11 @@ def test_inline_main_buffer_is_memset_but_not_freed():
     assert not any(t[0] == "free_buffer" for t in trace)
 
 
-def test_null_members_skipped_but_list_still_freed():
+def test_null_releases_skipped_but_member_called_before_list_free():
     holder = Holder(nodes=["n1"], sub_buf_begin=0x1088)
     trace = destruct(holder, inline_base=0x1000)
     assert trace == [
+        ("call", MEMBER_CALL, "+0x110"),
         ("free_node", PLT_DELETE, 0x18, "n1"),
         ("memset", PLT_MEMSET, None, 0),
         ("zero", "+0xf0"),
@@ -107,3 +109,107 @@ def test_release_order_d0_c0_b0():
     releases = [t for t in trace if t[0] == "release"]
     assert releases == [("release", HELPER_RELEASE, "+0xd0"),
                         ("release", HELPER_RELEASE, "+0xb0")]
+
+
+def test_counts_read_at_qword_width():
+    holder = Holder(buf_begin=0x5000, buf_count=(1 << 61) + 3,
+                    sub_buf_begin=0x9000, sub_buf_count=(1 << 61) + 2)
+    trace = destruct(holder, inline_base=0x1000)
+    assert ("memset", PLT_MEMSET, 0x5000, 24) in trace
+    assert ("free_buffer", PLT_DELETE, 0x5000, 24) in trace
+    assert trace[-1] == ("free_buffer_tail", PLT_DELETE, 0x9000, 16)
+    holder = Holder(buf_count=True, sub_buf_begin=0x1088)
+    try:
+        destruct(holder, inline_base=0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool buf_count accepted")
+
+
+def test_wide_inline_begin_pointers_are_inline():
+    holder = Holder(buf_begin=(1 << 64) + 0x1108, buf_count=3,
+                    sub_buf_begin=(1 << 64) + 0x1088,
+                    sub_buf_count=1)
+    trace = destruct(holder, inline_base=0x1000)
+    assert ("memset", PLT_MEMSET, 0x1108, 24) in trace
+    assert not [t for t in trace
+                if t[0] in ("free_buffer", "free_buffer_tail")]
+
+
+def test_exact_shapes_refused_before_trace():
+    class MyInt(int):
+        pass
+
+    for holder, base in [
+            (Holder(buf_count=MyInt(1), sub_buf_begin=0x1088), 0x1000),
+            (Holder(sub_buf_begin=0x1088), True),
+            (Holder(sub_buf_begin=0x1088, sub_buf_count=True), 0x1000),
+            (Holder(member_110="false", sub_buf_begin=0x1088), 0x1000),
+            (Holder(member_160=1, sub_buf_begin=0x1088), 0x1000)]:
+        try:
+            destruct(holder, inline_base=base)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exact-shape guard missed: %r" % (holder,))
+    try:
+        Holder(nodes="ab")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("string nodes accepted")
+    holder = Holder(sub_buf_begin=0x1088)
+    holder.nodes = "ab"
+    try:
+        destruct(holder, inline_base=0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated string nodes accepted")
+
+
+def test_embedded_member_call_on_both_predecessors():
+    call = ("call", MEMBER_CALL, "+0x110")
+    for prior in (None, "owner"):
+        prefix = [] if prior is None else [("release", HELPER_RELEASE, "+0x160")]
+        for present in (False, True):
+            trace = destruct(Holder(member_160=prior, member_110=present,
+                                    nodes=["first"], sub_buf_begin=0x1088))
+            assert trace[:len(prefix) + 2] == prefix + [
+                call, ("free_node", PLT_DELETE, 0x18, "first")]
+            assert trace.count(call) == 1
+
+
+def test_mutex_result_controls_later_teardown():
+    # 0x5d5b3b7 skips only the outer tracer release. Both paths
+    # reach the same address calculation and mutex destructor.
+    for tracer in (None, "tracer"):
+        for marker in (False, True):
+            state = Holder(member_160=tracer, member_110=marker,
+                           nodes=["one"], member_d0="wrapper", sub_buf_count=1)
+            prefix = [("release", HELPER_RELEASE, "+0x160")] if tracer else []
+            prefix.append(("call", 0x60D5170, "+0x110"))
+            expected = prefix + [
+                ("free_node", PLT_DELETE, 0x18, "one"),
+                ("memset", PLT_MEMSET, None, 0),
+                ("zero", "+0xf0"), ("zero", "+0xe8"),
+                ("free_buffer", PLT_DELETE, None, 0),
+                ("release", HELPER_RELEASE, "+0xd0"),
+                ("call", SUB_CLEAR, "+0x58"),
+                ("free_buffer_tail", PLT_DELETE, None, 8),
+            ]
+            for result in (0, 16, 110, 1 << 32, 16 - (1 << 32), (1 << 32) + 110):
+                assert destruct(state, mutex_result=result) == expected
+            for result in (1, 15, 17, 32, 109, 111, 126, 256, -1, (1 << 32) + 1):
+                assert destruct(state, mutex_result=result) == prefix + [
+                    ("abort", 0x63F0BF0, result & 0xFFFFFFFF)]
+
+
+def test_mutex_result_is_an_exact_integer():
+    for bad in (False, True, 0.0, "0", None):
+        try:
+            destruct(Holder(), mutex_result=bad)
+        except ValueError:
+            continue
+        raise AssertionError("invalid pthread result accepted")

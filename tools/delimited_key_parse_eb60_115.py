@@ -43,8 +43,8 @@ def _parse_prefix_number(prefix):
     (out_of_range). The input is treated as a C string for the
     strtoull step: parsing stops at the first NUL byte.
     """
-    if prefix is None:
-        raise TypeError("prefix must be a string, got None")
+    if not isinstance(prefix, str):
+        raise TypeError("prefix must be a string")
     # strtoull reads a NUL-terminated copy; bytes after a NUL do not
     # affect the digit scan, but the suffix check below reads the
     # original string at the consumed index.
@@ -84,6 +84,12 @@ def _parse_prefix_number(prefix):
 
 def _extract_suffix(text, pos):
     """Return text[pos:], mirroring the substr bounds check."""
+    # pos is a size_t: bool/float spellings never alias an index,
+    # and a negative spelling is out of range, not from-the-end.
+    if type(pos) is not int or pos < 0:
+        raise ValueError(
+            "basic_string::substr: __pos %r is not an exact size"
+            % (pos,))
     if pos > len(text):
         raise ValueError(
             "basic_string::substr: __pos (%d) > this->size() (%d)"
@@ -103,8 +109,9 @@ def parse_delimited_key(input_string, bound):
         raise TypeError("input_string must be a string")
     if not isinstance(bound, int) or isinstance(bound, bool):
         raise TypeError("bound must be an integer")
-    if bound < 0 or bound > MASK64:
-        raise ValueError("bound must fit in a u64")
+    # Bound is compared unsigned against the parsed u64, so it is
+    # read at qword width: bits above bit 63 never participate.
+    bound &= MASK64
     pos = input_string.find("#")
     if pos < 0:
         return (SENTINEL, "")

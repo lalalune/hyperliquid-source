@@ -1,0 +1,31 @@
+   Compiling clearinghouse v0.1.0 (<repo>/src/clearinghouse)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s
+     Running unittests src/lib.rs (work/re010-dispatch/local-build/debug/deps/clearinghouse-5a7b5b9854621a55)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/re010-dispatch/local-build/debug/deps/integration-1c4b322f631d6085)
+
+running 11 tests
+test clearinghouse_micro_crates_compose_cleanly ... ok
+test isolated_check_0x447e810_enforces_fraction_mode_and_shortfall_emit ... ok
+test position_fold_0x3bebd70_handles_cross_isolated_and_bounds ... ok
+test position_ratio_0x446b840_and_margin_test_0x469b990_match_rules ... ok
+test position_margin_summary_0x448b800_and_available_margin_0x3beb700_match_rules ... ok
+test liquidation_backstop_allocation_0x44dcf80_and_adl_classification_match_rules ... ok
+test margin_table_maintenance_and_backstop_match_node115_0x38b54b0_and_0x38b5300 ... ok
+test reference_oracle_0x366f900_and_oracle_kind_0x3db4e40_match_rules ... ok
+test spot_existing_token_balances_0x3d5e540_enforces_ratio_filter_and_overflow ... ok
+test spot_clearinghouse_pro_rata_distribution_balance_and_fill_deltas_match_node115 ... ok
+test spot_clearinghouse_genesis_validation_and_hyperliquidity_rules_match_node115 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests clearinghouse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

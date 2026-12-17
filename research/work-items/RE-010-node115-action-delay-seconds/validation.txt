@@ -1,0 +1,106 @@
++ python3 --version
+Python 3.14.10
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 -B research/work-items/RE-010-node115-action-delay-seconds/probes.py
+RE-010-node115-action-delay-seconds a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36c5b00 0x36c5b50
+FDE 0x36c3030 0x36c30f0
+FDE 0x37b9ba0 0x37b9bc1
+FDE 0x3bf0630 0x3bf09b3
+FDE 0x3d29510 0x3d29791
+FDE 0x41d5c40 0x41d5ca4
+FDE 0x3becda0 0x3bed895
+FDE 0x3d08df0 0x3d0913a
+36 caller cases
+Callees 0x370f320 0x37b9ba0 0x3909c40 0x3d29510 0x41d5c40
+PASS 331 cases, tags 0xb6 0xb7 0xb9 0xba 0x158 0x1a2
++ python3 -B research/work-items/RE-010-node115-action-delay-seconds/verify.py
+RE-010-node115-action-delay-seconds a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+1 records.json 0974bc5e127f0db4f9799792472c2078a53ad6c8615e4a04ce22ac9ba3f6a2c2
+1 rebuilt.hex a12cdf8183b040ebae196b752a3a7884ce57033830e001e4947d4b11b2e7dd99
+2 records.json 0974bc5e127f0db4f9799792472c2078a53ad6c8615e4a04ce22ac9ba3f6a2c2
+2 rebuilt.hex a12cdf8183b040ebae196b752a3a7884ce57033830e001e4947d4b11b2e7dd99
+0x36c5b00 80 bytes, raw differences [24, 25, 26, 27]
+0x36c3030 192 bytes, raw differences [23, 24, 25, 26, 105, 106, 107, 108, 141, 142, 143, 144, 183, 184, 185, 186]
+PASS 184 linked destinations, two PC32, three GOTPCREL and two opcode controls
++ set +x
++ cargo test --offline --locked --manifest-path src/action-wire/Cargo.toml
+   Compiling action-wire v0.1.0 (<root>/src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 32s
+     Running unittests src/lib.rs (work/action-wire-115/isolated/debug/deps/action_wire-214c8129b552dacd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delay.rs (work/action-wire-115/isolated/debug/deps/delay-8fc5e308dd66d830)
+
+running 6 tests
+test all_delay_tables_match_their_linked_destinations ... ok
+test caller_floors_success_only_then_scales_both_paths ... ok
+test order_stride_and_iterator_advance ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/digest_vectors.rs (work/action-wire-115/isolated/debug/deps/digest_vectors-0c1c1fde639b88fa)
+
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/errors.rs (work/action-wire-115/isolated/debug/deps/errors-8727d2303ce956ae)
+
+running 2 tests
+test scalar_and_unresolved_records ... ok
+test all_arms_and_template_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/action-wire-115/isolated/debug/deps/integration-94214f912db17869)
+
+running 6 tests
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115 ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (work/action-wire-115/isolated/debug/deps/replay-2a6abfcf62592765)
+
+running 2 tests
+test expiry_follows_nonce_admission_in_both_callers ... ok
+test all_weight_arms_and_overflow_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signing.rs (work/action-wire-115/isolated/debug/deps/signing-dfb27d3a5982c468)
+
+running 8 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test send_multi_sig_and_agent_domains ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test evm_data_length_boundaries ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Checking action-wire v0.1.0 (<root>/src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.11s

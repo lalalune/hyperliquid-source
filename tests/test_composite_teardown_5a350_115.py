@@ -185,3 +185,171 @@ def test_chunk_free_size_and_tail_count():
     assert all(t[3] == 0x200 for t in chunk_frees)
     assert len(chunk_frees) == 3
     assert trace[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x8000, 24)
+
+
+def test_counts_read_at_qword_width():
+    holder = _full_holder()
+    holder.chunk_count = (1 << 61) + 3
+    holder.chunks[0x9100][0] = Record(buf_begin=0xA000,
+                                      buf_count=(1 << 61) + 2)
+    trace = destruct(holder)
+    # count * 8 wraps at qword width in memset/free and tail delete.
+    assert ("memset", PLT_MEMSET, 0xA000, 16) in trace
+    assert ("free_buffer", PLT_DELETE, 0xA000, 16) in trace
+    assert trace[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x8000, 24)
+    holder = _full_holder()
+    holder.chunk_count = True
+    try:
+        destruct(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool chunk_count accepted")
+
+
+def test_wide_inline_buf_begin_is_inline():
+    holder = _full_holder()
+    holder.chunk_ptr = (1 << 64) + 0x8000
+    # Middle chunk first record sits at 0x9100; inline is +0x38.
+    holder.chunks[0x9100][0] = Record(
+        buf_begin=(1 << 64) + 0x9138, buf_count=2)
+    trace = destruct(holder)
+    assert ("memset", PLT_MEMSET, 0x9138, 16) in trace
+    assert not [t for t in trace
+                if t[0] == "free_buffer" and t[2] == 0x9138]
+    assert trace[-1][2] == 0x8000
+
+
+def test_zero_map_address_skips_array_and_count():
+    for null in (0, 1 << 64):
+        holder = Holder(chunk_ptr=null, chunk_count=None, chunk_begin=0, chunk_end=0)
+        assert destruct(holder) == [("return",)]
+
+
+def test_exact_shapes_and_range_bounds():
+    class MyInt(int):
+        pass
+
+    def refused(make):
+        try:
+            make()
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted")
+
+    # Constructor shapes: containers must not alias dict keys,
+    # string characters or generator exhaustion.
+    refused(lambda: Record(nodes={"x": 1}))
+    refused(lambda: Record(nodes="ab"))
+    refused(lambda: Record(nodes=(node for node in ["a"])))
+    refused(lambda: Record(nodes=[42]))
+    refused(lambda: Record(buf_count=MyInt(1)))
+    refused(lambda: Holder(chunk_ptrs={"a": 1}))
+    refused(lambda: Holder(chunks=[(0x9100, [])]))
+    refused(lambda: Holder(records=[(0xB000, Record())]))
+
+    # Post-construction mutation is re-read exactly.
+    holder = _full_holder()
+    holder.records[0xB000].nodes = "ab"
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunks[0x9100] = "abcdefgh"
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunk_ptrs[0] = "junk"
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunk_count = MyInt(3)
+    refused(lambda: destruct(holder))
+
+    # Ranges must land exactly on their end within the backing
+    # store, instead of stepping past it.
+    holder = _full_holder()
+    holder.rec_a_end = 0xB020
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.rec_a_begin, holder.rec_a_end = 0xB080, 0xB000
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunk_end = 0x8014
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    del holder.records[0xB000]
+    refused(lambda: destruct(holder))
+
+    # Fields a phase never reads stay unread: the unused iterator
+    # ends in the single-chunk case, and chunk slots/count under
+    # a null map pointer.
+    holder = Holder(
+        chunk_ptr=0x8000, chunk_count=1,
+        rec_a_begin=0xB000, rec_a_end="junk",
+        chunk_begin=0x8000, chunk_end=0x8000,
+        rec_c_end=0xB040, rec_c_begin="junk",
+        chunk_ptrs=[0x9000], chunks={},
+        records={0xB000: Record()})
+    assert destruct(holder)[-1][0] == "free_chunk_array_tail"
+    holder = Holder(
+        chunk_ptr=None, chunk_count="junk",
+        rec_a_begin=0xB000, rec_a_end=0xB040,
+        chunk_begin=0x8000, chunk_end=0x8008,
+        rec_c_end=0xD040, rec_c_begin=0xD000,
+        chunk_ptrs=["junk", "junk"], chunks={},
+        records={0xB000: Record(), 0xD000: Record()})
+    assert destruct(holder)[-1] == ("return",)
+
+
+def test_unsigned_chunk_bounds_preserve_both_live_ranges():
+    # The begin slot lies above the end slot. The two JAE guards
+    # skip their walks. The intervening JE still selects two ranges.
+    h = Holder(chunk_ptr=0x7100, chunk_count=9,
+               chunk_begin=0x8050, chunk_end=0x8000,
+               rec_a_begin=0x1000, rec_a_end=0x1040,
+               rec_c_begin=0x2000, rec_c_end=0x2040,
+               records={0x1000: Record(["first"]), 0x2000: Record(["last"])})
+    events = destruct(h)
+    assert [e[-1] for e in events if e[0] == "free_node"] == ["first", "last"]
+    assert not any(e[0] == "free_chunk" for e in events)
+    assert events[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x7100, 72)
+
+
+def test_terminal_slot_wrap_skips_block_deletes_only():
+    # end + 8 wraps to zero at 0x5d5a565, after the middle walk.
+    h = _full_holder()
+    h.chunk_begin, h.chunk_end = -24, -8
+    events = destruct(h)
+    assert sum(e[0] == "memset" for e in events) == 12
+    assert not any(e[0] == "free_chunk" for e in events)
+    assert events[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x8000, 24)
+
+
+def test_first_slot_wrap_reads_only_middle():
+    # begin + 8 wraps to zero, below 8. begin itself is above 16.
+    h = Holder(chunk_ptr=0x8000, chunk_count=3,
+               chunk_begin=-8, chunk_end=8,
+               chunk_ptrs=[None, 0x9100], chunks={0x9100: _empty_chunk()})
+    events = destruct(h)
+    assert sum(e[0] == "memset" for e in events) == 8
+    assert not any(e[0] == "free_chunk" for e in events)
+    assert events[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x8000, 24)
+
+
+def test_chunk_comparisons_use_unsigned_order_across_bit_63():
+    h = _full_holder()
+    h.chunk_begin, h.chunk_end = (1 << 63) - 8, (1 << 63) + 8
+    assert destruct(h) == destruct(_full_holder())
+
+
+def test_record_loop_stops_on_equality_across_wrap():
+    # The record loop advances by 0x40 until equal, unlike the slot loops.
+    h = Holder(rec_a_begin=-64, rec_c_end=64,
+               records={(1 << 64) - 64: Record(["a"]), 0: Record(["b"])})
+    assert [e[-1] for e in destruct(h) if e[0] == "free_node"] == ["a", "b"]
+
+
+def test_middle_walk_refuses_missing_backing_after_first_slot_wrap():
+    h = Holder(chunk_begin=-8, chunk_end=-8)
+    try:
+        destruct(h)
+    except ValueError:
+        return
+    raise AssertionError("wrapped first slot requires backing before equality check")

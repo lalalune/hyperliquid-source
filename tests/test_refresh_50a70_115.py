@@ -244,7 +244,182 @@ def main():
     dispose_pointer(None, hooks)
     check("dispose null silent", hooks.events == [])
 
+    # 11. Native widths: the +0x1938 counter is a dword
+    # (mov/test/add/mov %eax), the +0x17b0 flag and the
+    # destination first byte are bytes (cmpb), and the
+    # vtable slot compared against the relocated global is
+    # a qword (cmp %rax). Values that only differ above
+    # those widths must take the native arm.
+    hooks = Hooks(vtable_map={"old": GLOBAL_VALUE})
+    source = Source(counter=1 << 32, flag=0, ptr_field="old")
+    refresh(Dest(byte0=0), source, hooks)
+    check("counter 2^32 reads as dword zero (slow path)",
+          "refresh" in kinds(hooks.events) and source.counter == 1)
+    hooks = Hooks()
+    source = Source(counter=0xFFFFFFFF, flag=0)
+    refresh(Dest(byte0=0), source, hooks)
+    check("counter dword increment wraps to zero",
+          source.counter == 0
+          and "refresh" not in kinds(hooks.events))
+    hooks = Hooks(vtable_map={"old": GLOBAL_VALUE})
+    source = Source(counter=0, flag=0x100, ptr_field="old")
+    refresh(Dest(byte0=0), source, hooks)
+    check("flag 0x100 reads as byte zero",
+          kinds(hooks.events).count("build") == 1
+          and [e[2] for e in hooks.events if e[0] == "merge"]
+          == ["d40"])
+    hooks = Hooks(produce_result="heap")
+    refresh(Dest(byte0=0x100), Source(counter=1, flag=0), hooks)
+    check("dest byte0 0x100 reads as byte zero",
+          "virtual318" not in kinds(hooks.events))
+    hooks = Hooks(vtable_map={"old": GLOBAL_VALUE + (1 << 64)})
+    dispose_pointer("old", hooks)
+    check("vtable slot compared at qword width",
+          hooks.events == [("delete", "old", DELETE_SIZE)])
+
+    # LSDA 0x408318. Distinguish the first temporary from the pair,
+    # and keep indirect calls beyond the protected range separate.
+    for failure, cleanups, count in (
+            ("d40", [1], 0), ("f50", [2, 1], 0),
+            ("refresh", [2, 1], 0), ("merge-f50", [2, 1], 1),
+            ("merge-d40", [2, 1], 1), ("indirect", [], 0)):
+        temps, destroyed = [], []
+        error = RuntimeError(failure)
+
+        class Interrupted(Hooks):
+            def build(self, field, temp, lock):
+                temps.append(temp)
+                if field == failure:
+                    raise error
+
+            def refresh(self, field):
+                if failure == "refresh":
+                    raise error
+                return "next"
+
+            def merge(self, field, temp):
+                if failure == "merge-" + field:
+                    raise error
+
+            def teardown(self, temp):
+                destroyed.append(next((i for i, t in enumerate(temps, 1) if t is temp), None))
+
+            def call_vtable1(self, ptr, value):
+                raise error
+
+        hooks = Interrupted({"old": GLOBAL_VALUE + 1} if failure == "indirect" else {})
+        source = Source(counter=0, flag=1, ptr_field="old")
+        try:
+            refresh(Dest(), source, hooks)
+        except RuntimeError as exc:
+            check(failure + " original error", exc is error)
+        else:
+            raise AssertionError("missing exception for " + failure)
+        check(failure + " teardown order", destroyed == cleanups)
+        check(failure + " counter", source.counter == count)
+        check(failure + " exit", [e for e in hooks.events if e[0] == "exit"] ==
+              ([("exit", EXIT_CALLEE, source.lock)] if cleanups else []))
+        check(failure + " no finish", "virtual300" not in kinds(hooks.events))
+
+    class ThrowingHooks(Hooks):
+        def __init__(self, fail):
+            super().__init__(vtable_map={"old": GLOBAL_VALUE})
+            self.fail = fail
+
+        def build(self, field, temp, lock):
+            super().build(field, temp, lock)
+            if self.fail == "build":
+                raise RuntimeError("build failed")
+
+        def merge(self, field, temp):
+            super().merge(field, temp)
+            if self.fail == "merge":
+                raise RuntimeError("merge failed")
+
+    for fail, want, counter, ptr in (
+            ("build", ["enter", "build", "teardown", "exit"], 0, "old"),
+            ("merge", ["enter", "build", "refresh", "delete",
+                       "merge", "teardown", "teardown",
+                       "exit"], 1, "new")):
+        hooks = ThrowingHooks(fail)
+        source = Source(counter=0, flag=0, ptr_field="old")
+        try:
+            refresh(Dest(byte0=0), source, hooks)
+            check("throwing %s propagates" % fail, False)
+        except RuntimeError:
+            check("throwing %s propagates" % fail, True)
+        check("throwing %s cleanup order" % fail,
+              kinds(hooks.events) == want)
+        check("throwing %s state" % fail,
+              source.counter == counter
+              and source.ptr_field == ptr)
+
+    # The protected +0x318 call can throw after +0x300 has written
+    # destination +8. Normal completion reads a different stack slot.
+    for stage in ("finish", "produce", "success"):
+        for pointer in (None, 0, "array"):
+            error = RuntimeError(stage)
+
+            class Finish(Hooks):
+                def virtual300(self, dest, source, zero):
+                    super().virtual300(dest, source, zero)
+                    dest.ptr08 = pointer
+                    if stage == "finish":
+                        raise error
+
+                def virtual318(self, source):
+                    if stage == "produce":
+                        raise error
+                    return "stack"
+
+            hooks = Finish()
+            dest = Dest(1)
+            try:
+                refresh(dest, Source(counter=1), hooks)
+            except RuntimeError as exc:
+                check("finish exception", exc is error and stage != "success")
+            else:
+                check("normal finish", stage == "success")
+            expected = ["stack"] if stage == "success" else (
+                [pointer] if stage == "produce" and pointer == "array" else [])
+            check("finish array source", [e[1] for e in hooks.events
+                                          if e[0] == "delete_array"] == expected)
+            check("exit already ran", kinds(hooks.events).count("exit") == 1)
+
+    def replace_lock():
+        source.lock = "new"
+
+    hooks = Hooks(counter_hook=replace_lock)
+    source = Source(flag=1, lock="original")
+    refresh(Dest(), source, hooks)
+    check("preserve R12 across both builds",
+          ("exit", EXIT_CALLEE, "original") in hooks.events)
+    check_refresh_tables()
     print("%d checks pass" % len(CHECKS))
+
+
+def check_refresh_tables():
+    import hashlib
+    import struct
+    from freeze_snapshot_115 import TARGET, SHA256, read_va
+
+    data = TARGET.read_bytes()
+    check("node #115", hashlib.sha256(data).hexdigest() == SHA256)
+    for fde, start, size, table in (
+            (0x13d990c, 0x5d50a70, 0x355, 0x408318),
+            (0x13d995c, 0x5d50a06, 0x66, 0x408336)):
+        pc, length, aug, lsda = struct.unpack("<iIBi", read_va(data, fde + 8, 13))
+        check("frame and table", (fde+8+pc, length, aug, fde+17+lsda) ==
+              (start, size, 4, table))
+    for va, expected in (
+            (0x408318, "ffff011a 38050000 63060000 7806b10600 e80205bd0600 ce04c401c90600"),
+            (0x408336, "ffff0108 24050000 57050000"),
+            (0x5d50a7c, "4c8da600070000 55 4889fd"),
+            (0x5d50ae2, "4889e7 4889de ff9018030000 488b7c2408"),
+            (0x5d50da1, "f30f1efa 4889c3 e959fcffff"),
+            (0x5d50a06, "488b7d08 4885ff 7405 e8ac036a00")):
+        raw = bytes.fromhex(expected)
+        check(hex(va), read_va(data, va, len(raw)) == raw)
 
 
 if __name__ == "__main__":

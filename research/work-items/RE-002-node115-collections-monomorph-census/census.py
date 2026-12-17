@@ -28,7 +28,8 @@ Every admitted window is strictly dependency-tagged ONLY (`rust-core` or `rust-a
      Location-carrying FDEs record their exact authenticated `Location` paths in `elf_proof`.
   4. Zero overlap internally, with live Wave-11 `research/byte-windows.json` (excluding
      self-prefix `node115-coll-w12-*` post-consolidation), and across all committed sibling
-     work-item packets.
+     work-item claims. An uncredited comparison against the same registered
+     body or a recorded extent failure is not a second window.
 
 Usage (repository root):
   Generate:
@@ -73,6 +74,7 @@ ALLOWED_LOC_SUBSTRINGS = (
 )
 
 sys.path.insert(0, str(ROOT / 'tools'))
+from peer_comparisons import repeats_owned_evidence  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
@@ -194,11 +196,48 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
+def repeats_owned_comparison(row, owner):
+    """RE-008: distinguish an unregistered comparison from a new claim."""
+    if (not owner or 'id' in row or 'comparison' not in row
+            or row.get('target_body_sha256') != owner['target_body_sha256']):
+        return False
+    # Some comparison packets call this field source_length. Never
+    # resolve an ambiguous size by choosing one spelling over the other.
+    if 'source_length' in row and 'source_size' in row:
+        return False
+    size = row.get('source_size', row.get('source_length'))
+    if type(size) is not int or size <= 0:
+        return False
+    if size != owner['end'] - owner['start']:
+        return row['comparison'] is None
+    return row.get('source_body_sha256') == owner['source']['body_sha256']
+
+
+def raw_length_mismatch(packet, row, owner):
+    """Verify both raw bodies in a negative comparison with hex addresses."""
+    if (not owner or not isinstance(packet, dict) or packet.get('target') != TARGET_SHA256
+            or 'target_sha256' in packet or packet.get('masks') != []
+            or any(k in row for k in ('id', 'comparison', 'source_size'))):
+        return False
+    try:
+        target = bytes.fromhex(row['raw'])
+        source = bytes.fromhex(row['source'])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return (0 < len(source) == row.get('source_length') and len(source) != len(target)
+            and len(target) == row.get('target_length') == owner['end'] - owner['start']
+            and hashlib.sha256(target).hexdigest() == owner['target_body_sha256']
+            and hashlib.sha256(source).hexdigest() == row.get('source_sha256'))
+
+
 def load_occupied_intervals():
     intervals = []
+    owned = {}
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
+            if w['target'] == 'node115':
+                owned[w['start'], w['end']] = w
             continue
         intervals.append((w['start'], w['end']))
     wi_root = ROOT / 'research/work-items'
@@ -220,6 +259,7 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        same_target = isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
         for w in rows:
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
@@ -230,6 +270,11 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                owner = owned.get((s, e))
+                if (repeats_owned_evidence(d, w, owner)
+                        or (same_target and repeats_owned_comparison(w, owner))
+                        or raw_length_mismatch(d, w, owner)):
+                    continue
                 intervals.append((s, e))
     intervals.sort()
     merged = []

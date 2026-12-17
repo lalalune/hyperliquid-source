@@ -1,0 +1,128 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build a
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+0x15d3400 lock acquisition LocalKey::with 1333/1501 raw
+0x15d3a10 lock acquisition LocalKey::with 1333/1501 raw
+0x15d40f0 lock acquisition LocalKey::with 1334/1501 raw
+0x15d46d0 lock acquisition LocalKey::with 1333/1501 raw
+0x153fc80 lock violation collection 489/525 raw
+0x14cac50 lock violation reserve 130/142 raw
+0x14cab60 lock vector finish_grow 217/233 raw
+0x14ce7e0 lock violations diagnostic 101/120 raw
+0x15344a0 lock violations Debug 195/211 raw
+0x14ce560 lock held stack diagnostic 101/120 raw
+0x1534090 lock held stack Debug 189/205 raw
+0x2343b10 lock violation collection 489/525 raw
+0x231e050 lock violation reserve 130/142 raw
+0x231dc90 lock vector finish_grow 217/233 raw
+0x2600510 lock violations diagnostic 100/120 raw
+0x22f51c0 lock violations Debug 195/211 raw
+0x2600290 lock held stack diagnostic 100/120 raw
+0x22f4d30 lock held stack Debug 189/205 raw
+0x476a390 lock acquisition LocalKey::with 1335/1501 raw
+0x477d230 lock violation collection 491/525 raw
+0x4787e90 lock violation reserve 130/142 raw
+0x4787da0 lock vector finish_grow 217/233 raw
+0x4769ff0 lock violations diagnostic 101/120 raw
+0x477c340 lock violations Debug 195/211 raw
+0x476a170 lock held stack diagnostic 101/120 raw
+0x477c270 lock held stack Debug 189/205 raw
+0x5b6f7f0 lock violation collection 497/525 raw
+0x5963a10 lock violation reserve 132/142 raw
+0x5963650 lock vector finish_grow 221/233 raw
+0x5829e20 lock violations diagnostic 103/120 raw
+0x5b08790 lock violations Debug 197/211 raw
+0x5829f20 lock held stack diagnostic 103/120 raw
+0x5b086c0 lock held stack Debug 191/205 raw
+0x14caaf0 held stack grow_one 95/100 raw
+Checked 19 context changes, 34 opcodes, 348 redirects.
+16 new, 18 rechecked, 13829 bytes total.
+Offline build b
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+0x15d3400 lock acquisition LocalKey::with 1333/1501 raw
+0x15d3a10 lock acquisition LocalKey::with 1333/1501 raw
+0x15d40f0 lock acquisition LocalKey::with 1334/1501 raw
+0x15d46d0 lock acquisition LocalKey::with 1333/1501 raw
+0x153fc80 lock violation collection 489/525 raw
+0x14cac50 lock violation reserve 130/142 raw
+0x14cab60 lock vector finish_grow 217/233 raw
+0x14ce7e0 lock violations diagnostic 101/120 raw
+0x15344a0 lock violations Debug 195/211 raw
+0x14ce560 lock held stack diagnostic 101/120 raw
+0x1534090 lock held stack Debug 189/205 raw
+0x2343b10 lock violation collection 489/525 raw
+0x231e050 lock violation reserve 130/142 raw
+0x231dc90 lock vector finish_grow 217/233 raw
+0x2600510 lock violations diagnostic 100/120 raw
+0x22f51c0 lock violations Debug 195/211 raw
+0x2600290 lock held stack diagnostic 100/120 raw
+0x22f4d30 lock held stack Debug 189/205 raw
+0x476a390 lock acquisition LocalKey::with 1335/1501 raw
+0x477d230 lock violation collection 491/525 raw
+0x4787e90 lock violation reserve 130/142 raw
+0x4787da0 lock vector finish_grow 217/233 raw
+0x4769ff0 lock violations diagnostic 101/120 raw
+0x477c340 lock violations Debug 195/211 raw
+0x476a170 lock held stack diagnostic 101/120 raw
+0x477c270 lock held stack Debug 189/205 raw
+0x5b6f7f0 lock violation collection 497/525 raw
+0x5963a10 lock violation reserve 132/142 raw
+0x5963650 lock vector finish_grow 221/233 raw
+0x5829e20 lock violations diagnostic 103/120 raw
+0x5b08790 lock violations Debug 197/211 raw
+0x5829f20 lock held stack diagnostic 103/120 raw
+0x5b086c0 lock held stack Debug 191/205 raw
+0x14caaf0 held stack grow_one 95/100 raw
+Checked 19 context changes, 34 opcodes, 348 redirects.
+16 new, 18 rechecked, 13829 bytes total.
+research/work-items/RE-001-node115-foundation-lock-order pair verified
+research/work-items/RE-001-node115-foundation-occurrences pair verified
+research/work-items/RE-001-node115-foundation-lock-names pair verified
+research/work-items/RE-001-node115-foundation-lock-release pair verified
+     Running tests/lock_tracking.rs (work/foundation-wave20-integrated/test-liner/debug/deps/lock_tracking-01ca6736ed416776)
+
+running 8 tests
+test identity_hash_starts_with_serial_despite_the_physical_layout ... ok
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test scoped_uses_caller_locations_and_keeps_first_order_after_reversals ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+test constructor_captures_caller_and_assigns_distinct_identities_to_the_same_name ... ok
+test first_witness_survives_repetition_and_reversals_on_another_thread ... ok
+test scoped_restores_the_stack_after_growth_and_recursive_unwinding ... ok
+test stale_name_diagnostic_uses_the_missing_serial ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -110,6 +110,29 @@ def test_larger_object_tail_untouched():
     assert all(b == 0x5A for b in obj[OBJECT_MIN_SIZE:])
 
 
+def test_malformed_object_refused_before_any_copy():
+    # One byte short of the last destination: previously the
+    # first two copies landed and struct.error left a
+    # half-refreshed snapshot behind.
+    for size in (0, MEMBER_COUNTER, SNAP_COUNTER, OBJECT_MIN_SIZE - 1):
+        obj = _obj(size=size, fill=0xEE)
+        before = bytes(obj)
+        try:
+            snapshot_refresh(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("short object accepted: %#x" % size)
+        assert bytes(obj) == before
+    for bad in (bytes(OBJECT_MIN_SIZE), None, OBJECT_MIN_SIZE, "obj"):
+        try:
+            snapshot_refresh(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed object accepted: %r" % (bad,))
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

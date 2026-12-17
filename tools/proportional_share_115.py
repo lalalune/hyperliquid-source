@@ -37,13 +37,23 @@ MASK64 = (1 << 64) - 1
 TWO63 = 1 << 63
 
 
-def _s64(value):
-    value &= MASK64
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _qword(value, name):
+    return _exact_int(value, name) & MASK64
+
+
+def _s64(value, name="entry difference"):
+    value = _exact_int(value, name) & MASK64
     return value - (1 << 64) if value >> 63 else value
 
 
-def _s32(value):
-    value &= 0xFFFFFFFF
+def _s32(value, name="count"):
+    value = _exact_int(value, name) & 0xFFFFFFFF
     return value - (1 << 32) if value >> 31 else value
 
 
@@ -71,30 +81,53 @@ class ShareObject:
     """
 
     def __init__(self, total, hi, lo, count, entries):
-        self.total = total & MASK64
-        self.hi = hi & MASK64
-        self.lo = lo & MASK64
-        self.count = _s32(count)
-        self.entries = list(entries)
+        # Carry the fields untouched: the early-return arms read
+        # only some of them (total == 0 reads nothing else, lo >= hi
+        # never reaches count/entries, count <= 0 never reaches
+        # entries), so masking/copying eagerly crashed on fields
+        # the routine never reads. Widths apply at the read sites
+        # in proportional_share instead.
+        self.total = total
+        self.hi = hi
+        self.lo = lo
+        self.count = count
+        self.entries = entries
 
 
 def proportional_share(obj):
-    """Return the proportional share for ``obj`` (see module docstring)."""
-    total = obj.total
+    """Return the proportional share for ``obj`` (see module docstring).
+
+    Every operand the routine actually reads (the qword total/hi/lo,
+    the signed-dword count, and each consumed entry's two qwords)
+    must be an exact integer: bool and non-integer values are
+    rejected with ValueError rather than aliasing a native operand
+    or raising TypeError. Fields on an early-return arm the routine
+    skips stay unread, as before.
+    """
+    total = _qword(obj.total, "total")
     if total == 0:
         return 0
-    hi = obj.hi
-    lo = obj.lo
+    hi = _qword(obj.hi, "hi")
+    lo = _qword(obj.lo, "lo")
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
-    if obj.count <= 0:
+    count = _s32(obj.count)
+    if count <= 0:
         return span
-    if len(obj.entries) < obj.count:
-        raise ValueError("fewer entries than count")
+    # The end pointer is entries + 24 * count. Stop without fetching
+    # the next pair, including when the input is a lazy iterable.
+    entries = iter(obj.entries)
     total_sum = 0
-    for first, second in obj.entries[: obj.count]:
-        diff = _s64(second - first)
+    for _ in range(count):
+        try:
+            first, second = next(entries)
+        except StopIteration:
+            raise ValueError("fewer entries than count") from None
+        # Entry qwords at +0x00/+0x08: read each at native width
+        # before the wrapping subtraction, as the routine does.
+        diff = _s64(_qword(second, "entry second")
+                    - _qword(first, "entry first"))
         total_sum = (total_sum + (diff >> 3)) & MASK64
     if total >= total_sum:
         return span

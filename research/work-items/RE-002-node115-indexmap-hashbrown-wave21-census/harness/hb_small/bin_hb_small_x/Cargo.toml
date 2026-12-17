@@ -1,0 +1,12 @@
+[package]
+name = "hl_w21_ihb_bin_hb_small_x"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+indexmap = { version = "=2.7.1", features = ["serde"] }
+hashbrown = "=0.15.2"
+foldhash = "=0.1.5"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["preserve_order"] }
+tikv-jemallocator = "=0.6.0"

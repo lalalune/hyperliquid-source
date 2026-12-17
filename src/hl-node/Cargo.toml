@@ -33,6 +33,8 @@ node115-fees = { path = "../node115-fees" }
 node115-orderbook = { path = "../node115-orderbook" }
 node115-staking = { path = "../node115-staking" }
 node115-startup-output = { path = "../node115-startup-output" }
+serde = { path = "../node-runtime/vendor/serde-1.0.229", features = ["derive"] }
+serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
 vaults = { path = "../vaults" }
 
 [profile.release]
@@ -60,3 +62,13 @@ serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
 syn = { path = "../node-runtime/vendor/syn-3.0.10" }
 unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
 zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }
+
+# Consensus recovery (RE-008).
+cc = { path = "../node115-consensus/vendor/cc-1.12.0" }
+find-msvc-tools = { path = "../node115-consensus/vendor/find-msvc-tools-0.1.16" }
+secp256k1-sys = { path = "../node115-consensus/vendor/secp256k1-sys-0.10.0" }
+shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
+
+# Offline resolution for the action dispatcher in the node build.
+arrayvec = { path = "vendor/arrayvec-0.7.9" }
+rust_decimal = { path = "vendor/rust_decimal-1.36.0" }

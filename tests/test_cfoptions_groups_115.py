@@ -91,3 +91,45 @@ def test_group_repr_names_fields():
     g = OptionGroup("MutableCFOptions", 0x20, 0x6506B20, 62)
     assert "MutableCFOptions" in repr(g)
     assert "0x6506b20" in repr(g)
+
+
+def test_native_width_exactness_2300():
+    # Name length is measured in bytes (std::string), not characters:
+    # eight 2-byte characters are a 16-byte heap-backed name.
+    assert OptionGroup("é" * 8, 0, 0, 0).heap_backed
+    assert not OptionGroup("é" * 7, 0, 0, 0).heap_backed
+    # Base/map/entries are qwords: wide wraps, bool/float refuse.
+    g = OptionGroup("g", (1 << 64) + 0x20, (1 << 64) + 0x1234, (1 << 64) + 3)
+    assert g.base_offset == 0x20 and g.map_addr == 0x1234
+    assert g.map_entries == 3
+    for bad in (True, 1.0, None):
+        for args in (((123 if bad is True else bad), 0, 0, 0),
+                     ("g", bad, 0, 0),
+                     ("g", 0, bad, 0), ("g", 0, 0, bad)):
+            try:
+                OptionGroup(*args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {args!r}")
+    # A refused register mutates neither capacity nor groups, and a
+    # mutated bool capacity refuses before the append.
+    vec = GroupVector()
+    vec.register("a", 0x20, 0x1000, 1)
+    for bad_args in (("b", 1.0, 0x1000, 1),
+                     ("b", 0x20, True, 1)):
+        try:
+            vec.register(*bad_args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bad register")
+        assert (vec.size, vec.capacity) == (1, 1)
+    vec.capacity = True
+    try:
+        vec.register("b", 0x20, 0x1000, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool capacity")
+    assert vec.size == 1

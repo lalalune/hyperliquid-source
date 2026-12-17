@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_kvleaf_b",
+ "bin_crate": "hl_rsc5_kvleaf_b_bin",
+ "harness_crates": [
+  "hl_rsc5_kvleaf_b_lib",
+  "hl_rsc5_kvleaf_b_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc5_kvleaf_b_bin",
+ "description": "kvleaf round 5 (b): BTreeMap from_iter (vec::IntoIter -> DedupSortedIter -> bulk_push) for K/V whose #115 bulk_push keeps BalancingContext::bulk_steal_left inlined, so they must not share a crate with a BTreeMap::remove on the same K/V (rsc5_kvleaf_a holds the remove variants), plus a [u8; 20]-keyed String-tuple map whose BTreeMap::remove keeps bulk_steal_left out of line; includes one derive-only standin key (a {u32,u64} struct whose fields rustc reorders); default codegen-units.",
+ "build_minutes": 1
+}

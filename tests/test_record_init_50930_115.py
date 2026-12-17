@@ -84,6 +84,28 @@ def main():
     expect_raises(TypeError, lambda: initialize_record(bytes(RECORD_SIZE)),
                   "immutable buffer rejected")
 
+    # A bytearray subclass must not alias the length gate or the
+    # 16-byte slice writes: __len__ could claim 0x100 over a short
+    # buffer, and __setitem__ could swallow the zero blocks while
+    # pack_into writes the rest, returning rax over a half-written
+    # record.
+    class AliasedLen(bytearray):
+        def __len__(self):
+            return RECORD_SIZE
+
+    class SwallowingWrites(bytearray):
+        def __setitem__(self, key, value):
+            pass
+
+    expect_raises(TypeError,
+                  lambda: initialize_record(AliasedLen(0x80)),
+                  "subclass aliasing __len__ rejected")
+    aliased = SwallowingWrites(b"\xAB" * RECORD_SIZE)
+    expect_raises(TypeError, lambda: initialize_record(aliased),
+                  "subclass aliasing __setitem__ rejected")
+    check(bytes(aliased) == b"\xAB" * RECORD_SIZE,
+          "rejected subclass record left untouched")
+
     print("%d checks pass" % CHECKS[0])
 
 

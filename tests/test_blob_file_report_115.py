@@ -110,6 +110,25 @@ def test_packet_records_exist():
         assert (packet / name).is_file(), f"missing excerpt {name}"
 
 
+
+def test_native_width_exactness():
+    # f10/e50 and the amplification sums are qwords: bool/float
+    # spellings must not alias 1.
+    for fn in (lambda: leaf_value(True),
+               lambda: sums([{"f10": 0, "e50": True}]),
+               lambda: sums([{"f10": 1.0, "e50": 0}]),
+               lambda: amplification(True, 0),
+               lambda: amplification(100, True),
+               lambda: format_double(True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact blob field not refused")
+    assert leaf_value((1 << 64) + 38) == 100
+    assert sums([{"f10": 38, "e50": (1 << 64) + 25}]) == (100, 25)
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:

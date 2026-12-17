@@ -28,14 +28,19 @@ Selection, in order:
 The copy is a verbatim 16-byte copy into the destination at `rdi`,
 and the routine returns the destination pointer (`rax = rdi`).
 
-Reference count: if the copied control pointer is non-null, the
-32-bit count at control `+0x08` is increased by exactly 1. The
-increment is `lock`-prefixed when the byte at global address
-`0x64ed290` is 0, and a plain add when that byte is non-zero. The
-captured work binary holds 0 at that address, so the locked form is
-the form in effect for the captured bytes; both branches are recorded
-literally because the byte is read fresh on every call. If the copied
-control pointer is null, nothing is incremented.
+Both stores reload the copied control pointer at destination +0x08
+(`0x5d5041d` and `0x5d50458`). A null control skips both the global
+load and the increment. Otherwise the instruction at `0x5d50426` loads
+a pointer through the RIP-relative slot at `0x64ed290`. The comparison
+at `0x5d5042d` reads one byte **through that pointer**.
+
+The earlier interpretation of a zero on disk as the active branch was
+incorrect. In `readelf -rW work/hl-node-115.bin` the slot has a
+`R_X86_64_GLOB_DAT` relocation for `__libc_single_threaded@GLIBC_2.32`.
+The static image leaves the runtime byte unknown. A supplied zero
+selects the lock-prefixed add at `0x5d50440`. A nonzero byte selects
+the plain add at `0x5d50432`. Both increment the count at control
++0x08 modulo 2^32.
 
 The routine does NOT release the destination's previous pair: it
 overwrites the 16 destination bytes unconditionally. Every examined
@@ -62,8 +67,7 @@ Caller semantics beyond sites and FDE ranges are not claimed.
 
 What the holder, the selector, the two slots, the flag byte, or the
 managed targets denote; any field of the control block other than the
-count dword at `+0x08`; the meaning of the global byte at `0x64ed290`
-beyond the two increment branches it selects; caller semantics beyond
+count dword at `+0x08`; the runtime value of the imported byte; caller semantics beyond
 sites and FDE ranges; behaviour for a dangling selector or control
 pointer (the model does not dereference them, it records the flag and
 count as data).

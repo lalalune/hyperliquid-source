@@ -19,26 +19,42 @@ the null begin).
 """
 
 MASK32 = 0xFFFFFFFF
+MASK64 = (1 << 64) - 1
 SENTINEL = 0x100000001  # use == 1 and weak == 1 as one 64-bit value
+
+
+def _exact(value, name, mask):
+    """Read a native field at its exact integer width."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
 
 
 class Control:
     """A shared control block: low 32 bits use count, high 32 weak."""
 
     def __init__(self, use, weak):
-        self.use = use & MASK32
-        self.weak = weak & MASK32
+        self.use = _exact(use, "use count", MASK32)
+        self.weak = _exact(weak, "weak count", MASK32)
         self.disposed = False
         self.destroyed = False
         self.destroyer_called = False  # helper 0x5d35070 ran
 
     def combined(self):
-        return (self.weak << 32) | self.use
+        # Read both halves at dword width at the read site, so a
+        # count stored after construction wraps like the native
+        # packed qword at control+0x08.
+        return ((_exact(self.weak, "weak count", MASK32) << 32)
+                | _exact(self.use, "use count", MASK32))
 
 
 def release_control(ctrl, single_threaded=True):
     """Release one control block; returns the path taken as op names."""
     ops = []
+    # Normalise the halves before any mutation: a malformed
+    # (bool) half refuses with the block untouched.
+    ctrl.use = _exact(ctrl.use, "use count", MASK32)
+    ctrl.weak = _exact(ctrl.weak, "weak count", MASK32)
     if ctrl.combined() == SENTINEL:
         # Zero the whole count, then dispose virtual (+0x10) and
         # destroy virtual (+0x18) directly. The helper is NOT used.
@@ -73,7 +89,10 @@ def dispose_string(string):
     """string is ("short",) or ("heap", capacity). Returns the op."""
     if string[0] == "short":
         return "skip_short_string"
-    return ("free_string", string[1] + 1)
+    # Heap capacity is a qword; the sized delete is capacity + 1
+    # in wrapping 64-bit arithmetic.
+    capacity = _exact(string[1], "capacity", MASK64)
+    return ("free_string", (capacity + 1) & MASK64)
 
 
 def release_array(holder, single_threaded=True):
@@ -85,6 +104,17 @@ def release_array(holder, single_threaded=True):
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
+    # Validate every field that can refuse (buffer size qword,
+    # control halves, heap capacities) before releasing anything,
+    # so a malformed element leaves earlier controls untouched.
+    buffer_size = _exact(holder["buffer"], "buffer size", MASK64)
+    for element in elements:
+        ctrl = element["control"]
+        if ctrl is not None:
+            _exact(ctrl.use, "use count", MASK32)
+            _exact(ctrl.weak, "weak count", MASK32)
+        if element["string"][0] != "short":
+            _exact(element["string"][1], "capacity", MASK64)
     ops = []
     for index, element in enumerate(elements):
         ctrl = element["control"]
@@ -98,5 +128,5 @@ def release_array(holder, single_threaded=True):
             ops.append((index, string_op[0], string_op[1]))
         else:
             ops.append((index, string_op))
-    ops.append(("free_buffer", holder["buffer"]))
+    ops.append(("free_buffer", buffer_size))
     return ops

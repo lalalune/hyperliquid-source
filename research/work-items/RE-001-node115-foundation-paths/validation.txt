@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build a
+0x15623e0 numeric paths 578/641 raw
+0x1568570 numeric path filter call_mut 393/405 raw
+0x1532810 collect path numbers 799/859 raw
+0x15331c0 collect canonical paths 232/262 raw
+0x1532490 format numeric paths fold 288/319 raw
+0x153c970 path set consuming traversal 906/938 raw
+0x1539340 path vector cleanup 116/124 raw
+0x1537d60 filtered paths cleanup 125/133 raw
+0x1542140 owned path set drop 184/196 raw
+0x1531e10 path prefix Display 16/20 raw
+0x15ebba0 path suffix Display 15/19 raw
+0x14cac50 numeric vector reserve 130/142 raw
+0x14cab60 numeric vector grow 217/233 raw
+0x15504d0 numeric path sort 345/347 raw
+0x15506d0 numeric path quicksort 780/796 raw
+0x1550340 numeric path pivot 167/167 raw
+0x1550630 numeric path heapsort 151/151 raw
+0x14c6420 numeric path small sort 1805/1813 raw
+Rejected 12 site changes, 18 opcodes and 86 redirects.
+6 new, 12 rechecked, 7565 bytes total.
+Offline build b
+0x15623e0 numeric paths 578/641 raw
+0x1568570 numeric path filter call_mut 393/405 raw
+0x1532810 collect path numbers 799/859 raw
+0x15331c0 collect canonical paths 232/262 raw
+0x1532490 format numeric paths fold 288/319 raw
+0x153c970 path set consuming traversal 906/938 raw
+0x1539340 path vector cleanup 116/124 raw
+0x1537d60 filtered paths cleanup 125/133 raw
+0x1542140 owned path set drop 184/196 raw
+0x1531e10 path prefix Display 16/20 raw
+0x15ebba0 path suffix Display 15/19 raw
+0x14cac50 numeric vector reserve 130/142 raw
+0x14cab60 numeric vector grow 217/233 raw
+0x15504d0 numeric path sort 345/347 raw
+0x15506d0 numeric path quicksort 780/796 raw
+0x1550340 numeric path pivot 167/167 raw
+0x1550630 numeric path heapsort 151/151 raw
+0x14c6420 numeric path small sort 1805/1813 raw
+Rejected 12 site changes, 18 opcodes and 86 redirects.
+6 new, 12 rechecked, 7565 bytes total.
+     Running tests/numeric_paths.rs (work/foundation-wave20-integrated/test-liner/debug/deps/numeric_paths-516ae8489b47c357)
+
+running 3 tests
+test strips_both_ends_and_preserves_repeated_numeric_values ... ok
+test trailing_slash_fails_even_for_an_empty_listing - should panic ... ok
+test empty_base_still_requires_slash_and_large_lists_sort_numerically ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

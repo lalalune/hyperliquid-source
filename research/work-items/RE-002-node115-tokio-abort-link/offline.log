@@ -1,0 +1,64 @@
+RE-002 node #115 Tokio task abort callbacks
+First offline replay
+e3639993a7172563ac3f5616dc01978625b7d783c884d101ea0557a7df218cf0 linked-code.bin
+cbb6f2ec632095273201ce2875f24d192a1cdbe25c04425db63802c8625c284d linked-comparison.json
+Second offline replay
+e3639993a7172563ac3f5616dc01978625b7d783c884d101ea0557a7df218cf0 linked-code.bin
+cbb6f2ec632095273201ce2875f24d192a1cdbe25c04425db63802c8625c284d linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Vtable pointers 357 anchor 0x5ce3d00 0x94cff5 0x64c5f20 0x64df730
+0x15e2890 0x15e28ca 42 to 58 predicted 0x14723b0
+0x15e28d0 0x15e290a 42 to 58 predicted 0x146c7d0
+0x15e2910 0x15e294a 42 to 58 predicted 0x146c650
+0x15e2950 0x15e298a 42 to 58 predicted 0x1473e70
+0x15e2990 0x15e29ca 42 to 58 predicted 0x146e460
+0x15e29d0 0x15e2a0a 42 to 58 predicted 0x1472230
+0x15e2a10 0x15e2a4a 42 to 58 predicted 0x1470c10
+0x15e2a50 0x15e2a8a 42 to 58 predicted 0x1473ff0
+0x15e2a90 0x15e2aca 42 to 58 predicted 0x1470710
+0x15e2ad0 0x15e2b0a 42 to 58 predicted 0x14726c0
+0x15e2b10 0x15e2b4a 42 to 58 predicted 0x1471f20
+0x15e2b50 0x15e2b8a 42 to 58 predicted 0x1470910
+0x15e2b90 0x15e2bca 42 to 58 predicted 0x1470710
+0x15e2bd0 0x15e2c0a 42 to 58 predicted 0x1470a90
+0x15e2c10 0x15e2c4a 42 to 58 predicted 0x146fa10
+0x15e2c50 0x15e2c8a 42 to 58 predicted 0x146fe00
+0x15e2c90 0x15e2cca 42 to 58 predicted 0x146faf0
+0x15e2cd0 0x15e2d0a 42 to 58 predicted 0x146f2a0
+0x15e2d10 0x15e2d4a 42 to 58 predicted 0x14705b0
+0x15e2d50 0x15e2d8a 42 to 58 predicted 0x146e210
+0x15e2d90 0x15e2dca 42 to 58 predicted 0x14701c0
+0x15e2dd0 0x15e2e0a 42 to 58 predicted 0x146ff80
+0x15e2e10 0x15e2e4a 42 to 58 predicted 0x146e930
+0x15e2e50 0x15e2e8a 42 to 58 predicted 0x1470340
+0x15e2e90 0x15e2eca 42 to 58 predicted 0x146ec10
+0x15e2ed0 0x15e2f0a 42 to 58 predicted 0x1470910
+0x15e2f10 0x15e2f4a 42 to 58 predicted 0x1472530
+0x15e2f50 0x15e2f8a 42 to 58 predicted 0x1472840
+0x15e2f90 0x15e2fca 42 to 58 predicted 0x146e760
+0x15e2fd0 0x15e300a 42 to 58 predicted 0x146f560
+0x15e3010 0x15e304a 42 to 58 predicted 0x14720a0
+0x15e3050 0x15e308a 42 to 58 predicted 0x1471da0
+0x15e3090 0x15e30ca 42 to 58 predicted 0x1470430
+0x15e30d0 0x15e310a 42 to 58 predicted 0x146e5e0
+0x16bd7d0 0x16bd80a 42 to 58 predicted 0x16a8e40
+0x16bd810 0x16bd84a 42 to 58 predicted 0x16a5de0
+0x16bd850 0x16bd88a 42 to 58 predicted 0x16a8fc0
+0x16bd890 0x16bd8ca 42 to 58 predicted 0x16a7a10
+0x16bd8d0 0x16bd90a 42 to 58 predicted 0x16a7400
+0x16bd910 0x16bd94a 42 to 58 predicted 0x16a58f0
+0x16bd950 0x16bd98a 42 to 58 predicted 0x16a7580
+0x16bd990 0x16bd9ca 42 to 58 predicted 0x16a7d20
+0x16bd9d0 0x16bda0a 42 to 58 predicted 0x16a7880
+0x16bda10 0x16bda4a 42 to 58 predicted 0x16a7ea0
+0x16bda50 0x16bda8a 42 to 58 predicted 0x16a5770
+0x16bda90 0x16bdaca 42 to 58 predicted 0x16a3db0
+0x16bdad0 0x16bdb0a 42 to 58 predicted 0x16a3f30
+0x16bdb10 0x16bdb4a 42 to 58 predicted 0x16a5f60
+0x16bdb50 0x16bdb8a 42 to 58 predicted 0x16a7ba0
+0x16bdb90 0x16bdbca 42 to 58 predicted 0x16a7700
+0x2e8de60 0x2e8de9a 42 to 58 predicted 0x2e8d720
+Raw unlinked 2142 linked 2958 different 0
+Shifted fields 204 changed bytes 217 alternative helpers 51 changed bytes 202
+Single-bit failures 2958

@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from doctor import probe_gnu, report
+from doctor import probe, probe_gnu, report
 
 
 GNU = {'objdump': 'GNU objdump (GNU Binutils) 2.44', 'readelf': 'GNU readelf (GNU Binutils) 2.44'}
@@ -45,6 +45,16 @@ class GnuBinutilsProbe(unittest.TestCase):
                 result = probe_gnu(name)
                 self.assertFalse(result['available'])
                 self.assertIn('hint', result)
+
+    def test_non_utf8_version_output_does_not_crash_probe(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        tool = Path(directory.name) / 'objdump'
+        tool.write_bytes(b'#!/bin/sh\nprintf "\\351 GNU objdump 2.44\\n"\n')
+        tool.chmod(0o755)
+        result = probe('objdump', [str(tool), '--version'])
+        self.assertTrue(result['available'])
+        self.assertIn('GNU objdump', result['version'])
 
     def test_report_requires_both_gnu_tools(self):
         def required(versions):

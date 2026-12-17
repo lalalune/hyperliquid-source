@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_c_dq",
+ "bin_crate": "hl_rsc2_c_dq_bin",
+ "harness_crates": [
+  "hl_rsc2_c_dq_lib",
+  "hl_rsc2_c_dq_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc2_c_dq_bin",
+ "description": "Partition C round 2: VecDeque<T>::insert / insert_mut over repr(C) layout stand-ins (module standin, no impls) whose only owning field is a Vec<_>, Option<Vec<_>>, a Vec pair or a BTreeMap<K, V> at the offset #115's landing pad drops (element sizes 32-136 B solved from the index scaling); BTreeMap key/value pairs are representatives of the 0xe8/0x68/0xc0-byte leaf layouts that the registered dying_next callees deallocate. Same vehicle as rsc_c_dq1: std fn pointers plus a generic push wrapper referencing VecDeque::grow. Default codegen units, bin-crate jemalloc allocator.",
+ "build_minutes": 4
+}

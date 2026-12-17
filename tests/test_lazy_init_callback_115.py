@@ -23,6 +23,12 @@ def make_holder(flag10=0, inner=None, cb_arg=30):
     return {"inner": inner, "cb_arg": cb_arg, "flag10": flag10}
 
 
+def test_null_inner_skips_flag_and_argument_reads():
+    holder = {"inner": None}
+    lazy_init(holder)
+    assert holder == {"inner": None}
+
+
 def test_inner_none_returns_flag_untouched():
     holder = make_holder(flag10=0)
     holder["inner"] = None
@@ -85,15 +91,76 @@ def test_second_call_is_noop():
     assert holder["flag10"] == 1
 
 
-def test_flag_range_guard():
-    for bad in (-1, 256):
-        holder = make_holder(flag10=bad)
+def test_flag_native_byte_width():
+    # flag10 is a byte: 256 reads as 0 (callback runs, flag set),
+    # -1 reads as 0xff (returns untouched). field20 is a qword.
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = make_holder(flag10=256, inner=inner, cb_arg=30)
+    lazy_init(holder)
+    assert inner["field18"] == 70 and holder["flag10"] == 1
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = make_holder(flag10=-1, inner=inner)
+    lazy_init(holder)
+    assert inner["field18"] == 100 and holder["flag10"] == -1
+    inner = {"first": None, "field20": 2**64, "field18": 50}
+    holder = make_holder(flag10=0, inner=inner)
+    lazy_init(holder)
+    assert inner["field18"] == 50 and holder["flag10"] == 1
+    try:
+        lazy_init(make_holder(flag10=True))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool flag not rejected")
+
+
+def test_unread_fields_and_exact_ints():
+    # Malformed qword fields on arms that never read them stay unread:
+    # flag set (field20/cb_arg/field18), [inner] non-null (field20),
+    # both-zero skip (cb_arg/field18), callback null arm (amount).
+    inner = {"first": "obj", "field20": "bad", "field18": "bad"}
+    holder = make_holder(flag10=7, inner=inner, cb_arg="bad")
+    lazy_init(holder)
+    assert holder["flag10"] == 7 and inner["field18"] == "bad"
+    inner = {"first": "obj", "field20": "bad", "field18": 100}
+    holder = make_holder(flag10=0, inner=inner, cb_arg=30)
+    lazy_init(holder)
+    assert inner["field18"] == 70 and holder["flag10"] == 1
+    inner = {"first": None, "field20": 0, "field18": "bad"}
+    holder = make_holder(flag10=0, inner=inner, cb_arg="bad")
+    lazy_init(holder)
+    assert inner["field18"] == "bad" and holder["flag10"] == 1
+    inner = {"first": None, "field20": 7, "field18": "bad"}
+    callback(inner, "bad")
+    assert inner["field18"] == "bad"
+    # Read fields refuse bool/float/string instead of aliasing/crashing.
+    for bad in (True, 1.5, "7", None):
+        inner = {"first": None, "field20": bad, "field18": 50}
         try:
-            lazy_init(holder)
+            lazy_init(make_holder(flag10=0, inner=inner))
         except ValueError:
             pass
         else:
-            raise AssertionError("flag %r not rejected" % bad)
+            raise AssertionError("malformed field20 not rejected: %r" % (bad,))
+        inner = {"first": "obj", "field20": 0, "field18": 100}
+        try:
+            lazy_init(make_holder(flag10=0, inner=inner, cb_arg=bad))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed cb_arg not rejected: %r" % (bad,))
+        inner = {"first": "obj", "field20": 0, "field18": bad}
+        try:
+            callback(inner, 9)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed field18 not rejected: %r" % (bad,))
+    # A wide cb_arg is passed at qword width, like the holder load.
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = make_holder(flag10=0, inner=inner, cb_arg=(1 << 64) + 30)
+    lazy_init(holder)
+    assert inner["field18"] == 70 and holder["flag10"] == 1
 
 
 def test_packet_checks():

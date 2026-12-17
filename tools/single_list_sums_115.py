@@ -38,6 +38,12 @@ a model safety guard, not binary behaviour.
 MASK64 = (1 << 64) - 1
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
 class Node:
     """One intrusive-list node: ``next`` node and a payload mapping."""
 
@@ -74,7 +80,7 @@ def _sum_field(header, field):
         if id(node) in seen:
             raise ValueError("non-terminating chain: node revisited")
         seen.add(id(node))
-        total = (total + node.payload[field]) & MASK64
+        total = (total + _exact_qword(node.payload[field], field)) & MASK64
         node = node.next
     return total
 
@@ -121,10 +127,16 @@ def composite(outer, g_func):
     ``g_func`` stands in for the 0x5f6ad70 callee by contract.
     """
     inner = outer.inner
-    base = (inner.record["a70"] + sum_a70(inner.list_header)
-            + g_func((inner.field30 + 0x40) & MASK64)) & MASK64
+    # Validate the record/field30 qwords before calling G, so a
+    # malformed operand refuses with no callee side effect.
+    record_a70 = _exact_qword(inner.record["a70"], "record a70")
+    record_a78 = _exact_qword(inner.record["a78"], "record a78")
+    field30 = _exact_qword(inner.field30, "field30")
+    base = (record_a70 + sum_a70(inner.list_header)
+            + _exact_qword(g_func((field30 + 0x40) & MASK64),
+                           "G result")) & MASK64
     doubled = (2 * ((sum_a78(inner.list_header)
-                     + inner.record["a78"]) & MASK64)) & MASK64
+                     + record_a78) & MASK64)) & MASK64
     if doubled < base:
         result = (base - doubled) & MASK64
     else:

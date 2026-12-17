@@ -57,17 +57,28 @@ THRESHOLD = 0x7FFF
 SHIFT = 8
 
 
+def _exact_int(value, name):
+    # The flag is one byte and each second field is one qword:
+    # genuine integers are read at that native width below, but a
+    # bool or non-integer must not alias the native operand (True
+    # reading as the byte/qword 1) or crash with TypeError.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 class Holder:
     """The holder object the routine reads through rsi.
 
     range_pair is None (null range pointer) or a list of
     (first, second) element pairs; flag is the holder + 0x10 byte
-    (any nonzero value counts as set).
+    (any nonzero byte counts as set, so only its low 8 bits are
+    read: 256 is the byte 0, and 257 is the byte 1).
     """
 
     def __init__(self, range_pair, flag=0):
         self.range_pair = None if range_pair is None else list(range_pair)
-        self.flag = 1 if flag else 0
+        self.flag = _exact_int(flag, "flag") & 0xFF
 
 
 def reverse_in_place(elements):
@@ -82,12 +93,19 @@ def reverse_in_place(elements):
 
 
 def sum_second_fields(elements):
-    """Sum of the second qwords, wrapping mod 2**64."""
+    """Sum of the second qwords, wrapping mod 2**64.
+
+    Each second field is the qword at element +0x08, read at
+    native width: bits above bit 63 never participate, so a
+    raw 2**64 + 0x8000 contributes 0x8000 and a raw -1
+    contributes 2**64 - 1.
+    """
     total = 0
     for _first, second in elements:
-        if not 0 <= second <= MASK64:
-            raise ValueError("second field must be an unsigned 64-bit value")
-        total = (total + second) & MASK64
+        # The first qword is never read, so it stays unvalidated;
+        # the second is the summed qword and must be exact.
+        second = _exact_int(second, "second field")
+        total = (total + (second & MASK64)) & MASK64
     return total
 
 
@@ -108,12 +126,13 @@ def check(holder, global_pair=()):
     not on a holder-owned list) and flag_after is the holder's flag
     byte afterwards (untouched on the null-pair path).
     """
+    flag = holder.flag & 0xFF
     if holder.range_pair is None:
         # Globals path: the flag byte is never read or written.
-        return None, holder.flag, evaluate_range(list(global_pair))
+        return None, flag, evaluate_range(list(global_pair))
     elements = list(holder.range_pair)
-    flag_after = holder.flag
-    if holder.flag:
+    flag_after = flag
+    if flag:
         elements = reverse_in_place(elements)
         flag_after = 0
     return elements, flag_after, evaluate_range(elements)
@@ -121,4 +140,9 @@ def check(holder, global_pair=()):
 
 def consumer_branch(result):
     """The single consumer's branch on the returned byte."""
-    return "allocate" if result else "walk"
+    # check() hands back a Python bool for the returned byte, so
+    # bool stays accepted here; any other non-integer is refused
+    # instead of crashing on the byte mask.
+    if type(result) is not bool:
+        result = _exact_int(result, "result")
+    return "allocate" if result & 0xFF else "walk"

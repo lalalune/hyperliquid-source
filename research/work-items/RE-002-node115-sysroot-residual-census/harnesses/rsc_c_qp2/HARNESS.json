@@ -1,0 +1,12 @@
+{
+ "name": "rsc_c_qp2",
+ "bin_crate": "hl_rsc_c_qp2_bin",
+ "harness_crates": [
+  "hl_rsc_c_qp2_lib",
+  "hl_rsc_c_qp2_bin"
+ ],
+ "codegen_units": "4 for hl_rsc_c_qp2_lib (default for the bin)",
+ "global_allocator": "hl_rsc_c_qp2_bin",
+ "description": "Partition C sort clusters 0x4e6xxxx-0x4ecxxxx (quicksort), 0x4f5xxxx (drift::sort), 0x54xxxxx (small_sort): core::slice::sort::stable::{quicksort,drift,smallsort} instantiated by BTreeMap::from_iter over Vec<(K, V)> (alloc's key-compare closure) and by <[T]>::sort (T::lt), std key/value layouts only. The lib has codegen-units=4 and three non-generic straight-line ballast functions (harness code, never candidates) sized so that rustc's CGU merge gives quicksort, drift and smallsort one CGU each and then merges shared::pivot into the quicksort CGU (largest inlined-item overlap): ThinLTO internalizes median3_rec next to quicksort and drops its unused is_less argument, as in #115. Bin-crate jemalloc allocator.",
+ "build_minutes": 25
+}

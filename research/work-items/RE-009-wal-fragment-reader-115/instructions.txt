@@ -1,0 +1,29 @@
+5f03e00:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+5f03e05:	bb 00 80 00 00       	mov    ebx,0x8000
+5f03e0a:	49 2b 5c 24 08       	sub    rbx,QWORD PTR [r12+0x8]
+5f03e1d:	49 c7 44 24 08 00 00 00 00 	mov    QWORD PTR [r12+0x8],0x0
+5f03e26:	bb 00 80 00 00       	mov    ebx,0x8000
+5f03e2b:	48 63 44 24 1c       	movsxd rax,DWORD PTR [rsp+0x1c]
+5f03ee0:	4c 89 e6             	mov    rsi,r12
+5f03ee3:	e8 98 fc ff ff       	call   5f03b80
+5f03ee8:	0f b7 54 24 43       	movzx  edx,WORD PTR [rsp+0x43]
+5f01ff2:	48 2b 6b 40          	sub    rbp,QWORD PTR [rbx+0x40]
+5f01ff6:	e8 35 fa ff ff       	call   5f01a30
+5f01ffb:	83 f8 0f             	cmp    eax,0xf
+5f024f5:	48 2b 6b 40          	sub    rbp,QWORD PTR [rbx+0x40]
+5f024f9:	e8 32 f5 ff ff       	call   5f01a30
+5f024fe:	83 f8 0f             	cmp    eax,0xf
+5f01a8a:	75 04                	jne    5f01a90
+5f01a8c:	c6 43 70 01          	mov    BYTE PTR [rbx+0x70],0x1
+5f01a90:	48 83 f8 0a          	cmp    rax,0xa
+5f01af2:	66 0f 1f 44 00 00    	nop    WORD PTR [rax+rax*1+0x0]
+5f01af8:	44 8d 56 07          	lea    r10d,[rsi+0x7]
+5f01afc:	4c 89 d7             	mov    rdi,r10
+5f01b2c:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+5f01b30:	8b 51 07             	mov    edx,DWORD PTR [rcx+0x7]
+5f01b33:	48 3b 53 68          	cmp    rdx,QWORD PTR [rbx+0x68]
+5f01d09:	4c 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],r9
+5f01d0e:	44 8d b0 28 15 7d 5d 	lea    r14d,[rax+0x5d7d1528]
+5f01d15:	44 89 44 24 14       	mov    DWORD PTR [rsp+0x14],r8d
+5f01e71:	48 8d 3d 5a 56 54 fa 	lea    rdi,[rip+0xfffffffffa54565a]        # 4474d2
+5f01e78:	e8 63 ef 4e 00       	call   63f0de0 <_ZSt20__throw_length_errorPKc@plt>

@@ -199,6 +199,84 @@ def main():
             check(True, label)
         else:
             check(False, "guard missed: %s" % label)
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", 5)
+    data = {"count": 2 ** 64 + 1, "counted_base_present": True,
+            "counted_elements": [element(strings=strings)],
+            "range_begin_present": True, "range_elements": []}
+    check(destroy_counted_and_range(data) ==
+          [("delete-string", "0x3b8", 6)],
+          "wide count reads at qword width")
+    data = {"count": -2 ** 64, "counted_base_present": False,
+            "counted_elements": [],
+            "range_begin_present": True, "range_elements": []}
+    check(destroy_counted_and_range(data) == [],
+          "count -2**64 reads as qword zero")
+    data = {"count": True, "counted_base_present": True,
+            "counted_elements": [element()],
+            "range_begin_present": True, "range_elements": []}
+    try:
+        destroy_counted_and_range(data)
+        check(False, "bool count must raise")
+    except ValueError:
+        check(True, "bool count raises")
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", 2 ** 64 + 5)
+    strings[0x368] = StringField("heap", 0xFFFFFFFFFFFFFFFF)
+    out = destroy_counted_and_range(obj(counted=[element(strings=strings)]))
+    check(out == [("delete-string", "0x3b8", 6),
+                  ("delete-string", "0x368", 0)],
+          "heap capacity reads at qword width: %r" % (out,))
+    strings = inline_strings()
+    strings[0x3B8] = StringField("inline", "bogus")
+    check(destroy_counted_and_range(
+        obj(counted=[element(strings=strings)])) == [],
+        "inline capacity stays unread")
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", True)
+    try:
+        destroy_counted_and_range(obj(counted=[element(strings=strings)]))
+        check(False, "bool heap capacity must raise")
+    except ValueError:
+        check(True, "bool heap capacity raises")
+
+    for bad, label in [
+            (obj(counted=[element(trees={
+                0x318: Node("N", str_b="oops"), 0x2E8: None})]),
+             "node string shape guard"),
+            (obj(counted=[element()], base="false"),
+             "base presence exact bool guard"),
+            (obj(ranged=[element()], begin="false"),
+             "begin presence exact bool guard")]:
+        try:
+            destroy_counted_and_range(bad)
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, "guard missed: %s" % label)
+    bad_kind = StringField("heap", 3)
+    bad_kind.kind = "bogus"
+    strings = inline_strings()
+    strings[0x00] = bad_kind
+    try:
+        destroy_counted_and_range(obj(counted=[element(strings=strings)]))
+        check(False, "mutated kind must raise")
+    except ValueError:
+        check(True, "mutated kind raises")
+    strings = inline_strings()
+    strings[False] = strings.pop(0x00)
+    try:
+        destroy_counted_and_range(obj(counted=[element(strings=strings)]))
+        check(False, "bool offset key must raise")
+    except ValueError:
+        check(True, "bool offset key raises")
+    strings = inline_strings()
+    strings[0x999] = StringField("heap", 1)
+    try:
+        destroy_counted_and_range(obj(counted=[element(strings=strings)]))
+        check(False, "extra string field must raise")
+    except ValueError:
+        check(True, "extra string field raises")
     print("%d checks pass" % CHECKS[0])
 
 

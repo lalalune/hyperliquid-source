@@ -4,7 +4,10 @@
 The wrappers take one argument, the mutex pointer, pass it
 unchanged to pthread_mutex_lock / pthread_mutex_unlock, and
 accept result codes 0, 16, or 110 (the rule in the binary is
-``(result & ~0x10) == 0`` or ``result == 110``). Any other
+``(result & ~0x10) == 0`` or ``result == 110``, tested at dword
+width: ``test $0xffffffef,%eax`` then ``cmp $0x6e,%eax``, so only
+the low 32 bits of the pthread result are ever observed, and the
+fatal path forwards that signed 32-bit value in esi). Any other
 result takes the fatal path, in order: build an error string
 from the result code, report ``pthread <op>: <error>`` to the
 report stream, dispose the temp string, and abort (never
@@ -14,6 +17,7 @@ guard is model-side and stated openly.
 """
 
 ACCEPTED_RESULTS = frozenset((0, 16, 110))
+MASK32 = (1 << 32) - 1
 ERROR_FORMAT = "pthread %s: %s\n"
 OPS = {
     "lock": "0x60d5230",
@@ -31,8 +35,20 @@ def run_wrapper(op, mutex, result, error_text):
     """
     if op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
-    if mutex is None:
+    # The mutex argument is a pointer: None and any qword-zero
+    # spelling are the null pointer; opaque tokens pass through.
+    if isinstance(mutex, bool):
+        raise ValueError("mutex pointer must not be a bool")
+    if mutex is None or (isinstance(mutex, int)
+                         and mutex & ((1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
+    # The pthread result is tested at dword width; a bool result
+    # must not alias the accepted 0 / fatal 1 codes.
+    if type(result) is not int:
+        raise ValueError("result must be an exact integer")
+    result &= MASK32
+    if result >= 1 << 31:
+        result -= 1 << 32
     if result in ACCEPTED_RESULTS:
         return "ok", []
     return "fatal", [

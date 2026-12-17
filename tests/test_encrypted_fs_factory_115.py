@@ -30,6 +30,7 @@ from encrypted_fs_factory_115 import (
     build_target_record,
     create_encrypted_fs,
     create_registered_encrypted_fs,
+    OptionRecord,
     manager_op,
 )
 
@@ -177,8 +178,8 @@ class TestRegistryAndManager(unittest.TestCase):
 
     def test_manager_op_store_functor(self):
         holder = [None]
-        self.assertEqual(manager_op(1, holder, rsi="fn"), 0)
-        self.assertEqual(holder[0], "fn")
+        self.assertEqual(manager_op(1, holder, rsi=0xF00D), 0)
+        self.assertEqual(holder[0], 0xF00D)
 
     def test_manager_op_other_returns_zero(self):
         holder = [None]
@@ -190,6 +191,53 @@ class TestRegistryAndManager(unittest.TestCase):
         self.assertEqual(VTABLE_WRAPPER, 0x64CF200)
         self.assertEqual(VTABLE_FS, 0x64CF008)
         self.assertEqual(VTABLE_CONFIG, 0x64D3430)
+
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_float_spellings_refuse(self):
+        # Construction is a field write and refuses up front.
+        with self.assertRaises(ValueError):
+            ControlBlock(use_count=True)
+        with self.assertRaises(ValueError):
+            ControlBlock(weak_count=1.0)
+        control = ControlBlock()
+        control.use_count = True
+        with self.assertRaises(ValueError):
+            control.bump_use()
+        self.assertIs(control.use_count, True)
+        with self.assertRaises(ValueError):
+            control.release()
+        control = ControlBlock()
+        control.weak_count = True
+        with self.assertRaises(ValueError):
+            control.bump_use()
+        self.assertEqual(control.use_count, 1)
+        for make in (lambda: OptionRecord(True, 1, 0),
+                     lambda: OptionRecord(0, 1.0, 0),
+                     lambda: OptionRecord(0, 1, True)):
+            with self.assertRaises(ValueError):
+                make()
+        holder = [None]
+        for bad_op in (True, 0.0, 1.0):
+            with self.assertRaises(ValueError):
+                manager_op(bad_op, holder)
+        self.assertIsNone(holder[0])
+        # Wide record fields wrap at dword width.
+        record = OptionRecord(1 << 32, (1 << 32) + 1, 1 << 32)
+        self.assertEqual((record.offset, record.verification,
+                          record.flags), (0, 1, 0x400))
+
+    def test_manager_stored_pointer_exact(self):
+        holder = [None]
+        for bad in (True, 1.0):
+            with self.assertRaises(ValueError):
+                manager_op(1, holder, bad)
+            self.assertIsNone(holder[0])
+        manager_op(1, holder, (1 << 64) | 0x1234)
+        self.assertEqual(holder[0], 0x1234)
+        # rsi is unread on the other arms.
+        manager_op(0, holder, True)
+        manager_op(7, holder, True)
 
 
 if __name__ == "__main__":

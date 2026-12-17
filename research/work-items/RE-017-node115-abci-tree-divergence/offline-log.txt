@@ -1,6 +1,34 @@
-$ python3 -B /tmp/hl-roots-alignment/RE-017-node115-abci-tree-divergence/verify.py
+Tested head f6fd971b7b9c8a0feb605f7788e90ccfa83e6401
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+arm64
+Python 3.14.7
+Python 3.12.13
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+blake3 1.0.8
++ python3.12 -B research/work-items/RE-017-node115-abci-tree-divergence/verify.py
 line calls=0x548d9e9,0x548dbf9
 example_length=147 leaf_calls=40
 PASS: authenticated native row and tree writers for #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 PASS: synthetic equality, independent raw-root flag, nested leaf, order, index, count and shape controls
+PASS: field owners for nested, order, count, unknown and unindexed differences
 PASS: synthetic input controls reject wrong height, duplicate or boolean index, width and input SHA
++ cd research/work-items/RE-017-node115-abci-tree-divergence
++ shasum -a 256 -c MANIFEST.sha256
+README.md: OK
+compare.py: OK
+verify.py: OK
+offline-log.txt: OK
+
+$ python3.12 -B research/work-items/RE-009-node115-checkpoint-to-root-slots/verify.py
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+
+Same-height test with 32-byte repeated 11 and 22 leaves, left slots [1, 2] and right slots [2, 1]. Both input files were SHA-256 pinned.
+base e1a6cc9d0d4ea8036c929ef5d640857e99dff502 exit 1: {"first_tree_difference": {"kind": "child_order", "observation_index": 2, "ordinal": 0, "path": [], "reference_index": 1}, "height": 30, "raw_digest_equal": true}
+head with --checkpoint-fields exit 1: {"checkpoint_fields": {"observation": {"field": "spot_books", "slot": 2}, "reference": {"field": "perp_dexs", "slot": 1}}, "first_tree_difference": {"kind": "child_order", "observation_index": 2, "ordinal": 0, "path": [], "reference_index": 1}, "height": 30, "raw_digest_equal": true}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_kvleaf_c",
+ "bin_crate": "hl_rsc5_kvleaf_c_bin",
+ "harness_crates": [
+  "hl_rsc5_kvleaf_c_lib",
+  "hl_rsc5_kvleaf_c_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc5_kvleaf_c_bin",
+ "description": "kvleaf round 5 (c): a single BTreeMap<u64, Result<((Option<u64>, ([u64; 4], Vec<u64>), ([u64; 2], Option<Vec<[u8; 32]>>), [u64; 11]), [u64; 2]), (Option<u64>, ...)>> from_iter (vec::IntoIter -> DedupSortedIter -> bulk_push), kept alone in its crate because sharing a crate with other instantiations changes the out-of-line DedupSortedIter::next body that #115's bulk_push calls; default codegen-units.",
+ "build_minutes": 1
+}

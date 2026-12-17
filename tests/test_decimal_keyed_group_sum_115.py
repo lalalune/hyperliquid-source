@@ -90,6 +90,18 @@ def test_format_result():
     assert format_result(b"9", 1, groups) == "0"
 
 
+def test_count_and_key_byte_read_at_native_width():
+    groups = [[(7, 10)], [(7, 20)], [(7, 40)]]
+    # count is the signed 32-bit value at [sub + 0x50]: 2**32 + 1
+    # reads as 1, and 0x80000000 reads as a negative count.
+    assert keyed_group_sum(b"7", 2 ** 32 + 1, groups) == (True, 10)
+    assert keyed_group_sum(b"7", 0x80000000, groups) == (True, 0)
+    # The element key is the +0xb7 byte: 263 reads as 7, so it
+    # matches key 7 and can never match the parsed key 263 (> 255).
+    assert keyed_group_sum(b"7", 1, [[(263, 99)]]) == (True, 99)
+    assert keyed_group_sum(b"263", 1, [[(263, 99)]]) == (True, 0)
+
+
 def test_missing_groups_guard():
     try:
         keyed_group_sum(b"1", 1, None)
@@ -97,6 +109,37 @@ def test_missing_groups_guard():
         pass
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_parse_failure_before_missing_groups_guard():
+    # Parse failure / trailing garbage returns False before the
+    # binary reads the group array, so groups=None must not raise
+    # on that arm (the count guard already sits after the parse).
+    assert keyed_group_sum(b"7x", 1, None) == (False, None)
+    assert keyed_group_sum(b"", 1, None) == (False, None)
+    assert format_result(b"7x", 1, None) is None
+    # A successful parse still requires the groups.
+    try:
+        keyed_group_sum(b"7", 1, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError")
+
+
+def test_count_beyond_modelled_groups_guard():
+    # The native loop reads the first count groups; a model that
+    # supplies fewer groups is missing required values, so it must
+    # not silently return the prefix sum.
+    try:
+        keyed_group_sum(b"7", 2, [[(7, 10)]])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError")
+    # Parse failure still wins: the binary returns False before it
+    # ever reads the groups.
+    assert keyed_group_sum(b"7x", 2, [[(7, 10)]]) == (False, None)
 
 
 def test_packet_checks():

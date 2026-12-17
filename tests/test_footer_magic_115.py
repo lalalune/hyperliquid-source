@@ -22,6 +22,18 @@ def test_encode_block_handle_varint_pair():
     assert encode_block_handle(0xFFFFFFFF, 1) == b"\xff\xff\xff\xff\x0f\x01"
 
 
+def test_encode_block_handle_rejects_out_of_varint64_range():
+    # A negative field would shift arithmetically forever (-1 >> 7
+    # stays -1) and hang; a field above u64 encodes bits the varint64
+    # decoder drops. Both must raise instead.
+    for pair in ((-1, 0), (0, -5), (1 << 64, 0), (0, 1 << 64)):
+        try:
+            encode_block_handle(*pair)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (pair,))
+
+
 def test_build_legacy_form_layout_and_length():
     footer = build_footer(0, 0, BLOCK_CURRENT, (0x1000, 0x200), (0x3000, 0x40))
     assert len(footer) == 48
@@ -97,3 +109,56 @@ def test_gate_rejects_mismatch_with_specific_expectation():
     assert decode_gate(0xDEADBEEFCAFEF00D, BLOCK_CURRENT) == (
         False, None, None, "error")
     assert decode_gate(PAIR2_CURRENT, PAIR2_CURRENT)[0] is True
+
+
+def test_build_reads_version_checksum_and_magic_at_native_width():
+    # Format version is the dword in edx: 2**32 is version 0, so the
+    # 48-byte legacy form (with substitution) is written, not the
+    # 53-byte form. The checksum type is the byte in r8b and the
+    # candidate magic the qword in rsi, so bits above those widths
+    # are dropped rather than raising or changing the footer.
+    legacy = build_footer(1 << 32, 0, BLOCK_CURRENT, (0, 0), (0, 0))
+    assert len(legacy) == 48
+    assert int.from_bytes(legacy[40:48], "little") == BLOCK_LEGACY
+    versioned = build_footer((1 << 32) + 3, 256 + 2,
+                             BLOCK_CURRENT + (1 << 64), (0, 0), (0, 0))
+    assert len(versioned) == 53
+    assert versioned[0] == 2
+    assert int.from_bytes(versioned[41:45], "little") == 3
+    assert int.from_bytes(versioned[45:53], "little") == BLOCK_CURRENT
+
+
+def test_gate_reads_trailing_and_expected_as_qwords():
+    assert decode_gate(BLOCK_LEGACY + (1 << 64),
+                       BLOCK_CURRENT + (1 << 64)) == (
+        True, BLOCK_CURRENT, 5, "decode48")
+    assert decode_gate(BLOCK_CURRENT + (1 << 64), 0) == (
+        True, BLOCK_CURRENT, None, "decode_current")
+
+
+def test_native_width_exactness():
+    # Bool is an int subclass, so True/False would otherwise read as
+    # 1/0, and a float fails later with a TypeError from the bit ops.
+    # Both must be rejected up front with ValueError, like the
+    # out-of-range guard in encode_block_handle. Out-of-range ints
+    # still wrap at native width (pinned by the tests above).
+    for pair in ((True, 0), (0, False), (1.0, 0), (0, 2.5)):
+        try:
+            encode_block_handle(*pair)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (pair,))
+    for args in ((True, False, BLOCK_CURRENT, (0, 0), (0, 0)),
+                 (0, True, BLOCK_CURRENT, (0, 0), (0, 0)),
+                 (0, 0, True, (0, 0), (0, 0))):
+        try:
+            build_footer(*args)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (args,))
+    for pair in ((True, False), (0, True), ([], 0), (0, [])):
+        try:
+            decode_gate(*pair)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (pair,))

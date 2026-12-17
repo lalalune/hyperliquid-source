@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Locked offline release, build j
+    Finished `release` profile [optimized] target(s) in 1.78s
+
+thread 'main' (PID) panicked at probe.rs:56:10:
+called `Result::unwrap()` on an `Err` value: unable to load any current checkpoint from ["<private>/data/src/checkpoint/115"] ["<private>/data/src/checkpoint/115"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (PID) panicked at probe.rs:59:10:
+called `Option::unwrap()` on a `None` value
+Both scan error and absent height preserved stale files, skipped height writes and released ownership.
+116, 115, 114 chose 115. Marked shard retained older bytes, save refreshed hashes, mode zero skipped destination checkpoint.
+
+thread 'main' (PID) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotADirectory, error: "checkpoint EvmState directory unavailable" }
+
+thread 'main' (PID) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: Other, error: "failed copy" }
+Copy error followed cleanup and allowed immediate retry. Unreadable sidecar rebuilt from the older restored DB.
+First-time saves at zero and u64::MAX were discovered and reopened. Live DB still readable.
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
+0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
+0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')
+Locked offline release, build k
+    Finished `release` profile [optimized] target(s) in 1.80s
+
+thread 'main' (PID) panicked at probe.rs:56:10:
+called `Result::unwrap()` on an `Err` value: unable to load any current checkpoint from ["<private>/data/src/checkpoint/115"] ["<private>/data/src/checkpoint/115"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (PID) panicked at probe.rs:59:10:
+called `Option::unwrap()` on a `None` value
+Both scan error and absent height preserved stale files, skipped height writes and released ownership.
+116, 115, 114 chose 115. Marked shard retained older bytes, save refreshed hashes, mode zero skipped destination checkpoint.
+
+thread 'main' (PID) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotADirectory, error: "checkpoint EvmState directory unavailable" }
+
+thread 'main' (PID) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: Other, error: "failed copy" }
+Copy error followed cleanup and allowed immediate retry. Unreadable sidecar rebuilt from the older restored DB.
+First-time saves at zero and u64::MAX were discovered and reopened. Live DB still readable.
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
+0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
+0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')

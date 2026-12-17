@@ -15,6 +15,7 @@ KNOWN_FN = 0x5F06550
 HASH_SEED = 0xBC9F1D34
 MASK_CONST = 0x9E3779B97F4A7C13
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 PERF_LEVEL_GOT = 0x64ED2B0
 KNOWN_FN_GOT = 0x64ED7B8
@@ -25,28 +26,44 @@ PROBE_HASH = 0x61C34A0
 REFRESH = 0x5F08B00
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def probe_len(target_len, holder_plus_0x28):
     """Probe length: target_len - 8 (trailer) - holder+0x28."""
-    return target_len - 8 - holder_plus_0x28
+    return (_exact(target_len, "target_len") - 8
+            - _exact(holder_plus_0x28, "holder+0x28"))
 
 
 def chain_slice_lens(plen):
     """Four chain slices: plen, plen-8, plen-16, plen-24."""
+    plen = _exact(plen, "plen")
     return [plen, plen - 8, plen - 16, plen - 24]
 
 
 def probe_base(count, hash32):
-    """Base word index: (count * hash32) >> 32."""
-    return (count * hash32) >> 32
+    """Base word index: (count * hash32) >> 32.
+
+    count is the table +0x0 dword (mov (%r12),%r8d at 0x5f08dda) and
+    hash32 is zero-extended (mov %eax,%eax at 0x5f08dde) before the
+    imul/shr at 0x5f08df6/0x5f08dfe, so both read at dword width.
+    """
+    return ((_exact(count, "count") & MASK32)
+            * (_exact(hash32, "hash32") & MASK32)) >> 32
 
 
 def mask_bits(h64):
     """Two-bit mask positions of a rotated hash value."""
+    h64 = _exact(h64, "hash64") & MASK64
     return (h64 & 63, (h64 >> 6) & 63)
 
 
 def ror12(h64):
     """Rotate a 64-bit value right by 12."""
+    h64 = _exact(h64, "hash64") & MASK64
     return ((h64 >> 12) | ((h64 << 52) & MASK64)) & MASK64
 
 
@@ -58,10 +75,14 @@ def probe(words, base, rounds, hash32):
     rotates right 12 after each non-final round. Round 0 is always
     tested, even when rounds is 0, so max(rounds, 1) rounds run.
     """
-    h = (hash32 * MASK_CONST) & MASK64
+    # rounds is the table +0x4 dword, compared unsigned against the
+    # dword round counter (cmp 0x4(%r12),%r10d at 0x5f08e4a).
+    base = _exact(base, "base")
+    rounds = _exact(rounds, "rounds") & MASK32
+    h = ((_exact(hash32, "hash32") & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds, 1)):
         b0, b1 = mask_bits(h)
-        word = words[base ^ k]
+        word = _exact(words[base ^ k], "probe word") & MASK64
         if not (word & (1 << b0)) or not (word & (1 << b1)):
             return False
         h = ror12(h)
@@ -99,12 +120,16 @@ def seek_gate(table, holder28, target_len, levels, words, count,
     (perf_byte > 2) and its start value is nonzero, else None; the
     timer record is destroyed on every exit path in that case.
     """
+    # The native gates are unsigned byte compares (cmpb $0x1 and
+    # cmpb $0x2, ja/jbe), so only the low byte is ever read.
+    perf_byte = _exact(perf_byte, "perf_byte") & 0xFF
     counters = {}
     if perf_byte > 1:
         counters[0x140] = 1
     timer_add = None
-    if perf_byte > 2 and timer_start:
-        timer_add = timer_end - timer_start
+    if perf_byte > 2 and _exact(timer_start, "timer_start"):
+        timer_add = (_exact(timer_end, "timer_end")
+                     - _exact(timer_start, "timer_start"))
 
     def inner():
         return ("inner", inner_valid, counters, timer_add)

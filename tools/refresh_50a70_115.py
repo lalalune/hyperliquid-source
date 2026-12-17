@@ -56,7 +56,9 @@ End to end, in order:
    +0x300 with (destination, source, 0). If the destination's
    first byte is non-zero, call vtable slot +0x318 with
    (stack temp, source) and, if the qword at temp +0x08 is
-   non-null, delete[] it. The third argument of the +0x318
+   non-null, delete[] it. On +0x318 unwind the landing pad
+   instead tests destination +0x08 and releases that array
+   before resuming. The third argument of the +0x318
    call is NOT pinned: rdx is set to 0 before the +0x300
    call but may be clobbered by it before the +0x318 call.
 7. Return the destination pointer.
@@ -68,12 +70,12 @@ addend is the routine address, i.e. vtable slots.
 
 NOT modelled: what the source, the destination, or any field
 denotes; what the opaque callees (0x606ca40, 0x5fcbf90,
-0x5fcbda0, 0x5fc9520, the vtable slots) compute; the
-exception path (three landing-pad entries inside the FDE
-range jump to the separate-FDE cleanup fragment at
-0x5d50a06, which tears down the temps, releases the +0x700
-callee and resumes unwinding); or behaviour on dangling
-pointers. A null destination or source raises in the model:
+0x5fcbda0, 0x5fc9520, the vtable slots) compute;
+exceptions inside teardown or
+behaviour on dangling pointers. The LSDA at 0x408318
+selects one or both temporaries on build, refresh and
+merge failures. Indirect disposal outside the protected
+range has no such handler. A null destination or source raises in the model:
 the binary would fault on the same reads.
 """
 
@@ -100,6 +102,9 @@ TEMP_INIT_08 = 0x400000000
 TEMP_INIT_50 = 0x100
 TEMP_INIT_60 = 0x00FFFFFFFFFFFFFF
 TEMP_UNINITIALIZED = (0x88, 0xEF)
+MASK8 = 0xFF
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 
 class Temp:
@@ -119,10 +124,11 @@ class Temp:
 
 
 class Dest:
-    """The destination: only its first byte is read."""
+    """First byte for normal dispatch and pointer at +8 for unwind."""
 
-    def __init__(self, byte0=0):
+    def __init__(self, byte0=0, ptr08=None):
         self.byte0 = byte0
+        self.ptr08 = ptr08
 
 
 class Source:
@@ -150,7 +156,7 @@ def dispose_pointer(ptr, hooks):
     produces no event, matching the binary's null skips."""
     if ptr is None:
         return
-    value = hooks.vtable1(ptr)
+    value = hooks.vtable1(ptr) & MASK64
     if value == GLOBAL_VALUE:
         hooks.delete(ptr, DELETE_SIZE)
     else:
@@ -163,31 +169,56 @@ def refresh(dest, source, hooks):
     virtual318, vtable1, delete, delete_array, call_vtable1."""
     if dest is None or source is None:
         raise ValueError("null destination or source")
-    hooks.enter(source.lock)
-    if source.counter != 0:
-        source.counter += 1
+    lock = source.lock  # R12 holds the address computed at 0x5d50a7c.
+    hooks.enter(lock)
+    if source.counter & MASK32 != 0:
+        source.counter = (source.counter + 1) & MASK32
+        hooks.exit(lock)
     else:
         temp1 = init_temp()
-        temp2 = init_temp()
-        hooks.build(source.field_d40, temp1, source.lock)
-        if source.flag != 0:
-            hooks.build(source.field_f50, temp2, source.lock)
-        if source.counter == 0:
-            new_ptr = hooks.refresh(source.field_1100)
-            old = source.ptr_field
-            source.ptr_field = new_ptr
-            dispose_pointer(old, hooks)
-            dispose_pointer(None, hooks)
-        source.counter += 1
-        if source.flag != 0:
-            hooks.merge(source.field_f50, temp2)
-        hooks.merge(source.field_d40, temp1)
-        hooks.teardown(temp2)
-        hooks.teardown(temp1)
-    hooks.exit(source.lock)
+        temp2 = None
+        old = None
+        try:
+            # 0x5d50bd8 -> 0x5d50dad. R15 is not a temporary yet.
+            hooks.build(source.field_d40, temp1, lock)
+            temp2 = init_temp()
+            if source.flag & MASK8 != 0:
+                hooks.build(source.field_f50, temp2, lock)
+            if source.counter & MASK32 == 0:
+                new_ptr = hooks.refresh(source.field_1100)
+                old = source.ptr_field
+                source.ptr_field = new_ptr
+        except Exception:
+            if temp2 is not None:
+                hooks.teardown(temp2)
+            hooks.teardown(temp1)
+            hooks.exit(lock)
+            raise
+
+        # The indirect calls at 0x5d50d90 and 0x5d50d98 lie past
+        # the protected interval. The zeroed out slot is a no-op.
+        dispose_pointer(old, hooks)
+        source.counter = (source.counter + 1) & MASK32
+        try:
+            if source.flag & MASK8 != 0:
+                hooks.merge(source.field_f50, temp2)
+            hooks.merge(source.field_d40, temp1)
+        finally:
+            # Normal return and 0x5d50db9 -> 0x5d50a2f share this order.
+            hooks.teardown(temp2)
+            hooks.teardown(temp1)
+            hooks.exit(lock)
     hooks.virtual300(dest, source, 0)
-    if dest.byte0 != 0:
-        ptr08 = hooks.virtual318(source)
-        if ptr08 is not None:
+    if dest.byte0 & MASK8 != 0:
+        try:
+            ptr08 = hooks.virtual318(source)
+        except Exception:
+            # The lock is already released. The pad at 0x5d50da1 uses
+            # RBP (the destination), while the normal load uses RSP.
+            array = dest.ptr08
+            if array is not None and array != 0:
+                hooks.delete_array(array)
+            raise
+        if ptr08 is not None and ptr08 != 0:
             hooks.delete_array(ptr08)
     return dest

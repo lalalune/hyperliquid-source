@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_o",
+ "bin_crate": "hl_dqo_bin",
+ "harness_crates": [
+  "hl_dqo_lib",
+  "hl_dqo_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_dqo_bin",
+ "description": "dequemap round 5 (o): VecDeque insert_mut/insert whose unwind drop is a 72-byte element with String at +8 and R2 = Result<VecDeque<(K2, V2)>, BTreeMap<K2, V2>> at +0x20 (K2/V2 over u64 and [u8; 32]/[u64; 4]): elements (u64, (String, R2, u64)) with BTreeMap<u64, (String, R2, u64)> insert/entry/remove/from_iter, and ((u64, (String, R2)), u64); value drops and inner IntoIter next context; codegen-units default (16).",
+ "build_minutes": 2
+}

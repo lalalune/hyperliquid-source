@@ -6,6 +6,8 @@ use std::process::ExitCode;
 use hl_node::cli::{CliAction, Subcommand, command_help_text, help_text, parse_args, replica_style_label};
 use hl_node::engine::NodeEngine;
 use hl_node::wiring::workspace_health;
+#[cfg(unix)]
+use node_runtime::{GossipConfigReloader, NodeError, gossip_config::GossipStartup};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -19,7 +21,11 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(CliAction::Version) => {
-            println!("hl-node {}", hl_node::cli::VERSION);
+            println!("hl-node {}", node_runtime::NODE115_BUILD_STAMP);
+            ExitCode::SUCCESS
+        }
+        Ok(CliAction::CommandVersion(sub)) => {
+            println!("hl-node-{} {}", sub.as_str(), hl_node::cli::VERSION);
             ExitCode::SUCCESS
         }
         Ok(CliAction::Command(cmd)) => {
@@ -27,11 +33,16 @@ fn main() -> ExitCode {
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
                 #[cfg(unix)]
-                match node_runtime::GossipConfigReloader::from_startup_override(
-                    Path::new("."),
-                    cmd.chain.into(),
-                ) {
-                    Ok(Some(config)) => {
+                let gossip = if cmd.subcommand == Subcommand::RunNonValidator {
+                    GossipStartup::resolve(Path::new("."), cmd.chain.into(), None).map(Some)
+                } else {
+                    GossipConfigReloader::from_startup_override(Path::new("."), cmd.chain.into())
+                        .map(|file| file.map(GossipStartup::Override))
+                };
+                #[cfg(unix)]
+                match gossip {
+                    Ok(None) => {}
+                    Ok(Some(GossipStartup::Override(config))) => {
                         let current = config.current();
                         println!(
                             "gossip override loaded: chain={} roots={} reserved={}",
@@ -40,7 +51,15 @@ fn main() -> ExitCode {
                             current.reserved_peer_ips.len()
                         );
                     }
-                    Ok(None) => {}
+                    Ok(Some(GossipStartup::Fixed(config))) => {
+                        println!("gossip built-in roots={}", config.root_node_ips.len());
+                    }
+                    // Offline workspace checks have no peer connection requirement.
+                    Err(err @ NodeError::MissingConfigFln(_))
+                        if cmd.subcommand == Subcommand::RunNonValidator =>
+                    {
+                        eprintln!("dry-run: {err}");
+                    }
                     Err(err) => {
                         eprintln!("error: gossip configuration failed: {err}");
                         return ExitCode::from(4);
@@ -100,6 +119,10 @@ fn main() -> ExitCode {
                     ExitCode::from(3)
                 }
             }
+        }
+        Err(hl_node::cli::CliError::MissingSubcommand) => {
+            eprint!("{}", help_text());
+            ExitCode::from(2)
         }
         Err(err) => {
             eprintln!("error: {err}");

@@ -1,0 +1,235 @@
+RE-012 listener bind on Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+Python 3.14.10
+Before forcing the argument cache, child process output (paths and PIDs removed)
+test tcp::listener::tests::first_bind_poll_initializes_arguments_before_opening_the_socket ... FAILED
+there is no reactor running, must be called from the context of a Tokio 1.x runtime
+Before isolating the subprocess test, parallel listener run
+second bind was not ready after two seconds
+called `Result::unwrap()` on an `Err` value: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+After isolation, async-tcp --lib --test tcp_bind_arguments
+test tcp::listener::tests::cancellation_drops_the_suspended_delay_before_the_retained_error ... ok
+test tcp::listener::tests::cancellation_while_waiting_releases_the_failed_attempt_once ... ok
+test tcp::listener::tests::exhaustion_uses_last_zero_based_diagnostic_after_the_last_wait ... ok
+test tcp::listener::tests::retry_retains_error_and_delay_until_ready_then_binds_again ... ok
+test tcp::listener::tests::suspended_operation_is_not_recreated_or_charged_as_a_failure ... ok
+test tcp::listener::tests::loopback_first_attempt_and_cancellation_after_address_in_use ... ok
+test tcp::listener::tests::occupied_loopback_address_is_retried_after_two_seconds ... ok
+test tcp::listener::tests::zero_bypasses_timer_and_invalid_seconds_panic_before_wait ... ok
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test first_bind_poll_initializes_arguments_before_opening_the_socket ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Repeated parallel listener unit suite, 20 consecutive invocations
+     19 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.02s
+Cargo debug, release and focused unittest runs
+
+45 passed 0 failed
+--features async-tcp
+91 passed 0 failed
+--features peer-stream
+102 passed 0 failed
+--all-features
+137 passed 0 failed
+--release --all-features
+137 passed 0 failed
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.71s
+     Running unittests src/lib.rs (work/transport115/check/debug/deps/node_runtime-e3bbd9b99bc681b1)
+
+running 1 test
+test node_port::tests::wildcard_listeners_follow_both_node115_port_tables ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+node115_retry_state
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.413s
+
+OK
+*transport*115
+...............................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 223 tests in 100.460s
+
+OK
+*accept4*115
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 51.172s
+
+OK
+lu_unfold_channel_115
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 10.592s
+
+OK
+unfold_calls=4 sleep_calls=4
+lu_unfold_state_115
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 1.291s
+
+OK
+interval=10.0 port=4001
+verify_peer_115
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 3.961s
+
+OK
+verify_calls=4 gossip_calls=3
+node115_channel_repoll_terminal
+....
+----------------------------------------------------------------------
+Ran 4 tests in 13.083s
+
+OK
+Original retry probe, two builds per profile
+active 0x2a64130 2727 1947 extent mismatch
+active 0x2a90a50 955 889 extent mismatch
+active 0x2ab0370 292 204 extent mismatch
+active 0x2c96930 287 204 extent mismatch
+tokio153 0x2a64130 2727 1999 extent mismatch
+tokio153 0x2a90a50 955 956 extent mismatch
+tokio153 0x2ab0370 292 279 extent mismatch
+tokio153 0x2c96930 287 279 extent mismatch
+active 0x2a64130 2727 1947 extent mismatch
+active 0x2a90a50 955 889 extent mismatch
+active 0x2ab0370 292 204 extent mismatch
+active 0x2c96930 287 204 extent mismatch
+tokio153 0x2a64130 2727 1999 extent mismatch
+tokio153 0x2a90a50 955 956 extent mismatch
+tokio153 0x2ab0370 292 279 extent mismatch
+tokio153 0x2c96930 287 279 extent mismatch
+Archived accept and receive probes
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 52 dispatch, 12 branch, 3 opcode and 3 import mutations
+0x2afae20 3586 4560 extent mismatch
+0x2cc02d0 3659 4560 extent mismatch
+0x475b050 260 260 248 []
+0x5cf24b0 201 201 172 [17, 24]
+0x4784d00 279 279 243 []
+0x2a026d0 100 100 80 []
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 24 calls, 950 native mutations
+0x2ced6b0 613 613 (504, 503, [])
+0x2ce0de0 348 348 (311, 301, [])
+0x5cdf410 71 71 (59, 55, [])
+0x5cdf270 37 37 (26, 21, [])
+0x5cf2ff0 86 86 (72, 71, [])
+0x2cf08b0 650 290 extent mismatch
+0x5cf32b0 83 63 extent mismatch
+0x5cf3b90 162 156 extent mismatch
+0x2ccf230 403 438 extent mismatch
+0x5cdfa40 10 211 extent mismatch
+Before updating inputs, current accept and peer did not reproduce the archived bodies
+work/transport115/listen/after.log:ValueError: records.json differs
+work/transport115/listen/previous.log:ValueError: records.json differs
+Two independent target directories for current listener, timer, accept and peer
+    Finished `release` profile [optimized] target(s) in 9.97s
+    Finished `release` profile [optimized] target(s) in 19.15s
+    Finished `release` profile [optimized] target(s) in 7.99s
+    Finished `release` profile [optimized] target(s) in 16.49s
+cmp clean.out clean2.out passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 1295, 'redirects': 77} 21 calls
+records 0x5a2f550 273 273 (228, 213, [])
+records 0x5a52790 126 126 (106, 102, [])
+records 0x2a9e950 96 96 (74, 72, [])
+records 0x2ac0e00 114 114 (90, 90, [])
+records 0x2c96930 287 287 (253, 247, [])
+records 0x2c8b730 96 96 (74, 72, [])
+records 0x2ca4700 114 114 (90, 90, [])
+records 0x5a4b7b0 287 287 (261, 247, [])
+records 0x5a55e70 114 114 (94, 90, [])
+supporting 0x5a2f760 784 772 extent mismatch
+supporting 0x2a64130 2727 2550 extent mismatch
+supporting 0x2a90a50 955 953 extent mismatch
+supporting 0x2ab0370 292 287 extent mismatch
+supporting 0x2ab0780 209 173 extent mismatch
+supporting 0x2abc7e0 136 210 extent mismatch
+supporting 0x2b905a0 2722 2550 extent mismatch
+supporting 0x2c7f360 955 953 extent mismatch
+supporting 0x2c96c90 209 173 extent mismatch
+supporting 0x2ca0790 136 210 extent mismatch
+supporting 0x5a4b8f0 209 173 extent mismatch
+supporting 0x5a52490 136 210 extent mismatch
+supporting 0x5a423a0 96 96 (80, 72, [])
+0x2afae20 3586 4557 712aa9996a47a55617009acfb36f1d6179eadac98ce45c954e1f654a655fdc8b
+0x2cc02d0 3659 4557 712aa9996a47a55617009acfb36f1d6179eadac98ce45c954e1f654a655fdc8b
+0x475b050 260 260 c5dd74b8d0758d18bd6d61b3d6d53d9017975217260278bd7a2e1f61ed550ca6
+0x5cf24b0 201 201 7ebded2525adae8852395a1209d1b776dbf29c59eac3f741764f29e4b46c9dd7
+0x4784d00 279 279 6cb7da3eaa059558d622de2fe6bb9e39e3b8dc94d2149ed99428bd91d9454ea1
+0x2a026d0 100 100 8d9c3cd979f1613b9652e30e0630345ef6353d2539b9ccc03fde82ba4d693445
+0x2ced6b0 613 613 651120c2f6650b44ba15710ea6f00ed595208575fec4f789766cbc5811f4892c
+0x2ce0de0 348 348 2876796aa5f0fbb9c0d2c73964d4971cd11524f77e0d155b7068cd165d1a2935
+0x5cdf410 71 71 062987536df6c4b994699579ca4c3b56f40c179086faf9a19929e57bac38ea20
+0x5cdf270 37 37 8ae07aaae5c13b603e2ea8e09818c0f41f423f037619cd104337e98f333d7280
+0x5cf2ff0 86 86 71602bda5294d98041c6077141275ff6fbc975956b5d27690ce9a291d81a398c
+0x2cf08b0 650 290 0a5be65776566d68812e11dfc81cbf142822e104412c881b000eb10548dd94e7
+0x5cf32b0 83 63 1b92bdde1c48ee739f7972b8457d4a1913ccce70742eabe6d5b0ebdb216cb2dc
+0x5cf3b90 162 156 5609b762cac5d1a185f3a0085b86737755d46fe14c26dcc907ac17c93e2b3666
+0x2ccf230 403 438 68a668f0468dbedd2cd480ca3bfb1b150b539eb722bb5dc9707e3eaf39c20594
+0x5cdfa40 10 211 40bd89e712056005e9abdeb5c8439d1c02b696833dce1186070a40a5f391771e
+Earlier packet manifests checked
+34
+Focused transport validation
+dependency False compared 72 20425 bytes equal raw 0 qualified 72
+dependency True compared 134 31452 bytes equal raw 5 qualified 134
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 4.654s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 202.134s
+
+OK
+
+make -k verify catalogue-check reproduce initial shared workspace failures
+verify_packets: Packet file digest mismatch: lib.rs
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-restart/records.json
+make catalogue followed by make -k verify catalogue-check reproduce
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5968 evidence-packet manifests and 40917 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

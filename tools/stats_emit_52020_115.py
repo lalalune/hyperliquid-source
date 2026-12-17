@@ -26,8 +26,10 @@ returns void. End to end, in order:
 
 The routine's landing-pad entry at 0x5d520b5 jumps to the
 cleanup block at 0x5d51fec, which disposes the temp string and
-resumes unwinding; the exception path is recorded, not
-modelled as a normal return.
+resumes unwinding. The exception path is modelled for the
+emit call: a throwing emit disposes the temp and the
+exception propagates. A throwing produce returns no temp
+to dispose.
 
 NOT modelled: what the produce or emit callees do with their
 arguments, what the +0x548 object or the +0x360 sink denote,
@@ -41,6 +43,7 @@ EMIT_LEVEL = 1
 FIELD_OFFSET = 0x548
 EMIT_FIELD_OFFSET = 0x360
 VTABLE_SLOT = 0xE8
+MASK64 = (1 << 64) - 1
 
 
 class TempString:
@@ -55,7 +58,23 @@ class TempString:
     def slot_address(self):
         # The temp's own +0x10 slot address; only its identity
         # matters: inline means pointer == slot address.
-        return "temp+0x10" if self.inline else "heap-buffer"
+        return "temp+0x10"
+
+
+def _delete_size(temp):
+    if temp.pointer == temp.slot_address:
+        return None
+    if type(temp.capacity) is not int:
+        raise ValueError("temp capacity must be an exact integer")
+    return ((temp.capacity & MASK64) + 1) & MASK64
+
+
+def _dispose_temp(temp, events):
+    size = _delete_size(temp)
+    if size is not None:
+        events.append("delete temp pointer size %d" % size)
+    else:
+        events.append("temp inline: no free")
 
 
 def stats_emit(obj, produce, emit, events):
@@ -78,11 +97,14 @@ def stats_emit(obj, produce, emit, events):
         return "returned"
     temp = produce("temp-slot", field)
     events.append("produce called (vtable slot 0xe8)")
-    emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
-         temp.pointer)
+    try:
+        emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
+             temp.pointer)
+    except Exception:
+        # Landing pad 0x5d520b5 -> cleanup 0x5d51fec: dispose
+        # the temp, then resume unwinding.
+        _dispose_temp(temp, events)
+        raise
     events.append("emit called")
-    if not temp.inline:
-        events.append("delete temp pointer size %d" % (temp.capacity + 1))
-    else:
-        events.append("temp inline: no free")
+    _dispose_temp(temp, events)
     return "returned"

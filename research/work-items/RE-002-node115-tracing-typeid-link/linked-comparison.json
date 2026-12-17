@@ -1,0 +1,221 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_sha256": "13b7597d7d4a89b876ae3b8faeeed4e74d9aaf8fbabc73a23472a22084a96446",
+  "lock_sha256": "1b9fbcc1863aa56e8587e16ba5a1baf8f01196cc6a06947b1c58a6ece68621d3",
+  "tracing_core_sha256": "b9d12581f227e93f094d3af2ae690a574abb8a2b9b7a96e7cfe9647b2b617678",
+  "pool": {
+    "start": 4522288,
+    "end": 4549920,
+    "words": 1727,
+    "next_largest": 42,
+    "counts": [
+      40,
+      62,
+      57,
+      54,
+      50,
+      56,
+      47,
+      48,
+      61,
+      63,
+      56,
+      52,
+      47,
+      56,
+      51,
+      52,
+      64,
+      75,
+      51,
+      53,
+      58,
+      46,
+      53,
+      60,
+      60,
+      44,
+      57,
+      40,
+      56,
+      47,
+      67,
+      44
+    ],
+    "sha256": "f04f13f10a9e12b29f85453e1f65ab6d876096b276b24fa4780ddfa9caf44435",
+    "synthetic_sha256": "cd9c902bb2dcbe7b46a0fae09fc7d197b00fb7b56433c14646443b34b34657ab",
+    "libxxhash": 804
+  },
+  "counts_rip_then_relative_then_tables": [
+    1689,
+    1717,
+    1726
+  ],
+  "table_lengths": {
+    "8116552": 29,
+    "9742032": 42,
+    "6429656": 11
+  },
+  "witnesses_sha256": "1db53435239b0f38361f2857c5b4c2090802cae2d74c92b6e3d56bd9759a73ed",
+  "destination": 4547120,
+  "removed_fdes": [
+    97519264,
+    24679920,
+    97513168
+  ],
+  "ambiguous": [
+    4531024,
+    4547120
+  ],
+  "tokio_holdout": [
+    4531024
+  ],
+  "alternate_slots_rejected": 1726,
+  "adjacent_controls": [
+    [
+      4547104,
+      "c7ce4385ab0b7fd72c4825252de5870eb0bba93dfe44645fb7522562cad1db26"
+    ],
+    [
+      4547136,
+      "449705f60649d3fea6b8457d2f0b535de78fb5df6416126ed9cc454758e9f5a9"
+    ]
+  ],
+  "relro": {
+    "first": 105673144,
+    "stop": 105673512,
+    "sha256": "d27960013ef21955eec024450196159e68f0b76d5d1bd52cc5ea5c5e59f987da",
+    "methods": [
+      [
+        24,
+        "2:21",
+        97519328
+      ],
+      [
+        32,
+        "2:23",
+        97519360
+      ],
+      [
+        40,
+        "2:25",
+        97519392
+      ],
+      [
+        48,
+        "2:20",
+        97519312
+      ],
+      [
+        56,
+        "6:31",
+        97519968
+      ],
+      [
+        64,
+        "2:24",
+        97519376
+      ],
+      [
+        72,
+        "2:24",
+        97519376
+      ],
+      [
+        80,
+        "2:19",
+        97519296
+      ],
+      [
+        88,
+        "2:21",
+        97519328
+      ],
+      [
+        96,
+        "2:21",
+        97519328
+      ],
+      [
+        104,
+        "2:21",
+        97519328
+      ],
+      [
+        112,
+        "2:14",
+        97519232
+      ],
+      [
+        120,
+        "2:22",
+        97519344
+      ],
+      [
+        128,
+        "6:5",
+        97519488
+      ],
+      [
+        136,
+        "2:15",
+        97519248
+      ],
+      [
+        144,
+        "2:17",
+        97519264
+      ]
+    ],
+    "source_locations": [
+      4481927,
+      4424134,
+      4425484
+    ]
+  },
+  "records": [
+    {
+      "start": 97519264,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "fde": 16676020,
+      "unlinked_sha256": "1ec6a41f64726d3ae70c002f7ca77d9bdbf6bc0905741617abca2f2b819c397d",
+      "sha256": "f17a83d9bea98f5b45507b299cf578cad7990395c2ab7c6918eb0959fd7681e6",
+      "builds": [
+        {
+          "unit": "tracing_core-2",
+          "symbol": "_ZN12tracing_core10subscriber10Subscriber12downcast_raw",
+          "section_index": 17,
+          "fields": [
+            [
+              8,
+              2,
+              ".LCPI6_0",
+              4547120,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              8,
+              "32df719874ac72d576487fbe8037c497baa90fc31c253994f812cd005b91cfb7"
+            ]
+          ],
+          "control_offset": 8,
+          "control_sha256": "32df719874ac72d576487fbe8037c497baa90fc31c253994f812cd005b91cfb7"
+        }
+      ],
+      "before_raw_equal_bytes": 27,
+      "id": "node115-tracing-typeid-5d006a0",
+      "offset": 0,
+      "end": 97519295,
+      "status": "new"
+    }
+  ],
+  "source_type_id_sha256": "9620538473ac1a7c1a7bc53426cf398d2ac253320872451e89343aa457c3d847",
+  "target_type_id_sha256": "450b45c9cf5c6d187703aa9edd155db4eb8684edb6b0ee6b54fb893a0711ade5",
+  "code_sha256": "f17a83d9bea98f5b45507b299cf578cad7990395c2ab7c6918eb0959fd7681e6",
+  "text_sha256": "ea96b493bd9dfb94dae8011e42aaec74b4b6adbaa26756656b043a4a6116feb8",
+  "start": 97519264,
+  "stop": 97519296
+}

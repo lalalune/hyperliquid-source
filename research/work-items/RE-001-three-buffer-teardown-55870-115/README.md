@@ -69,3 +69,15 @@ against fresh readelf output, the full 25-site census plus the
 empty relocation census, the semantic-only shape of records.json,
 and the model spot checks plus every test in
 tests/test_three_buffer_teardown_55870_115.py.
+
+## RE-001 follow-up for #3906 — null and empty buffers
+
+The three pointer tests at 0x5d5587f, 0x5d5589a and 0x5d558b5
+precede the corresponding end loads. Each zero skips just that
+buffer. The final test at 0x5d558cd also skips the tail release
+when the reference is zero. The model accepts the raw zero pointer
+alongside the existing None sentinel. Equal nonzero endpoints still
+pass a zero size to the sized delete. The subtraction instructions
+at 0x5d5588b, 0x5d558a6 and 0x5d558c1 use qwords. Rejecting
+malformed and descending ranges is a model precondition. The
+routine itself has no equivalent validation branch.

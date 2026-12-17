@@ -69,6 +69,28 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
         self.assertIn('rmp-serde = "=1.3.0"', cargo)
         self.assertIn('serde = { version = "=1.0.229"', cargo)
 
+    def test_placement_upgrades_keep_the_original_intervals(self):
+        # Every new source for these two censuses must be bound to its old
+        # interval, unlinked object hash, and original target body hash.
+        windows = json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']
+        registry = {w['id']: w for w in windows}
+        for packet, prefix, count in (
+            ('rmp-number-link', 'node115-rmp-anynum-', 1103),
+            ('url-text-link', 'node115-ser-w14-', 2),
+        ):
+            path = PACKET.parent / ('RE-002-node115-' + packet) / 'linked-comparison.json'
+            records = [r for r in json.loads(path.read_bytes())['records'] if r['id'].startswith(prefix)]
+            self.assertEqual(len(records), count)
+            self.assertEqual(len({r['id'] for r in records}), count)
+            for r in records:
+                current = registry[r['id']]
+                previous = current['prior_candidate']
+                self.assertEqual((current['start'], current['end']), (r['start'], r['start'] + r['length']))
+                self.assertEqual(previous['source']['body_sha256'], r['unlinked_sha256'])
+                self.assertEqual(current['source']['body_sha256'], r['sha256'])
+                self.assertEqual(current['target_body_sha256'], r['sha256'])
+                self.assertEqual(current['evidence'], str(path.relative_to(ROOT)))
+
     def test_negative_controls_rejected(self):
         w = self.doc['windows'][0]
         s, e = w['start'], w['end']

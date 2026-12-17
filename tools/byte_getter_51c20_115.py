@@ -34,16 +34,21 @@ INT32_MIN = -(2 ** 31)
 INT32_MAX = 2 ** 31 - 1
 
 
-def _check_byte(value, label):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= 255:
-        raise ValueError("%s must be an integer byte 0..255" % label)
+def _byte(value, label):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s must be an integer byte" % label)
+    # The routine reads one byte (cmpb $0x1 for the flag, a byte load
+    # for the default): bits above bit 7 are not in the object.
+    return value & 0xFF
 
 
-def _check_selector(value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not INT32_MIN <= value <= INT32_MAX:
-        raise ValueError("selector must be a signed 32-bit integer")
+def _selector(value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("selector must be an integer")
+    # The selector is the signed dword at +0x100, tested with test/jns:
+    # read the low 32 bits and sign-extend them.
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 class ByteSource:
@@ -56,11 +61,11 @@ class ByteSource:
     """
 
     def __init__(self, flag, selector, vector=b"", default=0):
-        _check_byte(flag, "flag")
-        _check_selector(selector)
+        flag = _byte(flag, "flag")
+        selector = _selector(selector)
         if not isinstance(vector, (bytes, bytearray)):
             raise TypeError("vector must be bytes")
-        _check_byte(default, "default")
+        default = _byte(default, "default")
         self.flag = flag
         self.selector = selector
         self.vector = bytes(vector)
@@ -71,8 +76,20 @@ def byte_getter(source):
     """Return the single byte the routine returns for ``source``."""
     if not isinstance(source, ByteSource):
         raise TypeError("source must be a ByteSource")
-    if source.flag != 1:
-        return source.vector[0] if source.vector else source.default
-    if source.selector >= 0:
+    # Re-read each field at native width on the arm that reads
+    # it, so post-construction mutation cannot alias a bool
+    # flag/selector/default or a wide flag spelling; fields on
+    # unread arms stay unread.
+    if _byte(source.flag, "flag") != 1:
+        return _vector_or_default(source)
+    if _selector(source.selector) >= 0:
         return 0
-    return source.vector[0] if source.vector else source.default
+    return _vector_or_default(source)
+
+
+def _vector_or_default(source):
+    if not isinstance(source.vector, (bytes, bytearray)):
+        raise TypeError("vector must be bytes")
+    if source.vector:
+        return source.vector[0]
+    return _byte(source.default, "default")

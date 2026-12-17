@@ -1,0 +1,268 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "census_hashes": {
+    "thinlto-wave2-census": "0051c4f37b083ab59bf51d1e5ba9fd0e430c565a67ee8c6a9226cf99415f8afc",
+    "thinlto-wave3-census": "b9807f834400a7801500bced0129b341b8973e7feb388a674678b7d5e28f0f63",
+    "thinlto-wave4-census": "e10d28380eb8adb98bd7f5b9acea5d0927ba357445c71b61eba431e7995c7ba4",
+    "rust-vendor-wave5-census": "8d1aa7eb2e738fd10eb7375fd228dfe256898fb6fc7c9e67861868230229c7f2",
+    "rust-vendor-wave7-census": "d6cad30da2061f2b50143d921e61de5daa906fd22b2ca37d76c6ef09da7409cf",
+    "rust-vendor-wave8-census": "a6ea2100deb9feec3aaadf6057bb2c8d7380023c5cc74d4a7844a7dd2f9253d6",
+    "rust-tls-runtime-census": "ccda589f038e871131cd0f7f37080eefa53fd8a476fd876477ec6aea4c50b1d9"
+  },
+  "bytes": 18465,
+  "raw_equal_before": 18071,
+  "linked_sha256": "1283606772bc49d6a329e8d3fbeda6bcbe17bebf8614acbd5a9a88de5955bf9f",
+  "records": [
+    {
+      "id": "node115-w2-thinlto-2ea97c0",
+      "offset": 0,
+      "length": 1181,
+      "sha256": "56e725f5c7a46994d792db0a07a9c5c8b3296dd6acb57342b223cc97bdd9edbb",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc243c624fb99a015E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h7dfea610f8ec9c69E",
+      "method": "small-sort helper",
+      "binding": 48927680,
+      "candidate_count": 8,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc243c624fb99a015E"
+      ],
+      "before_raw_equal_bytes": 1161,
+      "wrong_binding_mismatches": 6
+    },
+    {
+      "id": "node115-w4-thinlto-rust-core-2eda660",
+      "offset": 1181,
+      "length": 1227,
+      "sha256": "e2e3070b6ca7cdcd30f4e3d1525a06036216441138d70f878434a2e6ca4d69ce",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h84eb8c172750629fE",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h4d40dbee3b63f007E",
+      "method": "small-sort helper",
+      "binding": 49126688,
+      "candidate_count": 3,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h84eb8c172750629fE"
+      ],
+      "before_raw_equal_bytes": 1187,
+      "wrong_binding_mismatches": 8
+    },
+    {
+      "id": "node115-rust-tls-rt-rust-core-4380980",
+      "offset": 2408,
+      "length": 925,
+      "sha256": "56aeb430f899848c19a430e72f36cd9be2fd09917594a32f9a6aee9b388bbe63",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0df31d1ad51d981fE",
+      "method": "small-sort helper",
+      "binding": 70690768,
+      "candidate_count": 3,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc8710f7ec32723b8E"
+      ],
+      "before_raw_equal_bytes": 905,
+      "wrong_binding_mismatches": 4
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-core-4386bf0",
+      "offset": 3333,
+      "length": 1181,
+      "sha256": "958d75ef44f2f45571b865d3aa4e51a4c7f1f3614dda17ce220527377846697e",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0321a060d3e353d9E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hf47e05d88810719eE",
+      "method": "small-sort helper",
+      "binding": 70689872,
+      "candidate_count": 8,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0321a060d3e353d9E",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h305600bc01c4d5a3E"
+      ],
+      "before_raw_equal_bytes": 1161,
+      "wrong_binding_mismatches": 4
+    },
+    {
+      "id": "node115-rust-vendor-w5-rust-core-4387d80",
+      "offset": 4514,
+      "length": 1437,
+      "sha256": "48b3f80f03b5543d9a35e3315f5911814addaf5645627803a5499388ec4108e6",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h41e2b64459454e89E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h47198bdaafc3d7b8E",
+      "method": "small-sort helper",
+      "binding": 70683792,
+      "candidate_count": 2,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h41e2b64459454e89E",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h53681bd346275d9aE",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h74f24a40204d9b28E"
+      ],
+      "before_raw_equal_bytes": 1397,
+      "wrong_binding_mismatches": 4
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-core-4394530",
+      "offset": 5951,
+      "length": 1193,
+      "sha256": "f6b01c77df7970e0ff9580614551645f79018325b8c26066f94887ba8bba4a6e",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0c9d8bfbf7b3e823E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h8f3756f91f9f180aE",
+      "method": "small-sort helper",
+      "binding": 70693104,
+      "candidate_count": 2,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0c9d8bfbf7b3e823E"
+      ],
+      "before_raw_equal_bytes": 1173,
+      "wrong_binding_mismatches": 4
+    },
+    {
+      "id": "node115-rust-tls-rt-rust-core-43a80c0",
+      "offset": 7144,
+      "length": 925,
+      "sha256": "f4c229e8c8f7b4a01d101c4d7c62eb4cd2997666de815e884cc79fe3176bf30c",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0df31d1ad51d981fE",
+      "method": "small-sort helper",
+      "binding": 70689152,
+      "candidate_count": 3,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc8710f7ec32723b8E"
+      ],
+      "before_raw_equal_bytes": 905,
+      "wrong_binding_mismatches": 4
+    },
+    {
+      "id": "node115-rust-vendor-w5-rust-core-43b8910",
+      "offset": 8069,
+      "length": 1437,
+      "sha256": "c607c5f25a90a62c02fc393165c941873ab5d17b508fcc8dcf95129496ba440a",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h41e2b64459454e89E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h47198bdaafc3d7b8E",
+      "method": "small-sort helper",
+      "binding": 70682304,
+      "candidate_count": 2,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h41e2b64459454e89E",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h53681bd346275d9aE",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h74f24a40204d9b28E"
+      ],
+      "before_raw_equal_bytes": 1397,
+      "wrong_binding_mismatches": 6
+    },
+    {
+      "id": "node115-rust-tls-rt-rust-core-43bb280",
+      "offset": 9506,
+      "length": 925,
+      "sha256": "55da986260574edae2192623d4af4e9b22152c1e18b4f97f18c0272fdfcb97c1",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0df31d1ad51d981fE",
+      "method": "small-sort helper",
+      "binding": 70690768,
+      "candidate_count": 3,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc8710f7ec32723b8E"
+      ],
+      "before_raw_equal_bytes": 905,
+      "wrong_binding_mismatches": 4
+    },
+    {
+      "id": "node115-rust-vendor-w8-rust-core-53f7340",
+      "offset": 10431,
+      "length": 1777,
+      "sha256": "dccbc288c2402e030058cd07d5ef53c2d9213bc41b20e3e5ee959993ad638c66",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h62f248511adeab85E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h89aa8e3f6f1cec16E",
+      "method": "small-sort helper",
+      "binding": 87949728,
+      "candidate_count": 2,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h62f248511adeab85E"
+      ],
+      "before_raw_equal_bytes": 1738,
+      "wrong_binding_mismatches": 8
+    },
+    {
+      "id": "node115-rust-vendor-w8-rust-core-5401790",
+      "offset": 12208,
+      "length": 1777,
+      "sha256": "adf7a5fb1b6159f6558b00c2294e58f256b327ea7a3d9ba142b2c2213bf53e24",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h62f248511adeab85E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h89aa8e3f6f1cec16E",
+      "method": "small-sort helper",
+      "binding": 87945600,
+      "candidate_count": 2,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h62f248511adeab85E"
+      ],
+      "before_raw_equal_bytes": 1738,
+      "wrong_binding_mismatches": 8
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-core-5405040",
+      "offset": 13985,
+      "length": 1181,
+      "sha256": "864d4277e8fba546bc599ee6f9e0453639de7c4ca537b95718e12adcdfa0257d",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0321a060d3e353d9E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hf47e05d88810719eE",
+      "method": "small-sort helper",
+      "binding": 87959888,
+      "candidate_count": 8,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0321a060d3e353d9E",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h305600bc01c4d5a3E"
+      ],
+      "before_raw_equal_bytes": 1162,
+      "wrong_binding_mismatches": 8
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-core-540c810",
+      "offset": 15166,
+      "length": 1193,
+      "sha256": "38be0af1005dffe5bfd7ab267e173aeda7e118a1f5fc6df1c2b99299af4ae27c",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0c9d8bfbf7b3e823E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h8f3756f91f9f180aE",
+      "method": "small-sort helper",
+      "binding": 87957936,
+      "candidate_count": 2,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0c9d8bfbf7b3e823E"
+      ],
+      "before_raw_equal_bytes": 1174,
+      "wrong_binding_mismatches": 8
+    },
+    {
+      "id": "node115-rust-tls-rt-rust-core-540d6e0",
+      "offset": 16359,
+      "length": 925,
+      "sha256": "8017442ecae9bac32f1da0225ecc003c0def62123b8b898c96e480efcdf9b585",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0df31d1ad51d981fE",
+      "method": "small-sort helper",
+      "binding": 87966112,
+      "candidate_count": 3,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h65afd1584d0af72aE",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc8710f7ec32723b8E"
+      ],
+      "before_raw_equal_bytes": 906,
+      "wrong_binding_mismatches": 8
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-core-541c590",
+      "offset": 17284,
+      "length": 1181,
+      "sha256": "83540f50233f15c46f3e95138e8f6e4c44b1729c34195352deea45a83798a8cb",
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0321a060d3e353d9E",
+      "previous_symbol": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hf47e05d88810719eE",
+      "method": "small-sort helper",
+      "binding": 87959888,
+      "candidate_count": 8,
+      "matching_symbols": [
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h0321a060d3e353d9E",
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h305600bc01c4d5a3E"
+      ],
+      "before_raw_equal_bytes": 1162,
+      "wrong_binding_mismatches": 8
+    }
+  ]
+}

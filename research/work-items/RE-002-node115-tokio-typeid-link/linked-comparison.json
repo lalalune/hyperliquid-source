@@ -1,0 +1,255 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_sha256": "07decb72f19adee67f368bf07084a911ce540a25025674ee896e9ec1d64d9e02",
+  "lock_sha256": "c3a339d772f306d0524831ee074013ea41177887c8617b071768171f6d6ee2ad",
+  "caller": {
+    "start": 24679920,
+    "end": 24680157,
+    "symbol": "_ZN2h25codec11framed_read7map_err17h3e96d08c24771af4E",
+    "source_sha256": "c13c60838fda541c67d506f6034ac1b9bb1767eab653281ccfcf79b5c6f4a80d",
+    "target_sha256": "788a3194f7ab30b2f7fd6c457f13506f779fb880b5538a02d2f3d6423f80c2e5",
+    "unequal_offsets": [
+      18,
+      19,
+      20,
+      21,
+      124,
+      125,
+      126,
+      127,
+      145,
+      146,
+      147,
+      148,
+      186,
+      187,
+      197,
+      198,
+      199,
+      200,
+      219,
+      220,
+      227,
+      228,
+      229,
+      230,
+      233,
+      234,
+      235,
+      236
+    ],
+    "field_offset": 124,
+    "type_id_slot": 56,
+    "h2_archives": {
+      "0.3.26": "81fe527a889e1532da5c525686d96d4c2e74cdd345badf8dfef9f6b39dd5f5e8",
+      "0.3.27": "0beca50380b1fc32983fc1cb4587bfa4bb9e78fc259aad4a0032d2080309222d",
+      "0.4.11": "17da50a276f1e01e0ba6c029e47b7100754904ee8a278f886546e98575380785"
+    },
+    "map_err_sha256": "472f6693801855aaacb056ca6e65e4b28a8ae8140eedf93d5af089f4171a36b9"
+  },
+  "table": 105672768,
+  "slot": 105672824,
+  "relro": {
+    "first": 105672736,
+    "stop": 105673000,
+    "sha256": "623faea9a502cae3df04009ac8f9e7e14b33290fb83fea68415cd27152ade4ee",
+    "pointers": [
+      [
+        105672760,
+        97513616,
+        "tokio_util-07",
+        5
+      ],
+      [
+        105672792,
+        97515024,
+        "tokio_util-07",
+        11
+      ],
+      [
+        105672800,
+        97513616,
+        "tokio_util-07",
+        5
+      ],
+      [
+        105672808,
+        105672736,
+        "tokio_util-06",
+        13
+      ],
+      [
+        105672816,
+        97513136,
+        "tokio_util-06",
+        5
+      ],
+      [
+        105672824,
+        97513168,
+        "tokio_util-06",
+        7
+      ],
+      [
+        105672832,
+        97513120,
+        "tokio_util-06",
+        3
+      ],
+      [
+        105672840,
+        97515008,
+        "tokio_util-07",
+        10
+      ],
+      [
+        105672848,
+        97513152,
+        "tokio_util-06",
+        6
+      ]
+    ],
+    "locations": [
+      [
+        105672856,
+        4441025,
+        "tokio-util/src/codec/length_delimited.rs",
+        512,
+        31
+      ],
+      [
+        105672880,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        593,
+        19
+      ],
+      [
+        105672904,
+        4441025,
+        "tokio-util/src/codec/length_delimited.rs",
+        1021,
+        19
+      ],
+      [
+        105672928,
+        4441025,
+        "tokio-util/src/codec/length_delimited.rs",
+        1047,
+        49
+      ],
+      [
+        105672952,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        1156,
+        9
+      ],
+      [
+        105672976,
+        4503435,
+        "bytes/src/buf/buf_impl.rs",
+        2956,
+        27
+      ],
+      [
+        104874728,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        993,
+        9
+      ],
+      [
+        104874704,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        975,
+        23
+      ]
+    ]
+  },
+  "destination": 4531024,
+  "missing_probe_type_id": "8faaf3e91f6529ec80076507df8dbdcf",
+  "records": [
+    {
+      "start": 97513168,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "fde": 16675544,
+      "unlinked_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5",
+      "sha256": "a58cad2909731c886bbd07c049e03e9ba97cd37289f220c93083ff09f960dc34",
+      "builds": [
+        {
+          "unit": "tokio_util-06",
+          "symbol": "_ZN4core5error5Error7type_id",
+          "section_index": 7,
+          "fields": [
+            [
+              6,
+              2,
+              ".Lanon.6",
+              4531024,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              6,
+              "013afeb119005fa723210e018ae290b36880bf91eca091ce3de3222f8a0806fb"
+            ]
+          ],
+          "control_offset": 6,
+          "control_sha256": "013afeb119005fa723210e018ae290b36880bf91eca091ce3de3222f8a0806fb"
+        }
+      ],
+      "before_raw_equal_bytes": 10,
+      "id": "node115-tokio-typeid-5cfeed0",
+      "offset": 0,
+      "end": 97513182,
+      "status": "new"
+    }
+  ],
+  "code_sha256": "a58cad2909731c886bbd07c049e03e9ba97cd37289f220c93083ff09f960dc34",
+  "controls": [
+    {
+      "shift": -16,
+      "mismatches": 1,
+      "sha256": "900c2cb440b2bc79934512e056da0b910bc597748a86d6c8510931fdfd86dfd2"
+    },
+    {
+      "shift": 16,
+      "mismatches": 1,
+      "sha256": "87e413e63a4447667163d24fe013205f72e6f7fb9d0d1497db87bc79c33bba08"
+    }
+  ],
+  "prefix": [
+    {
+      "start": 97513120,
+      "end": 97513133,
+      "offset": 0
+    },
+    {
+      "start": 97513136,
+      "end": 97513139,
+      "offset": 13
+    },
+    {
+      "start": 97513152,
+      "end": 97513153,
+      "offset": 16
+    },
+    {
+      "start": 97513168,
+      "end": 97513182,
+      "offset": 17
+    }
+  ],
+  "following": {
+    "tokio-codec": "2879cb46c23253d54b51dc087257651fbb4c6413e1c22accada8046567342a08",
+    "tracing-log": "cf45786cd1d429161ab8a713a6dd8749abd415fa92bce876057268dc535d34a1",
+    "tracing-dispatch": "77950f89cd4c34ec255539e22f03aee032e9be723b95edb4da6dcbe8bcf46816"
+  },
+  "start": 97513120,
+  "stop": 97519264,
+  "text_sha256": "e124c12703ed4ece14aa459955890de6568d60a7cbaf319d80fa6144c6f74e3a"
+}

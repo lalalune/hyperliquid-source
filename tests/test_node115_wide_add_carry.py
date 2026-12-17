@@ -36,7 +36,11 @@ class WideAddCarry(unittest.TestCase):
         for a, b, low, carry in vectors:
             with self.subTest(a=a, b=b):
                 self.assertEqual(subject.model(a, b), (low, carry))
-        for a, b in [(-1, 0), (0, m)]:
+        # Native 256-bit width: -1 is all-ones, 2**256 reads as 0.
+        self.assertEqual(subject.model(-1, 1), (0, 1))
+        self.assertEqual(subject.model(0, m), (0, 0))
+        self.assertEqual(subject.model(m + 5, 1), (6, 0))
+        for a, b in [(True, 0), (0, 1.0)]:
             with self.assertRaises(ValueError):
                 subject.model(a, b)
 

@@ -1,0 +1,562 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "locks": {
+    "thinlto-std-vendor-census/sv1": "96e816e7114a7b693aa570896fdd72edcf5f09924e0a4b8b16064d1b8ceb6557",
+    "thinlto-wave3-census/w3_alloy25": "e1816dc1d858037ab3d1ec08ceac4c05aa40065b36db2c2932586414fc230e22"
+  },
+  "openssl_error_sha256": "d843d356f34722946d38ada27f53e9eb8a234a5e6ff3574f762c79621fb73a7b",
+  "wave3_sha256": "b9807f834400a7801500bced0129b341b8973e7feb388a674678b7d5e28f0f63",
+  "source_sha256": "e5bfa8344f0539ea9f496fd97b5c84bb42a40569a32db5b2f1d38cd73b60e67e",
+  "fields_sha256": "f6a34918f9baf14f52224eff56e2ae72465413bb40991ee905dae09eca60fac4",
+  "registry_sha256": "13b7597d7d4a89b876ae3b8faeeed4e74d9aaf8fbabc73a23472a22084a96446",
+  "jemalloc_sha256": "9ddce9dd765b12be5022ce8f018349e0a49fc6a9a907956143dac467c640fbf0",
+  "std_census_sha256": "08f67f5d5e55e50093f766f87a4ff858e8e9e589841c0fb3ed06578a7feccc5c",
+  "code_bytes": 842,
+  "code_sha256": "40da64fb3b6b31bd2c0dfb169840060c2e27636977e01c4e76e77129ba64c70d",
+  "helpers": {
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": [
+      21095012,
+      105772184
+    ],
+    "_rjem_malloc": [
+      104159280,
+      105772160
+    ],
+    "_rjem_mallocx": [
+      104167408,
+      105772432
+    ],
+    "_rjem_realloc": [
+      104179616,
+      105772424
+    ],
+    "_rjem_sdallocx": [
+      104193584,
+      105772192
+    ]
+  },
+  "direct": {
+    "_Unwind_Resume": 104794704,
+    "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hc3008486f6e40ae0E.llvm.14371340882031013583": 97522064,
+    ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17ha4503e9636f85160E": 97523040
+  },
+  "vtables": [
+    [
+      105673512,
+      97521024
+    ],
+    [
+      105673544,
+      97521024
+    ],
+    [
+      105673632,
+      97521248
+    ],
+    [
+      105673664,
+      97521248
+    ],
+    [
+      105673752,
+      97522496
+    ],
+    [
+      105673784,
+      97522496
+    ],
+    [
+      105673936,
+      97522064
+    ],
+    [
+      105673968,
+      97522064
+    ],
+    [
+      105674056,
+      97522288
+    ],
+    [
+      105674088,
+      97522288
+    ]
+  ],
+  "previously_covered": [
+    {
+      "component": "foundation",
+      "dependency": "rust-core",
+      "start": 97521024,
+      "fde": 20801260,
+      "sha256": "614086a66f832f171b928d13eb3c24439067c0a6c190647ef16089ff03b5bc67",
+      "unlinked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e",
+      "before_raw_equal_bytes": 194,
+      "builds": [
+        {
+          "unit": "thinlto_sv1-eefa8ce319e0a58e.thinlto_sv1.cf3fd98d9b3cfffe-cgu.11.rcgu.o",
+          "section_index": 217,
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hc3008486f6e40ae0E.llvm.14371340882031013583",
+          "fields": [
+            [
+              107,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              134,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              181,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              197,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              205,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "control_offset": 107,
+          "control_sha256": "2f17479f77b808ce45d690da491f0d099c3ea7803efe42b7afb45af9124785ee",
+          "controls": [
+            [
+              107,
+              "2f17479f77b808ce45d690da491f0d099c3ea7803efe42b7afb45af9124785ee"
+            ],
+            [
+              134,
+              "4759be2b69c0cf1e15cc1958db6efae70c950c174f1751a8b78d3bf60b238330"
+            ],
+            [
+              181,
+              "3030cb4f0c66d671db18a61a9f2e125e2b32f4a8f2895348ba51a58f83fbd76b"
+            ],
+            [
+              197,
+              "33ff2e03b844d30e17081f385e05cdcd0dd1d8dcf9133336edec9ecda9931945"
+            ],
+            [
+              205,
+              "c58961c09c43c4c7d2c55c27bf36a784ba36fc6f53f3f9fe1d00b278536a18fe"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-w20-unattributed-b-5d00d80",
+      "length": 209
+    },
+    {
+      "component": "foundation",
+      "dependency": "rust-core",
+      "start": 97522064,
+      "fde": 20801344,
+      "sha256": "7b9671b7b4c9c039d4c893f54f4f3a3a310f49e10cc1fd0eeee8b12b7c243105",
+      "unlinked_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e",
+      "before_raw_equal_bytes": 194,
+      "builds": [
+        {
+          "unit": "thinlto_sv1-eefa8ce319e0a58e.thinlto_sv1.cf3fd98d9b3cfffe-cgu.11.rcgu.o",
+          "section_index": 217,
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hc3008486f6e40ae0E.llvm.14371340882031013583",
+          "fields": [
+            [
+              107,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              134,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              181,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              197,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              205,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "control_offset": 107,
+          "control_sha256": "35f232d416aa64b79114f55f0e1f661a50ba294d244af204996aaaf7575f1488",
+          "controls": [
+            [
+              107,
+              "35f232d416aa64b79114f55f0e1f661a50ba294d244af204996aaaf7575f1488"
+            ],
+            [
+              134,
+              "d1bdcc67e3b98d8ca1f2aa337a721e9b56f32fa8bda44a024435275f9603ce3e"
+            ],
+            [
+              181,
+              "23a1de0478b34303000476e9d9b060faad0ea0b8167a6c56583931bfbe4dbacf"
+            ],
+            [
+              197,
+              "0074b626a7210b20bd20e7824351f920e00bd79b687c0189444916883a19749b"
+            ],
+            [
+              205,
+              "a3c5c0e54cebda6c3893395e78fba30d798cc09d70dc9ef3af3dbad43ac7e559"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-w20-unattributed-b-5d01190",
+      "length": 209
+    },
+    {
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "start": 97523040,
+      "fde": 16677288,
+      "sha256": "898e1a2a5900f62b96c92ecaa10e8410efd418897416f26234d13436cf777b9d",
+      "unlinked_sha256": "1c18c2f336df2a6078a8743a0fce0b0cf0d14286afe38a83dd40c24194c0cba8",
+      "before_raw_equal_bytes": 152,
+      "builds": [
+        {
+          "unit": "thinlto_w3_alloy25-f58a1275c709def6.hyper-f28555bb404b69bc.hyper.7ed0873948dcf2fb-cgu.05.rcgu.o.rcgu.o",
+          "section_index": 7,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17ha4503e9636f85160E",
+          "fields": [
+            [
+              72,
+              9,
+              "_rjem_realloc",
+              105772424,
+              -4
+            ],
+            [
+              112,
+              9,
+              "_rjem_malloc",
+              105772160,
+              -4
+            ],
+            [
+              155,
+              9,
+              "_rjem_mallocx",
+              105772432,
+              -4
+            ]
+          ],
+          "control_offset": 72,
+          "control_sha256": "d94cef97c75458cfa67a98c1b716acf36e7331c5f720aa3e84ec284a7944d3d2",
+          "controls": [
+            [
+              72,
+              "d94cef97c75458cfa67a98c1b716acf36e7331c5f720aa3e84ec284a7944d3d2"
+            ],
+            [
+              112,
+              "6eccd72a061edaca452f5c97fa718fbdc0f475153de0a808bf01be001b7526e8"
+            ],
+            [
+              155,
+              "7bb7a75e4427aabf8d3c1b853b9dd35e8f1180147db497468734955bd8d4a558"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-w2-thinlto-5d01560",
+      "length": 161
+    }
+  ],
+  "records": [
+    {
+      "component": "foundation",
+      "dependency": "rust-core",
+      "start": 97521248,
+      "fde": 16676548,
+      "sha256": "d6ca76061d8317d3c16940578523a48cd80f5e673e1610a0746c23b64b8674aa",
+      "unlinked_sha256": "7b2d5418ebd26d5a741c4d8eecc6ccd86ecb5ece23a142e3f6f5efc734732790",
+      "before_raw_equal_bytes": 197,
+      "builds": [
+        {
+          "unit": "thinlto_sv1-eefa8ce319e0a58e.thinlto_sv1.cf3fd98d9b3cfffe-cgu.11.rcgu.o",
+          "section_index": 259,
+          "symbol": "_ZN4core3ptr47drop_in_place$LT$openssl..error..ErrorStack$GT$17hbdb41ce5daa685efE",
+          "fields": [
+            [
+              44,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              184,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ]
+          ],
+          "control_offset": 44,
+          "control_sha256": "ff1c0dc9aa763eb7dd6f39869ee88a9c95795935ea7483cdd7cf1175246b006f",
+          "controls": [
+            [
+              44,
+              "ff1c0dc9aa763eb7dd6f39869ee88a9c95795935ea7483cdd7cf1175246b006f"
+            ],
+            [
+              184,
+              "538befd2d3add38ef3c957ccecaa9000cca9a7b3c3120215b4f78edbec08bfca"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-openssl-drop-5d00e60",
+      "end": 97521451,
+      "status": "new",
+      "offset": 0
+    },
+    {
+      "component": "foundation",
+      "dependency": "rust-core",
+      "start": 97522288,
+      "fde": 16676864,
+      "sha256": "ffaa2eaf01cde30ee2ed17552ac48b742eab78efdb55ca6d3d8cd5f47e5946c0",
+      "unlinked_sha256": "7b2d5418ebd26d5a741c4d8eecc6ccd86ecb5ece23a142e3f6f5efc734732790",
+      "before_raw_equal_bytes": 198,
+      "builds": [
+        {
+          "unit": "thinlto_sv1-eefa8ce319e0a58e.thinlto_sv1.cf3fd98d9b3cfffe-cgu.11.rcgu.o",
+          "section_index": 259,
+          "symbol": "_ZN4core3ptr47drop_in_place$LT$openssl..error..ErrorStack$GT$17hbdb41ce5daa685efE",
+          "fields": [
+            [
+              44,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              184,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ]
+          ],
+          "control_offset": 44,
+          "control_sha256": "c26524c21d690b56523660fa4d56d389cfdc9cc9c6fb2d56ff9e29a6291f5469",
+          "controls": [
+            [
+              44,
+              "c26524c21d690b56523660fa4d56d389cfdc9cc9c6fb2d56ff9e29a6291f5469"
+            ],
+            [
+              184,
+              "c4d98f4756f4600057bac0efe5b4d67fac663a98f9b7fe0a4274b85e7e9740f6"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-openssl-drop-5d01270",
+      "end": 97522491,
+      "status": "new",
+      "offset": 203
+    },
+    {
+      "component": "foundation",
+      "dependency": "rust-core",
+      "start": 97522496,
+      "fde": 16676960,
+      "sha256": "53119ec15eeabc34e82906851c0960e4a81a412266ac67d5adbc0f9e1b91942b",
+      "unlinked_sha256": "86ea6871d82e502013f49814647371af131da155ed16989e034ed463fba9663a",
+      "before_raw_equal_bytes": 238,
+      "builds": [
+        {
+          "unit": "thinlto_sv1-eefa8ce319e0a58e.thinlto_sv1.cf3fd98d9b3cfffe-cgu.11.rcgu.o",
+          "section_index": 261,
+          "symbol": "_ZN4core3ptr47drop_in_place$LT$openssl..ssl..error..Error$GT$17ha6ad99e67ff2646aE.llvm.14371340882031013583",
+          "fields": [
+            [
+              60,
+              4,
+              "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hc3008486f6e40ae0E.llvm.14371340882031013583",
+              97522064,
+              -4
+            ],
+            [
+              94,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              229,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ]
+          ],
+          "control_offset": 60,
+          "control_sha256": "308ea3ec9c9d0ad6505ac54627b600299b8ed2602479e5d0b229527d3b104c57",
+          "controls": [
+            [
+              60,
+              "308ea3ec9c9d0ad6505ac54627b600299b8ed2602479e5d0b229527d3b104c57"
+            ],
+            [
+              94,
+              "ad2b4f69626327fabd374554f212e84fa9941c6791ef201e6187936be87d8805"
+            ],
+            [
+              229,
+              "bec22160f95a139692a2495fca2194862dcd01ef25e3816865caca871b01ba7d"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-openssl-drop-5d01340",
+      "end": 97522744,
+      "status": "new",
+      "offset": 406
+    },
+    {
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "start": 97522848,
+      "fde": 16677200,
+      "sha256": "ba2a4f94b8f305404d92501818f0ad4a48344544ae52da8b0ee1ca80b36f0a37",
+      "unlinked_sha256": "1c52ed716c0c562bf1df495221060fd58b4d554f7eb52ba92442a25935dc88df",
+      "before_raw_equal_bytes": 90,
+      "builds": [
+        {
+          "unit": "thinlto_w3_alloy25-f58a1275c709def6.hyper-f28555bb404b69bc.hyper.7ed0873948dcf2fb-cgu.05.rcgu.o.rcgu.o",
+          "section_index": 3,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h38898e88a061a52cE",
+          "fields": [
+            [
+              48,
+              4,
+              ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17ha4503e9636f85160E",
+              97523040,
+              -4
+            ],
+            [
+              90,
+              9,
+              "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              105772184,
+              -4
+            ]
+          ],
+          "control_offset": 48,
+          "control_sha256": "2156337f6f3428cdba25dc1499bbd38196237007c76587e54cba06dbf6d394e8",
+          "controls": [
+            [
+              48,
+              "2156337f6f3428cdba25dc1499bbd38196237007c76587e54cba06dbf6d394e8"
+            ],
+            [
+              90,
+              "5ce09fe22302a670dc9895dd63dd31fe5f0f63ea91c3dac58fc6bc968bddbfd9"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-w3-thinlto-rust-alloc-5d014a0",
+      "length": 94,
+      "status": "upgrade",
+      "offset": 654
+    },
+    {
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "start": 97522944,
+      "fde": 16677244,
+      "sha256": "e48746c1fdd4c66e1fc2cd7fe8d8d5816e53b4c9580836ad62272e8b3ee5c293",
+      "unlinked_sha256": "581c80fa927439d9fd47af778b243bcb8c1d68dcee3b166f471b4c38f17bc198",
+      "before_raw_equal_bytes": 90,
+      "builds": [
+        {
+          "unit": "thinlto_w3_alloy25-f58a1275c709def6.hyper-f28555bb404b69bc.hyper.7ed0873948dcf2fb-cgu.05.rcgu.o.rcgu.o",
+          "section_index": 5,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h83aabd92bcfe99e1E",
+          "fields": [
+            [
+              48,
+              4,
+              ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17ha4503e9636f85160E",
+              97523040,
+              -4
+            ],
+            [
+              90,
+              9,
+              "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              105772184,
+              -4
+            ]
+          ],
+          "control_offset": 48,
+          "control_sha256": "c4d90372108048b65099e8eb3feb60a51a4fe05466fe3d400d735b84f75914ab",
+          "controls": [
+            [
+              48,
+              "c4d90372108048b65099e8eb3feb60a51a4fe05466fe3d400d735b84f75914ab"
+            ],
+            [
+              90,
+              "413882c3ba5c58fe2af1a1a69177ca3ede31d2961eb5a6ccb3b6099015470b9a"
+            ]
+          ]
+        }
+      ],
+      "id": "node115-w3-thinlto-rust-alloc-5d01500",
+      "length": 94,
+      "status": "upgrade",
+      "offset": 748
+    }
+  ],
+  "text_layout": {
+    "first": 97522832,
+    "stop": 97523216,
+    "bytes": 384,
+    "padding": 21,
+    "sha256": "c6625e2ecbe71c3cd5c664dca0b9c678ac0e6fcd6e482a76722a0100048a1942"
+  }
+}

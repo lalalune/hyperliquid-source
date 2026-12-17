@@ -1,0 +1,2689 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "locks": {
+    "RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.lock": "96e816e7114a7b693aa570896fdd72edcf5f09924e0a4b8b16064d1b8ceb6557",
+    "RE-002-node115-rust-tls-runtime-census/rt_rlib_tls_ovf/Cargo.lock": "5e160092526b947781ce6378698c938fe1b9045a489a3ef43645fbd6af3ac7c4"
+  },
+  "native": {
+    "blake3_hash_many_sse2": 105781688,
+    "blake3_compress_in_place_sse2": 105781608,
+    "blake3_compress_xof_sse2": 105781656,
+    "blake3_hash_many_sse41": 105781672,
+    "blake3_compress_in_place_sse41": 105781584,
+    "blake3_compress_xof_sse41": 105781640,
+    "blake3_hash_many_avx2": 105781680,
+    "blake3_hash_many_avx512": 105781664,
+    "blake3_compress_in_place_avx512": 105781592,
+    "blake3_compress_xof_avx512": 105781648,
+    "blake3_xof_many_avx512": 105781632
+  },
+  "cache": {
+    "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE": 105773664,
+    "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize": 105773672
+  },
+  "records": [
+    {
+      "id": "node115-ovf-vendor-1609ab0",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.0.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake310ChunkState6update17hac39b046f8df2be5E",
+      "offset": 0,
+      "length": 953,
+      "sha256": "39eb3a24b42c8698cf3bcfc3ea0ce5fb38b608d44b557fae61334f369f6e2438",
+      "unlinked_sha256": "7bb5edc7d3fcd333069b2cd5e7257257b7e1b1453c6da9ccd0592baf1810b267",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 857,
+      "control_mismatches": 24,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 68,
+          "kind": 9,
+          "name": "memcpy",
+          "addend": -4,
+          "destination": 105772296,
+          "placements": [],
+          "control_destination": 105772304,
+          "targets": []
+        },
+        {
+          "offset": 121,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631192,
+          "placements": [],
+          "control_destination": 4631200,
+          "targets": [
+            23108454,
+            23108474,
+            23108406,
+            23108406,
+            23108434,
+            23108839,
+            23108964,
+            23108559,
+            23108559,
+            23108702
+          ]
+        },
+        {
+          "offset": 148,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 176,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 196,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 216,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 294,
+          "kind": 2,
+          "name": "jump table",
+          "addend": 16,
+          "destination": 4631192,
+          "placements": [],
+          "control_destination": 4631200,
+          "targets": [
+            23108454,
+            23108474,
+            23108406,
+            23108406,
+            23108434,
+            23108839,
+            23108964,
+            23108559,
+            23108559,
+            23108702
+          ]
+        },
+        {
+          "offset": 324,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 370,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 467,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 513,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 604,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 650,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 729,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 771,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 874,
+          "kind": 9,
+          "name": "memcpy",
+          "addend": -4,
+          "destination": 105772296,
+          "placements": [],
+          "control_destination": 105772304,
+          "targets": []
+        },
+        {
+          "offset": 904,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:554:13",
+          "addend": -4,
+          "destination": 104870888,
+          "placements": [],
+          "control_destination": 104870896,
+          "targets": []
+        },
+        {
+          "offset": 910,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        },
+        {
+          "offset": 917,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:511:9",
+          "addend": -4,
+          "destination": 104870936,
+          "placements": [],
+          "control_destination": 104870944,
+          "targets": []
+        },
+        {
+          "offset": 923,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        },
+        {
+          "offset": 930,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:508:20",
+          "addend": -4,
+          "destination": 104870912,
+          "placements": [],
+          "control_destination": 104870920,
+          "targets": []
+        },
+        {
+          "offset": 936,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "addend": -4,
+          "destination": 105773128,
+          "placements": [],
+          "control_destination": 105773136,
+          "targets": []
+        },
+        {
+          "offset": 943,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:540:17",
+          "addend": -4,
+          "destination": 104870864,
+          "placements": [],
+          "control_destination": 104870872,
+          "targets": []
+        },
+        {
+          "offset": 949,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1609e70",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.0.rcgu.o",
+      "symbol": "_ZN6blake312OutputReader14fill_one_block17h4d5ebd450740c08cE",
+      "offset": 953,
+      "length": 231,
+      "sha256": "9cab11f8baa0b6b62c060c654de66756b0929fcbf4a2583f2cf9085993ce4740",
+      "unlinked_sha256": "dca118fba76d4cbcf45893e9fa6893e987cf50c5d5170734e147cac650c9f1bc",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 199,
+      "control_mismatches": 8,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 57,
+          "kind": 9,
+          "name": "_ZN6blake38platform8Platform12compress_xof17hecb0d1275e844ea2E",
+          "addend": -4,
+          "destination": 105781616,
+          "placements": [],
+          "control_destination": 105781624,
+          "targets": []
+        },
+        {
+          "offset": 111,
+          "kind": 9,
+          "name": "memcpy",
+          "addend": -4,
+          "destination": 105772296,
+          "placements": [],
+          "control_destination": 105772304,
+          "targets": []
+        },
+        {
+          "offset": 185,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1663:41",
+          "addend": -4,
+          "destination": 104871008,
+          "placements": [],
+          "control_destination": 104871016,
+          "targets": []
+        },
+        {
+          "offset": 201,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "addend": -4,
+          "destination": 105772400,
+          "placements": [],
+          "control_destination": 105772408,
+          "targets": []
+        },
+        {
+          "offset": 208,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1666:9",
+          "addend": -4,
+          "destination": 104870960,
+          "placements": [],
+          "control_destination": 104870968,
+          "targets": []
+        },
+        {
+          "offset": 214,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        },
+        {
+          "offset": 221,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1668:13",
+          "addend": -4,
+          "destination": 104870984,
+          "placements": [],
+          "control_destination": 104870992,
+          "targets": []
+        },
+        {
+          "offset": 227,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1609f60",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.0.rcgu.o",
+      "symbol": "_ZN6blake312OutputReader4fill17hf6cef114d05e73b6E",
+      "offset": 1184,
+      "length": 402,
+      "sha256": "3c64baab95fc632a390bac97134f73b57aa736574b31700acbfef2da8e9e7b7b",
+      "unlinked_sha256": "cf1595283f111948ddac28c52f36330c71d4bd2e11f9f6ac07e01360e02f8d0d",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 370,
+      "control_mismatches": 8,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 54,
+          "kind": 4,
+          "name": "_ZN6blake312OutputReader14fill_one_block17h4d5ebd450740c08cE",
+          "addend": -4,
+          "destination": 23109232,
+          "placements": [
+            23109232
+          ],
+          "control_destination": 23109240,
+          "targets": []
+        },
+        {
+          "offset": 161,
+          "kind": 9,
+          "name": "blake3_xof_many_avx512",
+          "addend": -4,
+          "destination": 105781632,
+          "placements": [],
+          "control_destination": 105781640,
+          "targets": []
+        },
+        {
+          "offset": 243,
+          "kind": 9,
+          "name": "_ZN6blake38platform8Platform12compress_xof17hecb0d1275e844ea2E",
+          "addend": -4,
+          "destination": 105781616,
+          "placements": [],
+          "control_destination": 105781624,
+          "targets": []
+        },
+        {
+          "offset": 357,
+          "kind": 4,
+          "name": "_ZN6blake312OutputReader14fill_one_block17h4d5ebd450740c08cE",
+          "addend": -4,
+          "destination": 23109232,
+          "placements": [
+            23109232
+          ],
+          "control_destination": 23109240,
+          "targets": []
+        },
+        {
+          "offset": 379,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/platform.rs:344:21",
+          "addend": -4,
+          "destination": 104871920,
+          "placements": [],
+          "control_destination": 104871928,
+          "targets": []
+        },
+        {
+          "offset": 385,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        },
+        {
+          "offset": 392,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1712:13",
+          "addend": -4,
+          "destination": 104871032,
+          "placements": [],
+          "control_destination": 104871040,
+          "targets": []
+        },
+        {
+          "offset": 398,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-160a100",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.0.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake321compress_subtree_wide17h1e837832f9b3e425E",
+      "offset": 1586,
+      "length": 1880,
+      "sha256": "272f75d2c7a60f3372d6f29ff0eb0b426d21055ace51f7d1bd3096deb6f50278",
+      "unlinked_sha256": "88a66d708d2fadf7d5466b340a8d032515435973f925d94e0a347707fcc642d3",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 1766,
+      "control_mismatches": 35,
+      "first_copy_mismatches": 7,
+      "fields": [
+        {
+          "offset": 35,
+          "kind": 2,
+          "name": "40-byte literal 3c502bf82be5025b48e22d7dd45732790d62e2424e5c26f8a4c5ada0908d7744",
+          "addend": -4,
+          "destination": 4631448,
+          "placements": [
+            4631448
+          ],
+          "control_destination": 4631456,
+          "targets": []
+        },
+        {
+          "offset": 168,
+          "kind": 9,
+          "name": "memset",
+          "addend": -4,
+          "destination": 105772880,
+          "placements": [],
+          "control_destination": 105772888,
+          "targets": []
+        },
+        {
+          "offset": 189,
+          "kind": 2,
+          "name": "jump table",
+          "addend": 16,
+          "destination": 4631232,
+          "placements": [],
+          "control_destination": 4631240,
+          "targets": [
+            23111225,
+            23111253,
+            23111132,
+            23111132,
+            23111197,
+            23111340,
+            23110074,
+            23110074,
+            23111360,
+            23111320
+          ]
+        },
+        {
+          "offset": 782,
+          "kind": 2,
+          "name": "43-byte literal 91ab0d12715d1300b246eaf2ada051f676f10c2fbb3ad1a03689df804ec34cc6",
+          "addend": -4,
+          "destination": 4631401,
+          "placements": [
+            4549920,
+            4569158,
+            4606410,
+            4609448,
+            4613569,
+            4616200,
+            4618363,
+            4621414,
+            4623167,
+            4627607,
+            4629480,
+            4631401,
+            4631662,
+            4631745,
+            4631876,
+            4631928,
+            4632173,
+            4632449,
+            4647047,
+            4698979,
+            4705631,
+            4707226,
+            4712929,
+            4713963,
+            4726666,
+            4733760,
+            4745578,
+            6205097,
+            6218159,
+            6222125,
+            6234570,
+            6243101,
+            6255182,
+            6299843,
+            6313282,
+            6351866,
+            6385346,
+            6399796,
+            6407290,
+            6408531,
+            6409052,
+            6426338,
+            6435760,
+            6438715,
+            6441324,
+            6565556,
+            6567140,
+            7986148,
+            8001048,
+            8111181,
+            8115594,
+            8151669,
+            8152829,
+            8164858,
+            8172401,
+            8204818,
+            8207528,
+            8239436,
+            8256668,
+            8256821,
+            8264264,
+            9531890,
+            9537637,
+            9541878,
+            9552657,
+            9566699,
+            9611058,
+            9659075,
+            9667260,
+            9677303,
+            9697096,
+            9697168,
+            9697315,
+            9698657,
+            9699721,
+            9700366,
+            9705592,
+            9706936,
+            9708060,
+            9717552,
+            9718723,
+            9719379,
+            9719798,
+            9719852,
+            9736852,
+            9745597,
+            9748170,
+            9749133,
+            9749216,
+            9749455,
+            9749568,
+            9750202,
+            9754956,
+            9755657,
+            9764543,
+            9766086
+          ],
+          "control_destination": 4549920,
+          "targets": []
+        },
+        {
+          "offset": 789,
+          "kind": 2,
+          "name": "arrayvec Debug",
+          "addend": -4,
+          "destination": 104870832,
+          "placements": [
+            104870800,
+            104870832
+          ],
+          "control_destination": 104870800,
+          "targets": []
+        },
+        {
+          "offset": 796,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:679:22",
+          "addend": -4,
+          "destination": 104871200,
+          "placements": [],
+          "control_destination": 104871208,
+          "targets": []
+        },
+        {
+          "offset": 815,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4,
+          "destination": 105772704,
+          "placements": [],
+          "control_destination": 105772712,
+          "targets": []
+        },
+        {
+          "offset": 898,
+          "kind": 4,
+          "name": "_ZN6blake38platform8Platform9hash_many17hf83be345d0a02f64E",
+          "addend": -4,
+          "destination": 23117680,
+          "placements": [
+            23117680
+          ],
+          "control_destination": 23117688,
+          "targets": []
+        },
+        {
+          "offset": 1034,
+          "kind": 9,
+          "name": "_ZN6blake310ChunkState6update17hac39b046f8df2be5E",
+          "addend": -4,
+          "destination": 105781576,
+          "placements": [],
+          "control_destination": 105781584,
+          "targets": []
+        },
+        {
+          "offset": 1231,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631232,
+          "placements": [],
+          "control_destination": 4631240,
+          "targets": [
+            23111225,
+            23111253,
+            23111132,
+            23111132,
+            23111197,
+            23111340,
+            23110074,
+            23110074,
+            23111360,
+            23111320
+          ]
+        },
+        {
+          "offset": 1266,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 1331,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 1359,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 1387,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 1556,
+          "kind": 4,
+          "name": "_ZN6blake321compress_subtree_wide17h1e837832f9b3e425E",
+          "addend": -4,
+          "destination": 23109888,
+          "placements": [
+            23109888
+          ],
+          "control_destination": 23109896,
+          "targets": []
+        },
+        {
+          "offset": 1595,
+          "kind": 4,
+          "name": "_ZN6blake321compress_subtree_wide17h1e837832f9b3e425E",
+          "addend": -4,
+          "destination": 23109888,
+          "placements": [
+            23109888
+          ],
+          "control_destination": 23109896,
+          "targets": []
+        },
+        {
+          "offset": 1744,
+          "kind": 4,
+          "name": "_ZN6blake325compress_parents_parallel17h8e012126bde1f240E",
+          "addend": -4,
+          "destination": 23111776,
+          "placements": [
+            23111776
+          ],
+          "control_destination": 23111784,
+          "targets": []
+        },
+        {
+          "offset": 1779,
+          "kind": 2,
+          "name": "9-byte literal 61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7",
+          "addend": -4,
+          "destination": 4631392,
+          "placements": [
+            4557673,
+            4607689,
+            4616191,
+            4625062,
+            4629471,
+            4631392,
+            4640979,
+            4642044,
+            4699300,
+            4699728,
+            4701452,
+            4704245,
+            4719360,
+            6222116,
+            6243092,
+            6299834,
+            6313273,
+            6351857,
+            6385337,
+            6441180,
+            6555794,
+            6563215,
+            8001039,
+            8164849,
+            8172392,
+            8204809,
+            8207519,
+            8255818,
+            8257524,
+            8262693,
+            9537628,
+            9611049,
+            9659066,
+            9694126,
+            9699491,
+            9708408,
+            9709025,
+            9716742,
+            9718108,
+            9728512,
+            9736843,
+            9747969,
+            9748025,
+            9748361
+          ],
+          "control_destination": 4557673,
+          "targets": []
+        },
+        {
+          "offset": 1786,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:789:31",
+          "addend": -4,
+          "destination": 104871056,
+          "placements": [],
+          "control_destination": 104871064,
+          "targets": []
+        },
+        {
+          "offset": 1797,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "addend": -4,
+          "destination": 105772728,
+          "placements": [],
+          "control_destination": 105772736,
+          "targets": []
+        },
+        {
+          "offset": 1804,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:825:18",
+          "addend": -4,
+          "destination": 104871128,
+          "placements": [],
+          "control_destination": 104871136,
+          "targets": []
+        },
+        {
+          "offset": 1817,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "addend": -4,
+          "destination": 105772400,
+          "placements": [],
+          "control_destination": 105772408,
+          "targets": []
+        },
+        {
+          "offset": 1824,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:699:10",
+          "addend": -4,
+          "destination": 104871176,
+          "placements": [],
+          "control_destination": 104871184,
+          "targets": []
+        },
+        {
+          "offset": 1830,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "addend": -4,
+          "destination": 105772400,
+          "placements": [],
+          "control_destination": 105772408,
+          "targets": []
+        },
+        {
+          "offset": 1837,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:818:12",
+          "addend": -4,
+          "destination": 104871104,
+          "placements": [],
+          "control_destination": 104871112,
+          "targets": []
+        },
+        {
+          "offset": 1850,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "addend": -4,
+          "destination": 105772400,
+          "placements": [],
+          "control_destination": 105772408,
+          "targets": []
+        },
+        {
+          "offset": 1857,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:790:31",
+          "addend": -4,
+          "destination": 104871080,
+          "placements": [],
+          "control_destination": 104871088,
+          "targets": []
+        },
+        {
+          "offset": 1863,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        },
+        {
+          "offset": 1870,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:696:23",
+          "addend": -4,
+          "destination": 104871152,
+          "placements": [],
+          "control_destination": 104871160,
+          "targets": []
+        },
+        {
+          "offset": 1876,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-160a860",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.0.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake325compress_parents_parallel17h8e012126bde1f240E",
+      "offset": 3466,
+      "length": 753,
+      "sha256": "d4d10275d5c8c9ea0ca4dd53b10429ba921300dec2a7a85ecad8506764f0dcd2",
+      "unlinked_sha256": "ca6ec7880a08ccf9bb64382ada3a875f48113ad6db27ed394f7de97c4a435220",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 711,
+      "control_mismatches": 13,
+      "first_copy_mismatches": 3,
+      "fields": [
+        {
+          "offset": 514,
+          "kind": 2,
+          "name": "43-byte literal 91ab0d12715d1300b246eaf2ada051f676f10c2fbb3ad1a03689df804ec34cc6",
+          "addend": -4,
+          "destination": 4631401,
+          "placements": [
+            4549920,
+            4569158,
+            4606410,
+            4609448,
+            4613569,
+            4616200,
+            4618363,
+            4621414,
+            4623167,
+            4627607,
+            4629480,
+            4631401,
+            4631662,
+            4631745,
+            4631876,
+            4631928,
+            4632173,
+            4632449,
+            4647047,
+            4698979,
+            4705631,
+            4707226,
+            4712929,
+            4713963,
+            4726666,
+            4733760,
+            4745578,
+            6205097,
+            6218159,
+            6222125,
+            6234570,
+            6243101,
+            6255182,
+            6299843,
+            6313282,
+            6351866,
+            6385346,
+            6399796,
+            6407290,
+            6408531,
+            6409052,
+            6426338,
+            6435760,
+            6438715,
+            6441324,
+            6565556,
+            6567140,
+            7986148,
+            8001048,
+            8111181,
+            8115594,
+            8151669,
+            8152829,
+            8164858,
+            8172401,
+            8204818,
+            8207528,
+            8239436,
+            8256668,
+            8256821,
+            8264264,
+            9531890,
+            9537637,
+            9541878,
+            9552657,
+            9566699,
+            9611058,
+            9659075,
+            9667260,
+            9677303,
+            9697096,
+            9697168,
+            9697315,
+            9698657,
+            9699721,
+            9700366,
+            9705592,
+            9706936,
+            9708060,
+            9717552,
+            9718723,
+            9719379,
+            9719798,
+            9719852,
+            9736852,
+            9745597,
+            9748170,
+            9749133,
+            9749216,
+            9749455,
+            9749568,
+            9750202,
+            9754956,
+            9755657,
+            9764543,
+            9766086
+          ],
+          "control_destination": 4549920,
+          "targets": []
+        },
+        {
+          "offset": 521,
+          "kind": 2,
+          "name": "arrayvec Debug",
+          "addend": -4,
+          "destination": 104870800,
+          "placements": [
+            104870800,
+            104870832
+          ],
+          "control_destination": 104870832,
+          "targets": []
+        },
+        {
+          "offset": 528,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:729:23",
+          "addend": -4,
+          "destination": 104871296,
+          "placements": [],
+          "control_destination": 104871304,
+          "targets": []
+        },
+        {
+          "offset": 544,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4,
+          "destination": 105772704,
+          "placements": [],
+          "control_destination": 105772712,
+          "targets": []
+        },
+        {
+          "offset": 609,
+          "kind": 4,
+          "name": "_ZN6blake38platform8Platform9hash_many17h4de91b6e1d97cb55E",
+          "addend": -4,
+          "destination": 23118256,
+          "placements": [
+            23118256
+          ],
+          "control_destination": 23118264,
+          "targets": []
+        },
+        {
+          "offset": 696,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:745:12",
+          "addend": -4,
+          "destination": 104871272,
+          "placements": [],
+          "control_destination": 104871280,
+          "targets": []
+        },
+        {
+          "offset": 708,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "addend": -4,
+          "destination": 105772400,
+          "placements": [],
+          "control_destination": 105772408,
+          "targets": []
+        },
+        {
+          "offset": 715,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:745:40",
+          "addend": -4,
+          "destination": 104871224,
+          "placements": [],
+          "control_destination": 104871232,
+          "targets": []
+        },
+        {
+          "offset": 728,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "addend": -4,
+          "destination": 105772400,
+          "placements": [],
+          "control_destination": 105772408,
+          "targets": []
+        },
+        {
+          "offset": 735,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:745:52",
+          "addend": -4,
+          "destination": 104871248,
+          "placements": [],
+          "control_destination": 104871256,
+          "targets": []
+        },
+        {
+          "offset": 749,
+          "kind": 9,
+          "name": "_RNvNvNtCsgEmfK2I1SDS_4core5slice20copy_from_slice_impl17len_mismatch_fail",
+          "addend": -4,
+          "destination": 105773616,
+          "placements": [],
+          "control_destination": 105773624,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-tls-rt-vendored-crates-160ab60",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.0.rcgu.o",
+      "symbol": "_ZN6blake36Hasher12final_output17h0019197fece8912bE",
+      "offset": 4219,
+      "length": 1401,
+      "sha256": "81c1fc2584814cf634072184c8f3794825e32794eb4431d15254ec7e3a6a51cf",
+      "unlinked_sha256": "e9767e4a0766f9cc096ea829df4f77d748ab05c41bedb09c3cd1ef48a747352f",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 1345,
+      "control_mismatches": 14,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 269,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631272,
+          "placements": [],
+          "control_destination": 4631280,
+          "targets": [
+            23113303,
+            23113331,
+            23112834,
+            23112834,
+            23113275,
+            23113617,
+            23113648,
+            23113586,
+            23113586,
+            23113679
+          ]
+        },
+        {
+          "offset": 312,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 718,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1360:18",
+          "addend": -4,
+          "destination": 104871416,
+          "placements": [],
+          "control_destination": 104871424,
+          "targets": []
+        },
+        {
+          "offset": 727,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "addend": -4,
+          "destination": 105772576,
+          "placements": [],
+          "control_destination": 105772584,
+          "targets": []
+        },
+        {
+          "offset": 753,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 781,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17hc63f3504684ec80fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 809,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 958,
+          "kind": 2,
+          "name": "jump table",
+          "addend": 16,
+          "destination": 4631272,
+          "placements": [],
+          "control_destination": 4631280,
+          "targets": [
+            23113303,
+            23113331,
+            23112834,
+            23112834,
+            23113275,
+            23113617,
+            23113648,
+            23113586,
+            23113586,
+            23113679
+          ]
+        },
+        {
+          "offset": 987,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1350:32",
+          "addend": -4,
+          "destination": 104871392,
+          "placements": [],
+          "control_destination": 104871400,
+          "targets": []
+        },
+        {
+          "offset": 993,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "addend": -4,
+          "destination": 105773128,
+          "placements": [],
+          "control_destination": 105773136,
+          "targets": []
+        },
+        {
+          "offset": 1087,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 1118,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17hc63f3504684ec80fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 1149,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 1180,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-tls-rt-vendored-crates-160b0e0",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.0.rcgu.o",
+      "symbol": "_ZN6blake36Hasher14merge_cv_stack17h8641e71ca17889c1E",
+      "offset": 5620,
+      "length": 703,
+      "sha256": "ce74eadb9c23d080b6653288df9711b5b7009972be33f8eb9bc521a8b8856b25",
+      "unlinked_sha256": "f10473b6b5cc46bd88be36ffd3b7042541f84a2056a97ecfd13ef2826736a97c",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 651,
+      "control_mismatches": 15,
+      "first_copy_mismatches": 3,
+      "fields": [
+        {
+          "offset": 429,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631312,
+          "placements": [],
+          "control_destination": 4631320,
+          "targets": [
+            23114454,
+            23114484,
+            23114394,
+            23114394,
+            23114424
+          ]
+        },
+        {
+          "offset": 466,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 496,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 526,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17hc63f3504684ec80fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 556,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        },
+        {
+          "offset": 633,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1135:51",
+          "addend": -4,
+          "destination": 104871440,
+          "placements": [],
+          "control_destination": 104871448,
+          "targets": []
+        },
+        {
+          "offset": 639,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "addend": -4,
+          "destination": 105773104,
+          "placements": [],
+          "control_destination": 105773112,
+          "targets": []
+        },
+        {
+          "offset": 646,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1136:50",
+          "addend": -4,
+          "destination": 104871464,
+          "placements": [],
+          "control_destination": 104871472,
+          "targets": []
+        },
+        {
+          "offset": 652,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "addend": -4,
+          "destination": 105773104,
+          "placements": [],
+          "control_destination": 105773112,
+          "targets": []
+        },
+        {
+          "offset": 669,
+          "kind": 2,
+          "name": "43-byte literal 91ab0d12715d1300b246eaf2ada051f676f10c2fbb3ad1a03689df804ec34cc6",
+          "addend": -4,
+          "destination": 4631401,
+          "placements": [
+            4549920,
+            4569158,
+            4606410,
+            4609448,
+            4613569,
+            4616200,
+            4618363,
+            4621414,
+            4623167,
+            4627607,
+            4629480,
+            4631401,
+            4631662,
+            4631745,
+            4631876,
+            4631928,
+            4632173,
+            4632449,
+            4647047,
+            4698979,
+            4705631,
+            4707226,
+            4712929,
+            4713963,
+            4726666,
+            4733760,
+            4745578,
+            6205097,
+            6218159,
+            6222125,
+            6234570,
+            6243101,
+            6255182,
+            6299843,
+            6313282,
+            6351866,
+            6385346,
+            6399796,
+            6407290,
+            6408531,
+            6409052,
+            6426338,
+            6435760,
+            6438715,
+            6441324,
+            6565556,
+            6567140,
+            7986148,
+            8001048,
+            8111181,
+            8115594,
+            8151669,
+            8152829,
+            8164858,
+            8172401,
+            8204818,
+            8207528,
+            8239436,
+            8256668,
+            8256821,
+            8264264,
+            9531890,
+            9537637,
+            9541878,
+            9552657,
+            9566699,
+            9611058,
+            9659075,
+            9667260,
+            9677303,
+            9697096,
+            9697168,
+            9697315,
+            9698657,
+            9699721,
+            9700366,
+            9705592,
+            9706936,
+            9708060,
+            9717552,
+            9718723,
+            9719379,
+            9719798,
+            9719852,
+            9736852,
+            9745597,
+            9748170,
+            9749133,
+            9749216,
+            9749455,
+            9749568,
+            9750202,
+            9754956,
+            9755657,
+            9764543,
+            9766086
+          ],
+          "control_destination": 4549920,
+          "targets": []
+        },
+        {
+          "offset": 676,
+          "kind": 2,
+          "name": "arrayvec Debug",
+          "addend": -4,
+          "destination": 104870768,
+          "placements": [],
+          "control_destination": 104870776,
+          "targets": []
+        },
+        {
+          "offset": 683,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/lib.rs:1144:27",
+          "addend": -4,
+          "destination": 104871488,
+          "placements": [],
+          "control_destination": 104871496,
+          "targets": []
+        },
+        {
+          "offset": 699,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4,
+          "destination": 105772704,
+          "placements": [],
+          "control_destination": 105772712,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160bcd0",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.0.rcgu.o",
+      "symbol": "_ZN6blake36Hasher8finalize17h8e9d03a47b80d976E",
+      "offset": 6323,
+      "length": 208,
+      "sha256": "1d31d3addc055f2f6a24afdda85df764bcf4d80ddd4de83b3feadc0675f168f5",
+      "unlinked_sha256": "c9243acd14ff35c2c18e3639ebda186da551c24738b58741dd3b07a87ccad1eb",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 184,
+      "control_mismatches": 6,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 17,
+          "kind": 4,
+          "name": "_ZN6blake36Hasher12final_output17h0019197fece8912bE",
+          "addend": -4,
+          "destination": 23112544,
+          "placements": [
+            23112544
+          ],
+          "control_destination": 23112552,
+          "targets": []
+        },
+        {
+          "offset": 69,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631372,
+          "placements": [],
+          "control_destination": 4631380,
+          "targets": [
+            23117140,
+            23117165,
+            23117090,
+            23117090,
+            23117115
+          ]
+        },
+        {
+          "offset": 101,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse41",
+          "addend": -4,
+          "destination": 105781584,
+          "placements": [],
+          "control_destination": 105781592,
+          "targets": []
+        },
+        {
+          "offset": 126,
+          "kind": 9,
+          "name": "blake3_compress_in_place_avx512",
+          "addend": -4,
+          "destination": 105781592,
+          "placements": [],
+          "control_destination": 105781600,
+          "targets": []
+        },
+        {
+          "offset": 151,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17hc63f3504684ec80fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 176,
+          "kind": 9,
+          "name": "blake3_compress_in_place_sse2",
+          "addend": -4,
+          "destination": 105781608,
+          "placements": [],
+          "control_destination": 105781616,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-blake3-rust-160bda0",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.1.rcgu.o.rcgu.o",
+      "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h71957c0a89f0b3b3E",
+      "offset": 6531,
+      "length": 19,
+      "sha256": "4e325e27097dcea324ac5d7fe73332fd62e82e5a85485f0cefeb8491bc019501",
+      "unlinked_sha256": "5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c",
+      "previously_registered": false,
+      "before_raw_equal_bytes": 15,
+      "control_mismatches": 1,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 15,
+          "kind": 9,
+          "name": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+          "addend": -4,
+          "destination": 105772832,
+          "placements": [],
+          "control_destination": 105772840,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160bdc0",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.1.rcgu.o",
+      "symbol": "_ZN6blake38platform8Platform12compress_xof17hecb0d1275e844ea2E",
+      "offset": 6550,
+      "length": 280,
+      "sha256": "f058e43500522d65241ea354fd9ac5481bce46eccd2ddcbf99142150fdb09789",
+      "unlinked_sha256": "07328b2d49f4f6bbd3f8b33116088cf419a82fe74914635abdc9bfad7ba59d08",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 262,
+      "control_mismatches": 5,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 19,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631488,
+          "placements": [],
+          "control_destination": 4631496,
+          "targets": [
+            23117393,
+            23117432,
+            23117280,
+            23117280,
+            23117338
+          ]
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "name": "blake3_compress_xof_sse41",
+          "addend": -4,
+          "destination": 105781640,
+          "placements": [],
+          "control_destination": 105781648,
+          "targets": []
+        },
+        {
+          "offset": 139,
+          "kind": 9,
+          "name": "blake3_compress_xof_avx512",
+          "addend": -4,
+          "destination": 105781648,
+          "placements": [],
+          "control_destination": 105781656,
+          "targets": []
+        },
+        {
+          "offset": 171,
+          "kind": 4,
+          "name": "_ZN6blake38portable12compress_xof17h8ebc17fdf75287b6E",
+          "addend": -4,
+          "destination": 23118960,
+          "placements": [
+            23118960
+          ],
+          "control_destination": 23118968,
+          "targets": []
+        },
+        {
+          "offset": 233,
+          "kind": 9,
+          "name": "blake3_compress_xof_sse2",
+          "addend": -4,
+          "destination": 105781656,
+          "placements": [],
+          "control_destination": 105781664,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160bee0",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.1.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake38platform8Platform6detect17hb65c82bae3d33b22E",
+      "offset": 6830,
+      "length": 136,
+      "sha256": "d8d1904f6a358c422bc106ddac428d105ef2ffeb8240d05d0275f5d9bc0f3088",
+      "unlinked_sha256": "321a643a940691057c46cc2d2ae923ea1b2d0040f8ef0da35d617b90cf6db43f",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 116,
+      "control_mismatches": 5,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 4,
+          "kind": 9,
+          "name": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE",
+          "addend": -4,
+          "destination": 105773664,
+          "placements": [],
+          "control_destination": 105773672,
+          "targets": []
+        },
+        {
+          "offset": 76,
+          "kind": 9,
+          "name": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+          "addend": -4,
+          "destination": 105773672,
+          "placements": [],
+          "control_destination": 105773680,
+          "targets": []
+        },
+        {
+          "offset": 91,
+          "kind": 9,
+          "name": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+          "addend": -4,
+          "destination": 105773672,
+          "placements": [],
+          "control_destination": 105773680,
+          "targets": []
+        },
+        {
+          "offset": 109,
+          "kind": 9,
+          "name": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+          "addend": -4,
+          "destination": 105773672,
+          "placements": [],
+          "control_destination": 105773680,
+          "targets": []
+        },
+        {
+          "offset": 130,
+          "kind": 9,
+          "name": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+          "addend": -4,
+          "destination": 105773672,
+          "placements": [],
+          "control_destination": 105773680,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160bf70",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.1.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake38platform8Platform9hash_many17hf83be345d0a02f64E",
+      "offset": 6966,
+      "length": 562,
+      "sha256": "7db360ffbfdbaee883e81af1ba9f3fcebc07dffa582071b2ecc75f00c5abf84f",
+      "unlinked_sha256": "4cee4e7258925cf8b2dffa338aee154e06226d65664053da0dbdabf0567e9fdd",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 460,
+      "control_mismatches": 28,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 40,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631508,
+          "placements": [],
+          "control_destination": 4631516,
+          "targets": [
+            23117733,
+            23118008,
+            23117857,
+            23117934,
+            23117780
+          ]
+        },
+        {
+          "offset": 91,
+          "kind": 4,
+          "name": "_ZN6blake38portable9hash_many17h4e8608b73cb2ee9aE",
+          "addend": -4,
+          "destination": 23125552,
+          "placements": [
+            23125552
+          ],
+          "control_destination": 23125560,
+          "targets": []
+        },
+        {
+          "offset": 168,
+          "kind": 9,
+          "name": "blake3_hash_many_avx512",
+          "addend": -4,
+          "destination": 105781664,
+          "placements": [],
+          "control_destination": 105781672,
+          "targets": []
+        },
+        {
+          "offset": 245,
+          "kind": 9,
+          "name": "blake3_hash_many_sse41",
+          "addend": -4,
+          "destination": 105781672,
+          "placements": [],
+          "control_destination": 105781680,
+          "targets": []
+        },
+        {
+          "offset": 322,
+          "kind": 9,
+          "name": "blake3_hash_many_avx2",
+          "addend": -4,
+          "destination": 105781680,
+          "placements": [],
+          "control_destination": 105781688,
+          "targets": []
+        },
+        {
+          "offset": 396,
+          "kind": 9,
+          "name": "blake3_hash_many_sse2",
+          "addend": -4,
+          "destination": 105781688,
+          "placements": [],
+          "control_destination": 105781696,
+          "targets": []
+        },
+        {
+          "offset": 413,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 420,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx512.rs:59:9",
+          "addend": -4,
+          "destination": 104871896,
+          "placements": [],
+          "control_destination": 104871904,
+          "targets": []
+        },
+        {
+          "offset": 431,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 438,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 445,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse41.rs:59:9",
+          "addend": -4,
+          "destination": 104871848,
+          "placements": [],
+          "control_destination": 104871856,
+          "targets": []
+        },
+        {
+          "offset": 456,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 463,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 470,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx2.rs:21:9",
+          "addend": -4,
+          "destination": 104871752,
+          "placements": [],
+          "control_destination": 104871760,
+          "targets": []
+        },
+        {
+          "offset": 481,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 495,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse2.rs:59:9",
+          "addend": -4,
+          "destination": 104871800,
+          "placements": [],
+          "control_destination": 104871808,
+          "targets": []
+        },
+        {
+          "offset": 506,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 513,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx512.rs:59:30",
+          "addend": -4,
+          "destination": 104871872,
+          "placements": [],
+          "control_destination": 104871880,
+          "targets": []
+        },
+        {
+          "offset": 519,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        },
+        {
+          "offset": 526,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse41.rs:59:30",
+          "addend": -4,
+          "destination": 104871824,
+          "placements": [],
+          "control_destination": 104871832,
+          "targets": []
+        },
+        {
+          "offset": 532,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        },
+        {
+          "offset": 539,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx2.rs:21:30",
+          "addend": -4,
+          "destination": 104871728,
+          "placements": [],
+          "control_destination": 104871736,
+          "targets": []
+        },
+        {
+          "offset": 545,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        },
+        {
+          "offset": 552,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse2.rs:59:30",
+          "addend": -4,
+          "destination": 104871776,
+          "placements": [],
+          "control_destination": 104871784,
+          "targets": []
+        },
+        {
+          "offset": 558,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160c1b0",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.1.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake38platform8Platform9hash_many17h4de91b6e1d97cb55E",
+      "offset": 7528,
+      "length": 562,
+      "sha256": "02bad39c7ddc8c2360d3cff4be01b7e12531d1c7dcb94c0078da8fa504441cbf",
+      "unlinked_sha256": "63de7cf7b414ad2a8b458678304dd5772f069ace2a67de7562031ee50bc52efa",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 460,
+      "control_mismatches": 27,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 40,
+          "kind": 2,
+          "name": "jump table",
+          "addend": -4,
+          "destination": 4631528,
+          "placements": [],
+          "control_destination": 4631536,
+          "targets": [
+            23118309,
+            23118584,
+            23118433,
+            23118510,
+            23118356
+          ]
+        },
+        {
+          "offset": 91,
+          "kind": 4,
+          "name": "_ZN6blake38portable9hash_many17h73c7ec44a0428274E",
+          "addend": -4,
+          "destination": 23126192,
+          "placements": [
+            23126192
+          ],
+          "control_destination": 23126200,
+          "targets": []
+        },
+        {
+          "offset": 168,
+          "kind": 9,
+          "name": "blake3_hash_many_avx512",
+          "addend": -4,
+          "destination": 105781664,
+          "placements": [],
+          "control_destination": 105781672,
+          "targets": []
+        },
+        {
+          "offset": 245,
+          "kind": 9,
+          "name": "blake3_hash_many_sse41",
+          "addend": -4,
+          "destination": 105781672,
+          "placements": [],
+          "control_destination": 105781680,
+          "targets": []
+        },
+        {
+          "offset": 322,
+          "kind": 9,
+          "name": "blake3_hash_many_avx2",
+          "addend": -4,
+          "destination": 105781680,
+          "placements": [],
+          "control_destination": 105781688,
+          "targets": []
+        },
+        {
+          "offset": 396,
+          "kind": 9,
+          "name": "blake3_hash_many_sse2",
+          "addend": -4,
+          "destination": 105781688,
+          "placements": [],
+          "control_destination": 105781696,
+          "targets": []
+        },
+        {
+          "offset": 413,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 420,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx512.rs:59:9",
+          "addend": -4,
+          "destination": 104871896,
+          "placements": [],
+          "control_destination": 104871904,
+          "targets": []
+        },
+        {
+          "offset": 431,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 438,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 445,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse41.rs:59:9",
+          "addend": -4,
+          "destination": 104871848,
+          "placements": [],
+          "control_destination": 104871856,
+          "targets": []
+        },
+        {
+          "offset": 456,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 463,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 470,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx2.rs:21:9",
+          "addend": -4,
+          "destination": 104871752,
+          "placements": [],
+          "control_destination": 104871760,
+          "targets": []
+        },
+        {
+          "offset": 481,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "name": "53-byte literal 11b07c89049783e5e2c6c65876a41f2a32a6d8846c3bdedfd0dc784daae77ebf",
+          "addend": -4,
+          "destination": 4631548,
+          "placements": [
+            4631548
+          ],
+          "control_destination": 4631556,
+          "targets": []
+        },
+        {
+          "offset": 495,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse2.rs:59:9",
+          "addend": -4,
+          "destination": 104871800,
+          "placements": [],
+          "control_destination": 104871808,
+          "targets": []
+        },
+        {
+          "offset": 506,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "addend": -4,
+          "destination": 105772848,
+          "placements": [],
+          "control_destination": 105772856,
+          "targets": []
+        },
+        {
+          "offset": 513,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx512.rs:59:30",
+          "addend": -4,
+          "destination": 104871872,
+          "placements": [],
+          "control_destination": 104871880,
+          "targets": []
+        },
+        {
+          "offset": 519,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        },
+        {
+          "offset": 526,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse41.rs:59:30",
+          "addend": -4,
+          "destination": 104871824,
+          "placements": [],
+          "control_destination": 104871832,
+          "targets": []
+        },
+        {
+          "offset": 532,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        },
+        {
+          "offset": 539,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_avx2.rs:21:30",
+          "addend": -4,
+          "destination": 104871728,
+          "placements": [],
+          "control_destination": 104871736,
+          "targets": []
+        },
+        {
+          "offset": 545,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        },
+        {
+          "offset": 552,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/ffi_sse2.rs:59:30",
+          "addend": -4,
+          "destination": 104871776,
+          "placements": [],
+          "control_destination": 104871784,
+          "targets": []
+        },
+        {
+          "offset": 558,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "addend": -4,
+          "destination": 105773168,
+          "placements": [],
+          "control_destination": 105773176,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-blake3-rust-160c3f0",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.1.rcgu.o.rcgu.o",
+      "symbol": "_ZN77_$LT$arrayvec..errors..CapacityError$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h1a9f3577740d519cE",
+      "offset": 8090,
+      "length": 58,
+      "sha256": "30c895075df9e5ded911c5a1724fdca4552f00462850f9f5e2b0b59574fd4c7d",
+      "unlinked_sha256": "1c07ec03f1cc58d79ef3ca4561db933b8637b870cd03567fda80d707c7b84bde",
+      "previously_registered": false,
+      "before_raw_equal_bytes": 42,
+      "control_mismatches": 6,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 7,
+          "kind": 2,
+          "name": "capacity text",
+          "addend": -4,
+          "destination": 104871944,
+          "placements": [
+            104871944,
+            105649080
+          ],
+          "control_destination": 105649080,
+          "targets": []
+        },
+        {
+          "offset": 19,
+          "kind": 2,
+          "name": "local Display",
+          "addend": -4,
+          "destination": 23117216,
+          "placements": [],
+          "control_destination": 23117224,
+          "targets": []
+        },
+        {
+          "offset": 38,
+          "kind": 2,
+          "name": "18-byte literal fba0a823b399b569fe1f43b4784403e4087a8f959995f2446df7632e79299546",
+          "addend": -4,
+          "destination": 4507353,
+          "placements": [
+            4507353
+          ],
+          "control_destination": 4507361,
+          "targets": []
+        },
+        {
+          "offset": 49,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+          "addend": -4,
+          "destination": 105772784,
+          "placements": [],
+          "control_destination": 105772792,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-blake3-rust-160c430",
+      "member": "blake3-2907ca63dd2af2e2.blake3.b6134e2fc05d796a-cgu.1.rcgu.o",
+      "symbol": "_ZN77_$LT$arrayvec..errors..CapacityError$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h20d750946511b092E",
+      "offset": 8148,
+      "length": 58,
+      "sha256": "7ce00f7e64a999e366ae919f47ef94532ea19c84e195e28b617fb157cfef5a57",
+      "unlinked_sha256": "1c07ec03f1cc58d79ef3ca4561db933b8637b870cd03567fda80d707c7b84bde",
+      "previously_registered": false,
+      "before_raw_equal_bytes": 42,
+      "control_mismatches": 6,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 7,
+          "kind": 2,
+          "name": "capacity text",
+          "addend": -4,
+          "destination": 104871944,
+          "placements": [
+            104871944,
+            105649080
+          ],
+          "control_destination": 105649080,
+          "targets": []
+        },
+        {
+          "offset": 19,
+          "kind": 2,
+          "name": "local Display",
+          "addend": -4,
+          "destination": 23117216,
+          "placements": [],
+          "control_destination": 23117224,
+          "targets": []
+        },
+        {
+          "offset": 38,
+          "kind": 2,
+          "name": "18-byte literal fba0a823b399b569fe1f43b4784403e4087a8f959995f2446df7632e79299546",
+          "addend": -4,
+          "destination": 4507353,
+          "placements": [
+            4507353
+          ],
+          "control_destination": 4507361,
+          "targets": []
+        },
+        {
+          "offset": 49,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+          "addend": -4,
+          "destination": 105772784,
+          "placements": [],
+          "control_destination": 105772792,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160de30",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.2.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake38portable9hash_many17h4e8608b73cb2ee9aE",
+      "offset": 8206,
+      "length": 640,
+      "sha256": "20e6662577bf4cc0752f98090b76adb43307e37fb9996902e8f0512d43b55c2f",
+      "unlinked_sha256": "8b18df8d05320c1c3c50bfca3e8b35b14edee03a3690d39a2b12365367097694",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 628,
+      "control_mismatches": 3,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 107,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 630,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/portable.rs:175:13",
+          "addend": -4,
+          "destination": 104871960,
+          "placements": [],
+          "control_destination": 104871968,
+          "targets": []
+        },
+        {
+          "offset": 636,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-160e0b0",
+      "member": "thinlto_sv1-eefa8ce319e0a58e.blake3-16d91ded51c0b3bb.blake3.663d2c21cb60f648-cgu.2.rcgu.o.rcgu.o",
+      "symbol": "_ZN6blake38portable9hash_many17h73c7ec44a0428274E",
+      "offset": 8846,
+      "length": 329,
+      "sha256": "0632ef75f4ef30e851090ec3a371bd3dfcaae109390ca9a0289f883608e0a21d",
+      "unlinked_sha256": "9bf1afe470fd5dd0df2c6b847a4b3988e11dc5e36d2114e9a38b7121bc483b79",
+      "previously_registered": true,
+      "before_raw_equal_bytes": 313,
+      "control_mismatches": 4,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 139,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 251,
+          "kind": 9,
+          "name": "_ZN6blake38portable17compress_in_place17h87df12b19c5f579fE",
+          "addend": -4,
+          "destination": 105781600,
+          "placements": [],
+          "control_destination": 105781608,
+          "targets": []
+        },
+        {
+          "offset": 319,
+          "kind": 2,
+          "name": "/z_vendor/blake3/src/portable.rs:175:13",
+          "addend": -4,
+          "destination": 104871960,
+          "placements": [],
+          "control_destination": 104871968,
+          "targets": []
+        },
+        {
+          "offset": 325,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "addend": -4,
+          "destination": 105772320,
+          "placements": [],
+          "control_destination": 105772328,
+          "targets": []
+        }
+      ]
+    }
+  ]
+}

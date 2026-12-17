@@ -126,6 +126,7 @@ HASH64_SEEDS = (
 
 def varint_len(value):
     """Bytes 0x61bd410 writes for value (1..5)."""
+    value &= MASK32
     n = 1
     while value >= 0x80:
         value >>= 7
@@ -135,6 +136,7 @@ def varint_len(value):
 
 def encode_varint32(value):
     """Mirror 0x61bd410: LEB128 u32, up to 5 bytes."""
+    value &= MASK32
     out = bytearray()
     while True:
         byte = value & 0x7F

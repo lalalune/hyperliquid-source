@@ -291,3 +291,56 @@ check(records["behaviours"]["cache_dispose"]["list_size"] == "0xe8",
    "records cache list size")
 
 print("%d tests passed" % CHECKS)
+
+
+def test_native_width_counters_flags_and_counts():
+    wbm = m.WriteBufferManager(first=1 << 64, second=10)
+    eq(wbm.done_allocating_amount(True), "no_manager",
+       "wide-zero first: amount unread")
+    wbm = m.WriteBufferManager(first=5, second=3)
+    eq(wbm.free_mem(5), "atomic_sub_first", "free_mem arm")
+    eq(wbm.first, 0, "counter sub wraps at qword width")
+    wbm = m.WriteBufferManager(first=0, has_cache=1 << 64)
+    eq(wbm.free_mem(True), "atomic_sub_first",
+       "wide-zero gate is no cache; amount unread at zero first")
+    tracker = m.AllocTracker(manager=None, amount=True)
+    eq(tracker.done_allocating(), "no_manager", "amount unread, no manager")
+    tracker = m.AllocTracker(manager=m.WriteBufferManager(first=1),
+                             amount=2)
+    tracker.done = 256  # flag byte reads as zero
+    eq(tracker.done_allocating(), "done", "done flag byte width")
+    chain = m.SharedPtrChain(m.Cache(entries=[]),
+                             use_count=(1 << 32) + 1, weak_count=1)
+    result = chain.inner_dispose()
+    check(isinstance(result, list), "packed dword counts (1, 1) dispose")
+    eq(m.depth_limit(1 << 64), -2, "depth limit n qword")
+    eq(m.destroy_flush_job_info({"vector_len": (1 << 64) + 2}),
+       ["destroy_vector_element:0", "destroy_vector_element:1",
+        "delete_0x340"], "vector_len qword")
+    # dispose flag_set byte: 256 reads unset, 257 reads set.
+    cache = m.Cache(entries=[(1, 2)])
+    trace = m.dispose(cache, flag_set=256)
+    check("free_array" in trace and "sort_dedup_invoke" not in trace,
+          "dispose flag_set byte 256 unset")
+    cache = m.Cache(entries=[(1, 2)])
+    trace = m.dispose(cache, flag_set=257)
+    check("sort_dedup_invoke" in trace, "dispose flag_set byte 257 set")
+    # AllocTracker freed byte: 256 reads as not freed.
+    tracker = m.AllocTracker(manager=m.WriteBufferManager(first=0),
+                             amount=1)
+    tracker.done = 1
+    tracker.freed = 256
+    eq(tracker.free_mem(), "freed", "freed flag byte width")
+    # inner_dispose decrement arm wraps use_count at dword width.
+    chain = m.SharedPtrChain(m.Cache(entries=[]), use_count=0,
+                             weak_count=1)
+    eq(chain.inner_dispose(), "decremented", "inner dispose decrement")
+    eq(chain.use_count, 0xFFFFFFFF, "use_count wraps to dword max")
+    chain = m.SharedPtrChain(m.Cache(entries=[]), use_count=2,
+                             weak_count=3)
+    eq(chain.inner_dispose(), "decremented", "inner dispose decrement 2")
+    eq((chain.use_count, chain.weak_count), (1, 3),
+       "decrement leaves weak count")
+
+
+test_native_width_counters_flags_and_counts()

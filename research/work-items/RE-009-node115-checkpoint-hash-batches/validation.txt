@@ -1,0 +1,175 @@
+TMPDIR=/dev/shm ROCKSDB_STATIC=1 SNAPPY_STATIC=1 RUSTFLAGS='-C save-temps'
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  libsnappy.a
+073fc5db4a1cc0d58c404ec2ebdfc91980fcd71a6a381a13ad50d16da509e51b  src/node115-db/checkpoint-hash/Cargo.toml
+ffe99474471c7cfe7fad3901224f84d47a552488a842d3f52c9c5679dc2713d8  src/node115-db/checkpoint-hash/Cargo.lock
+93f1d568b44aebd1b9d2160744acccf163745a229672924dcba0aec6750d6c32  src/node115-db/checkpoint-hash/lib.rs
+7e78e6347dcce2b4ea44f397855cc20b9db497e9dcf50e54e1cbeec1de36db97  src/node115-db/checkpoint-hash/cache.rs
+ac1755fbd253ef213c7b58fbfaf9dc112737cd17fdb9e9e76020c2735eb54967  src/node115-db/checkpoint-hash/tests/cache.rs
+research/work-items/RE-009-node115-checkpoint-hash-batches — bash research/work-items/RE-009-node115-checkpoint-hash-batches/check.sh work/storage115/j
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running unittests lib.rs (work/storage115/j/debug/deps/node115_checkpoint_hash-b7541a708cfe0937)
+
+running 4 tests
+test tests::account_fields_alias_and_default ... ok
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::storage_key_and_value_byte_order ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/cache.rs (work/storage115/j/debug/deps/cache-c54752812ab5ca72)
+
+running 6 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test select_then_save_and_preserve_failure_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_checkpoint_hash
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.13s
+     Running unittests lib.rs (work/storage115/j/release/deps/node115_checkpoint_hash-19619f188b5fa9f2)
+
+running 4 tests
+test tests::account_fields_alias_and_default ... ok
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+test tests::storage_key_and_value_byte_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cache.rs (work/storage115/j/release/deps/cache-41a4c440601d3ffc)
+
+running 6 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test select_then_save_and_preserve_failure_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_hash
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.19s
+Ea 3 rows, 276 bytes, 8b7a7556862e65dafe0a0db31ccdee4e2514beac6db4d8e1159f14df608d8719
+Ec 3 rows, 121 bytes, 485d1c4462380e55cbf97bb07ac1ef4f2b7568572114ebf43561614887cfabe6
+Es 3 rows, 252 bytes, 22dc7d13ec02362c75d3c9261216b3c6a12cacfd76dc200cac6420c293afe418
+Sidecar 22078 bytes. Snapshot isolated from a later Es update.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+35 complete FDEs, 149 branch, width, counter and call changes rejected
+0x3c29090 384 384 346 []
+0x3c29210 351 351 297 []
+0x3c29370 312 312 276 []
+0x3d102b0 48 48 40 []
+0x3d9e820 406 406 371 []
+0x43bd910 142 142 130 []
+0x43bee90 198 198 190 []
+research/work-items/RE-009-node115-checkpoint-hash-batches — bash research/work-items/RE-009-node115-checkpoint-hash-batches/check.sh work/storage115/k
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+   Compiling node115-checkpoint-hash v0.1.0 (./src/node115-db/checkpoint-hash)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.98s
+     Running unittests lib.rs (work/storage115/k/debug/deps/node115_checkpoint_hash-b7541a708cfe0937)
+
+running 4 tests
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::account_fields_alias_and_default ... ok
+test tests::storage_key_and_value_byte_order ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cache.rs (work/storage115/k/debug/deps/cache-c54752812ab5ca72)
+
+running 6 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test select_then_save_and_preserve_failure_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+   Doc-tests node115_checkpoint_hash
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-checkpoint-hash v0.1.0 (./src/node115-db/checkpoint-hash)
+    Finished `release` profile [optimized] target(s) in 7.38s
+     Running unittests lib.rs (work/storage115/k/release/deps/node115_checkpoint_hash-19619f188b5fa9f2)
+
+running 4 tests
+test tests::account_fields_alias_and_default ... ok
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::storage_key_and_value_byte_order ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cache.rs (work/storage115/k/release/deps/cache-41a4c440601d3ffc)
+
+running 6 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test select_then_save_and_preserve_failure_order ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_hash
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling checkpoint-hash-batches v0.1.0 (./research/work-items/RE-009-node115-checkpoint-hash-batches)
+    Finished `release` profile [optimized] target(s) in 12.19s
+Ea 3 rows, 276 bytes, 8b7a7556862e65dafe0a0db31ccdee4e2514beac6db4d8e1159f14df608d8719
+Ec 3 rows, 121 bytes, 485d1c4462380e55cbf97bb07ac1ef4f2b7568572114ebf43561614887cfabe6
+Es 3 rows, 252 bytes, 22dc7d13ec02362c75d3c9261216b3c6a12cacfd76dc200cac6420c293afe418
+Sidecar 22078 bytes. Snapshot isolated from a later Es update.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+35 complete FDEs, 149 branch, width, counter and call changes rejected
+0x3c29090 384 384 346 []
+0x3c29210 351 351 297 []
+0x3c29370 312 312 276 []
+0x3d102b0 48 48 40 []
+0x3d9e820 406 406 371 []
+0x43bd910 142 142 130 []
+0x43bee90 198 198 190 []

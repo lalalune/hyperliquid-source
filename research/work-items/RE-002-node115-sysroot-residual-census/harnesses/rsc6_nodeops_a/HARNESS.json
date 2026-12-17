@@ -1,0 +1,12 @@
+{
+ "name": "rsc6_nodeops_a",
+ "bin_crate": "hl_n6a_bin",
+ "harness_crates": [
+  "hl_n6a_lib",
+  "hl_n6a_bin"
+ ],
+ "codegen_units": "default for hl_n6a_lib; bin default",
+ "global_allocator": "hl_n6a_bin",
+ "description": "nodeops round 6: BTreeMap<K, V>::retain::<fn(&K, &mut V) -> bool> reached alone per (K, V) (no remove, pop_first/pop_last or extract_if), over 161 Copy std layouts: u8/u16/u32/u64 arrays split as sized from #115 leaf-node length offsets, and unit values. With retain as the only remove path, remove_leaf_kv keeps fix_node_and_affected_ancestors and the ExtractIf handle_emptied_internal_root pop (take root, pop_internal_level, free the internal node) inline: the retain-context remove_leaf_kv bodies. Every instantiation is a fn pointer kept alive by black_box behind a runtime-false branch.",
+ "build_minutes": 1
+}

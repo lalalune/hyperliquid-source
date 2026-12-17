@@ -1,0 +1,326 @@
+RE-012-node115-channels Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Rust 1.95.0 release builds
+CARGO_TARGET_DIR=work/transport115/clean RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --bins --manifest-path research/work-items/RE-012-node115-channels/Cargo.toml
+   Compiling tokio v1.52.3
+   Compiling net-utils v0.1.0 (./src/net-utils)
+   Compiling transport-channels v0.1.0 (./research/work-items/RE-012-node115-channels)
+    Finished `release` profile [optimized] target(s) in 2m 34s
+CARGO_TARGET_DIR=work/transport115/clean2 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --bins --manifest-path research/work-items/RE-012-node115-channels/Cargo.toml
+   Compiling tokio v1.52.3
+   Compiling net-utils v0.1.0 (./src/net-utils)
+   Compiling transport-channels v0.1.0 (./research/work-items/RE-012-node115-channels)
+    Finished `release` profile [optimized] target(s) in 9m 41s
+
+Exploratory receive driver before adding parking_lot, cargo rustc --release --offline --locked --bin receive with indicated codegen-unit counts
+default
+receive 403 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop
+receive 609 _ZN9net_utils7channel17Receiver$LT$T$GT$4recv28_$u7b$$u7b$closure$u7d$$u7d$
+1
+receive 403 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop
+receive 609 _ZN9net_utils7channel17Receiver$LT$T$GT$4recv28_$u7b$$u7b$closure$u7d$$u7d$
+2
+receive 236 _ZN9net_utils7channel17Receiver$LT$T$GT$4recv28_$u7b$$u7b$closure$u7d$$u7d$
+receive 438 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop
+4
+receive 238 _ZN9net_utils7channel17Receiver$LT$T$GT$4recv28_$u7b$$u7b$closure$u7d$$u7d$
+receive 416 _ZN5tokio4sync4mpsc4chan15Rx$LT$T$C$S$GT$4recv
+receive 438 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop
+8
+receive 238 _ZN9net_utils7channel17Receiver$LT$T$GT$4recv28_$u7b$$u7b$closure$u7d$$u7d$
+receive 416 _ZN5tokio4sync4mpsc4chan15Rx$LT$T$C$S$GT$4recv
+receive 438 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop
+
+Replay
++ python3 -B research/work-items/RE-012-node115-channels/check.py work/transport115/clean --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 28 calls, 20 fields, 34 branch, 18 dispatch, 2 opcode and 6 operand mutations
+0x2ccf230 403 403 (391, [])
+0x58193b0 478 478 (469, [])
+0x2ced6b0 613 609 extent mismatch
+0x5a7f6f0 2907 4775 extent mismatch
+0x5ce91b0 769 769 (699, [208, 209, 210, 219, 220, 221, 226, 227, 228, 242, 243, 244, 245, 253, 254, 255, 256, 323, 324, 325, 374, 375, 376, 384, 385, 386, 405, 406, 407, 412, 413, 414, 430, 431, 432, 433, 438, 439, 440, 441, 514, 515, 516, 576, 577, 578, 653, 654, 655, 656, 663, 664, 665, 669, 670, 671, 678, 679, 680, 695, 696, 697, 708, 709, 710, 711, 716, 717, 718, 719])
+0x2ced920 276 205 extent mismatch
+0x5ab6df0 1221 106 extent mismatch
++ for d in clean clean2
++ python3 -B research/work-items/RE-012-node115-channels/check.py work/transport115/clean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 28 calls, 20 fields, 34 branch, 18 dispatch, 2 opcode and 6 operand mutations
+0x2ccf230 403 403 (391, [])
+0x58193b0 478 478 (469, [])
+0x2ced6b0 613 609 extent mismatch
+0x5a7f6f0 2907 4775 extent mismatch
+0x5ce91b0 769 769 (699, [208, 209, 210, 219, 220, 221, 226, 227, 228, 242, 243, 244, 245, 253, 254, 255, 256, 323, 324, 325, 374, 375, 376, 384, 385, 386, 405, 406, 407, 412, 413, 414, 430, 431, 432, 433, 438, 439, 440, 441, 514, 515, 516, 576, 577, 578, 653, 654, 655, 656, 663, 664, 665, 669, 670, 671, 678, 679, 680, 695, 696, 697, 708, 709, 710, 711, 716, 717, 718, 719])
+0x2ced920 276 205 extent mismatch
+0x5ab6df0 1221 106 extent mismatch
++ for d in clean clean2
++ python3 -B research/work-items/RE-012-node115-channels/check.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 28 calls, 20 fields, 34 branch, 18 dispatch, 2 opcode and 6 operand mutations
+0x2ccf230 403 403 (391, [])
+0x58193b0 478 478 (469, [])
+0x2ced6b0 613 609 extent mismatch
+0x5a7f6f0 2907 4775 extent mismatch
+0x5ce91b0 769 769 (699, [208, 209, 210, 219, 220, 221, 226, 227, 228, 242, 243, 244, 245, 253, 254, 255, 256, 323, 324, 325, 374, 375, 376, 384, 385, 386, 405, 406, 407, 412, 413, 414, 430, 431, 432, 433, 438, 439, 440, 441, 514, 515, 516, 576, 577, 578, 653, 654, 655, 656, 663, 664, 665, 669, 670, 671, 678, 679, 680, 695, 696, 697, 708, 709, 710, 711, 716, 717, 718, 719])
+0x2ced920 276 205 extent mismatch
+0x5ab6df0 1221 106 extent mismatch
+
+Tests and formatting
++ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels --lib -- channel::tests tcp::outbound::tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10m 44s
+     Running unittests src/lib.rs (work/transport115/check/debug/deps/net_utils-b9785ea45ef54faf)
+running 7 tests
+test channel::tests::empty_repoll_registers_and_cancellation_does_not_consume ... ok
+test channel::tests::close_preserves_buffered_items_and_rolls_back_after_disposal ... ok
+test channel::tests::blocking_receive_drains_across_blocks_with_shared_producers ... ok
+test channel::tests::last_sender_wakes_registered_receiver_without_changing_count ... ok
+test channel::tests::failed_send_drops_nonclone_value_when_receiver_is_gone ... ok
+test tcp::outbound::tests::reserved_slot_holds_open_empty_queue_until_released ... ok
+test tcp::outbound::tests::drain_closed_queue_skips_stale_item_and_closes_after_final_frame ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
++ bash work/transport115/finalrun
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12m 25s
+     Running unittests src/lib.rs (work/transport115/check/debug/deps/net_utils-d81b26f020cc9195)
+running 6 tests
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests/lz4_block_bytes.rs (work/transport115/check/debug/deps/lz4_block_bytes-9b2bd291f2fdbdaf)
+running 2 tests
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/transport115/check/debug/deps/rate_buckets-8a9713a406452039)
+running 5 tests
+test amount_and_product_saturate_and_unordered_threshold_does_not_alert ... ok
+test exact_limit_rejection_and_report_once_per_utc_bucket ... ok
+test facade_counts_rejections_without_consuming_the_global_allowance ... ok
+test twenty_byte_keys_cap_interval_refresh_and_use_strict_binary64_threshold ... ok
+test exempt_key_still_advances_window_and_clears_usage ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/transport115/check/debug/deps/rate_config-dce0939c6f02c9bc)
+running 5 tests
+test absent_file_creates_default_without_reading_and_starts_at_epoch ... ok
+test initial_failures_retain_error_until_a_successful_read ... ok
+test changed_multiplier_is_used_on_the_first_charge_after_reset ... ok
+test failure_creating_default_is_fatal - should panic ... ok
+test metadata_errors_advance_cadence_but_only_success_advances_version ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/transport115/check/debug/deps/stream_protocols-b86d2d40ed45974d)
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/transport115/check/debug/deps/tcp_polls-7e3cff4cd17b7d3a)
+running 1 test
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/transport_integration.rs (work/transport115/check/debug/deps/transport_integration-50701c2845dc62c2)
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26m 48s
+     Running unittests src/lib.rs (work/transport115/check/debug/deps/net_utils-a2bc972854cf25fb)
+running 36 tests
+test channel::tests::close_preserves_buffered_items_and_rolls_back_after_disposal ... ok
+test channel::tests::empty_repoll_registers_and_cancellation_does_not_consume ... ok
+test channel::tests::last_sender_wakes_registered_receiver_without_changing_count ... ok
+test channel::tests::failed_send_drops_nonclone_value_when_receiver_is_gone ... ok
+test channel::tests::blocking_receive_drains_across_blocks_with_shared_producers ... ok
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test tcp::asynchronous::tests::snapshot_advances_baseline_even_when_the_count_moves_backwards ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test tcp::asynchronous::reporting::tests::traffic_order_is_stable_across_the_two_sort_paths ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+test tcp::client::tests::failed_write_clears_stream_even_before_the_first_byte ... ok
+test tcp::client::tests::queue_rechecks_age_after_connect_and_saturates_drop_count ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test tcp::client::tests::v6_validation_is_after_dial_and_disposes_successful_socket ... ok
+test tcp::client::tests::failed_replacement_preserves_first_stream_success_drops_it ... ok
+test tcp::client::tests::retry_at_two_seconds_discards_preconnect_items_including_first_recovery ... ok
+test tcp::client::tests::read_deadline_precedes_decode_and_decode_or_limit_failure_clears_stream ... ok
+test tcp::client::tests::rpc_writes_before_reading_and_passes_only_the_body_to_decode ... ok
+test tcp::client::tests::cancelled_read_retains_socket_but_elapsed_deadline_clears_it ... ok
+test tcp::incoming::tests::ipv6_releases_socket_before_delaying_including_mapped_v4 ... ok
+test tcp::incoming::tests::pending_then_error_keeps_error_through_wait_and_releases_before_retry ... ok
+test tcp::outbound::tests::reserved_slot_holds_open_empty_queue_until_released ... ok
+test tcp::listener::tests::suspended_operation_is_not_recreated_or_charged_as_a_failure ... ok
+test tcp::listener::tests::cancellation_while_waiting_releases_the_failed_attempt_once ... ok
+test tcp::listener::tests::loopback_first_attempt_and_cancellation_after_address_in_use ... ok
+test tcp::incoming::tests::cancelled_accept_then_ipv4_preserves_peer_and_requested_port ... ok
+test tcp::listener::tests::zero_bypasses_timer_and_invalid_seconds_panic_before_wait ... ok
+test tcp::listener::tests::retry_retains_error_and_delay_until_ready_then_binds_again ... ok
+test tcp::incoming::tests::cancelling_delay_releases_error_once ... ok
+test tcp::listener::tests::exhaustion_uses_last_zero_based_diagnostic_after_the_last_wait ... ok
+test tcp::outbound::tests::drain_closed_queue_skips_stale_item_and_closes_after_final_frame ... ok
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.29s
+     Running tests/lz4_block_bytes.rs (work/transport115/check/debug/deps/lz4_block_bytes-a45195a777edb517)
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/transport115/check/debug/deps/rate_buckets-9a631d20e259cb8f)
+running 5 tests
+test amount_and_product_saturate_and_unordered_threshold_does_not_alert ... ok
+test exempt_key_still_advances_window_and_clears_usage ... ok
+test exact_limit_rejection_and_report_once_per_utc_bucket ... ok
+test facade_counts_rejections_without_consuming_the_global_allowance ... ok
+test twenty_byte_keys_cap_interval_refresh_and_use_strict_binary64_threshold ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/transport115/check/debug/deps/rate_config-6d5c5324bf57cadf)
+running 5 tests
+test absent_file_creates_default_without_reading_and_starts_at_epoch ... ok
+test changed_multiplier_is_used_on_the_first_charge_after_reset ... ok
+test metadata_errors_advance_cadence_but_only_success_advances_version ... ok
+test initial_failures_retain_error_until_a_successful_read ... ok
+test failure_creating_default_is_fatal - should panic ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/transport115/check/debug/deps/stream_protocols-5b20f9d93595e7ae)
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/transport115/check/debug/deps/tcp_polls-2c49291479cb1022)
+running 6 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+     Running tests/transport_integration.rs (work/transport115/check/debug/deps/transport_integration-aa22778ffd44b3c3)
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+    Finished `release` profile [optimized] target(s) in 7m 53s
+     Running unittests src/lib.rs (work/transport115/check/release/deps/net_utils-a69682bf1ea17e40)
+running 36 tests
+test channel::tests::close_preserves_buffered_items_and_rolls_back_after_disposal ... ok
+test channel::tests::blocking_receive_drains_across_blocks_with_shared_producers ... ok
+test channel::tests::empty_repoll_registers_and_cancellation_does_not_consume ... ok
+test channel::tests::failed_send_drops_nonclone_value_when_receiver_is_gone ... ok
+test channel::tests::last_sender_wakes_registered_receiver_without_changing_count ... ok
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test tcp::asynchronous::reporting::tests::traffic_order_is_stable_across_the_two_sort_paths ... ok
+test tcp::asynchronous::tests::snapshot_advances_baseline_even_when_the_count_moves_backwards ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+test tcp::client::tests::failed_replacement_preserves_first_stream_success_drops_it ... ok
+test tcp::client::tests::failed_write_clears_stream_even_before_the_first_byte ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test tcp::client::tests::queue_rechecks_age_after_connect_and_saturates_drop_count ... ok
+test tcp::client::tests::rpc_writes_before_reading_and_passes_only_the_body_to_decode ... ok
+test tcp::client::tests::read_deadline_precedes_decode_and_decode_or_limit_failure_clears_stream ... ok
+test tcp::incoming::tests::cancelling_delay_releases_error_once ... ok
+test tcp::incoming::tests::cancelled_accept_then_ipv4_preserves_peer_and_requested_port ... ok
+test tcp::incoming::tests::ipv6_releases_socket_before_delaying_including_mapped_v4 ... ok
+test tcp::client::tests::retry_at_two_seconds_discards_preconnect_items_including_first_recovery ... ok
+test tcp::listener::tests::retry_retains_error_and_delay_until_ready_then_binds_again ... ok
+test tcp::client::tests::v6_validation_is_after_dial_and_disposes_successful_socket ... ok
+test tcp::client::tests::cancelled_read_retains_socket_but_elapsed_deadline_clears_it ... ok
+test tcp::listener::tests::suspended_operation_is_not_recreated_or_charged_as_a_failure ... ok
+test tcp::listener::tests::zero_bypasses_timer_and_invalid_seconds_panic_before_wait ... ok
+test tcp::incoming::tests::pending_then_error_keeps_error_through_wait_and_releases_before_retry ... ok
+test tcp::listener::tests::cancellation_while_waiting_releases_the_failed_attempt_once ... ok
+test tcp::listener::tests::loopback_first_attempt_and_cancellation_after_address_in_use ... ok
+test tcp::listener::tests::exhaustion_uses_last_zero_based_diagnostic_after_the_last_wait ... ok
+test tcp::outbound::tests::reserved_slot_holds_open_empty_queue_until_released ... ok
+test tcp::outbound::tests::drain_closed_queue_skips_stale_item_and_closes_after_final_frame ... ok
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/lz4_block_bytes.rs (work/transport115/check/release/deps/lz4_block_bytes-c8cacef57cc36a5d)
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/transport115/check/release/deps/rate_buckets-bf18545db07eea5d)
+running 5 tests
+test exact_limit_rejection_and_report_once_per_utc_bucket ... ok
+test exempt_key_still_advances_window_and_clears_usage ... ok
+test twenty_byte_keys_cap_interval_refresh_and_use_strict_binary64_threshold ... ok
+test amount_and_product_saturate_and_unordered_threshold_does_not_alert ... ok
+test facade_counts_rejections_without_consuming_the_global_allowance ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/transport115/check/release/deps/rate_config-f7adeab073cc93fa)
+running 5 tests
+test absent_file_creates_default_without_reading_and_starts_at_epoch ... ok
+test changed_multiplier_is_used_on_the_first_charge_after_reset ... ok
+test initial_failures_retain_error_until_a_successful_read ... ok
+test metadata_errors_advance_cadence_but_only_success_advances_version ... ok
+test failure_creating_default_is_fatal - should panic ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/transport115/check/release/deps/stream_protocols-a967dfef29c4d8af)
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/transport115/check/release/deps/tcp_polls-d2d44cd1a85dd238)
+running 6 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/transport_integration.rs (work/transport115/check/release/deps/transport_integration-eb8c20b44b2e0d31)
+running 7 tests
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ rustfmt +1.95.0 --edition 2024 --check --config skip_children=true src/net-utils/src/channel.rs src/net-utils/src/channel/tests.rs src/net-utils/src/tcp/outbound.rs research/work-items/RE-012-node115-channels/src/main.rs research/work-items/RE-012-node115-channels/src/bin/receive.rs
+
+Static channel tests
++ python3 -B -m unittest discover -s tests -p test_node115_channel_repoll_terminal.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 7.763s
+
+OK
++ python3 -B -m unittest discover -s tests -p test_node115_timestamped_channel_forwarding.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 13.882s
+
+OK

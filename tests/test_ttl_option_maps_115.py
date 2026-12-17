@@ -84,3 +84,28 @@ def test_initializer_and_insert_helper_addresses():
     assert INITIALIZER == 0x6206EF0
     assert INSERT_HELPER == 0x5D405B0
     assert entry_for(EMPTY_MAP) is None
+
+
+def test_native_width_exactness_2300():
+    # Map addresses are qwords: wide wraps to the same map, while
+    # float/bool spellings that hash-equal the address refuse.
+    assert entry_for((1 << 64) + 0x6509440)["key"] == "ttl"
+    assert pack_source((1 << 64) + 0x6509440) == "immediate"
+    assert lookup((1 << 64) + 0x65093C0, "user_filter")
+    for bad in (float(0x6509440), True, "0x6509440", None):
+        for fn in (entry_for, pack_source):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {bad!r}")
+    # The empty map never reads the key; a present entry refuses a
+    # non-text key instead of comparing unequal silently.
+    assert not lookup(EMPTY_MAP, 123)
+    try:
+        lookup(0x6509440, 123)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted non-text key")

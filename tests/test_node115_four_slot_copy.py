@@ -86,6 +86,40 @@ class FourSlotCopyTests(unittest.TestCase):
             self.assertEqual(result[:index], slots[:index])
             self.assertEqual(result[index + 1:], slots[index + 1:])
         self.assertEqual(slots[4], b'\x04' * 32)
+        # Index is the qword at [rdi+0x30]: wide/negative inputs
+        # read at native qword width.
+        status, updated, result = subject.model((1 << 64) + 4, slots)
+        self.assertEqual((status, updated), (0, 5))
+        self.assertEqual(result[4], slots[0])
+        status, updated, result = subject.model(-1, slots)
+        self.assertEqual((status, updated, result),
+                         (45, 2**64 - 1, slots))
+
+    def test_native_width_exactness_2300(self):
+        from array import array
+        slots = [b'\x00' * 32] * 4 + [b'\xff' * 32]
+        # Source slot as a u16 memoryview: 16 elements, 32 raw bytes.
+        words = array('H', range(16))
+        slots[0] = memoryview(words)
+        # Unread slots (destination and others) may hold anything.
+        slots[1] = 'unread'
+        slots[4] = None
+        status, updated, result = subject.model(4, slots)
+        self.assertEqual((status, updated), (0, 5))
+        self.assertEqual(result[4], words.tobytes())
+        self.assertEqual(result[1], 'unread')
+        # A list of 32 ints is not the 32-byte slot; a short source
+        # refuses; the failure arm reads no slot at all.
+        with self.assertRaises(ValueError):
+            subject.model(4, [list(range(32))] + slots[1:])
+        with self.assertRaises(ValueError):
+            subject.model(4, [b'short'] + slots[1:])
+        status, _, result = subject.model(3, ['x'] * 5)
+        self.assertEqual((status, result), (45, ['x'] * 5))
+        # decode takes any byte buffer spelling of the body.
+        body = b''.join(bytes.fromhex(raw) for raw, _ in subject.FORMS)
+        rows = subject.decode(memoryview(array('H', body)))
+        self.assertEqual(len(rows), len(subject.FORMS))
 
     def test_readme_counts(self):
         readme = (PACKET / 'README.md').read_text()

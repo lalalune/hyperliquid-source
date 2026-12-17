@@ -1,0 +1,241 @@
+RE-012-node115-registry-keys, #115 Linux x86-64, 2026-12-12
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+2c889495e6edd55643a2517bf654289601e4610825adda495cf24f4a64e20bb5  src/net-utils/Cargo.toml
+802365907d31eb8dece6f0fee784b57dcccbeb9c0879c7bc04954ffcfcafc3d0  src/net-utils/Cargo.lock
+4c76a12bb8260acb6316eb33a241c3518d14b4e976478add1e19e7985af51a9b  src/net-utils/src/tcp/asynchronous.rs
+cd777c0d2df89e7c54de585a230e3de302dd30c9f537eac39a4466ce4f782feb  src/net-utils/src/tcp/asynchronous/logs.rs
+ae3deef7e1cf94c2dfcc947c7e6b93e21be0623ef4c37836157a29395e9c27aa  src/net-utils/src/tcp/asynchronous/reporting.rs
+d20e0d0146a7d163d29bf4bc4486f6ea2724b890f1f657b558027b35c587904d  src/net-utils/tests/tcp_polls.rs
+ef0fc4a85c562d19fc234e8a6dc06b8ef20bb691949c7fe795e4130dcc13d0be  src/net-utils/tests/tcp_reports.rs
+8a870b15f85a532be7303655a62d0c6e973735730da3da15696fdaf47cb7dfe5  research/work-items/RE-012-node115-tcp-reports/Cargo.toml
+f0d9773b8bcfd88bc6d0b9aa4d254456bc97086c74f340ed0fb4d528ff63718d  research/work-items/RE-012-node115-tcp-reports/Cargo.lock
+5bade4e6c9fc744ca54477856f39e3319c1e936876c1bcae221b7011eb86c972  research/work-items/RE-012-node115-tcp-reports/src/main.rs
+f74a779a05ffc138b84baf6ebe5e34bfa175b3d8a6ca110033b390ac3f578167  research/work-items/RE-012-node115-tcp-stream-polls/verify.py
+5e2fdb56ec57ff18764e5839f6e07951ab0e54532c249716b98b8314cc3684cc  research/work-items/RE-012-node115-tcp-stream-polls/registry-build.json
+--- Control comparisons, address, rebuilt size, equal outside fields / total outside fields
+open 0x47675c0 406 (351, 386)
+wrapper 0x47675c0 407 unequal extents
+open 0x4781450 1190 unequal extents
+open 0x4785a10 1200 unequal extents
+lookup 0x4781450 1024 unequal extents
+lookup 0x4785a10 990 unequal extents
+split 0x4781450 1016 unequal extents
+split 0x4785a10 970 unequal extents
+noinline 0x4781450 1058 (238, 902)
+noinline 0x4785a10 1025 unequal extents
+lazy 0x4781450 1058 (906, 906)
+lazy 0x4785a10 1025 unequal extents
+order 0x4781450 1058 (906, 906)
+order 0x4785a10 1024 unequal extents
+direct 0x4781450 1152 unequal extents
+direct 0x4785a10 1163 unequal extents
+inline205 0x4781450 1053 unequal extents
+inline205 0x4785a10 1019 unequal extents
+--- Offline output excerpts, excluding vendor warnings, private paths and unrelated test names
+CARGO_TARGET_DIR=work/transport115/key-a RUSTFLAGS=-Csave-temps
+cargo +1.95.0 build --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-reports/Cargo.toml --release
+    Finished `release` profile [optimized] target(s) in 48.30s
+cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-stream-polls/Cargo.toml --offline --locked --release --bins
+    Finished `release` profile [optimized] target(s) in 14.79s
+cargo +1.95.0 rustc --offline --locked --manifest-path research/work-items/RE-012-node115-registry-keys/Cargo.toml --release -- -Cllvm-args=-inline-threshold=205 -Cllvm-args=-inlinehint-threshold=205
+    Finished `release` profile [optimized] target(s) in 7.77s
+python3 -B research/work-items/RE-012-node115-registry-keys/replay.py work/transport115/key-a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
+0x4781450 tcp-reports 1058 1058 906
+0x4785a10 getters 1021 1021 873
+0x476f130 tcp-reports 297 297 289
+0x476f010 tcp-reports 279 279 271
+0x47675c0 tcp-reports 406 406 386
+0x47654a0 tcp-reports 1666 1666 1598
+0x4763c20 tcp-reports 1707 1707 1639
+0x47634e0 tcp-reports 150 150 122
+0x4763580 tcp-reports 150 150 122
+0x4763750 tcp-reports 81 81 78
+0x4763690 tcp-reports 182 182 182
+0x47808f0 tcp-reports 47 47 35
+0x4780400 tcp-reports 47 47 35
+0x4780840 tcp-reports 96 96 84
+0x47803a0 tcp-reports 96 96 84
+0x4783390 getters 47 47 35
+0x4783080 getters 47 47 35
+0x47831e0 getters 96 96 84
+0x4783020 getters 96 96 84
+0x4785a10 tcp-reports 1021 1024 extent mismatch
+0x4781450 getters 1058 1055 extent mismatch
+0x476f130 getters 297 291 extent mismatch
+0x476f010 getters 279 273 extent mismatch
+0x4784d00 getters 279 279 243
+0x4767140 tcp-reports 471 471 471
+python3 -B research/work-items/RE-012-node115-tcp-stream-polls/verify.py work/transport115/key-a
+Pinned stream build: registry keys
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
+python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/key-a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4772bc0 641 641 (601, 597)
+0x4783120 81 81 (73, 73)
+0x4781880 1673 587 extent mismatch
+0x4784e90 1828 652 extent mismatch
+0x4778320 552 552 (520, 512)
+0x1628bc0 527 527 (503, 503)
+0x162a760 566 566 (538, 538)
+0x5d0e4c0 945 945 (868, 841)
+0x4781f10 811 881 extent mismatch
+CARGO_TARGET_DIR=work/transport115/key-b RUSTFLAGS=-Csave-temps
+cargo +1.95.0 build --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-reports/Cargo.toml --release
+    Finished `release` profile [optimized] target(s) in 54.48s
+cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-stream-polls/Cargo.toml --offline --locked --release --bins
+    Finished `release` profile [optimized] target(s) in 46.19s
+cargo +1.95.0 rustc --offline --locked --manifest-path research/work-items/RE-012-node115-registry-keys/Cargo.toml --release -- -Cllvm-args=-inline-threshold=205 -Cllvm-args=-inlinehint-threshold=205
+    Finished `release` profile [optimized] target(s) in 1m 00s
+python3 -B research/work-items/RE-012-node115-registry-keys/replay.py work/transport115/key-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
+0x4781450 tcp-reports 1058 1058 906
+0x4785a10 getters 1021 1021 873
+0x476f130 tcp-reports 297 297 289
+0x476f010 tcp-reports 279 279 271
+0x47675c0 tcp-reports 406 406 386
+0x47654a0 tcp-reports 1666 1666 1598
+0x4763c20 tcp-reports 1707 1707 1639
+0x47634e0 tcp-reports 150 150 122
+0x4763580 tcp-reports 150 150 122
+0x4763750 tcp-reports 81 81 78
+0x4763690 tcp-reports 182 182 182
+0x47808f0 tcp-reports 47 47 35
+0x4780400 tcp-reports 47 47 35
+0x4780840 tcp-reports 96 96 84
+0x47803a0 tcp-reports 96 96 84
+0x4783390 getters 47 47 35
+0x4783080 getters 47 47 35
+0x47831e0 getters 96 96 84
+0x4783020 getters 96 96 84
+0x4785a10 tcp-reports 1021 1024 extent mismatch
+0x4781450 getters 1058 1055 extent mismatch
+0x476f130 getters 297 291 extent mismatch
+0x476f010 getters 279 273 extent mismatch
+0x4784d00 getters 279 279 243
+0x4767140 tcp-reports 471 471 471
+python3 -B research/work-items/RE-012-node115-tcp-stream-polls/verify.py work/transport115/key-b
+Pinned stream build: registry keys
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
+python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/key-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4772bc0 641 641 (601, 597)
+0x4783120 81 81 (73, 73)
+0x4781880 1673 587 extent mismatch
+0x4784e90 1828 652 extent mismatch
+0x4778320 552 552 (520, 512)
+0x1628bc0 527 527 (503, 503)
+0x162a760 566 566 (538, 538)
+0x5d0e4c0 945 945 (868, 841)
+0x4781f10 811 881 extent mismatch
+--- Rust tests (offline, synthetic inputs)
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/src/tcp/asynchronous/logs.rs src/net-utils/tests/tcp_reports.rs research/work-items/RE-012-node115-tcp-reports/src/main.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml 
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test tcp::asynchronous::tests::registry_hash_writes_direction_then_address_then_port ... ok
+test tcp::asynchronous::tests::registry_growth_keeps_address_port_and_direction_distinct ... ok
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test asynchronous::a_manual_stream_fixes_reporting_mode_for_both_maps ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+test tcp::asynchronous::tests::registry_hash_writes_direction_then_address_then_port ... ok
+test tcp::asynchronous::tests::registry_growth_keeps_address_port_and_direction_distinct ... ok
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test asynchronous::a_manual_stream_fixes_reporting_mode_for_both_maps ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features tcp-reports --test tcp_reports -- --nocapture
+traffic records 3. compression records [["2026-12-12T17:45:17.795845383",[[["Out","192.0.2.20",4002],1025,1,0.018536585365853658]]],["2026-12-12T17:45:17.795858141",[1025,1,0.018536585365853658]]]
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+--- Catalogue delta: original and updated first-party and dependency counts, bytes
+Replacing unmatched comparison node115-fp-tcp-4781450 1111
+Replacing unmatched comparison node115-fp-tcp-4785a10 1105
+[4926, 1529054, 63142, 24365768] [4928, 1531133, 63159, 24371258]
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+dependency False compared 60 16854 bytes equal raw 0 qualified 60
+mismatch [('0x47710e0', 1402, 902), ('0x4774c50', 603, 103), ('0x47849c0', 825, 1289), ('0x476c260', 851, 682), ('0x154ce40', 416, 353), ('0x57d32a0', 598, 344), ('0x2ab0370', 292, 204), ('0x2c96930', 287, 204), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 1389), ('0x4781880', 1673, 587), ('0x4784e90', 1828, 652)]
+dependency True compared 81 14204 bytes equal raw 4 qualified 81
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x4768f00', 265, 200), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x4781f10', 811, 881)]
+--- Focused unittest runs
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 7.650s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+Ran 14 tests in 56.760s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 58.106s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 11.392s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 40.304s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 51.494s
+OK
+status=0
+--- Repository checks, make -k verify catalogue-check reproduce (exit 0)
+python3 tools/artifacts.py verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5857 evidence-packet manifests and 39901 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

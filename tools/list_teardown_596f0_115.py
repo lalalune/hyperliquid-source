@@ -25,6 +25,15 @@ buffer when the begin is non-inline.
 """
 
 NODE_SIZE = 0x18
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def list_teardown(holder):
@@ -32,11 +41,23 @@ def list_teardown(holder):
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
+    nodes = holder["nodes"]
+    # The chain length is a count of walked nodes: it cannot be negative,
+    # fractional or wider than a qword.
+    if not isinstance(nodes, int) or isinstance(nodes, bool) \
+            or not 0 <= nodes <= MASK64:
+        raise ValueError("nodes must be an unsigned 64-bit integer")
+    buffer_inline = holder["buffer_inline"]
+    if not isinstance(buffer_inline, bool):
+        raise ValueError("buffer_inline must be a bool")
     ops = []
-    for _ in range(holder["nodes"]):
+    for _ in range(nodes):
         ops.append(("free_node", NODE_SIZE))
-    ops.append(("memset_buffer", holder["count"] * 8))
+    # The buffer count is the qword at holder+0x08, read in the buffer
+    # phase at native width; count * 8 wraps mod 2**64.
+    size = (_qword("count", holder["count"]) * 8) & MASK64
+    ops.append(("memset_buffer", size))
     ops.append(("clear_list_slots",))
-    if not holder["buffer_inline"]:
-        ops.append(("free_buffer", holder["count"] * 8))
+    if not buffer_inline:
+        ops.append(("free_buffer", size))
     return ops

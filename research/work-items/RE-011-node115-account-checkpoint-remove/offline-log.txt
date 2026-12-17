@@ -1,0 +1,33 @@
+Tested head 6e745ab6178ac11bf9331ef01157956c3b1c4816
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+arm64
+Python 3.14.7
+Python 3.12.13
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+blake3 1.0.8
++ python3.12 -B research/work-items/RE-011-node115-account-checkpoint-remove/verify.py
+56 selected native instructions matched in 4 indexed ranges
++ python3.12 -B research/work-items/RE-011-node115-account-checkpoint-remove/reference.py
+independent 92-byte account preimage and 2048-byte XOF reproduced
++ cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test account_checkpoint_remove
+   Compiling node115-db v0.1.0 (./src/node115-db)
+   Compiling node115-abci v0.1.0 (./src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.38s
+     Running tests/account_checkpoint_remove.rs ($CARGO_TARGET_DIR/debug/deps/account_checkpoint_remove-414016c5cba7433f)
+
+running 1 test
+test removes_only_the_account_lanes_from_the_materialized_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
++ cd research/work-items/RE-011-node115-account-checkpoint-remove
++ shasum -a 256 -c MANIFEST.sha256
+README.md: OK
+account-xof.hex: OK
+instructions.json: OK
+reference.py: OK
+verify.py: OK

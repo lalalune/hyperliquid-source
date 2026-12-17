@@ -1,0 +1,29 @@
+{
+ "name": "rsc6_nodeops_p",
+ "bin_crate": "hl_n6p_bin",
+ "harness_crates": [
+  "hl_n6ps0c2_lib",
+  "hl_n6ps0c4_lib",
+  "hl_n6ps0c5_lib",
+  "hl_n6ps0c6_lib",
+  "hl_n6ps0c7_lib",
+  "hl_n6ps0c8_lib",
+  "hl_n6ps4c2_lib",
+  "hl_n6ps4c4_lib",
+  "hl_n6ps4c5_lib",
+  "hl_n6ps4c6_lib",
+  "hl_n6ps4c7_lib",
+  "hl_n6ps4c8_lib",
+  "hl_n6ps12c2_lib",
+  "hl_n6ps12c4_lib",
+  "hl_n6ps12c5_lib",
+  "hl_n6ps12c6_lib",
+  "hl_n6ps12c7_lib",
+  "hl_n6ps12c8_lib",
+  "hl_n6p_bin"
+ ],
+ "codegen_units": "2 for hl_n6ps0c2_lib, 4 for hl_n6ps0c4_lib, 5 for hl_n6ps0c5_lib, 6 for hl_n6ps0c6_lib, 7 for hl_n6ps0c7_lib, 8 for hl_n6ps0c8_lib, 2 for hl_n6ps4c2_lib, 4 for hl_n6ps4c4_lib, 5 for hl_n6ps4c5_lib, 6 for hl_n6ps4c6_lib, 7 for hl_n6ps4c7_lib, 8 for hl_n6ps4c8_lib, 2 for hl_n6ps12c2_lib, 4 for hl_n6ps12c4_lib, 5 for hl_n6ps12c5_lib, 6 for hl_n6ps12c6_lib, 7 for hl_n6ps12c7_lib, 8 for hl_n6ps12c8_lib; bin default",
+ "global_allocator": "hl_n6p_bin",
+ "description": "nodeops round 6: BTreeMap<(IpAddr, u16), u64>::from_iter (stable sort_by key closure) in crates ps<N>c<C>: the first N (0, 4, 12) of the <[T]>::sort_unstable vehicles u8, u16, u32, u64, i8, i16, i32, i64, u128, (u32, u32), (u64, u64), [u8; 32] in that order, at codegen-units C = 2, 4, 5, 6, 7, 8; the vehicles only change rustc's codegen-unit merge of the sort modules. One of these placements gives #115's 900-byte median3_rec and 3070-byte drift::sort beside the 2921-byte quicksort.",
+ "build_minutes": 2
+}

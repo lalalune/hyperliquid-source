@@ -89,3 +89,14 @@ no field offset set with either neighbour.
   directly by verify.py). `make verify` / `make test` /
   `make catalogue-check` were not run in a tooled environment and no
   hosted CI result is claimed.
+
+## Field widths and read order
+
+The capacity increments at `0x5d5942a`, `0x5d5944d`, `0x5d59467`
+and `0x5d59488` use RSI. At a capacity of 2^64 − 1 the low qword
+is zero. This checks register width without assuming such a string
+allocation can exist. The empty range at `0x5d59405` jumps directly
+to the begin test. Both last-field exits of a nonempty walk reach
+the reload at `0x5d5949a`. Only a non-null final begin reaches the
+capacity end load at `0x5d594a3`. Tests vary the modeled span between
+reads to distinguish the exits.

@@ -71,9 +71,16 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact(value, name, mask):
+    """Read a native field exactly: bool/float spellings never alias."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def index_leaf(index_array, i):
     """The leaf 0x5f6c740: [[sub + 0x58] + i * 8], i sign-extended."""
-    return index_array[i]
+    return _exact(index_array[i], "index value", _MASK64)
 
 
 def leaf_sum(group):
@@ -88,13 +95,14 @@ def leaf_sum(group):
     for element in group["pointers"]:
         if element is None:
             break
-        total = _wrap_signed(total + element["size_field"])
+        total = _wrap_signed(
+            total + _exact(element["size_field"], "size_field", _MASK64))
     return total
 
 
 def group_sum(groups, n):
     """The wrapper 0x5f6c300: select entry n, then the leaf."""
-    return leaf_sum(groups[n])
+    return leaf_sum(groups[_signed32(_exact(n, "count", 0xFFFFFFFF))])
 
 
 def downward_scan(n, groups, index_array):
@@ -105,7 +113,7 @@ def downward_scan(n, groups, index_array):
     opening stub call (0x60d5390) is endbr64; ret and has no observable
     effect, so it contributes nothing to the result.
     """
-    n = _signed32(n)
+    n = _signed32(_exact(n, "count", 0xFFFFFFFF))
     if _signed32(n - 1) <= 0:
         return n
     i = _signed32(n - 1)

@@ -1,4 +1,5 @@
 [workspace]
+exclude = ["vendor/anyhow-1.0.86", "vendor/chrono-0.4.38"]
 
 [package]
 name = "node115-base"
@@ -7,7 +8,17 @@ edition = "2024"
 license = "MIT"
 description = "Integrated node #115 foundation (`base`) library crate"
 
+[features]
+tokio-supervision = ["dep:tokio", "dep:futures-util", "dep:parking_lot", "dep:rustc-hash", "dep:tracing"]
+
 [dependencies]
+futures-util = { version = "=0.3.31", default-features = false, features = ["alloc"], optional = true }
+parking_lot = { version = "=0.12.5", optional = true }
+rustc-hash = { version = "=2.1.1", optional = true }
+tracing = { version = "=0.1.41", default-features = false, features = ["std"], optional = true }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "sync", "time"], optional = true }
+anyhow = { path = "vendor/anyhow-1.0.86" }
+chrono = { path = "vendor/chrono-0.4.38", default-features = false, features = ["now"] }
 node115-billion-remainder = { path = "../node115-billion-remainder" }
 node115-bounded-offset = { path = "../node115-bounded-offset" }
 node115-buffer-hash32 = { path = "../node115-buffer-hash32" }
@@ -47,3 +58,7 @@ node115-two-span-projection = { path = "../node115-two-span-projection" }
 node115-u128-binary64 = { path = "../node115-u128-binary64" }
 node115-utf8-admission = { path = "../node115-utf8-admission" }
 node115-wide-byte-select = { path = "../node115-wide-byte-select" }
+
+[patch.crates-io]
+autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }

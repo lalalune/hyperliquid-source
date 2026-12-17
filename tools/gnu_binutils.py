@@ -18,7 +18,7 @@ def gnu_tool(name):
     if not path:
         return None, f"{name} not found on PATH"
     try:
-        proc = subprocess.run([path, "--version"], capture_output=True, text=True,
+        proc = subprocess.run([path, "--version"], capture_output=True, text=True, errors="replace",
                               env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"}, timeout=30)
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"

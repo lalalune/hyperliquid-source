@@ -175,7 +175,13 @@ the vsnprintf relocation, the three literals read back
 re-decoded to all 25 model targets, the 200-byte two-digit table
 rebuilt from the 13 chunks with the recorded SHA-256, the escape
 mask read back from the `movabs` immediate, and the model tests
-(`tests/test_serializer_115.py`, 168 checks) passing.
+(`tests/test_serializer_115.py`, 179 checks) passing.
+
+After #8288 the verifier reported `FAIL model-tests all 179 tests passed`.
+It required the original 168 checks exactly, blocking replay of the
+11 added width checks for the selector in ESI and the values read through
+the input pointer. The verifier now requires the complete 179-check result.
+The recorded target bytes, FDEs and census are unchanged.
 
 VERIFY FIXES DURING THIS CYCLE (both caught before submitting):
 (1) the first draft of the model said kind 23 was lowercase hex;

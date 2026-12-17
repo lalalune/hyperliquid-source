@@ -1,0 +1,116 @@
+warning: unexpected `cfg` condition name: `bench`
+   --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> <repo>/src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+   Compiling action-dispatch v0.1.0 (<repo>/src/action-dispatch)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.64s
+     Running unittests src/lib.rs (work/re010-dispatch/local-build/debug/deps/action_dispatch-d1e0f02177bfece8)
+
+running 2 tests
+test vault::netting::tests::netting_position_lookup_projects_a_copy_and_defaults_only_on_a_miss ... ok
+test vault::netting::tests::netting_margin_excludes_tagged_rows_before_lookup_and_uses_uncapped_divisor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/handler_admission.rs (work/re010-dispatch/local-build/debug/deps/handler_admission-89c77fc2d513cee3)
+
+running 6 tests
+test vault::netting::netting_margin_floor_and_notional_failure_consume_both_ids ... ok
+test vault::netting::netting_uses_first_key_as_live_counterparty_and_records_after_all_fills ... ok
+test vault::netting::netting_rejects_isolated_deficit_and_still_checks_second_side ... ok
+test vault::netting::netting_saturates_a_difference_before_the_unsigned_product_guard ... ok
+test vault::netting::netting_uses_rounded_reciprocal_and_saturates_sums_in_key_order ... ok
+test vault::netting::netting_skips_equal_and_mode_two_before_allocating_ids ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 76 filtered out; finished in 0.00s
+

@@ -38,6 +38,14 @@ binary claim (the binary copies with no check).
 """
 
 SSO_LIMIT = 15
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read the +0x08 size field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 class StringObject:
@@ -58,11 +66,12 @@ class StringObject:
 
     @property
     def data(self):
-        return bytes(self.buffer[:self.size])
+        return bytes(self.buffer[:_qword("size", self.size)])
 
     @property
     def terminator(self):
-        return self.buffer[self.size] if self.size < len(self.buffer) else None
+        size = _qword("size", self.size)
+        return self.buffer[size] if size < len(self.buffer) else None
 
 
 def fresh_string():

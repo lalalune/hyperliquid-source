@@ -69,22 +69,38 @@ MANAGER_TYPEINFO = 0x64CEDA8  # the RegisterBuiltinFileSystems lambda
 # GOT callback pair shared by the option records (#4379).
 CALLBACKS = (0x5FD5460, 0x5FD7470)
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 class ControlBlock:
     """A shared_ptr control block: use/weak counts."""
 
     def __init__(self, use_count=1, weak_count=1):
-        self.use_count = use_count
-        self.weak_count = weak_count
+        # Construction is a field write: both dword counts are
+        # exact-read here, not only on first bump/release.
+        self.use_count = _exact(use_count, "use count", 0xFFFFFFFF)
+        self.weak_count = _exact(weak_count, "weak count", 0xFFFFFFFF)
         self.destroyed = False
 
     def bump_use(self):
         # Plain addl when __libc_single_threaded, else lock addl;
-        # the outcome is the same either way.
-        self.use_count += 1
+        # the outcome is the same either way. The count is a dword:
+        # validate before bumping.
+        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
+        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        self.weak_count = weak
+        self.use_count = (use + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count -= 1
+        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
+        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        self.weak_count = weak
+        self.use_count = (use - 1) & 0xFFFFFFFF
         if self.use_count == 0:
             self.destroyed = True
             return True
@@ -117,14 +133,22 @@ class OptionRecord:
 
     def __init__(self, offset, verification, flags):
         # The ctor hardcodes type 22 and ORs 0x400 into the flags.
-        self.offset = offset
+        # offset/verification/flags are dwords (esi/edx/ecx).
+        self.offset = _exact(offset, "offset", 0xFFFFFFFF)
         self.type = 22
-        self.verification = verification
-        self.flags = flags | 0x400
+        self.verification = _exact(verification, "verification",
+                                   0xFFFFFFFF)
+        self.flags = _exact(flags, "flags", 0xFFFFFFFF) | 0x400
         self.callbacks = CALLBACKS
 
     def pack(self):
-        return (self.verification << 32) | self.type
+        # Re-read every dword field, so post-construction mutation
+        # to a bool/float spelling refuses here too.
+        _exact(self.offset, "offset", 0xFFFFFFFF)
+        _exact(self.flags, "flags", 0xFFFFFFFF)
+        return ((_exact(self.verification, "verification", 0xFFFFFFFF)
+                 << 32)
+                | _exact(self.type, "type", 0xFFFFFFFF))
 
 
 def build_target_record():
@@ -241,8 +265,12 @@ def manager_op(op, rdi_holder, rsi=None):
     op 0 stores the lambda typeinfo, op 1 stores rsi, anything else
     returns 0 without storing. Always returns 0.
     """
+    # The manager op is a dword: bool/float spellings of 0/1 must
+    # not select a storing arm.
+    op = _exact(op, "manager op", 0xFFFFFFFF)
     if op == 0:
         rdi_holder[0] = MANAGER_TYPEINFO
     elif op == 1:
-        rdi_holder[0] = rsi
+        # rsi is the qword being stored: exact-read before storing.
+        rdi_holder[0] = _exact(rsi, "stored pointer")
     return 0

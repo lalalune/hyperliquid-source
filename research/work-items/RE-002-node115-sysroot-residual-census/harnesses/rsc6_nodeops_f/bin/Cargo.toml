@@ -1,0 +1,10 @@
+[package]
+name = "hl_n6f_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_n6f4_lib = { path = "../c4" }
+hl_n6f_lib = { path = "../lib" }
+tikv-jemallocator = "=0.6.0"

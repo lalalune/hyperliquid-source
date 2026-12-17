@@ -1,0 +1,17 @@
+RE-001 / foundation / Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source base 043140db1f03cf49f10d462436a5f385ad28abb3 plus this change.
+unix_millis: 168/168 raw; 0 relocation bytes
+utc_now: 2/6 raw; 4 relocation bytes
+absolute_seconds: 98/110 raw; 12 relocation bytes
+Rejected change at 0x1567a35: unix_millis instruction mismatch
+Rejected change at 0x1567ba3: linked operand destination
+Rejected change at 0x458d50: constant pool differs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test duration_preserves_the_leap_second_at_the_end_of_a_minute ... ok
+test fractional_seconds_are_symmetric_across_zero_and_the_second_boundary ... ok
+test milliseconds_drop_submillisecond_precision_and_clamp_before_epoch ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

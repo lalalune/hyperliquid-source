@@ -20,6 +20,30 @@ and the independently authored Rust reconstruction of node #115's central
   - `node115-referral-code` (`0x285c730`, `0x3c193d0`)
   - `node115-set-referrer` (`0x3c17590`)
 
+## Using the reconstructed handlers
+
+`dispatch::{central,direct,timed}` route typed actions. For a detached decoded
+record, `selection::Admission::handle` selects the effective key, checks prior
+restrictions and market admission, and runs the recovered handler branches.
+The original account remains the caller. A forwarded result passes the
+remaining operation to the supplied continuation. An accepted priority
+bid updates the slot, spot balance and collected fees locally.
+
+- Pass a forwarded USD class transfer (51 or 59) to `Admission::resume_account`
+  with `account_preparation::Ledgers` to settle on DEX 0. Supply the selected
+  vault row when applicable. [Ledger evidence](../../research/work-items/RE-010-node115-dispatch-balances/README.md)
+  covers permissions, account and spot balances, counters and failure paths.
+- `Admission::with_order_account` wraps a market operation with preparation
+  and restoration. The callback returns the market result and the live
+  post-operation enable flag.
+- For [borrow/lend](../../research/work-items/RE-010-node115-borrow-lend-dispatch/README.md)
+  (56 or 74), `Admission::resume_bole` checks both rate windows and the
+  selected operation. The caller supplies position calculation and application.
+
+The [RE-010 integration packet](../../research/work-items/RE-010-node115-dispatch-integration/README.md)
+separates entry-point coverage from byte comparisons. The 92 route entries
+do not establish complete downstream exchange behavior or binary identity.
+
 ## Test
 
 ```sh

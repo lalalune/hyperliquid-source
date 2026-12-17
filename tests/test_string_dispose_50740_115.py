@@ -84,13 +84,28 @@ def main():
     check(freed == [("ptr-0x0", 6)],
           "last field (tail-jump delete) frees cap + 1 too")
 
+    # Capacity is a qword read only on the heap arm: wide values
+    # wrap, -1 frees size 0, and an inline capacity is unread.
+    freed = dispose_record_strings(make_record(
+        [False, True, False, True], [(1 << 64) + 7, "unread", -1, True]))
+    check(freed == [("ptr-0x80", 8), ("ptr-0x20", 0)],
+          "wide/negative capacities wrap; inline capacity unread")
+
     # Model guards (not binary claims).
     expect_raises(ValueError, lambda: Record({}),
                   "record missing fields rejected")
-    expect_raises(ValueError, lambda: StringField("p", -1, False),
-                  "negative capacity rejected")
-    expect_raises(TypeError, lambda: StringField("p", "x", False),
-                  "non-integer capacity rejected")
+    expect_raises(TypeError,
+                  lambda: dispose_record_strings(make_record(
+                      [False] + [True] * 3, ["x", 0, 0, 0])),
+                  "non-integer heap capacity rejected at disposal")
+
+    freed = dispose_record_strings(make_record(
+        [False, False, True, True], [(1 << 64) + 7, -1, True, "x"]))
+    check(freed == [("ptr-0x80", 8), ("ptr-0x60", 0)],
+          "capacity read at qword width, inline unread")
+    expect_raises(TypeError, lambda: dispose_record_strings(
+        make_record([False, True, True, True], [True, 0, 0, 0])),
+        "bool heap capacity refused")
 
     print("%d checks pass" % CHECKS[0])
 

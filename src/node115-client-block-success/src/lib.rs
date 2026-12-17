@@ -189,7 +189,17 @@ pub struct Outcome<'a> {
     pub remaining: &'a [u8],
 }
 
+/// Extra context in the #115 NV frame diagnostic. The structural
+/// projection keeps reporting truncation counts and raw option tags.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FrameError {
+    InvalidBytesLength,
+    InvalidOption { type_name: &'static str, found: u8 },
+    Replay(ReplayError),
+}
+
 struct Decoder<'a> {
+    frame_error: Option<FrameError>,
     remaining: &'a [u8],
     limit: Option<u64>,
     charged: u64,
@@ -198,6 +208,7 @@ struct Decoder<'a> {
 impl<'a> Decoder<'a> {
     fn new(input: &'a [u8]) -> Self {
         Self {
+            frame_error: None,
             remaining: input,
             limit: None,
             charged: 0,
@@ -278,6 +289,7 @@ impl<'a> Decoder<'a> {
     fn bytes(&mut self, length: usize) -> Result<Vec<u8>, Error> {
         self.charge(u64::try_from(length).map_err(|_| Error::U64(U64Error::Limit))?)?;
         if self.remaining.len() < length {
+            self.frame_error = Some(FrameError::InvalidBytesLength);
             return Err(Error::UnexpectedEnd {
                 additional: length - self.remaining.len(),
             });
@@ -291,11 +303,14 @@ impl<'a> Decoder<'a> {
         Ok(bytes)
     }
 
-    fn option_tag(&mut self) -> Result<bool, Error> {
+    fn option_tag(&mut self, type_name: &'static str) -> Result<bool, Error> {
         match self.raw::<1>()?[0] {
             0 => Ok(false),
             1 => Ok(true),
-            tag => Err(Error::InvalidOption(tag)),
+            found => {
+                self.frame_error = Some(FrameError::InvalidOption { type_name, found });
+                Err(Error::InvalidOption(found))
+            }
         }
     }
 
@@ -390,11 +405,12 @@ impl<'a> Decoder<'a> {
             0 => Parent::QuorumCertificate(self.quorum_certificate()?),
             1 => {
                 let certificate = self.timeout_certificate()?;
-                let quorum_certificate = if self.option_tag()? {
-                    Some(self.quorum_certificate()?)
-                } else {
-                    None
-                };
+                let quorum_certificate =
+                    if self.option_tag("core::option::Option<node::consensus::types::Qc>")? {
+                        Some(self.quorum_certificate()?)
+                    } else {
+                        None
+                    };
                 Parent::Timeout {
                     certificate,
                     quorum_certificate,
@@ -422,7 +438,9 @@ impl<'a> Decoder<'a> {
         Ok(Block {
             signature: self.signature()?,
             header: self.header()?,
-            commit_proof: if self.option_tag()? {
+            commit_proof: if self
+                .option_tag("core::option::Option<node::consensus::client_block::CommitProof>")?
+            {
                 Some(self.commit_proof()?)
             } else {
                 None
@@ -464,7 +482,7 @@ impl<'a> Decoder<'a> {
         match self.u32()? {
             0 => {
                 let block = Box::new(self.block()?);
-                let attachments = if self.option_tag()? {
+                let attachments = if self.option_tag("core::option::Option<alloc::sync::Arc<alloc::vec::Vec<(l1::node_types::abci_block::ConsensusTxHash, node::consensus::tx::Tx)>>>")? {
                     Some(self.attachments()?)
                 } else {
                     None
@@ -518,6 +536,7 @@ pub fn decode_payload_prefix_metered(
     charged: u64,
 ) -> MeteredOutcome<'_> {
     let mut decoder = Decoder {
+        frame_error: None,
         remaining: input,
         limit,
         charged,
@@ -577,6 +596,7 @@ pub struct ReplayOutcome<'a> {
 /// accepts a prefix; the suffix is returned for offline accounting.
 pub fn decode_replay_payload_prefix(input: &[u8], limit: u64) -> ReplayOutcome<'_> {
     let mut decoder = Decoder {
+        frame_error: None,
         remaining: input,
         limit: Some(limit),
         charged: 0,
@@ -586,4 +606,24 @@ pub fn decode_replay_payload_prefix(input: &[u8], limit: u64) -> ReplayOutcome<'
         remaining: decoder.remaining,
         charged: decoder.charged,
     }
+}
+
+/// Decode one ClientBlockWireOrTx at #115 0x4eff5f0, retaining the
+/// type of a malformed option and distinguishing a short byte vector
+/// from a truncated fixed field. The cursor and charge include the tag.
+pub fn decode_replay_frame(
+    input: &mut &[u8],
+    limit: u64,
+    charged: &mut u64,
+) -> Result<ReplayPayload, FrameError> {
+    let mut decoder = Decoder {
+        frame_error: None,
+        remaining: input,
+        limit: Some(limit),
+        charged: *charged,
+    };
+    let result = decoder.replay();
+    *input = decoder.remaining;
+    *charged = decoder.charged;
+    result.map_err(|error| decoder.frame_error.unwrap_or(FrameError::Replay(error)))
 }

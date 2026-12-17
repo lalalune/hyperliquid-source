@@ -119,6 +119,42 @@ def test_move_assign_helper():
     print("ok: helper copies six bytes, moves pointer, deletes old, self no-op")
 
 
+def test_record_fields_read_at_native_width():
+    # value is the dword at +0x00, flags the word at +0x04: bits
+    # above those widths never reach a destination record.
+    rec = Record(value=0x100000005, flags=0x10001, pointer="p")
+    assert (rec.value, rec.flags, rec.pointer) == (5, 1, "p")
+    # Helper path (six movzbl byte copies), with the source fields
+    # set past the constructor the way fill/report set the temp.
+    dest = Record()
+    src = Record(pointer="new")
+    src.value = 0x100000005
+    src.flags = 0x10001
+    move_assign(dest, src, lambda p: None)
+    assert (dest.value, dest.flags, dest.pointer) == (5, 1, "new")
+    assert (src.value, src.flags, src.pointer) == (0, 0, None)
+    print("ok: record value/flags read at dword/word width")
+
+
+def test_take_path_reads_temp_at_native_width():
+    # Manual move: mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax.
+    source = Source(slot=object(), guard="G")
+
+    def fill(temp, slot_object):
+        temp.value = 0x1ABCDEF01
+        temp.flags = 0x12345
+        temp.pointer = "data"
+
+    out = Record()
+    run(out, source, lambda g: None, lambda g: None, fill,
+        lambda s: None, lambda s, size: None,
+        lambda *a: None, lambda p: None)
+    assert (out.value, out.flags, out.pointer) == \
+        (0xABCDEF01, 0x2345, "data")
+    assert source.slot is None
+    print("ok: take path copies temp dword/word only")
+
+
 def test_null_inputs_raise():
     source, _calls, hooks = harness(object())
     try:
@@ -136,13 +172,71 @@ def test_null_inputs_raise():
     print("ok: null inputs raise")
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: Record(True, 0), lambda: Record(0, True),
+               lambda: Record(1.0, 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/float record field not refused")
+    dest = Record(7, 8, "old")
+    src = Record(1, 2, "new")
+    src.flags = True
+    deleted = []
+    try:
+        move_assign(dest, src, deleted.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool flags not refused")
+    assert (dest.value, dest.flags, dest.pointer) == (7, 8, "old")
+    assert deleted == []
+
+    # run() take path: a fill-mutated bool/float temp is refused
+    # before the copy into out, the slot clear, and destroy/delete.
+    # out was already zeroed at entry (the pre-filled pointer drop),
+    # and the raise propagates before release, as a fill raise would.
+    for bad in (True, 1.0):
+        slot = object()
+        source = Source(slot=slot, guard="G")
+        calls = []
+
+        def fill(temp, slot_object, bad=bad):
+            temp.value = bad
+            temp.flags = 8
+            temp.pointer = "data"
+
+        out = Record(7, 8, "old")
+        try:
+            run(out, source,
+                lambda g: calls.append(("acquire", g)),
+                lambda g: calls.append(("release", g)), fill,
+                lambda s: calls.append(("destroy", s)),
+                lambda s, size: calls.append(("delete_object", s, size)),
+                lambda *a: calls.append(("report",)),
+                lambda ptr: calls.append(("delete_array", ptr)))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fill-mutated bool/float temp not refused")
+        assert (out.value, out.flags, out.pointer) == (0, 0, None)
+        assert source.slot is slot
+        assert calls == [("acquire", "G")], calls
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
     test_empty_slot_report_path()
     test_empty_slot_leaves_no_delete()
     test_move_assign_helper()
+    test_record_fields_read_at_native_width()
+    test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
+    test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
 
 

@@ -220,9 +220,20 @@ def check_final(rng):
         eq(M.round_to_scale(ref, scale, flag),
            M.round_to_scale_spec(ref, scale, flag), "final random")
     raises(lambda: M.round_to_scale(5, 0, 0), (ValueError,), "scale 0")
-    raises(lambda: M.round_to_scale(-1, 10, 0), (ValueError,), "ref range")
-    raises(lambda: M.round_to_scale(5, 10, 0) if False else
-           M.reference(0, 0.1, 2**64), (ValueError,), "n range")
+    # Native-width reads: ref/scale/n are u64 values, read
+    # modulo 2**64; bits above bit 63 never participate.
+    eq(M.round_to_scale(-1, 10, 0), M.round_to_scale(MASK64, 10, 0),
+       "raw -1 ref is u64 max")
+    eq(M.round_to_scale(95, 2**64 + 10, 0), 90,
+       "scale above u64 read modulo 2**64")
+    eq(M.round_to_scale_spec(95, 2**64 + 10, 1), 100,
+       "spec scale above u64 read modulo 2**64")
+    raises(lambda: M.round_to_scale(5, 2**64, 0), (ValueError,),
+           "raw scale 2**64 is scale 0")
+    eq(M.reference(0, 0.1, 2**64 + 100), M.reference(0, 0.1, 100),
+       "n above u64 read modulo 2**64")
+    eq(M.wrapper(0.1, 2**64 + 100, 0, 25), M.wrapper(0.1, 100, 0, 25),
+       "wrapper n above u64 read modulo 2**64")
     raises(lambda: M.reference(0, 1, 10), (TypeError,), "value type")
     # Whole wrapper: transcription vs closed form, caller inputs.
     for _ in range(4000):
@@ -242,12 +253,40 @@ def check_final(rng):
     eq(M.wrapper(0.1, 0, 0, 10), 1, "wrapper zero count")
 
 
+def check_flag_width():
+    # The flag is read at two different widths: the front negation
+    # tests edx (test %edx,%edx at 0x5a00fd0, 32-bit), the final
+    # round-up choice tests bl (test %bl,%bl at 0x5a010d9, byte).
+    # Flag 0x100 therefore negates but does not round up, and a
+    # flag with only bits above bit 31 set does neither.
+    eq(M.reference(0x100, 0.1, 100), 90, "flag 0x100 negates")
+    eq(M.reference_closed(0x100, 0.1, 100), 90, "flag 0x100 negates closed")
+    eq(M.reference(2**32, 0.1, 100), 110, "flag 2**32 does not negate")
+    eq(M.reference_closed(2**32, 0.1, 100), 110,
+       "flag 2**32 does not negate closed")
+    eq(M.round_to_scale(123456789, 1000, 0x100), 123456000,
+       "flag 0x100 takes the plain quotient")
+    eq(M.round_to_scale_spec(123456789, 1000, 0x100), 123456000,
+       "flag 0x100 plain quotient spec")
+    eq(M.round_to_scale(123456789, 1000, 0x101), 123457000,
+       "flag 0x101 rounds up")
+    eq(M.wrapper(0.1, 100, 0x100, 25), 75,
+       "wrapper flag 0x100: 0.9*100 snapped down to 25")
+    eq(M.wrapper_closed(0.1, 100, 0x100, 25), 75,
+       "wrapper flag 0x100 closed")
+    eq(M.wrapper(0.1, 100, 2**32, 25), 100,
+       "wrapper flag 2**32: 1.1*100 snapped down to 25")
+    eq(M.wrapper(0.1, 19, 0x100, 10), 10,
+       "wrapper flag 0x100: 0.9*19 snapped down to 10")
+
+
 def main():
     rng = random.Random(0xFC0)
     check_conversion(rng)
     check_leaf(rng)
     check_reference(rng)
     check_final(rng)
+    check_flag_width()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
 
 

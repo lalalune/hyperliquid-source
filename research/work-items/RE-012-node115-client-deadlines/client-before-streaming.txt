@@ -1,0 +1,237 @@
+//! Outbound TCP in node #115. The RPC caller and the queued sender use
+//! different write deadlines and have different connection lifetimes.
+
+use super::asynchronous::Stream;
+use anyhow::{Error, Result, bail};
+use std::{
+    net::{IpAddr, Ipv4Addr, SocketAddr},
+    time::Instant,
+};
+use tokio::net::TcpStream;
+
+mod deadline;
+
+#[cfg(test)]
+use {std::future::Future, tokio::time::timeout};
+
+impl Stream<TcpStream> {
+    // The poll hands the socket to the concrete constructor via 0x64e7540.
+    fn from_socket(socket: TcpStream, ip: Ipv4Addr, port: u16) -> Self {
+        Self::new(socket, ip, port)
+    }
+
+    /// 0x5ab3b90 checks the saved address only after connecting. Transport
+    /// errors take precedence over the address family diagnostic.
+    pub async fn connect(address: SocketAddr) -> Result<Self> {
+        let socket = TcpStream::connect(address).await?;
+        let IpAddr::V4(ip) = address.ip() else {
+            bail!("ip not v4");
+        };
+        Ok(Self::from_socket(socket, ip, address.port()))
+    }
+}
+
+fn disconnected(description: &str) -> Error {
+    // 0x5829ea0 limits the Debug rendering of the description to 10,000
+    // bytes. Exact exhaustion also emits the five-byte marker.
+    let mut text = format!("{description:?}");
+    if text.len() >= 10_000 {
+        text.truncate(text.floor_char_boundary(10_000));
+        text.push_str("[...]");
+    }
+    Error::msg(format!("TcpClient not connected @@ [self.desc: {text}]"))
+}
+
+/// The optional stream occupies the first 0x98 bytes in the release build.
+#[repr(C)]
+pub struct Client {
+    stream: Option<Stream>,
+    description: String,
+    address: SocketAddr,
+}
+
+impl Client {
+    pub fn new(address: SocketAddr, description: String) -> Self {
+        Self {
+            stream: None,
+            description,
+            address,
+        }
+    }
+
+    pub fn is_connected(&self) -> bool {
+        self.stream.is_some()
+    }
+
+    /// Only a successful replacement drops an existing stream (0x5ab2c14).
+    pub async fn connect(&mut self, seconds: f64) -> Result<()> {
+        let address = self.address;
+        self.stream = Some(
+            deadline::connect(
+                Stream::connect(address),
+                seconds,
+                &format!("TcpClient connect {}", self.description),
+            )
+            .await?,
+        );
+        Ok(())
+    }
+
+    /// The overall deadline is separate from the per-chunk timer.
+    /// An interrupted frame can leave the stream between frame boundaries.
+    pub async fn write(&mut self, payload: &[u8], seconds: f64) -> Result<()> {
+        let Some(stream) = &mut self.stream else {
+            return Err(disconnected(&self.description));
+        };
+        // 0x5ab354b clears the tag. At 0x5ab6a6c this selects the default
+        // chunk delay even though the inactive payload contains 60.0.
+        let result = deadline::transfer(
+            stream.write_frame(payload, None),
+            seconds,
+            &format!("TcpClient write {}", self.description),
+        )
+        .await;
+        if result.is_err() {
+            self.stream = None;
+        }
+        result
+    }
+
+    /// The response decoder runs after the frame deadline completes.
+    /// A failed decode, read or deadline invalidates the connection.
+    pub async fn read_response<T>(
+        &mut self,
+        limit: u64,
+        seconds: f64,
+        decode: impl FnOnce(&[u8]) -> Result<T>,
+    ) -> Result<T> {
+        let Some(stream) = &mut self.stream else {
+            return Err(disconnected(&self.description));
+        };
+        let result = deadline::transfer(
+            stream.read_frame(limit, false),
+            seconds,
+            &format!("TcpClient read {}", self.description),
+        )
+        .await
+        .and_then(|bytes| decode(&bytes));
+        if result.is_err() {
+            self.stream = None;
+        }
+        result
+    }
+
+    /// The exchange at 0x59f7c13..0x59f903f. The caller supplies its own
+    /// codecs and remains responsible for any surrounding task deadline.
+    pub async fn rpc<T>(
+        &mut self,
+        encode: impl FnOnce() -> Result<Vec<u8>>,
+        decode: impl FnOnce(&[u8]) -> Result<T>,
+    ) -> Result<T> {
+        self.connect(2.0).await?;
+        self.write(&encode()?, 2.0).await?;
+        self.read_response(40_000_000, 6.0, decode).await
+    }
+}
+
+/// Per-destination state retained across dequeues at 0x5a7f6f0.
+#[repr(C)]
+pub struct Outbound {
+    client: Client,
+    failed_at: Option<Instant>,
+    reject_before: Option<Instant>,
+    connected_before: bool,
+    dropped: u64,
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64", not(debug_assertions)))]
+const _: () = {
+    use std::mem::{offset_of, size_of};
+    assert!(size_of::<Client>() == 0xd0);
+    assert!(offset_of!(Client, description) == 0x98);
+    assert!(offset_of!(Client, address) == 0xb0);
+    assert!(offset_of!(Outbound, failed_at) == 0xd0);
+    assert!(offset_of!(Outbound, reject_before) == 0xe0);
+    assert!(offset_of!(Outbound, connected_before) == 0xf0);
+    assert!(offset_of!(Outbound, dropped) == 0xf8);
+};
+
+fn age(now: Instant, since: Instant) -> f64 {
+    let elapsed = now.saturating_duration_since(since);
+    elapsed.as_secs() as f64 + f64::from(elapsed.subsec_nanos()) / 1_000_000_000.0
+}
+
+impl Outbound {
+    pub fn new(address: SocketAddr, description: String) -> Self {
+        Self {
+            client: Client::new(address, description),
+            failed_at: None,
+            reject_before: None,
+            connected_before: false,
+            dropped: 0,
+        }
+    }
+
+    /// Drops since the most recent successful connection, including
+    /// stale items, suppressed reconnects and failed writes.
+    pub fn dropped(&self) -> u64 {
+        self.dropped
+    }
+
+    fn connected(&mut self, started: Instant) {
+        if self.failed_at.is_some() || self.connected_before {
+            self.reject_before = Some(started);
+        }
+        self.connected_before = true;
+        self.failed_at = None;
+        self.dropped = 0;
+    }
+
+    fn drop_item(&mut self) -> bool {
+        self.dropped = self.dropped.saturating_add(1);
+        false
+    }
+
+    /// Process one queued item. Returns true only for a completed write.
+    /// A failed send is consumed, never retried on a new connection.
+    pub async fn send(&mut self, queued: Instant, payload: &[u8]) -> bool {
+        self.send_at(queued, payload, Instant::now).await
+    }
+
+    async fn send_at(
+        &mut self,
+        queued: Instant,
+        payload: &[u8],
+        mut now: impl FnMut() -> Instant,
+    ) -> bool {
+        if age(now(), queued) > 5.0 {
+            return self.drop_item();
+        }
+        let cooling_down = self.failed_at.is_some_and(|last| age(now(), last) < 2.0);
+        if !cooling_down && !self.client.is_connected() {
+            let started = now();
+            match self.client.connect(2.0).await {
+                Ok(()) => self.connected(started),
+                Err(error) => {
+                    self.failed_at = Some(now());
+                    drop(error);
+                }
+            }
+        }
+        if age(now(), queued) > 5.0
+            || !self.client.is_connected()
+            || self.reject_before.is_some_and(|start| queued < start)
+        {
+            return self.drop_item();
+        }
+        if let Err(error) = self.client.write(payload, 20.0).await {
+            self.failed_at = Some(now());
+            drop(error);
+            return self.drop_item();
+        }
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests;

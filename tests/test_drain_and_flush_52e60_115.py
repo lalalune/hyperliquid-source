@@ -144,3 +144,73 @@ def test_flush_heap_build_outputs_dispose_sized():
                         build=lambda text: (text, 3))
     assert ("dispose_string", "outB", "sized", 4) in ops
     assert ("dispose_string", "outA", "sized", 4) in ops
+
+
+def test_tail_counter_zero_wraps_as_dword():
+    # 0x5d53144: subl $0x1,0x1444(%rbp); the packet records the tail
+    # arithmetic as a wrapping subtract of 1, and no invariant in the
+    # packet or its sole caller excludes a zero dword here.
+    ops, state = flush([], [], {}, {}, MOD, None, 0, 0)
+    assert state["tail_counter"] == 0xFFFFFFFF
+    assert ("tail_count", 0xFFFFFFFF) in ops
+
+
+def test_flush_count_qword_width():
+    ops, state = flush([], [], {}, {}, MOD, None, 1 << 64, 9)
+    assert state == {"head": None, "count": 0, "tail_counter": 8,
+                     "table": {}}
+    assert not [op for op in ops if op[0] == "emit"]
+
+
+def test_unlink_key_qword_width():
+    records = {"r1": _rec("r2", (1 << 64) + 12), "r2": _rec(None, 22)}
+    table = {2: HEAD}
+    head, ops = unlink(table, "r1", "r1", records, MOD)
+    assert head == "r2"
+    assert ops == [("store", ("next", HEAD), "r2")]
+
+
+def test_flush_callback_fields_native_width():
+    records = {"r1": _rec(None, 12, f50=(1 << 32) + 11,
+                          f58=(1 << 64) + 12, f60=(1 << 32) + 13)}
+    ops, state = flush([], [], records, {2: HEAD}, MOD, "r1", 1, 1)
+    assert ("emit", 0x5E4B7C0, 13, "a", "b", 11, 12) in ops
+    assert state["count"] == 0
+
+
+def test_flush_heap_capacity_qword_width():
+    records = {"r1": _rec(None, 12, str_a=("a", (1 << 64) + 3))}
+    ops, _state = flush([], [], records, {2: HEAD}, MOD, "r1", 1, 1)
+    assert ("dispose_string", "A", "sized", 4) in ops
+
+
+def test_flush_drains_before_count_and_skips_records_on_zero():
+    order = []
+
+    def chunks(label):
+        order.append(label)
+        yield [None]
+
+    try:
+        flush(chunks("A"), chunks("B"), {}, {}, None, None, True, 0)
+    except ValueError as exc:
+        assert "record count" in str(exc)
+    else:
+        raise AssertionError("invalid record count accepted")
+    assert order == ["A", "B"]
+    _, state = flush([], [], {"stale": None}, {}, None, None, 1 << 64, 1)
+    assert state["count"] == state["tail_counter"] == 0
+
+
+def test_flush_saves_callback_fields_before_unlink_and_disposal():
+    # Competing invalid fields expose read order. The qword at +0x58
+    # precedes +0x50, then +0x60, all before the first div and free.
+    for name in ("f58", "f50", "f60"):
+        record = _rec(None, 12, str_b=("b", "bad capacity"))
+        record[name] = None
+        try:
+            flush([], [], {"r": record}, {2: HEAD}, 0, "r", 1, 1)
+        except ValueError as exc:
+            assert name in str(exc)
+        else:
+            raise AssertionError("invalid callback field accepted")

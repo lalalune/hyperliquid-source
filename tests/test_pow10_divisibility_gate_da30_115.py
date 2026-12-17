@@ -180,25 +180,38 @@ def main():
     outcome = pow10_divisibility_gate(out, 10, 1, ctx)
     check(outcome.tag == 0x6A, "record byte 0 makes 10 not divisible")
 
+    # Native-width reads: value/index are u64 registers,
+    # count/bound/elements u64 fields, the class byte one byte;
+    # bits above those widths never participate.
+    out, outcome = run(2 ** 64 + 10, 8)
+    check(outcome == (0x1A2, 10), "value above u64 read modulo 2**64")
+    out, outcome = run(-1, 8)
+    check(outcome == (0x1A2, 2 ** 64 - 1),
+          "raw -1 value is the u64 2**64 - 1")
+    ctx = make_context(8, index=0)
+    out = fresh_out()
+    outcome = pow10_divisibility_gate(out, 10, 2 ** 64, ctx)
+    check(outcome.tag == 0x1A2, "index above u64 read modulo 2**64")
+    expect_raises(lambda: pow10_divisibility_gate(
+        fresh_out(), 1, -1, make_context(8)), (IndexPanic,),
+        "raw -1 index is u64 max, past count")
+    check(GateContext(2 ** 64 + 1, [3], 100, bytes(1000)).count == 1,
+          "count above u64 read modulo 2**64")
+    check(GateContext(1, [2 ** 64 + 3], 2 ** 64 + 100,
+                      bytes(1000)).elements == [3],
+          "element/bound above u64 read modulo 2**64")
+    check(divisor_for(256) == 10 ** 8, "class byte 256 is byte 0")
+    check(divisor_for(265) is None, "class byte 265 is byte 9")
     # Input guards (model safety, not binary claims).
-    expect_raises(lambda: pow10_divisibility_gate(
-        fresh_out(), -1, 1, make_context(8)), (ValueError,),
-        "negative value raises")
-    expect_raises(lambda: pow10_divisibility_gate(
-        fresh_out(), 2 ** 64, 1, make_context(8)), (ValueError,),
-        "value above u64 raises")
     expect_raises(lambda: pow10_divisibility_gate(
         fresh_out(), True, 1, make_context(8)), (ValueError,),
         "bool value raises")
     expect_raises(lambda: pow10_divisibility_gate(
-        fresh_out(), 1, -1, make_context(8)), (ValueError,),
-        "negative index raises")
-    expect_raises(lambda: pow10_divisibility_gate(
         bytearray(8), 1, 1, make_context(8)), (ValueError,),
         "short out raises")
-    expect_raises(lambda: divisor_for(256), (ValueError,),
-                  "class byte above 255 raises")
 
+    expect_raises(lambda: GateContext(4, [0, 0], 100, b""), (ValueError,), "count exceeds supplied elements raises")
+    check(GateContext(1, [0, 0], 100, b"").count == 1, "count below supplied elements passes")
     print("%d checks pass" % CHECKS[0])
 
 

@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_h1",
+ "bin_crate": "hl_rsc_b_h1_bin",
+ "harness_crates": [
+  "hl_rsc_b_h1_lib",
+  "hl_rsc_b_h1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc_b_h1_bin",
+ "description": "Partition B (btree, no uncovered calls): BTreeMap<K,V> generics (drop glue, IntoIter/Iter/IterMut/Keys/Values/Range next/next_back, clone, insert, remove, from_iter(Vec) bulk_push, append, split_off, pop_first/last) over std-only layout keys and values (zero-length primitive arrays nested in 1-tuples as distinct keys, primitive arrays as values), one #[inline(never)] context function per generic so each instantiation lands in its own CGU context; default codegen-units for the library.",
+ "build_minutes": 5
+}

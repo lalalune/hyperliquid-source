@@ -55,6 +55,12 @@ U32 = 0xFFFFFFFF
 U64 = 0xFFFFFFFFFFFFFFFF
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def park_miller_step(seed):
     """One step of the fallback generator, exactly as coded.
 
@@ -68,7 +74,7 @@ def park_miller_step(seed):
     as exact modular arithmetic would give. Seed 0 is also a
     fixed point.
     """
-    t = (seed & U32) * 0x41A7
+    t = (_exact(seed, "seed") & U32) * 0x41A7
     s = ((t & M31) + (t >> 31)) & U32
     if s & 0x80000000:
         s = (s - M31) & U32
@@ -77,7 +83,7 @@ def park_miller_step(seed):
 
 def index_mask(shift_dword):
     """(1 << (shift & 31)) - 1, the 32-bit shl/sub pair."""
-    return ((1 << (shift_dword & 31)) - 1) & U32
+    return ((1 << (_exact(shift_dword, "shift dword") & 31)) - 1) & U32
 
 
 def refresh(array_base, shift_dword, selector, seed):
@@ -95,13 +101,14 @@ def refresh(array_base, shift_dword, selector, seed):
     and the seed word after the call (unchanged off the
     fallback path).
     """
-    seed_after = seed & U32
-    if selector >= 0:
-        value = selector & U32
+    selector = _exact(selector, "selector") & U32
+    if selector < 0x80000000:
+        value = selector
+        seed_after = seed
     else:
-        seed_after = park_miller_step(seed_after)
+        seed_after = park_miller_step(seed)
         value = seed_after
     index = value & index_mask(shift_dword)
     tls_value = index | (1 << (shift_dword & 63))
-    entry = (array_base + index * 64) & U64
+    entry = (_exact(array_base, "array base") + index * 64) & U64
     return entry, tls_value, seed_after

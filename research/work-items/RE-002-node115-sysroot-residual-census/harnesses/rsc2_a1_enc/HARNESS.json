@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_a1_enc",
+ "bin_crate": "hl_rsc2_a1_enc_bin",
+ "harness_crates": [
+  "hl_rsc2_a1_enc_lib",
+  "hl_rsc2_a1_enc_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a1_enc_lib",
+ "global_allocator": "hl_rsc2_a1_enc_bin",
+ "description": "Partition A1 two-variant enum clones: <Result<VecDeque<T>, BTreeMap<u64, u8>> as Clone>::clone (both variant orders, T a 16-byte (u8, u64) layout as a std tuple or a derive-only standin) for #115's 153-byte niche-dispatch clone bodies that call VecDeque::clone and clone_subtree. Instantiated through fn pointers.",
+ "build_minutes": 2
+}

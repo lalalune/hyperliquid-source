@@ -139,6 +139,42 @@ def main():
               "fresh-object append takes the growth path")
         check(len(v) == 1, "exactly one record appended")
 
+    # a/b are u64 fields; owner+0x20 wraps at qword width.
+    r = Record("k", (1 << 64) + 5, (1 << 64) + 6)
+    check((r.a, r.b) == (5, 6), "record a/b qword width")
+    check(table_init_record((1 << 64) - 0x10).a == 0x10,
+          "owner pointer arithmetic wraps")
+    check(new_capacity(1 << 64) == 1, "size qword width")
+
+    # Native-width exactness: a mutated bool/float capacity refuses
+    # before appending; owner is an exact qword; key chunks are raw
+    # byte buffers measured in bytes, not memoryview elements.
+    from array import array
+    for bad in (True, 1.0):
+        vec = RecordVector()
+        vec.capacity = bad
+        try:
+            vec.push_back("k", 1, 2)
+            check(False, "capacity spelling accepted")
+        except ValueError:
+            check(len(vec) == 0, "refused capacity appends nothing")
+    try:
+        table_init_record(True)
+        check(False, "bool owner accepted")
+    except ValueError:
+        check(True, "bool owner refused")
+    chunk = array("H")
+    chunk.frombytes(b"SkipListFactoryO")
+    tail = array("H")
+    tail.frombytes(b"ptions\x00\x00")
+    check(key_from_chunks(memoryview(chunk), memoryview(tail), 16, 22)
+          == "SkipListFactoryOptions", "memoryview chunks measured in bytes")
+    try:
+        key_from_chunks([1] * 16, b"ptions\x00\x00", 16, 22)
+        check(False, "list chunk accepted")
+    except ValueError:
+        check(True, "list chunk refused")
+
     print("all %d checks passed" % CHECKS[0])
 
 

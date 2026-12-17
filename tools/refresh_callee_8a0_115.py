@@ -72,26 +72,36 @@ SNAPSHOT_NO_PROGRESS_OFFSET = 0x124
 SNAPSHOT_HEAD_OFFSET = 0x128
 SNAPSHOT_LAST_VALUE_OFFSET = 0x130
 
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 def budget(flag, gap):
     """Return (per_unit_ns, cap_ns, allowed_ns) for a flag byte
     and an entry gap (counter_hi - counter_lo), or None for the
     gap when counter_lo >= counter_hi (allowed is then the cap).
     """
-    if flag == 0:
+    # cmp $0x1,%sil at 0x5eef8d2/0x5eef8ee: only the low byte
+    # participates, so 0x100 is the slow (sil == 0) regime.
+    if _exact(flag, "flag byte", 0xFF) == 0:
         per_unit, cap = SLOW_PER_UNIT_NS, SLOW_CAP_NS
     else:
         per_unit, cap = FAST_PER_UNIT_NS, FAST_CAP_NS
     if gap is None:
         allowed = cap
     else:
-        allowed = min(cap, (gap * per_unit) & MASK64)
+        allowed = min(cap, (_exact(gap, "counter gap") * per_unit)
+                      & MASK64)
     return per_unit, cap, allowed
 
 
 def is_progress(delta, allowed):
     """True exactly when the new delta is below the budget."""
-    return (delta & MASK64) < allowed
+    return _exact(delta, "delta") < _exact(allowed, "allowed budget")
 
 
 def walk_slots(slots, identity):
@@ -101,15 +111,22 @@ def walk_slots(slots, identity):
     walk order."""
     if not slots:
         raise ValueError("empty chain")
+    identity = _exact(identity, "slot identity")
+    exact_last = None
     for index, value in enumerate(slots):
-        if value != identity:
-            return index, value
-    return len(slots) - 1, slots[-1]
+        # Slot values are qwords: a float spelling of the identity
+        # must not count as a match, and the value handed back is
+        # the exact qword read, never the wider spelling.
+        exact_last = _exact(value, "slot value")
+        if exact_last != identity:
+            return index, exact_last
+    return len(slots) - 1, exact_last
 
 
 def format_name(name, ptr, pid):
     """The filler's ostringstream format: name@0x<ptr>#<pid>."""
-    return "%s@0x%x#%d" % (name, ptr, pid)
+    return "%s@0x%x#%d" % (name, _exact(ptr, "pointer"),
+                           _exact(pid, "pid", 0xFFFFFFFF))
 
 
 def move_string(src):
@@ -128,15 +145,17 @@ def fill_snapshot(seq, chain_head, name, ptr, pid, produce70,
     come from the slot chains (produce88 defaults to 0 and
     produce80 to -1, the constant identities)."""
     snapshot = {
-        "produce70": produce70,
-        "produce78": produce78,
-        "produce88": 0 if produce88 is None else produce88,
-        "produce80": -1 if produce80 is None else produce80,
+        "produce70": _exact(produce70, "produce +0x70"),
+        "produce78": _exact(produce78, "produce +0x78"),
+        "produce88": 0 if produce88 is None else _exact(
+            produce88, "produce +0x88"),
+        "produce80": -1 if produce80 is None else _exact(
+            produce80, "produce +0x80"),
         "name": format_name(name, ptr, pid),
         "body_zero": True,
-        "seq": seq + 1,
+        "seq": (_exact(seq, "sequence", 0xFFFFFFFF) + 1) & 0xFFFFFFFF,
         "no_progress": 0,
-        "head": chain_head,
+        "head": _exact(chain_head, "chain head"),
         "last_value": 0,
     }
     return snapshot
@@ -163,12 +182,18 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
     """
     if not state["subobject_present"]:
         return {"path": "noop"}
+    # Read counters into locals and validate flag/walk before any
+    # write-back, so a refused call leaves state untouched.
+    counter_lo = _exact(state["counter_lo"], "counter_lo")
+    counter_hi = _exact(state["counter_hi"], "counter_hi")
     gap = None
-    if state["counter_lo"] < state["counter_hi"]:
-        gap = state["counter_hi"] - state["counter_lo"]
+    if counter_lo < counter_hi:
+        gap = counter_hi - counter_lo
     _per_unit, _cap, allowed = budget(flag, gap)
-    value = next(walk_results)
-    delta = (value - state["counter_hi"]) & MASK64
+    value = _exact(next(walk_results), "walk value")
+    state["counter_lo"] = counter_lo
+    state["counter_hi"] = counter_hi
+    delta = (value - counter_hi) & MASK64
     if not is_progress(delta, allowed):
         state["no_progress"] += 1
         if state["snapshot"] is not None:
@@ -184,7 +209,7 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
         produce["produce70"], produce["produce78"],
         produce.get("produce88"), produce.get("produce80"))
     state["snapshot"]["no_progress"] = state["no_progress"]
-    observed = next(walk_results)
+    observed = _exact(next(walk_results), "observed value")
     state["counter_hi"] = observed
     state["snapshot"]["last_value"] = observed
     state["last_value"] = observed
@@ -195,5 +220,7 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
 
 def caller_flag(caller_flag_value):
     """Both new callers pass the inverted low bit of their own
-    flag argument to the refresh routine."""
-    return caller_flag_value ^ 1
+    flag argument to the refresh routine: xor $0x1,%edx then
+    movzbl %dl,%esi (0x5ef03c4/0x5ef03d2, 0x5ef9554/0x5ef9562),
+    so only the low byte of the inverted value is passed."""
+    return (_exact(caller_flag_value, "caller flag", 0xFF) ^ 1) & 0xFF

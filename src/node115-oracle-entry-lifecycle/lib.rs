@@ -1,6 +1,9 @@
 //! Selected selector-0/1 keyed oracle entry lifecycle in a valid flat ring.
 //! Growth, tree conversion and the prior ratio gate are explicit boundaries.
 
+mod timing;
+pub use timing::{OracleTiming, TimeDifference};
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
     pub threshold: f64,

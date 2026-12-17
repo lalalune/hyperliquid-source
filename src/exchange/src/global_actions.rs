@@ -1,0 +1,229 @@
+//! Selected branches of the #115 global action dispatcher at 0x28cd7a0.
+//! RE-010-node115-exchange-global-actions ties the short names to both
+//! jump tables. Fields with unknown business meaning retain their wire names.
+
+use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange, Address};
+use action_wire::user::nested::global::GlobalVote;
+use node115_staking::SnapshotStore;
+use std::{collections::BTreeSet, num::NonZeroU64};
+
+const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+const MAX_SECONDS: u64 = 172_800;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AnnualPeriod {
+    pub interval_ms: NonZeroU64,
+    pub periods_per_year: u64,
+}
+
+/// Owner fields written by the dispatcher. Default is a blank Rust state.
+/// The outcome and end-block fields already belong to their respective stores.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct GlobalSettings {
+    pub spot_disabled: bool,                    // +0x42ac
+    pub upper_e: bool,                          // +0x3e8
+    pub evm_enabled: bool,                      // +0x42ad
+    pub ii: bool,                               // +0x37d9
+    pub zz: bool,                               // +0xb98
+    pub hip3_no_cross: bool,                    // +0x42ae
+    pub dex_abstraction_enabled: bool,          // +0x42af
+    pub upper_vv: bool,                         // +0x2a9
+    pub tde: bool,                              // +0x39fc
+    pub rrr: bool,                              // +0xa72
+    pub b: u64,                                 // +0x948
+    pub o: u64,                                 // +0x3f58
+    pub kk: u64,                                // +0x780
+    pub mm: u64,                                // +0x4128
+    pub pmn: u64,                               // +0x4270
+    pub aci: u64,                               // +0x39c8
+    pub nnn: Option<u64>,                       // +0x2fc0
+    pub upper_q: Option<u64>,                   // +0xd88
+    pub upper_x: u64,                           // +0x1090
+    pub upper_y: bool,                          // +0x10e4
+    pub bb: Option<AnnualPeriod>,               // +0x1030
+    pub cc: Option<Bucket>,                     // +0x1050
+    pub allowed_liquidators: BTreeSet<Address>, // +0x41e8
+    pub upper_d: BTreeSet<Address>,             // +0x930
+    pub upper_z: BTreeSet<Address>,             // +0x1098
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GlobalActionError {
+    Vote(VoteError),
+    /// Live return word and optional qword at +8.
+    Rejected {
+        status: u16,
+        detail: Option<u64>,
+    },
+    /// The native unsigned division would fault. No return tag was observed.
+    DivisionByZero,
+    /// No reconstructed branch for this selector.
+    Unsupported,
+}
+
+impl GlobalActionError {
+    pub fn status(&self) -> Option<u16> {
+        match self {
+            Self::Vote(error) => error.status(),
+            Self::Rejected { status, .. } => Some(*status),
+            Self::DivisionByZero | Self::Unsupported => None,
+        }
+    }
+}
+
+fn reject(status: u16) -> GlobalActionError {
+    GlobalActionError::Rejected {
+        status,
+        detail: None,
+    }
+}
+
+fn checked(value: u64) -> Result<u64, GlobalActionError> {
+    if value >= LIMIT {
+        Err(GlobalActionError::Rejected {
+            status: 0x154,
+            detail: Some(value),
+        })
+    } else {
+        Ok(value)
+    }
+}
+
+fn membership(set: &mut BTreeSet<Address>, address: Address, present: bool) {
+    if present {
+        set.insert(address);
+    } else {
+        set.remove(&address);
+    }
+}
+
+impl Exchange {
+    /// Admit a voter and apply a selected action. All errors from application,
+    /// including Unsupported, occur after round removal. Use vote_global with
+    /// a supplied handler for actions outside the reconstructed subset.
+    pub fn vote_global_action<'a>(
+        &mut self,
+        chain: u8,
+        snapshots: &SnapshotStore,
+        caller: Address,
+        action: &GlobalVote<'_>,
+        token_name: impl FnOnce(usize) -> &'a [u8],
+    ) -> Result<bool, GlobalActionError> {
+        if !self
+            .select_global(chain, snapshots, caller, action)
+            .map_err(GlobalActionError::Vote)?
+        {
+            return Ok(false);
+        }
+        self.apply_global(chain, action, token_name)?;
+        Ok(true)
+    }
+
+    /// Apply an already selected action at 0x28cd7a0. The spot metadata
+    /// projection stores decimals only. Supply the name from the same row
+    /// (+0x38/+0x40) on demand. The cc action uses the current block clock.
+    pub fn apply_global<'a>(
+        &mut self,
+        chain: u8,
+        action: &GlobalVote<'_>,
+        token_name: impl FnOnce(usize) -> &'a [u8],
+    ) -> Result<(), GlobalActionError> {
+        use GlobalVote as V;
+        let settings = &mut self.global_settings;
+        match *action {
+            V::y(v) => settings.spot_disabled = v,
+            V::E(v) => settings.upper_e = v,
+            V::ee(v) => settings.evm_enabled = v,
+            V::ii(v) => settings.ii = v,
+            V::zz(v) => settings.zz = v,
+            V::AA(v) => settings.hip3_no_cross = v,
+            V::CC(v) => settings.dex_abstraction_enabled = v,
+            V::KK(v) => self.outcome.flagged = v,
+            V::VV(v) => settings.upper_vv = v,
+            V::jjj(v) => settings.tde = v,
+            V::rrr(v) => settings.rrr = v,
+            V::sss(v) => self.end_state.wrap_sends = v,
+            V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
+            V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
+            V::D((who, present)) => membership(&mut settings.upper_d, who, present),
+            V::Z((who, present)) => membership(&mut settings.upper_z, who, present),
+            V::b(0) => return Err(reject(0xa1)),
+            V::b(v) => settings.b = checked(v)?,
+            V::o(v) => settings.o = checked(v)?,
+            V::kk(v) => settings.kk = checked(v)?,
+            V::RR(v) => settings.pmn = checked(v)?,
+            V::mm(v) => {
+                if chain == 3 {
+                    return Err(reject(0x91));
+                }
+                if !(100..=300_000).contains(&checked(v)?) {
+                    return Err(reject(0x151));
+                }
+                settings.mm = v;
+            }
+            V::Q(v) => settings.upper_q = v.map(checked).transpose()?,
+            V::nnn(v) => {
+                // 0x28d1450 stores the option discriminant on rejection.
+                if v.is_some_and(|n| n >= LIMIT) {
+                    return Err(GlobalActionError::Rejected {
+                        status: 0x154,
+                        detail: Some(1),
+                    });
+                }
+                settings.nnn = v;
+            }
+            V::W(token) => {
+                if token >= self.spot_meta.tokens.len() as u64 {
+                    return Err(GlobalActionError::Rejected {
+                        status: 0xfa,
+                        detail: Some(token),
+                    });
+                }
+                if self.end_state.special_token.is_none() && token_name(token as usize) == b"HYPE" {
+                    self.end_state.special_token = Some(token);
+                }
+            }
+            V::X(v) => {
+                let amount = checked(v)?;
+                if self.end_state.special_token.is_some() {
+                    settings.upper_x = amount;
+                }
+            }
+            V::Y(v) => {
+                if settings.upper_x != 0 && settings.upper_q.is_some() {
+                    settings.upper_y = v;
+                }
+            }
+            V::bb(seconds) => {
+                let millis = checked(seconds)?.min(MAX_SECONDS) * 1_000;
+                let interval_ms =
+                    NonZeroU64::new(millis).ok_or(GlobalActionError::DivisionByZero)?;
+                settings.bb = Some(AnnualPeriod {
+                    interval_ms,
+                    periods_per_year: 31_536_000_000 / interval_ms,
+                });
+            }
+            V::cc(seconds) => {
+                if !(1..=MAX_SECONDS).contains(&checked(seconds)?) {
+                    return Err(reject(0x153));
+                }
+                let interval_ms =
+                    NonZeroU64::new(seconds * 1_000).expect("bounded positive seconds");
+                settings.cc = Some(Bucket {
+                    interval_ms,
+                    last_bucket: self.block_time_ms / interval_ms,
+                });
+            }
+            V::ooo(v) => {
+                let divisor =
+                    NonZeroU64::new(checked(v)?).ok_or(GlobalActionError::DivisionByZero)?;
+                if 10_000 % divisor != 0 {
+                    return Err(reject(0x155));
+                }
+                settings.aci = v;
+            }
+            _ => return Err(GlobalActionError::Unsupported),
+        }
+        Ok(())
+    }
+}

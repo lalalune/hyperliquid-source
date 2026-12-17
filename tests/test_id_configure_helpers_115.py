@@ -123,6 +123,21 @@ class TestSlot9Path(unittest.TestCase):
             slot9_path(False, 1, 1, True, False),
             ["call_apply_609c8c0", "call_setter_6099e70"])
 
+    def test_config_bytes_read_as_one_byte(self):
+        # config_byte0/config_byte3 are single bytes: 0x100 has low
+        # byte 0 and 0x101 has low byte 1.
+        self.assertEqual(slot9_path(True, 1, 0x100, True, False),
+                         ["return_kok"])
+        self.assertEqual(slot9_path(True, 1, 0x101, True, False),
+                         ["call_slot5", "return_kok"])
+        self.assertEqual(
+            slot9_path(False, 0x100, 0x100, True, False),
+            ["delimiter_prestep", "call_prestep_6098510",
+             "call_apply_609c8c0", "return_kok"])
+        self.assertEqual(
+            slot9_path(False, 0x101, 0x101, True, False),
+            ["call_apply_609c8c0", "call_setter_6099e70"])
+
     def test_nonempty_map_apply_failure_with_nonempty_s0_calls_setter(self):
         self.assertEqual(
             slot9_path(False, 1, 0, False, True),
@@ -173,6 +188,31 @@ class TestMapHelpers(unittest.TestCase):
         self.assertFalse(find_uses_linear_scan(21))
         self.assertEqual(FIND_LINEAR_MAX_ELEMENTS, 20)
         self.assertEqual(FIND_HASH_SEED, 0xC70F6907)
+
+
+class TestNativeWidthExactIntegers(unittest.TestCase):
+    def test_wide_element_count_reads_as_qword(self):
+        self.assertTrue(find_uses_linear_scan(2 ** 64 + 5))
+        self.assertTrue(find_uses_linear_scan(2 ** 64 + 20))
+        self.assertFalse(find_uses_linear_scan(2 ** 64 + 21))
+
+    def test_bool_element_count_raises(self):
+        with self.assertRaises(ValueError):
+            find_uses_linear_scan(True)
+
+    def test_bool_config_bytes_raise_on_read_arms(self):
+        with self.assertRaises(ValueError):
+            slot9_path(True, 1, True, True, False)
+        with self.assertRaises(ValueError):
+            slot9_path(False, True, 0, True, False)
+        with self.assertRaises(ValueError):
+            slot9_path(False, 1, True, True, False)
+
+    def test_config_byte0_unread_on_empty_map_arm(self):
+        self.assertEqual(slot9_path(True, "bogus", 0, True, False),
+                         ["return_kok"])
+        self.assertEqual(slot9_path(True, True, 0x101, True, False),
+                         ["call_slot5", "return_kok"])
 
 
 class TestLayoutConstants(unittest.TestCase):

@@ -37,6 +37,32 @@ is invisible except for one explicit wrap test.
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, name):
+    """Reject bool/non-integer operands aliasing a native field."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    The state shapes above are plain dicts and lists.  Without this
+    gate a bytes/bytearray group is summed as its byte values, a dict
+    group as its keys, and a dict ``out`` accepts the store at key 0
+    -- none of which is the documented shape, and all silently.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _s32(value):
+    """Wrap an integer to signed 32-bit, as the binary's count load does."""
+    value = _exact_int(value, "count") & 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
 def aggregate_sum(obj):
     """Aggregate sum 0x5f6acb0: sum of + 0x10 fields over groups.
 
@@ -44,13 +70,20 @@ def aggregate_sum(obj):
     Otherwise sums every element's value across the first count
     groups, wrapping at 64 bits.
     """
-    count = obj["count"]
+    # Read count at its native signed 32-bit width, as the binary does:
+    # a raw dword with the sign bit set is a non-positive count.
+    _exact_shape(obj, dict, "aggregate object")
+    count = _s32(obj["count"])
     if count <= 0:
         return 0
+    groups = _exact_shape(obj["groups"], list, "groups")
+    if len(groups) < count:
+        raise ValueError("fewer groups than count")
     total = 0
-    for group in obj["groups"][:count]:
+    for group in groups[:count]:
+        _exact_shape(group, list, "group")
         for value in group:
-            total = (total + value) & MASK64
+            total = (total + _exact_int(value, "element value")) & MASK64
     return total
 
 
@@ -60,6 +93,7 @@ def forwarding_stub(member):
     Loads the aggregate object at [member + 0x30] and returns the
     aggregate's result unchanged.
     """
+    _exact_shape(member, dict, "member object")
     return aggregate_sum(member["field30"])
 
 
@@ -71,6 +105,14 @@ def aggregate_sum_getter(outer, out):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
+    _exact_shape(outer, dict, "outer object")
     member = outer["field788"]
-    out[0] = forwarding_stub(member)
+    result = forwarding_stub(member)
+    # Validate the store target before mutating it: ``out`` is the
+    # documented one-element list, not any object accepting [0] = x
+    # (a dict would silently take the store at key 0).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = result
     return 1

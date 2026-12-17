@@ -1,0 +1,21 @@
+[package]
+name = "node115-checkpoint-hash"
+edition = "2024"
+version = "0.1.0"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+description = "Node #115 EVM checkpoint hash reconstruction from sorted shard entries"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+node115-abci = { path = "../../node115-abci" }
+node115-db = { path = ".." }
+revm-bytecode = { version = "=41.0.0", features = ["serde"] }
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["raw_value", "float_roundtrip"] }
+
+[workspace]

@@ -605,7 +605,6 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
 
     for (info_type, expected_substr) in [
         ("exchangeStatus", "\"ltHashes\""),
-        ("spotMeta", "\"type\":\"spotMeta\""),
         ("clearinghouseState", "\"marginSummary\""),
         ("openOrders", "\"orders\":[]"),
         ("userFees", "\"protocolFeeScalesCount\":6"),
@@ -620,6 +619,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
             resp.body
         );
     }
+
+    let spot_meta = http_post(addr, "/info", r#"{"type":"spotMeta"}"#).expect("POST spotMeta");
+    assert_eq!(spot_meta.status_code, 200);
+    assert_eq!(spot_meta.body, r#"{"universe":[],"tokens":[]}"#);
 
     let block_rpc = http_post(
         addr,
@@ -672,7 +675,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
 fn e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2() {
     let data_dir = unique_temp_dir("kv-hf-hotstuff2-l2");
 
-    // 1. Open engine, apply blocks -> persists to PersistentShardKvStore ("EvmStateStorage" CF)
+    // 1. Apply blocks to the EVM shard's default family.
     let cp_dir = {
         let mut eng = NodeEngine::open_or_restore(ChainName::Mainnet, &data_dir).expect("open");
         for blk in sample_blocks(2) {
@@ -814,16 +817,14 @@ fn e2e_phase5_full_closure_runtime_integration() {
     probe[19] = 7;
     assert_eq!(eng.user_nonce(&probe), Some(107));
 
-    // 3. action-wire::rmp_signable connection_id_preimage + l1-shared::utils::sha256
-    let (preimage, digest) =
-        NodeEngine::action_connection_id_sha256(b"\x81\xa4type", 42, Some([0x22; 20]), Some(999));
-    assert_eq!(preimage.len(), 6 + 8 + 21 + 9);
-    let (_, digest_same) =
-        NodeEngine::action_connection_id_sha256(b"\x81\xa4type", 42, Some([0x22; 20]), Some(999));
-    assert_eq!(digest, digest_same);
-    let (_, digest_diff) =
-        NodeEngine::action_connection_id_sha256(b"\x81\xa4type", 43, Some([0x22; 20]), Some(999));
-    assert_ne!(digest, digest_diff);
+    // 3. #115 Noop signing preimage with both optional suffixes.
+    let noop = b"\x81\xa4type\xa4noop";
+    let (preimage, digest) = NodeEngine::action_connection_id(noop, 42, Some([0x22; 20]), Some(999));
+    assert_eq!(preimage.len(), 11 + 8 + 21 + 9);
+    assert_eq!(
+        digest,
+        hl_node::engine::parse_hex_32("346f0b3992ea4800954886a766f04d4e37b11820f41bbc71ac3815958711ae01").unwrap()
+    );
 
     // 4. action-dispatch::admission timed router guards (0, 52, 61, 63, 75), classifier, prior-key wrapper
     assert_eq!(
@@ -880,7 +881,7 @@ fn e2e_phase5_full_closure_runtime_integration() {
     };
     assert_eq!(NodeEngine::classify_action(&order_mixed), Some(false));
 
-    // Prior-key wrapper: rejects prior key with 0x120, bypasses via override_key
+    // Prior-key wrapper: a lookup override never exempts the original key.
     let orig = [0x33; 20];
     let override_k = [0x44; 20];
     let mut prior_keys = BTreeSet::new();
@@ -904,7 +905,7 @@ fn e2e_phase5_full_closure_runtime_integration() {
             code: PRIOR_KEY_REJECT_CODE,
         }
     );
-    let bypassed = NodeEngine::admit_prior_key_action(
+    let overridden = NodeEngine::admit_prior_key_action(
         orig,
         Some(override_k),
         &[],
@@ -913,13 +914,7 @@ fn e2e_phase5_full_closure_runtime_integration() {
         |_| ok_slot,
         |k| k,
     );
-    assert_eq!(
-        bypassed,
-        PriorKeyWrapperOutcome::Dispatched {
-            effective_key: override_k,
-            output: orig,
-        }
-    );
+    assert_eq!(overridden, rejected);
 
     // 5. clearinghouse::spot_clearinghouse genesis rules (USDC reject, 100M lots, 1% HL, "HYPE" exempt)
     let usdc_idx = eng.register_spot_token(SpotTokenSpec {

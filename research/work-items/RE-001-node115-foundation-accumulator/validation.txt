@@ -1,0 +1,50 @@
+ThinLTO builds c, one and sixteen units
+Checked 16 context changes, 17 opcodes, 185 redirects.
+9 new, 7 rechecked, 7876 bytes including caller.
+0x1545d20 Accumulator constructor 335/394 raw
+0x4c29bc0 drop_in_place 35/41 raw
+0x4c32970 drop_in_place 32/40 raw
+0x4c831d0 insert_recursing 3460/3758 raw
+0x4da4020 Entry::or_insert_with accumulator 376/402 raw
+0x51c3e20 drop_in_place 32/40 raw
+0x51f1850 tree insertion 344/395 raw
+0x57d7310 drop_in_place 36/41 raw
+0x57ef980 ring insertion 250/282 raw
+ThinLTO builds d, one and sixteen units
+Checked 16 context changes, 17 opcodes, 185 redirects.
+9 new, 7 rechecked, 7876 bytes including caller.
+0x1545d20 Accumulator constructor 335/394 raw
+0x4c29bc0 drop_in_place 35/41 raw
+0x4c32970 drop_in_place 32/40 raw
+0x4c831d0 insert_recursing 3460/3758 raw
+0x4da4020 Entry::or_insert_with accumulator 376/402 raw
+0x51c3e20 drop_in_place 32/40 raw
+0x51f1850 tree insertion 344/395 raw
+0x57d7310 drop_in_place 36/41 raw
+0x57ef980 ring insertion 250/282 raw
+cargo +1.95.0 test --manifest-path src/node115-base/Cargo.toml --locked --offline
+test accumulator::tests::accumulator_layout_matches_the_hourly_writer_and_the_entry_stride ... ok
+test accumulator::tests::both_counters_saturate_and_the_signed_sum_can_move_back ... ok
+test daily_liner::tests::registration_and_writer_offsets_match_the_release_path ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test first_sample_strict_deadline_late_samples_and_midnight_rotation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.78s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

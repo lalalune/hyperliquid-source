@@ -1,0 +1,39 @@
+RE-011 / HL115-096 | node #115 | a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -B research/work-items/RE-011-node115-storage-selector-parse-boundary/verify_hash.py
+3 indexed extents, hash and number dispatch, fixed output width, and all 256 nibble entries verified
+$ cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 3 tests
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 4 tests
+test nonfinite_ratio_values_emit_json_null ... ok
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test optional_blob_fields_are_independent ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 5 tests
+test permit_limiter_and_filter_bounds ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test fee_history_and_store_key_codecs ... ok
+test all_29_methods_register_and_reject_duplicates ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 run --locked --offline --quiet --manifest-path research/work-items/RE-011-node115-storage-selector-parse-boundary/hash-reference/Cargo.toml
+padded 42: number API Ok(NumberSelector { raw_mode: 5, number: Some(42) }), storage visitor Ok(Hash([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42])), Alloy hash
+512 fixed-width hash spellings agree on hash contents with Alloy 1.8.3

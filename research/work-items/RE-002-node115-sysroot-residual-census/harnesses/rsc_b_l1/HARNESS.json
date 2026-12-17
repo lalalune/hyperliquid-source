@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_l1",
+ "bin_crate": "hl_rsc_b_l1_bin",
+ "harness_crates": [
+  "hl_rsc_b_l1_lib",
+  "hl_rsc_b_l1_bin"
+ ],
+ "codegen_units": "1 for hl_rsc_b_l1_lib",
+ "global_allocator": "hl_rsc_b_l1_bin",
+ "description": "Partition B layout sweep: BTreeMap drop glue and Iter/IterMut/Keys/Values/Range iterator steps over primitive-array K/V whose LeafNode layouts were solved (validated rustc 1.95.0 repr(Rust) field-order model) from residual #115 FDEs that share an instruction skeleton with matched instances; codegen-units = 1 for the library (Iter::next context).",
+ "build_minutes": 2
+}

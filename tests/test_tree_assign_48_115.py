@@ -279,5 +279,33 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+def test_tag_extra_and_count_at_native_width():
+    src = Container(root=Node("r", tag=(1 << 32) + 7,
+                              extra40=(1 << 64) + 9),
+                    count=(1 << 64) + 3)
+    dst = Container()
+    assign(dst, src, [])
+    check(dst.root.tag == 7, "tag dword")
+    check(dst.root.extra40 == 9, "extra qword")
+    check(dst.count == 3, "count qword")
+    # Malformed source refuses before the destination is detached.
+    bad = Container(root=Node("b", tag=True), count=1)
+    dst = Container(root=Node("old"), count=1)
+    old = dst.root
+    try:
+        assign(dst, bad, [])
+        raise AssertionError("bool tag did not raise")
+    except ValueError:
+        pass
+    check(dst.root is old and dst.count == 1, "refusal side-effect free")
+    # Self-assign and empty source leave the fields unread.
+    assign(bad, bad, [])
+    dst = Container(root=Node("old"), count=1)
+    assign(dst, Container(root=None, count=True), [])
+    check(dst.root is None and dst.count == 0, "empty src count unread")
+
+
 if __name__ == "__main__":
     main()
+    test_tag_extra_and_count_at_native_width()

@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_e",
+ "bin_crate": "hl_rsc4_mde_bin",
+ "harness_crates": [
+  "hl_rsc4_mde_lib",
+  "hl_rsc4_mde_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_mde_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mde_bin",
+ "description": "mapdrop round 4 (e): standalone drop_in_place of Result<VecDeque<E>, BTreeMap<K2, V2>> and of [that; 256] with the inner dying_next inlined, under four inner-map fn-pointer context sets; codegen-units 2 for the lib.",
+ "build_minutes": 1
+}

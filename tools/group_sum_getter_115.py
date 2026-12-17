@@ -43,11 +43,23 @@ and a negative group total would loop rather than return; the
 model raises ValueError for a negative total instead of looping.
 Descriptor lists shorter than the addressed index raise IndexError
 naturally, mirroring an out-of-range read the binary would fault
-on. Sums use plain Python integers (the binary wraps at 64 bits;
-tests stay inside the range where wrapping is invisible).
+on. The group total, each descriptor count and the running sum
+are read at qword width, wrapping modulo 2**64 as the binary's
+sar/add, cmpq/jb and add do.
 """
 
 MASK64 = (1 << 64) - 1
+
+
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
+def _signed64(value):
+    value = _exact_qword(value, "value")
+    return value - (1 << 64) if value >> 63 else value
 
 
 def group_sum(obj, callee):
@@ -60,9 +72,12 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
-    total = ((obj["vec_end"] - obj["vec_begin"]) >> 4) + obj["field70"]
-    if total < 0:
-        raise ValueError("negative group total %d" % total)
+    total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
+                         - _exact_qword(obj["vec_begin"],
+                                        "vec_begin")) >> 4)
+             + _exact_qword(obj["field70"], "field70")) & MASK64
+    if total >> 63:
+        raise ValueError("negative group total %d" % _signed64(total))
     if total == 0:
         return 0
     result = 0
@@ -71,15 +86,20 @@ def group_sum(obj, callee):
             count, items = obj["inline_descs"][i]
         else:
             count, items = obj["vec_descs"][i - 8]
+        count = _exact_qword(count, "descriptor count")
         for j in range(count):
             field10 = obj["field10"]
-            result += callee(
+            # The address arguments are lea results in qword
+            # registers, so they wrap modulo 2**64 like the total,
+            # the descriptor count and the running sum already do.
+            result = (result + _exact_qword(callee(
                 field10["field8c0"],
-                obj["addr"] + 0x1040,
-                field10["addr"] + 0x40,
+                (_exact_qword(obj["addr"], "addr") + 0x1040) & MASK64,
+                (_exact_qword(field10["addr"], "field10 addr")
+                 + 0x40) & MASK64,
                 items[j]["field28"],
-                obj["addr"] + 0x1118,
-            )
+                (_exact_qword(obj["addr"], "addr") + 0x1118) & MASK64,
+            ), "callee result")) & MASK64
     return result
 
 
@@ -88,7 +108,8 @@ def getter(outer, out, obj, callee):
 
     The outer argument is ignored entirely. Returns 1 always.
     """
-    if obj is None:
+    if obj is None or (type(obj) is int
+                       and obj & MASK64 == 0):
         out[0] = 0
     else:
         out[0] = group_sum(obj, callee)

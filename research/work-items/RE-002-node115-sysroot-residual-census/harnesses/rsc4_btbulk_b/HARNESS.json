@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btbulk_b",
+ "bin_crate": "hl_rsc4_btbulk_b_bin",
+ "harness_crates": [
+  "hl_rsc4_btbulk_b_lib",
+  "hl_rsc4_btbulk_b_bin"
+ ],
+ "codegen_units": "4 for hl_rsc4_btbulk_b_lib",
+ "global_allocator": "hl_rsc4_btbulk_b_bin",
+ "description": "btbulk round 4: Reverse<Result<VecDeque<(String, V)>, BTreeMap<String, V>>> clones (V = bool, usize, char) reached from a cold branch (183-byte shape, with BTreeMap/VecDeque clone callees), alongside a VecDeque<(X, BTreeSet<Y>)> / Vec clone and BTreeSet clone menu; std types only; codegen-units 4.",
+ "build_minutes": 1
+}

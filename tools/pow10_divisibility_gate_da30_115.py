@@ -40,6 +40,13 @@ byte past +0x10. It has no direct calls and no tail jumps; the
 two slot calls above are its only transfers out, and both are
 on failed checks.
 
+Native-width reads: value (rsi) and index (rdx) are u64
+registers, count/bound/elements are u64 fields, and the class
+byte is one byte, so raw inputs are read modulo 2**64 (the
+class byte modulo 256) -- bits above those widths never
+participate, e.g. a raw index of 2**64 is index 0 and a raw
+value of 2**64 + 10 is the value 10.
+
 The two noreturn exits are modelled as the IndexPanic and
 BoundPanic exceptions below: the model raises instead of
 writing, which is the observable difference the callers see.
@@ -80,10 +87,11 @@ class BoundPanic(Exception):
     address 0x64768d8."""
 
 
-def _check_u64(value, label):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= U64_MAX:
+def _u64(value, label):
+    """Read a raw input at native u64 width (modulo 2**64)."""
+    if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError("%s must be an unsigned 64-bit integer" % label)
+    return value & U64_MAX
 
 
 class GateContext:
@@ -99,12 +107,13 @@ class GateContext:
     """
 
     def __init__(self, count, elements, bound, record_area):
-        _check_u64(count, "count")
-        _check_u64(bound, "bound")
+        count = _u64(count, "count")
+        bound = _u64(bound, "bound")
         if not isinstance(elements, (list, tuple)):
             raise TypeError("elements must be a list or tuple of u64")
-        for element in elements:
-            _check_u64(element, "element")
+        if count > len(elements):
+            raise ValueError("count exceeds supplied elements")
+        elements = [_u64(element, "element") for element in elements]
         if not isinstance(record_area, (bytes, bytearray)):
             raise TypeError("record_area must be bytes")
         self.count = count
@@ -119,9 +128,8 @@ def divisor_for(class_byte):
     T in 0..8 selects 10^(8 - T); T >= 9 selects no divisor and
     the routine takes the immediate 0x6a path.
     """
-    _check_u64(class_byte, "class byte")
-    if class_byte > 255:
-        raise ValueError("class byte must be a single byte 0..255")
+    # One byte at record +0x48: only its low 8 bits participate.
+    class_byte = _u64(class_byte, "class byte") & 0xFF
     if class_byte >= 9:
         return None
     return 10 ** (8 - class_byte)
@@ -143,8 +151,8 @@ def pow10_divisibility_gate(out, value, index, context):
         raise TypeError("out must be a bytearray")
     if len(out) < 16:
         raise ValueError("out must hold at least 16 bytes")
-    _check_u64(value, "value")
-    _check_u64(index, "index")
+    value = _u64(value, "value")
+    index = _u64(index, "index")
     if not isinstance(context, GateContext):
         raise TypeError("context must be a GateContext")
     if index >= context.count:

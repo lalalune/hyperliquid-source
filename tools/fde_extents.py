@@ -80,7 +80,8 @@ def parse_cie(data, start, body, end, va, base):
         augmentation = data[body + 1:terminator].decode('ascii')
     except UnicodeDecodeError:
         raise ValueError(f'Unsupported CIE augmentation {data[body + 1:terminator]!r}; do not guess')
-    if not augmentation.startswith('z') or set(augmentation) - AUGMENTATION_CHARS or augmentation.count('z') != 1:
+    if (not augmentation.startswith('z') or set(augmentation) - AUGMENTATION_CHARS
+            or len(set(augmentation)) != len(augmentation)):
         raise ValueError(f'Unsupported CIE augmentation {augmentation!r}; do not guess')
     pos = terminator + 1
     code_align, pos = uleb(data, pos, end)
@@ -189,7 +190,9 @@ def fde_extents(data):
     frame_ptr = header['address'] + 4 + struct.unpack_from('<i', data, header['offset'] + 4)[0]
     if frame_ptr != frame['address']:
         raise ValueError('.eh_frame_hdr eh_frame_ptr does not name .eh_frame')
-    executable = [s for s in secs if s['flags'] & 4 and s['size']]
+    # SHT_NOBITS sections have no file contents, so an executable one cannot
+    # back FDE extents or gap byte classification (cf. elf_index.unwind_index).
+    executable = [s for s in secs if s['type'] != 8 and s['flags'] & 4 and s['size']]
     except_tables = [s for s in secs if s['name'] == '.gcc_except_table']
     if len(except_tables) > 1:
         raise ValueError('Duplicate section: .gcc_except_table')

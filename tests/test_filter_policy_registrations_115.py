@@ -25,6 +25,8 @@ from filter_policy_registrations_115 import (
     PER_FACTORY_REGISTRAR,
     REGISTRAR,
     REGISTRATIONS,
+    FactoryEntry,
+    Policy,
     create,
     find_factory,
     manager_op,
@@ -195,13 +197,52 @@ class TestManagerTemplate(unittest.TestCase):
             manager_op(0x612D2A0, MANAGER_OP_TYPEINFO),
             "RegisterBuiltinFilterPolicies lambda")
         self.assertEqual(
-            manager_op(0x612D2A0, MANAGER_OP_FUNCTOR_PTR, functor="f"), "f")
+            manager_op(0x612D2A0, MANAGER_OP_FUNCTOR_PTR, functor=0x612D2A0),
+            0x612D2A0)
         self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_CLONE))
         self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_DESTROY))
 
     def test_unknown_op(self):
         with self.assertRaises(ValueError):
             manager_op(0x612D2A0, 9)
+
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: split_name(b"bloomfilter:10"),
+                     lambda: parse_double("nan"),
+                     lambda: parse_double("inf"),
+                     lambda: parse_double("1_0"),
+                     lambda: parse_double(" 10"),
+                     lambda: parse_double("1e999"),
+                     lambda: parse_int("1_0"),
+                     lambda: parse_int("٣"),
+                     lambda: manager_op(True, 0),
+                     lambda: manager_op(0x612D2A0, True),
+                     lambda: manager_op(0x612D2A0, 1.0),
+                     lambda: manager_op(0x1234, 0),
+                     lambda: create("bloomfilter:10", slot=[]),
+                     lambda: create(b"bloomfilter:10"),
+                     lambda: Policy("P", 0x20, 0x1000, bits=True),
+                     lambda: Policy("P", 0x20, 0x1000, bits=10 ** 400),
+                     lambda: manager_op(0x612D2A0, 1, functor=True),
+                     lambda: manager_op(0x612D2A0, 1, functor="f"),
+                     lambda: FactoryEntry(
+                         1, "x", "abc", [], 0x612D2A0, 0x612DE10, "s",
+                         "P", 0x20, 0x64D4AF0, "T", None),
+                     lambda: FactoryEntry(
+                         1, "x", ["x"], ":false", 0x612D2A0, 0x612DE10,
+                         "s", "P", 0x20, 0x64D4AF0, "T", None)):
+            with self.assertRaises(ValueError):
+                make()
+        # Signed-dword wrap and a refused create leave slot untouched.
+        self.assertEqual(parse_int("4294967297"), 1)
+        self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_CLONE,
+                                     functor="unread"))
+        slot = {"policy": "old"}
+        with self.assertRaises(ValueError):
+            create("bloomfilter:nan", slot=slot)
+        self.assertEqual(slot, {"policy": "old"})
 
 
 if __name__ == "__main__":

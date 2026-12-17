@@ -10,11 +10,10 @@ and returns one 32-bit value. In order:
    The acquire callee is opaque here; what is pinned is that it
    receives exactly that member, and that the matching release
    call below receives the same member.
-2. Select an element pointer P. Load A = qword at owner +0xb50
-   and compare it with the qword at owner +0xb58:
+2. Select an element pointer P. Load A at owner +0xb50 and E
+   at +0xb68, then compare A with the qword at +0xb58:
    - A != [owner +0xb58]: P = qword at (A - 0x18).
-   - A == [owner +0xb58]: load E = qword at owner +0xb68,
-     then P = qword at ([E - 8] + 0x200 - 0x18).
+   - A == [owner +0xb58]: P = qword at ([E - 8] + 0x200 - 0x18).
 3. Convert: call 0x5f03b40 with P. That callee is only 16 bytes
    and is pinned end to end: it loads Q = qword at P and
    returns (Q with its low byte replaced by 1 when the qword
@@ -28,8 +27,9 @@ and returns one 32-bit value. In order:
    The exception path (landing-pad entry at 0x5d52cdc, inside
    the routine FDE range) releases the same member and then
    resumes unwinding via the cleanup block at 0x5d52c70; it is
-   documented here, not modelled, because the model has no
-   unwinding.
+   modelled for an unwind from the conversion call at 0x5d52cb7.
+   The caller has no landing pad for acquisition or selection.
+   Missing memory is a model input error, outside C++ unwinding.
 
 The routine writes nothing to the owner object itself: every
 write it performs is to its own stack frame. No removal or
@@ -58,19 +58,34 @@ CONVERT_ROUTINE = 0x5F03B40
 RELEASE_ROUTINE = 0x60D52F0
 CLEANUP_BLOCK = 0x5D52C70
 LANDING_PAD = 0x5D52CDC
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+class _UnmappedAddress(ValueError):
+    """A missing input qword stops the trace at that read."""
 
 
 def _load(memory, address):
     try:
-        return memory[address]
+        return _exact(memory[address], "memory qword") & MASK64
     except KeyError:
-        raise ValueError("dereference of an unmapped address %#x" % address)
+        raise _UnmappedAddress("dereference of an unmapped address %#x" % address)
 
 
 def predicate_value(memory, element_pointer):
     """The pinned 0x5f03b40 computation for one element pointer."""
-    target = _load(memory, element_pointer)
-    field = _load(memory, target + PREDICATE_FIELD_OFFSET)
+    # The element pointer, the target Q and the +0x58 field are
+    # all qwords, so read each at 64-bit width: a field value of
+    # 2**64 is the qword 0 (flag set), and bits above bit 63 of
+    # Q do not move the +0x58 read.
+    target = _load(memory, _exact(element_pointer, "element pointer")
+                   & MASK64)
+    field = _load(memory, (target + PREDICATE_FIELD_OFFSET) & MASK64)
     flag = 1 if field == 0 else 0
     return ((target & 0xFFFFFFFF) & 0xFFFFFF00) | flag, target
 
@@ -94,14 +109,26 @@ def guarded_convert(owner, memory, events=None):
     mutex = owner["mutex_0x9c8"]
     if events is not None:
         events.append(("acquire", mutex))
-    first = owner["slot_0xb50"]
-    second = owner["slot_0xb58"]
-    if first != second:
-        element_pointer = _load(memory, first - 0x18)
-    else:
-        end_slot = _load(memory, owner["slot_0xb68"] - 8)
-        element_pointer = _load(memory, end_slot + 0x200 - 0x18)
-    result, target = predicate_value(memory, element_pointer)
+    # The +0xb50/+0xb58/+0xb68 slots hold qwords, so compare
+    # and do the address arithmetic at 64-bit width: slot
+    # values that differ only above bit 63 are the same qword
+    # and take the equal branch.
+    first = _exact(owner["slot_0xb50"], "slot 0xb50") & MASK64
+    end = _exact(owner["slot_0xb68"], "slot 0xb68") & MASK64
+    second = _exact(owner["slot_0xb58"], "slot 0xb58") & MASK64
+    if first == second:
+        first = (_load(memory, (end - 8) & MASK64) + 0x200) & MASK64
+    element_pointer = _load(memory, first - 24 & MASK64) & MASK64
+    try:
+        result, target = predicate_value(memory, element_pointer)
+    except _UnmappedAddress:
+        raise
+    except Exception:
+        # Landing pad 0x5d52cdc -> cleanup 0x5d52c70: release
+        # the same +0x9c8 member, then resume unwinding.
+        if events is not None:
+            events.append(("release", mutex))
+        raise
     if events is not None:
         events.append(("convert", element_pointer, target))
         events.append(("release", mutex))

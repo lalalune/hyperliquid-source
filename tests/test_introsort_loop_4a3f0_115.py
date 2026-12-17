@@ -76,9 +76,17 @@ class IntrosortLoopTest(unittest.TestCase):
         out = introsort_loop(pairs, 0)
         self.assertEqual(out, sorted(pairs))
 
-    def test_qword_guard(self):
+    def test_qword_native_width(self):
+        # Elements are raw qword pairs: wide values are read by
+        # their low qword, in small ranges and through the loop.
+        self.assertEqual(introsort_loop([(1 << 64, -1)], 0),
+                         [(0, U64)])
+        pairs = [((1 << 64) + i, i) for i in range(20, 0, -1)]
+        out = introsort_loop(pairs, 0)
+        self.assertEqual(sorted(out),
+                         sorted((i, i) for i in range(20, 0, -1)))
         with self.assertRaises(ValueError):
-            introsort_loop([(1 << 64, 0)] * 20, 0)
+            introsort_loop([(True, 0)] * 20, 0)
 
 
 class MedianToFirstTest(unittest.TestCase):

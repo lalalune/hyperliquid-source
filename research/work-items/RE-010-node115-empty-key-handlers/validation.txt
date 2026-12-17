@@ -1,0 +1,49 @@
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+python3 research/work-items/RE-010-node115-empty-key-handlers/verify.py --deps work/re010-identity/htarget/release/deps
+ 5 claim_rewards   0x2c03ed0 -> 0x2bfb830  raw 1097/1151, non-relocation 1095/1095
+17 cvalidator      0x2c0f350 -> 0x2c77640  raw 1149/1202, non-relocation 1146/1146
+28 spot_user       0x2c12c10 -> 0x2ceb570  raw 1058/1109, non-relocation 1053/1053
+64 reassess_fees   0x2c116b0 -> 0x2bed270  raw 1023/1079, non-relocation 1019/1019
+72 agent_enable    0x2c1e920 -> 0x2c767d0  raw 1131/1182, non-relocation 1126/1126
+78 agent_set       0x2c15660 -> 0x2c767d0  raw 1183/1234, non-relocation 1178/1178
+72 inner_enable    0x2668e80 -> 0x2c767d0  raw 146/149, non-relocation 145/145
+78 inner_set       0x2399970 -> 0x2c767d0  raw 144/147, non-relocation 143/143
+8 matched bodies {'bytes': 7253, 'raw_equal_bytes': 6931, 'non_relocation_bytes': 6905, 'relocation_bytes': 348}
+python3 research/work-items/RE-010-node115-empty-key-handlers/verify.py --deps work/re010-dispatch/probe-1/release/deps
+ 5 claim_rewards   0x2c03ed0 -> 0x2bfb830  raw 1097/1151, non-relocation 1095/1095
+17 cvalidator      0x2c0f350 -> 0x2c77640  raw 1149/1202, non-relocation 1146/1146
+28 spot_user       0x2c12c10 -> 0x2ceb570  raw 1058/1109, non-relocation 1053/1053
+64 reassess_fees   0x2c116b0 -> 0x2bed270  raw 1023/1079, non-relocation 1019/1019
+72 agent_enable    0x2c1e920 -> 0x2c767d0  raw 1131/1182, non-relocation 1126/1126
+78 agent_set       0x2c15660 -> 0x2c767d0  raw 1183/1234, non-relocation 1178/1178
+72 inner_enable    0x2668e80 -> 0x2c767d0  raw 146/149, non-relocation 145/145
+78 inner_set       0x2399970 -> 0x2c767d0  raw 144/147, non-relocation 143/143
+8 matched bodies {'bytes': 7253, 'raw_equal_bytes': 6931, 'non_relocation_bytes': 6905, 'relocation_bytes': 348}
+python3 -m unittest -v tests.test_action_dispatch_empty_key_115
+test_argument_width_mode_and_fee_constant (tests.test_action_dispatch_empty_key_115.EmptyKeyHandlers.test_argument_width_mode_and_fee_constant) ... ok
+test_every_reference_is_bound (tests.test_action_dispatch_empty_key_115.EmptyKeyHandlers.test_every_reference_is_bound) ... ok
+test_exact_boundaries_and_bindings (tests.test_action_dispatch_empty_key_115.EmptyKeyHandlers.test_exact_boundaries_and_bindings) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.491s
+
+OK
+ 5 claim_rewards   0x2c03ed0 -> 0x2bfb830  raw 1097/1151, non-relocation 1095/1095
+17 cvalidator      0x2c0f350 -> 0x2c77640  raw 1149/1202, non-relocation 1146/1146
+28 spot_user       0x2c12c10 -> 0x2ceb570  raw 1058/1109, non-relocation 1053/1053
+64 reassess_fees   0x2c116b0 -> 0x2bed270  raw 1023/1079, non-relocation 1019/1019
+72 agent_enable    0x2c1e920 -> 0x2c767d0  raw 1131/1182, non-relocation 1126/1126
+78 agent_set       0x2c15660 -> 0x2c767d0  raw 1183/1234, non-relocation 1178/1178
+72 inner_enable    0x2668e80 -> 0x2c767d0  raw 146/149, non-relocation 145/145
+78 inner_set       0x2399970 -> 0x2c767d0  raw 144/147, non-relocation 143/143
+8 matched bodies {'bytes': 7253, 'raw_equal_bytes': 6931, 'non_relocation_bytes': 6905, 'relocation_bytes': 348}

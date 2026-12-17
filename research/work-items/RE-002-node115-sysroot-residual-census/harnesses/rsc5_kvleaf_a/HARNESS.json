@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_kvleaf_a",
+ "bin_crate": "hl_rsc5_kvleaf_a_bin",
+ "harness_crates": [
+  "hl_rsc5_kvleaf_a_lib",
+  "hl_rsc5_kvleaf_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc5_kvleaf_a_bin",
+ "description": "kvleaf round 5: BTreeMap/BTreeSet from_iter (vec::IntoIter -> DedupSortedIter -> bulk_push) for K/V solved from #115 node offsets, compare order and niche values, incl. derive-only standin keys (a u64-tag enum with a Result payload, a {u32,u64} struct whose fields rustc reorders, an enum {B, A(bool)}); the cr instances also call BTreeMap::remove (and sr::<&i32> calls BTreeSet::remove) on the same K/V so that bulk_steal_left stays out of line as in #115; default codegen-units.",
+ "build_minutes": 1
+}

@@ -89,9 +89,26 @@ def test_varint():
         check(dec == (v, len(m.encode_varint32(v))),
               "varint roundtrip %#x" % v)
     check(m.decode_varint32(b"\x80\x01", 0) == (0x80, 2), "decode 0x80")
-    check(m.decode_varint32(b"\xff\xff\xff\xff\x7f", 0) is None
-          or m.decode_varint32(b"\xff\xff\xff\xff\x7f", 0)[0] == 0x7FFFFFFFF,
-          "decode max 5 bytes")
+    # The decoder accumulates in r8d/edi and stores a dword
+    # (mov %edi,(%rdx) at 0x61bd52e), so bits above bit 31
+    # of a 5-byte encoding are dropped, not returned.
+    check(m.decode_varint32(b"\xff\xff\xff\xff\x7f", 0)
+          == (0xFFFFFFFF, 5), "decode max 5 bytes dword")
+    check(m.decode_varint32(b"\x80\x80\x80\x80\x10", 0) == (0, 5),
+          "decode 0x10<<28 truncates to dword 0")
+    check(m.parse_key_length(b"\x80\x80\x80\x80\x10", 0) == (0, 5),
+          "key len corrupt prefix truncates to dword")
+    # The encoder takes its value in esi (all compares/shifts
+    # are 32-bit), so the input is read at dword width.
+    check(m.encode_varint32(0xFFFFFFFF) == b"\xff\xff\xff\xff\x0f",
+          "varint encode u32 max")
+    check(m.encode_varint32(2**32 + 5) == b"\x05",
+          "varint encode reads esi width")
+    check(m.encode_varint32(-1) == b"\xff\xff\xff\xff\x0f",
+          "varint encode all-ones dword")
+    check(m.varint_len(0xFFFFFFFF) == 5, "varint_len u32 max")
+    check(m.varint_len(2**32 + 5) == 1, "varint_len reads esi width")
+    check(m.varint_len(-1) == 5, "varint_len all-ones dword")
     check(m.decode_varint32(b"\x80", 0, 1) is None, "decode hits limit")
     check(m.decode_varint32(b"\xff\xff\xff\xff\xff\x01", 0) is None,
           "decode shift overflow")

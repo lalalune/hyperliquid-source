@@ -41,8 +41,14 @@ def digest(data):
 
 def model(capacity, head, length):
     """Raw register result for valid u64 input words, with wrapping arithmetic."""
-    if any(not isinstance(x, int) or not 0 <= x <= MASK for x in (capacity, head, length)):
+    # Exact ints only: an int subclass can override __and__ so the qword
+    # masking below reads a different word than the one spelled, aliasing
+    # another (capacity, head, length) triple's register result.
+    if any(type(x) is not int for x in (capacity, head, length)):
         raise ValueError('inputs must be u64')
+    # All three inputs are qword fields/registers (mov rcx,[rdi+0x18],
+    # mov rsi,[rdi], mov rdi,[rdi+0x10]): read at native qword width.
+    capacity, head, length = capacity & MASK, head & MASK, length & MASK
     if length == 0:
         return (1, 0)
     distance = (capacity - head + (0 if head < capacity else capacity)) & MASK

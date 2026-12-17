@@ -1,0 +1,309 @@
+RE-008 offline run excerpts, node #115. Local repository path replaced with a dot.
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ make doctor (selected)
+      "version": "Python 3.14.10",
+  "captured_binaries_executed": false
+$ make verify (before changes)
+python3 tools/verify_packets.py
+Verified 5694 evidence-packet manifests and 38414 entries (0 grandfathered rows reference no committed file).
+$ make test (earlier failure and latest running file at capture)
+ERROR: test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_collections_monomorph_census_115.py", line 41, in test_verify_packet_end_to_end
+    self.mod.verify(rebuild=False)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "./research/work-items/RE-002-node115-collections-monomorph-census/census.py", line 494, in verify
+    raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+SystemExit: Window node115-coll-w12-1695f80 (0x1695f80..0x169600e) overlaps occupied windows
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.411s
+
+[405/1793] test_fee_schedule_post_static.py
+$ python3 -B research/work-items/RE-002-node115-collections-monomorph-census/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 40m 07s
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=True
+$ cargo +1.95.0 build --manifest-path research/work-items/RE-002-node115-collections-monomorph-census/harness/Cargo.toml --release --target x86_64-unknown-linux-gnu --offline --locked (RUSTFLAGS=-C save-temps)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_w12_coll_bin v0.0.0 (./research/work-items/RE-002-node115-collections-monomorph-census/harness/bin_coll)
+    Finished `release` profile [optimized] target(s) in 34m 09s
+$ python3 -B research/work-items/RE-008-node115-consensus-signing-bindings/verify.py --collections-deps work/re008-close/deps/x86_64-unknown-linux-gnu/release/deps
+hl_w12_coll_bin-bc2e40ff726f4a14.hl_w12_coll_lib-d3d0f9eae3c2fedd.hl_w12_coll_lib.2f0f3833c88a29be-cgu.15.rcgu.o.rcgu.o _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE.llvm.10819490856702020286 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778
++111 _rjem_rallocx 0x64df580 -> 0x635a790
++125 _rjem_realloc 0x64df588 -> 0x635a7a0
++168 _rjem_mallocx 0x64df590 -> 0x63577f0
++179 _rjem_malloc 0x64df480 -> 0x6355830
+0x59681d0 signature 354/354 9 sites exact at fixed VAs
+0x5827e70 ring 385/385 3 sites exact at fixed VAs
+0x5826dc0 inner_ring 385/385 3 sites exact at fixed VAs
+0x5826c70 ring_size 335/335 4 sites exact at fixed VAs
+0x5826b20 inner_ring_size 335/335 4 sites exact at fixed VAs
+0x5821f30 word 422/422 5 sites exact at fixed VAs
+0x5200190 tree_size 743/761 7 sites flow only
+0x542d860 set_size 658/676 7 sites flow only
+0x51ff790 tree 763/781 7 sites flow only
+0x542d2c0 keys 703/721 6 sites flow only
+0x5b5b360 peer 175/175 4 sites exact at fixed VAs
+0x5b561e0 status 311/311 6 sites exact at fixed VAs
+0x5b56070 status_size 363/363 8 sites exact at fixed VAs
+0x5b5c1c0 snapshot_size 259/259 6 sites exact at fixed VAs
+0x4e05ad0 snapshot 317/317 5 sites exact at fixed VAs
+0x59cdf40 inner 250/250 4 sites exact at fixed VAs
+0x4e057e0 pair 343/343 5 sites exact at fixed VAs
+0x4e059d0 pair_size 242/242 5 sites exact at fixed VAs
+0x5822910 compact 640/640 7 sites exact at fixed VAs
+0x5822b90 compact_size 180/180 2 sites exact at fixed VAs
+0x58220e0 word_size 119/119 2 sites exact at fixed VAs
+0x58221e0 address 118/118 1 sites exact at fixed VAs
+0x58223a0 address_size 43/43 2 sites exact at fixed VAs
+19/23 equal extents, 5576 bytes, 85 resolved operands in equal extents
+6/8 equal extents, 2216 bytes, 28 resolved operands in equal extents
+PASS: two builds, target FDEs, operand and branch controls, 3 Locations, 7 slots, 2 allocation helpers
+$ python3 -B research/work-items/RE-008-node115-consensus-signing-bindings/references.py
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+$ rustc +1.95.0 --test --edition 2021 -Copt-level=3 -Coverflow-checks=yes research/work-items/RE-008-node115-consensus-signing-bindings/cases.rs -o work/re008-close/test-cases
+$ work/re008-close/test-cases
+
+running 4 tests
+test all_optional_fields_and_wrapped_deques ... ok
+test peer_and_signature ... ok
+test checked_size_overflow - should panic ... ok
+test multiple_tree_levels_sorted_and_counted ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-008-node115-consensus-signing/verify.py
+write_peer 0x5b5b360 175 175 159 qualified
+write_status 0x5b561e0 311 311 287 qualified
+count_status 0x5b56070 363 363 335 qualified
+count_snapshot 0x5b5c1c0 259 259 237 qualified
+write_ring 0x5827e70 385 385 118 unmatched
+write_tree 0x51ff790 763 781 - unmatched
+write_set 0x542d2c0 703 721 - unmatched
+write_signature 0x59681d0 304 354 - unmatched
+business 27 extents 95957 bytes, registered bounds ['0x4d3e1a0', '0x5a71e20']
+Location 54 extents 213310 bytes, registered bounds ['0x4d3e1a0', '0x5a71e20']
+Verified a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds, 24 checked relocation operands, 8 mutation controls
+exit=0
+Initial catalogue and manifest failures during changes (excerpts)
+ERROR: test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 2621409 (char 2621408)
+ERROR: test_rustc_195_std_windows_are_relocation_qualified_dependencies (tests.test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 22282178 (char 22282177)
+ERROR: test_vendored_crate_windows_are_own_crate_dependencies (tests.test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 22544297 (char 22544296)
+ERROR: test_wrong_owner_target_and_changed_evidence_rejected (tests.test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 22806452 (char 22806451)
+ERROR: test_verify_packet_end_to_end (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 24903659 (char 24903658)
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: False is not true
+    raise ValueError(message)
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-time-errors/records.json
+make: *** [Makefile:32: catalogue-check] Error 1
+exit=2
+verify_packets: Packet file digest mismatch: README.md
+make: *** [Makefile:14: verify] Error 1
+exit=2
+$ python3 -B research/work-items/RE-009-node115-abci-checkpoint-execution/verify.py (before and after identifier correction)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+history pair 1868 bytes each, 55 PC-relative fields each, insert / 7 + 43 steps / split verified
+ABCI windows 104 diagnostic FDEs 41 both 15
+{'anchored_bytes': 89230, 'both_aligned_bytes': 7854, 'bytes': 27109, 'extent_mismatches': 3, 'masked': 903, 'no_source_mask': 1930, 'raw_equal': 0, 'raw_equal_bytes': 23698, 'relocation_bytes': 3612, 'relocation_qualified': 101, 'unequal_target_bytes': 1545}
+restore opcode corruption rejected, masked operand corruption detected by destination readback
+ranges 130 0e2a46f7f2ef39282422041a93a1aa4de86b85e9b02fdbc2d451d1cfdc3d21d2
+operands 2833 96d274aecf9f3dd08bc0ff1e087f04662573f92088087a0ed284205900d313e9
+destinations 824 495573c840a8ffba77f0416485c02c89a574237be182a1e3305766daf3d35a66
+history 110 4e261b554bc4e0ab729d3390dd87e4deec2a7926d7a5812ec4ecc7c4b21ba533
+instructions 752 b45759850404d8d3ce926a21c3b99fecea6bfc066e5eea629f5b950a0a95745d
+node115-abci-restore-unwrap-564a680
+Updated registry ID and two pinned references
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+history pair 1868 bytes each, 55 PC-relative fields each, insert / 7 + 43 steps / split verified
+ABCI windows 104 diagnostic FDEs 41 both 15
+{'anchored_bytes': 89230, 'both_aligned_bytes': 7854, 'bytes': 27109, 'extent_mismatches': 3, 'masked': 903, 'no_source_mask': 1930, 'raw_equal': 0, 'raw_equal_bytes': 23698, 'relocation_bytes': 3612, 'relocation_qualified': 101, 'unequal_target_bytes': 1545}
+restore opcode corruption rejected, masked operand corruption detected by destination readback
+ranges 130 7f6606cafc429bdd15d9368aa19b93ef1799ef11dd3ad97b5d02f1585766241d
+operands 2833 96d274aecf9f3dd08bc0ff1e087f04662573f92088087a0ed284205900d313e9
+destinations 824 ebc6f36da690b8fe81e76e5ebbedb340b2cc762435a0c81dcfbac8438b4985e4
+history 110 4e261b554bc4e0ab729d3390dd87e4deec2a7926d7a5812ec4ecc7c4b21ba533
+instructions 752 b45759850404d8d3ce926a21c3b99fecea6bfc066e5eea629f5b950a0a95745d
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Temporary snapshot failure during the subsequent rerun
+AssertionError: "belongs to another target" does not match "Missing/external byte evidence"
+$ TMPDIR=/dev/shm python3 -B -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115
+test_all_scope_is_node115_with_no_unearned_gates (tests.test_node115_catalogue.CatalogueTests.test_all_scope_is_node115_with_no_unearned_gates) ... ok
+test_census_relaxed_match_uses_the_comparator_rule (tests.test_node115_catalogue.CatalogueTests.test_census_relaxed_match_uses_the_comparator_rule) ... ok
+test_census_relocation_pointer_must_name_the_window_record (tests.test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+test_completed_gate_requires_evidence (tests.test_node115_catalogue.CatalogueTests.test_completed_gate_requires_evidence) ... ok
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite (tests.test_node115_catalogue.CatalogueTests.test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite) ... ok
+test_index_coverage_counts_coincident_starts_independently_of_the_end (tests.test_node115_catalogue.CatalogueTests.test_index_coverage_counts_coincident_starts_independently_of_the_end) ... ok
+test_multi_copy_windows_are_native_and_fully_explained (tests.test_node115_catalogue.CatalogueTests.test_multi_copy_windows_are_native_and_fully_explained) ... ok
+test_old_target_cannot_enter_generated_scope (tests.test_node115_catalogue.CatalogueTests.test_old_target_cannot_enter_generated_scope) ... ok
+test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes (tests.test_node115_catalogue.CatalogueTests.test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes) ... ok
+test_relocation_field_rejections_cannot_widen_credit (tests.test_node115_catalogue.CatalogueTests.test_relocation_field_rejections_cannot_widen_credit) ... ok
+test_rustc_195_std_windows_are_relocation_qualified_dependencies (tests.test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies) ... ok
+test_vendored_crate_windows_are_own_crate_dependencies (tests.test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies) ... ok
+test_wrong_owner_target_and_changed_evidence_rejected (tests.test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 27.423s
+
+OK
+$ python3 -B -m unittest -v tests.test_collections_monomorph_census_115 tests.test_consensus_bincode_encode_byte_matches_115 tests.test_consensus_closure_115
+test_harness_forbid_unsafe_and_zero_drop_glue (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_harness_forbid_unsafe_and_zero_drop_glue) ... ok
+test_manifest_and_licenses (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_negative_controls_rejected) ... ok
+test_reserve_helper_references_cannot_hide_conflicting_claims (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_reserve_helper_references_cannot_hide_conflicting_claims) ... ok
+test_verify_packet_end_to_end (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end) ... ok
+test_live_verify_self_test (tests.test_consensus_bincode_encode_byte_matches_115.TestConsensusBincodeEncodeByteMatches115.test_live_verify_self_test) ... ok
+test_manifest_and_summary (tests.test_consensus_bincode_encode_byte_matches_115.TestConsensusBincodeEncodeByteMatches115.test_manifest_and_summary) ... ok
+test_manifest_and_inventory_counts (tests.test_consensus_closure_115.TestConsensusClosure115.test_manifest_and_inventory_counts) ... ok
+test_verifier_self_test (tests.test_consensus_closure_115.TestConsensusClosure115.test_verifier_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 17.958s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+$ python3 -B -m unittest discover -s tests -p 'test_*consensus*.py' -v
+test_wrong_target (test_node115_consensus_timer_conversion.ConsensusTimerConversionTests.test_wrong_target) ... ok
+
+----------------------------------------------------------------------
+Ran 186 tests in 302.104s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.68s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.96s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 0.04s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.47s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-consensus/Cargo.toml --all-targets -- -D warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.01s
+exit=0
+Downstream check with the deliberately empty package cache
+cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+error: no matching package named `rust_decimal` found
+location searched: crates.io index
+required by package `action-dispatch v0.1.0 (./src/action-dispatch)`
+    ... which satisfies path dependency `action-dispatch` (locked to 0.1.0) of package `hl-node v0.1.0 (./src/hl-node)`
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml (local Cargo cache with locked registry dependencies)
+    Checking net-utils v0.1.0 (./src/net-utils)
+    Checking node-runtime v0.1.0 (./src/node-runtime)
+    Checking hl-node v0.1.0 (./src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6m 35s
+make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+exit=0
+$ make verify (retry)
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5706 evidence-packet manifests and 38555 entries (0 grandfathered rows reference no committed file).
+0
+Later concurrent registry update and failure of pinned totals
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+AssertionError: 4589 != 4575
+AssertionError: Tuples differ: (4589, 1306090) != (4575, 1302161)
+Ran 17 tests in 32.775s
+FAILED (failures=2)
+measured 4589 1306090
+node115-abci-hash-writer-bridge-2bb37c0 -> node115-fp-abci-hash-writer-bridge-2bb37c0
+node115-abci-hash-writer-bridge-548d8c0 -> node115-fp-abci-hash-writer-bridge-548d8c0
+node115-abci-hash-writer-bridge-548dad0 -> node115-fp-abci-hash-writer-bridge-548dad0
+node115-abci-reduction-node-drop-2c9f3b0 -> node115-fp-abci-reduction-node-drop-2c9f3b0
+node115-abci-reduction-node-drop-563a8e0 -> node115-fp-abci-reduction-node-drop-563a8e0
+node115-abci-reduction-row-drop-2312020 -> node115-fp-abci-reduction-row-drop-2312020
+node115-abci-reduction-row-drop-5b26420 -> node115-fp-abci-reduction-row-drop-5b26420
+node115-abci-batch-iterator-next-229b760 -> node115-fp-abci-batch-iterator-next-229b760
+node115-abci-batch-input-vector-drop-22fc7f0 -> node115-fp-abci-batch-input-vector-drop-22fc7f0
+node115-abci-batch-input-vector-drop-5623030 -> node115-fp-abci-batch-input-vector-drop-5623030
+node115-abci-batch-output-vector-drop-2305400 -> node115-fp-abci-batch-output-vector-drop-2305400
+node115-abci-batch-output-vector-drop-5b16ef0 -> node115-fp-abci-batch-output-vector-drop-5b16ef0
+$ python3 -B research/work-items/RE-009-node115-abci-checkpoint-execution/verify.py (identical before and after successor ID update)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+history pair 1868 bytes each, 55 PC-relative fields each, insert / 7 + 43 steps / split verified
+ABCI windows 104 diagnostic FDEs 41 both 15
+{'anchored_bytes': 89230, 'both_aligned_bytes': 7854, 'bytes': 27109, 'extent_mismatches': 3, 'masked': 903, 'no_source_mask': 1930, 'raw_equal': 0, 'raw_equal_bytes': 23698, 'relocation_bytes': 3612, 'relocation_qualified': 101, 'unequal_target_bytes': 1545}
+restore opcode corruption rejected, masked operand corruption detected by destination readback
+ranges 130 7f6606cafc429bdd15d9368aa19b93ef1799ef11dd3ad97b5d02f1585766241d
+operands 2833 96d274aecf9f3dd08bc0ff1e087f04662573f92088087a0ed284205900d313e9
+destinations 824 ebc6f36da690b8fe81e76e5ebbedb340b2cc762435a0c81dcfbac8438b4985e4
+history 110 4e261b554bc4e0ab729d3390dd87e4deec2a7926d7a5812ec4ecc7c4b21ba533
+instructions 752 b45759850404d8d3ce926a21c3b99fecea6bfc066e5eea629f5b950a0a95745d
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ TMPDIR=/dev/shm python3 -B -m unittest tests.test_first_party_byte_census_115 tests.test_node115_catalogue
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 20.965s
+
+OK
+Rechecked references and writer builds after catalogue update
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+19/23 equal extents, 5576 bytes, 85 resolved operands in equal extents
+6/8 equal extents, 2216 bytes, 28 resolved operands in equal extents
+PASS: two builds, target FDEs, operand and branch controls, 3 Locations, 7 slots, 2 allocation helpers

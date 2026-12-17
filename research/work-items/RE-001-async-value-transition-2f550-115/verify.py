@@ -40,6 +40,7 @@ DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WINDOWS = [
     ("main.txt", 0x5A2F550, 0x5A2F661),
     ("helper.txt", 0x5A2F760, 0x5A2FA70),
+    ("slot.txt", 0x5A55E70, 0x5A55EE2),
     ("release.txt", 0x5A52490, 0x5A52518),
     ("guard_completion.txt", 0x1681E60, 0x1681E7A),
     ("guard_panicking.txt", 0x1681E80, 0x1681E9A),
@@ -69,11 +70,19 @@ SPOT_BYTES = {
     0x5A2F57E: "660f2ec1",
     0x5A2F590: "c6838800000000",
     0x5A2F59E: "e8bd010000",
+    0x5A2F5A3: "84c0",
     0x5A2F5C7: "f048ff08",
     0x5A2F5E8: "e8a32e0200",
     0x5A2F5EF: "4088ab90000000",
     0x5A2F608: "ff15521dab00",
     0x5A2F615: "ff154d1dab00",
+    0x5A2F627: "eb23",
+    0x5A2F632: "c6839000000002",
+    0x5A2F647: "e824680200",
+    0x5A2F64C: "c6839000000002",
+    0x5A55E74: "807f7803",
+    0x5A55EC0: "e9cbc5ffff",
+    0x5A55ECF: "e8bcc5ffff",
     0x5A2F656: "e8f5139c00",
     0x5A2F760: "55",
     0x5A2F773: "0fb64778",
@@ -116,7 +125,7 @@ def check_manifest():
                 "helper.txt", "release.txt", "guard_completion.txt",
                 "guard_panicking.txt", "caller.txt", "frames.txt",
                 "relocations.txt", "callers.tsv", "export_excerpts.py",
-                "census.py", "verify.py"}
+                "census.py", "verify.py", "slot.txt"}
     if seen != expected:
         fail("manifest file set mismatch: %s" % sorted(seen))
 
@@ -289,8 +298,48 @@ def check_census():
                  % (site, caller, a, b))
 
 
+def exception_records():
+    """Resolve all calls in the transition and slot drop against their LSDAs."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from abci_preflight_result115 import parse_lsda, read_va
+    from elf_index import sections
+    from fde_extents import fde_extents
+
+    data = BINARY.read_bytes()
+    secs = sections(data)
+    frames = fde_extents(data)[1]
+    result = {}
+    for name, start, end, fde, lsda, header, count in (
+        ("main.txt", 0x5A2F550, 0x5A2F661, 0x13A1D3C, 0x3E3E50, "ff9b31012b", 12),
+        ("slot.txt", 0x5A55E70, 0x5A55EE2, 0x13A887C, 0x3E774C, "ff9b150110", 5),
+    ):
+        frame, = (f for f in frames if f["start"] == start)
+        if (frame["end"], frame["fde"], frame["lsda"]) != (end, fde, lsda):
+            fail("unexpected frame for %s" % name)
+        # Both type offsets and call-site lengths fit in a single ULEB byte.
+        prefix = bytes.fromhex(header)
+        table = read_va(data, secs, lsda, 3 + prefix[2])
+        actions = table[5 + prefix[4]:]
+        if table[:5] != prefix or actions != b"\x7f\x00".ljust(len(actions), b"\0"):
+            fail("unexpected LSDA header or action for %s" % name)
+        calls = {a: a + len(raw) for a, raw in parse_excerpt((PACKET / name).read_text())
+                 if raw[0] == 0xE8 or raw.startswith(b"\xff\x15")}
+        rows = []
+        for lo, hi, pad, action, raw in parse_lsda(table, 0, start, end):
+            sites = [hex(a) for a, after in calls.items() if lo <= a and after <= hi]
+            rows.append(dict(start=hex(lo), end=hex(hi), landing=hex(pad) if pad else None,
+                             action=action, sites=sites, raw=raw))
+        if len(calls) != count or sum(len(r["sites"]) for r in rows) != count:
+            fail("unmapped call in %s" % name)
+        result[hex(start)] = dict(fde=hex(fde), lsda=hex(lsda), raw=table.hex(), rows=rows)
+    return result
+
+
 def check_records():
     records = json.loads((PACKET / "records.json").read_text())
+    if records["exceptions"] != exception_records():
+        fail("transition or slot cleanup exception map")
+    print("transition and slot drop: 12 LSDA rows covering 17 calls")
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:

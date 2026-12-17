@@ -23,6 +23,14 @@ here: the model carries the Slice, it does not name it.
 
 NULL_STUB = "null_stub_0x5eba930"
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
+
 # The slot-0x18 canonical (the null-returning stub). A table reader
 # whose slot 0x18 is this stub has no range tombstones to consult:
 # CuckooTableReader (vtable 0x64d5e90) and PlainTableReader (vtable
@@ -73,8 +81,10 @@ class FragmentedTombstoneIterator:
             return (0, None, None)
         if self.fragment.start_key > user_key:
             return (0, None, None)
-        for i, seq in enumerate(self.fragment.seqnums):
-            if seq <= self.read_seq:
+        read_seq = _qword(self.read_seq, "read_seq")
+        for i, raw_seq in enumerate(self.fragment.seqnums):
+            seq = _qword(raw_seq, "seqnum")
+            if seq <= read_seq:
                 self.seq_index = i
                 return (seq, i, self.fragment)
         return (0, None, self.fragment)
@@ -96,7 +106,7 @@ class CachedTombstoneState:
     null) and the has-covering-key flag byte (+0x198)."""
 
     def __init__(self, max_seqnum=0, covering_key=None):
-        self.max_seqnum = max_seqnum
+        self.max_seqnum = _qword(max_seqnum, "max_seqnum")
         self.covering_key = covering_key  # None models a null string slot
         self.has_covering_key = False
 
@@ -104,6 +114,8 @@ class CachedTombstoneState:
         """Raise the cached max iff new_max is strictly greater; on a
         raise, refresh the covering-key string when the slot is
         non-null and set the flag byte. Returns True on a raise."""
+        new_max = _qword(new_max, "new_max")
+        self.max_seqnum = _qword(self.max_seqnum, "max_seqnum")
         if new_max <= self.max_seqnum:
             return False
         self.max_seqnum = new_max
@@ -138,8 +150,11 @@ def update_range_tombstone_seqnums(levels, skip_mask, slot_0x18,
     iterator = slot_0x18(receiver, options)
     if iterator is None:
         return (0, False)
+    skip_mask = _qword(skip_mask, "skip_mask")
     updated = 0
     for level_index, state, level_key in levels:
+        if type(level_index) is not int or level_index < 0:
+            raise ValueError("level_index must be an exact unsigned integer")
         if (skip_mask >> level_index) & 1:
             continue
         max_seq, _, _ = iterator.max_covering_seqnum(level_key)
@@ -166,7 +181,9 @@ def table_cache_get_tombstone_gate(state, user_key, skip_tombstones,
     """
     if state is None:
         return (False, False)
-    if skip_tombstones:
+    if not isinstance(skip_tombstones, int):
+        raise ValueError("skip flag must be an exact integer")
+    if skip_tombstones & 0xFF:
         return (False, False)
     if slot_0x18 == NULL_STUB:
         return (False, False)
@@ -183,4 +200,8 @@ def covering_key_index(seq_ptr_offset, seq_base_offset):
     key-array entry for the returned seqnum:
     (seq_ptr - seq_base) >> 3 gives the seqnum index; the entry is
     the 16-byte Slice at key_base + index * 16."""
+    seq_ptr_offset = _qword(seq_ptr_offset, "seq_ptr_offset")
+    seq_base_offset = _qword(seq_base_offset, "seq_base_offset")
+    if seq_ptr_offset < seq_base_offset:
+        raise ValueError("seq pointer is below the seqnum base")
     return (seq_ptr_offset - seq_base_offset) >> 3

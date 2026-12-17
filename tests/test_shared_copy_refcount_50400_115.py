@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from shared_copy_refcount_50400_115 import (  # noqa: E402
-    copy_shared, make_source)
+    copy_shared, copy_shared_by_address, make_source)
 
 BASE = bytes(range(16))
 ALT = bytes(range(0x20, 0x30))
@@ -82,3 +82,114 @@ def test_increment_touches_only_the_plus_8_slot():
     control = {"count": 5, "head": 11, "tail": 13}
     copy_shared(make_source(BASE, ALT, None), control, True)
     assert control == {"count": 6, "head": 11, "tail": 13}
+
+
+def _assert_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_record_must_be_exactly_16_bytes():
+    # The routine copies exactly 16 bytes; a shorter/longer record (or an
+    # int, which bytes() would expand to zero bytes) must not silently
+    # produce a copy of the wrong length.
+    _assert_value_error(lambda: make_source(b"abc", ALT, None))
+    _assert_value_error(lambda: make_source(bytes(32), ALT, None))
+    _assert_value_error(lambda: make_source(16, ALT, None))
+    _assert_value_error(lambda: make_source(BASE, b"short", 1))
+    _assert_value_error(lambda: copy_shared(
+        {"base": b"abc", "alt": ALT, "selector": None}, None, True))
+
+
+def test_selector_byte_read_at_native_width():
+    # byte_68 is the byte at selector + 0x68, read at byte width:
+    # 0x100 reads as 0 (base record), -1 as 0xff (alt record).
+    dest, ops = copy_shared(make_source(BASE, ALT, 0x100), None, True)
+    assert dest == BASE
+    assert ops == [("copy", "base")]
+    dest, ops = copy_shared(make_source(BASE, ALT, -1), None, True)
+    assert dest == ALT
+    assert ops == [("copy", "alt")]
+    dest, _ = copy_shared(
+        {"base": BASE, "alt": ALT, "selector": {"byte_68": 0x101}},
+        None, True)
+    assert dest == ALT
+    _assert_value_error(lambda: make_source(BASE, ALT, True))
+
+
+def test_count_read_at_native_dword_width():
+    # The +0x08 slot is a dword, read at dword width.
+    for wide, expected in ((-1, 0), (1 << 32, 1), ((1 << 32) + 41, 42)):
+        control = {"count": wide}
+        _, ops = copy_shared(make_source(BASE, ALT, None), control, True)
+        assert ops[1] == ("add", control, expected)
+        assert control["count"] == expected
+    # Fractional/boolean counts are still refused.
+    for bad in (1.5, True):
+        control = {"count": bad}
+        _assert_value_error(lambda c=control: copy_shared(
+            make_source(BASE, ALT, None), c, True))
+        assert control["count"] == bad
+
+
+def test_copied_second_qword_selects_the_increment_target():
+    a, b = 0x100, 0x100000100
+    first = b"abcdefgh" + a.to_bytes(8, "little")
+    second = b"ABCDEFGH" + b.to_bytes(8, "little")
+    controls = {a: {"count": 71}, b: {"count": -1}}
+    dest, ops = copy_shared_by_address(make_source(first, second, 257), controls, 256)
+    assert dest == second and ops == [("copy", "alt"), ("lock_add", controls[b], 0)]
+    assert controls == {a: {"count": 71}, b: {"count": 0}}
+    dest, ops = copy_shared_by_address(make_source(first, second, 256), controls, -1)
+    assert dest == first and ops == [("copy", "base"), ("add", controls[a], 72)]
+    assert controls == {a: {"count": 72}, b: {"count": 0}}
+
+
+def test_null_after_copy_skips_flag_and_lookup_on_both_paths():
+    null = bytes([255]) * 8 + bytes(8)
+    for selector, kind in ((None, "base"), ({"byte_68": -1}, "alt")):
+        source = {"selector": selector, kind: null}
+        assert copy_shared_by_address(source, {}, None) == (null, [("copy", kind)])
+
+
+def test_nonzero_address_needs_mapped_control():
+    base = bytes(8) + (1 << 63).to_bytes(8, "little")
+    try:
+        copy_shared_by_address({"selector": None, "base": base}, {}, 1)
+    except KeyError as exc:
+        assert exc.args == (1 << 63,)
+        return
+    raise AssertionError("unmapped control accepted")
+
+
+def test_native_width_exactness_2300():
+    from array import array
+    # Records are raw byte buffers: a memoryview over 8 u16 elements
+    # is the 16-byte record, measured in bytes not elements.
+    words = array("H", range(8))
+    dest, ops = copy_shared(
+        {"base": memoryview(words), "alt": ALT, "selector": None},
+        None, True)
+    assert dest == words.tobytes() and ops == [("copy", "base")]
+    _assert_value_error(lambda: copy_shared(
+        {"base": list(BASE), "alt": ALT, "selector": None}, None, True))
+    # The unselected record is never read, in make_source or copy.
+    dest, _ = copy_shared(make_source(BASE, b"short", None), None, True)
+    assert dest == BASE
+    dest, _ = copy_shared(make_source(b"short", ALT, 1), None, True)
+    assert dest == ALT
+    # The flag byte: wide reads at byte width, float/str refuse with
+    # the control untouched; a null control never reads the flag.
+    control = {"count": 41}
+    _, ops = copy_shared(make_source(BASE, ALT, None), control, 256)
+    assert ops[1][0] == "lock_add" and control["count"] == 42
+    for bad in (1.0, "yes", None):
+        control = {"count": 41}
+        _assert_value_error(lambda b=bad, c=control: copy_shared(
+            make_source(BASE, ALT, None), c, b))
+        assert control["count"] == 41
+    dest, _ = copy_shared(make_source(BASE, ALT, None), None, "unread")
+    assert dest == BASE

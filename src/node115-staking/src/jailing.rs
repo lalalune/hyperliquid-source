@@ -125,11 +125,12 @@ pub fn weighted_median_jail_until(entries: &[(Option<JailingTime>, u64)]) -> Opt
 /// `0x3c35a10`, and `0x3c35fe0`.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct JailingState {
-    /// Active validator stakes (`state+0xd0` projection).
+    /// Signer addresses from validator records (+0xd0). Values double as
+    /// weights only when the caller uses the single-snapshot convenience API.
     pub active_validators: BTreeMap<Address, u64>,
     /// Disabled validators that cannot manually unjail (`state+0x1e8`).
     pub disabled_validators: BTreeSet<Address>,
-    /// Exempt/protected validators (`0x64e5be8` / `0x64fdb90`).
+    /// Signer addresses resolved from the chain's exempt validator keys.
     pub exempt_validators: BTreeSet<Address>,
     /// Currently jailed validators (`state+0x180`).
     pub jailed_validators: BTreeSet<Address>,
@@ -165,7 +166,9 @@ impl JailingState {
         }
         self.jailed_validators.insert(validator);
         if let Some(t) = until {
-            self.jailed_until.insert(validator, t);
+            // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
+            let deadline = self.jailed_until.entry(validator).or_insert(t);
+            *deadline = (*deadline).max(t);
         }
         true
     }
@@ -201,7 +204,10 @@ impl JailingState {
                 }
                 // 5. `last_manual_unjail + 300s > now` -> status 0x9f.
                 if let Some(&last) = self.last_manual_unjail.get(&signer) {
-                    let next_allowed = last.add_seconds(MANUAL_UNJAIL_INTERVAL_SECS);
+                    // 0x3d662f8 falls back to the maximal native timestamp.
+                    let next_allowed = last
+                        .add_seconds(MANUAL_UNJAIL_INTERVAL_SECS)
+                        .min(JailingTime::new(95_745_399, 86_399, 999_999_999));
                     if next_allowed > now {
                         return Err(JailingError::ManualUnjailCooldown);
                     }
@@ -215,30 +221,56 @@ impl JailingState {
                 Ok(())
             }
             JailingAction::VoteToJail { target, jail_until } => {
-                // Target must be an active validator and not already jailed.
-                if !self.active_validators.contains_key(&target)
-                    || self.jailed_validators.contains(&target)
-                {
-                    return Ok(());
-                }
-                self.jail_votes
-                    .entry(target)
-                    .or_default()
-                    .insert(signer, jail_until);
-
-                // Project votes over active validators: non-voting active validators
-                // contribute `(None, stake)` (`0x3d6f520`).
-                let target_votes = self.jail_votes.get(&target);
-                let mut weighted = Vec::with_capacity(self.active_validators.len());
-                for (&voter, &stake) in &self.active_validators {
-                    let vote = target_votes.and_then(|m| m.get(&voter).copied());
-                    weighted.push((vote, stake));
-                }
-                if let Some(median_until) = weighted_median_jail_until(&weighted) {
-                    self.jail_validator(target, Some(median_until), guard_blocks_exempt);
-                }
+                self.vote_to_jail(signer, target, jail_until, None);
                 Ok(())
             }
+        }
+    }
+
+    /// RE-010 arm 60. Only the target is looked up in +0xd0. The dispatcher
+    /// passes the separate weights materialized at 0x3c3c585. For a combined
+    /// state projection, `None` uses the weights in `active_validators`.
+    pub fn vote_to_jail(
+        &mut self,
+        signer: Address,
+        target: Address,
+        until: JailingTime,
+        weights: Option<&BTreeMap<Address, u64>>,
+    ) {
+        let weights = weights.unwrap_or(&self.active_validators);
+        if !self.active_validators.contains_key(&target)
+            || self.exempt_validators.contains(&target)
+            || !weights.contains_key(&signer)
+        {
+            return;
+        }
+        // The unit-key tracker counts this signer's pending votes when
+        // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
+        if self.jail_votes.get(&target).is_none_or(BTreeMap::is_empty)
+            && self
+                .jail_votes
+                .values()
+                .filter(|v| v.contains_key(&signer))
+                .count()
+                > 0x897
+        {
+            return;
+        }
+        let votes = self.jail_votes.entry(target).or_default();
+        let had_quorum = quorum(weights, votes);
+        votes.insert(signer, until);
+        if had_quorum || !quorum(weights, votes) {
+            return;
+        }
+        // 0x3676a30 drains this target on the first crossing. 0x3d6f520
+        // walks the submitted timestamps, skipping keys absent from weights.
+        let votes = self.jail_votes.remove(&target).unwrap();
+        let weighted: Vec<_> = votes
+            .into_iter()
+            .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
+            .collect();
+        if let Some(median) = weighted_median_jail_until(&weighted) {
+            self.jail_validator(target, Some(median), false);
         }
     }
 
@@ -252,6 +284,17 @@ impl JailingState {
         }
         self.jailed_until.retain(|_, until| *until > now);
     }
+}
+
+// 0x43516d0 and 0x422e280 use checked sums and compare widened products.
+fn quorum(weights: &BTreeMap<Address, u64>, votes: &BTreeMap<Address, JailingTime>) -> bool {
+    let selected = votes
+        .keys()
+        .filter_map(|v| weights.get(v))
+        .copied()
+        .try_fold(0u64, u64::checked_add);
+    let total = weights.values().copied().try_fold(0u64, u64::checked_add);
+    matches!((selected, total), (Some(s), Some(t)) if 3 * u128::from(s) > 2 * u128::from(t))
 }
 
 #[cfg(test)]
@@ -368,6 +411,44 @@ mod tests {
     }
 
     #[test]
+    fn peer_vote_limit_counts_only_pending_targets_for_this_signer() {
+        let mut st = JailingState::new();
+        let voter = addr(1);
+        let target = addr(2);
+        let next = addr(3);
+        let until = JailingTime::new(719_163, 200, 1);
+        let weights = BTreeMap::from([(voter, 1), (addr(4), 10)]);
+        st.active_validators.extend([(target, 1), (next, 1)]);
+        for i in 0..2199u32 {
+            let mut key = [1; 20];
+            key[..4].copy_from_slice(&i.to_le_bytes());
+            st.jail_votes.insert(key, BTreeMap::from([(voter, until)]));
+        }
+        st.jail_votes
+            .insert(addr(5), BTreeMap::from([(addr(4), until)]));
+        st.vote_to_jail(voter, target, until, Some(&weights));
+        assert_eq!(st.jail_votes[&target][&voter], until);
+        st.vote_to_jail(voter, next, until, Some(&weights));
+        assert!(!st.jail_votes.contains_key(&next));
+        st.vote_to_jail(voter, target, until.add_seconds(1), Some(&weights));
+        assert_eq!(st.jail_votes[&target][&voter], until.add_seconds(1));
+    }
+
+    #[test]
+    fn cooldown_clamps_to_the_last_representable_instant() {
+        let mut st = JailingState::new();
+        let signer = addr(1);
+        let final_time = JailingTime::new(95_745_399, 86_399, 999_999_999);
+        st.last_manual_unjail.insert(signer, final_time);
+        st.jailed_validators.insert(signer);
+        assert_eq!(
+            st.apply_action(signer, final_time, JailingAction::ManualUnjail, false),
+            Ok(())
+        );
+        assert!(st.jailed_validators.is_empty());
+    }
+
+    #[test]
     fn peer_votes_jail_when_all_stake_votes_and_prune_removes_expired() {
         let mut st = JailingState::new();
         let v1 = addr(1);
@@ -378,7 +459,7 @@ mod tests {
         st.active_validators.insert(v1, 40);
         st.active_validators.insert(v2, 60);
 
-        // Only v1 voted -> v2 contributes None -> not jailed yet.
+        // Only v1 voted, below the strict two-thirds threshold.
         st.apply_action(
             v1,
             t_now,

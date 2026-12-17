@@ -1,0 +1,463 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "name": "limbs",
+      "start": 47021456,
+      "end": 47021996,
+      "upstream_collector": false,
+      "callers": [
+        {
+          "caller": 47020080,
+          "pc": 47020099,
+          "instruction": "e848050000"
+        },
+        {
+          "caller": 47020080,
+          "pc": 47020150,
+          "instruction": "e815050000"
+        }
+      ],
+      "source_symbol": "_ZN5limbs5limbs17hc7ba669c3256bd76E",
+      "source_offset": 0,
+      "source_body_sha256": "d4d871c32c655ec46ae0ed6a66a896aecf3af65802a2b3eb2d8ae91709dbd2cd",
+      "target_body_sha256": "7c1ec4e8621027707ce7e552eeccc33edb342173437b1b000d4b92e6ef08ae20",
+      "comparison": {
+        "bytes": 540,
+        "raw_equal_bytes": 508,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 508,
+        "equal_non_relocation_bytes": 508,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          95,
+          96,
+          97,
+          98,
+          168,
+          169,
+          170,
+          171,
+          235,
+          236,
+          237,
+          238,
+          305,
+          306,
+          307,
+          308,
+          517,
+          518,
+          519,
+          520,
+          523,
+          524,
+          525,
+          526,
+          530,
+          531,
+          532,
+          533,
+          536,
+          537,
+          538,
+          539
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "sites": [
+        {
+          "pc": 47021550,
+          "destination": 47020736,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12e10bd30f28b66f429eff6cb4452b02f8b6c2159ef7f5122f796aea7a973e71",
+          "registered": "node115-fp-w6-serialization-2cd7ac0"
+        },
+        {
+          "pc": 47021623,
+          "destination": 47020736,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12e10bd30f28b66f429eff6cb4452b02f8b6c2159ef7f5122f796aea7a973e71",
+          "registered": "node115-fp-w6-serialization-2cd7ac0"
+        },
+        {
+          "pc": 47021690,
+          "destination": 47020736,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12e10bd30f28b66f429eff6cb4452b02f8b6c2159ef7f5122f796aea7a973e71",
+          "registered": "node115-fp-w6-serialization-2cd7ac0"
+        },
+        {
+          "pc": 47021760,
+          "destination": 47020736,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12e10bd30f28b66f429eff6cb4452b02f8b6c2159ef7f5122f796aea7a973e71",
+          "registered": "node115-fp-w6-serialization-2cd7ac0"
+        },
+        {
+          "pc": 47021970,
+          "destination": 105181720,
+          "role": "unwrap",
+          "symbol": ".data.rel.ro..Lanon.def0c81dc6d5637edae659b7bd196791.1",
+          "target_path": "z_forks/bincode-fork/src/de/impls.rs",
+          "pointer": 4422467,
+          "line": 499,
+          "column": 20,
+          "target_hex": "00000000000000002400000000000000f301000014000000",
+          "source_path": "limbs.rs",
+          "source_hex": "000000000000000008000000000000003500000024000000",
+          "source_line": 53,
+          "source_column": 36,
+          "source_rela": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "raw_equal": false
+        },
+        {
+          "pc": 47021977,
+          "destination": 105773104,
+          "role": "panic",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "relative": 23596048,
+          "target_body": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e"
+        },
+        {
+          "pc": 47021983,
+          "destination": 105182112,
+          "role": "refund",
+          "symbol": ".data.rel.ro..Lanon.def0c81dc6d5637edae659b7bd196791.2",
+          "target_path": "z_forks/bincode-fork/src/de/decoder.rs",
+          "pointer": 4409424,
+          "line": 93,
+          "column": 13,
+          "target_hex": "000000000000000026000000000000005d0000000d000000",
+          "source_path": "limbs.rs",
+          "source_hex": "00000000000000000800000000000000310000000d000000",
+          "source_line": 49,
+          "source_column": 13,
+          "source_rela": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "raw_equal": false
+        },
+        {
+          "pc": 47021990,
+          "destination": 105773128,
+          "role": "panic",
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "relative": 23600704,
+          "target_body": "8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 95,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 530,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 536,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "pie_word_hex": "53833e017523488b46204883f8f77711488b4e084883c008488946204839c87608c607024889f85bc3488b46184883f808766e488b4e100fb6114881fafb000000730841b801000000eb3c81c205ffffff83fa0377764c8d0500000000496314904c01c2ffe20fb7510141b803000000eb15488b510141b809000000eb098b510141b8050000004c01c14c29c048894e104889461848895708c607124889f85bc34883c6104889fb31d2e8000000004889d85bc34889fbbe02000000ba04000000ff15000000004889d85bc34889fbbe02000000ba0c000000ff15000000004889d85bc3",
+      "pic_word_sha256": "3046a0b3d4751b6affd37c743a304f303fb4363f901721ebfb6c3cddd74edf74",
+      "fixed_layout_sha256": "7c1ec4e8621027707ce7e552eeccc33edb342173437b1b000d4b92e6ef08ae20"
+    },
+    {
+      "name": "limbs",
+      "start": 92411200,
+      "end": 92411679,
+      "upstream_collector": true,
+      "callers": [
+        {
+          "caller": 92409888,
+          "pc": 92409907,
+          "instruction": "e808050000"
+        },
+        {
+          "caller": 92409888,
+          "pc": 92409958,
+          "instruction": "e8d5040000"
+        }
+      ],
+      "source_symbol": "_ZN5limbs5limbs17hc7ba669c3256bd76E",
+      "source_offset": 540,
+      "source_body_sha256": "fdfa06e54a93f0a145949d54217af1f73f2e9bc76169280d3de2370fbccfa5f7",
+      "target_body_sha256": "250473b823e51704e56dab2308d4d03b85c8188c62869bd726e42135a1f5e7c8",
+      "comparison": {
+        "bytes": 479,
+        "raw_equal_bytes": 451,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 447,
+        "equal_non_relocation_bytes": 447,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          95,
+          96,
+          97,
+          98,
+          162,
+          163,
+          164,
+          165,
+          229,
+          230,
+          231,
+          232,
+          292,
+          293,
+          294,
+          295,
+          456,
+          457,
+          458,
+          462,
+          463,
+          464,
+          469,
+          470,
+          471,
+          475,
+          476,
+          477
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "sites": [
+        {
+          "pc": 92411294,
+          "destination": 92410448,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12341e48e3f53f92ed9caa50ddc8c09b3716795758360fd10e6a869eccd150a2",
+          "registered": "node115-fp-w6-serialization-5821250"
+        },
+        {
+          "pc": 92411361,
+          "destination": 92410448,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12341e48e3f53f92ed9caa50ddc8c09b3716795758360fd10e6a869eccd150a2",
+          "registered": "node115-fp-w6-serialization-5821250"
+        },
+        {
+          "pc": 92411428,
+          "destination": 92410448,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12341e48e3f53f92ed9caa50ddc8c09b3716795758360fd10e6a869eccd150a2",
+          "registered": "node115-fp-w6-serialization-5821250"
+        },
+        {
+          "pc": 92411491,
+          "destination": 92410448,
+          "role": "word",
+          "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decode17h3255716692c05238E",
+          "target_body": "12341e48e3f53f92ed9caa50ddc8c09b3716795758360fd10e6a869eccd150a2",
+          "registered": "node115-fp-w6-serialization-5821250"
+        },
+        {
+          "pc": 92411653,
+          "destination": 105582344,
+          "role": "unwrap",
+          "symbol": ".data.rel.ro..Lanon.def0c81dc6d5637edae659b7bd196791.1",
+          "target_path": "z_forks/bincode-fork/src/de/impls.rs",
+          "pointer": 4422467,
+          "line": 499,
+          "column": 20,
+          "target_hex": "00000000000000002400000000000000f301000014000000",
+          "source_path": "limbs.rs",
+          "source_hex": "000000000000000008000000000000003500000024000000",
+          "source_line": 53,
+          "source_column": 36,
+          "source_rela": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "raw_equal": false
+        },
+        {
+          "pc": 92411660,
+          "destination": 105773104,
+          "role": "panic",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "relative": 23596048,
+          "target_body": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e"
+        },
+        {
+          "pc": 92411666,
+          "destination": 105582576,
+          "role": "refund",
+          "symbol": ".data.rel.ro..Lanon.def0c81dc6d5637edae659b7bd196791.2",
+          "target_path": "z_forks/bincode-fork/src/de/decoder.rs",
+          "pointer": 4409424,
+          "line": 93,
+          "column": 13,
+          "target_hex": "000000000000000026000000000000005d0000000d000000",
+          "source_path": "limbs.rs",
+          "source_hex": "00000000000000000800000000000000310000000d000000",
+          "source_line": 49,
+          "source_column": 13,
+          "source_rela": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "raw_equal": false
+        },
+        {
+          "pc": 92411673,
+          "destination": 105773128,
+          "role": "panic",
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "relative": 23600704,
+          "target_body": "8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 95,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 456,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 462,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "pie_word_hex": "53833e017523488b46204883f8f77711488b4e084883c008488946204839c87608c607024889f85bc3488b46184883f808766e488b4e100fb6114881fafb000000730841b801000000eb3c81c205ffffff83fa0377764c8d0500000000496314904c01c2ffe20fb7510141b803000000eb15488b510141b809000000eb098b510141b8050000004c01c14c29c048894e104889461848895708c607124889f85bc34883c6104889fb31d2e8000000004889d85bc34889fbbe02000000ba04000000ff15000000004889d85bc34889fbbe02000000ba0c000000ff15000000004889d85bc3",
+      "pic_word_sha256": "3046a0b3d4751b6affd37c743a304f303fb4363f901721ebfb6c3cddd74edf74",
+      "fixed_layout_sha256": "250473b823e51704e56dab2308d4d03b85c8188c62869bd726e42135a1f5e7c8"
+    }
+  ],
+  "coverage": {
+    "total": 300,
+    "matched": 272,
+    "missing": [
+      40904704,
+      42128720,
+      48480992,
+      49018656,
+      49052624,
+      81089408,
+      81809040,
+      82052848,
+      82070528,
+      84368816,
+      85980176,
+      85981072,
+      85981856,
+      85982688,
+      85983632,
+      85985296,
+      85986912,
+      85987664,
+      88265408,
+      88266848,
+      92092352,
+      92423536,
+      92424256,
+      92431296,
+      92432288,
+      92437648,
+      93752608,
+      95774304
+    ],
+    "total_bytes": 121063,
+    "matched_bytes": 100976
+  }
+}

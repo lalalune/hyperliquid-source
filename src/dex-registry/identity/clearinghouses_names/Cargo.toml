@@ -1,0 +1,10 @@
+# Node #115 dex-registry identity harness (independently authored; MIT).
+# Rebuilt by research/work-items/RE-007-node115-dex-registry-clearinghouses-identity/verify.py --rebuild.
+[workspace]
+members = ["ext", "l1", "app"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

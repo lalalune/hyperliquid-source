@@ -133,6 +133,21 @@ AUTOROLL_OFF = {
     "header_count": 0x100,
     "mutex": 0x268,
 }
+MASK64 = (1 << 64) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK64
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
 
 
 def level_gate(log_level, level):
@@ -141,7 +156,7 @@ def level_gate(log_level, level):
     The supplied threshold is the object's own +0x11 byte. Subsequent
     EnvLogger HEADER dispatch applies the INFO-level gate again.
     """
-    return level >= log_level
+    return _exact(level, "level") >= _byte(log_level, "log level")
 
 
 def envlogger_emission_gate(log_level, level):
@@ -152,7 +167,7 @@ def envlogger_emission_gate(log_level, level):
 
 def perf_timing_active(perf_level):
     """Timing is active iff perf_level > 2 (kEnableTime and above)."""
-    return perf_level > 2
+    return _exact(perf_level, "perf level") > 2
 
 
 def timestamp_prefix(year, month, day, hour, minute, second, usec,
@@ -171,7 +186,9 @@ def size_refresh_needed(size, last_size):
     """EnvLogger Logv refreshes [+0x130] iff (size - [+0x130]) >
     0x4c4b3f.  (size and last_size are u64; the subtraction is the
     unsigned difference as the binary computes it.)"""
-    return (size - last_size) & 0xFFFFFFFFFFFFFFFF > SIZE_REFRESH_THRESHOLD
+    diff = (_exact(size, "size")
+            - _exact(last_size, "last size")) & MASK64
+    return diff > SIZE_REFRESH_THRESHOLD
 
 
 def roll_needed(size, log_max_size, time_check):
@@ -181,6 +198,8 @@ def roll_needed(size, log_max_size, time_check):
     pass False when +0xe0 == 0 (no time roll configured)."""
     if time_check:
         return True
+    size = _qword(size, "size")
+    log_max_size = _qword(log_max_size, "log max size")
     return log_max_size != 0 and size >= log_max_size
 
 
@@ -213,7 +232,9 @@ def close_impl(closed):
 def autoroll_get_log_level(wrapped_level, own_level):
     """AutoRollLogger slot 8 (0x60552e0): when a wrapped logger is
     present its level is returned, else the own +0x11."""
-    return wrapped_level if wrapped_level is not None else own_level
+    if wrapped_level is not None:
+        return _byte(wrapped_level, "wrapped log level")
+    return _byte(own_level, "own log level")
 
 
 def autoroll_set_log_level(wrapped_present):
@@ -234,7 +255,9 @@ def autoroll_close_impl(wrapped_present):
 def autoroll_get_log_file_size(wrapped_present, wrapped_size):
     """AutoRollLogger slot 6 (0x6057590): null wrapped logger -> 0;
     otherwise the wrapped logger's size."""
-    return 0 if not wrapped_present else wrapped_size
+    if not wrapped_present:
+        return 0
+    return _qword(wrapped_size, "wrapped file size")
 
 
 def buffer_growth(capacity, needed):
@@ -245,6 +268,8 @@ def buffer_growth(capacity, needed):
     maximum-capacity, alignment, direct-I/O and flush decisions remain
     separate from this bounded arithmetic projection.
     """
+    capacity = _exact(capacity, "capacity")
+    needed = _exact(needed, "needed")
     if capacity <= 0 or needed < 0:
         raise ValueError("outside the initialized positive-capacity model")
     cap = capacity
@@ -256,17 +281,19 @@ def buffer_growth(capacity, needed):
 def slot_name(vtable, slot):
     """The C++ name of a Logger vtable slot, or None for an unknown
     slot (slots 11+ are unpinned: see the packet README)."""
+    vtable = _qword(vtable, "vtable")
     table = (ENVLOGGER_SLOTS if vtable == ENVLOGGER_VTABLE
              else AUTOROLL_SLOTS if vtable == AUTOROLL_VTABLE else None)
-    if table is None or slot not in table:
+    if table is None or _exact(slot, "slot") not in table:
         return None
     return table[slot][1]
 
 
 def slot_fn(vtable, slot):
     """The function address of a Logger vtable slot, or None."""
+    vtable = _qword(vtable, "vtable")
     table = (ENVLOGGER_SLOTS if vtable == ENVLOGGER_VTABLE
              else AUTOROLL_SLOTS if vtable == AUTOROLL_VTABLE else None)
-    if table is None or slot not in table:
+    if table is None or _exact(slot, "slot") not in table:
         return None
     return table[slot][0]

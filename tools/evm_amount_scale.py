@@ -559,12 +559,18 @@ class Machine:
             self.pc = ops[0][1]
 
     def cmov(self, cc, ops):
+        # Intel SDM CMOVcc: temp := SRC; DEST := temp only if the condition
+        # holds; otherwise a 32-bit operand in 64-bit mode still clears
+        # DEST[63:32]. A memory source is loaded (and may fault) either way;
+        # a register source's value is unused when the condition is false.
         dst, src = ops
-        val = self.rd(src)
+        val = self.rd(src) if src[0] in ('m', 'a') else None
         if self.CC[cc](self):
-            self.wr(dst, val)
+            self.wr(dst, self.rd(src) if val is None else val)
         elif dst[2] == 4:
-            self.wr(dst, self.rd(dst))
+            idx = dst[1]
+            self.regs[idx] &= 0xffffffff
+            self.known[idx] |= MASK & ~0xffffffff
 
     def setcc(self, cc, ops):
         self.wr(ops[0], int(bool(self.CC[cc](self))))

@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_nodeops_b",
+ "bin_crate": "hl_n6b_bin",
+ "harness_crates": [
+  "hl_n6b1_lib",
+  "hl_n6b2_lib",
+  "hl_n6b3_lib",
+  "hl_n6b4_lib",
+  "hl_n6b8_lib",
+  "hl_n6b16_lib",
+  "hl_n6b_bin"
+ ],
+ "codegen_units": "1 for hl_n6b1_lib, 2 for hl_n6b2_lib, 3 for hl_n6b3_lib, 4 for hl_n6b4_lib, 8 for hl_n6b8_lib, 16 for hl_n6b16_lib; bin default",
+ "global_allocator": "hl_n6b_bin",
+ "description": "nodeops round 6: one library crate per codegen-units setting (1, 2, 3, 4, 8, 16) with the same content: BTreeMap<u8, u64>::from_iter (stable sort_by closure: quicksort, drift::sort, small_sort), BTreeMap<&[u8], V>::remove::<[u8]> for V = Option^5<[u64; 6]> and [u64; 7] and BTreeMap<&str, Option^5<[u64; 6]>>::remove::<str> (remove as the only removal path), and VacantEntry::insert_entry over u32 keys with (u64, u8) and Option<[u64; 5]> values. All reached through fn pointers kept alive by black_box.",
+ "build_minutes": 1
+}

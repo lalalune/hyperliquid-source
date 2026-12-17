@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_deqfold_a",
+ "bin_crate": "hl_dfa_bin",
+ "harness_crates": [
+  "hl_dfaa1",
+  "hl_dfaa2",
+  "hl_dfaa3",
+  "hl_dfaa4",
+  "hl_dfaa5",
+  "hl_dfaa6",
+  "hl_dfa_bin"
+ ],
+ "codegen_units": "3 for hl_dfaa1, 2 for hl_dfaa2, 2 for hl_dfaa3, 3 for hl_dfaa4, default (16) for hl_dfaa5, 3 for hl_dfaa6, default (16) for hl_dfa_bin",
+ "global_allocator": "hl_dfa_bin",
+ "description": "Package deqfold round 6 (a): std-only VecDeque clone contexts that keep the Cloned<vec_deque::Iter>::try_fold (Take half) out of line. a1 (codegen-units 3) and a2 (codegen-units 2): lone <VecDeque<T> as Clone>::clone fn pointers for T = ([u8; 32], [u64; 9]) and ([u8; 20], [u64; 9]); a3 (codegen-units 2) and a4 (codegen-units 3): VecDeque<T>::extend(iter().cloned()) for those two T plus ((([u64; 2], u64), NonZeroU64), u8), (([u64; 2], u64), (NonZeroU64, u8)) and ((u64, [u64; 2]), (NonZeroU64, u8)) (element spellings from a copy-signature solver with niche-bearing fields); a5 (default codegen-units) and a6 (codegen-units 3): clone, <[T]>::to_vec and VecDeque clone fn pointers for Result<VecDeque<([u8; 32|20], [u64; 9])>, BTreeMap<..>> and pairs of them, plus BTreeMap<[u8; 32], ..> clones of those pairs.",
+ "build_minutes": 1
+}

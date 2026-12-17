@@ -51,6 +51,11 @@ EXPECTED_CALLS = {
 EXPECTED_JUMPS = {0x5A2F760: []}
 
 SPOT_BYTES = {
+    0x5A2F791: "660f2ec8",
+    0x5A2F795: "0f875c020000",
+    0x5A2F8D2: "81ff3f040000",
+    0x5A2F8D8: "0f8317010000",
+    0x5A2F9F5: "b201",
     0x5A2F773: "0fb64778",
     0x5A2F7FF: "48f7e1",
     0x5A2F8F0: "ff15aa1aab00",
@@ -162,7 +167,7 @@ def check_manifest():
     expected = {"README.md", "records.json", "main.txt",
                 "formatter.txt", "guards.txt", "builder.txt",
                 "frames.txt", "relocations.txt", "callers.tsv",
-                "export_excerpts.py", "census.py", "verify.py"}
+                "export_excerpts.py", "census.py", "verify.py", "reference.rs"}
     if seen != expected:
         fail("manifest file set mismatch: %s" % sorted(seen))
 
@@ -348,8 +353,38 @@ def check_census():
                  % (site, caller, a, b))
 
 
+def exception_record():
+    """Read the FDE and the complete local call-site table, including no-pad rows."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from abci_preflight_result115 import parse_lsda
+    from fde_extents import fde_extents
+
+    data = BINARY.read_bytes()
+    start, end = 0x5A2F760, 0x5A2FA70
+    frame, = (f for f in fde_extents(data)[1] if f["start"] == start)
+    if (frame["end"], frame["fde"], frame["lsda"]) != (end, 0x13A1DB4, 0x3E3EAC):
+        fail("duration frame or LSDA mismatch")
+    offset = v2o(segments(data), frame["lsda"])
+    table = data[offset:offset+64]
+    if table[:5] != bytes.fromhex("ff9b3d0139") or table[-2:] != b"\x7f\x00":
+        fail("duration LSDA header or action")
+    calls = {a for a, raw in parse_excerpt((PACKET / "main.txt").read_text())
+             if raw[0] == 0xE8 or raw.startswith(b"\xff\x15")}
+    rows = []
+    for lo, hi, pad, action, raw in parse_lsda(table, 0, start, end):
+        sites = sorted(site for site in calls if lo <= site < hi)
+        rows.append(dict(start=hex(lo), end=hex(hi), landing=hex(pad) if pad else None,
+                         action=action, sites=list(map(hex, sites)), raw=raw))
+    if len(rows) != 10 or len(calls) != 14 or sum(len(row["sites"]) for row in rows) != 14:
+        fail("duration call-site coverage")
+    return dict(fde=hex(frame["fde"]), lsda=hex(frame["lsda"]), raw=table.hex(), rows=rows)
+
+
 def check_records():
     records = json.loads((PACKET / "records.json").read_text())
+    if records["exceptions"] != exception_record():
+        fail("duration exception map")
+    print("duration LSDA 0x3e3eac: 10 ranges, 14 calls")
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:

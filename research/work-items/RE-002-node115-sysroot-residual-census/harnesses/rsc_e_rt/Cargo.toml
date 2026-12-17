@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib", "tl", "bw", "s20", "tl2", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

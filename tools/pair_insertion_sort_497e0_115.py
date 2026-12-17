@@ -20,23 +20,36 @@ current pair instead of shifting them; because an element carries
 no identity beyond its two compared qwords, that has no
 observable effect on the output, and no stability claim is made.
 
-A pair is a (first, second) tuple of unsigned ints in
-[0, 2**64). Ranges whose length is not a multiple of 16 elements
-and inverted ranges are not characterized: all six call sites
-pass element-aligned ranges with begin at most end. The model
-raises ValueError on out-of-range qwords as a model-only guard,
-not a binary claim (the binary compares raw qwords with no check).
+A pair is a (first, second) tuple of qwords. Ranges whose length
+is not a multiple of 16 elements and inverted ranges are not
+characterized: all six call sites pass element-aligned ranges
+with begin at most end. Each element is read at native qword
+width (the binary compares raw qwords with no check), so bits
+above bit 63 never participate; bool/non-integer elements are
+still refused.
 """
 
 MASK = (1 << 64) - 1
 
 
 def insertion_sort(pairs):
-    """Sort a list of (first, second) pairs in place, return the list."""
-    out = list(pairs)
-    for first, second in out:
-        if not (0 <= first <= MASK and 0 <= second <= MASK):
+    """Return a sorted copy of a list/tuple of (first, second) pairs.
+
+    The input range is not mutated. Each element must be an exact
+    2-tuple: unpacking alone would silently accept a bytes/bytearray
+    element as its two byte values, a dict as its two keys, or a
+    list, none of which is the documented pair shape.
+    """
+    if type(pairs) not in (list, tuple):
+        raise ValueError("pairs must be an exact list or tuple")
+    out = []
+    for pair in pairs:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("element must be an exact (first, second) tuple")
+        first, second = pair
+        if type(first) is not int or type(second) is not int:
             raise ValueError("qword out of range")
+        out.append((first & MASK, second & MASK))
     for i in range(1, len(out)):
         cur = out[i]
         j = i - 1

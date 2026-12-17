@@ -4,7 +4,7 @@ use node115_base::build_mode::BuildMode;
 use node115_base::cid::Cid;
 use node115_base::guards::{AlreadySetError, CGuard, EmaTracker, SingletonSet};
 use node115_base::lock_id::{
-    CodeLocation, LockId, LockLocation, LockOrderWitness, LockOrderingViolation,
+    CodeLocation, LockIdentity, LockLocation, LockOrderWitness, LockOrderingViolation,
 };
 use node115_base::log_settings::{
     Crate, LogLevel, LogSettings, PhraseCheckError, Signature, ZipInnerArgs,
@@ -86,20 +86,22 @@ fn guards_enforce_node115_invariants() {
     assert_eq!(err, "SingletonSet could not register abci");
     assert_eq!(set.len(), 1);
 
-    let mut ema = EmaTracker::new(0.5);
+    let mut ema = EmaTracker::new(1.0 / std::f64::consts::LN_2);
     assert_eq!(ema.try_value(), None);
-    ema.update(10.0, 1.0);
+    ema.update(10.0, chrono::DateTime::UNIX_EPOCH.naive_utc());
     assert_eq!(ema.value(), 10.0);
-    ema.update(20.0, 1.0);
+    ema.update(
+        20.0,
+        chrono::DateTime::UNIX_EPOCH.naive_utc() + chrono::TimeDelta::seconds(1),
+    );
     // (10*0.5 + 20) / (1*0.5 + 1) = 25 / 1.5
     assert!((ema.value() - (25.0 / 1.5)).abs() < 1e-12);
 }
 
 #[test]
-#[should_panic(expected = "assertion failed: self.denom > 0.")]
-fn ema_panics_when_denom_is_zero() {
+fn ema_is_positive_zero_before_the_first_sample() {
     let ema = EmaTracker::new(0.5);
-    let _ = ema.value();
+    assert_eq!(ema.value().to_bits(), 0);
 }
 
 #[test]
@@ -180,21 +182,15 @@ fn base_debug_structs_and_enums_format_binary_verified_fields() {
     };
     assert!(format!("{loc:?}").contains("CodeLocation") && format!("{loc:?}").contains("fln"));
     let lock_a = LockLocation {
-        id: LockId {
-            inner: "a".to_owned(),
-            deadlock_detection: true,
-        },
+        id: LockIdentity { location: loc, serial: 0 },
         call_location: loc,
     };
     let lock_b = LockLocation {
-        id: LockId {
-            inner: "b".to_owned(),
-            deadlock_detection: false,
-        },
+        id: LockIdentity { location: loc, serial: 1 },
         call_location: loc,
     };
     let violation = LockOrderingViolation {
-        reverse_edge: (lock_b.id.clone(), lock_a.id.clone()),
+        reverse_edge: (lock_b.id, lock_a.id),
         reverse_witness: LockOrderWitness {
             a_lock_code_location: loc,
             b_lock_code_location: loc,
@@ -284,9 +280,9 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
     assert_eq!(cache.get_fresh(&"k", 1_501), None);
 
     let mut mtime = FileModTimeTracker::new();
-    assert!(mtime.observe(100));
-    assert!(!mtime.observe(100));
-    assert!(mtime.observe(101));
+    assert!(mtime.observe(1_000_000_000));
+    assert!(!mtime.observe(1_000_000_001));
+    assert!(mtime.observe(2_000_000_000));
 
     assert!(fodname(Path::new("/data"), "20261127", 24, "x").is_none());
     assert_eq!(

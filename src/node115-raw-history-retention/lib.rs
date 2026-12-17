@@ -27,6 +27,36 @@ pub enum Scanned {
         skipped: usize,
     },
 }
+/// Insert before trimming the ordered map at the fiftieth-largest key.
+/// Both the raw (0x5a03fa0) and mixed (0x5a046f0) histories use this
+/// logical transition. A replacement need not trigger any eviction.
+pub fn publish_into(values: &mut BTreeMap<u64, Digest>, key: u64, digest: Digest) -> Retention {
+    let replaced = values.insert(key, digest);
+    if values.len() < 51 {
+        return Retention {
+            replaced,
+            removed: vec![],
+            cutoff: None,
+        };
+    }
+    let cutoff = *values.keys().rev().nth(49).unwrap();
+    let kept = values.split_off(&cutoff);
+    let removed = std::mem::replace(values, kept).into_iter().collect();
+    Retention {
+        replaced,
+        removed,
+        cutoff: Some(cutoff),
+    }
+}
+
+/// The two wrappers split at the saturating successor, including when
+/// the watermark is MAX. A row at MAX therefore survives that split.
+pub fn prune_through(values: &mut BTreeMap<u64, Digest>, watermark: u64) -> usize {
+    let before = values.len();
+    *values = values.split_off(&watermark.saturating_add(1));
+    before - values.len()
+}
+
 impl History {
     pub fn get(&self, key: u64) -> Option<&Digest> {
         self.values.get(&key)
@@ -43,24 +73,7 @@ impl History {
     /// 5a03fa0: insert/update first; only count>=51 chooses the 50th largest key.
     /// Split at that key; discard strictly smaller keys and retain the equal key.
     pub fn publish(&mut self, key: u64, digest: Digest) -> Retention {
-        let replaced = self.values.insert(key, digest);
-        if self.values.len() < 51 {
-            return Retention {
-                replaced,
-                removed: vec![],
-                cutoff: None,
-            };
-        }
-        let cutoff = *self.values.keys().rev().nth(49).unwrap();
-        let kept = self.values.split_off(&cutoff);
-        let removed = std::mem::replace(&mut self.values, kept)
-            .into_iter()
-            .collect();
-        Retention {
-            replaced,
-            removed,
-            cutoff: Some(cutoff),
-        }
+        publish_into(&mut self.values, key, digest)
     }
     /// Later compact rows are read in supplied native order. Missing references
     /// skip comparison; found unequal digest stops before the native failure path.

@@ -207,6 +207,68 @@ def main():
     check(invoked == [2], "canonical walk finds the level-2 winner")
     check(out["value"] == 0x42, "canonical walk returns the winner value")
 
+    owner = {"cb8": -1, "c70": 1, "c18": 0, "c60": 0, "c30": 0}
+    invoked = []
+    installed, freed = model.resolve(
+        owner, chain_of({1: make_slot(0x99)}), invoked)
+    check(installed is True, "cb8 -1 is the sentinel and resolves")
+    check(invoked == [1], "cb8 -1 invokes the winner")
+    check(owner["cb8"] == 0x99, "cb8 -1 installs its value")
+
+    owner = {"cb8": model.SENTINEL + 2 ** 64, "c70": 1,
+             "c18": 0, "c60": 0, "c30": 0}
+    invoked = []
+    installed, freed = model.resolve(
+        owner, chain_of({1: make_slot(0x98)}), invoked)
+    check(installed is True, "wide cb8 sentinel resolves")
+    check(owner["cb8"] == 0x98, "wide cb8 sentinel installs")
+
+    owner = {"cb8": 0x1234 + 2 ** 64, "c70": 1,
+             "c18": 0, "c60": 0, "c30": 0}
+    invoked = []
+    installed, freed = model.resolve(
+        owner, chain_of({1: make_slot(7)}), invoked)
+    check(installed is False, "wide resolved cb8 installs nothing")
+    check(invoked == [], "wide resolved cb8 invokes no slot")
+    check(owner["cb8"] == 0x1234 + 2 ** 64,
+          "wide resolved cb8 representation unchanged")
+
+    owner = model.fresh_owner(chain_head=1)
+    installed, freed = model.resolve(
+        owner, chain_of({1: make_slot(0x97, skip=0x100)}))
+    check(installed is True, "skip flag 0x100 reads as false byte")
+    check(owner["cb8"] == 0x97, "skip flag 0x100 installs")
+
+    owner = model.fresh_owner(chain_head=1)
+    installed, freed = model.resolve(
+        owner, chain_of({1: make_slot(0x96, skip=0x101,
+                                      owned="buf3")}))
+    check(installed is False, "skip flag 0x101 reads as true byte")
+    check(owner["cb8"] == model.SENTINEL,
+          "skip flag 0x101 leaves the sentinel")
+    check(freed == ["buf3"], "skip flag 0x101 still frees owned")
+
+    owner = model.fresh_owner(chain_head=1)
+
+    def sentinel_slot(_node, out):
+        owner["cb8"] = -1
+        out["value"] = 0x95
+        out["skip_cache"] = False
+        out["owned"] = None
+
+    installed, freed = model.resolve(
+        owner, chain_of({1: sentinel_slot}))
+    check(installed is True,
+          "cmpxchg compare reads cb8 -1 as the sentinel")
+    check(owner["cb8"] == 0x95, "cmpxchg over cb8 -1 installs")
+
+    owner = {"cb8": True, "c70": 1, "c18": 0, "c60": 0, "c30": 0}
+    try:
+        model.resolve(owner, chain_of({1: make_slot(7)}))
+        check(False, "bool cb8 must raise")
+    except ValueError:
+        check(True, "bool cb8 raises")
+
     print("all %d checks passed" % CHECKS[0])
 
 

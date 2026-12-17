@@ -63,19 +63,30 @@ ELEMENT_STRIDE = 0x3F0
 NODE_SIZE = 0x60
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
     def __init__(self, kind, capacity=0):
-        if kind not in ("inline", "heap"):
+        if type(kind) is not str or kind not in ("inline", "heap"):
             raise ValueError("bad string kind %r" % (kind,))
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
+        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
+            raise ValueError("bad string kind %r" % (self.kind,))
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword(self.capacity, "string capacity") + 1) & MASK64
 
 
 class Node:
@@ -89,10 +100,50 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
+def _check_string(field):
+    if type(field) is not StringField:
+        raise ValueError("bad string field %r" % (field,))
+    field.delete_size()
+
+
+def _check_list(head, seen):
+    node = head
+    while node is not None:
+        if type(node) is not Node:
+            raise ValueError("dangling node reference")
+        if id(node) in seen:
+            raise ValueError("cyclic tree at node %r" % (node.label,))
+        if type(node.label) is not str:
+            raise ValueError("node label must be a string")
+        seen.add(id(node))
+        _check_list(node.child, seen)
+        _check_string(node.str_b)
+        _check_string(node.str_a)
+        node = node.next
+
+
+def _check_element(element, seen):
+    if type(element) is not dict or set(element) != {"trees", "strings"}:
+        raise ValueError("element must carry 'trees' and 'strings'")
+    if type(element["trees"]) is not dict or \
+            set(element["trees"]) != set(TREE_OFFSETS) or \
+            any(type(offset) is not int for offset in element["trees"]):
+        raise ValueError("trees must carry exactly the two tree fields")
+    if type(element["strings"]) is not dict or \
+            set(element["strings"]) != set(STRING_OFFSETS) or \
+            any(type(offset) is not int for offset in element["strings"]):
+        raise ValueError("strings must carry exactly the eighteen "
+                         "string fields")
+    for offset in STRING_OFFSETS:
+        _check_string(element["strings"][offset])
+    for offset in TREE_OFFSETS:
+        _check_list(element["trees"][offset], seen)
+
+
 def _destroy_list(head, deletes, seen):
     node = head
     while node is not None:
-        if not isinstance(node, Node):
+        if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
             raise ValueError("cyclic tree at node %r" % (node.label,))
@@ -109,17 +160,6 @@ def _destroy_list(head, deletes, seen):
 
 
 def _destroy_element(element, deletes, seen):
-    if not isinstance(element, dict) or "trees" not in element \
-            or "strings" not in element:
-        raise ValueError("element must carry 'trees' and 'strings'")
-    for offset in TREE_OFFSETS:
-        if offset not in element["trees"]:
-            raise ValueError("missing tree field %#x" % offset)
-    for offset in STRING_OFFSETS:
-        if offset not in element["strings"]:
-            raise ValueError("missing string field %#x" % offset)
-        if not isinstance(element["strings"][offset], StringField):
-            raise ValueError("bad string field %#x" % offset)
     for offset in STRINGS_BEFORE_TREES:
         size = element["strings"][offset].delete_size()
         if size is not None:
@@ -138,32 +178,39 @@ def destroy_counted_and_range(obj):
     obj is a dict with "count" (int), "counted_base_present"
     (bool), "counted_elements" (list, index order 0..count-1),
     "range_begin_present" (bool) and "range_elements" (list, in
-    forward order). The input is not mutated. The returned list
+    forward order). Shapes are read exactly (no subclass or
+    dict-key aliasing) and both collections are validated before
+    any delete is emitted. The input is not mutated. The returned list
     ends with ("reset-range-end", "begin") exactly when the range
     was non-empty, matching the store at 0x5d5ef39; no storage
     delete and no object delete ever appear.
     """
-    if not isinstance(obj, dict) or "count" not in obj \
-            or "counted_base_present" not in obj \
-            or "counted_elements" not in obj \
-            or "range_begin_present" not in obj \
-            or "range_elements" not in obj:
+    if type(obj) is not dict or set(obj) != {
+            "count", "counted_base_present", "counted_elements",
+            "range_begin_present", "range_elements"}:
         raise ValueError("obj must carry 'count', 'counted_base_present', "
                          "'counted_elements', 'range_begin_present' and "
                          "'range_elements'")
     count = obj["count"]
     counted = obj["counted_elements"]
     ranged = obj["range_elements"]
-    if not isinstance(count, int) or count < 0:
-        raise ValueError("bad count %r" % (count,))
-    if not isinstance(counted, list) or len(counted) != count:
+    count = _qword(count, "count")
+    if type(counted) is not list or len(counted) != count:
         raise ValueError("counted element list length must equal count")
-    if not isinstance(ranged, list):
+    if type(ranged) is not list:
         raise ValueError("range elements must be a list")
+    if type(obj["counted_base_present"]) is not bool or \
+            type(obj["range_begin_present"]) is not bool:
+        raise ValueError("base/begin presence must be exact bools")
     if count > 0 and not obj["counted_base_present"]:
         raise ValueError("nonzero count with no counted base")
     if ranged and not obj["range_begin_present"]:
         raise ValueError("nonzero range with no range begin")
+    seen = set()
+    for element in counted:
+        _check_element(element, seen)
+    for element in ranged:
+        _check_element(element, seen)
     deletes = []
     seen = set()
     for index in range(count - 1, -1, -1):

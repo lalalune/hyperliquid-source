@@ -149,5 +149,31 @@ class TestWriteStr(unittest.TestCase):
         self.assertEqual(buf.length, 4)
 
 
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_length_capacity_refused(self):
+        with self.assertRaises(ValueError):
+            header_bytes(True)
+        with self.assertRaises(ValueError):
+            Buffer(capacity=True)
+        buf = Buffer(capacity=8)
+        buf.length = True
+        with self.assertRaises(ValueError):
+            write_str(buf, b"a", pinned_growth(buf))
+        self.assertEqual(bytes(buf.data), bytes(8))
+
+    def test_payload_must_be_bytes_like(self):
+        buf = Buffer()
+        with self.assertRaises(ValueError):
+            write_str(buf, [97, 98], pinned_growth(buf))
+        self.assertEqual(buf.bytes(), b"")
+
+    def test_multi_byte_memoryview_payload_reads_as_bytes(self):
+        from array import array
+        buf, out = run(memoryview(array("H", [0x6261])))
+        self.assertEqual(buf.bytes(), b"\xa2ab")
+        buf, out = run(bytearray(b"ab"))
+        self.assertEqual(buf.bytes(), b"\xa2ab")
+
 if __name__ == "__main__":
     unittest.main()

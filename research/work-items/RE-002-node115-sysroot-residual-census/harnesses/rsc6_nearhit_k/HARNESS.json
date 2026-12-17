@@ -1,0 +1,19 @@
+{
+ "name": "rsc6_nearhit_k",
+ "bin_crate": "hl_nhk_bin",
+ "harness_crates": [
+  "hl_nhk_nmd",
+  "hl_nhk_nmb",
+  "hl_nhk_cs",
+  "hl_nhk_oe",
+  "hl_nhk_nm",
+  "hl_nhk_bf",
+  "hl_nhk_rv",
+  "hl_nhk_b2",
+  "hl_nhk_bin"
+ ],
+ "codegen_units": "default (16) for hl_nhk_nmd, default (16) for hl_nhk_nmb, default (16) for hl_nhk_cs, 2 for hl_nhk_oe, default (16) for hl_nhk_nm, default (16) for hl_nhk_bf, default (16) for hl_nhk_rv, 2 for hl_nhk_b2; bin default",
+ "global_allocator": "hl_nhk_bin",
+ "description": "nearhit round 6: std-only fn-pointer contexts (no closures in std generic args) for node #115 near-hits. nmd/nmb: rsc3_nestedmaps_d-style BTreeMap<[u8; 20], (Result<VecDeque<([u8; 20], [u64; 3])>, BTreeMap<..>>, u64)> insert/entry/remove and drop glue, VecDeque insert_mut over 64- and 248-byte [u8; 20]-keyed elements, and (Result<VecDeque<(Result<VecDeque<[u8; 32]>, BTreeSet<[u8; 32]>>, Result<VecDeque<()>, BTreeSet<()>>)>, ..>, u64) values; cs: BTreeMap<&str, f64> and BTreeMap<(u8, u64), ()> clone beside their drop glue; oe (codegen-units 2): OccupiedEntry::remove_entry over BTreeMap<[u8; 32], (u64, BTreeMap<([u8; 1],), [u64; 0]>, [u64; 4])>; nm: copy of rsc3_nestedmaps_a's insert profile plus BTreeMap<() | [u8; 32], (E20, E20)>, E20 = Result<BTreeSet<[u8; 20]>, (Vec<[u8; 20]>, u64)>, with the set IntoIter::next referenced; bf: copy of rsc3_btdrops_f plus VecDeque insert/insert_mut of rsc5_enumglue_a's (u64, ([u64; 2], (Result<VecDeque<([u8; 20], [u64; 2])>, ..>, BTreeMap<u64, [u8; 12]>))) with its inner-map pins; rv: copy of rsc5_dequemap_rv2 (default codegen-units) with VecDeque<Eb> reduced to insert/insert_mut/drop; b2 (codegen-units 2): rsc4_nearev_db's 20-function context menu over BTreeMap<i64, (Result<VecDeque<(u64, [u64; 2])>, BTreeMap<u64, [u64; 2]>>, VecDeque<[u8; 32]>, Option<[u64; 5]>, [u64; 2])> with each inner map's IntoIter::next referenced.",
+ "build_minutes": 12
+}

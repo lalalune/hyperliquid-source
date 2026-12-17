@@ -383,9 +383,14 @@ class EvidenceTests(unittest.TestCase):
     def test_new_bucket_uses_config_above_floor(self):
         self.assertEqual(evidence.normal_transition(self.values, bucket=1, configured=1001)[-1], 1000)
         self.assertEqual(evidence.normal_transition(self.values, bucket=1, configured=(1 << 64) - 1)[-1], (1 << 64) - 2)
+        # Native qword reads of bucket/remaining/configured.
+        self.assertEqual(evidence.normal_transition(self.values, bucket=1 << 64),
+                         (0x1a2, True, True, 0, 0))
+        self.assertEqual(evidence.normal_transition(self.values, remaining=-1)[-1],
+                         (1 << 64) - 2)
 
     def test_model_rejects_non_u64_and_non_boolean_inputs(self):
-        for kwargs in ({'remaining': -1}, {'bucket': 1 << 64}, {'width': True}, {'same_key': 1}):
+        for kwargs in ({'width': True}, {'same_key': 1}, {'bucket': 1.0}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 evidence.normal_transition(self.values, **kwargs)
 
@@ -442,12 +447,19 @@ class EvidenceTests(unittest.TestCase):
                          (4294968, 'u64'))
         self.assertEqual(evidence.bucket_from_time(self.values, encoded, 1, 0, 1 << 32),
                          (0, 'u64'))
+        # Native dword/qword reads of packed date, time fields and width.
+        self.assertEqual(evidence.packed_millis(self.values, encoded + (1 << 32),
+                                                1 + (1 << 32), 1 << 32),
+                         evidence.packed_millis(self.values, encoded, 1, 0))
+        self.assertEqual(evidence.bucket_from_time(self.values, encoded, 1, 0,
+                                                   (1 << 64) + 1000),
+                         evidence.bucket_from_time(self.values, encoded, 1, 0, 1000))
 
     def test_time_model_rejects_invalid_ranges(self):
-        for args in ((-1, 0, 0), (1 << 32, 0, 0), (0, -1, 0), (0, 0, 1 << 32)):
+        for args in ((True, 0, 0), (0, 1.0, 0)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 evidence.packed_millis(self.values, *args)
-        for width in (0, -1, 1 << 64, True):
+        for width in (0, 1 << 64, True):
             with self.subTest(width=width), self.assertRaises(ValueError):
                 evidence.bucket_from_time(self.values, 0, 0, 0, width)
 

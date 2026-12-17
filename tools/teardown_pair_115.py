@@ -19,6 +19,13 @@ the offsets read and written is claimed.
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 def release_storage(obj):
     """Apply the 0x5f78000 rule.
 
@@ -30,10 +37,10 @@ def release_storage(obj):
     """
     if 0x00 not in obj or 0x10 not in obj:
         raise ValueError("obj is missing field 0x00 or 0x10")
-    begin = obj[0x00]
+    begin = _qword("begin", obj[0x00])
     if begin == 0:
         return None
-    return (begin, (obj[0x10] - begin) & MASK64)
+    return (begin, (_qword("capacity_end", obj[0x10]) - begin) & MASK64)
 
 
 def clear_container(obj):
@@ -44,10 +51,13 @@ def clear_container(obj):
     """
     if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
         raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
-    if obj[0x00] != 0:
+    field_0 = _qword("field_0x00", obj[0x00])
+    begin = _qword("begin", obj[0x190])
+    end = _qword("end", obj[0x198])
+    if field_0 != 0:
         obj[0x00] = 0
-    if obj[0x190] != obj[0x198]:
-        obj[0x198] = obj[0x190]
+    if begin != end:
+        obj[0x198] = begin
     return obj
 
 

@@ -157,5 +157,22 @@ class TestScan(unittest.TestCase):
         self.assertIn("leaf\t0x5f77508\tcall", callers)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_leaf_field_refused_before_writes(self):
+        acc = subject.new_acc()
+        with self.assertRaises(ValueError):
+            subject.accumulate(acc, elt(f10=1, f98=True))
+        self.assertEqual(acc, subject.new_acc())
+
+    def test_bool_virtual_result_refused(self):
+        with self.assertRaises(ValueError):
+            run([[elt()]], virtual=lambda: True)
+
+    def test_wide_virtual_sentinel_wraps(self):
+        result = run([[elt()]],
+                     virtual=lambda: (1 << 64) + subject.SENTINEL)
+        self.assertEqual(result["special"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -75,6 +75,29 @@ SALT_W1 = 0xF1598607FB45CBD8
 
 DECODE_ERROR_MESSAGE = "Not a valid unique_id"
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _flag(value):
+    # The flag is one byte; bool is its 0/1 spelling.
+    if type(value) is bool:
+        return value
+    return _exact(value, "flag", 0xFF) != 0
+
+
+def _bytes_like(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 
 def _bswap64(x):
     return int.from_bytes((x & MASK64).to_bytes(8, "little"), "big")
@@ -92,6 +115,9 @@ def bijective_hash2x64(a, b, c):
     Returns (out1, out2). Follows the disassembly instruction by
     instruction; see the packet README for the register-level walk.
     """
+    a = _exact(a, "a")
+    b = _exact(b, "b")
+    c = _exact(c, "c")
     # s = (b^a) ^ (0x59973f0033362349 - c)   (0x61c3e14..0x61c3e31)
     s = ((b ^ a) ^ ((0x59973F0033362349 - c) & MASK64)) & MASK64
     lo = s & MASK32
@@ -143,6 +169,9 @@ def bijective_hash2x64_model(a, b, c):
     misread of one register flow shows up as a mismatch.
     """
     M = MASK64
+    a = _exact(a, "a")
+    b = _exact(b, "b")
+    c = _exact(c, "c")
 
     def mul32(x, k):
         return (x * k) & M
@@ -187,21 +216,28 @@ def to_external(w0, w1, w2, flag):
     Transforms the 24-byte id in place; returns (w0', w1', w2').
     flag False leaves the third word untouched.
     """
+    flag = _flag(flag)
+    w0 = _exact(w0, "w0")
+    w1 = _exact(w1, "w1")
     a = (w1 + SALT_W1) & MASK64
     b = (w0 + SALT_W0) & MASK64
     out1, out2 = bijective_hash2x64(a, b, 0)
     nw0, nw1 = out2, out1
-    nw2 = (w2 + out1 + out2) & MASK64 if flag else w2
+    # w2 is unread when the flag byte is clear.
+    nw2 = (_exact(w2, "w2") + out1 + out2) & MASK64 if flag else w2
     return nw0, nw1, nw2
 
 
 def to_external_model(w0, w1, w2, flag):
     """Independent model of InternalUniqueIdToExternal (same staging)."""
+    flag = _flag(flag)
+    w0 = _exact(w0, "w0")
+    w1 = _exact(w1, "w1")
     a = (w1 + SALT_W1) & MASK64
     b = (w0 + SALT_W0) & MASK64
     out1, out2 = bijective_hash2x64_model(a, b, 0)
     nw0, nw1 = out2, out1
-    nw2 = (w2 + out1 + out2) & MASK64 if flag else w2
+    nw2 = (_exact(w2, "w2") + out1 + out2) & MASK64 if flag else w2
     return nw0, nw1, nw2
 
 
@@ -211,8 +247,11 @@ def encode_unique_id_bytes(w0, w1, w2, flag):
     24 little-endian bytes (w0, w1, w2) when flag is set, else
     16 bytes (w0, w1).
     """
+    flag = _flag(flag)
+    w0 = _exact(w0, "w0")
+    w1 = _exact(w1, "w1")
     if flag:
-        return struct.pack("<QQQ", w0, w1, w2)
+        return struct.pack("<QQQ", w0, w1, _exact(w2, "w2"))
     return struct.pack("<QQ", w0, w1)
 
 
@@ -225,6 +264,8 @@ def decode_unique_id_bytes(data, flag):
     On success w2 is None when flag is clear: the binary does not
     write the third word in the 16-byte form.
     """
+    flag = _flag(flag)
+    data = _bytes_like(data, "unique_id bytes")
     expected = 24 if flag else 16
     if len(data) != expected:
         return False, None, DECODE_ERROR_MESSAGE

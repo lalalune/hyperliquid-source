@@ -1,0 +1,31 @@
+{
+ "name": "rsc6_enumvec_o",
+ "bin_crate": "hl_ev6o_bin",
+ "harness_crates": [
+  "hl_ev6o_oa1",
+  "hl_ev6o_oa2",
+  "hl_ev6o_oa4",
+  "hl_ev6o_oa16",
+  "hl_ev6o_ob1",
+  "hl_ev6o_ob2",
+  "hl_ev6o_ob4",
+  "hl_ev6o_ob16",
+  "hl_ev6o_oc1",
+  "hl_ev6o_oc2",
+  "hl_ev6o_oc4",
+  "hl_ev6o_oc16",
+  "hl_ev6o_od1",
+  "hl_ev6o_od2",
+  "hl_ev6o_od4",
+  "hl_ev6o_od16",
+  "hl_ev6o_oe1",
+  "hl_ev6o_oe2",
+  "hl_ev6o_oe4",
+  "hl_ev6o_oe16",
+  "hl_ev6o_bin"
+ ],
+ "codegen_units": "1 for hl_ev6o_oa1; 2 for hl_ev6o_oa2; 4 for hl_ev6o_oa4; 16 for hl_ev6o_oa16; 1 for hl_ev6o_ob1; 2 for hl_ev6o_ob2; 4 for hl_ev6o_ob4; 16 for hl_ev6o_ob16; 1 for hl_ev6o_oc1; 2 for hl_ev6o_oc2; 4 for hl_ev6o_oc4; 16 for hl_ev6o_oc16; 1 for hl_ev6o_od1; 2 for hl_ev6o_od2; 4 for hl_ev6o_od4; 16 for hl_ev6o_od16; 1 for hl_ev6o_oe1; 2 for hl_ev6o_oe2; 4 for hl_ev6o_oe4; 16 for hl_ev6o_oe16",
+ "global_allocator": "hl_ev6o_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). VecDeque insert paths over E96 = (u64, (R1, R2, BTreeSet<[u8; 20]>)), R1 = Result<VecDeque<([u8; 20], u64)>, BTreeMap<[u8; 20], u64>>, R2 = Result<VecDeque<(u64, u64)>, BTreeMap<u64, u64>> (u64 at +0, R1 +8, R2 +0x28, set +0x48), with optional VecDeque<E96> drop (dv), E96 drop (de), R2 drop (r2) and inner map drop/next context (cx); codegen-units 1/2/4/16.",
+ "build_minutes": 16
+}

@@ -46,6 +46,12 @@ obj+0x00, and the plain vectors' end fields are never read.
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 def _require(mapping, key):
     if not isinstance(mapping, dict) or key not in mapping:
         raise ValueError("missing field %r" % (key,))
@@ -54,20 +60,20 @@ def _require(mapping, key):
 
 def destroy_string(string):
     """Apply the string rule; return a delete tuple or None."""
-    ptr = _require(string, "ptr") & MASK64
-    cap = _require(string, "cap") & MASK64
-    cap_addr = _require(string, "cap_addr") & MASK64
+    ptr = _qword("ptr", _require(string, "ptr"))
+    cap_addr = _qword("cap_addr", _require(string, "cap_addr"))
     if ptr == cap_addr:
-        return None
+        return None  # inline arm: the capacity slot is buffer bytes
+    cap = _qword("cap", _require(string, "cap"))
     return (ptr, (cap + 1) & MASK64)
 
 
 def destroy_plain_vector(vector):
     """Apply the plain-vector rule; return a delete tuple or None."""
-    begin = _require(vector, "begin") & MASK64
+    begin = _qword("begin", _require(vector, "begin"))
     if begin == 0:
-        return None
-    cap = _require(vector, "cap") & MASK64
+        return None  # capacity end unread on the null arm
+    cap = _qword("cap", _require(vector, "cap"))
     return (begin, (cap - begin) & MASK64)
 
 
@@ -77,9 +83,10 @@ def destroy_loop_vector(vector, step, element_strings):
     ``element_strings`` lists, per element, the string keys in
     the order the routine destroys them (descending offsets).
     """
-    begin = _require(vector, "begin") & MASK64
-    end = _require(vector, "end") & MASK64
-    cap = _require(vector, "cap") & MASK64
+    begin = _qword("begin", _require(vector, "begin"))
+    end = _qword("end", _require(vector, "end"))
+    # Capacity end is read only for the final delete (begin != 0).
+    cap = _qword("cap", _require(vector, "cap")) if begin != 0 else None
     elements = _require(vector, "elements")
     if end < begin or (end - begin) % step != 0:
         raise ValueError("loop vector range is not a multiple of %#x" % step)
@@ -100,8 +107,17 @@ def destroy_loop_vector(vector, step, element_strings):
 
 def destroy_list(linked):
     """Destroy the linked list; return (deletes, external_calls)."""
-    head = _require(linked, "head") & MASK64
-    nodes = _require(linked, "nodes")
+    head = _qword("head", _require(linked, "head"))
+    raw_nodes = _require(linked, "nodes")
+    # Node addresses are qwords, however the map keys are spelled;
+    # two keys masking to one address are ambiguous, not last-wins.
+    nodes = {}
+    for addr, node in raw_nodes.items():
+        masked = _qword("node address", addr)
+        if masked in nodes:
+            raise ValueError(
+                "node addresses collide at qword %#x" % masked)
+        nodes[masked] = node
     deletes = []
     external_calls = []
     seen = set()
@@ -111,8 +127,8 @@ def destroy_list(linked):
             raise ValueError("linked list revisits %#x" % node_addr)
         seen.add(node_addr)
         node = _require(nodes, node_addr)
-        external_calls.append(_require(node, "field18"))
-        nxt = _require(node, "next") & MASK64
+        external_calls.append(_qword("field18", _require(node, "field18")))
+        nxt = _qword("next", _require(node, "next"))
         deletes.append((node_addr, 0x30))
         node_addr = nxt
     return deletes, external_calls

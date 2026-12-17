@@ -10,6 +10,8 @@ pub enum Data {
     Array(Vec<Data>),
     String(String),
     Object,
+    /// Admitted object entries in storage iteration order (104-byte native rows).
+    ObjectEntries(Vec<(String, Data)>),
 }
 #[derive(Debug, PartialEq, Eq)]
 pub enum Boundary {
@@ -35,6 +37,10 @@ fn decimal(mut n: u64, out: &mut Vec<u8>) {
     }
     out.extend_from_slice(&digits[at..]);
 }
+fn quoted(out: &mut Vec<u8>, text: &str) {
+    node115_replica_response_json::entry::write_quoted_text(out, text)
+        .expect("writing to Vec<u8> cannot return an I/O error");
+}
 fn append(value: &Data, out: &mut Vec<u8>) -> Result<(), Boundary> {
     match value {
         Data::Null => out.extend_from_slice(b"null"),
@@ -59,7 +65,19 @@ fn append(value: &Data, out: &mut Vec<u8>) -> Result<(), Boundary> {
             }
             out.push(b']');
         }
-        Data::String(_) => return Err(Boundary::String),
+        Data::String(text) => quoted(out, text),
+        Data::ObjectEntries(entries) => {
+            out.push(b'{');
+            for (i, (key, value)) in entries.iter().enumerate() {
+                if i != 0 {
+                    out.push(b',');
+                }
+                quoted(out, key);
+                out.push(b':');
+                append(value, out)?;
+            }
+            out.push(b'}');
+        }
         Data::Object => return Err(Boundary::Object),
     }
     Ok(())
@@ -296,12 +314,24 @@ mod tests {
                 prefix: b"[1,".to_vec()
             })
         );
-        assert_eq!(
-            encode_selected(&Data::String("x".into()))
-                .unwrap_err()
-                .boundary,
-            Boundary::String
-        );
+        let structured = Data::ObjectEntries(vec![
+            ("z".into(), Data::String("line\n".into())),
+            ("a".into(), Data::Float(1.5)),
+        ]);
+        assert_eq!(encode_selected(&structured),
+                   Err(BeforeHelper { boundary: Boundary::FiniteFloat, prefix: br#"{"z":"line\n","a":"#.to_vec() }));
+    }
+    #[test]
+    fn response_keeps_object_entry_order_and_recursively_quotes_text() {
+        let data = Data::ObjectEntries(vec![
+            ("z".into(), Data::ObjectEntries(vec![])),
+            ("q\"".into(), Data::Array(vec![Data::String("雪\u{1f}".into())])),
+        ]);
+        assert_eq!(finish_decoded(b" ", 0, error(Some(data), -32603)),
+                   Finished::Response(Response::Error {
+                       tag: 1, category: 6, code: -32603, message: b"server message".to_vec(),
+                       data: Some(r#"{"z":{},"q\"":["雪\u001f"]}"#.as_bytes().to_vec())
+                   }));
     }
     #[test]
     fn exact_whitespace_and_decode_error_precedence() {

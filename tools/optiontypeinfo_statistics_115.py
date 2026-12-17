@@ -37,6 +37,22 @@ TYPEINFO_NAME = 0x975620
 # Packed use/weak-count value meaning use == 1 and weak == 1.
 PACKED_LAST = 0x100000001
 
+def _exact(value, name, mask=0xFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    # A native byte buffer: str/list spellings never alias, and a
+    # multi-byte-format memoryview is measured in underlying bytes.
+    try:
+        return memoryview(value).tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+
 
 def build_record(offset, verification, flags):
     """The 0xb8-byte record 0x6071520 writes to out.
@@ -55,7 +71,7 @@ def build_record(offset, verification, flags):
     emits (out+0x8, temp+0x8, op 2) is a proven no-op, see
     builder_manager_call().
     """
-    record = {"+0x00": offset & 0xFFFFFFFF}
+    record = {"+0x00": _exact(offset, "offset")}
     for off in range(0x08, 0x18, 8):
         record["+%#04x" % off] = 0
     record["+0x18"] = MANAGER
@@ -63,8 +79,8 @@ def build_record(offset, verification, flags):
     for off in range(0x28, 0xA8, 8):
         record["+%#04x" % off] = 0
     record["+0xa8"] = TYPE_CUSTOM_SHARED_PTR
-    record["+0xac"] = verification & 0xFFFFFFFF
-    record["+0xb0"] = flags & 0xFFFFFFFF
+    record["+0xac"] = _exact(verification, "verification")
+    record["+0xb0"] = _exact(flags, "flags")
     return record
 
 
@@ -89,10 +105,15 @@ def manager(op, functor_ptr=None):
     no-op, returns 0 (the lambda is empty: nothing to copy or free).
     Returns (written_value_or_None, return_code).
     """
+    # The manager op is a dword: bool/float spellings of 0/1 must
+    # not select a storing arm.
+    op = _exact(op, "manager op")
     if op == 0:
         return TYPEINFO_OBJECT, 0
     if op == 1:
-        return functor_ptr, 0
+        # The stored functor pointer is a qword; unread on other ops.
+        return _exact(functor_ptr, "functor pointer",
+                      0xFFFFFFFFFFFFFFFF), 0
     return None, 0
 
 
@@ -101,8 +122,8 @@ class Status:
     at +0x04, state pointer qword at +0x08."""
 
     def __init__(self, code=0, subcode=0, state=None):
-        self.code = code
-        self.subcode = subcode
+        self.code = _exact(code, "status code")
+        self.subcode = _exact(subcode, "status subcode", 0xFFFF)
         self.state = state
 
     @classmethod
@@ -110,11 +131,14 @@ class Status:
         return cls(0, 0, None)
 
     def is_empty(self):
-        return self.code == 0 and self.subcode == 0 and self.state is None
+        return (_exact(self.code, "status code") == 0
+                and _exact(self.subcode, "status subcode", 0xFFFF) == 0
+                and self.state is None)
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, state=%r)" % (
-            self.code, self.subcode, self.state)
+            _exact(self.code, "status code"),
+            _exact(self.subcode, "status subcode", 0xFFFF), self.state)
 
 
 class CountedBase:
@@ -122,15 +146,17 @@ class CountedBase:
     0x18 (destroy), packed use/weak counts at +0x08."""
 
     def __init__(self, use=1, weak=1, dispose=None, destroy=None):
-        self.use = use
-        self.weak = weak
+        # Construction is a field write: counts exact-read here.
+        self.use = _exact(use, "use count")
+        self.weak = _exact(weak, "weak count")
         self.dispose = dispose or (lambda cb: None)
         self.destroy = destroy or (lambda cb: None)
         self.disposed = False
         self.destroyed = False
 
     def packed(self):
-        return (self.weak << 32) | self.use
+        return ((_exact(self.weak, "weak count") << 32)
+                | _exact(self.use, "use count"))
 
     def release(self, selector_zero, dispose_fn):
         """The counted release 0x60780a0 inlines (same rule as the
@@ -143,6 +169,9 @@ class CountedBase:
         call dispose_fn (0x5d35070). Returns True when the object was
         disposed, else False.
         """
+        # The selector is the byte at 0x64ed290: exact-read it
+        # before deciding (1.0/"x" never select an arm).
+        selector_zero = _exact(selector_zero, "selector byte", 0xFF)
         if self.packed() == PACKED_LAST:
             self.use = 0
             self.weak = 0
@@ -151,10 +180,10 @@ class CountedBase:
             self.destroy(self)
             self.destroyed = True
             return True
-        old_use = self.use
+        old_use = _exact(self.use, "use count")
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
-        self.use = old_use - 1
+        self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
             dispose_fn(self)
             self.disposed = True
@@ -174,7 +203,7 @@ class SharedPtr:
 
 
 def invoker(out, config_options, id_string, name_string, dest, create_host,
-            selector_zero=True, dispose_fn=None):
+            selector_zero=1, dispose_fn=None):
     """The std::function _M_invoke 0x60780a0.
 
     out: Status to fill (returned). config_options: passed through
@@ -191,6 +220,8 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
     forward to the create host as (out, config_options, name_string,
     *dest) and return out.
     """
+    id_string = _bytes_like(id_string, "id string")
+    name_string = _bytes_like(name_string, "name string")
     if (len(id_string) == 2 and id_string[:2] == b"id"
             and len(name_string) == 0):
         slot = dest[0]
@@ -220,6 +251,7 @@ def create_host_contract(out, config_options, name_string, slot):
     parse-path outcome the caller must resolve. slot is the
     destination shared_ptr slot, installed in place.
     """
+    name_string = _bytes_like(name_string, "name string")
     if name_string in (b"", b"BasicStatistics"):
         slot.obj = "StatisticsImpl"
         slot.control = CountedBase()

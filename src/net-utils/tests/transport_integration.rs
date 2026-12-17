@@ -408,3 +408,30 @@ fn node115_net_utils_binary_constants_and_error_contracts() {
     assert_eq!(ex.attempts, 3);
     assert_eq!(ex.to_string(), "async_sleep_retry retries exhausted: boom");
 }
+
+#[test]
+fn rate_limiter_tolerates_timestamp_before_window_start() {
+    // A caller may capture `now` before constructing the limiter (as the
+    // test above does) or before a reset; that must not panic in
+    // `maybe_reset`, and the window must not count as elapsed.
+    let now = Instant::now();
+    let mut rl = RateLimiter::new(Duration::from_secs(10), 1000, 1500, None);
+    rl.reset_window(now + Duration::from_secs(60));
+    assert_eq!(
+        rl.check_and_charge(IpAddr::V4(Ipv4Addr::LOCALHOST), 500, now),
+        RateLimitDecision::Allowed
+    );
+    assert_eq!(rl.global_bytes(), 500);
+}
+
+#[test]
+fn bounded_channel_recv_timeout_tolerates_unrepresentable_timeout() {
+    let channel = BoundedChannel::new("recv_timeout_max", 1);
+    channel.try_send(7).unwrap();
+    assert_eq!(channel.recv_timeout(Duration::MAX), Ok(7));
+    channel.close();
+    assert_eq!(
+        channel.recv_timeout(Duration::MAX),
+        Err(ChannelError::Closed)
+    );
+}

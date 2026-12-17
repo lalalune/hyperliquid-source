@@ -108,6 +108,45 @@ def test_guards():
         raise AssertionError("expected ValueError for negative count")
 
 
+def test_predicate_and_maximum_refuse_short_groups():
+    # count names more groups than supplied: the predicate and the
+    # maximum must refuse, like apply_group_stamp, instead of
+    # silently answering for the supplied prefix.
+    for call in (lambda: has_zero_stamp([[1]], 3),
+                 lambda: has_zero_stamp([], 1),
+                 lambda: max_stamp([[7]], 3)):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for short groups")
+    # A zero stamp in the supplied prefix still short-circuits the
+    # predicate before the missing groups, as the native loop does.
+    assert has_zero_stamp([[0]], 3) is True
+    # Controls: exact supply and non-positive counts are unchanged.
+    assert has_zero_stamp([[1], [2]], 2) is False
+    assert max_stamp([[5, 9], [2]], 2) == 9
+    assert has_zero_stamp([[0]], 0) is False
+    assert max_stamp([[7]], -1) == 0
+
+
+def test_native_widths():
+    # count is the signed 32-bit field at obj+0x10: 2**31 reads as
+    # a negative count, and 2**32 + 1 reads as 1.
+    assert has_zero_stamp([[0]], 1 << 31) is False
+    assert max_stamp([[7]], 1 << 31) == 0
+    out = apply_group_stamp((1 << 32) + 1, [[5, 9], [0]], 999, 0)
+    assert out["groups"] == [[5, 9], [0]]
+    # Stamps are qwords: 2**64 reads as stamp 0.
+    assert has_zero_stamp([[1 << 64]], 1) is True
+    # The flag at arg2+0x4fb is one byte: 256 reads as flag 0, so
+    # the entry slot is not incremented before stamping.
+    out = apply_group_stamp(1, [[9, 0, 4]], 999, 256)
+    assert out["groups"] == [[3, 2, 1]]
+    assert out["slot"] == 4
+
+
 def test_packet_records():
     import json
 
@@ -118,6 +157,35 @@ def test_packet_records():
     assert records["windows"]["caller"]["address"] == "0x5f6c5a0"
     assert "0x5f6c71c" in records["census"]["maximum"]["direct_calls"]
     assert "0x5f6c5cd" in records["caller_sites"]["predicate_calls"]
+
+
+def test_apply_leaves_groups_beyond_count_unread():
+    # The caller reads only groups[0:count]: an extra group is carried
+    # through untouched, not masked to a qword or required to hold ints.
+    out = apply_group_stamp(1, [[5, 9], [1 << 64]], 999, 0)
+    assert out["groups"] == [[5, 9], [1 << 64]]
+    assert out["slot"] == 10
+    out = apply_group_stamp(0, [["not-a-stamp"]], 999, 0)
+    assert out["path"] == "max"
+    assert out["groups"] == [["not-a-stamp"]]
+
+
+
+def test_native_width_exactness():
+    # Count/stamps/flag byte are native fields; groups past the
+    # count stay unread.
+    assert apply_group_stamp(1, [[5], [True]], 999, 0)["groups"][1] == [True]
+    for fn in (lambda: has_zero_stamp([[0]], True),
+               lambda: max_stamp([[True]], 1),
+               lambda: apply_group_stamp(1, [[True]], 999, 0),
+               lambda: apply_group_stamp(1, [[5]], 999, True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    assert has_zero_stamp([[1 << 64]], 1) is True
 
 
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]

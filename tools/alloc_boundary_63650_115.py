@@ -64,6 +64,13 @@ ALIGNED_ALLOC = "alloc_aligned"          # slot 0x64df590 -> 0x63577f0
 PLAIN_REALLOC = "realloc"                # slot 0x64df588 -> 0x635a7a0
 ALIGNED_REALLOC = "realloc_aligned"      # slot 0x64df580 -> 0x635a790
 
+def _word(name, value):
+    """Read an argument word at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & M64
+
+
 def _tzcnt(value):
     """Trailing zero count as the binary's tzcnt computes it;
     only called with values the plain test already rejected, but
@@ -96,11 +103,11 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     Returns (result_bytes, calls): the final 24-byte struct and
     the list of (kind, args) allocator calls made, in order.
     """
-    old_size &= M64
-    old_ptr &= M64
-    count &= M64
-    align &= M64
-    width &= M64
+    old_size = _word("old_size", old_size)
+    # old_ptr is read only on the reallocation arm, below.
+    count = _word("count", count)
+    align = _word("align", align)
+    width = _word("width", width)
     out = bytearray(initial if initial is not None else bytes(24))
     if len(out) != 24:
         raise ValueError("result struct is 24 bytes")
@@ -124,6 +131,7 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     tz = _tzcnt(align)
     plain = (align < 0x11 and align <= p) or tz == 0
     if old_size != 0:
+        old_ptr = _word("old_ptr", old_ptr)
         if plain:
             kind, args = PLAIN_REALLOC, (old_ptr, p)
         else:
@@ -134,7 +142,7 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
         else:
             kind, args = ALIGNED_ALLOC, (p, tz)
     calls.append((kind, args))
-    result = allocate(kind, args) & M64
+    result = _word("allocator return", allocate(kind, args))
     if result != 0:
         struct.pack_into("<Q", out, 0, 0)
         struct.pack_into("<Q", out, 8, result)

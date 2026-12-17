@@ -36,41 +36,106 @@ a holder is a dict with "records" (list, in walk order),
 vector or holder buffer span. An inconsistent shape (a null
 begin paired with elements, or a null holder begin paired with
 records) raises ValueError, mirroring that the routine would
-walk a range it cannot bound.
+walk a range it cannot bound. Holder/record/vector dicts,
+record/element lists and element tuples are read exactly (no
+subclass, dict-key or generator aliasing), ``short_form`` is an
+exact bool, and the whole walk is validated before any event is
+appended to a caller-supplied list.
 """
 
-
-def _dispose_string(elem, events):
-    short_form, capacity = elem
-    if not short_form:
-        events.append(("free", capacity + 1))
+MASK64 = (1 << 64) - 1
 
 
-def _teardown_string_vector(vec, events):
-    if vec["begin"] is None:
-        if vec["elems"]:
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _field(container, key, name):
+    if key not in container:
+        raise ValueError("%s is missing %r" % (name, key))
+    return container[key]
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % name)
+    return list(value)
+
+
+def _begin(container, name):
+    ptr = _field(container, "begin", name)
+    return 0 if ptr is None else _qword("begin", ptr)
+
+
+def _span(begin, cap):
+    return (_qword("cap", cap) - begin) & MASK64
+
+
+def _snapshot_string_vector(vec, name):
+    """Validate one vector and return its planned events.
+
+    Nothing is emitted to the caller here, so a malformed later
+    vector cannot leave partial frees in the caller's event list.
+    A null (or wrapping-to-null) begin keeps ``cap`` unread, and a
+    short-form element keeps its capacity unread, as pinned.
+    """
+    _exact_dict(vec, name)
+    begin = _begin(vec, name)
+    elems = _exact_list(_field(vec, "elems", name), name + " elems")
+    if not begin:
+        if elems:
             raise ValueError("null vector begin with elements")
-        return
-    for elem in vec["elems"]:
-        _dispose_string(elem, events)
-    events.append(("free_span", vec["cap"] - vec["begin"]))
+        return ()
+    planned = []
+    for elem in elems:
+        if type(elem) is not tuple or len(elem) != 2:
+            raise ValueError(
+                "string element must be an exact (short_form, capacity) tuple")
+        short_form, capacity = elem
+        if type(short_form) is not bool:
+            raise ValueError("short_form must be an exact bool")
+        if not short_form:
+            planned.append(("free", (_qword("capacity", capacity) + 1) & MASK64))
+    planned.append(("free_span", _span(begin, _field(vec, "cap", name))))
+    return tuple(planned)
 
 
-def _teardown_record(rec, events):
+def _snapshot_record(rec):
+    _exact_dict(rec, "record")
+    planned = []
     for key in ("v50", "v38", "v08"):
-        _teardown_string_vector(rec[key], events)
+        planned.extend(_snapshot_string_vector(_field(rec, key, "record"), key))
+    return planned
 
 
 def destroy(holder, events=None):
     """Return the ordered free events for destroying ``holder``."""
     if events is None:
         events = []
-    if holder["begin"] is None:
-        if holder["records"]:
+    elif type(events) is not list:
+        raise ValueError("events must be an exact list")
+    _exact_dict(holder, "holder")
+    begin = _begin(holder, "holder")
+    records = _exact_list(_field(holder, "records", "holder"), "records")
+    if not begin:
+        if records:
             raise ValueError("null holder begin with records")
-    else:
-        for rec in holder["records"]:
-            _teardown_record(rec, events)
-    if holder["begin"] is not None:
-        events.append(("free_span", holder["cap"] - holder["begin"]))
+        return events
+    # Validate and plan the whole walk before touching the
+    # caller's event list.
+    planned = []
+    for rec in records:
+        planned.extend(_snapshot_record(rec))
+    planned.append(("free_span", _span(begin, _field(holder, "cap", "holder"))))
+    events.extend(planned)
     return events

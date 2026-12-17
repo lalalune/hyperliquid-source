@@ -1,0 +1,10 @@
+[package]
+name = "hl_fcd_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_fcd1_lib = { path = "../hl_fcd1_lib" }
+hl_fcd2_lib = { path = "../hl_fcd2_lib" }
+tikv-jemallocator = "=0.6.0"

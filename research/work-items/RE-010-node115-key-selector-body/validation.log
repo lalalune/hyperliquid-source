@@ -1,0 +1,15 @@
+$ cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test key_selector
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+running 2 tests
+test projected_rows_and_unsigned_boundaries ... ok
+test all_selectors_and_nested_inputs ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo test --offline --locked --release --manifest-path src/action-dispatch/Cargo.toml --test key_selector
+    Finished `release` profile [optimized] target(s) in 0.04s
+running 2 tests
+test all_selectors_and_nested_inputs ... ok
+test projected_rows_and_unsigned_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest -v tests.test_action_dispatch_key_selector_115 tests.test_action_dispatch_closure_115
+Ran 5 tests in 1.708s
+OK

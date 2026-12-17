@@ -1,0 +1,49 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Darwin arm64
+Python 3.14.7
+e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 7 containing FDEs and 765 instruction rows
+PASS mtime/clock, recursive listing, own fallback, minimum, and strict caller threshold
+PASS 2,000,000 bucket endpoints; lowered reciprocal control rejected
+Tree uses newest successful recursive timestamp: 2.123456
+Younger root retained: 1.0
+All future timestamps rejected, including root fallback
++zsh:67> cargo test --offline --locked --manifest-path src/node115-base/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.38s
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tree_includes_root_and_descendants_and_skips_future_mtimes ... ok
+test direct_path_uses_real_mtime_and_truncates_submicroseconds ... ok
+test tree_ages_link_targets_but_does_not_walk_through_directory_links ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test base_debug_structs_and_enums_format_binary_verified_fields ... ok
+test cid_hex_and_bytes_match_node115_rodata ... ok
+test guards_enforce_node115_invariants ... ok
+test api_url_and_build_mode_match_node115_literals ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test ema_panics_when_denom_is_zero - should panic ... ok
+test linked_foundation_micro_crates_compose_cleanly ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test time_unix_day_conversion_and_boundaries ... ok
+test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test partial_record_keeps_successful_writes_before_a_conflict ... ok
+test builds_fields_and_retains_the_unconsumed_suffix ... ok
+test reports_distinct_failures_and_leaves_an_unclosed_comment ... ok
+test year_window_military_zones_and_optional_seconds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++zsh:67> cargo test --offline --locked --release --manifest-path src/node115-base/Cargo.toml --test fod_age
+    Finished `release` profile [optimized] target(s) in 6.34s
+test direct_path_uses_real_mtime_and_truncates_submicroseconds ... ok
+test tree_ages_link_targets_but_does_not_walk_through_directory_links ... ok
+test tree_includes_root_and_descendants_and_skips_future_mtimes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
++zsh:67> cargo clippy --offline --locked --manifest-path src/node115-base/Cargo.toml --test fod_age -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.25s
++zsh:67> git diff --check

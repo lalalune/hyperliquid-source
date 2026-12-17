@@ -41,6 +41,14 @@ class TestLoggerGate(unittest.TestCase):
         self.assertFalse(logger_gate(2, 3))
         self.assertTrue(logger_gate(1, 1))
 
+    def test_gate_reads_level_and_log_level_as_bytes(self):
+        # Slot 5 compares sil against the log_level_ byte at +0x11:
+        # bits above the low byte never reach the compare.
+        self.assertFalse(logger_gate(0x100, 1))   # sil == 0 < 1
+        self.assertTrue(logger_gate(5, 0x101))    # log_level_ byte 1
+        self.assertFalse(logger_gate(0x105, 6))   # sil == 5 < 6
+        self.assertTrue(logger_gate(0x105, 5))
+
 
 class TestHelperLevelled(unittest.TestCase):
     def test_header_at_info_level_emits_via_log_header(self):
@@ -68,6 +76,16 @@ class TestHelperLevelled(unittest.TestCase):
     def test_level_zero_at_debug_emits(self):
         self.assertEqual(helper_levelled(0, 0), ("logv_levelled", True))
 
+    def test_helper_reads_level_as_byte(self):
+        # The helper's pre-gate (cmp %bpl,%al), header test
+        # (cmp $0x5,%bpl) and forward (movzbl %bpl,%esi) all read
+        # only the level's low byte; log_level_ is a byte too.
+        self.assertEqual(helper_levelled(0x100, 1), ("skip", False))
+        self.assertEqual(helper_levelled(0x105, 1), ("log_header", True))
+        self.assertEqual(helper_levelled(0x105, 2), ("log_header", False))
+        self.assertEqual(helper_levelled(5, 0x102), ("log_header", False))
+        self.assertEqual(helper_levelled(0x103, 3), ("logv_levelled", True))
+
 
 class TestHelperNolevel(unittest.TestCase):
     def test_nolevel_at_info_emits(self):
@@ -78,6 +96,11 @@ class TestHelperNolevel(unittest.TestCase):
 
     def test_nolevel_at_debug_emits(self):
         self.assertEqual(helper_nolevel(0), ("log_header", True))
+
+    def test_nolevel_reads_log_level_as_byte(self):
+        # LogHeader re-gates through slot 5 against the +0x11 byte.
+        self.assertEqual(helper_nolevel(0x101), ("log_header", True))
+        self.assertEqual(helper_nolevel(0x102), ("log_header", False))
 
 
 class TestLoggerClose(unittest.TestCase):
@@ -90,6 +113,12 @@ class TestLoggerClose(unittest.TestCase):
         action, closed = logger_close(True)
         self.assertEqual(action, "ok_noop")
         self.assertTrue(closed)
+
+    def test_close_reads_closed_flag_as_byte(self):
+        # cmpb $0x0,0x10(%rsi): only the low byte of closed_ decides.
+        self.assertEqual(logger_close(0x100), ("close_impl", True))
+        self.assertEqual(logger_close(0x101), ("ok_noop", True))
+        self.assertEqual(logger_close(2), ("ok_noop", True))
 
 
 class TestAutoRollHeader(unittest.TestCase):
@@ -239,6 +268,34 @@ class TestGetOptionId(unittest.TestCase):
         self.assertEqual(get_option_route("block_size"), "generic")
         self.assertEqual(get_option_route("i"), "generic")
         self.assertEqual(get_option_route("idx"), "generic")
+
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: logger_gate(True, 0),
+                     lambda: logger_gate(1, 1.0),
+                     lambda: helper_levelled("5", 0),
+                     lambda: logger_close(1.0),
+                     lambda: vtable_slot("LRUCache", True),
+                     lambda: vtable_slot("LRUCache", -1),
+                     lambda: blob_cache_options(True),
+                     lambda: collector_to_string(1.0),
+                     lambda: host_dump_gate(True),
+                     lambda: get_option_route(b"id")):
+            with self.assertRaises(ValueError):
+                make()
+        # Wide byte/count spellings wrap at native width.
+        self.assertTrue(logger_gate(0x100, 0))
+        self.assertEqual(logger_close(0x100), ("close_impl", True))
+        self.assertEqual(host_dump_gate(1 << 64), "dump")
+        # The returned slot-20 address is the normalized qword,
+        # and an oversized vtable slot is a ValueError.
+        self.assertEqual(collector_to_string((1 << 64) + 0x1234),
+                         ("call_slot20", 0x1234))
+        self.assertEqual(collector_to_string(-1),
+                         ("call_slot20", (1 << 64) - 1))
+        with self.assertRaises(ValueError):
+            vtable_slot("LRUCache", 10 ** 6)
 
 
 if __name__ == "__main__":

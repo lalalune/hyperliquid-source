@@ -1,0 +1,529 @@
+RE-012 | node #115 | static replay and reconstructed crate tests only
++ P=research/work-items/RE-012-node115-tcp-stream-polls
++ git rev-parse HEAD
+043140db1f03cf49f10d462436a5f385ad28abb3
++ uname -smr
+Linux 7.2.15-1-omarchy x86_64
++ python3 --version
+Python 3.14.10
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ ld -v
+GNU ld (GNU Binutils) 2.47
++ sha256sum artifacts/node/115/hl-node src/net-utils/Cargo.toml src/net-utils/Cargo.lock src/net-utils/src/tcp.rs src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/tests/tcp_polls.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2f5777edaea683420a70721e5ccd595e4fc50919ed39f7e252a125002b8e2f21  src/net-utils/Cargo.toml
+272686866ad9bb15d3185510b7120e923a2381db0c8231f3dd292ca92c01841e  src/net-utils/Cargo.lock
+b5bd3303b1ca20a511e780f7ea8708afc1bf72f3226d599b3abfd652411d74eb  src/net-utils/src/tcp.rs
+c4edd3547d115a001c6e3001384acadae0665f96270a162091533262924748e5  src/net-utils/src/tcp/asynchronous.rs
+77effb67cf38d57d13cd9525a365b3098a4b651133a309a48be4f7c6f51acc96  src/net-utils/src/tcp/asynchronous/reporting.rs
+0d089283f06a4353b0aac7d26fdfecd5fadcbda5d74514f230381f0660d9fbf5  src/net-utils/tests/tcp_polls.rs
++ for root in work/transport115/clean work/transport115/clean2
++ CARGO_TARGET_DIR=work/transport115/clean
++ RUSTFLAGS=-Csave-temps
++ cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-stream-polls/Cargo.toml --offline --locked --release --bins -j 8
+   Compiling net-utils v0.1.0 (./src/net-utils)
+   Compiling tcp-polls-115 v0.1.0 (./research/work-items/RE-012-node115-tcp-stream-polls)
+    Finished `release` profile [optimized] target(s) in 10.04s
++ python3 -B research/work-items/RE-012-node115-tcp-stream-polls/verify.py work/transport115/clean
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
++ for root in work/transport115/clean work/transport115/clean2
++ CARGO_TARGET_DIR=work/transport115/clean2
++ RUSTFLAGS=-Csave-temps
++ cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-stream-polls/Cargo.toml --offline --locked --release --bins -j 8
+   Compiling net-utils v0.1.0 (./src/net-utils)
+   Compiling tcp-polls-115 v0.1.0 (./research/work-items/RE-012-node115-tcp-stream-polls)
+    Finished `release` profile [optimized] target(s) in 16.98s
++ python3 -B research/work-items/RE-012-node115-tcp-stream-polls/verify.py work/transport115/clean2
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
++ export CARGO_TARGET_DIR=work/transport115/target
++ CARGO_TARGET_DIR=work/transport115/target
++ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+   Compiling net-utils v0.1.0 (./src/net-utils)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.55s
+     Running unittests src/lib.rs (work/transport115/target/debug/deps/net_utils-dcc46e1f0dc31355)
+
+running 1 test
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lz4_block_bytes.rs (work/transport115/target/debug/deps/lz4_block_bytes-7f0ac36046d706aa)
+
+running 2 tests
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stream_protocols.rs (work/transport115/target/debug/deps/stream_protocols-a1cad0c468affa6b)
+
+running 2 tests
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tcp_polls.rs (work/transport115/target/debug/deps/tcp_polls-6c7594368e8e7c3a)
+
+running 1 test
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/transport_integration.rs (work/transport115/target/debug/deps/transport_integration-b5bbd09ed147e343)
+
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests net_utils
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp
+   Compiling net-utils v0.1.0 (./src/net-utils)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.75s
+     Running unittests src/lib.rs (work/transport115/target/debug/deps/net_utils-ade99ff2ec1db67f)
+
+running 4 tests
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test tcp::asynchronous::tests::snapshot_advances_baseline_even_when_the_count_moves_backwards ... ok
+test tcp::asynchronous::reporting::tests::traffic_order_is_stable_across_the_two_sort_paths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lz4_block_bytes.rs (work/transport115/target/debug/deps/lz4_block_bytes-6bccca32ed8d98a4)
+
+running 2 tests
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stream_protocols.rs (work/transport115/target/debug/deps/stream_protocols-27ba3b84492079b8)
+
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tcp_polls.rs (work/transport115/target/debug/deps/tcp_polls-78f64b0ba11dc493)
+
+running 6 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/transport_integration.rs (work/transport115/target/debug/deps/transport_integration-bf68f539f6195f0e)
+
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests net_utils
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --release
+   Compiling net-utils v0.1.0 (./src/net-utils)
+    Finished `release` profile [optimized] target(s) in 4.76s
+     Running unittests src/lib.rs (work/transport115/target/release/deps/net_utils-f9f55e64f28bcb43)
+
+running 4 tests
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test tcp::asynchronous::reporting::tests::traffic_order_is_stable_across_the_two_sort_paths ... ok
+test tcp::asynchronous::tests::snapshot_advances_baseline_even_when_the_count_moves_backwards ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lz4_block_bytes.rs (work/transport115/target/release/deps/lz4_block_bytes-36cf4cb5e10515e6)
+
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stream_protocols.rs (work/transport115/target/release/deps/stream_protocols-f066a3d633f47c75)
+
+running 2 tests
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tcp_polls.rs (work/transport115/target/release/deps/tcp_polls-b6044eefe75e012e)
+
+running 6 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/transport_integration.rs (work/transport115/target/release/deps/transport_integration-1c172cc2bfbd51d5)
+
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests net_utils
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 check --offline --locked --manifest-path src/node-runtime/Cargo.toml
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> ./src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> ./src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `bench`
+   --> ./src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+    Checking net-utils v0.1.0 (./src/net-utils)
+warning: `chrono` (lib) generated 1 warning
+    Checking node-runtime v0.1.0 (./src/node-runtime)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.69s
+Base regression control (tail following archive of src/net-utils on 043140db1f03cf49f10d462436a5f385ad28abb3 with the same local path dependencies)
++ cp src/net-utils/tests/tcp_polls.rs work/transport115/base-case/src/net-utils/tests/tcp_polls.rs
++ CARGO_TARGET_DIR=work/transport115/base-target
++ cargo +1.95.0 test --manifest-path work/transport115/base-case/src/net-utils/Cargo.toml --locked --offline --test tcp_polls outgoing_chunks_include_the_five_byte_prefix
+   Compiling node115-tcp-frame-plan v0.1.0 (./work/transport115/base-case/src/node115-tcp-frame-plan)
+   Compiling node115-u64-reader-state v0.1.0 (./work/transport115/base-case/src/node115-u64-reader-state)
+   Compiling node115-lz4-decode v0.1.0 (./work/transport115/base-case/src/node115-lz4-decode)
+   Compiling node115-varint-buffer-writer v0.1.0 (./work/transport115/base-case/src/node115-varint-buffer-writer)
+   Compiling node115-stake-predicate v0.1.0 (./work/transport115/base-case/src/node115-stake-predicate)
+   Compiling node115-u32-varint v0.1.0 (./work/transport115/base-case/src/node115-u32-varint)
+   Compiling node115-certificate-long-sort v0.1.0 (./work/transport115/base-case/src/node115-certificate-long-sort)
+   Compiling node115-tcp-bincode-error v0.1.0 (./work/transport115/base-case/src/node115-tcp-bincode-error)
+   Compiling node115-write-progress v0.1.0 (./work/transport115/base-case/src/node115-write-progress)
+   Compiling node115-field1-5-varint-reader v0.1.0 (./work/transport115/base-case/src/node115-field1-5-varint-reader)
+   Compiling node115-signed-scalar v0.1.0 (./work/transport115/base-case/src/node115-signed-scalar)
+   Compiling node115-host-ip-gates v0.1.0 (./work/transport115/base-case/src/node115-host-ip-gates)
+   Compiling node115-peer-address-admission v0.1.0 (./work/transport115/base-case/src/node115-peer-address-admission)
+   Compiling node115-tcp-compression-plan v0.1.0 (./work/transport115/base-case/src/node115-tcp-compression-plan)
+   Compiling node115-h2-framing v0.1.0 (./work/transport115/base-case/src/node115-h2-framing)
+   Compiling node115-lz4-match-sequence v0.1.0 (./work/transport115/base-case/src/node115-lz4-match-sequence)
+   Compiling node115-newline-requests v0.1.0 (./work/transport115/base-case/src/node115-newline-requests)
+   Compiling node115-lz4-match-extension v0.1.0 (./work/transport115/base-case/src/node115-lz4-match-extension)
+   Compiling node115-lz4-dictionary-kernel v0.1.0 (./work/transport115/base-case/src/node115-lz4-dictionary-kernel)
+   Compiling node115-lz4-literal-encoder v0.1.0 (./work/transport115/base-case/src/node115-lz4-literal-encoder)
+   Compiling node115-http-header-writer v0.1.0 (./work/transport115/base-case/src/node115-http-header-writer)
+   Compiling node115-nested-certificate-decision v0.2.0 (./work/transport115/base-case/src/node115-nested-certificate-decision)
+   Compiling node115-attachment-reader v0.1.0 (./work/transport115/base-case/src/node115-attachment-reader)
+   Compiling node115-gossip-address-vector v0.1.0 (./work/transport115/base-case/src/node115-gossip-address-vector)
+   Compiling node115-bulk-record-decoder v0.1.0 (./work/transport115/base-case/src/node115-bulk-record-decoder)
+   Compiling bincode-fork v0.1.0 (./work/transport115/base-case/src/bincode-fork)
+   Compiling node115-frame-stream v0.1.0 (./work/transport115/base-case/src/node115-frame-stream)
+   Compiling node115-owned-tcp-receive v0.1.0 (./work/transport115/base-case/src/node115-owned-tcp-receive)
+   Compiling node115-owned-frame-send v0.1.0 (./work/transport115/base-case/src/node115-owned-frame-send)
+   Compiling node115-tcp-stream-frame-lz4 v0.1.0 (./work/transport115/base-case/src/node115-tcp-stream-frame-lz4)
+   Compiling node115-listener-prefix v0.1.0 (./work/transport115/base-case/src/node115-listener-prefix)
+   Compiling node115-greeting-encoder v0.1.0 (./work/transport115/base-case/src/node115-greeting-encoder)
+   Compiling net-utils v0.1.0 (./work/transport115/base-case/src/net-utils)
+warning: unexpected `cfg` condition value: `async-tcp`
+  --> tests/tcp_polls.rs:33:7
+   |
+33 | #[cfg(feature = "async-tcp")]
+   |       ^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+   |
+   = note: no expected values for `feature`
+   = help: consider adding `async-tcp` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `net-utils` (test "tcp_polls") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.46s
+     Running tests/tcp_polls.rs (work/transport115/base-target/debug/deps/tcp_polls-7f3917a1701ffe68)
+
+running 1 test
+test outgoing_chunks_include_the_five_byte_prefix ... FAILED
+
+failures:
+
+---- outgoing_chunks_include_the_five_byte_prefix stdout ----
+
+thread 'outgoing_chunks_include_the_five_byte_prefix' (3821100) panicked at tests/tcp_polls.rs:29:9:
+assertion `left == right` failed
+  left: [4000001]
+ right: [4000000, 1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    outgoing_chunks_include_the_five_byte_prefix
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+error: test failed, to rerun pass `--test tcp_polls`
+Initial debug build before restricting the release layout assertion to the capture profile
++ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp
+   Compiling net-utils v0.1.0 (./src/net-utils)
+error[E0080]: evaluation panicked: assertion failed: size_of::<Stream>() == 0x98
+   --> src/tcp/asynchronous.rs:136:5
+    |
+136 |     assert!(size_of::<Stream>() == 0x98);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `tcp::asynchronous::_` failed here
+
+For more information about this error, try `rustc --explain E0080`.
+error: could not compile `net-utils` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `net-utils` (lib) due to 1 previous error
+Offline transport and catalogue checks (separate invocations)
++ python3 -B -m unittest discover -s tests -p 'test_*transport*115.py'
+...............................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 223 tests in 113.070s
+
+OK
++ python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 7.021s
+
+OK
++ python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 60.381s
+
+OK
++ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+Rebuild after IP admission and rate changes, release defaults plus original options
+Traceback (most recent call last):
+  File "./research/work-items/RE-012-node115-tcp-stream-polls/verify.py", line 450, in <module>
+    result, rebuilt, samples = replay(args.target_dir)
+                               ~~~~~~^^^^^^^^^^^^^^^^^
+  File "./research/work-items/RE-012-node115-tcp-stream-polls/verify.py", line 430, in replay
+    require(metrics['relocation_qualified'], f'{start:#x} unmatched')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./research/work-items/RE-012-node115-tcp-stream-polls/verify.py", line 20, in require
+    raise ValueError(message)
+ValueError: 0x477aa10 unmatched
+
+Context-only controls, --config profile.release.package.net-utils.codegen-units=<CGU>
+CGU=8
+0x477aa10 101 101 False
+diff 2 [23, 58]
+source 10e800000000488d7b38e800000000be400000004889df31d24883 target 10e89aebffff488b7b38e8b1fdffffbe400000004889df31d24883
+0x477ab20 72 72 True
+diff 0 []
+CGU=4
+0x477aa10 101 101 False
+diff 2 [23, 58]
+source 10e800000000488d7b38e800000000be400000004889df31d24883 target 10e89aebffff488b7b38e8b1fdffffbe400000004889df31d24883
+0x477ab20 72 72 True
+diff 0 []
+CGU=1
+0x477aa10 95 101 False
+0x477ab20 66 72 False
+CGU=12
+0x477aa10 101 101 False
+diff 2 [23, 58]
+source 10e800000000488d7b38e800000000be400000004889df31d24883 target 10e89aebffff488b7b38e8b1fdffffbe400000004889df31d24883
+0x477ab20 72 72 True
+diff 0 []
+CGU=32
+0x477aa10 101 101 True
+diff 0 []
+0x477ab20 72 72 True
+diff 0 []
+
+CARGO_TARGET_DIR=work/transport115/clean RUSTFLAGS=-Csave-temps cargo +1.95.0 build --manifest-path "$P"/Cargo.toml --offline --locked --release --bins
+python3 -B "$P"/verify.py work/transport115/clean
+    Finished `release` profile [optimized] target(s) in 1m 21s
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
+
+CARGO_TARGET_DIR=work/transport115/clean2 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --manifest-path "$P"/Cargo.toml --offline --locked --release --bins
+python3 -B "$P"/verify.py work/transport115/clean2
+    Finished `release` profile [optimized] target(s) in 2m 59s
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed

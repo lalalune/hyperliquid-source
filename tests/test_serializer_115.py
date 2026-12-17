@@ -25,6 +25,17 @@ def check(name, got, want):
     CHECKS.append((name, got == want, got, want))
 
 
+def check_raises(name, fn):
+    try:
+        got = fn()
+    except ValueError:
+        CHECKS.append((name, True, "ValueError", "ValueError"))
+    except Exception as exc:  # wrong refusal type is a failure
+        CHECKS.append((name, False, type(exc).__name__, "ValueError"))
+    else:
+        CHECKS.append((name, False, got, "ValueError"))
+
+
 def main():
     # --- decimal via the two-digit table -------------------------------
     for v in [0, 1, 9, 10, 11, 99, 100, 101, 999, 1000, 12345,
@@ -136,6 +147,55 @@ def main():
     for kind in list(range(0x11, 0x17)) + [0x19, 0x100]:
         check("kind %#x unhandled" % kind,
               m.serialize(kind, 0), (False, None))
+
+    # --- native-width reads ---------------------------------------------------
+    # Each kind reads exactly its table width at *value; bits above
+    # that width never participate.
+    check("kind 1 raw 0xffffffff", m.serialize(1, 0xFFFFFFFF), (True, "-1"))
+    check("kind 1 raw 0x80000000", m.serialize(1, 0x80000000),
+          (True, "-2147483648"))
+    check("kind 3 raw 0xffffffffffffffff",
+          m.serialize(3, 0xFFFFFFFFFFFFFFFF), (True, "-1"))
+    check("kind 4 above dword", m.serialize(4, (1 << 32) + 7), (True, "7"))
+    check("kind 7 above qword", m.serialize(7, (1 << 64) + 7), (True, "7"))
+    check("kind 0 raw 256 is byte 0", m.serialize(0, 256), (True, "false"))
+    check("kind 0 raw 257 is byte 1", m.serialize(0, 257), (True, "true"))
+    check("kind 5 raw 256 is byte 0", m.serialize(5, 256), (True, "0"))
+    check("kind above dword", m.serialize((1 << 32) + 1, 42), (True, "42"))
+    check("enum u8 key above byte", m.serialize(11, 256 + 1, maps),
+          (True, "one"))
+    check("enum u32 key above dword",
+          m.serialize(14, (1 << 32) + 0xDEADBEEF, maps), (True, "big"))
+
+    # --- exact-integer reads ------------------------------------------------
+    # Kind (esi) and each numeric value are native-width integers:
+    # bool/float/str/None must be refused with ValueError, not alias
+    # a read (True -> kind 1, "x" -> kind 0 "true") or crash TypeError.
+    for bad in [True, 1.0, "1", None]:
+        check_raises("kind %r refused" % (bad,),
+                     lambda bad=bad: m.serialize(bad, 42))
+    for kind in [0, 1, 2, 3, 4, 5, 6, 7, 8]:
+        for bad in [True, 1.5, "42", None]:
+            check_raises("kind %d value %r refused" % (kind, bad),
+                         lambda kind=kind, bad=bad: m.serialize(kind, bad))
+    for bad in [True, 1.0, "x", None]:
+        check_raises("enum key %r refused" % (bad,),
+                     lambda bad=bad: m.serialize(11, bad, maps))
+        check_raises("enum u32 key %r refused" % (bad,),
+                     lambda bad=bad: m.serialize(14, bad, maps))
+    for bad in [True, 1.5, "a", None]:
+        check_raises("escape_predicate %r refused" % (bad,),
+                     lambda bad=bad: m.escape_predicate(bad))
+        check_raises("escape_letter %r refused" % (bad,),
+                     lambda bad=bad: m.escape_letter(bad))
+        check_raises("hexchar %r refused" % (bad,),
+                     lambda bad=bad: m.hexchar(bad))
+    # Unhandled kinds and a missing enum map still leave the value
+    # unread: malformed values there keep returning (False, None).
+    check("unhandled kind ignores value", m.serialize(17, "garbage"),
+          (False, None))
+    check("missing map ignores value", m.serialize(11, "garbage", {}),
+          (False, None))
 
     # --- jump-table shape -------------------------------------------------------
     check("kind count", m.KIND_COUNT, 25)

@@ -14,17 +14,14 @@ returning?
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`,
   provenance/artifacts.json path `artifacts/node/115/hl-node`):
   window `0x5a2f550..0x5a2f661` (273 bytes; FDE .eh_frame offset
-  0x6fae64, CIE 0x39672c; the FDE carries an LSDA whose call-site
-  table is not decoded in this packet).
+  0x6fae64, CIE 0x39672c; the LSDA call-site table is decoded below).
 - Claim status: observation for the window bounds, the jump
   table and its four targets, every field read/write, the
   helper call contract, the counted-field release, the guard
   shims and their message bytes, and the census; inference for
   the readings "resume guard", "completed" and "poisoned" (they
   rest on the two message strings the shims load, quoted below),
-  for the assignment of the cleanup pads to call sites (the pads
-  are described in address order; assigning them needs the
-  undecoded LSDA), and for calling the byte at +0x88 a "tag"
+  and for calling the byte at +0x88 a "tag"
   (it is the byte the helper dispatches on and rewrites);
   unresolved for the items in records.json `not_claimed` (the
   helper's arithmetic, the release routine's internals, what the
@@ -112,46 +109,64 @@ returning?
   resumed after completion", immediately followed by the
   panicking string below — passes its own argument along in
   rdx, and calls the common noreturn callee 0x1680e80 through
-  GOT slot 0x64df6b8. The shim does not return; the block that
-  follows it in the window (0x5a2f61b) keeps the exception in
-  r14, releases the field at env +0x28 via 0x5a52490, stores
-  state 2, and resumes the unwind with `_Unwind_Resume`. The
-  natural reading — inference — is that entering the transition
-  with state 1 (the state the zero-value and helper-false arms
-  finish in) is a resume-after-completion fault, and the
-  fault's own cleanup marks the environment poisoned (state 2)
-  as it unwinds.
+  GOT slot 0x64df6b8. The guard never returns. The caller
+  leaves state 1 and the owned fields unchanged.
 
-- State 2 (the panicking guard arm), stated literally. The
-  entry at 0x5a2f601 first calls through GOT slot 0x64e1360,
-  whose relocated target is the shim 0x1681e80 (FDE
-  0x1681e80..0x1681e99, shipped as guard_panicking.txt). That
-  shim loads the pointer 0x46f310 and length 0x45; the bytes at
-  that pointer begin with the 34-byte string "`async fn`
-  resumed after panicking". It likewise does not return, and
-  its cleanup is the same block as state 1's: release
-  env +0x28, store state 2, resume. In the laid-out code the
-  state 2 entry falls through into the state 1 entry, so the
-  completion shim's call site is shared by both arms' cleanup
-  layout; in execution the panicking shim's unwind preempts it.
+- State 2 enters at 0x5a2f601. The other shim at 0x1681e80
+  (slot 0x64e1360) loads 0x46f310 and 0x45. Its message
+  begins with the 34 bytes "`async fn` resumed after panicking".
+  It takes the same global argument and also never returns.
 
-- The cleanup pads, stated literally, in address order (which
-  pad serves which call site is fixed by the undecoded LSDA;
-  the assignment in parentheses is the natural reading from
-  the values each pad consumes). 0x5a2f61b: keep the exception
-  in r14, release env +0x28, continue at 0x5a2f64c (the guard
-  calls). 0x5a2f629: call the noreturn cleanup-panic routine
-  through GOT slot 0x64df4c0 (relocated target 0x1680cab; its
-  message is the 36-byte string "panic in a destructor during
-  cleanup") — the double-fault guard for a cleanup that itself
-  raises. 0x5a2f62f: keep the exception in r14, store state 2,
-  resume (the counted-field destructor calls). 0x5a2f641: keep
-  the exception in r14, call 0x5a55e70 (FDE
-  0x5a55e70..0x5a55ee2) on the pointer in r15 — the value slot
-  env +0x10, set only on the value arms — then continue at
-  0x5a2f64c (the helper call). 0x5a2f64c: store state 2, resume
-  with the exception in r14. 0x5a2f65b: the cleanup-panic call
-  again, closing the window.
+## RE-001 follow-up for #3906
+
+The earlier address-order reading assigned 0x5a2f61b to the
+guards and 0x5a2f62f to both counted-field destructors. Both
+assignments fail against the exception table. The frozen
+record with SHA-256
+`8b96db06644578f36d76844c96b42517378914996ab4bd024c45b9a7bf1873f9`
+remains in the November review corpus.
+
+The transition wraps the duration step in
+`RE-001-async-duration-step-2f760-115`. Its FDE at 0x13a1d3c
+points to LSDA 0x3e3e50. The following rows give the effect
+when a call unwinds. Intervals in records.json are half-open.
+
+| Instruction | Landing | Local effect |
+| --- | --- | --- |
+| Helper 0x5a2f59e | 0x5a2f641 | Call 0x5a55e70 on r15 (env +0x10), then store state 2 and resume at 0x5a2f64c |
+| Destructors 0x5a2f5cd, 0x5a2f5de | 0x5a2f61b | Release env +0x28 once, jump to 0x5a2f64c |
+| Normal release 0x5a2f5e8 | 0x5a2f62f | Store state 2, resume without a retry |
+| Guards 0x5a2f608, 0x5a2f615 | None | Both calls lie within [0x5a2f5ed, 0x5a2f622) |
+| Cleanup release 0x5a2f622 | 0x5a2f629 | Action 1, call the cleanup panic shim before a state write |
+| Slot cleanup 0x5a2f647 | 0x5a2f65b | Action 1, call the same shim before a state write |
+
+The slot drop at 0x5a55e70 spans 114 bytes (slot.txt).
+Its FDE at 0x13a887c points to LSDA 0x3e774c. It checks
+slot +0x78 after the helper exits. Only tag 3 reaches the flag
+read at slot +8, the locked decrement through slot +0x10,
+and the release of slot +0x18. These correspond to env
++0x88, +0x18, +0x20 and +0x28 respectively. On zero it calls
+the same flag-selected destructor as the inline path. On
+success it tail-jumps to 0x5a52490 at 0x5a55ec0. A destructor
+exception at 0x5a55e93 or 0x5a55eac lands at 0x5a55ec5, calls
+the release at 0x5a55ecf, then resumes. An exception from
+that call takes action 1 to 0x5a55edc. All three action-1
+destinations call via 0x64df4c0 (relocated to 0x1680cab).
+The separate packet `RE-001-shared-release-52490-115`
+covers the release body.
+
+Run `python3 -B research/work-items/RE-001-async-value-transition-2f550-115/verify.py`
+from the repository root. The verifier regenerates the excerpts
+with GNU objdump 2.47, checks raw instructions, ELF frames and
+relocations, and decodes both call-site tables from the pinned
+ELF with the repository FDE and LSDA parsers. The exceptions
+object retains raw bytes through each type-table base and all
+12 rows covering 17 calls including the no-pad ranges. The
+model tests inject failures at the call boundaries and include
+a shared release with a failing tail callback. They exercise
+conditional cleanup even for synthetic helper outcomes. They
+do not establish which combinations the helper can produce
+in live use, global reachability, or linked byte identity.
 
 - The callers, stated literally. A fresh census (census.py)
   finds exactly 10 direct calls and no tail jumps to this

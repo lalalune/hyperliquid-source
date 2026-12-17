@@ -132,3 +132,201 @@ def test_full_holder_end_to_end():
     assert ("call", PHASE2_DTOR, 0x9200) in events
     assert events[-2:] == [("call", TAIL_DTOR, 0x9300),
                            ("delete", 0x9300, 0x10)]
+
+
+def test_fields_read_at_qword_width():
+    # Slot compares at qword width; counts read low; field10 wraps
+    # on the heap arm and is unread for an inline item; pointers
+    # reading as null are skipped.
+    items = [_item((1 << 64) + 0x9000, (1 << 64) + 7, 0x4000,
+                   [(1 << 64) + NOOP_SLOT, (1 << 64) + 0x5D40000])]
+    items += [_item(0x4010 + i * 0x30, True, 0x4000 + i * 0x30, [])
+              for i in range(1, 8)]
+    holder = empty_holder()
+    record = _record(items, [], [1 << 64] + [None] * 7, [],
+                     ptr_count=(1 << 64) + 8)
+    record["inline_count"] = (1 << 64) + 8
+    holder["records"] = [record]
+    holder["tail_scalar"] = 1 << 64
+    events = teardown_holder(holder)
+    assert ("notify", 0x5D40000, 0) in events
+    assert not [e for e in events
+                if e[0] == "notify" and e[1] == NOOP_SLOT]
+    assert ("delete", 0x9000, 8) in events
+    assert not [e for e in events if e[0] == "call"]
+    holder = empty_holder()
+    holder["phase2_count"] = True
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count accepted")
+
+
+def test_bool_phase2_count_refusal_is_side_effect_free():
+    items = [_item(0x9000, 3, 0x4000, [])]
+    items += [_item(0x4010 + i * 0x30, True,
+                    0x4000 + i * 0x30, []) for i in range(1, 8)]
+    record = _record(items, [], [None] * 8, [])
+    holder = empty_holder()
+    holder["records"] = [record]
+    holder["phase2_count"] = True
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool phase2_count accepted")
+    assert record["inline_count"] == 8
+    assert "heap_items_cleared" not in record
+    assert "ptrs_heap_cleared" not in record
+    holder["phase2_count"] = 0
+    events = teardown_holder(holder)
+    assert events.count(("delete", 0x9000, 4)) == 1
+
+
+def test_exact_shapes_refused_before_mutation():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class SubDict(dict):
+        pass
+
+    class SubList(list):
+        pass
+
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class SneakyList(list, metaclass=LyingMeta):
+        pass
+
+    class SubStr(str):
+        pass
+
+    def base():
+        item = _item(0x9000, 3, 0x4000, [0x5D41111])
+        items = [item] + [_item(0x4010 + i * 0x30, True,
+                                0x4000 + i * 0x30, [])
+                          for i in range(1, 8)]
+        record = _record(items, [_item(0xA000, 10, 0xB000, [])],
+                         [0x1111] + [None] * 7, [0x3333], ptr_count=8)
+        holder = empty_holder()
+        holder["records"] = [record]
+        holder["phase2_inline"] = [0x5001] + [None] * 7
+        holder["phase2_count"] = 8
+        holder["tail_scalar"] = 0x7001
+        return holder
+
+    def refused(holder):
+        records = holder["records"]
+        record = records[0] if type(records) in (list, tuple) \
+            and records else None
+        try:
+            teardown_holder(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("junk shape accepted: %r" % (holder,))
+        # Refusal is side-effect-free: nothing cleared, tail intact.
+        if record is not None and type(record) is dict:
+            assert record["inline_count"] in (8, 9, EvilAnd(8)) \
+                or record["inline_count"] == 8
+            assert "heap_items_cleared" not in record
+            assert "ptrs_heap_cleared" not in record
+        assert "phase2_heap_cleared" not in holder
+        assert "phase3_heap_cleared" not in holder
+
+    # Evil-__and__ qwords must not mask to zero.
+    for mutate in (
+            lambda h: h["records"][0]["inline_items"][0]
+            .__setitem__("ptr", EvilAnd(0x9000)),
+            lambda h: h["records"][0]["inline_items"][0]
+            .__setitem__("target_pairs", [EvilAnd(0x5D41111)]),
+            lambda h: h["records"][0]
+            .__setitem__("inline_count", EvilAnd(8)),
+            lambda h: h["records"][0]["ptrs_inline"]
+            .__setitem__(0, EvilAnd(0x1111)),
+            lambda h: h.__setitem__("phase2_count", EvilAnd(8)),
+            lambda h: h.__setitem__("tail_scalar", EvilAnd(0x7001))):
+        holder = base()
+        mutate(holder)
+        refused(holder)
+
+    # Container aliasing / subclass shapes.
+    for mutate in (
+            lambda h: h.__setitem__("records", {"r": h["records"][0]}),
+            lambda h: h.__setitem__("records", SubList(h["records"])),
+            lambda h: h["records"].__setitem__(
+                0, SubDict(h["records"][0])),
+            lambda h: h["records"][0].__setitem__(
+                "inline_items", "12345678"),
+            lambda h: h["records"][0].__setitem__(
+                "heap_items", {0: _item(0xA000, 10, 0xB000, [])}),
+            lambda h: h["records"][0]["inline_items"][0].__setitem__(
+                "target_pairs", {0x5D41111}),
+            lambda h: h["records"][0].__setitem__(
+                "ptrs_heap", (p for p in [0x3333])),
+            lambda h: h.__setitem__("phase2_inline", "12345678"),
+            lambda h: h.__setitem__("records", SneakyList(h["records"])),
+            lambda h: h.__setitem__(SubStr("extra"), 1)):
+        holder = base()
+        mutate(holder)
+        refused(holder)
+
+    # Junk elements / scalars in read slots.
+    for mutate in (
+            lambda h: h["records"][0]["inline_items"]
+            .__setitem__(0, 42),
+            lambda h: h["records"][0]["heap_items"]
+            .__setitem__(0, None),
+            lambda h: h["records"][0]["ptrs_inline"]
+            .__setitem__(0, "0x1111"),
+            lambda h: h["records"][0]["ptrs_heap"]
+            .__setitem__(0, True),
+            lambda h: h.__setitem__("tail_scalar", 1.5),
+            lambda h: h["records"][0].pop("ptr_count"),
+            lambda h: h["records"][0].__setitem__("inline_count", 9),
+            lambda h: h["records"][0].__setitem__(
+                "inline_items", h["records"][0]["inline_items"][:4])):
+        holder = base()
+        mutate(holder)
+        refused(holder)
+
+    # A refused holder can be corrected and retried exactly once.
+    holder = base()
+    holder["tail_scalar"] = "junk"
+    refused(holder)
+    holder["tail_scalar"] = 0x7001
+    events = teardown_holder(holder)
+    assert events.count(("delete", 0x9000, 4)) == 1
+    assert events[-2:] == [("call", TAIL_DTOR, 0x7001),
+                           ("delete", 0x7001, 0x10)]
+
+    # Tuple arrays are exact shapes too.
+    holder = base()
+    record = holder["records"][0]
+    record["inline_items"] = tuple(record["inline_items"])
+    record["inline_items"][0]["target_pairs"] = (0x5D41111,)
+    holder["records"] = (record,)
+    assert ("notify", 0x5D41111, 0) in teardown_holder(holder)
+
+    # Unread slots stay unread: items/pointers past the visited
+    # prefix and field10 of an inline-skipped heap item.
+    holder = empty_holder()
+    # inline[1] is visited for notify (pairs only); its ptr/addr/
+    # field10 are never disposed, and inline[2:] are never visited.
+    record = _record([_item(0x9000, 3, 0x4000, []),
+                      _item("junk", "junk", "junk", [])] + [42] * 6,
+                     [_item(0xB010, "junk", 0xB000, [])],
+                     ["junk"] * 8, [], ptr_count=0)
+    record["inline_count"] = 1
+    holder["records"] = [record]
+    holder["phase2_inline"] = ["junk"] * 8
+    holder["phase2_count"] = 0
+    events = teardown_holder(holder)
+    assert ("delete", 0x9000, 4) in events
+    assert not [e for e in events if e[0] == "call"]

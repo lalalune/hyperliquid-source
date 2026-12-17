@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strmaps_rv1",
+ "bin_crate": "hl_rsc3_strmaps_rv1_bin",
+ "harness_crates": [
+  "hl_rsc3_strmaps_rv1_lib",
+  "hl_rsc3_strmaps_rv1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strmaps_rv1_bin",
+ "description": "strmaps round 3 reviewer probe: VecDeque insert/insert_mut over 112-byte ([u8; 20], ((String, String), 40 bytes)) with the String pair as its own tuple, which reproduces 0x4549ea0's landing pad (T glue inlined to `add 0x18; call (String, String) glue`); also BTreeMap<u64, Option<(Vec<24-byte Clone element>, u64)>> clone variants (no match).",
+ "build_minutes": 7
+}

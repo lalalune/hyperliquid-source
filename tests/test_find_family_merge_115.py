@@ -760,6 +760,11 @@ def _raises(exc_type, fn, *args):
 
 
 def test_stoull_suffixes():
+    assert stoull_parse("0" * 5000 + "1K") == 1024
+    _raises(OutOfRange, stoull_parse, "9" * 5000)
+    _raises(InvalidArgument, stoi_parse, "\u0661")
+    assert stoll_parse("2\u0661G") == 2
+
     assert stoull_parse("12") == 12
     assert stoull_parse("5K") == 5120
     assert stoull_parse("5k") == 5120
@@ -856,7 +861,9 @@ def test_stod_parser():
 
 def test_embedded_nul_truncates_parsers():
     assert stoull_parse("12\x00junk") == 12
-    assert bool_parse("true\x00x") == 1
+    # 0x61d148d reads the stored length, unlike the numeric conversions.
+    _raises(InvalidArgument, bool_parse, "true\x00x")
+    _raises(InvalidArgument, bool_parse, "0\x00")
     assert escape_assign("a\x00b") == "a"
 
 

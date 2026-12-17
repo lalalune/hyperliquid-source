@@ -142,6 +142,23 @@ def main():
     expect_raises("bad-string-type",
                   lambda: destroy_object(obj(strings={0x228: "heap"})))
 
+
+    # Native width: heap capacity is a qword; inline capacity unread.
+    check("capacity-qword",
+          destroy_object(obj(strings={0x228: heap((1 << 64) + 7),
+                                      0x208: heap(-1),
+                                      0x1E8: StringField("inline", True)})),
+          [("delete-string", "0x228", 8), ("delete-string", "0x208", 0)])
+    expect_raises("bool-heap-capacity",
+                  lambda: destroy_object(obj(strings={0xC8: heap(True)})))
+    expect_raises("node-string-shape",
+                  lambda: destroy_object(obj(t288=Node("n", str_b="oops"))))
+    expect_raises("extra-key",
+                  lambda: destroy_object({**obj(), "bogus": 1}))
+    bad_kind = heap(3)
+    bad_kind.kind = "bogus"
+    expect_raises("mutated-kind",
+                  lambda: destroy_object(obj(strings={0xC8: bad_kind})))
     print("checks pass (%d checks)" % len(CHECKS))
 
 

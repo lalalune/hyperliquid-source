@@ -116,6 +116,58 @@ def test_return_is_stored_end_on_fast_path():
         assert a.remaining == remaining - size
 
 
+def test_fields_read_at_qword_width_after_construction():
+    # mov 0x8d0(%rdi),%rax / cmp %rsi,%rax / jb (0x605d934):
+    # remaining stored as 2**64 + 0x10 reads back as 0x10, which
+    # is short of 0x100, so the slow window runs and neither
+    # field is written.
+    a = Arena(end=0x5000, remaining=0x800)
+    a.remaining = (1 << 64) + 0x10
+    slow = Slow()
+    assert arena_allocate(a, 0x100, slow) == slow.result
+    assert slow.calls == [(0x100, 0)]
+    assert a.end == 0x5000
+    # remaining -1 reads back as MASK64: fast path, and the end
+    # field (mov 0x8c0(%rdi),%rdx at 0x605d940) likewise wraps.
+    a = Arena(end=0x5000, remaining=0)
+    a.remaining = -1
+    a.end = (1 << 64) + 0x5000
+    slow = Slow()
+    assert arena_allocate(a, 0x100, slow) == 0x4F00
+    assert (a.end, a.remaining) == (0x4F00, MASK64 - 0x100)
+    assert slow.calls == []
+
+
+
+def test_bool_and_float_operands_refuse():
+    # Bool/float size or fields (incl. post-construction
+    # mutation) refuse before either arm: no field written,
+    # slow window never called.
+    for bad in (True, 1.5):
+        for make in (lambda: Arena(end=bad),
+                     lambda: Arena(remaining=bad)):
+            try:
+                make()
+                raise AssertionError("malformed field did not raise")
+            except ValueError:
+                pass
+        a = Arena(end=0x5000, remaining=0x800)
+        slow = Slow()
+        try:
+            arena_allocate(a, bad, slow)
+            raise AssertionError("malformed size did not raise")
+        except ValueError:
+            pass
+        assert (a.end, a.remaining) == (0x5000, 0x800)
+        assert slow.calls == []
+        a.remaining = bad
+        try:
+            arena_allocate(a, 0x100, slow)
+            raise AssertionError("mutated field did not raise")
+        except ValueError:
+            pass
+        assert slow.calls == []
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

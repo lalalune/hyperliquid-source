@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_n",
+ "bin_crate": "hl_dqn_bin",
+ "harness_crates": [
+  "hl_dqn_lib",
+  "hl_dqn_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_dqn_bin",
+ "description": "dequemap round 5 (n): the rsc4_l1glue_rv3 group-I values under [u8; 20] keys, ((R1, u64, R2), [u64; 6]) with R1 = Result<VecDeque<(K, V)>, BTreeMap<K, V>> over u64/[u64; 8] and R2 over u32/[u64; 2] (both key/value orders, nested 1-tuple keys), R2 now a direct field so the unwind path drops it at its own offset; BTreeMap insert/entry/remove/from_iter, VecDeque insert_mut/insert and value drops, inner IntoIter next context; codegen-units default (16).",
+ "build_minutes": 2
+}

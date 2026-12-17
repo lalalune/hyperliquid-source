@@ -41,6 +41,20 @@ def test_flag_set_resets_cache():
     assert obj["cache"] == 0
 
 
+def test_flag_read_at_native_byte_width():
+    # cmpb $0,0xa90(%rdi) at 0x5f6c765 (main) and 0x5f6b726 (helper):
+    # a flag of 0x100 has a zero low byte, so neither the early cache
+    # reset nor the helper gate fires; 0x101 still reads as set.
+    assert helper(_obj([], [], 5, 0, flag=0x100)) == 3
+    assert helper(_obj([], [], 5, 0, flag=0x101)) == 0
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123, flag=0x100)
+    run(obj, _arg2())
+    assert obj["cache"] == 30
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123, flag=0x101)
+    run(obj, _arg2())
+    assert obj["cache"] == 0
+
+
 def test_helper_gate_returns_with_baseline_cache():
     # helper = count - 2 = 0; level0 = 1 > 0, so the loop returns at once.
     obj = _obj([[10, 20]], [0], 2, 1)
@@ -128,6 +142,26 @@ def test_double_conversion_arms():
     assert double_to_unsigned_bits(math.nan) == TWO63
     assert double_to_unsigned_bits(0.9) == 0  # truncate toward zero
 
+
+
+def test_flag_set_leaves_gated_fields_unread():
+    # A set flag resets the cache and returns; no other obj or
+    # arg2 field is read on that path.
+    obj = {"flag": 1, "cache": 123}
+    assert run(obj, {}) is None
+    assert obj["cache"] == 0
+    # The helper likewise returns 0 for a set flag (byte width:
+    # 0x101 reads as set) without reading count.
+    assert helper({"flag": 1}) == 0
+    assert helper({"flag": 0x101}) == 0
+
+
+def test_threshold_unread_when_arg2_gate_does_not_fire():
+    # count70 == N is not >, so the threshold is never compared;
+    # the pass proceeds with the group-0 baseline as the cache.
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123)
+    run(obj, {"count70": 2})
+    assert obj["cache"] == 30
 
 def test_missing_field_guards():
     try:

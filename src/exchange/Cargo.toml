@@ -16,6 +16,7 @@ clearinghouse = { path = "../clearinghouse" }
 dex-registry = { path = "../dex-registry" }
 l1-shared = { path = "../l1-shared" }
 node115-assets = { path = "../node115-assets" }
+node115-base = { path = "../node115-base" }
 node115-bole-record-bound = { path = "../node115-bole-record-bound" }
 node115-bole-reserve-reply = { path = "../node115-bole-reserve-reply" }
 node115-bole-user-reply = { path = "../node115-bole-user-reply" }
@@ -26,6 +27,10 @@ node115-funding-read-reset = { path = "../node115-funding-read-reset" }
 node115-funding-settlement-user = { path = "../node115-funding-settlement-user" }
 node115-modify-window-admission = { path = "../node115-modify-window-admission" }
 node115-orderbook = { path = "../node115-orderbook" }
+node115-staking = { path = "../node115-staking" }
 vaults = { path = "../vaults" }
+
+[dev-dependencies]
+node115-quantity-source = { path = "../node115-quantity-source" }
 
 [workspace]

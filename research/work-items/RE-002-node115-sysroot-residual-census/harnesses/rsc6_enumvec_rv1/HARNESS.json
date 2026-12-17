@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_enumvec_rv1",
+ "bin_crate": "hl_evr1_bin",
+ "harness_crates": [
+  "hl_evr1_a",
+  "hl_evr1_b",
+  "hl_evr1_c",
+  "hl_evr1_d",
+  "hl_evr1_e",
+  "hl_evr1_f",
+  "hl_evr1_bin"
+ ],
+ "codegen_units": "3 for hl_evr1_a, 4 for hl_evr1_b, 8 for hl_evr1_c, 10 for hl_evr1_d, 3 for hl_evr1_e, 8 for hl_evr1_f; bin default",
+ "global_allocator": "hl_evr1_bin",
+ "description": "enumvec reviewer probe rv1: rsc6_nearhit_rv1's per-value context (BTreeMap<[u8; 20], V>::from_iter, inner BTreeMap drop, inner IntoIter next and drop, V drop and BTreeMap::remove in one #[inline(never)] generic fn g<A, B>) over V = Result<VecDeque<(A, B)>, BTreeMap<A, B>>. Crates a-d instantiate (A, B) = (u64, u64), (u64, [u64; 13]), (20-byte key, [u64; 9]) and (20-byte key, u64) at codegen-units 3/4/8/10; crates e and f instantiate only (20-byte key, u64) at codegen-units 3 and 8. Keys are spelled as 1-tuple nests of [u8; 20] or u64, a different depth per crate. Fn pointers only.",
+ "build_minutes": 8
+}

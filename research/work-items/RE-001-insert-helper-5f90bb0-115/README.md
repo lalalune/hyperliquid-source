@@ -226,3 +226,18 @@ objdump -d --start-address=0x5da04d0 --stop-address=0x5da060d work/hl-node-115.b
 
 Regenerate with `python3 export_excerpts.py` from anywhere; verify
 with `python3 verify.py` from the repository root.
+
+## Field widths and read order
+
+The incoming key and each stored key are qwords. At `0x5f90c02`
+the helper reads the first key. At `0x5f90c13` it reads the next
+node's key before checking bucket membership. The zero-count walk
+compares a qword at `0x5f90cfc`. Inserting at the head also uses
+the old head's low qword for the remainder at `0x5f90d4d`. The
+rehash walk reads the key at `0x5da0559` before the divide at
+`0x5da055d`.
+
+Tests change only bits outside the modeled key slot. An unchanged
+table and duplicate return on both lookup paths distinguish a
+qword comparison from unbounded integer equality. Bucket links
+are checked again after a growth. Neither lookup rewrites the key.

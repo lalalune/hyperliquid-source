@@ -128,8 +128,87 @@ class GateTests(unittest.TestCase):
                 recording_selector(0, []), {})
         with self.assertRaises(ValueError):
             subject.check_ingest_behind(
-                make_source(1 << 31, []), make_third(),
+                make_source("3", []), make_third(),
                 recording_selector(0, []), {})
+
+    def test_zero_index_avoids_selector_inputs(self):
+        # 0x5ebd14f jumps past all of the wrapper's loads.
+        third = {}
+        source = {"struct40": {"count": (1 << 32) + 1, "link": {}}}
+        out = subject.check_ingest_behind(source, third, None, {})
+        self.assertEqual((out["code"], third), (0, {"f390": 0}))
+
+    def test_gate_uses_al_but_wrapper_preserves_high_bytes(self):
+        for word in (0x101, 0x80000001, -255):
+            seen = []
+            selector = recording_selector(word, seen)
+            result = subject.wrapper_value(1, "s", (), (), selector)
+            self.assertEqual(result, (word & 0xffffffff) ^ 1)
+            third = make_third()
+            out = subject.check_ingest_behind(make_source(2, []), third, selector, {})
+            self.assertEqual(out["message"], subject.BOTTOM_MSG)
+            self.assertIsNone(third["f390"])
+
+    def test_scan_uses_reloaded_count_with_original_array_and_index(self):
+        for initial, later, records, error in (
+            (4, 2, [[8], [0]], False),
+            (2, 3, [[8], [1 << 64]], True),
+            (3, 0xffffffff, [], False),
+        ):
+            source = make_source(initial, records)
+            third = make_third()
+
+            def selector(_, index, rec1, rec2):
+                self.assertEqual(index, initial - 1)
+                # R14 retains the link, while the count reload uses a
+                # second load through source + 0x40.
+                source["struct40"] = {"count": later}
+                return 0
+
+            out = subject.check_ingest_behind(source, third, selector, {})
+            self.assertEqual(out["message"], subject.UPPER_MSG if error else None)
+            self.assertEqual(third["f390"], None if error else initial - 1)
+
+    def test_qword_zero_stops_before_missing_later_record(self):
+        third = make_third()
+        out = subject.check_ingest_behind(
+            make_source(3, [[1 << 64]]), third, recording_selector(0, []), {})
+        self.assertEqual(out["message"], subject.UPPER_MSG)
+        self.assertIsNone(third["f390"])
+
+    def test_native_width_reads(self):
+        # Count is signed32 at struct + 0x650: 2**32 + 1 reads as 1,
+        # so the fast path runs and the selector is never called.
+        seen = []
+        third = make_third()
+        out = subject.check_ingest_behind(
+            make_source((1 << 32) + 1, []), third,
+            recording_selector(0, seen), {})
+        self.assertEqual(seen, [])
+        self.assertEqual(third["f390"], 0)
+        self.assertEqual(out["code"], 0)
+        # Third-object fields are qwords; count 2**32 + 3 reads as 3.
+        seen = []
+        third = make_third()
+        third["f20"] += 1 << 64
+        third["f28"] += 1 << 64
+        out = subject.check_ingest_behind(
+            make_source((1 << 32) + 3, [[5], [7]]), third,
+            recording_selector(0, seen), {})
+        self.assertEqual(seen[0][1], 2)
+        self.assertEqual(seen[0][2], (0x1000, 0x2000))
+        self.assertEqual(third["f390"], 2)
+        # Wrapper index is 32-bit: 2**32 reads as 0 (no selector
+        # call), 2**32 + 2 reads as 2, raw -2**32 reads as 0.
+        seen = []
+        self.assertEqual(
+            subject.wrapper_value(1 << 32, "obj", None, None,
+                                  recording_selector(0, seen)), 1)
+        self.assertEqual(seen, [])
+        self.assertEqual(
+            subject.wrapper_value((1 << 32) + 2, "obj", None, None,
+                                  recording_selector(0, seen)), 1)
+        self.assertEqual(seen[0][1], 2)
 
 
 class StatusBuilderTests(unittest.TestCase):
@@ -150,6 +229,18 @@ class StatusBuilderTests(unittest.TestCase):
         subject.build_status(out, 4, 0, 0, "fresh", "")
         self.assertEqual(out["message"], "fresh")
         self.assertEqual(out["code"], 4)
+
+    def test_status_bytes_exact_and_unmutated_on_refusal(self):
+        for bad in (True, 1.0, "4"):
+            out = {"code": 9, "message": "stale"}
+            with self.assertRaises(ValueError):
+                subject.build_status(out, 4, bad, 0, "msg", "")
+            self.assertEqual(out, {"code": 9, "message": "stale"})
+        out = subject.build_status({}, 0x104, 0x100, -1, "msg", "")
+        self.assertEqual((out["code"], out["byte1"], out["byte2"]),
+                         (4, 0, 0xFF))
+        with self.assertRaises(ValueError):
+            subject.wrap32(True)
 
 
 class PacketTests(unittest.TestCase):

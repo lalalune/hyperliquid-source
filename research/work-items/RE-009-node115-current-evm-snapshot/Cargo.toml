@@ -1,0 +1,31 @@
+[package]
+name = "current-evm-snapshot"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "current-evm-snapshot"
+path = "main.rs"
+
+[dependencies]
+anyhow = "=1.0.86"
+db-router = { path = "../RE-009-node115-db-router-construction" }
+dir-lifetime = { path = "../RE-009-node115-owned-dir-lifetime" }
+node115-abci = { path = "../../../src/node115-abci" }
+blake3 = "=1.7.0"
+node115-checkpoint-hash = { path = "../../../src/node115-db/checkpoint-hash" }
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[lib]
+path="snapshot.rs"

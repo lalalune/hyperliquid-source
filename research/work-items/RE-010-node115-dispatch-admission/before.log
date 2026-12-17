@@ -1,0 +1,28 @@
+   Compiling action-dispatch v0.1.0 (src/action-dispatch)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running unittests src/lib.rs (src/action-dispatch/target/debug/deps/action_dispatch-0075aa698a4c4ab6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/action-dispatch/target/debug/deps/integration-a8c1dc12e9f8ec56)
+
+running 1 test
+test prior_key_wrapper_enforces_override_alias_btree_and_dual_checks ... FAILED
+
+failures:
+
+---- prior_key_wrapper_enforces_override_alias_btree_and_dual_checks stdout ----
+
+thread 'prior_key_wrapper_enforces_override_alias_btree_and_dual_checks' (3549207) panicked at tests/integration.rs:175:17:
+first check reached
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    prior_key_wrapper_enforces_override_alias_btree_and_dual_checks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`

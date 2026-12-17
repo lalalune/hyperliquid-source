@@ -17,6 +17,16 @@ of Node objects carrying a pointer token, a teardown argument
 """
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a capacity/pointer field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 class String:
     """A string member: heap form carries (pointer, capacity)."""
 
@@ -37,13 +47,19 @@ class Node:
 
 def _free_string(ops, string):
     if string.is_heap:
-        ops.append(("delete", string.pointer, string.capacity + 1))
+        ops.append(("delete", _qword("pointer", string.pointer),
+                    (_qword("capacity", string.capacity) + 1) & MASK64))
 
 
 def _free_buffer(ops, buf):
     begin, end = buf
-    if begin is not None:
-        ops.append(("delete", begin, end - begin))
+    if begin is None:
+        return
+    begin = _qword("begin", begin)
+    if begin == 0:
+        return  # reads as null: the end load is skipped
+    end = _qword("end", end)
+    ops.append(("delete", begin, (end - begin) & MASK64))
 
 
 def object_teardown(obj):
@@ -67,7 +83,7 @@ def object_teardown(obj):
     while node is not None:
         ops.append(("teardown_call", node.field_18))
         nxt = node.next
-        ops.append(("delete", node.pointer, 0x30))
+        ops.append(("delete", _qword("pointer", node.pointer), 0x30))
         node = nxt
     for elem in obj["elems_80"]:
         _free_string(ops, elem["str_08"])

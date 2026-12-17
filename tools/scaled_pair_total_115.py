@@ -31,6 +31,12 @@ MASK = (1 << 64) - 1
 SENTINEL = 0x5F04D70
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK
+
+
 class Subobject:
     """One of the + 0xa50 / + 0xa58 subobjects.
 
@@ -47,12 +53,13 @@ class Subobject:
 
     @property
     def is_default(self):
-        return self.slot_fn is None or self.slot_fn == SENTINEL
+        return self.slot_fn is None or \
+            _exact_qword(self.slot_fn, "slot_fn") == SENTINEL
 
     def call(self, _arg1, _arg2):
         if self.is_default:
-            return 0
-        return self.contribution & MASK
+            return 0  # contribution unread on the sentinel arm
+        return _exact_qword(self.contribution, "contribution")
 
 
 def pair_total(first, second, arg1, arg2):
@@ -73,9 +80,9 @@ def scaled_total(first, second, field_a68, field_a70, arg1, arg2):
     total = pair_total(first, second, arg1, arg2)
     if total == 0:
         return (0, 0)
-    cap = field_a70 & MASK
+    cap = _exact_qword(field_a70, "field_a70")
     if cap == 0:
-        return (0, 0)
+        return (0, 0)  # field_a68 unread on the zero-cap arm
     clamped = total if total < cap else cap
-    scale = (field_a68 & MASK) // cap
+    scale = _exact_qword(field_a68, "field_a68") // cap
     return ((scale * clamped) & MASK, clamped)

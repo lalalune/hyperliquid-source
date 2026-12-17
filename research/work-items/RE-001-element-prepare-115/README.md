@@ -48,7 +48,11 @@ Count and element selection:
    qword_at(collection + 0x00), computed in 64-bit wrapping arithmetic
    exactly as written (subtraction, then sar $3, then add).
 2. total == 0 skips the loop entirely.
-3. Otherwise the loop runs index 0, 1, ... until the index reaches
+3. R12 retains the initial total. The base pointer is loaded again
+   on each iteration at `0x5f13394` (+0x48) or `0x5f13360` (+0x50).
+   A callback replacing either array changes subsequent element
+   selection while the original loop bound stays fixed.
+4. For nonzero totals the loop runs index 0, 1, ... until the index reaches
    total. Index i < 8 reads element i from the first array
    (first_array[i]); index i >= 8 reads element i - 8 from the second
    array (second_begin + i * 8 - 0x40, i.e. second_array[i - 8]).
@@ -75,6 +79,21 @@ claimed, not the callers' internals):
   plus 0x8f0, collection = another element pointer plus 0x570.
 - 0x5ed6895, in 0x5ed5df0..0x5ed88be: holder = the qword at object
   + 0x48 plus 0x8f0, collection = the object plus 0x570.
+
+## Cleanup when preparation unwinds
+
+The FDE at `0x13ecdac` points to the exception table at `0x414caa`.
+The bytes `ff ff 01 09` introduce nine ULEB128 call-site bytes.
+The record `33 05 00 00` covers guard acquisition without a landing
+pad. The record `6c 05 be 01 00` covers the five-byte preparation
+call at `0x5f1337c` and selects cleanup at offset 0xbe, or
+`0x5f133ce`. This precedes the affected element's counter increment
+in execution order. The element's two bytes have already been zeroed.
+The ready store is skipped. The cleanup jumps to `0x5f132e6` and
+releases the guard before resuming the exception. The cleanup FDE at
+`0x13ecdf4` points to `0x414cb7`, where `ff ff 01 04 1b 05 00 00`
+covers the resume call with no further handler. The model exposes
+both guard events through an optional caller-supplied log.
 
 ## Census (whole-file scan, see census.py)
 
@@ -115,8 +134,8 @@ claimed, not the callers' internals):
 - tests/test_element_prepare_115.py covers the empty total, the
   first-array-only run, the second-array run past index 7, the exact
   index-8 boundary, call order, the counter and ready byte, the
-  guard pairing, a negative total raising instead of looping forever,
-  and the packet records.
+  guard pairing, cleanup tables, a callback failure, changing array
+  bases, count bounds and the packet records.
 
 ## Unknowns
 
@@ -134,7 +153,9 @@ claimed, not the callers' internals):
 - Whether 0x5f13310 is reached through indirect branches beyond the
   scanned census is not claimed; the census covers direct calls, tail
   jumps, qword references, and RELATIVE relocations only.
-- A negative total never equals a rising non-negative index, so the
-  binary would not terminate that loop; the model raises instead of
-  looping forever, which is a stated boundary control, not a binary
-  behavior.
+- The earlier nontermination claim for negative totals treated RBX as
+  an unbounded signed integer. The comparison at `0x5f13389` tests
+  qword equality. A total of -1 represents a bound of 2^64 - 1.
+  The list model rejects negative totals and short initial arrays
+  before observable effects. These checks have no counterpart in
+  the loop. The native outcome beyond the supplied arrays is unknown.

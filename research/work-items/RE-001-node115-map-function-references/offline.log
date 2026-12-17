@@ -1,0 +1,95 @@
+Linux x86-64 offline checks
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+lookup initial replay
+Rejected changed thresholds and a redirected search that passed the byte comparison.
+Insertion calls reach entry functions with the same accepted layout.
+Integrated functions {'get': 17, 'entry': 82, 'insert': 2} 91940 bytes
+Direct alloc bodies {'binary_search_by': 61, 'from_iter': 70, 'insert_entry': 2}
+158 new, 76 rechecked, 163190 bytes total.
+ValueError: changed records.json
+bulk initial replay
+Rejected two unsigned layouts and a real, same-width sort substitution.
+105 bulk constructors, 44169 bytes, 41127 raw
+Helpers: {'BTreeMap::from_iter': 60, 'shrink_to': 69, 'insertion_sort_shift_left': 72, 'drop_in_place': 24, 'driftsort_main': 6}
+Open: {'BTreeMap::from_iter': 45, 'drop_in_place': 18, 'driftsort_main': 87, 'drop': 6}
+11 sites, 105 opcodes, 816 redirects checked.
+163 new, 173 rechecked, 111159 bytes total.
+ValueError: changed records.json
+First build
+    Finished `release` profile [optimized] target(s) in 3m 12s
+frozen 205 regions {45: {'vector': 35, 'search': 36, 'tree': 35, 'sort': 38}, 60: {'vector': 61, 'search': 69, 'tree': 56, 'sort': 67}, 77: {'vector': 91, 'search': 87, 'tree': 81, 'sort': 83}}
+{'bytes': 135800, 'before': 129616, 'after': 132648, 'placed': 769, 'remaining': 899, 'exact': 2, 'improved': 201, 'wrong': 3} {'external': 713, 'vector': 10, 'search': 13, 'tree': 11, 'sort': 22}
+exact ['0x3cc6540', '0x3ceacb0']
+Rejected changed thresholds and a redirected search that passed the byte comparison.
+Insertion calls reach entry functions with the same accepted layout.
+Integrated functions {'get': 17, 'entry': 82, 'insert': 2} 91940 bytes
+Direct alloc bodies {'binary_search_by': 61, 'from_iter': 70, 'insert_entry': 2}
+158 new, 76 rechecked, 163190 bytes total.
+lookup 163190 129d6e3d95a5a7ff3e72df228b597399bc76282d3c99dceb681d036b428a4ffd changed suffixes 128 earlier ids 4
+Rejected two unsigned layouts and a real, same-width sort substitution.
+105 bulk constructors, 44169 bytes, 41127 raw
+Helpers: {'BTreeMap::from_iter': 60, 'shrink_to': 69, 'insertion_sort_shift_left': 72, 'drop_in_place': 24, 'driftsort_main': 6}
+Open: {'BTreeMap::from_iter': 45, 'drop_in_place': 18, 'driftsort_main': 87, 'drop': 6}
+11 sites, 105 opcodes, 816 redirects checked.
+163 new, 173 rechecked, 111159 bytes total.
+bulk 111159 69c36aa234f3744eba020d667a9ddf80641516bc5757690cb4b72a2ce6ea8fae changed suffixes 78 earlier ids 0
+21847fedc0f5a1151d71d34071df4f2783eef3deba4baf5b773da56d94328300 comparison.json
+8a5273b8fa676eaf918cba305f4b7fb29d2e02f5f476ebeff08dfb566b7cd858 previous.json
+70531ec79844f76e1940ce3b2843fe1e3e73065eb2b174ee6a761310d1b40cc6 metadata.json
+bd523e03b59d7c4fe944bb70731178cbe4925427ae5ec135fdef999153be22ee placed.bin
+Second build
+    Finished `release` profile [optimized] target(s) in 1m 45s
+frozen 205 regions {45: {'vector': 35, 'search': 36, 'tree': 35, 'sort': 38}, 60: {'vector': 61, 'search': 69, 'tree': 56, 'sort': 67}, 77: {'vector': 91, 'search': 87, 'tree': 81, 'sort': 83}}
+{'bytes': 135800, 'before': 129616, 'after': 132648, 'placed': 769, 'remaining': 899, 'exact': 2, 'improved': 201, 'wrong': 3} {'external': 713, 'vector': 10, 'search': 13, 'tree': 11, 'sort': 22}
+exact ['0x3cc6540', '0x3ceacb0']
+Rejected changed thresholds and a redirected search that passed the byte comparison.
+Insertion calls reach entry functions with the same accepted layout.
+Integrated functions {'get': 17, 'entry': 82, 'insert': 2} 91940 bytes
+Direct alloc bodies {'binary_search_by': 61, 'from_iter': 70, 'insert_entry': 2}
+158 new, 76 rechecked, 163190 bytes total.
+lookup 163190 129d6e3d95a5a7ff3e72df228b597399bc76282d3c99dceb681d036b428a4ffd changed suffixes 128 earlier ids 4
+Rejected two unsigned layouts and a real, same-width sort substitution.
+105 bulk constructors, 44169 bytes, 41127 raw
+Helpers: {'BTreeMap::from_iter': 60, 'shrink_to': 69, 'insertion_sort_shift_left': 72, 'drop_in_place': 24, 'driftsort_main': 6}
+Open: {'BTreeMap::from_iter': 45, 'drop_in_place': 18, 'driftsort_main': 87, 'drop': 6}
+11 sites, 105 opcodes, 816 redirects checked.
+163 new, 173 rechecked, 111159 bytes total.
+bulk 111159 69c36aa234f3744eba020d667a9ddf80641516bc5757690cb4b72a2ce6ea8fae changed suffixes 78 earlier ids 0
+21847fedc0f5a1151d71d34071df4f2783eef3deba4baf5b773da56d94328300 comparison.json
+8a5273b8fa676eaf918cba305f4b7fb29d2e02f5f476ebeff08dfb566b7cd858 previous.json
+70531ec79844f76e1940ce3b2843fe1e3e73065eb2b174ee6a761310d1b40cc6 metadata.json
+bd523e03b59d7c4fe944bb70731178cbe4925427ae5ec135fdef999153be22ee placed.bin
+Registry, including previous-row restoration
+before 93799213 28ff468840fd63e7676a52c7ddf06558bda382e928eee09220c11b2cb5d0b0e9
+after 93859469 4dd107caa0aa111d3ca70932873236d76d22f186eb55f583a0eb18f1864253ab
+Replay with the updated registry
+21847fedc0f5a1151d71d34071df4f2783eef3deba4baf5b773da56d94328300 comparison.json
+8a5273b8fa676eaf918cba305f4b7fb29d2e02f5f476ebeff08dfb566b7cd858 previous.json
+70531ec79844f76e1940ce3b2843fe1e3e73065eb2b174ee6a761310d1b40cc6 metadata.json
+bd523e03b59d7c4fe944bb70731178cbe4925427ae5ec135fdef999153be22ee placed.bin
+..                                                                       [100%]
+2 passed in 3.17s
+running 3 tests
+test both_sort_paths_preserve_pairs_and_switch_after_sixty_four ... ok
+test wide_rows_use_a_tree_unless_empty ... ok
+test separated_duplicates_reject_every_row_and_release_each_value_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test hit_and_insertion_point_across_every_split ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from fde_extents import eh_frame_records, fde_extents
+from fde_extents import eh_frame_records, fde_extents, parse_cie
 
 TEXT, HDR, FRAME, EXCEPT = 0x1000, 0x2000, 0x3000, 0x4000
 OFFSET = {TEXT: 0x400, HDR: 0x500, FRAME: 0x600, EXCEPT: 0x700}
@@ -167,6 +167,15 @@ class FdeExtentTests(unittest.TestCase):
         data[OFFSET[FRAME] + layout['cie']['zR'] + 10] = ord('X')
         with self.assertRaises(ValueError): eh_frame_records(data)
 
+    def test_rejects_duplicate_augmentation_characters(self):
+        # Each augmentation character names one CIE field; a repeat (zRR)
+        # is not an observed encoding and must fail closed like 'X' above,
+        # instead of consuming a second FDE-encoding byte.
+        record = (struct.pack('<I', 0) + b'\1zRR\0' + bytes([1, 0x78, 16])
+                  + b'\2\x1b\x1b')
+        with self.assertRaisesRegex(ValueError, 'Unsupported CIE augmentation'):
+            parse_cie(record, 0, 4, len(record), FRAME, 0)
+
     def test_rejects_64_bit_record(self):
         data, layout = build()
         struct.pack_into('<I', data, OFFSET[FRAME] + layout['fde'][0], 0xffffffff)
@@ -194,6 +203,19 @@ class FdeExtentTests(unittest.TestCase):
         struct.pack_into('<Q', data, layout['frame_size_field'], size + 4)
         data[OFFSET[FRAME] + size] = 1
         with self.assertRaises(ValueError): eh_frame_records(data)
+
+    def test_rejects_fde_in_executable_nobits_section(self):
+        # SHT_NOBITS has no file contents: an FDE there must not be assigned
+        # to it and have its gaps classified from unrelated bytes at sh_offset.
+        functions = FUNCTIONS + [(0x4000, 4, None, 'zR'), (0x400c, 4, None, 'zR')]
+        data, _ = build(functions)
+        struct.pack_into('<I', data, OFFSET[HDR] + 8, len(FUNCTIONS))  # index only .text FDEs
+        header = SHOFF + 5 * 64  # .gcc_except_table section header
+        struct.pack_into('<I', data, header + 4, 8)   # SHT_NOBITS
+        struct.pack_into('<Q', data, header + 8, 6)   # SHF_ALLOC | SHF_EXECINSTR
+        data[OFFSET[EXCEPT]:OFFSET[EXCEPT] + 0x10] = b'\xcc' * 0x10
+        with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
+            fde_extents(data)
 
     def test_rejects_header_frame_pointer_mismatch(self):
         data, _ = build()

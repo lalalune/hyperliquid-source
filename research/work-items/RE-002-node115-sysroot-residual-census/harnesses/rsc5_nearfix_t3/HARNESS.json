@@ -1,0 +1,13 @@
+{
+ "name": "rsc5_nearfix_t3",
+ "bin_crate": "hl_n5t3_bin",
+ "harness_crates": [
+  "hl_n5t3_lib",
+  "hl_n5t3_lib2",
+  "hl_n5t3_bin"
+ ],
+ "codegen_units": "default (16) for hl_n5t3_lib and hl_n5t3_lib2",
+ "global_allocator": "hl_n5t3_bin",
+ "description": "Round-5 integration fix for three near misses: BTreeMap<([u8; 20], u64, ()), (NonZeroU32, u32, u32)>::from_iter (sort, DedupSortedIter::next, bulk_push), iteration and drop, in rsc_a_bp's collect profile (hl_n5t3_lib) and its remove profile (hl_n5t3_lib2, one remove so bulk_steal_left stays out of line). The trailing zero-sized field lets rustc put the u64 at +0 and the array at +8 while the derived PartialEq/Ord still compares the array first, as #115's DedupSortedIter::next callees do; it reproduces the bulk_push bodies 0x1ce01f0, 0x4ccfdf0 and 0x35997e0, which rsc_a_bp's derive-only stand-in key matched only up to those callees. Fn pointers only, std types only.",
+ "build_minutes": 1
+}

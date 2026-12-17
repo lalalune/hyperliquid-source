@@ -1,0 +1,26 @@
+[package]
+name = "native-hub-fold"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "native-hub-fold"
+path = "linked.rs"
+
+[dependencies]
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[[bin]]
+name = "local-hub-fold"
+path = "local.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

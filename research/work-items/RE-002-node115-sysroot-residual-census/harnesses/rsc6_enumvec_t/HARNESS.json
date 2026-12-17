@@ -1,0 +1,20 @@
+{
+ "name": "rsc6_enumvec_t",
+ "bin_crate": "hl_ev6t_bin",
+ "harness_crates": [
+  "hl_ev6t_ta2",
+  "hl_ev6t_ta4",
+  "hl_ev6t_ta16",
+  "hl_ev6t_tb2",
+  "hl_ev6t_tb4",
+  "hl_ev6t_tb16",
+  "hl_ev6t_tc2",
+  "hl_ev6t_tc4",
+  "hl_ev6t_tc16",
+  "hl_ev6t_bin"
+ ],
+ "codegen_units": "2 for hl_ev6t_ta2; 4 for hl_ev6t_ta4; 16 for hl_ev6t_ta16; 2 for hl_ev6t_tb2; 4 for hl_ev6t_tb4; 16 for hl_ev6t_tb16; 2 for hl_ev6t_tc2; 4 for hl_ev6t_tc4; 16 for hl_ev6t_tc16",
+ "global_allocator": "hl_ev6t_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). Each crate copies the U112/T40/T48/T104 VecDeque insert content of rsc6_enumvec_b crate l4n and adds BTreeMap<u64, S104> operations, S104 = (Vec<[u64; 2]>, Vec<[u64; 2]>, Vec<[u64; 2]>, u64, Vec<String>): crates ta = VacantEntry::insert, BTreeMap::insert, entry, BTreeMap drop and FromIterator::from_iter::<Vec<(u64, S104)>>; tb = from_iter only; tc = ta plus BTreeMap::append; codegen-units 2/4/16.",
+ "build_minutes": 7
+}

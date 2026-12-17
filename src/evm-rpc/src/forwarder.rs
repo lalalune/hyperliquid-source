@@ -87,7 +87,7 @@ pub fn decode_raw_tx_hex(input: &[u8]) -> Result<Vec<u8>, HexDecodeError> {
     Ok(out)
 }
 
-const fn decode_nibble(b: u8) -> Option<u8> {
+pub(super) const fn decode_nibble(b: u8) -> Option<u8> {
     match b {
         b'0'..=b'9' => Some(b - b'0'),
         b'a'..=b'f' => Some(b - b'a' + 10),

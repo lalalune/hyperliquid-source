@@ -66,6 +66,22 @@ def main():
         check(model.varint_len(value) ==
               len(model.encode_varint32(value)),
               "varint_len matches encode for %#x" % value)
+    # 0x61bd410 reads the value at dword width (esi): out-of-dword
+    # inputs encode as their low 32 bits, matching the decode mask.
+    check(model.encode_varint32(-1) == b"\xff\xff\xff\xff\x0f",
+          "varint -1 reads as 0xffffffff")
+    check(model.encode_varint32(1 << 32) == b"\x00",
+          "varint 2**32 reads as 0")
+    check(model.encode_varint32((1 << 35) + 5) == b"\x05",
+          "varint 2**35+5 reads as 5")
+    for value in (-1, 1 << 32, (1 << 35) + 5):
+        check(model.varint_len(value) ==
+              len(model.encode_varint32(value)),
+              "varint_len matches encode for %#x" % (value & 0xFFFFFFFF))
+        check(model.decode_varint32(
+            model.encode_varint32(value), 0) ==
+            (value & 0xFFFFFFFF, model.varint_len(value)),
+            "varint round-trips dword value %#x" % (value & 0xFFFFFFFF))
     check(model.decode_varint32(b"\x80\x01", 0) == (0x80, 2),
           "varint decode 0x80")
     check(model.decode_varint32(b"\x0b", 0) == (11, 1),

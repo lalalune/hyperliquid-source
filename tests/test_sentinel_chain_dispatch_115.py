@@ -75,6 +75,43 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for a missing next field")
 
 
+def test_slot_ids_compared_at_qword_width():
+    # The slot is loaded as a qword (e.g. mov 0x70(%rax),%rax at
+    # 0x5d2efcb) and compared as a qword against the sentinel global
+    # and the previous slot, so bits above bit 63 cannot make two
+    # equal slots differ.
+    wrap = 1 << 64
+    recv = chain([SENT70 + wrap, 0x4444])
+    assert run_sentinel(recv, 0x70) == "r1"
+    recv = chain([SENT70, SENT70 + wrap, 0x4444])
+    assert run_sentinel(recv, 0x70) == "r2"
+    # Negative control: a genuinely differing slot still dispatches.
+    recv = chain([0x1111, 0x4444])
+    assert run_sentinel(recv, 0x70) == "r0"
+
+
+def test_slot_id_read_as_exact_integer():
+    # A bool slot_id must not alias the native qword 1, and other
+    # non-integers are refused with ValueError at the read site,
+    # including on the ninth node whose slot is loaded before the
+    # unconditional dispatch.
+    for bad in (True, False, 1.0, "1", None):
+        for slots in ([bad], [SENT70] * 8 + [bad]):
+            try:
+                run_sentinel(chain(slots), 0x70)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad slot_id {bad!r} accepted")
+    # Unread arms stay unread: the receiver's slot and every node
+    # past the dispatching node are never loaded.
+    recv = chain([0x1111, True])
+    recv["slot_id"] = True
+    assert run_sentinel(recv, 0x70) == "r0"
+    recv = chain([SENT70, 0x2222, "bad"])
+    assert run_sentinel(recv, 0x70) == "r1"
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()

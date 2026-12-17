@@ -49,3 +49,40 @@ def test_holder_itself_never_freed():
     ops = chunked_array_teardown({"inner_count": 1, "slots": ["a"]})
     assert all(op[0] in ("free_chunk", "free_inner") for op in ops)
     assert not any(op[0] == "free_holder" for op in ops)
+
+
+def test_negative_inner_count_wraps_at_qword_width():
+    # inner_count is a qword: -1 reads as 2**64 - 1, and the
+    # tail size count * 8 wraps modulo 2**64.
+    assert chunked_array_teardown({"inner_count": -1, "slots": []}) == [
+        ("free_inner", (1 << 64) - 8)]
+    assert chunked_array_teardown(
+        {"inner_count": (1 << 64) + 3, "slots": []}) == [
+        ("free_inner", 24)]
+    assert chunked_array_teardown(1 << 64) == []
+
+
+def test_fractional_inner_count_is_rejected():
+    try:
+        chunked_array_teardown({"inner_count": 1.5, "slots": []})
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_count_read_once_after_all_chunks():
+    reads = []
+
+    class Holder(dict):
+        def __getitem__(self, field):
+            reads.append(field)
+            return super().__getitem__(field)
+
+    def slots():
+        yield None
+        reads.append("end")
+
+    holder = Holder(slots=slots(), inner_count=(1 << 61) + 3)
+    ops = chunked_array_teardown(holder)
+    assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
+    assert reads == ["slots", "end", "inner_count"]

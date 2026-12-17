@@ -1,0 +1,14 @@
+{
+ "name": "rsc5_enumglue_rv3",
+ "bin_crate": "hl_egrv3_bin",
+ "harness_crates": [
+  "hl_egrv3a_lib",
+  "hl_egrv3b_lib",
+  "hl_egrv3c_lib",
+  "hl_egrv3_bin"
+ ],
+ "codegen_units": "default for hl_egrv3a_lib, 2 for hl_egrv3b_lib, 4 for hl_egrv3c_lib",
+ "global_allocator": "hl_egrv3_bin",
+ "description": "enumglue reviewer probe: Vec<R>::clone (through #[inline(never)] generic clone helpers, rsc5_nearfix_rq recipe), VecDeque<(String, String)>::clone, Reverse<R>::clone and the drop glue of Vec<R>, [R] and R for R = Result<VecDeque<(String, String)>, BTreeMap<String, String>>, in three library crates at default, 2 and 4 codegen units. Aimed at #115 0x2321f50 (Vec<R> clone) and its [R] drop 0x2325f50, which it does not reproduce; it reproduces three 79-byte drop_in_place::<R> windows (0x24b17e0, 0x4532410, 0x57debb0) and six 299-byte map_fold clone closures over (String, String) (0x29df590, 0x29df6c0, 0x38de6f0, 0x38de9b0, 0x561a580, 0x561e660)",
+ "build_minutes": 2
+}

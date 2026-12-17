@@ -71,8 +71,10 @@ def check_fde(raw, start=START, end=END):
 
 def model(count, source, cursor=0):
     """Normal result with valid, non-overlapping memory; u64 pointer arithmetic."""
-    if not 0 <= count < 1 << 64 or not 0 <= cursor < 1 << 64:
+    if type(count) is not int or type(cursor) is not int:
         raise ValueError('u64 inputs required')
+    count &= (1 << 64) - 1  # count and cursor are qword reads
+    cursor &= (1 << 64) - 1
     if count > 1023:
         return {'al': 45, 'rax': (count & ~255) | 45, 'count': count, 'cursor': cursor, 'slot': None}
     if len(source) != 8:

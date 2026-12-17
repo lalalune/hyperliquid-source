@@ -110,6 +110,38 @@ def test_non_returning_chain_raises():
     raise AssertionError("expected ValueError for a non-returning chain")
 
 
+def test_non_qword_key_or_field_rejected():
+    # A float/bool key is not a qword: 1.0 and True would otherwise
+    # collide with key 1 in the seen set, and a float field10
+    # crashed with TypeError instead of the documented ValueError.
+    for key, field10 in [(1.0, 0), (True, 0), ("1", 0), (1, 1.5), (1, True)]:
+        nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(key, field10, 0)])})
+        try:
+            distinct_key_sum("h", nodes, objects)
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError for key=%r field10=%r" % (key, field10))
+
+
+def test_key_and_field_read_at_qword_width():
+    # Key 2**64 is the stored qword 0, so the second entry with
+    # key 0 is a duplicate and contributes nothing.
+    nodes, objects = _nodes({
+        "h": ("a", []),
+        "a": ("h", [(1 << 64, 100, 0), (0, 500, 0)]),
+    })
+    assert distinct_key_sum("h", nodes, objects) == 162
+    # Key -1 is the stored qword 2**64 - 1, likewise a duplicate.
+    nodes, objects = _nodes({
+        "h": ("a", []),
+        "a": ("h", [(-1, 100, 0), ((1 << 64) - 1, 500, 0)]),
+    })
+    assert distinct_key_sum("h", nodes, objects) == 162
+    # field10 wraps at qword width before the leaf's +62.
+    assert value_of({"key": 0, "field10": -1}) == 61
+    assert value_of({"key": 0, "field10": (1 << 64) + 38}) == 100
+
+
 def test_packet_records_match_model():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
@@ -126,6 +158,26 @@ def test_packet_excerpts_present():
     assert "5dd3570" in leaf
 
 
+
+def test_node_and_object_pointers_at_qword_width():
+    nodes = {
+        0x1000: {"next": (1 << 64) + 0x2000, "entries": []},
+        0x2000: {"next": (1 << 64) + 0x1000,
+                 "entries": [{"obj": (1 << 64) + 0x3000},
+                             {"obj": 0x3000}]},
+    }
+    objects = {0x3000: {"key": 7, "field10": 10}}
+    # The duplicate entry (same masked object/key) contributes once.
+    assert distinct_key_sum((1 << 64) + 0x1000, nodes, objects) == 72
+    try:
+        distinct_key_sum(0x1000,
+                         {0x1000: {"next": 0x1000, "entries": []},
+                          (1 << 64) + 0x1000: {"next": 0x1000,
+                                               "entries": []}}, {})
+        raise AssertionError("masked node collision did not raise")
+    except ValueError:
+        pass
+
 TESTS = [
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
@@ -139,8 +191,11 @@ TESTS = [
     test_missing_node_raises,
     test_missing_object_raises,
     test_non_returning_chain_raises,
+    test_non_qword_key_or_field_rejected,
+    test_key_and_field_read_at_qword_width,
     test_packet_records_match_model,
     test_packet_excerpts_present,
+    test_node_and_object_pointers_at_qword_width,
 ]
 
 

@@ -4,8 +4,8 @@
 Checks, all against the real binary (no synthetic packets):
  1. work/hl-node-115.bin SHA-256 equals provenance/artifacts.json.
  2. MANIFEST.sha256 matches every packet file.
- 3. main.txt and helper.txt regenerate byte-for-byte from fresh
-    objdump runs.
+ 3. main.txt and helper.txt match fresh objdump runs except for the
+    checkout path in the file banner.
  4. Every excerpt instruction's bytes match the raw binary at
     file offset (vaddr - 0x1000) in the executable LOAD segment.
  5. The routine FDE 0x5d4fce0..0x5d4fd97 and the helper FDE
@@ -68,11 +68,23 @@ for start, end, name in ((hex(START), hex(END), "main.txt"),
         ["objdump", "-d", f"--start-address={start}",
          f"--stop-address={end}", str(BIN)],
         capture_output=True, text=True, check=True).stdout
-    if fresh != (HERE / name).read_text():
+    # The captured banner includes the original checkout's absolute path.
+    # Compare the exact current path and retain the format and entire dump.
+    stored = (HERE / name).read_text()
+    path, sep, body = stored.partition(":     file format ")
+    if not sep or not path.endswith("/work/hl-node-115.bin"):
+        fail(f"{name} has an unexpected file banner")
+    if fresh != f"\n{BIN}{sep}{body}":
         fail(f"{name} does not regenerate byte-for-byte")
 
 # 4. Instruction bytes vs raw binary.
 data = BIN.read_bytes()
+# Dword load/store followed by the word load/store. Neither touches
+# the padding at +6 and +7, which precedes the string pointer.
+for va, code in ((0x5D4FCF8, "8b06"), (0x5D4FCFA, "8907"),
+                 (0x5D4FCFC, "0fb74604"), (0x5D4FD0C, "66894704")):
+    if not data.startswith(bytes.fromhex(code), va - 0x1000):
+        fail(f"record field width mismatch at {hex(va)}")
 checked = 0
 for name in ("main.txt", "helper.txt"):
     for line in (HERE / name).read_text().splitlines():
@@ -138,11 +150,11 @@ spec.loader.exec_module(mod)
 tracker = {"strings": {}, "freed": set()}
 src_id = "alloc0"
 tracker["strings"][src_id] = "hello"
-src = {"field32": 5, "field16": 6, "pad": "P", "text": src_id}
+src = {"field32": 0x100000005, "field16": 0x10006, "pad": "S", "text": src_id}
 dest = {"field32": 0, "field16": 0, "pad": "P", "text": None}
 out = mod.copy_record(dest, src, tracker)
-if (dest["field32"], dest["field16"],
-        tracker["strings"][dest["text"]]) != (5, 6, "hello"):
+if (dest["field32"], dest["field16"], dest["pad"],
+        tracker["strings"][dest["text"]]) != (5, 6, "P", "hello"):
     fail("copy model spot check failed")
 if out["freed"] != [] or dest["text"] == src_id:
     fail("clone freshness / dead-delete spot check failed")

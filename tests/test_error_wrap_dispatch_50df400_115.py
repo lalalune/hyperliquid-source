@@ -44,14 +44,17 @@ def check(condition, label):
 
 class Env:
     """Recording callee environment: wrap answers a preset
-    result; all three callees log their arguments in order."""
+    result; all four callees log their arguments in order."""
 
     def __init__(self, result):
         self.result = result
         self.events = []
+        self.fail_wrap = False
 
     def wrap(self, desc_id, descriptor):
         self.events.append(("wrap", desc_id, descriptor))
+        if self.fail_wrap:
+            raise RuntimeError("wrap failed")
         return self.result
 
     def drop_b(self, word):
@@ -59,6 +62,9 @@ class Env:
 
     def drop_tagged(self, word, tag, zero):
         self.events.append(("drop_tagged", word, tag, zero))
+
+    def cleanup(self, value):
+        self.events.append(("cleanup", value))
 
 
 def wr64(mem, addr, value):
@@ -153,6 +159,19 @@ def main():
                   + WORD_A.to_bytes(8, "little")
                   + WORD_B.to_bytes(8, "little")),
               "value bytes unchanged")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, VALUE, SIGN)
+    env = Env(0x1234)
+    env.fail_wrap = True
+    try:
+        error_wrap(mem, OUT, VALUE, env)
+        check(False, "throwing wrap propagates")
+    except RuntimeError:
+        check(True, "throwing wrap propagates")
+    check(env.events == [
+        ("wrap", DESCRIPTOR_ID, (OUT, DESCRIPTOR_THUNK, VALUE, DESCRIPTOR_FN)),
+        ("cleanup", VALUE),
+    ], "throwing wrap destroys the value, no drop call")
 
     print("%d checks pass" % CHECKS[0])
 

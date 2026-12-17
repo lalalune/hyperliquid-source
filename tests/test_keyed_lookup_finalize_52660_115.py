@@ -204,6 +204,57 @@ def test_unsigned_max_boundaries():
     check("max field equal to max bound fails", result == 0)
 
 
+def test_comparisons_at_qword_width():
+    wrap = 2 ** 64
+    node = Node(tree_10_20_30())
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, wrap + 15, wrap + 25, node, hooks)
+    check("value registers wrap at qword width", result == 1)
+    check("wrapped values still match 20",
+          node.fields[OUT1_OFFSET] == 20)
+    node = Node(Key(TreeNode(wrap + 20)))
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, 15, 25, node, hooks)
+    check("field wraps at qword width", result == 1)
+    check("wrapped field written as its qword",
+          node.fields[OUT1_OFFSET] == 20)
+    node = Node(tree_10_20_30())
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, -1, 25, node, hooks)
+    check("value1 -1 is the unsigned maximum", result == 0)
+    check("unsigned-max value1 writes nothing",
+          OUT1_OFFSET not in node.fields)
+
+
+def test_native_width_exactness():
+    # value registers and node keys are qwords: bool/float must
+    # not alias 1, and refusal happens before the aux call.
+    for value1, value2 in ((True, 25), (15, True), (15.0, 25)):
+        node = Node(tree_10_20_30())
+        hooks = RecordingHooks()
+        try:
+            lookup_52660(node.key, value1, value2, node, hooks)
+        except ValueError:
+            check("bool/float value refused", hooks.events == [])
+        else:
+            check("bool/float value refused", False)
+    node = Node(Key(TreeNode(True)))
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(node.key, 0, 25, node, hooks)
+    except ValueError:
+        check("bool node key refused", OUT1_OFFSET not in node.fields)
+    else:
+        check("bool node key refused", False)
+    # Null-out arm returns before the value registers are read.
+    node = Node(tree_10_20_30())
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, True, True, node, hooks,
+                          out1_present=False)
+    check("null out leaves values unread", result == 0
+          and hooks.events == [])
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -218,6 +269,8 @@ def main():
     test_walk_goes_right_below_and_left_above()
     test_wrapper_stores_lookup_result()
     test_unsigned_max_boundaries()
+    test_comparisons_at_qword_width()
+    test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
 
 

@@ -95,6 +95,13 @@ def test_bound_edge_and_failures():
     # Parsed == bound fails (jae); parsed == bound - 1 succeeds.
     assert indexed_group_ratio(b"2", 2, groups) == (False, None)
     assert indexed_group_ratio(b"1", 2, groups) == (True, 0.5)
+    # The bound is a signed 32-bit field sign-extended for the
+    # unsigned compare: bits above bit 31 are not part of it, so
+    # 2**32 + 2 is the bound 2, and the raw dword 0xffffffff is
+    # -1, whose sign-extension admits index 1.
+    assert indexed_group_ratio(b"2", (1 << 32) + 2, groups) == (False, None)
+    assert indexed_group_ratio(b"1", (1 << 32) + 2, groups) == (True, 0.5)
+    assert indexed_group_ratio(b"1", 0xFFFFFFFF, groups) == (True, 0.5)
     # Trailing garbage and parse failure leave the output untouched.
     assert indexed_group_ratio(b"0x", 2, groups) == (False, None)
     assert indexed_group_ratio(b"", 2, groups) == (False, None)
@@ -110,6 +117,25 @@ def test_format_result():
     assert format_result(b"0", 1, [[(4, -10, 2)]]) == (
         "4611686018427387904.000000"
     )
+
+
+
+def test_unread_bound_and_groups_on_failure_paths():
+    # Parse failure and trailing garbage return False before the
+    # bound or the group array is read.
+    assert indexed_group_ratio(b"x", None, None) == (False, None)
+    assert indexed_group_ratio(b"1x", None, None) == (False, None)
+    assert format_result(b"", None, None) is None
+    # A bound failure returns False before the array is indexed,
+    # so groups is still unread there.
+    assert indexed_group_ratio(b"2", 2, None) == (False, None)
+    # The guards still fire on the paths that do read the values.
+    try:
+        indexed_group_ratio(b"0", None, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for missing bound")
 
 
 def test_missing_groups_guard():

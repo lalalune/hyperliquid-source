@@ -18,3 +18,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-ser-encode-
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-ser-encode-wave14-census/census.py --verify --rebuild
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_ser_encode_wave14_census_115 -v
 ```
+
+Note (2026-12-11): after RE-009-ctx-encoder-115 merged, its `contexts.json` FDE disassembly contexts (0x4e0f0d0..0x4e0f1ed, 0x526e2b0..0x526e31c) coincided with this packet's windows and were picked up by the broad peer-JSON scan in `load_occupied_intervals`. RE-009 requests no byte coverage and no packet with instruction-listing rows sources a `research/byte-windows.json` window, so `census.py` now skips rows carrying an `instructions` list. Census records, `census.json` and `bodies.bin` are unchanged; `--verify` still reports 266 windows / 115,690 B, 0 overlaps.

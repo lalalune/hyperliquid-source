@@ -1,0 +1,11 @@
+[package]
+name = "hl_l6a_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_l6a_c2 = { path = "../c2" }
+hl_l6a_c8 = { path = "../c8" }
+hl_l6a_c16 = { path = "../c16" }
+tikv-jemallocator = "=0.6.0"

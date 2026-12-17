@@ -1,0 +1,145 @@
+RE-008 offline console excerpts, Linux x86-64 #115
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils) 2.47
+Python 3.14.10
+Capstone 5.0.7
+$ make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+$ make reproduce
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make verify catalogue-check (prior packet)
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5771 evidence-packet manifests and 39154 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ python3 -B "$G/replay.py"
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11
+   Compiling consensus_number_fields v0.0.0 (research/work-items/RE-008-node115-consensus-number-fields)
+    Finished `release` profile [optimized] target(s) in 3m 27s
+
+running 3 tests
+test compact_escapes_duplicate_keys_and_growth ... ok
+test decimal_boundaries_and_direct_entry_control ... ok
+test pretty_separators_and_unsigned_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json dbf99623019ffd6a29d393c663ea374f21c96ff80d07059be2b6eec51f362f23
+bodies.bin 62ff52c3e5d4ecd8e07a123feb2057052a445877289b8351f21c40c426023b06
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 fields 14 incoming calls 38 RELA fields
+{'bytes': 1474, 'raw_equal_bytes': 1338, 'equal_non_relocation_bytes': 1322}
+PASS opcode, displacement and path pointer controls, direct entry differs in 10 non-RELA bytes
+{'total': 300, 'matched': 242, 'total_bytes': 121063, 'matched_bytes': 69590}
+$ python3 -B "$G/hex_replay.py"
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling itoa v1.0.11
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling consensus_number_fields v0.0.0 (research/work-items/RE-008-node115-consensus-number-fields)
+    Finished `release` profile [optimized] target(s) in 7.45s
+
+running 3 tests
+test compact_escapes_duplicate_keys_and_growth ... ok
+test decimal_boundaries_and_direct_entry_control ... ok
+test pretty_separators_and_unsigned_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test all_octets_in_wire_order ... ok
+test empty_slice_emits_only_prefix ... ok
+test zeroes_and_null_are_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+hex.json a861298d0672ff42c855d7d04300a494277e99a9f2e1c29cca48e1b0550f88f9
+hex.bin ed08593b25de4fa478ce47317c1fad546299d20710499a56fb38b15fe6aff0ed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 7 functions 8 incoming calls 54 RELA fields
+{'bytes': 2240, 'raw_equal_bytes': 2047, 'equal_non_relocation_bytes': 2024}
+PASS numeric replay, cross-unit references and corruptions
+{'total': 300, 'matched': 244, 'total_bytes': 121063, 'matched_bytes': 70530}
+$ CARGO_HOME="$PWD/work/re008-numbers/cargo" python3 -B "$G/hex_replay.py"
+Isolated Cargo cache populated only with the cached itoa index, registry config and locked archive
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling itoa v1.0.11
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling consensus_number_fields v0.0.0 (research/work-items/RE-008-node115-consensus-number-fields)
+    Finished `release` profile [optimized] target(s) in 8.88s
+
+running 3 tests
+test compact_escapes_duplicate_keys_and_growth ... ok
+test decimal_boundaries_and_direct_entry_control ... ok
+test pretty_separators_and_unsigned_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test all_octets_in_wire_order ... ok
+test empty_slice_emits_only_prefix ... ok
+test zeroes_and_null_are_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Local ThinLTO escape symbol suffix changed, stored report a861298d0672ff42c855d7d04300a494277e99a9f2e1c29cca48e1b0550f88f9
+hex.json 0a9c481b167403e578b811bdc9f596df128266bd6bdc14c9f6b21d722f7eb1c1
+hex.bin ed08593b25de4fa478ce47317c1fad546299d20710499a56fb38b15fe6aff0ed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 7 functions 8 incoming calls 54 RELA fields
+{'bytes': 2240, 'raw_equal_bytes': 2047, 'equal_non_relocation_bytes': 2024}
+PASS numeric replay, cross-unit references and corruptions
+{'total': 300, 'matched': 244, 'total_bytes': 121063, 'matched_bytes': 70530}
+Archive member comparison, two local escape symbol spellings
+     12           "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h8eeaf794afba8f6dE.llvm.7722202042489396417",
+     12           "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h8eeaf794afba8f6dE.llvm.9671196071318011075",
+Registry snapshots before and after each group in the shared checkout
+First-party / dependency [(4700, 1367048), (62739, 24121349)] -> [(4700, 1367048), (62743, 24122823)]
+First-party / dependency [(4725, 1387352), (62793, 24168344)] -> [(4725, 1387352), (62800, 24170584)]
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ rustfmt +1.95.0 --edition 2021 --check "$G"/*.rs
+exit 0
+$ TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 76.206s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+$ make test (ongoing shared checkout run, started before these changes)
+[1293/1793] test_re11_arith_exp_bitwise115.py
+Test files with a failed child process so far
+62
+See ../RE-008-node115-consensus-referenced-helpers/validation.txt for the 62 failures and isolated reruns.

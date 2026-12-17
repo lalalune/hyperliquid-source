@@ -1,0 +1,682 @@
+RE-010 positive priority replay. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2ec3f711b1452fa309619828f6875faed5028f6f9f82ce44dde9411ffcae6cfb  src/exchange/src/priority.rs
+adbc115b7e40722732abbce9fde50516aa557da74f9e568ae5eccdb67f40f199  src/exchange/tests/trading.rs
+08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73  research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+0b77f06e2b46a9d219922d07843611351ae84ecfa2ac453dbe5b967b8a63a343  research/work-items/RE-010-node115-exchange-builder-fees/verify.py
+aa9e7f1d6db14138b71c8765b79f211c5194d567bb61cf0c4c67ff101bdb826e  src/exchange/src/trading.rs
+53321fb47063da18dcd132b48feb638e1a1cc5c452411589ad371a4b6fea8f74  src/exchange/src/token_scaling.rs
+64c70de5d9c56b787ad6a9e365da456eea6f4f0a107074648e8f11c7b7ecdd7d  src/node115-staking/src/delegation.rs
+918ce66fd221a21d13c23a8cdd2027123f3d8be66cbac59a2b4d9ee5ff0da91e  src/node115-orderbook/src/books.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+Initial replay with incorrect +8 pending leaf value
+ValueError: case 687: Rust 184 2000999, target 418 2000999
+810ad542fb282115e0490a9baf6ad55dfccf1b2938965031ed12d16d6728c0b5  work/exchange115/priority-initial/inputs
+f9a79d7685e3f6051e917d7d9cf2ae298eaac3d233fbc27edf4b9e8b5654e310  work/exchange115/priority-initial/rust
+3ee0d86a17ba1d1e8d7471606d58dffaa97f05e426030f4ee78a18ad16a4637c  work/exchange115/priority-initial/2d417c0.target
+3ee0d86a17ba1d1e8d7471606d58dffaa97f05e426030f4ee78a18ad16a4637c  work/exchange115/priority-initial/59308b0.target
+3ee0d86a17ba1d1e8d7471606d58dffaa97f05e426030f4ee78a18ad16a4637c  work/exchange115/priority-initial/59316a0.target
+16 313	313
+17 313	313
+18 313	313
+19 313	313
+20 313	313
+21 313	313
+22 313	313
+23 313	313
+40 313	313
+41 313	313
+42 313	313
+43 313	313
+44 313	313
+45 313	313
+46 313	313
+47 313	313
+48 418	418
+49 418	418
+50 418	418
+51 418	418
+52 418	418
+53 418	418
+54 418	418
+55 418	418
+56 418	418
+57 418	418
+98 182	182
+99 182	182
+100 182	182
+101 182	182
+102 182	182
+103 182	182
+104 182	182
+105 182	182
+106 182	182
+107 182	182
+108 418	418
+109 418	418
+110 418	418
+111 418	418
+112 418	418
+113 418	418
+114 418	418
+115 418	418
+116 418	418
+117 418	418
+158 182	182
+159 182	182
+160 182	182
+161 182	182
+162 182	182
+163 182	182
+164 182	182
+165 182	182
+166 182	182
+167 182	182
+168 98	98
+169 98	98
+170 266	266
+172 266	266
+174 266	266
+176 266	266
+178 98	98
+179 98	98
+188 98	98
+189 98	98
+190 266	266
+192 266	266
+193 109	109
+194 109	109
+195 109	109
+196 109	109
+197 109	109
+198 98	98
+199 98	98
+200 266	266
+202 266	266
+204 266	266
+206 266	266
+208 98	98
+211 98	98
+214 98	98
+217 98	98
+298 340	340
+299 340	340
+308 340	340
+309 340	340
+318 340	340
+319 340	340
+328 340	340
+329 340	340
+338 340	340
+339 340	340
+348 340	340
+349 340	340
+358 340	340
+359 340	340
+368 340	340
+369 340	340
+370 109	109
+371 109	109
+372 109	109
+373 109	109
+374 109	109
+375 109	109
+376 109	109
+377 109	109
+378 109	109
+379 109	109
+380 109	109
+381 109	109
+382 109	109
+383 109	109
+384 109	109
+385 109	109
+386 109	109
+387 109	109
+388 109	109
+389 109	109
+390 266	266
+394 266	266
+398 266	266
+402 266	266
+406 266	266
+410 266	266
+414 266	266
+418 266	266
+422 266	266
+426 266	266
+430 266	266
+434 266	266
+438 266	266
+442 266	266
+446 266	266
+450 266	266
+454 266	266
+458 266	266
+462 266	266
+466 266	266
+470 266	266
+474 266	266
+478 266	266
+482 266	266
+486 266	266
+490 266	266
+494 266	266
+500 109	109
+507 340	340
+509 340	340
+510 340	340
+515 340	340
+523 340	340
+532 340	340
+535 340	340
+537 340	340
+539 340	340
+544 340	340
+553 340	340
+563 340	340
+566 340	340
+571 340	340
+583 340	340
+590 340	340
+593 340	340
+594 340	340
+595 340	340
+599 340	340
+602 340	340
+603 340	340
+604 340	340
+606 340	340
+610 340	340
+613 340	340
+615 340	340
+618 340	340
+619 340	340
+629 340	340
+637 340	340
+641 340	340
+643 340	340
+653 340	340
+654 340	340
+655 340	340
+664 340	340
+667 340	340
+668 340	340
+669 340	340
+673 340	340
+674 340	340
+684 340	340
+687 184 2000999	418 2000999
+691 184 2000999	418 2000999
+695 184 2000999	418 2000999
+699 184 2000999	418 2000999
+702 313	313
+703 313	313
+704 313	313
+705 313	313
+706 313	313
+707 313	313
+708 313	313
+709 313	313
+711 184 2000999	418 2000999
+715 184 2000999	418 2000999
+719 184 2000999	418 2000999
+723 184 2000999	418 2000999
+726 313	313
+727 313	313
+728 313	313
+729 313	313
+730 313	313
+731 313	313
+732 313	313
+733 313	313
+734 418	418
+735 418	418
+736 418	418
+737 418	418
+738 418	418
+739 418	418
+740 418	418
+741 418	418
+742 418	418
+743 418	418
+784 182	182
+785 182	182
+786 182	182
+787 182	182
+788 182	182
+789 182	182
+790 182	182
+791 182	182
+792 182	182
+793 182	182
+794 418	418
+795 418	418
+796 418	418
+797 418	418
+798 418	418
+799 418	418
+800 418	418
+801 418	418
+802 418	418
+803 418	418
+844 182	182
+845 182	182
+846 182	182
+847 182	182
+848 182	182
+849 182	182
+850 182	182
+851 182	182
+852 182	182
+853 182	182
+854 98	98
+855 98	98
+856 266	266
+858 266	266
+860 266	266
+862 266	266
+864 98	98
+865 98	98
+874 98	98
+875 98	98
+876 266	266
+878 266	266
+879 109	109
+880 109	109
+881 109	109
+882 109	109
+883 109	109
+884 98	98
+885 98	98
+886 266	266
+888 266	266
+890 266	266
+892 266	266
+894 98	98
+897 98	98
+900 98	98
+903 98	98
+984 340	340
+985 340	340
+994 340	340
+995 340	340
+1004 340	340
+1005 340	340
+1014 340	340
+1015 340	340
+1024 340	340
+1025 340	340
+1034 340	340
+1035 340	340
+1044 340	340
+1045 340	340
+1054 340	340
+1055 340	340
+1056 109	109
+1057 109	109
+1058 109	109
+1059 109	109
+1060 109	109
+1061 109	109
+1062 109	109
+1063 109	109
+1064 109	109
+1065 109	109
+1066 109	109
+1067 109	109
+1068 109	109
+1069 109	109
+1070 109	109
+1071 109	109
+1072 109	109
+1073 109	109
+1074 109	109
+1075 109	109
+1076 266	266
+1080 266	266
+1084 266	266
+1088 266	266
+1092 266	266
+1096 266	266
+1100 266	266
+1104 266	266
+1108 266	266
+1112 266	266
+1116 266	266
+1120 266	266
+1124 266	266
+1128 266	266
+1132 266	266
+1136 266	266
+1140 266	266
+1144 266	266
+1148 266	266
+1152 266	266
+1156 266	266
+1160 266	266
+1164 266	266
+1168 266	266
+1172 266	266
+1176 266	266
+1180 266	266
+1186 109	109
+1193 340	340
+1203 340	340
+1207 340	340
+1213 340	340
+1215 340	340
+1216 340	340
+1220 340	340
+1224 340	340
+1227 340	340
+1230 340	340
+1234 340	340
+1238 340	340
+1242 340	340
+1247 340	340
+1249 340	340
+1262 340	340
+1265 340	340
+1267 340	340
+1269 340	340
+1273 340	340
+1277 340	340
+1279 340	340
+1282 340	340
+1283 340	340
+1285 340	340
+1286 340	340
+1294 340	340
+1295 340	340
+1296 340	340
+1297 340	340
+1298 340	340
+1299 340	340
+1300 340	340
+1302 340	340
+1303 340	340
+1318 340	340
+1320 340	340
+1321 340	340
+1325 340	340
+1326 340	340
+1327 340	340
+1328 340	340
+1334 340	340
+1336 340	340
+1341 340	340
+1342 340	340
+1344 340	340
+1346 340	340
+1350 340	340
+1356 340	340
+1358 340	340
+1365 340	340
+1367 340	340
+1371 340	340
+1388 313	313
+1389 313	313
+1390 313	313
+1391 313	313
+1392 313	313
+1393 313	313
+1394 313	313
+1395 313	313
+1412 313	313
+1413 313	313
+1414 313	313
+1415 313	313
+1416 313	313
+1417 313	313
+1418 313	313
+1419 313	313
+1420 418	418
+1421 418	418
+1422 418	418
+1423 418	418
+1424 418	418
+1425 418	418
+1426 418	418
+1427 418	418
+1428 418	418
+1429 418	418
+1470 182	182
+1471 182	182
+1472 182	182
+1473 182	182
+1474 182	182
+1475 182	182
+1476 182	182
+1477 182	182
+1478 182	182
+1479 182	182
+1480 418	418
+1481 418	418
+1482 418	418
+1483 418	418
+1484 418	418
+1485 418	418
+1486 418	418
+1487 418	418
+1488 418	418
+1489 418	418
+1530 182	182
+1531 182	182
+1532 182	182
+1533 182	182
+1534 182	182
+1535 182	182
+1536 182	182
+1537 182	182
+1538 182	182
+1539 182	182
+1540 98	98
+1541 98	98
+1542 266	266
+1544 266	266
+1546 266	266
+1548 266	266
+1550 98	98
+1551 98	98
+1560 98	98
+1561 98	98
+1562 266	266
+1564 266	266
+1565 109	109
+1566 109	109
+1567 109	109
+1568 109	109
+1569 109	109
+1570 98	98
+1571 98	98
+1572 266	266
+1574 266	266
+1576 266	266
+1578 266	266
+1580 98	98
+1583 98	98
+1586 98	98
+1589 98	98
+1670 340	340
+1671 340	340
+1680 340	340
+1681 340	340
+1690 340	340
+1691 340	340
+1700 340	340
+1701 340	340
+1710 340	340
+1711 340	340
+1720 340	340
+1721 340	340
+1730 340	340
+1731 340	340
+1740 340	340
+1741 340	340
+1742 109	109
+1743 109	109
+1744 109	109
+1745 109	109
+1746 109	109
+1747 109	109
+1748 109	109
+1749 109	109
+1750 109	109
+1751 109	109
+1752 109	109
+1753 109	109
+1754 109	109
+1755 109	109
+1756 109	109
+1757 109	109
+1758 109	109
+1759 109	109
+1760 109	109
+1761 109	109
+1762 266	266
+1766 266	266
+1770 266	266
+1774 266	266
+1778 266	266
+1782 266	266
+1786 266	266
+1790 266	266
+1794 266	266
+1798 266	266
+1802 266	266
+1806 266	266
+1810 266	266
+1814 266	266
+1818 266	266
+1822 266	266
+1826 266	266
+1830 266	266
+1834 266	266
+1838 266	266
+1842 266	266
+1846 266	266
+1850 266	266
+1854 266	266
+1858 266	266
+1862 266	266
+1866 266	266
+1872 109	109
+1878 340	340
+1882 340	340
+1885 340	340
+1894 340	340
+1900 340	340
+1905 340	340
+1906 340	340
+1910 340	340
+1912 340	340
+1916 340	340
+1922 340	340
+1926 340	340
+1935 340	340
+1944 340	340
+1950 340	340
+1952 340	340
+1958 340	340
+1959 340	340
+1960 340	340
+1966 340	340
+1967 340	340
+1971 340	340
+1977 340	340
+1978 340	340
+1980 340	340
+1981 340	340
+1986 340	340
+1987 340	340
+1988 340	340
+1989 340	340
+1992 340	340
+1994 340	340
+1995 340	340
+2000 340	340
+2002 340	340
+2010 340	340
+2011 340	340
+2022 340	340
+2024 340	340
+2025 340	340
+2027 340	340
+2048 340	340
+2050 340	340
+2052 340	340
+Corrected leaf fixture with +0 pending values. Offline excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-priority/verify.py
+0x2d417c0 2058 {'B 0xb8': 135, 'B 0x1a2': 354, 'B 0x139': 48, 'B 0x196': 192, 'B 0xb6': 60, 'B 0x62': 36, 'B 0x10a': 30, 'B 0x6d': 15, 'C 0x1a2': 855, 'C 0x154': 189, 'C 0x6d': 63, 'C 0x10a': 81} 3 saturations
+0x59308b0 2058 {'B 0xb8': 135, 'B 0x1a2': 354, 'B 0x139': 48, 'B 0x196': 192, 'B 0xb6': 60, 'B 0x62': 36, 'B 0x10a': 30, 'B 0x6d': 15, 'C 0x1a2': 855, 'C 0x154': 189, 'C 0x6d': 63, 'C 0x10a': 81} 3 saturations
+0x59316a0 2058 {'B 0xb8': 135, 'B 0x1a2': 354, 'B 0x139': 48, 'B 0x196': 192, 'B 0xb6': 60, 'B 0x62': 36, 'B 0x10a': 30, 'B 0x6d': 15, 'C 0x1a2': 855, 'C 0x154': 189, 'C 0x6d': 63, 'C 0x10a': 81} 3 saturations
+    Finished `release` profile [optimized] target(s) in 0.86s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6174 matches, 27 changes detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 49s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test priority_midpoint_size_and_conversion_boundaries ... ok
+test priority_uses_the_owner_after_pending_withdrawals ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 26.61s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test priority_midpoint_size_and_conversion_boundaries ... ok
+test priority_uses_the_owner_after_pending_withdrawals ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.29s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0 (<repo>/src/exchange)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.17s

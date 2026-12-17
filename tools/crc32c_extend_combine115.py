@@ -18,7 +18,7 @@ Reconstructs two vendored RocksDB functions from the node #115 binary
   09b69c91e274c5adf31eb408cf6a7fc004f4db177f34b61dc053cff1b8b4480c):
   combine(crc1, crc2, len2) == crc2 ^ advance_raw(crc1, 8*len2), where
   advance_raw is the reflected one-bit CRC step. The binary implements
-  the advance with a 32-entry .rodata table at 0x97cde0 (entry[0] is the
+  the advance with a 62-entry .rodata table at 0x97cde0 (entry[0] is the
   polynomial; the inner loop multiplies the state by x^(32*2^p) for each
   set bit p of len2>>2) plus a slow path for len2 % 4 != 0 that advances
   by the remainder through the public Extend entry.
@@ -53,6 +53,32 @@ from pathlib import Path
 POLY = 0x82F63B78
 MASK32 = 0xFFFFFFFF
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _dword(value, name):
+    return _exact(value, name, MASK32)
+
+
+def _count(value, name):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % name)
+    return value
+
+
+def _bytes_like(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -83,20 +109,28 @@ COMBINE_TABLE = (
 )
 
 
+# The qword shift at 0x61c2632 leaves 62 possible bit positions.
+# At 0x97ce60 the next 30 entries repeat indices 1 through 30.
+COMBINE_TABLE_FULL = COMBINE_TABLE + COMBINE_TABLE[1:31]
+
+
 def _step(state):
     """One reflected CRC-32C bit step (advance the raw state by one bit)."""
+    state = _dword(state, "crc state")
     return (state >> 1) ^ (POLY if state & 1 else 0)
 
 
 def advance_raw(state, n_bits):
     """Advance the raw (pre/post-inversion-free) CRC state by n_bits."""
-    for _ in range(n_bits):
+    state = _dword(state, "crc state")
+    for _ in range(_count(n_bits, "bit count")):
         state = _step(state)
     return state & MASK32
 
 
 def _apply_operator(op, value):
     """Apply a GF(2)-linear advance operator (32 basis images) to a state."""
+    value = _dword(value, "crc state")
     out = 0
     j = 0
     while value:
@@ -130,9 +164,18 @@ def advance_raw_fast(state, n_bits):
     Exactly equal to advance_raw (checked in the tests); only faster, so
     large advances (e.g. 32*2^31 bits) stay computable.
     """
-    ops = _advance_operators()
+    state = _dword(state, "crc state")
+    n_bits = _count(n_bits, "bit count")
+    ops = list(_advance_operators())
     k = 0
     while n_bits:
+        # Extend the operator powers past 2^63 bits on demand, so
+        # a wrapped qword len2 (8*len2 up to 2^67 bits) advances
+        # exactly as the transliteration's table walk does.
+        while k >= len(ops):
+            prev = ops[-1]
+            ops.append(tuple(_apply_operator(prev, image)
+                             for image in prev))
         if n_bits & 1:
             state = _apply_operator(ops[k], state)
         n_bits >>= 1
@@ -165,6 +208,7 @@ _T0, _T1, _T2, _T3 = slice_tables()
 
 def _slice4(word):
     """One slicing-by-4 round: tables over the four bytes of word."""
+    word = _dword(word, "slice word")
     return (
         _T3[word & 0xFF]
         ^ _T2[(word >> 8) & 0xFF]
@@ -180,6 +224,9 @@ def extend(crc, data, data_addr=0x1000):
     alignment matters (the prologue runs byte-at-a-time up to the next
     16-byte boundary). The observable result is alignment-independent.
     """
+    crc = _dword(crc, "crc")
+    data = _bytes_like(data, "data")
+    data_addr = _exact(data_addr, "data address")
     state = (~crc) & MASK32
     n = len(data)
     i = 0
@@ -215,6 +262,8 @@ def extend(crc, data, data_addr=0x1000):
 
 def extend_bitref(crc, data):
     """Independent reference: bit-by-bit CRC-32C with pre/post inversion."""
+    crc = _dword(crc, "crc")
+    data = _bytes_like(data, "data")
     state = (~crc) & MASK32
     for byte in data:
         state ^= byte
@@ -231,9 +280,9 @@ def _combine_inner(state, table_value):
     32 bits. The two agree with advance_raw(state, 32*2^p) and
     advance_raw(state, 32) respectively (checked in the tests).
     """
-    eax = state
+    eax = _dword(state, "crc state")
     acc = 0
-    value = table_value
+    value = _dword(table_value, "table value")
     for _ in range(32):
         old = eax
         top = (value >> 31) & 1
@@ -246,6 +295,9 @@ def _combine_inner(state, table_value):
 
 def combine_translit(crc1, crc2, len2):
     """Transliteration of Crc32cCombine at 0x61c2600."""
+    crc1 = _dword(crc1, "crc1")
+    crc2 = _dword(crc2, "crc2")
+    len2 = _exact(len2, "len2")
     acc = crc1
     if len2 & 3:
         # Slow path (0x61c26ae..0x61c26bf): ~Extend(~crc1, zeros, len2&3).
@@ -256,7 +308,7 @@ def combine_translit(crc1, crc2, len2):
         tz = (remaining & -remaining).bit_length() - 1
         remaining >>= tz
         index += tz
-        acc, _ = _combine_inner(acc, COMBINE_TABLE[index])
+        acc, _ = _combine_inner(acc, COMBINE_TABLE_FULL[index])
         index += 1
         remaining >>= 1
     return (crc2 ^ acc) & MASK32
@@ -269,6 +321,12 @@ def combine(crc1, crc2, len2):
     operator squaring (checked against the one-bit-step advance in the
     tests); the naive loop is infeasible for large len2.
     """
+    crc1 = _dword(crc1, "crc1")
+    crc2 = _dword(crc2, "crc2")
+    # len2 is a size_t: a negative spelling wraps to the qword
+    # length, and the bit advance is the exact 8*len2 (not
+    # masked), agreeing with combine_translit on every spelling.
+    len2 = _exact(len2, "len2")
     return (crc2 ^ advance_raw_fast(crc1, 8 * len2)) & MASK32
 
 

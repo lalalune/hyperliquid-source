@@ -39,6 +39,7 @@ MULTI_COPY_MAX_HITS = 4
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, compare, relaxation_bytes  # noqa: E402
 from elf_index import sections  # noqa: E402
+from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
 SYSROOT_STD_CRATES = {
@@ -219,6 +220,7 @@ def collect_existing_intervals(
 ) -> list[tuple[int, int, str]]:
     intervals: list[tuple[int, int, str]] = []
     registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+    owned = owned_bodies(ROOT, WINDOW_PREFIX, registry) if exclude_self else {}
     for w in registry.get("windows", []):
         if w.get("target") != "node115":
             continue
@@ -242,6 +244,8 @@ def collect_existing_intervals(
             label = str(rec_file.relative_to(ROOT))
             for r in rows:
                 if not isinstance(r, dict):
+                    continue
+                if repeats_body(owned, d, r):
                     continue
                 s = parse_va(r.get("start_va", r.get("start", r.get("vaddr"))))
                 if s is None:

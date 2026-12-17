@@ -12,8 +12,13 @@ None currently identified.
 ### qcp-checkpoint-replay-root-fixture: Connect checkpoint restore, replay references, and root validation in one bounded fixture
 
 - Component: `storage`; work type: integration; readiness: **recorded**; evidence: **reviewed**.
+- Reservation: **unknown** (unavailable — no valid coordinator ledger stored)
+- Linked issue: [#3923](https://github.com/lalalune/hyperliquid-source/issues/3923) — active checkpoint and state validation work area; issue is an epic, not a task reservation
 - Question: What is the smallest independently checked offline fixture that connects a restored checkpoint, its first replay record, and a provenance-bounded expected root?
+- Scope include: One selected checkpoint/replay path; Only contracts established by the four prerequisite questions; Explicitly supplied and provenance-labeled fixture inputs
+- Scope exclude: Captured binary execution; Live chain data or signing; A full storage or consensus component claim
 - Remaining gap: RE-009-node115-checkpoint-replay-root-fixture and src/node115-abci-checkpoint-replay-fixture connect all four reviewed prerequisite contracts over SHA-256-hashed, provenance-labeled synthetic offline inputs with positive and negative controls. Captured binary execution, live-chain canonical root authority, unresolved cryptographic/timer/CPUID boundaries, and the full storage/abci component gates remain out of scope.
+- Required capabilities: Cross-function state-flow reasoning; Offline fixture design; Independent review of dependency contracts
 - Downstream consumer: A small offline checkpoint-to-replay-to-root-validation fixture, the shared consumer of all five pilot questions.
 - Prior attempt: [3988](https://github.com/lalalune/hyperliquid-source/pull/3988) — selected replay-key path (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [4011](https://github.com/lalalune/hyperliquid-source/pull/4011) — selected restored round field (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
@@ -21,10 +26,16 @@ None currently identified.
 - Prior attempt: [4117](https://github.com/lalalune/hyperliquid-source/pull/4117) — ABCI digest descriptor handoff (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — selected root selector path (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
 - Prior attempt: [5591](https://github.com/lalalune/hyperliquid-source/pull/5591) — selected fallback writer (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
-- Hard dependency `qcp-first-replay-key`: The selected restore-to-replay field relationship is reproduced from its retained packet.
-- Hard dependency `qcp-expected-root-provenance`: The H+1 input producer or an explicit fixture contract with provenance is established.
-- Hard dependency `qcp-root-selector`: The selector path and runtime unknowns are reviewed.
-- Hard dependency `qcp-root-cell-writer`: The selected store destination and limits are reviewed with the selector evidence.
+- Evidence review: [#3988](https://github.com/lalalune/hyperliquid-source/pull/3988) — merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture
+- Evidence review: [#4011](https://github.com/lalalune/hyperliquid-source/pull/4011) — merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture
+- Evidence review: [#4157](https://github.com/lalalune/hyperliquid-source/pull/4157) — merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture
+- Evidence review: [#4117](https://github.com/lalalune/hyperliquid-source/pull/4117) — merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture
+- Evidence review: [#5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — merged evidence; reviewed prerequisite contract qcp-root-selector connected by this fixture
+- Evidence review: [#5591](https://github.com/lalalune/hyperliquid-source/pull/5591) — merged evidence; reviewed prerequisite contract qcp-root-cell-writer connected by this fixture
+- Met hard prerequisite `qcp-first-replay-key` (recorded/reviewed): The selected restore-to-replay field relationship is reproduced from its retained packet.
+- Met hard prerequisite `qcp-expected-root-provenance` (recorded/reviewed): The H+1 input producer or an explicit fixture contract with provenance is established.
+- Met hard prerequisite `qcp-root-selector` (recorded/reviewed): The selector path and runtime unknowns are reviewed.
+- Met hard prerequisite `qcp-root-cell-writer` (recorded/reviewed): The selected store destination and limits are reviewed with the selector evidence.
 - Acceptance:
   - Name and hash every fixture input; use synthetic, offline data only.
   - Require explicit provenance for an expected-root input and preserve unresolved branches.
@@ -34,13 +45,21 @@ None currently identified.
 ### qcp-expected-root-provenance: Identify the expected root reference consumed during replay validation
 
 - Component: `storage`; work type: discovery; readiness: **recorded**; evidence: **reviewed**.
+- Reservation: **unknown** (unavailable — no valid coordinator ledger stored)
+- Linked issue: [#3923](https://github.com/lalalune/hyperliquid-source/issues/3923) — active checkpoint and state validation work area; issue is an epic, not a task reservation
 - Question: Where does the expected H+1 root reference enter the selected replay-validation path, and what contract supplies it?
+- Scope include: The handoff from compact digest references to the selected replay comparison; The source and identity of the expected root input
+- Scope exclude: Recomputing or validating a live chain root; Assuming a locally produced root is the external expected value; Unrelated digest algorithms
 - Remaining gap: RE-009-node115-expected-root-provenance establishes the single-owner 0x5a04e40 join (&ctx.state = ctx+0x450) connecting action 0xdd ingestion (0x54a3a00 -> 0x5869400 -> 0x5afadd0 -> 0x537aa60) and recheck (0x54cae80 -> 0x5afa3b0 -> 0x5373e40) on S+0x3e50 with finalizer drain (0x54897e0 -> 0x5afa030), the H->H+1 saturating height advance at 0x54838d3..0x54838e5 feeding post-comparison local history (0x5a07ec0 -> 0x5a03fa0 into ctx+0x400), and the complete 27-site .text census of +0x3e50. ECDSA recovery internals (0x64e0ad8), timer delay configuration (tracker+0x88), alternate flat timer path (0x57f1690), registry rotation provenance, and live-chain canonical root authority remain open.
+- Required capabilities: Static cross-function data-flow analysis; Careful separation of observed and inferred provenance
 - Downstream consumer: A small independently checked checkpoint-to-replay-to-root-validation fixture shared by this pilot.
+- Binary ranges: `0x5a04e40..0x5a065f8` (replay apply_block single-owner join FDE (&ctx.state = ctx+0x450)), `0x5483850..0x5483f43` (block action executor FDE with H->H+1 saturating increment), `0x5869400..0x586960e` (slow-engine 0xdd ABCI digest vote handler FDE targeting S+0x3e50), `0x54897e0..0x548c8e0` (finalizer FDE draining S+0x3e50 via 0x5afa030), `0x5a07ec0..0x5a0871c` (post-comparison end_root_selector FDE writing local root to ctx+0x400)
 - Prior attempt: [4114](https://github.com/lalalune/hyperliquid-source/pull/4114) — maps the selected ABCI digest-vote admission path to tracker +0x3e50; does not join it to the replay comparator (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [4157](https://github.com/lalalune/hyperliquid-source/pull/4157) — maps the source of compact digest references and explicitly leaves external H+1 unresolved (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [4117](https://github.com/lalalune/hyperliquid-source/pull/4117) — traces the ABCI digest quorum descriptor handoff (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [7057](https://github.com/lalalune/hyperliquid-source/pull/7057) — adjacent replay-slot writer/reader join; does not establish expected-root provenance (merged attempt by @thegeronimo as of 2026-11-26T21:37:02Z).
+- Evidence review: [#4157](https://github.com/lalalune/hyperliquid-source/pull/4157) — merged evidence; H+1 source remains open
+- Evidence review: [#4117](https://github.com/lalalune/hyperliquid-source/pull/4117) — merged evidence; scoped descriptor handoff only
 - Acceptance:
   - Trace the expected-root value to a digest-bound producer or define a minimal explicit fixture contract with provenance.
   - Keep local root production separate from externally expected root provenance.
@@ -49,11 +68,19 @@ None currently identified.
 ### qcp-first-replay-key: Relate restored checkpoint fields to the first replay key
 
 - Component: `storage`; work type: verification; readiness: **recorded**; evidence: **reviewed**.
+- Reservation: **unknown** (unavailable — no valid coordinator ledger stored)
+- Linked issue: [#3923](https://github.com/lalalune/hyperliquid-source/issues/3923) — active checkpoint and state validation work area; issue is an epic, not a task reservation
 - Question: On the selected restore path, which restored height and round fields initialize the first replay key?
+- Scope include: The selected checkpoint field decoder and materializer path; The matching first replay key handoff
+- Scope exclude: Other restore encodings; A general rule relating height to consensus round; State-root correctness
 - Remaining gap: The selected path is documented by merged evidence. This does not establish other decoding paths or complete the storage/replay component gate.
+- Required capabilities: Static xref and field-flow tracing; Digest-bound evidence review
 - Downstream consumer: A small independently checked checkpoint-to-replay-to-root-validation fixture shared by this pilot.
+- Binary ranges: `0x2cb6500..0x2cbbbdf` (startup continuation FDE copying restored +0x28/+0x30 to +0x9a0/+0x9a8), `0x2cbbbe0..0x2cbfc3f` (parent B output staging FDE), `0x3c12800..0x3c12af5` (checkpoint loader FDE reading +0x28 and copying +0x30 to +0x20)
 - Prior attempt: [3988](https://github.com/lalalune/hyperliquid-source/pull/3988) — traces the first replay key to the loaded state (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
 - Prior attempt: [4011](https://github.com/lalalune/hyperliquid-source/pull/4011) — traces the selected restore round field into the materialized state (merged attempt by @0xQueenQ as of 2026-11-26T21:37:02Z).
+- Evidence review: [#3988](https://github.com/lalalune/hyperliquid-source/pull/3988) — merged evidence; scoped result only
+- Evidence review: [#4011](https://github.com/lalalune/hyperliquid-source/pull/4011) — merged evidence; scoped result only
 - Acceptance:
   - Retain exact #115 digest-bound field and copy evidence for the selected path.
   - Keep height and round provenance separate and state that no arithmetic relation is established.
@@ -62,12 +89,19 @@ None currently identified.
 ### qcp-root-cell-writer: Identify the selected fallback writer for the root digest cell
 
 - Component: `storage`; work type: discovery; readiness: **recorded**; evidence: **reviewed**.
+- Reservation: **unknown** (unavailable — no valid coordinator ledger stored)
+- Linked issue: [#3923](https://github.com/lalalune/hyperliquid-source/issues/3923) — active checkpoint and state validation work area; issue is an epic, not a task reservation
 - Question: Which selected fallback helper writes the root-digest cell reached by the node #115 selector, and which stores are directly evidenced?
+- Scope include: The fallback target and its authenticated relocation; The selected destination and exact store offsets
+- Scope exclude: All other writers and readers; Symbolic names for the stored qwords; Synchronization and runtime CPUID values
 - Remaining gap: The selected fallback writes three words into the selector cell. Writer exclusivity, synchronization, and the meanings of those words remain unresolved.
+- Required capabilities: Static x86-64 instruction and relocation analysis; Negative-control evidence verification
 - Downstream consumer: A small independently checked checkpoint-to-replay-to-root-validation fixture shared by this pilot.
+- Binary ranges: `0x5cadd50..0x5cae3da` (selected fallback writer FDE storing three qwords to 0x6500098), `0x6500098..0x65000b0` (.bss root digest cell destination (offsets 0x0, 0x8, 0x10))
 - Prior attempt: [5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — selector packet that identifies the fallback entry (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
 - Prior attempt: [5591](https://github.com/lalalune/hyperliquid-source/pull/5591) — selected-writer packet with three store offsets (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
-- Hard dependency `qcp-root-selector`: The selector-to-fallback edge and destination relocation are reviewed together.
+- Evidence review: [#5591](https://github.com/lalalune/hyperliquid-source/pull/5591) — Merged in 791e0ffceea75d14b15d82e6bc19294a6ea2e659. The reproduced writer entry and destination match the selector packet, with stores at offsets 0, 8, and 16.
+- Met hard prerequisite `qcp-root-selector` (recorded/reviewed): The selector-to-fallback edge and destination relocation are reviewed together.
 - Acceptance:
   - Verify the writer target, relocation destination, bounded store bytes, and target digest.
   - Check competing references or clearly retain non-exclusivity as an unknown.
@@ -76,10 +110,17 @@ None currently identified.
 ### qcp-root-selector: Map node #115 root digest selector production
 
 - Component: `storage`; work type: discovery; readiness: **recorded**; evidence: **reviewed**.
+- Reservation: **unknown** (unavailable — no valid coordinator ledger stored)
+- Linked issue: [#3923](https://github.com/lalalune/hyperliquid-source/issues/3923) — active checkpoint and state validation work area; issue is an epic, not a task reservation
 - Question: What selected reads and branches produce the root digest selector byte, without naming CPU feature semantics not established by evidence?
+- Scope include: The selected root setup caller; The selector fallback decision path and repeated cell reads
+- Scope exclude: Runtime CPU feature values; All writers and synchronization for the selector cell; Digest equality or whole-state correctness
 - Remaining gap: The fallback edge and repeated cell reads are recorded. Runtime CPU feature values and the behavior of the cell under concurrent access remain unresolved.
+- Required capabilities: Static x86-64 control-flow and relocation analysis; Independent packet reproduction
 - Downstream consumer: A small independently checked checkpoint-to-replay-to-root-validation fixture shared by this pilot.
+- Binary ranges: `0x160bee0..0x160bf68` (root digest selector FDE reading cell 0x6500098), `0x6500098..0x65000b0` (.bss root digest selector cell (24 bytes))
 - Prior attempt: [5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — selector production and fallback branches (merged attempt by @Jonas-Augustinus-Linus as of 2026-11-26T21:37:02Z).
+- Evidence review: [#5584](https://github.com/lalalune/hyperliquid-source/pull/5584) — Merged in 791e0ffceea75d14b15d82e6bc19294a6ea2e659. The reproduced selector packet binds the selected fallback to 0x5cadd50 and the cell to 0x6500098. Runtime values remain unknown.
 - Acceptance:
   - Verify the target digest, selector call site, selected branch bytes, FDE bounds, and relocation or data references.
   - Preserve repeated reads and branches rather than assuming a stable runtime cell.
@@ -100,6 +141,12 @@ Review state: the snapshot records current-head approvals, requested reviewers, 
 Review-needed attempts:
 
 - No linked attempts awaited review as of 2026-11-26T21:37:02Z.
+
+## Overlaps and contradictions
+
+Overlapping binary ranges (flagged for review; independent verification remains eligible):
+- `qcp-root-cell-writer` <-> `qcp-root-selector` on `0x6500098..0x65000b0` (.bss root digest cell destination (offsets 0x0, 0x8, 0x10); .bss root digest selector cell (24 bytes)).
+- No open contradictions requiring reassessment.
 
 ## Reservation protocol
 

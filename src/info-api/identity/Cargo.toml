@@ -1,0 +1,12 @@
+# Node #115 info-api identity harness: independently authored Rust whose
+# compiled function bodies are byte-compared against info_server FDEs of
+# artifacts/node/115/hl-node (SHA-256 a6e2897c...b5301). Not a member of the
+# hl-node workspace: the profile below is the comparison recipe.
+[workspace]
+members = ["model", "handlers"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

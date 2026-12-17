@@ -5,7 +5,8 @@
 //! - `0x3c12800..0x3c12af5` (`state.rs:76..82`): persisted height verification `[S+0x28]`
 //! - `0x3c13520..0x3c13609` (`state.rs:123:37`): loader handoff tag `1` (`0x3c1353b`)
 //! - `0x26a2c80..0x26a326e` (`state.rs:151`): `/dev/null` skip + `.rmp` vs pretty-JSON serialization
-//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): `assertion failed: freeze_height >= self.locus.context.height()`
+//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): snapshot publication and linked path replacement
+//! - `0x2d236c3 -> 0x2d2523c` (`exchange.rs:607:17`): reject a freeze below the current height
 //! - `0x22ec9b0..0x22ed1ec` (`state.rs:460`): action success status `0x1a2` (`0x22ec9c9`)
 
 use std::fmt;
@@ -15,6 +16,13 @@ use std::path::Path;
 
 use node115_db::db_home::find_checkpoint;
 
+pub use node115_checkpoint_clock_text::{CheckpointClocks, ClockWords};
+use node115_checkpoint_clock_text::read_compact_checkpoint_clocks;
+
+mod publication;
+pub use publication::{SnapshotPublisher, publish_snapshot};
+
+use crate::actions::ActionState;
 use crate::lt_hash::{LT_HASH_BYTES, LtHash, LtHashes};
 
 pub use node115_abci_checkpoint_replay_fixture::{
@@ -233,9 +241,15 @@ impl From<io::Error> for CheckpointBundleError {
 }
 
 impl AbciCheckpointBundle {
-    /// Atomically persist metadata + `lt_hashes.json` + `CHECKPOINT_COMPLETE` into `checkpoint_dir`.
+    /// Publish the completion marker only after both payloads have been replaced.
     pub fn save_to_checkpoint_dir(&self, checkpoint_dir: &Path) -> io::Result<()> {
         fs::create_dir_all(checkpoint_dir)?;
+        let marker = checkpoint_dir.join("CHECKPOINT_COMPLETE");
+        match fs::remove_file(&marker) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
         let hf_height_json = match self.hardfork_height {
             Some(h) => h.to_string(),
             None => "null".to_string(),
@@ -255,7 +269,7 @@ impl AbciCheckpointBundle {
             encode_lt_hash_json(&self.lt_hashes.storage_hash),
         );
         write_atomic(&checkpoint_dir.join("lt_hashes.json"), lt_json.as_bytes())?;
-        write_atomic(&checkpoint_dir.join("CHECKPOINT_COMPLETE"), b"")?;
+        write_atomic(&marker, b"")?;
         Ok(())
     }
 
@@ -280,12 +294,12 @@ impl AbciCheckpointBundle {
         let hardfork_height = extract_opt_u64_field(&meta_str, "\"hardfork_height\"")
             .ok_or(CheckpointBundleError::CorruptPayload("hardfork_height"))?;
 
-        let lt_str = fs::read_to_string(checkpoint_dir.join("lt_hashes.json"))?;
-        let accounts_hash = parse_lt_hash_section(&lt_str, "\"accounts_hash\"")
+        let sidecar = fs::read(checkpoint_dir.join("lt_hashes.json"))?;
+        let accounts_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"accounts_hash")
             .ok_or(CheckpointBundleError::CorruptPayload("accounts_hash"))?;
-        let contracts_hash = parse_lt_hash_section(&lt_str, "\"contracts_hash\"")
+        let contracts_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"contracts_hash")
             .ok_or(CheckpointBundleError::CorruptPayload("contracts_hash"))?;
-        let storage_hash = parse_lt_hash_section(&lt_str, "\"storage_hash\"")
+        let storage_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"storage_hash")
             .ok_or(CheckpointBundleError::CorruptPayload("storage_hash"))?;
 
         Ok(Self {
@@ -330,80 +344,33 @@ fn field_value<'a>(src: &'a str, quoted_key: &str) -> Option<&'a str> {
     Some(suffix.trim_start().strip_prefix(':')?.trim_start())
 }
 
-fn extract_u64_field(src: &str, key: &str) -> Option<u64> {
+fn metadata_token<'a>(src: &'a str, key: &str) -> Option<&'a str> {
     let rest = field_value(src, key)?;
-    let end = rest
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(rest.len());
-    rest[..end].parse::<u64>().ok()
+    let end = rest.find([',', '}'])?;
+    Some(rest[..end].trim_end_matches([' ', '\n', '\r', '\t']))
+}
+
+fn decimal_u64(text: &str) -> Option<u64> {
+    if (text.len() > 1 && text.starts_with('0')) || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
+}
+
+fn extract_u64_field(src: &str, key: &str) -> Option<u64> {
+    decimal_u64(metadata_token(src, key)?)
 }
 
 fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
-    let rest = field_value(src, key)?;
-    if rest.starts_with("null") {
-        Some(None)
-    } else {
-        let end = rest
-            .find(|c: char| !c.is_ascii_digit())
-            .unwrap_or(rest.len());
-        rest[..end].parse::<u64>().ok().map(Some)
+    match metadata_token(src, key)? {
+        "null" => Some(None),
+        value => decimal_u64(value).map(Some),
     }
 }
 
-fn parse_lt_hash_section(src: &str, key: &str) -> Option<LtHash> {
-    let rest = field_value(src, key)?;
-    let obj_end = rest.find('}')?;
-    let obj = &rest[..=obj_end];
-    let n_elements = extract_u64_field(obj, "\"n_elements\"")?;
-    let n_bytes = extract_u64_field(obj, "\"n_bytes\"")?;
-    let payload = field_value(obj, "\"hash\"")?;
-    let hash = parse_lt_hash_bytes(payload)?;
-    Some(LtHash {
-        hash,
-        n_elements,
-        n_bytes,
-    })
-}
-
-fn parse_lt_hash_bytes(payload: &str) -> Option<[u8; LT_HASH_BYTES]> {
-    let mut hash = [0u8; LT_HASH_BYTES];
-    if let Some(hex) = payload.strip_prefix("\"0x") {
-        let bytes = hex.split_once('"')?.0.as_bytes();
-        if bytes.len() != LT_HASH_BYTES * 2 {
-            return None;
-        }
-        for (slot, pair) in hash.iter_mut().zip(bytes.chunks_exact(2)) {
-            *slot = (decode_hex_nibble(pair[0])? << 4) | decode_hex_nibble(pair[1])?;
-        }
-    } else {
-        let mut values = payload.strip_prefix('[')?.split_once(']')?.0.split(',');
-        for slot in &mut hash {
-            let text = values.next()?.trim();
-            if !text.bytes().all(|byte| byte.is_ascii_digit())
-                || (text.len() > 1 && text.starts_with('0'))
-            {
-                return None;
-            }
-            *slot = text.parse().ok()?;
-        }
-        if values.next().is_some() {
-            return None;
-        }
-    }
-    Some(hash)
-}
-
-fn decode_hex_nibble(b: u8) -> Option<u8> {
-    match b {
-        b'0'..=b'9' => Some(b - b'0'),
-        b'a'..=b'f' => Some(b - b'a' + 10),
-        b'A'..=b'F' => Some(b - b'A' + 10),
-        _ => None,
-    }
-}
-
-/// Enforces the `l1/src/abci/state.rs:201` invariant (`0x22ed1f0`):
-/// `freeze_height >= current_height`.
+/// Models the unsigned check at `exchange.rs:607:17` when a freeze is scheduled.
+/// The live and replay branches at `0x2d236c3`, `0x5a04ede` and `0x5a066a9`
+/// reach the assertion only below the current height. Equality is permitted here.
 pub fn validate_freeze_height(
     freeze_height: u64,
     current_height: u64,
@@ -432,6 +399,9 @@ pub struct AbciState {
     pub inner: RestoredState,
     pub hardfork_height: Option<u64>,
     pub periodic_root_cadence: u64,
+    pub actions: ActionState,
+    /// Absent in legacy fixtures providing only a height, round and pair.
+    pub clocks: Option<CheckpointClocks>,
 }
 
 impl AbciState {
@@ -444,6 +414,8 @@ impl AbciState {
             inner: restored,
             hardfork_height,
             periodic_root_cadence,
+            actions: ActionState::default(),
+            clocks: None,
         }
     }
 
@@ -475,7 +447,7 @@ impl AbciState {
             PostRestoreImageError::Checkpoint(RestoreError::CheckpointNotFound { requested_height }),
         )?;
         let round = word(0x30);
-        Ok(Self::new(
+        let mut state = Self::new(
             RestoredState {
                 checkpoint_path: candidate.path,
                 height,
@@ -489,7 +461,18 @@ impl AbciState {
             },
             word(0x39c8),
             hardfork_height,
-        ))
+        );
+        state.actions = ActionState {
+            index_tag: word(0),
+            index: word(8),
+            checks: word(0xb40),
+            successful_checks: word(0xb48),
+        };
+        let [current, previous] = read_compact_checkpoint_clocks(image, height)
+            .expect("compact size and restored height checked above")
+            .map(|[date_word, seconds, nanos]| ClockWords { date_word, seconds, nanos });
+        state.clocks = Some(CheckpointClocks { current, previous });
+        Ok(state)
     }
 
     pub fn height(&self) -> u64 {
@@ -504,6 +487,7 @@ impl AbciState {
     pub fn advance_block(&mut self, new_round: u64) {
         self.inner.height = self.inner.height.saturating_add(1);
         self.inner.round = new_round;
+        self.actions.begin();
     }
 
     pub fn check_freeze_height(&self, freeze_height: u64) -> Result<(), FreezeHeightError> {

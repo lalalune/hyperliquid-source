@@ -55,7 +55,7 @@ fn finite_clamp_i64(x: f64) -> i64 {
         return 0;
     }
     let clamped = x.clamp(i64::MIN as f64, i64::MAX as f64);
-    if clamped >= 9_223_372_036_854_774_784.0 {
+    if clamped > 9_223_372_036_854_774_784.0 {
         i64::MAX
     } else if clamped.is_nan() {
         0

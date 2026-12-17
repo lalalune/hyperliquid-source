@@ -1,0 +1,295 @@
+RE-012 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline excerpts. Compiler warnings, long test strings, paths and PIDs omitted.
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+Prior tracker, cargo test --test rate_reload before the fourth test was added
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+Options 
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... ok
+test argument_cache_is_checked_before_creation_and_after_success_only ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Options --features rate-files
+test rate_config::file::tests::missing_file_error_obeys_the_byte_limit_before_it_is_stored ... ok
+test rate_config::file::tests::blocked_parent_panics_before_creating_a_staging_file ... ok
+test rate_config::file::tests::failed_read_retries_same_whole_second_and_drops_the_error ... ok
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... ok
+test rate_config::file::tests::modified_seconds_ignore_fraction_and_reject_out_of_range ... ok
+test rate_config::file::tests::json_accepts_one_element_sequence_or_struct_and_checks_integer_range ... ok
+test rate_config::file::tests::absent_config_writes_pretty_json_before_the_first_refresh ... ok
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... ok
+test argument_cache_is_checked_before_creation_and_after_success_only ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --features tokio-permits
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... ok
+test argument_cache_is_checked_before_creation_and_after_success_only ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --features tcp-reports
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... ok
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test argument_cache_is_checked_before_creation_and_after_success_only ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --all-features
+test rate_config::file::tests::failed_read_retries_same_whole_second_and_drops_the_error ... ok
+test rate_config::file::tests::missing_file_error_obeys_the_byte_limit_before_it_is_stored ... ok
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... ok
+test rate_config::file::tests::modified_seconds_ignore_fraction_and_reject_out_of_range ... ok
+test rate_config::file::tests::json_accepts_one_element_sequence_or_struct_and_checks_integer_range ... ok
+test rate_config::file::tests::blocked_parent_panics_before_creating_a_staging_file ... ok
+test rate_config::file::tests::absent_config_writes_pretty_json_before_the_first_refresh ... ok
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... ok
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test argument_cache_is_checked_before_creation_and_after_success_only ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Options --release --all-features
+test rate_config::file::tests::blocked_parent_panics_before_creating_a_staging_file ... ok
+test rate_config::file::tests::failed_read_retries_same_whole_second_and_drops_the_error ... ok
+test rate_config::file::tests::json_accepts_one_element_sequence_or_struct_and_checks_integer_range ... ok
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... ok
+test rate_config::file::tests::missing_file_error_obeys_the_byte_limit_before_it_is_stored ... ok
+test rate_config::file::tests::absent_config_writes_pretty_json_before_the_first_refresh ... ok
+test rate_config::file::tests::modified_seconds_ignore_fraction_and_reject_out_of_range ... ok
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test old_error_drop_unwind_installs_the_replacement_or_clears_it ... ok
+test limits_cover_the_entire_warning_and_leave_the_saved_error_intact ... ok
+test failures_before_error_replacement_preserve_the_old_error ... ok
+test argument_cache_is_checked_before_creation_and_after_success_only ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Historical probes with prior source snapshots
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+26 calls, 6 opcode and 11 operand mutations checked
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 421 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 198 extent mismatch
+0x4773b90 862 711 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 91 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 829 fused guard
+0x477dea0 1016 381 reification shim
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 861, 'raw_equal_bytes': 713, 'relocation_bytes': 160, 'non_relocation_bytes': 701, 'equal_non_relocation_bytes': 701, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} {'unmasked': 701, 'redirected': 40}
+34 additional native calls
+0x50dd4f0 115 115 86
+0x50dd610 198 198 154
+0x4fcd700 20 20 16
+0x5101070 58 58 46
+0x50f06e0 103 103 83
+0x50f0580 206 206 186
+0x4ece230 110 110 97
+0x4ece1f0 51 51 45
+0x15027d0 273 273 233
+0x1500d20 291 221 extent mismatch
+0x15020f0 210 209 extent mismatch
+0x50dd140 810 424 extent mismatch
+0x15024a0 561 1658 extent mismatch
+0x5257fc0 270 258 extent mismatch
+0x526d450 1475 3597 extent mismatch
+0x4773a90 115 115 87
+0x15026e0 132 132 101
+0x477dea0 1016 1714 extent mismatch
+0x57d32a0 598 439 extent mismatch
+Active probes. CARGO_TARGET_DIR chosen separately for each output, RUSTFLAGS=-Csave-temps
+a rate-reload     Finished `release` profile [optimized] target(s) in 4.68s
+a ip-config-file     Finished `release` profile [optimized] target(s) in 5.36s
+a rate-config     Finished `release` profile [optimized] target(s) in 0.10s
+admit-b rate-reload     Finished `release` profile [optimized] target(s) in 6.49s
+admit-b ip-config-file     Finished `release` profile [optimized] target(s) in 0.05s
+admit-b rate-config     Finished `release` profile [optimized] target(s) in 0.03s
+python3 -B research/work-items/RE-012-node115-rate-reload/proof.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 598, 'raw_equal_bytes': 534, 'relocation_bytes': 80, 'non_relocation_bytes': 518, 'equal_non_relocation_bytes': 518, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [37, 38, 39, 49, 50, 51, 82, 83, 84, 191, 192, 193, 194, 240, 241, 242, 243, 262, 263, 264, 274, 275, 276, 277, 301, 302, 303, 316, 317, 318, 319, 335, 336, 337, 433, 434, 435, 460, 461, 462, 482, 483, 484, 489, 490, 491, 496, 497, 498, 512, 513, 514, 526, 527, 528, 545, 546, 547, 588, 589, 590, 594, 595, 596], 'non_relocation_difference_offsets': []}
+LSDA 9 rows 11 sites
+rate-reload 0x57d32a0 598 598 518 {'unmasked': 518, 'redirects': 20}
+rate-reload 0x582a220 120 120 100 {'unmasked': 100, 'redirects': 5}
+rate-reload 0x4769f70 120 120 100 {'unmasked': 100, 'redirects': 5}
+rate-reload 0x15027d0 273 273 233 
+rate-reload 0x57b97a0 20 20 16 
+rate-reload 0x1457050 8 8 4 
+rate-reload 0x1568980 78 78 66 
+rate-reload 0x155fd80 78 78 66 
+rate-reload 0x5c87d50 540 540 500 
+rate-reload 0x1680cab 20 20 12 
+rate-reload 0x1688720 23 23 19 
+rate-reload 0x14cd3b0 73 73 73 
+rate-reload 0x57d66c0 251 251 251 
+rate-reload 0x57d6880 19 19 11 
+rate-reload 0x1680500 448 448 448 
+rate-reload 0x4767320 251 251 251 
+rate-reload 0x4767420 19 19 11 
+rate-config 0x4ef76e0 449 449 441 
+rate-config 0x4ef7fb0 647 647 635 
+rate-config 0x4ef8bb0 611 611 599 
+rate-config 0x4e395b0 11 11 7 
+rate-config 0x57b97a0 20 20 16 
+rate-config 0x1457050 8 8 4 
+ip-config-file 0x50dd4f0 115 115 83 
+ip-config-file 0x50dd610 198 198 150 
+ip-config-file 0x4fcd700 20 20 16 
+ip-config-file 0x5101070 58 58 46 
+ip-config-file 0x50f06e0 103 103 83 
+ip-config-file 0x50f0580 206 206 186 
+ip-config-file 0x4ece230 110 110 94 
+ip-config-file 0x4ece1f0 51 51 43 
+ip-config-file 0x15027d0 273 273 233 
+rate-reload 0x1629690 261 264 - 
+rate-reload 0x154ce40 416 353 - 
+rate-reload 0x50dd140 810 211 - 
+rate-reload 0x150b310 1951 38 - 
+rate-reload 0x1568de0 2364 2448 - 
+rate-reload 0x477dea0 1016 793 - 
+rate-reload 0x59db3a0 852 920 - 
+rate-reload 0x59db990 653 653 581 
+rate-config 0x57d32a0 598 550 - 
+rate-config 0x59db3a0 852 877 - 
+ip-config-file 0x50dd140 810 475 - 
+ip-config-file 0x477dea0 1016 806 - 
+ip-config-file 0x57d32a0 598 496 - 
+python3 -B research/work-items/RE-012-node115-rate-reload/proof.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 598, 'raw_equal_bytes': 534, 'relocation_bytes': 80, 'non_relocation_bytes': 518, 'equal_non_relocation_bytes': 518, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [37, 38, 39, 49, 50, 51, 82, 83, 84, 191, 192, 193, 194, 240, 241, 242, 243, 262, 263, 264, 274, 275, 276, 277, 301, 302, 303, 316, 317, 318, 319, 335, 336, 337, 433, 434, 435, 460, 461, 462, 482, 483, 484, 489, 490, 491, 496, 497, 498, 512, 513, 514, 526, 527, 528, 545, 546, 547, 588, 589, 590, 594, 595, 596], 'non_relocation_difference_offsets': []}
+LSDA 9 rows 11 sites
+rate-reload 0x57d32a0 598 598 518 {'unmasked': 518, 'redirects': 20}
+rate-reload 0x582a220 120 120 100 {'unmasked': 100, 'redirects': 5}
+rate-reload 0x4769f70 120 120 100 {'unmasked': 100, 'redirects': 5}
+rate-reload 0x15027d0 273 273 233 
+rate-reload 0x57b97a0 20 20 16 
+rate-reload 0x1457050 8 8 4 
+rate-reload 0x1568980 78 78 66 
+rate-reload 0x155fd80 78 78 66 
+rate-reload 0x5c87d50 540 540 500 
+rate-reload 0x1680cab 20 20 12 
+rate-reload 0x1688720 23 23 19 
+rate-reload 0x14cd3b0 73 73 73 
+rate-reload 0x57d66c0 251 251 251 
+rate-reload 0x57d6880 19 19 11 
+rate-reload 0x1680500 448 448 448 
+rate-reload 0x4767320 251 251 251 
+rate-reload 0x4767420 19 19 11 
+rate-config 0x4ef76e0 449 449 441 
+rate-config 0x4ef7fb0 647 647 635 
+rate-config 0x4ef8bb0 611 611 599 
+rate-config 0x4e395b0 11 11 7 
+rate-config 0x57b97a0 20 20 16 
+rate-config 0x1457050 8 8 4 
+ip-config-file 0x50dd4f0 115 115 83 
+ip-config-file 0x50dd610 198 198 150 
+ip-config-file 0x4fcd700 20 20 16 
+ip-config-file 0x5101070 58 58 46 
+ip-config-file 0x50f06e0 103 103 83 
+ip-config-file 0x50f0580 206 206 186 
+ip-config-file 0x4ece230 110 110 94 
+ip-config-file 0x4ece1f0 51 51 43 
+ip-config-file 0x15027d0 273 273 233 
+rate-reload 0x1629690 261 264 - 
+rate-reload 0x154ce40 416 353 - 
+rate-reload 0x50dd140 810 211 - 
+rate-reload 0x150b310 1951 38 - 
+rate-reload 0x1568de0 2364 2448 - 
+rate-reload 0x477dea0 1016 793 - 
+rate-reload 0x59db3a0 852 920 - 
+rate-reload 0x59db990 653 653 581 
+rate-config 0x57d32a0 598 550 - 
+rate-config 0x59db3a0 852 877 - 
+ip-config-file 0x50dd140 810 475 - 
+ip-config-file 0x477dea0 1016 806 - 
+ip-config-file 0x57d32a0 598 496 - 
+census
+----------------------------------------------------------------------
+Ran 5 tests in 6.073s
+
+OK
+catalogue-tests
+----------------------------------------------------------------------
+Ran 14 tests in 19.776s
+
+OK
+transport-tests
+----------------------------------------------------------------------
+Ran 223 tests in 46.769s
+
+OK
+dependency False compared 79 24710 bytes equal raw 0 qualified 79
+mismatch [('0x154ce40', 416, 353), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 2968), ('0x5ab5be0', 4348, 3819), ('0x5ab4390', 6077, 5130), ('0x2b788e0', 5454, 5130), ('0x2700010', 1473, 563), ('0x2ce1590', 414, 350), ('0x2b7a290', 4755, 3027), ('0x2700cc0', 901, 689), ('0x58619b0', 383, 689), ('0x47855c0', 1098, 837), ('0x4781880', 1673, 435), ('0x4784e90', 1828, 486), ('0x476f920', 621, 168), ('0x476f4a0', 621, 168), ('0x476f710', 521, 86), ('0x47710e0', 1402, 1384)]
+dependency True compared 163 44641 bytes equal raw 5 qualified 163
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x47649a0', 2811, 1614), ('0x2ab0370', 292, 287), ('0x2abc7e0', 136, 210), ('0x2ca0790', 136, 210), ('0x5a52490', 136, 210), ('0x4780ef0', 136, 210), ('0x4780d00', 360, 450), ('0x4783cf0', 136, 210), ('0x4783970', 360, 450), ('0x4776de0', 2006, 1406), ('0x4776000', 553, 528)]

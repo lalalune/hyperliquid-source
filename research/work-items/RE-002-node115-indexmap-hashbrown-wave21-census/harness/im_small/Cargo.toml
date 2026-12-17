@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib_im_small", "bin_im_small", "lib_im_small_x", "bin_im_small_x"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

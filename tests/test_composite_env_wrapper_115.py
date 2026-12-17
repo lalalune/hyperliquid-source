@@ -81,6 +81,8 @@ eq(MOCK_DIFF_SLOTS, (0, 1, 14), "MockEnv differs in 0, 1, 14")
 check(selector_is_atomic(0), "selector 0 is atomic")
 check(not selector_is_atomic(1), "selector 1 is plain")
 check(not selector_is_atomic(0xFF), "selector 0xff is plain")
+check(selector_is_atomic(0x100), "selector 0x100 is byte 0, atomic")
+check(not selector_is_atomic(0x101), "selector 0x101 is byte 1, plain")
 
 # The 20 forwarder slots: exact set, forms, and target offsets.
 eq(sorted(FORWARDERS),

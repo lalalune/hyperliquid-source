@@ -186,6 +186,32 @@ def test_grow_at_maximum_raises():
         m.MAX_RECORDS = old
 
 
+def test_limit_and_element_fields_read_at_qword_width():
+    # The slot limit is the slot's first qword and the element fields
+    # are raw qwords, so values at or past 2**64 (or negative) read
+    # back at 64-bit width, not as unbounded Python ints.
+    seen = []
+    obj = _obj(1, [(1 << 64, "g0")] + [(0, "x")] * 7, [], {})
+    filter_pass(obj, lambda o, rsi, rdx, i, r8: seen.append(i) or False)
+    assert seen == []  # limit qword is 0: no element is consulted
+    assert obj.scan_records == []
+
+    got = []
+    el = Element((1 << 64) + 5, (1 << 64) + 0x100, 0, -1, 8)
+    obj = _obj(1, [((1 << 64) + 1, "g0")] + [(0, "x")] * 7, [],
+               {("g0", 0): el})
+
+    def pred(o, rsi, rdx, i, r8):
+        got.append((rsi, rdx))
+        return False
+
+    filter_pass(obj, pred)
+    # Limit qword is 1, so exactly one element runs; f30/f40 reach
+    # the predicate at qword width and f28 is appended at qword width.
+    assert got == [((0x100, (1 << 64) - 8), ((1 << 64) - 1, 0))]
+    assert obj.scan_records == [(0, 5)]
+
+
 def test_packet_records_match_census():
     records = json.load(open(PACKET))
     assert records["windows"]["pass"]["start"] == "0x5f6d700"
@@ -215,5 +241,37 @@ def main():
     return 0
 
 
+
+def test_cursor_base_and_mutated_fields_at_qword_width():
+    seen = []
+    obj = _obj((1 << 64) + 1, [(1, 0x1000)] + [(0, "x")] * 7, [],
+               {(0x1000, 0): Element(5, 1, 2, 3, 4)})
+    filter_pass(obj, lambda o, rsi, rdx, i, r8: seen.append(i) or False)
+    assert seen == [0] and obj.scan_records == [(0, 5)]
+    # Wide element base matches the masked key.
+    obj = _obj(1, [(1, (1 << 64) + 0x1000)] + [(0, "x")] * 7, [],
+               {(0x1000, 0): Element(6, 1, 2, 3, 4)})
+    filter_pass(obj, lambda *a: False)
+    assert obj.scan_records == [(0, 6)]
+    # Bool cursor / mutated bool element field: no consultation.
+    for make in (lambda: _obj(True, [(1, "g")] + [(0, "x")] * 7, [], {}),
+                 None):
+        if make is None:
+            el = Element(5, 1, 2, 3, 4)
+            el.f30 = True
+            obj = _obj(1, [(1, "g")] + [(0, "x")] * 7, [], {("g", 0): el})
+        else:
+            obj = make()
+        seen = []
+        try:
+            filter_pass(obj, lambda *a: seen.append(1) or False)
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+        assert seen == [] and obj.scan_records == []
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    _rc = main()
+    test_cursor_base_and_mutated_fields_at_qword_width()
+    sys.exit(_rc)

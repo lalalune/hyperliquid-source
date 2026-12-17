@@ -1,0 +1,192 @@
+RE-008 offline heartbeat query validation
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9c0b0b054c30b1705e20466b27b23c0ffa36dc6449be41b605ca29eb8f1a1f75  src/node115-consensus/Cargo.toml
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+be1d147dd2ab0963bad472963fd9286e1ed7367913f5dd131e4dc4cfe36a242e  src/node115-consensus/src/heartbeat.rs
+2bba18f20a769a15743634ae052cc1e3f3ae285e0509dd93f9787fca939f162c  src/node115-consensus/tests/heartbeat_rows.rs
+b67ae4d5b5fe9f52810b9723ae74f0aa2c05bcc3423b9343069c00b16cf49ccd  src/node115-time-producer/src/heartbeat.rs
+$ rustfmt +1.95.0 --edition 2024 --check src/node115-consensus/{src/heartbeat,tests/heartbeat_rows}.rs
+Isolated Cargo home, certificate-caller debug and release then consensus debug and release
+$ cargo +1.95.0 test --offline --locked [--release] --manifest-path src/$pkg/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-time-producer/Cargo.toml --lib
+     Running unittests src/lib.rs (work/re008-hb/check/debug/deps/node115_time_producer-1b6bbe9c6a6e00c7)
+
+running 4 tests
+test heartbeat::tests::denominator_and_sanitize_boundaries ... ok
+test heartbeat::tests::threshold_configuration_and_age_order ... ok
+test heartbeat::tests::missing_ignores_invalid_denominator_and_age ... ok
+test heartbeat::tests::frozen_heartbeat_vectors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-consensus/Cargo.toml --all-targets -- -D warnings
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.92s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.15s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/exchange/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.88s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.01s
+$ python3 -B research/work-items/RE-008-node115-consensus-heartbeat-rows/replay_heartbeat.py --write
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 31.31s
+running 4 tests
+test invalid_denominator_fails_before_aggregation ... ok
+test ratio_precedes_age_and_the_flag_only_disables_ratio ... ok
+test skip_is_filtered_before_last_retained_key_wins ... ok
+test sort_and_storage_cutovers_use_different_counts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+records.json 8ddbc99677519b69e893d13c03ebefb8b801dadf46630cadc9b2692f65dc51bc
+bodies.bin 8c4b02625a872b946884b34a0f700b50320a419f7df50fd58fbaca4b4da7bbe5
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+63 instructions in 11 FDEs
+PASS 5 production callers, 357/357 raw bytes at 0x5b2cf00, no masks, 4 mutation controls
+$ python3 -B research/work-items/RE-008-node115-consensus-heartbeat-rows/replay_heartbeat.py
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 29.76s
+running 4 tests
+test invalid_denominator_fails_before_aggregation ... ok
+test ratio_precedes_age_and_the_flag_only_disables_ratio ... ok
+test skip_is_filtered_before_last_retained_key_wins ... ok
+test sort_and_storage_cutovers_use_different_counts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+records.json 8ddbc99677519b69e893d13c03ebefb8b801dadf46630cadc9b2692f65dc51bc
+bodies.bin 8c4b02625a872b946884b34a0f700b50320a419f7df50fd58fbaca4b4da7bbe5
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+63 instructions in 11 FDEs
+PASS 5 production callers, 357/357 raw bytes at 0x5b2cf00, no masks, 4 mutation controls
+$ python3 -B research/work-items/RE-008-node115-consensus-heartbeat-rows/probe.py --write
+    Finished `release` profile [optimized] target(s) in 0.10s
+Unequal sort 373/374 and tree 390/391, dedup raw match be2d93c3951d296129dbeb05962654ae74e0da8a257cb5c1214845937d5d7a27
+$ python3 -B research/work-items/RE-008-node115-consensus-heartbeat-rows/probe.py
+    Finished `release` profile [optimized] target(s) in 0.01s
+Unequal sort 373/374 and tree 390/391, dedup raw match be2d93c3951d296129dbeb05962654ae74e0da8a257cb5c1214845937d5d7a27
+Registry insertion
+First-party / dependency [(5255, 1873251), (63574, 24559843)] -> [(5255, 1873251), (63575, 24560200)]
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Consensus tests via tools.run_tests.test_command
+Testing test_consensus_bincode_decode_and_staking_byte_matches_115.py
+Ran 2 tests in 3.840s
+OK
+Testing test_consensus_bincode_encode_byte_matches_115.py
+Ran 2 tests in 3.479s
+OK
+Testing test_consensus_block_batch_115.py
+Ran 23 tests in 5.468s
+OK
+Testing test_consensus_closure_115.py
+Ran 2 tests in 5.178s
+OK
+Testing test_consensus_round_floor_115.py
+Ran 24 tests in 31.668s
+OK
+Testing test_consensus_signer_front_115.py
+Ran 24 tests in 4.817s
+OK
+Testing test_consensus_staking_byte_matches_115.py
+Ran 2 tests in 7.901s
+OK
+Testing test_consensus_staking_debug_byte_matches_115.py
+Ran 2 tests in 5.235s
+OK
+Testing test_consensus_staking_logic_byte_matches_115.py
+Ran 2 tests in 10.990s
+OK
+Testing test_node115_consensus_address_count_admission.py
+Ran 4 tests in 5.987s
+OK
+Testing test_node115_consensus_crate_map.py
+Ran 4 tests in 0.575s
+OK
+Testing test_node115_consensus_liner_abbreviation.py
+Ran 4 tests in 14.382s
+OK
+Testing test_node115_consensus_listener_peer_admission.py
+Ran 4 tests in 13.997s
+OK
+Testing test_node115_consensus_local_delivery.py
+Ran 4 tests in 9.411s
+OK
+Testing test_node115_consensus_outbound_age_gates.py
+Ran 4 tests in 23.824s
+OK
+Testing test_node115_consensus_override_descent.py
+Ran 4 tests in 9.116s
+OK
+Testing test_node115_consensus_three_way_poll.py
+Ran 4 tests in 14.397s
+OK
+Testing test_node115_consensus_timeout_flow.py
+Ran 58 tests in 0.042s
+OK
+Testing test_node115_consensus_timer_conversion.py
+Ran 13 tests in 1.876s
+OK
+attempted 19 failed 0 []
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+............................................
+----------------------------------------------------------------------
+Ran 44 tests in 36.589s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Wave20 consolidation via tools.run_tests.test_command
+Testing test_wave20_consolidation_115.py
+test_manifest (test_wave20_consolidation_115.Wave20Consolidation115.test_manifest) ... ok
+test_reinjected_duplicate_is_rejected (test_wave20_consolidation_115.Wave20Consolidation115.test_reinjected_duplicate_is_rejected) ... ok
+test_skipped_duplicates_match_kept_copy (test_wave20_consolidation_115.Wave20Consolidation115.test_skipped_duplicates_match_kept_copy) ... ok
+test_totals_and_skips (test_wave20_consolidation_115.Wave20Consolidation115.test_totals_and_skips) ... ok
+test_verify_passes (test_wave20_consolidation_115.Wave20Consolidation115.test_verify_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.077s
+
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+attempted 1 failed 0 []
+$ make reproduce (excerpt)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

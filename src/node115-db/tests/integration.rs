@@ -62,12 +62,12 @@ fn owned_db_home_checkpoint_guard_and_live_vs_slow_budgets() {
 fn db_home_guard_discovery_plan_restore_copy_and_replica_height() {
     assert!(validate_db_home_path(Path::new("/var/hl/db_home")).is_ok());
     assert!(matches!(
-        validate_db_home_path(Path::new("/var/hl/db_bundle/state")),
+        validate_db_home_path(Path::new("/var/hl/EvmState/state")),
         Err(DbHomeError::ContainsDbBundle { .. })
     ));
 
     let root = unique_tmp("home");
-    let ckpt_dir = root.join("5000");
+    let ckpt_dir = root.join("checkpoint/5000");
     fs::create_dir_all(ckpt_dir.join("EvmState")).unwrap();
     fs::write(ckpt_dir.join("CHECKPOINT_COMPLETE"), b"").unwrap();
     let live_dir = root.join("live");
@@ -286,7 +286,8 @@ fn rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip() {
     assert_eq!(evm.default_cache_bytes, EVM_DEFAULT_CACHE_BYTES);
     assert_eq!(evm.block_size_bytes, EVM_BLOCK_SIZE);
     assert_eq!(evm.write_buffer_bytes, WRITE_BUFFER_BYTES);
-    assert!(evm.multi_column_family);
+    assert!(!evm.multi_column_family);
+    assert_eq!(EVM_STATE_COLUMN_FAMILIES, ["default"]);
     assert_eq!(RocksDbShard::EvmState.column_families(), &EVM_STATE_COLUMN_FAMILIES);
     assert_eq!(DHS_SUBDIR_PREFIX, "dhs/");
 
@@ -304,53 +305,53 @@ fn rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip() {
         DbWriteError::InvalidDataWrite("m".into())
     );
 
-    // Persistent on-disk multi-CF EvmState KV store + batch + reload + atomic checkpoint
+    // Persistent on-disk prefixed EvmState KV store + batch + reload + atomic checkpoint
     let root = unique_tmp("rocks-kv");
     let live_home = root.join("live");
     let ckpt_dir = root.join("checkpoint").join("42000");
     {
         let mut store = PersistentShardKvStore::open(&live_home, RocksDbShard::EvmState).unwrap();
         store
-            .put("EvmStateAccounts", b"0x01".to_vec(), b"bal=100".to_vec())
+            .put("default", b"Ea0x01".to_vec(), b"bal=100".to_vec())
             .unwrap();
         store
             .write_batch(&[
                 DbWriteBatchOp::Put {
-                    cf: "EvmStateContracts".into(),
-                    key: b"0x02".to_vec(),
+                    cf: "default".into(),
+                    key: b"Ec0x02".to_vec(),
                     value: b"bytecode".to_vec(),
                 },
                 DbWriteBatchOp::Put {
-                    cf: "EvmStateStorage".into(),
-                    key: b"slot0".to_vec(),
+                    cf: "default".into(),
+                    key: b"Esslot0".to_vec(),
                     value: b"val0".to_vec(),
                 },
                 DbWriteBatchOp::Put {
-                    cf: "EvmStateStorage".into(),
-                    key: b"slot1".to_vec(),
+                    cf: "default".into(),
+                    key: b"Esslot1".to_vec(),
                     value: b"val1".to_vec(),
                 },
                 DbWriteBatchOp::Delete {
-                    cf: "EvmStateStorage".into(),
-                    key: b"slot0".to_vec(),
+                    cf: "default".into(),
+                    key: b"Esslot0".to_vec(),
                 },
             ])
             .unwrap();
-        assert_eq!(store.len_in_cf("EvmStateStorage"), 1);
+        assert_eq!(store.len_in_cf("default"), 3);
         store.create_checkpoint(&ckpt_dir).unwrap();
     }
 
     assert!(ckpt_dir.join("CHECKPOINT_COMPLETE").is_file());
     assert!(ckpt_dir.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file());
     let reloaded = PersistentShardKvStore::open(&live_home, RocksDbShard::EvmState).unwrap();
-    assert_eq!(reloaded.get("EvmStateAccounts", b"0x01"), Some(b"bal=100".as_slice()));
-    assert_eq!(reloaded.get("EvmStateContracts", b"0x02"), Some(b"bytecode".as_slice()));
-    assert_eq!(reloaded.get("EvmStateStorage", b"slot0"), None);
-    assert_eq!(reloaded.get("EvmStateStorage", b"slot1"), Some(b"val1".as_slice()));
+    assert_eq!(reloaded.get("default", b"Ea0x01"), Some(b"bal=100".as_slice()));
+    assert_eq!(reloaded.get("default", b"Ec0x02"), Some(b"bytecode".as_slice()));
+    assert_eq!(reloaded.get("default", b"Esslot0"), None);
+    assert_eq!(reloaded.get("default", b"Esslot1"), Some(b"val1".as_slice()));
 
     let from_ckpt = PersistentShardKvStore::open(&ckpt_dir, RocksDbShard::EvmState).unwrap();
-    assert_eq!(from_ckpt.get("EvmStateAccounts", b"0x01"), Some(b"bal=100".as_slice()));
-    assert_eq!(from_ckpt.get("EvmStateStorage", b"slot1"), Some(b"val1".as_slice()));
+    assert_eq!(from_ckpt.get("default", b"Ea0x01"), Some(b"bal=100".as_slice()));
+    assert_eq!(from_ckpt.get("default", b"Esslot1"), Some(b"val1".as_slice()));
 
     let _ = fs::remove_dir_all(&root);
 }

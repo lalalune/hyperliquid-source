@@ -41,6 +41,7 @@ call at 0x6071904 is dead for the same reason.
 """
 
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 SHARD_STRIDE = 0xCE40
 RECORD_STRIDE = 0x3C8
@@ -53,6 +54,13 @@ BUCKET_COUNT_FIELD = 0x398
 RECORD_MUTEX = 0x3A0
 OVERFLOW_GUARD = 0x9EE009EE009E
 
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 HISTOGRAM_VTABLE = 0x64D2B80
 STATISTICS_VTABLE = 0x64D2D88
 BASE_VTABLE = 0x64D3430
@@ -62,6 +70,7 @@ CTOR_RECORD_NAME = "StatisticsOptions"
 
 def bucket_exponent(ncpu):
     """Exponent e: 3 when ncpu <= 8, else smallest e >= 4 with (1<<e) >= ncpu."""
+    ncpu = _exact(ncpu, "ncpu")
     if ncpu <= 8:
         return 3
     e = 4
@@ -77,32 +86,36 @@ def bucket_count(ncpu):
 
 def alloc_size(count):
     """Allocation size: count * 0xce40 + 0x40."""
-    return count * SHARD_STRIDE + 0x40
+    return _exact(count, "count") * SHARD_STRIDE + 0x40
 
 
 def alloc_size_overflows(count):
     """True when the builder throws bad_array_new_length."""
-    return count > OVERFLOW_GUARD
+    return _exact(count, "count") > OVERFLOW_GUARD
 
 
 def shard_record_addresses(records_base, count):
     """Record addresses in build order: shard by shard, low to high."""
+    count = _exact(count, "count")
+    records_base = _exact(records_base, "records base")
     out = []
     for shard in range(count):
-        base = records_base + shard * SHARD_STRIDE
+        base = (records_base + shard * SHARD_STRIDE) & MASK64
         for i in range(RECORDS_PER_SHARD):
-            out.append(base + SHARD_HEADER + i * RECORD_STRIDE)
+            out.append((base + SHARD_HEADER + i * RECORD_STRIDE) & MASK64)
     return out
 
 
 def destroy_order(records_base, count):
     """Record addresses in destroyer order: shards last to first,
     records within a shard from shard+0xca38 down to shard+0x598."""
+    count = _exact(count, "count")
+    records_base = _exact(records_base, "records base")
     out = []
     for shard in reversed(range(count)):
-        base = records_base + shard * SHARD_STRIDE
+        base = (records_base + shard * SHARD_STRIDE) & MASK64
         for i in range(RECORDS_PER_SHARD):
-            out.append(base + 0xCA38 - i * RECORD_STRIDE)
+            out.append((base + 0xCA38 - i * RECORD_STRIDE) & MASK64)
     return out
 
 
@@ -118,8 +131,9 @@ def shared_init_writes(min_ptr, bucket_count_value):
     the runtime rec+0x398 value written by 0x606b080. The bucket loop
     zeroes the first qword of each bucket at rec+0x30 + i*0x28.
     """
+    bucket_count_value = _exact(bucket_count_value, "bucket count")
     writes = [
-        (0x08, min_ptr),
+        (0x08, _exact(min_ptr, "min pointer")),
         (0x10, 0),
         (0x18, 0),
         (0x20, 0),
@@ -132,7 +146,8 @@ def shared_init_writes(min_ptr, bucket_count_value):
 
 def bucket_array_end(bucket_count_value):
     """End offset of the bucket array (must stay <= the mutex at +0x3a0)."""
-    return BUCKET_ARRAY_BASE + bucket_count_value * BUCKET_STRIDE
+    return BUCKET_ARRAY_BASE + _exact(
+        bucket_count_value, "bucket count") * BUCKET_STRIDE
 
 
 def bucket_array_fits(bucket_count_value):
@@ -141,7 +156,11 @@ def bucket_array_fits(bucket_count_value):
 
 def bucket_count_value(global_begin, global_end):
     """0x606b080: (end - begin) >> 3 for the runtime globals."""
-    return (global_end - global_begin) >> 3
+    diff = (_exact(global_end, "global end")
+            - _exact(global_begin, "global begin")) & MASK64
+    if diff >= (1 << 63):
+        diff -= 1 << 64
+    return diff >> 3
 
 
 def ctor_fields(moved_clock, moved_stats):
@@ -164,15 +183,31 @@ def ctor_record_name():
 
 
 def mutex_ok(return_code):
-    """pthread init/destroy wrappers accept 0, 16 and 110, else abort."""
-    return return_code in (0, 16, 110)
+    """pthread init/destroy wrappers accept 0, 16 and 110, else abort.
+
+    0x60d50e1/0x60d518e test $0xffffffef,%eax then cmp $0x6e,%eax:
+    the pthread return code is read at dword width, so bits above
+    bit 31 never reach the comparison.
+    """
+    return _exact(return_code, "return code", MASK32) in (0, 16, 110)
 
 
 def allocator_return(posix_error, out_ptr):
-    """0x60d5d50: the aligned pointer on success, else NULL."""
-    return out_ptr if posix_error == 0 else None
+    """0x60d5d50: the aligned pointer on success, else NULL.
+
+    0x60d5d89 tests %eax,%eax: the posix_memalign return code is
+    read at dword width, so bits above bit 31 never reach the test.
+    """
+    return out_ptr if _exact(posix_error, "posix error", MASK32) == 0 else None
 
 
 def destroyer_skips(slot0):
-    """0x606fd30 skips the call when slot 0 is the no-op dtor."""
-    return slot0 == NOOP_DTOR
+    """0x606fd30 skips the call when slot 0 is the no-op dtor.
+
+    0x606fd5a/0x606fd5e load the vtable pointer and slot 0 as
+    qwords (mov (%r12),%rax; mov (%rax),%rax) and 0x606fd61
+    compares the full %rax against *(GOT 0x64ed2b8), which the
+    RELATIVE entry resolves to 0x5d89570: the slot is read at
+    qword width, so bits above bit 63 never reach the comparison.
+    """
+    return _exact(slot0, "slot 0") == NOOP_DTOR

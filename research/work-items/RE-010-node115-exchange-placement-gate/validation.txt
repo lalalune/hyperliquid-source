@@ -1,0 +1,112 @@
+RE-010 placement gate. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+35060d25ddb215a780e87783956b4715688c55c839a085b73ca1b540fdd449cb  src/exchange/src/placement_gate.rs
+b58ea8013159fbe1aa016cdbe0c8f2bc19281479261d5c50f0ba783cf3788a0c  src/exchange/src/trading.rs
+756929dee40c986aa8eea645113d0511d0d4a50bf7d46768559ae43e1994626d  src/exchange/src/spot_orders.rs
+3cba4a967838b84f92c9c454ccfc4094f8e3a57b24f159db90301dea1f5020fc  src/exchange/src/priority_debit.rs
+1ce2db22f2dc0de07964fa3a90b6d01d348136ed904b456f7aa6f62b80554c1a  src/exchange/src/resting_priority.rs
+4f980f01e415658e599f83252a7c502cb565c552e815a2785a1f9938b77a23af  src/exchange/src/placement.rs
+b80790a0400828cc03a0171c2be7c0db73b74080fffafa0db3fbde1966e36dd6  src/exchange/src/orchestrator.rs
+fa39f12f1febb34d078f9cf945706b39e31a7318a05396b157d23cff490f0156  src/exchange/src/margin_acceptance.rs
+9590dd0d8b0f862607229db6955a60622dec499e1392c8bbb361590e8e04376b  src/exchange/src/priority.rs
+afa6bd72b7384b95c2c46e9af93b914ee5f23d42b99d7662b685d81ed1b36c3e  src/exchange/src/builder_fees.rs
+507ad978a6feacff0bc1cf06c8825f3329d66a6fc19a1e54b162a608431da0c2  src/exchange/src/lib.rs
+c37dc56450a6e0d891b8839707a766c0d340e8dbbdeed1e2dc4ef50de1bb5d28  src/exchange/tests/trading.rs
+92536fa2444c39172d4c7424d70fe04caea6afef5a146f4272e7dfff40c8be21  src/exchange/tests/spot_orders.rs
+08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73  research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+0ed509f50223ec59157e074426d42e9a6d2e1c87542beb93ba0cafe1143d9346  src/node115-assets/src/meta.rs
+613e52085f941fc023ccb33e9b572c25e72b9f8442535f93158631b68f6fbeed  src/node115-assets/src/qtys.rs
+918ce66fd221a21d13c23a8cdd2027123f3d8be66cbac59a2b4d9ee5ff0da91e  src/node115-orderbook/src/books.rs
+68baffc371b1ecd6e3d3c31cc3a90aba90c43015ec62ca02f40c537c598bea65  src/node115-orderbook/src/matching.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+Original synthetic book population failure
+thread 'main' (4034867) panicked at <repo>/research/work-items/RE-010-node115-exchange-placement-gate/compare.rs:158:18:
+called `Result::unwrap()` on an `Err` value: ExceedsMaxCap
+9366d36087ccfd38b0286a90bf5374ffa1e654a35f3e7cc6d6a1a6781cc9546d  work/exchange115/placement-gate/initial/spot.inputs
+b9f7d1bd32df90e57569229180df4129029cc64c1a456f2575246785799c2f22  work/exchange115/placement-gate/initial/spot.partial
+e8d06f92709ac8a5ab8eb4a9186b8d8022047324911b24c37d297fba0b37aca8  work/exchange115/placement-gate/initial/2c6b3b0.target
+Offline command excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-placement-gate/verify.py
+0x2c6a640 912 {418: 487, 108: 150, 100: 275}
+0x55f7090 912 {418: 487, 108: 150, 100: 275}
+0x55f7e00 912 {418: 487, 108: 150, 100: 275}
+0x2c6b3b0 912 {102: 265, 418: 332, 108: 116, 100: 199}
+0x55f9290 912 {102: 265, 418: 332, 108: 116, 100: 199}
+0x55f8b70 912 {102: 265, 418: 332, 108: 116, 100: 199}
+    Finished `release` profile [optimized] target(s) in 0.10s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5472 matches, 42 changes detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gate_spot_pair_check_precedes_execution_and_priority_follows_replies ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gate_perp_margin_writes_precede_attempts_and_rejection_is_per_order ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 21.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gate_spot_pair_check_precedes_execution_and_priority_follows_replies ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gate_perp_margin_writes_precede_attempts_and_rejection_is_per_order ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.13s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.53s

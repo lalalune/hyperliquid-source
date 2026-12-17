@@ -38,6 +38,15 @@ SENTINEL = 0x100000001
 RECORD_STRIDE = 0x300
 DELETE_PLT = 0x63F0D80
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 
 def release(ctrl):
     """Release outcome for one refcounted control pointer.
@@ -48,6 +57,7 @@ def release(ctrl):
     """
     if ctrl is None:
         return "skip"
+    ctrl = _qword("count", ctrl)
     if ctrl == SENTINEL or ctrl == 1:
         return "destroy"
     return "decrement"
@@ -63,9 +73,10 @@ def string_vector(elements, buffer_size):
     ops = []
     for el in elements:
         if not el["inline"]:
-            ops.append(("free_string", el["capacity"] + 1))
+            ops.append(("free_string",
+                        (_qword("capacity", el["capacity"]) + 1) & MASK64))
     if buffer_size is not None:
-        ops.append(("free_buffer", buffer_size))
+        ops.append(("free_buffer", _qword("buffer_size", buffer_size)))
     return ops
 
 
@@ -81,7 +92,7 @@ def shared_vector(elements, buffer_size):
         if outcome != "skip":
             ops.append(("release", outcome))
     if buffer_size is not None:
-        ops.append(("free_buffer", buffer_size))
+        ops.append(("free_buffer", _qword("buffer_size", buffer_size)))
     return ops
 
 
@@ -119,7 +130,7 @@ def destroy_record(rec):
     for field in ("0xb0", "0x70"):
         size = rec["plain"].get(field)
         if size is not None:
-            ops.append(("free_buffer", field, size))
+            ops.append(("free_buffer", field, _qword("size", size)))
     outcome = release(rec.get("last"))
     if outcome != "skip":
         ops.append(("release", "0x58", outcome))
@@ -145,9 +156,15 @@ def destroy_vector(records, outer_buffer_size):
     begin, plain return) or the span [holder+0x10] - [holder+0x00].
     """
     if outer_buffer_size is None:
+        # Null begin: plain return, records are never walked and the
+        # outer buffer is not freed (the None contract the sibling
+        # helpers keep).
         return []
+    # Validate the outer size before walking any record, so a
+    # malformed size refuses without destroying records first.
+    outer_size = _qword("outer_buffer_size", outer_buffer_size)
     ops = []
     for rec in records:
         ops.extend(destroy_record(rec))
-    ops.append(("free_outer_buffer", outer_buffer_size))
+    ops.append(("free_outer_buffer", outer_size))
     return ops

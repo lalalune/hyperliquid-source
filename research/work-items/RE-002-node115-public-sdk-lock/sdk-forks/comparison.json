@@ -1,0 +1,3996 @@
+{
+  "controls": {
+    "modified_upstream_manifest_rejected": true,
+    "omitted_upstream_manifest_rejected": true
+  },
+  "counts": {
+    "distinct_fork_commits": 116,
+    "distinct_fork_trees": 110,
+    "distinct_locks": 9,
+    "distinct_manifests": 43,
+    "forks": 259,
+    "forks_with_lock": 22,
+    "forks_without_lock": 237
+  },
+  "fork_manifest_lock_root_mismatches": {
+    "Adriy1/hyperliquid-rust-sdk": {
+      "lock_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.2.1"
+        ]
+      ],
+      "manifest_package": [
+        "hyperliquid_rust_sdk",
+        "0.2.2"
+      ]
+    },
+    "itoonx/hyperliquid-rust-sdk": {
+      "lock_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.2.1"
+        ]
+      ],
+      "manifest_package": [
+        "hyperliquid_rust_sdk",
+        "0.2.2"
+      ]
+    }
+  },
+  "forks_per_lock": {
+    "34fe854fc90fbb4901414bd4665d1532114ef90c": 3,
+    "48bacf4d454afc420895ce08f4bf16e40ac28d6a": 1,
+    "4fb0241de0e692800bf53b890cd78b52abc41194": 3,
+    "5016e7bd20024dde5c84cbd906c02974c8bfe1f7": 8,
+    "503f5e84f3e66e390f9254d8566c02ada538e71f": 3,
+    "6b1a6c61dc09994aba43e181a31b07a58d7791a6": 1,
+    "9cc28d2601da9d705fe3b807fdb39fb55a27b873": 1,
+    "9d1200d4f00563c0817908d4cb989453f4edf88e": 1,
+    "a4bfff1f203fe02e2aa91fc050ac23b8a9858573": 1
+  },
+  "locks": {
+    "34fe854fc90fbb4901414bd4665d1532114ef90c": {
+      "distinct_names": 315,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 336,
+      "sha256": "6a27b99e3115f51e4c87f29cd420c5648e44f2b34b132374cf7c37e3920b9860",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 335
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.2.1"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.2"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.9"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.7",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.4.9"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.4.9"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "48bacf4d454afc420895ce08f4bf16e40ac28d6a": {
+      "distinct_names": 536,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "alloy-consensus",
+        "alloy-eip2930",
+        "alloy-eip7702",
+        "alloy-eips",
+        "alloy-primitives",
+        "alloy-rlp",
+        "alloy-rpc-types-eth",
+        "alloy-sol-types",
+        "alloy-trie",
+        "ark-ff",
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "blst",
+        "bs58",
+        "bytes",
+        "bzip2-sys",
+        "chrono",
+        "const-hex",
+        "const-oid",
+        "crossbeam-deque",
+        "crossbeam-epoch",
+        "ethabi",
+        "ethers-core",
+        "foldhash",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "icu_collections",
+        "icu_normalizer",
+        "idna",
+        "idna_adapter",
+        "impl-serde",
+        "indexmap",
+        "itertools",
+        "itoa",
+        "k256",
+        "keccak-asm",
+        "lru",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "nybbles",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "rayon",
+        "rayon-core",
+        "ripemd",
+        "rmp-serde",
+        "ruint",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "secp256k1",
+        "secp256k1-sys",
+        "serde",
+        "serde_core",
+        "serde_json",
+        "sha2",
+        "shlex",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "threadpool",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tower",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 8,
+      "package_rows": 606,
+      "sha256": "dfd16340d6004a0de1c4461146a4b35a34ebac5b8d3c1e586e202b06e814ab5e",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 605
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid-rust-sdk",
+          "0.6.0"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [
+            "0.3.0",
+            "0.4.2",
+            "0.5.0"
+          ],
+          "match": true
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.13.1",
+            "0.21.7",
+            "0.22.1"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.5",
+            "0.15.5",
+            "0.16.0"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.5",
+            "0.15.5",
+            "0.16.0"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.12",
+            "1.3.1"
+          ],
+          "match": true
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [
+            "0.10.5",
+            "0.11.0",
+            "0.13.0",
+            "0.14.0"
+          ],
+          "match": true
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5",
+            "0.9.2"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1",
+            "0.9.0"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4",
+            "0.9.3"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [
+            "0.30.0"
+          ],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [
+            "0.30.0"
+          ],
+          "match": true
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [
+            "0.10.1"
+          ],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.9"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [
+            "1.3.0"
+          ],
+          "match": true
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.5.10",
+            "0.6.0"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.5.10",
+            "0.6.0"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [
+            "0.5.2"
+          ],
+          "match": false
+        }
+      }
+    },
+    "4fb0241de0e692800bf53b890cd78b52abc41194": {
+      "distinct_names": 317,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rmp-serde",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 344,
+      "sha256": "19a9f28aee3a1384053336dad6437459cea18611350f99d9e1801c88c3d78bc3",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 343
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.4.0"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.7"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.11"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.8",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "5016e7bd20024dde5c84cbd906c02974c8bfe1f7": {
+      "distinct_names": 317,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rmp-serde",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 344,
+      "sha256": "49f62240790ab528029aa480378a8bdff55869f6fc6fc64889cb7bff2923e128",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 343
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.3.0"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.7"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.11"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.8",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "503f5e84f3e66e390f9254d8566c02ada538e71f": {
+      "distinct_names": 315,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 336,
+      "sha256": "98333178f1f1a69cc09defd47585ba4256a0abe6cbe3c38854831337f9d5bb73",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 335
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.2.2"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.2"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.9"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.7",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.4.9"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.4.9"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "6b1a6c61dc09994aba43e181a31b07a58d7791a6": {
+      "distinct_names": 318,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rmp-serde",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 351,
+      "sha256": "e5cefcec6586e769d386a268d9428e6d64bb5a628e56494ab0c385cc878f74d2",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 350
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.3.0"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.2"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.9"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.7",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.4.9",
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.4.9",
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "9cc28d2601da9d705fe3b807fdb39fb55a27b873": {
+      "distinct_names": 317,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rmp-serde",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 344,
+      "sha256": "f239354a10c89ff361770155c1a4f87f30c8fa7a9d164e0f1633f0ef48dc603b",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 343
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.3.0"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.7"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.11"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.8",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "9d1200d4f00563c0817908d4cb989453f4edf88e": {
+      "distinct_names": 366,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "bzip2-sys",
+        "chrono",
+        "const-hex",
+        "const-oid",
+        "crossbeam-deque",
+        "crossbeam-epoch",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itertools",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "native-tls",
+        "num_cpus",
+        "once_cell",
+        "openssl",
+        "openssl-sys",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "rayon",
+        "rayon-core",
+        "ripemd",
+        "rmp-serde",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-native-tls",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 393,
+      "sha256": "ca3d9a9f09ee373105994ece5c2be5680bf2b7cdc233e6b7699842d65979caef",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 392
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.3.0"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.13.1",
+            "0.21.7"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.14.3"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.11"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [
+            "0.11.0"
+          ],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.8"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.5.5"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    },
+    "a4bfff1f203fe02e2aa91fc050ac23b8a9858573": {
+      "distinct_names": 304,
+      "fork_directory_package_names": [],
+      "matched_vendor_names": [
+        "arrayvec",
+        "base64",
+        "bitvec",
+        "block-buffer",
+        "bs58",
+        "bytes",
+        "chrono",
+        "const-oid",
+        "ethabi",
+        "ethers-core",
+        "form_urlencoded",
+        "futures-channel",
+        "futures-core",
+        "futures-util",
+        "h2",
+        "hashbrown",
+        "http",
+        "httparse",
+        "httpdate",
+        "hyper",
+        "iana-time-zone",
+        "idna",
+        "impl-serde",
+        "indexmap",
+        "itoa",
+        "k256",
+        "memchr",
+        "mime",
+        "mio",
+        "num_cpus",
+        "once_cell",
+        "parking_lot",
+        "parking_lot_core",
+        "percent-encoding",
+        "primitive-types",
+        "rand",
+        "rand_chacha",
+        "rand_core",
+        "ripemd",
+        "rust_decimal",
+        "rustc-hex",
+        "sec1",
+        "serde",
+        "serde_json",
+        "sha2",
+        "signal-hook-registry",
+        "slab",
+        "smallvec",
+        "socket2",
+        "subtle",
+        "tiny-keccak",
+        "tokio",
+        "tokio-util",
+        "tracing-core",
+        "url",
+        "want"
+      ],
+      "matched_versioned_directories": 3,
+      "package_rows": 325,
+      "sha256": "2b6aa0f0fc7110b4e77891a7b1e1fa7a5ecee4976b7e8383ed335241ae85af92",
+      "source_counts": {
+        "(no source)": 1,
+        "registry+https://github.com/rust-lang/crates.io-index": 324
+      },
+      "source_less_packages": [
+        [
+          "hyperliquid_rust_sdk",
+          "0.2.2"
+        ]
+      ],
+      "versioned_directories": {
+        "ark-ff-0.5.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "base64-0.20.0": {
+          "lock_versions": [
+            "0.12.3",
+            "0.13.1",
+            "0.21.2"
+          ],
+          "match": false
+        },
+        "block-buffer-0.9.0": {
+          "lock_versions": [
+            "0.10.4",
+            "0.7.3"
+          ],
+          "match": false
+        },
+        "hashbrown-0.15.2": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "hashbrown-0.16.1": {
+          "lock_versions": [
+            "0.12.3",
+            "0.14.0"
+          ],
+          "match": false
+        },
+        "http-0.2.12": {
+          "lock_versions": [
+            "0.2.9"
+          ],
+          "match": false
+        },
+        "itertools-0.13.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "rand-0.8.5": {
+          "lock_versions": [
+            "0.8.5"
+          ],
+          "match": true
+        },
+        "rand_chacha-0.3.1": {
+          "lock_versions": [
+            "0.3.1"
+          ],
+          "match": true
+        },
+        "rand_core-0.6.4": {
+          "lock_versions": [
+            "0.6.4"
+          ],
+          "match": true
+        },
+        "secp256k1-0.29.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-0.30.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "secp256k1-sys-0.10.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "sha2-0.9.9": {
+          "lock_versions": [
+            "0.10.7",
+            "0.8.2"
+          ],
+          "match": false
+        },
+        "shlex-1.3.0": {
+          "lock_versions": [],
+          "match": false
+        },
+        "socket2-0.4.10": {
+          "lock_versions": [
+            "0.4.9"
+          ],
+          "match": false
+        },
+        "socket2-0.5.7": {
+          "lock_versions": [
+            "0.4.9"
+          ],
+          "match": false
+        },
+        "tower-0.4.13": {
+          "lock_versions": [],
+          "match": false
+        }
+      }
+    }
+  },
+  "manifests": {
+    "081194da72dbe497dcee770c9d879cbd899e19c7": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk_toaster",
+        "0.6.3"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/toaster-trade/hyperliquid-rust-sdk",
+      "sha256": "bd5ad7701a4549964c077bf2f5e418b3259e58fa30133a55e33cb832c4279e94",
+      "workspace": false
+    },
+    "1213245a881993a8006b32bb7cb1a37aef2d7e0e": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "tracing",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.3.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "b042e6f6af0fd3f4e9a82ddec68209d9e4f28b8ca20c97e1f25894bd28b5e796",
+      "workspace": false
+    },
+    "145514aac31950c5b6b5f4039bba6f87e4aced3f": {
+      "declared_binaries": [
+        "signed_transaction_test",
+        "unsigned_transaction_example"
+      ],
+      "declared_dependency_names": [
+        "chrono",
+        "dotenv",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hl_ranger",
+        "0.6.0-ranger.25"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/ranger-finance/hyperliquid-rust-sdk",
+      "sha256": "d83130d34cdc8fc8dd5b7d7b7080fc9842980ac19666071df3db198778cedea8",
+      "workspace": false
+    },
+    "16cdc1b1d8ba7620fe0350fdffb9030a1179bfb3": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk_extended",
+        "0.6.5"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/zzispp/hyperliquid-rust-sdk",
+      "sha256": "34e4b7a8eae38832ff747b4aaed0e8836c900dd4a89bf6e592605a62a888b266",
+      "workspace": false
+    },
+    "1e4ee29bee98ed9f9c6ee2e5e41f47704684857b": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "log",
+        "rand",
+        "reqwest",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.2.2"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "90a5c1d4b8a694f58f6c0ea6aad77ce428bf23873158730dd5910a2b3ef2a1e4",
+      "workspace": false
+    },
+    "233d2ceedf5e433525b7098bdf824ec1195c9aee": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "openssl-sys",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "64416e8be9082f5844748512208f0c80db2d9c15bc10b30c6937e7e55ab6fb0c",
+      "workspace": false
+    },
+    "243f3a26b013ee9b9efe9de0a8ed9d5f7a5d7b47": {
+      "declared_binaries": [
+        "agent",
+        "approve_builder_fee",
+        "bridge_withdraw",
+        "claim_rewards",
+        "class_transfer",
+        "info",
+        "leverage",
+        "market_maker",
+        "market_order_and_cancel",
+        "market_order_with_builder_and_cancel",
+        "order_and_cancel",
+        "order_and_cancel_cloid",
+        "order_and_schedule_cancel",
+        "order_with_builder_and_cancel",
+        "outcome_ws",
+        "set_referrer",
+        "spot_order",
+        "spot_transfer",
+        "usdc_transfer",
+        "using_big_blocks",
+        "vault_transfer",
+        "ws_active_asset_ctx",
+        "ws_active_asset_data",
+        "ws_all_mids",
+        "ws_bbo",
+        "ws_candles",
+        "ws_l2_book",
+        "ws_notification",
+        "ws_orders",
+        "ws_spot_price",
+        "ws_trades",
+        "ws_user_events",
+        "ws_user_fundings",
+        "ws_user_non_funding_ledger_updates",
+        "ws_web_data2"
+      ],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "cca9bacdc94d227e6da82ad43a0d6a55e469a2c05fb7ee19c7b98c9bbf29bf24",
+      "workspace": false
+    },
+    "2e3e8cfbd2ce9115650969c646e2595bca334f3a": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "fcc8b6406f197cfb363144e20aa1eaf518e682889d16b5ec2d5c5ed361a02c70",
+      "workspace": false
+    },
+    "32526597e90318e2e417f459c0051344b6dce391": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "1fa89d9a2a8070ff96e622d19e7842e11410fb9d9625950d155324115f03c100",
+      "workspace": false
+    },
+    "34c7c5fced0abb2ef26d1dca89c5de703dc0b99d": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "edce239dc06cd79a97a74356c2f40284aab167914524362cdde7f5fa73f9798a",
+      "workspace": false
+    },
+    "35f5b5aeabc15f05e1e35459d1a2ba302a58c8f3": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "ethers",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "rust_decimal",
+        "rust_decimal_macros",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tracing",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid-rust-sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": null,
+      "sha256": "40379799fea71b8c5dce01f4de0e887b25d14d36df524d983ee752c0071b8f5e",
+      "workspace": false
+    },
+    "4ee43649df7a6c26dbecb9ec81e1d5feba0cb26f": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "ethers",
+        "fastwebsockets",
+        "http-body-util",
+        "hyper",
+        "hyper-util",
+        "lazy_static",
+        "native-tls",
+        "reqwest",
+        "rmp-serde",
+        "scc",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-native-tls",
+        "tracing",
+        "tracing-subscriber",
+        "url",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_sdk",
+        "0.6.1"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "c33e26ae87ab20a8bbe1a56f68c920cc405a2accfae964e5f3d1ee13ab7da0f5",
+      "workspace": false
+    },
+    "547588cf66b9a7baa5e10cd91e6f0d6f501ad233": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "alloy-eips",
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "6e1de0617fbda221e14a55f15f225b598c93dba64f5da04b696bade68d202dbe",
+      "workspace": false
+    },
+    "55d765351ef18fb26d2215b7005cfa3c48f9cc80": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "e070a0ce9732d166af2cc11aece168f8ddfc80d9bbe81aca7e8e69f925019bec",
+      "workspace": false
+    },
+    "657c5bdd1cf9d61eff8d82b3c21612535ac90146": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk_custom",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "256d216f748e2e8d5c34966480178240dae571582d4e67f5671b3687ff447f87",
+      "workspace": false
+    },
+    "66ea3cea5ead853bd6fdfcca0e1f3ab38f2b439a": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "time",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "1b65ddad372fb98128c073e96c731bfad3ed26152677314a7586856494da971d",
+      "workspace": false
+    },
+    "6bc662cc28326f1387d0acd70ae6e50a3ab63668": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "6213a83050bdec286cd448b7725d8e8b2fe5e21aa02413a9fd8b3e0fa948213f",
+      "workspace": false
+    },
+    "71058899e28b995b6723725ad72ded128e9d7780": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.3.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "e07072dcdf277992a7d5bb4a39b395e7fa9238fcc61bbcda06c471c4b0282fa0",
+      "workspace": false
+    },
+    "749757983e73267d5bca110a1ea7de8efb44b65f": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "9c3ba3bb1b029be42631f5a4c29a9fe13205b991e5e3aa83df1e1082ecbee251",
+      "workspace": false
+    },
+    "7b3d8a8bd57b8ce961817dae1a9e020b7d27ace8": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "rustls",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "0d4b384c203d1d1e7ad71355f23a98250d624d9302e7ba388c8e0bba565bcb14",
+      "workspace": false
+    },
+    "805e34ecc52a88761c687e42f9e27304f46f423f": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.4.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "c4b54fd9fc5d7dc838681fc395afd949faa1854976157e4b6e2a2ceb4cf212e6",
+      "workspace": false
+    },
+    "87e0c77225b4a4900a37f952faf8162061ea4d05": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "log",
+        "rand",
+        "reqwest",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.2.1"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "ae6acf2908b2efa4eee4e251e8ed61f62dba48a9730b4e210fccb0294df94c3e",
+      "workspace": false
+    },
+    "88d9ca56cdf48ea9364033f0609108aada3cf31c": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "async-trait",
+        "aws-config",
+        "aws-sdk-kms",
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "4b2b427af4ece9cf56118f011cb8719b16e1144b3076b4fbf9b6ede1082a7054",
+      "workspace": false
+    },
+    "985257d55545f5f1f38d122d5dbd18d48b84c75b": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "a21754e1f88297df5d744f6d2b5846bfc4be501b7267e31eed1a6b6e1253e56d",
+      "workspace": false
+    },
+    "9ed7c4242a81249ad6ea930f0a7d01d8ba3ef946": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "alloy-dyn-abi",
+        "alloy-primitives",
+        "alloy-signer-aws",
+        "alloy-sol-types",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "hex",
+        "http",
+        "k256",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "56333a0f9e1326f4593b50f1ddc5d4dd0c5ab35057ef4b51f0fc591a8484c502",
+      "workspace": false
+    },
+    "a96727be9be4a061234020dfc05149d108525e3f": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "d4ba304dd9dd1b467bf43249a4c9521ede9a9421002e7ae25f6b92dbb757da7e",
+      "workspace": false
+    },
+    "ada632e844d8e74045bd0e4ebc99d32e494651f8": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/dialecticch/hyperliquid-rust-sdk",
+      "sha256": "f61a960c493cb157ef1d1298bd6834c769828e419e317fad6ef903d61707f6c3",
+      "workspace": false
+    },
+    "ae65c877555e561589c3fb4155c7447e6df4f78d": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "log",
+        "rand",
+        "reqwest",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.2.2"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "4fd95ca064f092caf05090574540254aabc02010cc9253d2842458c1a9858af4",
+      "workspace": false
+    },
+    "b2cbe4b13dfe51c4f2ce109eb1e4d48e7396c768": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "utoipa",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "5ebcb52b779a850e0ca0e7e0962c2a89d68dc7acc14e752add4e37e680b0cabf",
+      "workspace": false
+    },
+    "b643b9eda76f710fe89104278c564478a5f64234": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "eframe",
+        "egui",
+        "egui_extras",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "regex",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "serde_urlencoded",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "e7bffd77058bf546820286359ff1ffd6605189333807ca31be818fcb8150b1aa",
+      "workspace": false
+    },
+    "bb5cf4796436cad2dd06c7333cebb2fcce8deedd": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "async-trait",
+        "chrono",
+        "dotenv",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "privy",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "1f7f840964d03c422c82cddc439d0c9babe262d03fd36084106a4b0fcdc6b5a7",
+      "workspace": false
+    },
+    "c000b2505af9729667c22fae5644609378f73b27": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "uuid",
+        "yawc"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "d703c775d778bca9ea0aeb8b92fa5ba426d28e4e909236aee8c2938a3a9cd313",
+      "workspace": false
+    },
+    "c1beb89b18ed889f7b1fcf5178f6897c19cc2ee4": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "async-nats",
+        "bytes",
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp",
+        "rmp-serde",
+        "serde",
+        "serde_derive",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "0564c53ffc3ba6bececf01328cf2ae70051949392190bd3086568d4d388af043",
+      "workspace": false
+    },
+    "c5f7769eded7c89770f2ee82aa6cbdbde5b850b2": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.3.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "f26e671ab40e699cc38ac39fb9f2adca0fb196ac136e0c323e1a8e126cf8c7e5",
+      "workspace": false
+    },
+    "cebacd511a44b2be5366620f829548d60d9080b6": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "secp256k1",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "04c6e710bbc56d568ffcb64823c80f2b8421c163ce2b1bc83f150635d8fe3af2",
+      "workspace": false
+    },
+    "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "6319551a3454f6fd298c9a9243eb43a9ff65f33a85d7d616ce6eb445d4e546a5",
+      "workspace": false
+    },
+    "d4ea0f88c52b7f83138d198973a5bd8165b00b00": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.3.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "0706e5f25280d7ddf5fa4a8b4d9159214632a71e9b3abc988e32664b991e62a1",
+      "workspace": false
+    },
+    "d7e4158862708b7d5c5f7676a398e20d107bb342": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "async-trait",
+        "chrono",
+        "dashmap",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hdrhistogram",
+        "hex",
+        "http",
+        "log",
+        "proptest",
+        "quickcheck",
+        "quickcheck_macros",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "simd-json",
+        "thiserror",
+        "tokio",
+        "tokio-test",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "c886cd4f1b3808944e9b958483f73b5005334102a7d285754d9a8ae22c300437",
+      "workspace": false
+    },
+    "de07a78b2c52e477cafcac4b5b0058f397f3fd05": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "async-trait",
+        "axum",
+        "chrono",
+        "config",
+        "dotenvy",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "7374eef06666f4e5f28e13598cb20f27532a38685c70c707c205bae55bcf807b",
+      "workspace": false
+    },
+    "e8e7c53baa8ea074bcb6a815762208a219c4c624": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "chrono",
+        "env_logger",
+        "ethers",
+        "futures-util",
+        "hex",
+        "http",
+        "lazy_static",
+        "log",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "b1ba21f6da7e5a59be07ea2b21760cdeb5959b96bab0c092abeee0fbfe682441",
+      "workspace": false
+    },
+    "f1669f7948dc8a80571fd4e6835726d2b749e50b": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-channel",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "f0607ec1133dd442932bfd28cab096715ff9d727b9e0f9fb76346b91426d2981",
+      "workspace": false
+    },
+    "f3cdc577be92dfdca33b3ed2c8166c561b9a915c": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy-dyn-abi",
+        "alloy-primitives",
+        "alloy-signer",
+        "alloy-signer-local",
+        "alloy-sol-types",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "hex",
+        "http",
+        "k256",
+        "lazy_static",
+        "log",
+        "mockito",
+        "rand",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.5.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "534af4a0729e447353756f0b9c5917cfad62832cf524f0e576a333af0395d891",
+      "workspace": false
+    },
+    "f5485c9d3930844765e7fec58b81450ae52b4031": {
+      "declared_binaries": [],
+      "declared_dependency_names": [
+        "alloy",
+        "chrono",
+        "env_logger",
+        "futures-util",
+        "lazy_static",
+        "log",
+        "reqwest",
+        "rmp-serde",
+        "serde",
+        "serde_json",
+        "thiserror",
+        "tokio",
+        "tokio-tungstenite",
+        "uuid"
+      ],
+      "dependency_locators": [],
+      "fork_directory_dependency_names": [],
+      "package": [
+        "hyperliquid_rust_sdk",
+        "0.6.0"
+      ],
+      "patch": false,
+      "replace": false,
+      "repository": "https://github.com/hyperliquid-dex/hyperliquid-rust-sdk",
+      "sha256": "20181c2700bfbfb9bc680fe3c347aba4a9917a743eb2d78b85580374f7516d26",
+      "workspace": false
+    }
+  },
+  "target_fork_directories": [
+    "bincode-fork",
+    "hyper-fork",
+    "hyper-tls-fork",
+    "reth-chainspec",
+    "reth-ethereum-forks",
+    "reth-rpc-eth-types",
+    "reth-rpc-server-types",
+    "revm-precompile"
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_vendor_names": 124,
+  "target_versioned_directories": 18,
+  "trees": {
+    "0057aaed4b21c90e34df8efa4080121b1cd212fb": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "07ad88ebda841b14dbc9970fd01dd3a234b206e7": {
+      "cargo": {
+        "Cargo.toml": "985257d55545f5f1f38d122d5dbd18d48b84c75b"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "09409f2ab8e1ff03be75001bece4ad5417ac4426": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "0aa75ed34e2e4e7fd3d50e340c8c6068342ba109": {
+      "cargo": {
+        "Cargo.lock": "9d1200d4f00563c0817908d4cb989453f4edf88e",
+        "Cargo.toml": "c5f7769eded7c89770f2ee82aa6cbdbde5b850b2"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "0af752f2f0b41c6efbeb84897f283d782e982b95": {
+      "cargo": {
+        "Cargo.toml": "34c7c5fced0abb2ef26d1dca89c5de703dc0b99d"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "0c27fd111a7e84a7cbe660c29a4a3164b0e0fe33": {
+      "cargo": {
+        "Cargo.lock": "34fe854fc90fbb4901414bd4665d1532114ef90c",
+        "Cargo.toml": "ae65c877555e561589c3fb4155c7447e6df4f78d"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "0fe4b5648c7e9ef2516c0cfd70fe6668e164d57b": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "13cd350416172c5d3ea562fa8b72f4b9cecc2aa8": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "16ab59a49bf37f0711c100357bce8a1afabf3616": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "183d1054ead6bf8ce7eb314d136218236abd1290": {
+      "cargo": {
+        "Cargo.toml": "9ed7c4242a81249ad6ea930f0a7d01d8ba3ef946"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "18c7772544d42d286f010c5a40e48b7a7bcd269d": {
+      "cargo": {
+        "Cargo.lock": "5016e7bd20024dde5c84cbd906c02974c8bfe1f7",
+        "Cargo.toml": "71058899e28b995b6723725ad72ded128e9d7780"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "1f2853325a2c4b943133db73fac71011e42e1b70": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "1f454df2d1359a35d4d944bcb4e7f260bbbd76ba": {
+      "cargo": {
+        "Cargo.toml": "c1beb89b18ed889f7b1fcf5178f6897c19cc2ee4"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "21c3527b0cc864f0e3618cb6618c861bab05f552": {
+      "cargo": {
+        "Cargo.toml": "145514aac31950c5b6b5f4039bba6f87e4aced3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "238cfd3022691822dec354dceec530e9390792d8": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "28f74bf0a3179b2d1627a28c5bc4c61acef5b186": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "2fd04eabbff8889f81cdcf5d3471285d3bc87d2d": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "30065b2e7ff039a32e5c32f56cf00467cfb64eed": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "316ed56b565660c74161dedc71b9709768e1a182": {
+      "cargo": {
+        "Cargo.toml": "d7e4158862708b7d5c5f7676a398e20d107bb342"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "32c4b46984536de01268115665c9a9da92bd6f6f": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "33afd435dbce2ccd1045d62ccb604cc52b1df68e": {
+      "cargo": {
+        "Cargo.toml": "88d9ca56cdf48ea9364033f0609108aada3cf31c"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "34eccb10622ae50c61c8ec69a91139cf31633340": {
+      "cargo": {
+        "Cargo.lock": "34fe854fc90fbb4901414bd4665d1532114ef90c",
+        "Cargo.toml": "ae65c877555e561589c3fb4155c7447e6df4f78d"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "37c87692eaa848469927fce57ae94c075cec6b9b": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "39343aa6acc78435ee6ff60f9e0ff739ae39a714": {
+      "cargo": {
+        "Cargo.toml": "f3cdc577be92dfdca33b3ed2c8166c561b9a915c"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "3b2e052c49276ed3d700b725de94e48fe5b23975": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "3c8566e7d59b6c32e6ff2876bc940781c7d96588": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "3eca33f0ec58b2fddb49d0fed6c20384e7a936c9": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "3ef4995f8fb51c63ae0d856db35b01046f6f2008": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "3f7d1e031f45d9d6c5e57e990c9bf4e8efcad4c9": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "405dc3309de79ec9d21d82ac80f4bec2443b704a": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "421a4880afec2c6c4870c7061aa08baad1cf28c4": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "4308fa9ef525210dfbdc0a6b57e98a8b274dd613": {
+      "cargo": {
+        "Cargo.toml": "749757983e73267d5bca110a1ea7de8efb44b65f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "49531763fa40d6e3272cfbbdad6761a3c9403a32": {
+      "cargo": {
+        "Cargo.toml": "081194da72dbe497dcee770c9d879cbd899e19c7"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "5019a57497300509db1d870f9f3aab8c8b19c685": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "5446ec7b02890d7ddbfa611f179cc8a3e33296d9": {
+      "cargo": {
+        "Cargo.lock": "5016e7bd20024dde5c84cbd906c02974c8bfe1f7",
+        "Cargo.toml": "71058899e28b995b6723725ad72ded128e9d7780"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "56e880036706670e7d67988b5f212b84cd0e1085": {
+      "cargo": {
+        "Cargo.lock": "a4bfff1f203fe02e2aa91fc050ac23b8a9858573",
+        "Cargo.toml": "1e4ee29bee98ed9f9c6ee2e5e41f47704684857b"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "5af78a56c8ae665bc95902e1b556205a0b7cb03a": {
+      "cargo": {
+        "Cargo.toml": "657c5bdd1cf9d61eff8d82b3c21612535ac90146"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "5c5f5de155fe1e8ce1423d016bb8cb5e337c2491": {
+      "cargo": {
+        "Cargo.lock": "4fb0241de0e692800bf53b890cd78b52abc41194",
+        "Cargo.toml": "805e34ecc52a88761c687e42f9e27304f46f423f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "5e5a4733a3ebc9dac9571cfad9f7818425ef372a": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "5f7c55c815b190a5ee0f70e5a3950a4b87072e0d": {
+      "cargo": {
+        "Cargo.lock": "4fb0241de0e692800bf53b890cd78b52abc41194",
+        "Cargo.toml": "805e34ecc52a88761c687e42f9e27304f46f423f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "6075c9b1eb8c3fe966d4f400ce46e164ca2e0e23": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "64efb53387dfdf9f956aefb1443d21432357addd": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "6c2d088236035465c9c6013d02d1efaba9bd04fa": {
+      "cargo": {
+        "Cargo.toml": "16cdc1b1d8ba7620fe0350fdffb9030a1179bfb3"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "6d6ce10263b1fbdfa73cbea90b5faa48c3649820": {
+      "cargo": {
+        "Cargo.toml": "c000b2505af9729667c22fae5644609378f73b27"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "6dcc2e00fa6bdb5d233dd84c615eaba07e7cbd3e": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "719d538751d5a8cb02ef598809c1e3262ef47caf": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "7480af8f6d517caf1b79b47f96aa950fa3afe79e": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "74e82c232139a7e362d6404f76bacc5c5a1a03a9": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "75e4ef952d18d4e4be56c8f9936d9afbd03b26a3": {
+      "cargo": {
+        "Cargo.toml": "ada632e844d8e74045bd0e4ebc99d32e494651f8"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "76513e04550dbe66c447acb5738542a5fb09dcd2": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "77843612692e0bb938217dbed26fbbf5447a6e63": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "78d3907dd9a1696e82a6bb91d42329bb6672d794": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "79eed54424b1e716ca93cf0a8aad27045b22cf5a": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "7cedf8e94e6ec6965b47c6b8b1f2f3be80fc5a14": {
+      "cargo": {
+        "Cargo.lock": "48bacf4d454afc420895ce08f4bf16e40ac28d6a",
+        "Cargo.toml": "35f5b5aeabc15f05e1e35459d1a2ba302a58c8f3"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "82955626b8362846b954b52a49c7bb29b4d32cd1": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "85aef193967b2c42b24ea2285815981ecb3d1883": {
+      "cargo": {
+        "Cargo.toml": "de07a78b2c52e477cafcac4b5b0058f397f3fd05"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "86bf939128108a19418ed56b1aee4a992e53afbf": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "86c04bc177d7f291a01d82ccde2b76e51511c8c0": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "88e6292dc49ba962d6c6630a94f91ddddb823ee4": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "8a4d09edbeaca3b64f7f6e5f96d84051bf01b1c8": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "8beaaf63a5339b9ce1414c6691a1e4bb23260455": {
+      "cargo": {
+        "Cargo.toml": "f5485c9d3930844765e7fec58b81450ae52b4031"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "8d3262af1675222b1e65a9a9a7ee46538ea26999": {
+      "cargo": {
+        "Cargo.toml": "243f3a26b013ee9b9efe9de0a8ed9d5f7a5d7b47"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "8f839a9a165a7d8d6e1e904b59e4b302987928a5": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "92182823c5a4ca955c3eb0adbade1e4d4d57e547": {
+      "cargo": {
+        "Cargo.toml": "f1669f7948dc8a80571fd4e6835726d2b749e50b"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "9694ff5b83d1fab2b870435117c31d3582913bf0": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "975d9db4979bba49bc12dcd941062a6965bef582": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "9813d05544ca9bd062bddd29cb6280a7ee699493": {
+      "cargo": {
+        "Cargo.toml": "bb5cf4796436cad2dd06c7333cebb2fcce8deedd"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "98f7b4e3c6756bb54dfbbb76ce2219467755813e": {
+      "cargo": {
+        "Cargo.toml": "2e3e8cfbd2ce9115650969c646e2595bca334f3a"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "9a4e474806b807b4a19230cb0ef4fb81e3baac3e": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "9a83db45c4ed2071cfef9b168248bbf65f48f902": {
+      "cargo": {
+        "Cargo.toml": "7b3d8a8bd57b8ce961817dae1a9e020b7d27ace8"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "9d04b01f5fc4d562a83bc3e674bfa16892345337": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "9fdce571477a6b030e90a15448daf7bcac8f1146": {
+      "cargo": {
+        "Cargo.toml": "233d2ceedf5e433525b7098bdf824ec1195c9aee"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "a64a0247aa7a18e1feae0de48ba6fadd6318df2f": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "a6503649846407578d5c09b1e55e63fa19305452": {
+      "cargo": {
+        "Cargo.lock": "503f5e84f3e66e390f9254d8566c02ada538e71f",
+        "Cargo.toml": "ae65c877555e561589c3fb4155c7447e6df4f78d"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "b0fe3458bf2708246b7f64b3d6b0535cc85c871a": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "b146e1989a481eaee5e50a706b81a4e7212d1164": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "b2f48a12e94f9b337c7c26563ea8eeb7c80f1f56": {
+      "cargo": {
+        "Cargo.lock": "34fe854fc90fbb4901414bd4665d1532114ef90c",
+        "Cargo.toml": "87e0c77225b4a4900a37f952faf8162061ea4d05"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "b471d8fc7c071f6d27d0b0d7fb98332c1eee2391": {
+      "cargo": {
+        "Cargo.toml": "66ea3cea5ead853bd6fdfcca0e1f3ab38f2b439a"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "bb6d62edba5692df356e34b1eaacb2a25d8d26d9": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "bd4f2cb58723181d324620c734de6dfd3dcf46ef": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "bf0c8ff556c7b3128233123ab8d18c208f1097dc": {
+      "cargo": {
+        "Cargo.toml": "547588cf66b9a7baa5e10cd91e6f0d6f501ad233"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "c4888d4de20b77aa174d3824afa2300e05491b1a": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "c56f3b09af563b632f9a998cb9f667fa18a6ba59": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "c5c10003eed918bad5d9aa4950103d6f2200b332": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "c87021a92a0fefcee2853c5cc1a32a4960e5b4ee": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "c9e3ceb81de889bfee2910adfbabc2ca585704aa": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "cb4c6f0567be859497bdb0db123340cd3af4213c": {
+      "cargo": {
+        "Cargo.toml": "b643b9eda76f710fe89104278c564478a5f64234"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "ccc37c9334f1553b95112c1ab762ed417ab66fe2": {
+      "cargo": {
+        "Cargo.toml": "32526597e90318e2e417f459c0051344b6dce391"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "cee53918cef8e706e0a4f1d5779c57826317dd7c": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "cfb81e6fc0d43316698353bee6f235932f6254e1": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "cfd2bbfe073c054487a362e463a8db998d1cea57": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "d3f843f7036882e69a2efeff718f1caed34eaaca": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "d40093821310b1c3712e5265567b73c79cada195": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "d64f5bffc0e42dc6919acda3199b855ca6ce33b4": {
+      "cargo": {
+        "Cargo.lock": "6b1a6c61dc09994aba43e181a31b07a58d7791a6",
+        "Cargo.toml": "d4ea0f88c52b7f83138d198973a5bd8165b00b00"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "e29216d7102211910cfcbed7d34aed575e736de0": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "e35c673cdb4bdd5b562cc4f4e0b01524b674dff2": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "e39d0644bdf1100ae773adfa5e330937bd31f52a": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "efaa2eaa508d526f7a734e6890feafb7720d6885": {
+      "cargo": {
+        "Cargo.toml": "cebacd511a44b2be5366620f829548d60d9080b6"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f1d74ffb44eaeb0ef2cd64adbda3c28ab08a35d8": {
+      "cargo": {
+        "Cargo.toml": "55d765351ef18fb26d2215b7005cfa3c48f9cc80"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f24968b5b5234e50d32ce8a10d0dbe77214298a9": {
+      "cargo": {
+        "Cargo.toml": "b2cbe4b13dfe51c4f2ce109eb1e4d48e7396c768"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f61d36ee86c06fe393a595bd5fc46b39b3b61184": {
+      "cargo": {
+        "Cargo.lock": "9cc28d2601da9d705fe3b807fdb39fb55a27b873",
+        "Cargo.toml": "1213245a881993a8006b32bb7cb1a37aef2d7e0e"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f7165908f3532877b703fc0deb277bd9fcb4d34b": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f7481949980cc8d6edb7161cd89ea39d3cbb3662": {
+      "cargo": {
+        "Cargo.toml": "f1669f7948dc8a80571fd4e6835726d2b749e50b"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f81c4dc448d261c92b42c518f845205e4cc3cabd": {
+      "cargo": {
+        "Cargo.toml": "4ee43649df7a6c26dbecb9ec81e1d5feba0cb26f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "f829237bf174ede7194903396b22b7b7e47983fb": {
+      "cargo": {
+        "Cargo.toml": "e8e7c53baa8ea074bcb6a815762208a219c4c624"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "fa26a2865b20e7974faa1439057e531236d0d079": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "fc1fc65c87f1ca03627a0f153ecee52ce2f20cca": {
+      "cargo": {
+        "Cargo.toml": "6bc662cc28326f1387d0acd70ae6e50a3ab63668"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "fdcecd0aefaf0621065cf76b250a4a233ac5224a": {
+      "cargo": {
+        "Cargo.toml": "a96727be9be4a061234020dfc05149d108525e3f"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "fe33a1963e2249af01baa3d7dbd73fd470c80794": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    },
+    "ff5da224921b4ae7937ee3b078313a475e3c72a3": {
+      "cargo": {
+        "Cargo.toml": "d29e294d1736a427f59a5fe2cf5ea65e8ca7b993"
+      },
+      "gitlinks": [],
+      "vendor_or_fork_paths": []
+    }
+  }
+}

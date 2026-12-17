@@ -199,3 +199,35 @@ return 0 at once when the subobject is null.
 - Behaviour on a null owner, a chain that ends before a
   dispatch, or a mutex lock failure (the lock failure throws;
   the model raises instead).
+
+## RE-001 flag width review for #3906 and #8214
+
+The two comparisons at `0x5eef8d2` and `0x5eef8ee` use `%sil`
+(`40 80 fe 01`). Only a zero low byte produces a borrow against 1.
+Both callers XOR bit zero of EDX (`83 f2 01` at `0x5ef03c4` and
+`0x5ef9554`) and zero extend DL into ESI (`0f b6 f2` at
+`0x5ef03d2` and `0x5ef9562`). The checker now pins all six
+instructions. The model accepts wider inputs for boundary tests.
+A raw callee input of `0x100` uses the slow budget. The same
+caller input passes 1 and selects the fast budget.
+
+Replaying the flag evidence with GNU objdump 2.47 stopped at
+`excerpt mismatch for filler.txt`. Of the 21 windows only the
+spelling of the implicit ES segment on REP STOSQ differed from
+2.42. The verifier accepts the spelling without `%es:` only for
+the complete line at `0x5eef3e1` with bytes `f3 48 ab`. It still
+checks all stored bytes against the ELF. The archived dump is unchanged.
+
+Offline review output follows. The negative controls changed the
+fresh disassembly in memory. Run `python3 -B research/work-items/RE-001-refresh-callee-8a0-115/verify.py`
+from the repository root to check the original evidence in place.
+
+```text
+FAILED work/refresh-review/test_refresh_callee_8a0_115.py::test_flag_read_at_native_byte_width
+1 failed, 15 deselected in 0.17s
+16 passed in 0.18s
+7680 budget combinations and 1536 caller inputs passed
+f3 48 ab -> f3 48 aa rejected at 0x5eef3e1
+(%rdi) -> (%rsi) rejected at 0x5eef3e1
+ALL CHECKS PASSED
+```

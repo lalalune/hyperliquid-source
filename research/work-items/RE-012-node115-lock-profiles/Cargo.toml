@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "lock-profiles"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+net-utils = { path = "../../../src/net-utils", features = ["profiled-lock"] }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 16

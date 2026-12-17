@@ -108,9 +108,11 @@ class ReferrerActionEvidence(unittest.TestCase):
         self.assertEqual(route(self.data, self.secs, 0x1e), 'special')
         self.assertEqual(route(self.data, self.secs, 0x33), 'special')
         self.assertEqual(route(self.data, self.secs, 0x34), 'vote-gate')
+        # Native qword read of the tag field.
+        self.assertEqual(route(self.data, self.secs, (1 << 64) + 0x37), 'vote-gate')
 
     def test_parent_input_model_rejects_unmodelled_range(self):
-        for tag in (0x13, 0x5d, -1, 1 << 64):
+        for tag in (0x13, 0x5d, -1):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 re010.parent_input_gate(self.data, self.secs, tag)
 
@@ -130,6 +132,9 @@ class ReferrerActionEvidence(unittest.TestCase):
         self.assertEqual(gate(self.data, self.secs, 0x1a2, 0), ('continue', None))
         self.assertEqual(gate(self.data, self.secs, 0, 1), ('continue', None))
         self.assertEqual(gate(self.data, self.secs, 0, 0), ('reject', 0x95))
+        # Native word/byte reads of status and prior flag.
+        self.assertEqual(gate(self.data, self.secs, (1 << 16) + 0x1a2, 256), ('continue', None))
+        self.assertEqual(gate(self.data, self.secs, 1 << 16, 257), ('continue', None))
 
     def test_parent_admission_mutated_success_changes_result(self):
         off = re010.file_offset(self.secs, 0x2bf01d7)
@@ -150,6 +155,10 @@ class ReferrerActionEvidence(unittest.TestCase):
         self.assertEqual(gate(self.data, self.secs, 1, 1, 0x37), 'continue-scan')
         self.assertEqual(gate(self.data, self.secs, 0, 0, 0x37), 'continue-scan')
         self.assertEqual(gate(self.data, self.secs, 0, 1, 0x86), 'continue-scan')
+        # Native byte reads of flag/predicate, qword read of copied tag.
+        self.assertEqual(gate(self.data, self.secs, 256, 257, (1 << 64) + 0x37),
+                         'write-selected-tag')
+        self.assertEqual(gate(self.data, self.secs, -1, 1, 0x37), 'continue-scan')
 
     def test_vote_result_mutated_marker_changes_route(self):
         off = re010.file_offset(self.secs, 0x28b179d)
@@ -166,7 +175,7 @@ class ReferrerActionEvidence(unittest.TestCase):
                                      self.secs, 0, 1, 0x37)
 
     def test_vote_result_rejects_non_byte_flag(self):
-        for flag in (-1, 256, True):
+        for flag in (True, 1.0):
             with self.subTest(flag=flag), self.assertRaises(ValueError):
                 re010.vote_selected_gate(self.data, self.secs, flag, 1, 0x37)
 
@@ -185,7 +194,10 @@ class ReferrerActionEvidence(unittest.TestCase):
 
     def test_two_stage_predicate_rejects_non_byte(self):
         with self.assertRaises(ValueError):
-            re010.predicate_short_circuit(self.data, self.secs, 256, 1)
+            re010.predicate_short_circuit(self.data, self.secs, True, 1)
+        # Native byte reads of both predicate results.
+        self.assertEqual(re010.predicate_short_circuit(self.data, self.secs, 256, 257), 0)
+        self.assertEqual(re010.predicate_short_circuit(self.data, self.secs, 257, 511), 255)
 
     def test_neighbor_names_do_not_alias_selected_ordinal(self):
         observed = []
@@ -195,7 +207,7 @@ class ReferrerActionEvidence(unittest.TestCase):
         self.assertEqual(observed, [0x22, 0x23, 0x24])
 
     def test_name_matcher_rejects_out_of_range_bytes(self):
-        for key in (0x40, 0x7b, 256, -1):
+        for key in (0x40, 0x7b, -1):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 re010.match_single_variant_name(self.data, self.secs, key, 0x287e450, 0x287ec7f)
 
@@ -339,7 +351,10 @@ class ReferrerActionEvidence(unittest.TestCase):
         self.assertEqual(re010.registration_wrapper_gate(altered, self.secs, 100)[0], 'reject')
 
     def test_invalid_word_domain_is_rejected(self):
-        for value in (-1, 1 << 64, True):
+        for value in (-1, 1 << 64):
+            self.assertEqual(re010.instruction_arm(self.data, self.secs, value, 0, 0),
+                             re010.instruction_arm(self.data, self.secs, value % (1 << 64), 0, 0))
+        for value in (1.0, None, True):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 re010.instruction_arm(self.data, self.secs, value, 0, 0)
 

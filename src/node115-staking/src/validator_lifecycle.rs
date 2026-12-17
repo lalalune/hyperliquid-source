@@ -10,6 +10,7 @@
 //! Backed by `research/work-items/RE-008-node115-staking-crate-map`.
 //! Registration error precedence is backed by its `profile-precedence/` follow-up.
 //! Stateful profile checks and signer retirement are backed by `profile-conflicts/`.
+//! The signer-change guard is backed by `protected-signer/`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -199,13 +200,39 @@ pub struct ValidatorLifecycleState {
     pub global_change_cooldown_secs: u64,
     pub last_global_signer_or_ip_change: Option<JailingTime>,
     pub validators: BTreeMap<Address, RegisteredValidator>,
-    /// Key-only projection of native state `+0x1e8` (`retired_signers`).
-    /// Successful signer changes and unregistrations add the previous signer.
-    /// History payloads and retirement pruning are outside this projection.
+    /// The chain-selected 20-byte keys consulted by the guard at `0x3c377b0`.
+    pub protected_validators: BTreeSet<Address>,
+    /// State +0x180, checked against current signers and written on retirement.
+    pub jailed_signers: BTreeSet<Address>,
+    /// Membership in native state +0x1e8, including historical key-only inputs.
     pub retired_signers: BTreeSet<Address>,
+    /// The owner at value +8 for imported full records and every retirement made here.
+    pub retired_signer_owners: BTreeMap<Address, Address>,
 }
 
 impl ValidatorLifecycleState {
+    fn permits_signer_change(&self, actor: &Address) -> bool {
+        if !self.protected_validators.contains(actor) {
+            return true;
+        }
+        let other_jailed = self.protected_validators.iter().any(|owner| {
+            owner != actor
+                && self.validators.get(owner).is_some_and(|validator| {
+                    self.jailed_signers.contains(&validator.profile.signer)
+                })
+        });
+        !other_jailed
+            && !self.retired_signer_owners.values().any(|owner| {
+                owner != actor && self.protected_validators.contains(owner)
+            })
+    }
+
+    fn retire_signer(&mut self, signer: Address, owner: Address) {
+        self.jailed_signers.insert(signer);
+        self.retired_signers.insert(signer);
+        self.retired_signer_owners.insert(signer, owner);
+    }
+
     /// Logical state checks in `0x3c3a700`, assuming valid sorted native maps.
     fn validate_profile_in_state(
         &self,
@@ -234,7 +261,9 @@ impl ValidatorLifecycleState {
         }
         // The native +0x1e8 lookup follows every active-profile row; a private
         // IP exemption affects only the primitive validation above.
-        if self.retired_signers.contains(&profile.signer) {
+        if self.retired_signers.contains(&profile.signer)
+            || self.retired_signer_owners.contains_key(&profile.signer)
+        {
             return Err(ValidatorLifecycleError::SignerAlreadyUsed);
         }
         Ok(())
@@ -318,6 +347,10 @@ impl ValidatorLifecycleState {
 
         self.validate_profile_in_state(validator, &new_profile, Some(prev_commission))?;
 
+        if signer_changed && !self.permits_signer_change(&validator) {
+            return Err(ValidatorLifecycleError::InvalidInput);
+        }
+
         if signer_or_ip_changed {
             let val_unlock =
                 add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
@@ -343,7 +376,7 @@ impl ValidatorLifecycleState {
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
         if signer_changed {
-            self.retired_signers.insert(old_signer);
+            self.retire_signer(old_signer, validator);
         }
         Ok(())
     }
@@ -363,7 +396,7 @@ impl ValidatorLifecycleState {
         self.validators.remove(&validator);
         // The native unregister arm calls the same retirement writer at
         // 0x3c3e77b; retaining membership prevents immediate signer reuse.
-        self.retired_signers.insert(signer);
+        self.retire_signer(signer, validator);
         Ok(())
     }
 }

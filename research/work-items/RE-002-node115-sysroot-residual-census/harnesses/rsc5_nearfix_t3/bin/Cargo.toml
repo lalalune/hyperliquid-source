@@ -1,0 +1,10 @@
+[package]
+name = "hl_n5t3_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_n5t3_lib = { path = "../lib" }
+hl_n5t3_lib2 = { path = "../lib2" }
+tikv-jemallocator = "=0.6.0"

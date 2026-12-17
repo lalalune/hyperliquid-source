@@ -78,6 +78,41 @@ def test_predicate_value_direct():
     assert value == 0x123400, hex(value)
 
 
+def test_slot_compare_at_qword_width():
+    # The +0xb50/+0xb58 slots are qwords: values differing only
+    # above bit 63 are equal, so the end-slot chain runs, not
+    # the A - 0x18 branch.
+    memory = {
+        0x4000 - 8: 0x5000,
+        0x5000 + 0x200 - 0x18: 0x9000,
+        0x9000: 0x600077,
+        0x600077 + 0x58: 0,
+    }
+    events = []
+    result = guarded_convert(
+        make_owner(0x4000 + 2 ** 64, 0x4000, 0x4000), memory, events)
+    assert result == 0x600001, hex(result)
+    assert events[1] == ("convert", 0x9000, 0x600077)
+
+
+def test_predicate_field_read_at_qword_width():
+    # The +0x58 field is a qword: 2**64 reads as 0, so the
+    # sete flag is 1 and the low byte becomes 1, not 0.
+    memory = {0x1000 - 0x18: 0x8000, 0x8000: 0x1000AB,
+              0x1000AB + 0x58: 2 ** 64}
+    result = guarded_convert(make_owner(0x1000, 0x2000, 0x3000), memory)
+    assert result == 0x100001, hex(result)
+
+
+def test_target_read_at_qword_width():
+    # Q is a qword loaded from P: bits above bit 63 do not
+    # move the +0x58 predicate read or the returned target.
+    memory = {0x9000: 0x123456 + 2 ** 64, 0x123456 + 0x58: 0}
+    value, target = predicate_value(memory, 0x9000)
+    assert target == 0x123456, hex(target)
+    assert value == 0x123401, hex(value)
+
+
 def test_null_owner_raises():
     try:
         guarded_convert(None, {})
@@ -94,6 +129,85 @@ def test_unmapped_selection_raises():
     raise AssertionError("unmapped element slot must raise")
 
 
+def test_unmapped_reads_stop_without_simulating_unwind():
+    for memory in ({}, {0x1000 - 0x18: 0x8000, 0x8000: 0x1000AB}):
+        events = []
+        try:
+            guarded_convert(make_owner(0x1000, 0x2000, 0x3000), memory, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing input must raise")
+        assert events == [("acquire", "mutex-token")], events
+
+
+def test_conversion_unwind_releases_original_member_once():
+    from unittest.mock import patch
+    import guarded_convert_52c80_115 as model
+
+    failure = RuntimeError("injected unwind")
+    for first, memory in ((0x1000, {0x1000 - 0x18: 0x8000}),
+                          (0x2000, {0x3000 - 8: 0x5000, 0x51e8: 0x8000})):
+        events = []
+        owner = make_owner(first, 0x2000, 0x3000)
+
+        def convert(mem, element):
+            assert mem is memory and element == 0x8000
+            owner["mutex_0x9c8"] = "replacement"
+            raise failure
+
+        with patch.object(model, "predicate_value", convert):
+            try:
+                guarded_convert(owner, memory, events)
+            except RuntimeError as exc:
+                assert exc is failure
+            else:
+                raise AssertionError("expected the original exception")
+        assert events == [("acquire", "mutex-token"),
+                          ("release", "mutex-token")], events
+
+
+def test_owner_load_order_before_selection():
+    reads = []
+
+    class Owner(dict):
+        def __getitem__(self, key):
+            reads.append(key)
+            return super().__getitem__(key)
+
+    owner = Owner(make_owner(0x1000, 0x2000, 0x3000))
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000, 0x5000 + 0x58: 0}
+    assert guarded_convert(owner, memory) == 0x5001
+    assert reads == ["mutex_0x9c8", "slot_0xb50", "slot_0xb68", "slot_0xb58"]
+
+
+def test_converter_exception_ranges_in_node_115():
+    import hashlib
+    from freeze_snapshot_115 import TARGET, SHA256, read_va
+
+    data = TARGET.read_bytes()
+    import struct
+
+    assert hashlib.sha256(data).hexdigest() == SHA256
+    for fde, start, length, table in (
+        (0x13d9bd4, 0x5d52c80, 0x68, 0x4083d2),
+        (0x13d9c04, 0x5d52c70, 0x10, 0x4083de),
+    ):
+        pc, size, aug, lsda = struct.unpack("<iIBi", read_va(data, fde + 8, 13))
+        assert (fde + 8 + pc, size, aug, fde + 17 + lsda) == (start, length, 4, table)
+    for va, expected in (
+        (0x4083d2, "ffff0108 17050000 37055c00"),  # acquire, conversion
+        (0x4083de, "ffff0104 0b050000"),           # resume in cold FDE
+        (0x5d52c97, "e8a49d3100 488b83500b0000 488b93680b0000 483b83580b0000"),
+        (0x5d52cb3, "488b78e8 e8840e1b00 4889ef 89c3 e82a263800"),
+        (0x5d52cdc, "f30f1efa 4889c3 e988ffffff"),
+        (0x5d52c70, "4889ef e878263800 4889df e8d0dd6900"),
+        (0x5f03b40, "f30f1efa 488b07 4883785800 0f94c0 c3"),
+    ):
+        raw = bytes.fromhex(expected)
+        assert read_va(data, va, len(raw)) == raw, hex(va)
+
+
 def test_release_is_last_even_when_flag_clear():
     memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000, 0x5000 + 0x58: 9}
     events = []
@@ -102,15 +216,46 @@ def test_release_is_last_even_when_flag_clear():
     assert events[0] == ("acquire", "mutex-token")
 
 
+
+def test_native_width_exactness():
+    # Slot/memory qwords: bool must not alias 1.
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000, 0x5000 + 0x58: 0}
+    for owner, mem in ((make_owner(True, 0x2000, 0x3000), memory),
+                       (make_owner(0x1000, 0x2000, 0x3000),
+                        {**memory, 0x42: True}),
+                       (make_owner(0x1000, 0x2000, 0x3000),
+                        {**memory, 0x5000 + 0x58: True})):
+        try:
+            guarded_convert(owner, mem)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool qword field not refused")
+    try:
+        predicate_value(memory, True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool element pointer not refused")
+
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
         test_first_branch_predicate_clear_keeps_upper_bytes,
         test_equal_branch_uses_end_slot_chain,
         test_predicate_value_direct,
+        test_slot_compare_at_qword_width,
+        test_predicate_field_read_at_qword_width,
+        test_target_read_at_qword_width,
         test_null_owner_raises,
         test_unmapped_selection_raises,
+        test_unmapped_reads_stop_without_simulating_unwind,
+        test_conversion_unwind_releases_original_member_once,
+        test_owner_load_order_before_selection,
+        test_converter_exception_ranges_in_node_115,
         test_release_is_last_even_when_flag_clear,
+        test_native_width_exactness,
     ]
     for test in tests:
         test()

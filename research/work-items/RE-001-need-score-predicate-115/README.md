@@ -119,3 +119,18 @@ reconstruction is claimed. `make doctor` fails on missing providers and
 this packet binds to the materialized `work/hl-node-115.bin` instead.
 pytest is not installed, so the pytest-style test file runs under plain
 python3 via its `__main__` runner.
+
+## RE-001 follow-up for #3906 — score access order
+
+All five sums can return early before the gate. With all sums zero,
+0x5dbd78d calls the gate and the signed comparison at 0x5dbd792
+admits index EBP only when EAX is at least EBP. The taken edge
+returns to the array base load at 0x5dbd770 on every iteration.
+The byte test at 0x5f6b726 can also bypass the count load.
+
+The access trace in `test_gate_precedes_each_score_base_load` supplies
+a different array on the second read to distinguish the two loads from
+a cached reference. Caching the first array returned zero where the
+second load sees 1.0. This tests load order without assuming that the
+node changes the array during the scan. Missing entries on a reached
+path remain model errors.

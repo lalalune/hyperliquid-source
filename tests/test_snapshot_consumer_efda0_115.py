@@ -191,5 +191,22 @@ class NamesTests(unittest.TestCase):
         self.assertEqual(subject.SIBLING_NAMES[0], "data-block")
 
 
+
+class NativeWidthTest(unittest.TestCase):
+    def test_wide_zero_count_and_walker_slot(self):
+        snap = _snapshot(counts=[1 << 64] + [0] * 13,
+                         values=[True] + [0] * 13)
+        text = subject.render_snapshot(
+            snap, [{"slot": (1 << 64) + subject.WALKER, "value": True},
+                   {"slot": 0x1234, "value": 2000000000}])
+        self.assertNotIn("DataBlock(", text)
+        self.assertIn("secs_since:", text)
+        with self.assertRaises(ValueError):
+            subject.u64_to_f64(True)
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(_snapshot(sequence=True),
+                                    [{"slot": 1, "value": 2}])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

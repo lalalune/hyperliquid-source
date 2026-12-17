@@ -43,6 +43,28 @@ MISMATCH_MESSAGE = b"the CFs size and keys size does not match!"
 MISMATCH_CODE = 2
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK64
+
+
+def _dword(value, name):
+    return _exact(value, name) & MASK32
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
+
+
 class LengthError(Exception):
     """Raised where the binary throws __throw_length_error."""
 
@@ -50,6 +72,7 @@ class LengthError(Exception):
 def uleb128(value):
     """The 0x61bd410 encoder: 1 byte to 0x7f, 2 to 0x3fff,
     3 to 0x1fffff, 4 to 0xfffffff, 5 above."""
+    value = _dword(value, "uleb128 value")
     out = bytearray()
     while True:
         byte = value & 0x7F
@@ -106,7 +129,8 @@ class Obj:
 def limit_check(obj):
     """The 0x61b1910 limit check: 1 exactly when the limit at
     obj+0x08 is below the target slot +0x20 return (unsigned)."""
-    return 1 if obj.limit8 < obj.slot20() else 0
+    return 1 if _qword(obj.limit8, "limit at obj+0x08") \
+        < _qword(obj.slot20(), "slot +0x20 return") else 0
 
 
 def gate(obj, tag):
@@ -118,10 +142,12 @@ def gate(obj, tag):
     if limit_check(obj):
         return False
     mask = TAG_MASK.get(tag)
-    if mask is not None and obj.flags18 & mask:
+    if mask is not None and _qword(obj.flags18, "flag bits") & mask:
         return False
-    obj.counter30 += 1
-    if obj.counter30 < obj.limit10:
+    counter = (_qword(obj.counter30, "throttle counter") + 1) & MASK64
+    limit10 = _qword(obj.limit10, "throttle limit")
+    obj.counter30 = counter
+    if counter < limit10:
         return False
     obj.counter30 = 0
     return True
@@ -138,7 +164,7 @@ def pick_handler(links):
     if len(links) < 10:
         raise ValueError("the walk needs ten reachable links")
     for i in range(9):
-        if links[i] != WALKER:
+        if _qword(links[i], "handler slot") != WALKER:
             return i
     return 9
 
@@ -149,9 +175,9 @@ def build_s2(elements):
     element. `elements` is a list of zero-argument callables."""
     out = bytearray()
     for slot18 in elements:
-        value = slot18()
+        value = _dword(slot18(), "slot +0x18 return")
         check_append_room(len(out), 4)
-        out += struct.pack("<I", value & 0xFFFFFFFF)
+        out += struct.pack("<I", value)
     return bytes(out)
 
 
@@ -163,6 +189,9 @@ def build_s3(records):
     a zero length."""
     out = bytearray()
     for data, length in records:
+        length = _exact(length, "record length")
+        if length < 0:
+            raise ValueError("record length must not be negative")
         if length > len(data):
             raise ValueError("record length exceeds supplied data")
         encoded = uleb128(length & 0xFFFFFFFF)
@@ -209,11 +238,11 @@ def frame(handler_return, tag, message):
     LE32(len(message)) || message."""
     out = bytearray()
     check_append_room(len(out), 8)
-    out += struct.pack("<Q", handler_return & 0xFFFFFFFFFFFFFFFF)
+    out += struct.pack("<Q", _qword(handler_return, "handler return"))
     check_append_room(len(out), 1)
-    out.append(tag & 0xFF)
+    out.append(_byte(tag, "frame tag"))
     check_append_room(len(out), 4)
-    out += struct.pack("<I", len(message))
+    out += struct.pack("<I", len(message) & MASK32)
     check_append_room(len(out), len(message))
     out += message
     return bytes(out)

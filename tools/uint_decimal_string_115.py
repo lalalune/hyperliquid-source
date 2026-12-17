@@ -21,10 +21,12 @@ structure rather than shortcutting to a library format call:
   blocks.
 
 Net result: the decimal representation of the unsigned input, with
-no sign, no leading zeroes and no separator. The model raises on
-inputs the binary's unsigned 64-bit argument cannot express
-(negative values, values above 2**64 - 1, non-integers); that guard
-is a model safety property, not a binary claim.
+no sign, no leading zeroes and no separator. The input is the
+unsigned 64-bit integer in rsi, read at native width: bits above
+bit 63 never participate and a negative value is its low qword.
+Bool, non-integer and int-subclass inputs are refused: the rsi
+qword is an exact native word, so a subclass (whose ``__and__``
+could alias the mask operation) never spells it.
 """
 
 _PAIR_TABLE = "".join("%02d" % i for i in range(100))
@@ -61,10 +63,9 @@ def _digit_count(value):
 
 def format_uint(value):
     """Return the decimal string for unsigned 64-bit ``value``."""
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         raise TypeError("value must be an int")
-    if value < 0 or value > _UINT64_MAX:
-        raise ValueError("value is not an unsigned 64-bit integer")
+    value &= _UINT64_MAX
     count = _digit_count(value)
     chars = ["\x00"] * count  # the library construct call's fill
     if count == 1:

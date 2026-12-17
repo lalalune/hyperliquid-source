@@ -6,7 +6,29 @@ rust-version = "1.95"
 license = "MIT"
 description = "Independently authored Rust reconstruction of Hyperliquid node #115 net_utils transport, LZ4 framing, gossip wire, and HTTP/2 framing"
 
+[features]
+rate-files = ["dep:anyhow", "dep:rand", "dep:serde", "serde/derive", "dep:serde_json"]
+profiled-lock = ["dep:parking_lot", "dep:rand", "dep:tokio"]
+tokio-permits = ["dep:rand", "dep:rayon-core", "dep:parking_lot", "dep:tokio", "tokio/sync", "tokio/parking_lot"]
+async-tcp = ["dep:anyhow", "dep:parking_lot", "dep:tokio"]
+tcp-client = ["async-tcp"]
+tcp-reports = ["async-tcp", "dep:global-constants", "chrono/serde", "dep:rand", "dep:serde", "dep:serde_json"]
+channels = ["dep:tokio", "tokio/sync", "tokio/parking_lot"]
+peer-stream = ["async-tcp", "channels", "dep:futures-util", "tokio/macros"]
+
 [dependencies]
+global-constants = { path = "../global-constants", optional = true }
+serde = { version = "=1.0.228", optional = true }
+serde_json = { version = "=1.0.154", optional = true }
+rand = { version = "=0.8.5", optional = true }
+rayon-core = { version = "=1.12.1", optional = true }
+chrono = { path = "../node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+node115-base = { path = "../node115-base" }
+node115-packed-word-step = { path = "../node115-packed-word-step" }
+anyhow = { version = "=1.0.86", optional = true }
+futures-util = { version = "=0.3.31", default-features = false, optional = true }
+parking_lot = { version = "=0.12.3", optional = true }
+tokio = { version = ">=1.52.3, <=1.53.1", features = ["net", "io-util", "time", "rt-multi-thread"], optional = true }
 bincode-fork = { path = "../bincode-fork" }
 node115-frame-stream = { path = "../node115-frame-stream" }
 node115-greeting-encoder = { path = "../node115-greeting-encoder" }
@@ -27,6 +49,13 @@ node115-tcp-compression-plan = { path = "../node115-tcp-compression-plan" }
 node115-tcp-frame-plan = { path = "../node115-tcp-frame-plan" }
 node115-tcp-stream-frame-lz4 = { path = "../node115-tcp-stream-frame-lz4" }
 node115-write-progress = { path = "../node115-write-progress" }
+
+[dev-dependencies]
+tokio = { version = ">=1.52.3, <=1.53.1", features = ["test-util"] }
+
+[patch.crates-io]
+autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
 
 [profile.release]
 opt-level = 3

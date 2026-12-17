@@ -1,0 +1,22 @@
+RE-002 node #115 Tokio ThinLTO binding and placement history
+First offline replay
+580b936c77762bd84dc8a5f3ab996268cfb28ec809faf65ca6ed2e556f06566a linked-code.bin
+86b2fdbbd4e8b36e04a9814eabe190198aab914e965aa31da3ecc41aebd52613 linked-comparison.json
+Second offline replay
+580b936c77762bd84dc8a5f3ab996268cfb28ec809faf65ca6ed2e556f06566a linked-code.bin
+86b2fdbbd4e8b36e04a9814eabe190198aab914e965aa31da3ecc41aebd52613 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch callers 14 task tables 28 Arc slots 0x64dfdc8 0x64dfdb8
+upgrade 0x2cd0b60 0x2cd0ceb 355 to 395 fields 10
+upgrade 0x2cd1260 0x2cd13eb 355 to 395 fields 10
+upgrade 0x2cd1b60 0x2cd1cf1 365 to 401 fields 9
+upgrade 0x2cd21b0 0x2cd233f 363 to 399 fields 9
+upgrade 0x2cd2b80 0x2cd2d67 451 to 487 fields 9
+upgrade 0x2cd2f00 0x2cd308b 355 to 395 fields 10
+upgrade 0x2cd3090 0x2cd3239 385 to 425 fields 10
+upgrade 0x2cd3710 0x2cd3902 462 to 498 fields 9
+upgrade 8 unlinked 3091 linked 3395 different 0
+Shifted fields 76 changed bytes 76 alternatives 112 changed bytes 215
+Single-bit failures 3395
+Partial predecessors 7 prior fields confirmed 38 prior equal bytes 3243

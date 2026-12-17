@@ -27,6 +27,19 @@ SSO/heap split (<= 15 chars inline, >= 16 chars heap) is
 pinned by the copy rules in `string_storage`.
 """
 
+def _exact(value, name):
+    # A native qword field: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & ((1 << 64) - 1)
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a byte buffer" % name)
+    return bytes(value)
+
+
 MAX_SIZE = 192153584101141162  # (2**63 - 1) // 48 == 0x2aaaaaaaaaaaaaa
 ELEMENT_SIZE = 48
 SSO_LIMIT = 15
@@ -58,6 +71,8 @@ def new_capacity(size):
     Raises LengthError when size == MAX_SIZE (the growth path's
     _M_check_len-equivalent: max_size() - size() < 1).
     """
+    # Size is the element count from the qword vector triple.
+    size = _exact(size, "size")
     if size == MAX_SIZE:
         raise LengthError("vector::_M_realloc_insert")
     if size == 0:
@@ -74,8 +89,9 @@ class Record:
     def __init__(self, key, a, b):
         storage, _ = string_storage(key)
         self.key = key
-        self.a = a
-        self.b = b
+        # a/b are the u64 fields at +0x20/+0x28.
+        self.a = _exact(a, "record field a")
+        self.b = _exact(b, "record field b")
         self.storage = storage
 
     def as_tuple(self):
@@ -121,6 +137,9 @@ class RecordVector:
         """Append exactly one record. Returns 'fast' when spare
         capacity covered it, 'growth' when the realloc-insert
         path ran."""
+        # Capacity is the vector-triple qword, re-read exactly so a
+        # mutated bool/float spelling refuses before anything appends.
+        self.capacity = _exact(self.capacity, "capacity")
         value = Record(key, a, b)
         if len(self.items) < self.capacity:
             self.items.append(value)
@@ -135,6 +154,10 @@ def key_from_chunks(chunk16, chunk8, store_offset, size):
     a 16-byte chunk from a literal followed by an 8-byte chunk
     stored `store_offset` bytes into the buffer, overwriting the
     tail of the first chunk. `size` is the final length."""
+    chunk16 = _bytes_like(chunk16, "chunk16")
+    chunk8 = _bytes_like(chunk8, "chunk8")
+    store_offset = _exact(store_offset, "store_offset")
+    size = _exact(size, "size")
     buf = bytearray(chunk16 + b"\x00" * 16)
     buf[store_offset:store_offset + len(chunk8)] = chunk8
     return bytes(buf[:size]).decode()
@@ -144,17 +167,17 @@ def table_init_record(owner):
     """The record table_init 0x60db710 appends: key
     "BlockTableOptions" (17 chars, heap), a = owner + 0x20,
     b = the .bss tag at 0x6507540."""
-    return Record("BlockTableOptions", owner + 0x20, 0x6507540)
+    return Record("BlockTableOptions", _exact(owner, "owner") + 0x20, 0x6507540)
 
 
 def factory_options_record(owner):
     """The record 0x6064440 appends: key "SkipListFactoryOptions"
     (22 chars, heap), a = owner + 0x20, b = the .bss tag at
     0x6505c40."""
-    return Record("SkipListFactoryOptions", owner + 0x20, 0x6505C40)
+    return Record("SkipListFactoryOptions", _exact(owner, "owner") + 0x20, 0x6505C40)
 
 
 def empty_key_record(owner):
     """The record 0x5fd0090 appends: empty key, a = owner + 0x20,
     b = the .bss tag at 0x6504b80."""
-    return Record("", owner + 0x20, 0x6504B80)
+    return Record("", _exact(owner, "owner") + 0x20, 0x6504B80)

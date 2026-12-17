@@ -1,0 +1,783 @@
+RE-009 node #115 Linux x86-64 static comparison and offline local tests
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 043140db1f03cf49f10d462436a5f385ad28abb3 plus workspace changes
+Local paths redacted. CARGO_NET_OFFLINE=true and cached locked crates.
+
+$ make doctor (readiness excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+
+$ make verify (initial excerpt)
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: Cargo.toml
+make: *** [Makefile:14: verify] Error 1
+
+$ python3 -B research/work-items/RE-009-node115-abci-group-identity/check_groups.py --out work/abci-batches/build
+RUSTFLAGS='-C save-temps' cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-009-node115-abci-hash-batch-identity/live/Cargo.toml --target-dir <repo>/work/abci-batches/build -- -Cllvm-args=-import-instr-limit=250
+    Finished `release` profile [optimized] target(s) in 1.05s
+capture --cfg inspect -Ccodegen-units=11 -Cllvm-args=-import-instr-limit=250
+live --cfg outer -Ccodegen-units=256 -Cllvm-args=-import-instr-limit=65
+owned --cfg outer -Ccodegen-units=4 -Cllvm-args=-import-instr-limit=250
+mixed --cfg outer -Ccodegen-units=6 -Cllvm-args=-import-instr-limit=180
+
+running 2 tests
+test both_length_mismatches_precede_check ... ok
+test check_parallel_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+0x233c100 drop_written_rows 163 raw equal 147 fields 4
+0x5b6d0b0 drop_written_rows 163 raw equal 149 fields 4
+0x29e1f30 drain_rows 418 raw equal 370 fields 13
+0x29e2460 drop_owned_iterator 226 raw equal 202 fields 6
+0x29eab00 drop_zip 144 raw equal 132 fields 4
+0x5b1a720 drop_zip 144 raw equal 134 fields 4
+0x2a195b0 row_producer 346 raw equal 283 fields 16
+0x2a6d9d0 zip_callback 74 raw equal 70 fields 1
+0x2c9fb70 drop_pending_map 226 raw equal 202 fields 6
+0x563ab60 drop_pending_map 226 raw equal 208 fields 6
+0x2ccda40 collect_rows 427 raw equal 363 fields 16
+0x4e50e40 epoch_guard 71 raw equal 59 fields 3
+0x4f0a550 row_thread_local 442 raw equal 370 fields 20
+0x4f0cec0 row_thread_local 442 raw equal 370 fields 20
+0x4f0aae0 thread_local 497 raw equal 429 fields 19
+0x4f0ccc0 thread_local 497 raw equal 429 fields 19
+0x4f31e60 drop_join 246 raw equal 215 fields 9
+0x562d1a0 drop_join 246 raw equal 219 fields 9
+0x5a471b0 drop_join 246 raw equal 219 fields 9
+0x4f32230 drop_local_job 277 raw equal 238 fields 12
+0x4f34780 drop_paired_results 342 raw equal 299 fields 12
+0x5a51b90 drop_paired_results 342 raw equal 306 fields 12
+0x5445b60 run_job 425 raw equal 368 fields 16
+0x5447a50 run_job 425 raw equal 369 fields 16
+0x54485f0 take_local_result 381 raw equal 328 fields 15
+0x54488b0 take_cross_result 361 raw equal 308 fields 15
+0x5448a20 take_worker_result 306 raw equal 263 fields 12
+0x5618890 map_group 246 raw equal 223 fields 8
+0x5618990 map_group 246 raw equal 223 fields 8
+0x562f590 drop_job_closure 262 raw equal 235 fields 9
+0x5630410 drop_result_cell 252 raw equal 234 fields 6
+0x5a4ab60 drop_result_cell 252 raw equal 234 fields 6
+0x563a660 drop_job_result 342 raw equal 306 fields 12
+0x57dda70 drain_guard 82 raw equal 79 fields 1
+0x58601d0 split_zip 216 raw equal 181 fields 11
+0x59e92b0 cross_worker 429 raw equal 394 fields 11
+0x59eafa0 cross_worker 429 raw equal 394 fields 11
+0x59e9b50 row_cross_worker 385 raw equal 348 fields 12
+0x59ebd20 row_cross_worker 385 raw equal 347 fields 12
+0x5a43b80 drop_worker_job 390 raw equal 355 fields 12
+0x5a46380 drop_row_join 327 raw equal 300 fields 9
+0x5a4a260 drop_cross_job 277 raw equal 243 fields 12
+0x5b0d1a0 drain_rows 210 raw equal 185 fields 8
+0x5b0e6b0 drop_drain_producer 144 raw equal 134 fields 4
+0x5b17c70 drop_group_producer 132 raw equal 118 fields 4
+0x5b19220 drop_map_iterator 176 raw equal 166 fields 4
+0x5b192d0 drop_partial_rows 147 raw equal 137 fields 4
+0x5b194d0 drop_enumerate 144 raw equal 134 fields 4
+0x5b1aa00 drop_partial_groups 116 raw equal 102 fields 4
+0x5b1b760 drop_group_iterator 132 raw equal 118 fields 4
+0x5b1f380 drop_zip_iterator 176 raw equal 163 fields 4
+0x5b54f40 drop_row_range 144 raw equal 130 fields 4
+0x5b54fd0 drop_group_range 132 raw equal 118 fields 4
+0x5b5c2d0 row_producer 171 raw equal 132 fields 11
+0x5b5c380 row_producer 171 raw equal 132 fields 11
+0x5b6d220 drop_written_groups 116 raw equal 102 fields 4
+aggregate {'windows': 56, 'size': 14734, 'equal': 13016, 'fields': 512, 'raw': 0}
+5aa0a6459dea010de15863efa79546be70cb96a190994fbef71e7af15f927be1 bodies.bin
+1ba6a1d707216e87d8f2480db20b98fc6e08df01f412d1ce10377785f111f508 compiled.json
+
+$ python3 -B research/work-items/RE-009-node115-abci-group-identity/check_groups.py --out work/abci-batches/fresh --reuse --write
+0x233c100 drop_written_rows 163 raw equal 147 fields 4
+0x5b6d0b0 drop_written_rows 163 raw equal 149 fields 4
+0x29e1f30 drain_rows 418 raw equal 370 fields 13
+0x29e2460 drop_owned_iterator 226 raw equal 202 fields 6
+0x29eab00 drop_zip 144 raw equal 132 fields 4
+0x5b1a720 drop_zip 144 raw equal 134 fields 4
+0x2a195b0 row_producer 346 raw equal 283 fields 16
+0x2a6d9d0 zip_callback 74 raw equal 70 fields 1
+0x2c9fb70 drop_pending_map 226 raw equal 202 fields 6
+0x563ab60 drop_pending_map 226 raw equal 208 fields 6
+0x2ccda40 collect_rows 427 raw equal 363 fields 16
+0x4e50e40 epoch_guard 71 raw equal 59 fields 3
+0x4f0a550 row_thread_local 442 raw equal 370 fields 20
+0x4f0cec0 row_thread_local 442 raw equal 370 fields 20
+0x4f0aae0 thread_local 497 raw equal 429 fields 19
+0x4f0ccc0 thread_local 497 raw equal 429 fields 19
+0x4f31e60 drop_join 246 raw equal 215 fields 9
+0x562d1a0 drop_join 246 raw equal 219 fields 9
+0x5a471b0 drop_join 246 raw equal 219 fields 9
+0x4f32230 drop_local_job 277 raw equal 238 fields 12
+0x4f34780 drop_paired_results 342 raw equal 299 fields 12
+0x5a51b90 drop_paired_results 342 raw equal 306 fields 12
+0x5445b60 run_job 425 raw equal 368 fields 16
+0x5447a50 run_job 425 raw equal 369 fields 16
+0x54485f0 take_local_result 381 raw equal 328 fields 15
+0x54488b0 take_cross_result 361 raw equal 308 fields 15
+0x5448a20 take_worker_result 306 raw equal 263 fields 12
+0x5618890 map_group 246 raw equal 223 fields 8
+0x5618990 map_group 246 raw equal 223 fields 8
+0x562f590 drop_job_closure 262 raw equal 235 fields 9
+0x5630410 drop_result_cell 252 raw equal 234 fields 6
+0x5a4ab60 drop_result_cell 252 raw equal 234 fields 6
+0x563a660 drop_job_result 342 raw equal 306 fields 12
+0x57dda70 drain_guard 82 raw equal 79 fields 1
+0x58601d0 split_zip 216 raw equal 181 fields 11
+0x59e92b0 cross_worker 429 raw equal 394 fields 11
+0x59eafa0 cross_worker 429 raw equal 394 fields 11
+0x59e9b50 row_cross_worker 385 raw equal 348 fields 12
+0x59ebd20 row_cross_worker 385 raw equal 347 fields 12
+0x5a43b80 drop_worker_job 390 raw equal 355 fields 12
+0x5a46380 drop_row_join 327 raw equal 300 fields 9
+0x5a4a260 drop_cross_job 277 raw equal 243 fields 12
+0x5b0d1a0 drain_rows 210 raw equal 185 fields 8
+0x5b0e6b0 drop_drain_producer 144 raw equal 134 fields 4
+0x5b17c70 drop_group_producer 132 raw equal 118 fields 4
+0x5b19220 drop_map_iterator 176 raw equal 166 fields 4
+0x5b192d0 drop_partial_rows 147 raw equal 137 fields 4
+0x5b194d0 drop_enumerate 144 raw equal 134 fields 4
+0x5b1aa00 drop_partial_groups 116 raw equal 102 fields 4
+0x5b1b760 drop_group_iterator 132 raw equal 118 fields 4
+0x5b1f380 drop_zip_iterator 176 raw equal 163 fields 4
+0x5b54f40 drop_row_range 144 raw equal 130 fields 4
+0x5b54fd0 drop_group_range 132 raw equal 118 fields 4
+0x5b5c2d0 row_producer 171 raw equal 132 fields 11
+0x5b5c380 row_producer 171 raw equal 132 fields 11
+0x5b6d220 drop_written_groups 116 raw equal 102 fields 4
+aggregate {'windows': 56, 'size': 14734, 'equal': 13016, 'fields': 512, 'raw': 0}
+caller symbol 0x2a195b0 0x29e2460 226 226
+caller symbol 0x4f0aae0 0x4f31e60 64 246
+caller symbol 0x4f0ccc0 0x4f31e60 64 246
+caller symbol 0x5618890 0x564bc00 445 446
+caller symbol 0x5618990 0x564b740 445 446
+5aa0a6459dea010de15863efa79546be70cb96a190994fbef71e7af15f927be1 bodies.bin
+1ba6a1d707216e87d8f2480db20b98fc6e08df01f412d1ce10377785f111f508 compiled.json
+0e13d44791c37dd3082b256acd5844738acbbd843c38c5c62ca769eca8af6041 linked.json
+
+$ python3 -B research/work-items/RE-009-node115-abci-group-identity/check_groups.py --out work/abci-batches/build --reuse
+0x233c100 drop_written_rows 163 raw equal 147 fields 4
+0x5b6d0b0 drop_written_rows 163 raw equal 149 fields 4
+0x29e1f30 drain_rows 418 raw equal 370 fields 13
+0x29e2460 drop_owned_iterator 226 raw equal 202 fields 6
+0x29eab00 drop_zip 144 raw equal 132 fields 4
+0x5b1a720 drop_zip 144 raw equal 134 fields 4
+0x2a195b0 row_producer 346 raw equal 283 fields 16
+0x2a6d9d0 zip_callback 74 raw equal 70 fields 1
+0x2c9fb70 drop_pending_map 226 raw equal 202 fields 6
+0x563ab60 drop_pending_map 226 raw equal 208 fields 6
+0x2ccda40 collect_rows 427 raw equal 363 fields 16
+0x4e50e40 epoch_guard 71 raw equal 59 fields 3
+0x4f0a550 row_thread_local 442 raw equal 370 fields 20
+0x4f0cec0 row_thread_local 442 raw equal 370 fields 20
+0x4f0aae0 thread_local 497 raw equal 429 fields 19
+0x4f0ccc0 thread_local 497 raw equal 429 fields 19
+0x4f31e60 drop_join 246 raw equal 215 fields 9
+0x562d1a0 drop_join 246 raw equal 219 fields 9
+0x5a471b0 drop_join 246 raw equal 219 fields 9
+0x4f32230 drop_local_job 277 raw equal 238 fields 12
+0x4f34780 drop_paired_results 342 raw equal 299 fields 12
+0x5a51b90 drop_paired_results 342 raw equal 306 fields 12
+0x5445b60 run_job 425 raw equal 368 fields 16
+0x5447a50 run_job 425 raw equal 369 fields 16
+0x54485f0 take_local_result 381 raw equal 328 fields 15
+0x54488b0 take_cross_result 361 raw equal 308 fields 15
+0x5448a20 take_worker_result 306 raw equal 263 fields 12
+0x5618890 map_group 246 raw equal 223 fields 8
+0x5618990 map_group 246 raw equal 223 fields 8
+0x562f590 drop_job_closure 262 raw equal 235 fields 9
+0x5630410 drop_result_cell 252 raw equal 234 fields 6
+0x5a4ab60 drop_result_cell 252 raw equal 234 fields 6
+0x563a660 drop_job_result 342 raw equal 306 fields 12
+0x57dda70 drain_guard 82 raw equal 79 fields 1
+0x58601d0 split_zip 216 raw equal 181 fields 11
+0x59e92b0 cross_worker 429 raw equal 394 fields 11
+0x59eafa0 cross_worker 429 raw equal 394 fields 11
+0x59e9b50 row_cross_worker 385 raw equal 348 fields 12
+0x59ebd20 row_cross_worker 385 raw equal 347 fields 12
+0x5a43b80 drop_worker_job 390 raw equal 355 fields 12
+0x5a46380 drop_row_join 327 raw equal 300 fields 9
+0x5a4a260 drop_cross_job 277 raw equal 243 fields 12
+0x5b0d1a0 drain_rows 210 raw equal 185 fields 8
+0x5b0e6b0 drop_drain_producer 144 raw equal 134 fields 4
+0x5b17c70 drop_group_producer 132 raw equal 118 fields 4
+0x5b19220 drop_map_iterator 176 raw equal 166 fields 4
+0x5b192d0 drop_partial_rows 147 raw equal 137 fields 4
+0x5b194d0 drop_enumerate 144 raw equal 134 fields 4
+0x5b1aa00 drop_partial_groups 116 raw equal 102 fields 4
+0x5b1b760 drop_group_iterator 132 raw equal 118 fields 4
+0x5b1f380 drop_zip_iterator 176 raw equal 163 fields 4
+0x5b54f40 drop_row_range 144 raw equal 130 fields 4
+0x5b54fd0 drop_group_range 132 raw equal 118 fields 4
+0x5b5c2d0 row_producer 171 raw equal 132 fields 11
+0x5b5c380 row_producer 171 raw equal 132 fields 11
+0x5b6d220 drop_written_groups 116 raw equal 102 fields 4
+aggregate {'windows': 56, 'size': 14734, 'equal': 13016, 'fields': 512, 'raw': 0}
+caller symbol 0x2a195b0 0x29e2460 226 226
+caller symbol 0x4f0aae0 0x4f31e60 64 246
+caller symbol 0x4f0ccc0 0x4f31e60 64 246
+caller symbol 0x5618890 0x564bc00 445 446
+caller symbol 0x5618990 0x564b740 445 446
+5aa0a6459dea010de15863efa79546be70cb96a190994fbef71e7af15f927be1 bodies.bin
+1ba6a1d707216e87d8f2480db20b98fc6e08df01f412d1ce10377785f111f508 compiled.json
+0e13d44791c37dd3082b256acd5844738acbbd843c38c5c62ca769eca8af6041 linked.json
+
+$ python3 -B research/work-items/RE-009-node115-abci-group-identity/workers.py
+Two 2552-byte workers, differing offsets 85
+Three dispatchers, 567 signed table entries, 12 direct cases, 24 negative controls
+8532a869cea7789d60d3f62fc6d48720e21e8e369f0d792542d14267d88638c9 workers.json
+
+$ bash -x work/abci-batches/test.sh (compiler versions and commands below)
++ rustdoc -V
+rustdoc 1.95.0 (59807616e 2026-04-14)
++ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running unittests src/lib.rs (work/abci-close/checks/debug/deps/node115_abci-b233b4fa0c4cc78b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_execution.rs (work/abci-close/checks/debug/deps/action_execution-549de9f9e8e8aa74)
+
+running 3 tests
+test distinct_keys_short_circuit_at_the_correct_gate_and_all_items_consume_an_index ... ok
+test precheck_and_item_increment_both_saturating_counters_independently ... ok
+test group_rejection_keeps_only_the_attempted_precheck_store ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_execution.rs (work/abci-close/checks/debug/deps/checkpoint_execution-ed38977b7c649e68)
+
+running 16 tests
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deferred_successor_root.rs (work/abci-close/checks/debug/deps/deferred_successor_root-a48174e2aa09552e)
+
+running 1 test
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_checkpoint_filter.rs (work/abci-close/checks/debug/deps/evm_checkpoint_filter-1d442ab9f415c6fd)
+
+running 2 tests
+test unsigned_bounds_and_empty_windows ... ok
+test native_row_layout_and_marker_branch_keep_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/abci-close/checks/debug/deps/integration-00f79bc8acfe94fc)
+
+running 18 tests
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.33s
+
+     Running tests/linked_checkpoint_digest.rs (work/abci-close/checks/debug/deps/linked_checkpoint_digest-101a2cf079ae6a15)
+
+running 2 tests
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test matches_independent_linked_l1_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_compact_restore.rs (work/abci-close/checks/debug/deps/lthash_compact_restore-1148459ae4efa803)
+
+running 2 tests
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_native_sidecar.rs (work/abci-close/checks/debug/deps/lthash_native_sidecar-b342626524e3e399)
+
+running 2 tests
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_rebuild.rs (work/abci-close/checks/debug/deps/lthash_rebuild-b169362409bfab99)
+
+running 2 tests
+test empty_input_yields_native_zero_record ... ok
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/native_lthash_sidecar_read.rs (work/abci-close/checks/debug/deps/native_lthash_sidecar_read-813db261292b7ccb)
+
+running 1 test
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.54s
+
+     Running tests/post_restore_image.rs (work/abci-close/checks/debug/deps/post_restore_image-e7ff691a7db6200a)
+
+running 1 test
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prepare_action_group.rs (work/abci-close/checks/debug/deps/prepare_action_group-ef53fdbab5cfee8d)
+
+running 4 tests
+test mixed_rows_keep_action_reference_index_and_first_error ... ok
+test no_check_for_empty_or_rejected_groups ... ok
+test unequal_lengths_fail_before_checking_any_item ... ok
+test unwind_releases_written_and_unconsumed_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_mismatch_stop.rs (work/abci-close/checks/debug/deps/replay_mismatch_stop-135451a6fcdebb24)
+
+running 1 test
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_pair_guard.rs (work/abci-close/checks/debug/deps/replay_pair_guard-e35e9dbea2cbea41)
+
+running 2 tests
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/restored_root.rs (work/abci-close/checks/debug/deps/restored_root-c8cf5499dfe38e70)
+
+running 2 tests
+test restored_height_root_is_available_before_successor_root ... ok
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retention_row_count.rs (work/abci-close/checks/debug/deps/retention_row_count-82b0090b00cc001a)
+
+running 1 test
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/root_context_mode.rs (work/abci-close/checks/debug/deps/root_context_mode-60033a0b559681d2)
+
+running 1 test
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_history_order.rs (work/abci-close/checks/debug/deps/root_history_order-0d3276a2e41431e2)
+
+running 3 tests
+test direct_block_entry_keeps_the_existing_history ... ok
+test direct_entry_derives_the_split_from_drained_rows_without_an_external_watermark ... ok
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_node.rs (work/abci-close/checks/debug/deps/root_node-1f0daf5e2a18c00b)
+
+running 3 tests
+test recursive_row_matches_both_node115_drop_loops ... ok
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timed_drain.rs (work/abci-close/checks/debug/deps/timed_drain-f8a3e215d889b42d)
+
+running 1 test
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/top_level_root_capture.rs (work/abci-close/checks/debug/deps/top_level_root_capture-237843bfd01a5fe9)
+
+running 2 tests
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+   Doc-tests node115_abci
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
++ cargo test --locked --offline --release --manifest-path src/node115-abci/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.57s
+     Running unittests src/lib.rs (work/abci-close/checks/release/deps/node115_abci-c7a0b377124436f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_execution.rs (work/abci-close/checks/release/deps/action_execution-10dd0e6307eb01bb)
+
+running 3 tests
+test group_rejection_keeps_only_the_attempted_precheck_store ... ok
+test distinct_keys_short_circuit_at_the_correct_gate_and_all_items_consume_an_index ... ok
+test precheck_and_item_increment_both_saturating_counters_independently ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_execution.rs (work/abci-close/checks/release/deps/checkpoint_execution-3c00cda34aa5b1ee)
+
+running 16 tests
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/deferred_successor_root.rs (work/abci-close/checks/release/deps/deferred_successor_root-37aa71f933c72561)
+
+running 1 test
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_checkpoint_filter.rs (work/abci-close/checks/release/deps/evm_checkpoint_filter-3001bd765715f178)
+
+running 2 tests
+test unsigned_bounds_and_empty_windows ... ok
+test native_row_layout_and_marker_branch_keep_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/abci-close/checks/release/deps/integration-20f034d9efbccbe8)
+
+running 18 tests
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.20s
+
+     Running tests/linked_checkpoint_digest.rs (work/abci-close/checks/release/deps/linked_checkpoint_digest-a0b47dc06787b3ae)
+
+running 2 tests
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test matches_independent_linked_l1_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_compact_restore.rs (work/abci-close/checks/release/deps/lthash_compact_restore-492efcad524aa722)
+
+running 2 tests
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_native_sidecar.rs (work/abci-close/checks/release/deps/lthash_native_sidecar-e1d1828b1db59297)
+
+running 2 tests
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_rebuild.rs (work/abci-close/checks/release/deps/lthash_rebuild-15ac6eddaf836f89)
+
+running 2 tests
+test empty_input_yields_native_zero_record ... ok
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_lthash_sidecar_read.rs (work/abci-close/checks/release/deps/native_lthash_sidecar_read-df6561d0cbcb0f88)
+
+running 1 test
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.68s
+
+     Running tests/post_restore_image.rs (work/abci-close/checks/release/deps/post_restore_image-f383cc143021351d)
+
+running 1 test
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/prepare_action_group.rs (work/abci-close/checks/release/deps/prepare_action_group-8b0b725242988ea7)
+
+running 4 tests
+test mixed_rows_keep_action_reference_index_and_first_error ... ok
+test no_check_for_empty_or_rejected_groups ... ok
+test unwind_releases_written_and_unconsumed_rows ... ok
+test unequal_lengths_fail_before_checking_any_item ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_mismatch_stop.rs (work/abci-close/checks/release/deps/replay_mismatch_stop-5ac9a2f89f894d0c)
+
+running 1 test
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/replay_pair_guard.rs (work/abci-close/checks/release/deps/replay_pair_guard-8594eea2003d5328)
+
+running 2 tests
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restored_root.rs (work/abci-close/checks/release/deps/restored_root-385cff2085b618f9)
+
+running 2 tests
+test restored_height_root_is_available_before_successor_root ... ok
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/retention_row_count.rs (work/abci-close/checks/release/deps/retention_row_count-6fdee8e888b10681)
+
+running 1 test
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_context_mode.rs (work/abci-close/checks/release/deps/root_context_mode-3f96f057d94846c1)
+
+running 1 test
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.98s
+
+     Running tests/root_history_order.rs (work/abci-close/checks/release/deps/root_history_order-136741f7188833ae)
+
+running 3 tests
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+test direct_block_entry_keeps_the_existing_history ... ok
+test direct_entry_derives_the_split_from_drained_rows_without_an_external_watermark ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/root_node.rs (work/abci-close/checks/release/deps/root_node-c9748826aae54d65)
+
+running 3 tests
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test recursive_row_matches_both_node115_drop_loops ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timed_drain.rs (work/abci-close/checks/release/deps/timed_drain-456ca6c1ef8fb4ac)
+
+running 1 test
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/top_level_root_capture.rs (work/abci-close/checks/release/deps/top_level_root_capture-4288a7c253af0825)
+
+running 2 tests
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.61s
+
++ cargo clippy --locked --offline --no-deps --all-targets --manifest-path src/node115-abci/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
++ rustfmt --edition 2024 --check src/node115-abci/src/actions.rs src/node115-abci/tests/prepare_action_group.rs research/work-items/RE-009-node115-abci-group-identity/batch.rs
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ PYTHONPATH=tests python3 -B -m unittest -v test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party test_first_party_byte_census_115 test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 22.095s
+
+OK
+
+$ make -k catalogue-check reproduce
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ CARGO_NET_OFFLINE=true make -k verify test catalogue-check (running at capture, excerpts)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/tcp/client.rs
+make: *** [Makefile:14: verify] Error 1
+python3 tools/run_tests.py
+
+[151/1815] test_bit9_f3_trace_static.py
+[152/1815] test_bit9_f4_trace_static.py
+
+$ make verify (pre-seal)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: Cargo.toml
+make: *** [Makefile:14: verify] Error 1
+Independent manifest readback (path, entry, expected SHA-256, observed SHA-256)
+research/work-items/RE-012-node115-registry-keys/MANIFEST.sha256 Cargo.toml bec4c57a8a6d6129480fc7dbbb183ce088c3e3aee0143b8b0f0db4b0fdc810a2 a5d509e3b6404e44fc41215a38ec1b83dbeaff4d5b6d69aab2d1b793a01ff26e
+
+$ make -k verify catalogue-check (verification after initial sealing)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/ip_semaphore.rs
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+
+$ make catalogue-check || { make catalogue && make catalogue-check; }
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ Repeat the five focused checks after regenerating the catalogue
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 13.028s
+
+OK

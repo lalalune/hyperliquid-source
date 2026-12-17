@@ -20,19 +20,34 @@ State shapes (all plain dicts, no binary layout):
   qword 0), ``field20`` the qword at inner + 0x20, ``field10`` the
   qword at inner + 0x10 that the callback subtracts from.
 
-Model-side guards (not binary behavior, stated explicitly): the
-binary has no consistency check on the flag byte range and would
-fault on a dangling pointer. ``variant_init`` and ``callback`` raise
-ValueError when a flag is outside 0..255 so the Python model always
-stays consistent; tests pin the guard.
+The flag fields are bytes at holder +0x10/+0x11, so they are read
+at native byte width: a raw 256 is byte 0 and a raw -1 is byte
+0xff. The binary would fault on a dangling pointer; a missing
+field raises KeyError, mirroring that fault.
 """
 
 MASK64 = (1 << 64) - 1
 
 
-def _check_flag(value, name):
-    if not 0 <= value <= 255:
-        raise ValueError("%s out of byte range: %r" % (name, value))
+def _is_null_ptr(value, name):
+    # Pointer slots are qwords: a wide-zero integer spelling is
+    # the null arm; dict/object tokens are non-null.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
+def _flag_byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an integer: %r" % (name, value))
+    return value & 0xFF
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an integer: %r" % (name, value))
+    return value & MASK64
 
 
 def callback(obj, amount, on_170, delegate):
@@ -44,10 +59,12 @@ def callback(obj, amount, on_170, delegate):
     Every path ends by calling ``delegate`` with the object, mirroring
     the tail jump to 0x606a650.
     """
-    if obj["field20"] != 0:
+    if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
         on_170(obj)
-    elif obj["first"] is not None:
-        obj["field10"] = (obj["field10"] - amount) & MASK64
+    elif not _is_null_ptr(obj["first"], "first"):
+        # field10/amount are read only on the subtract arm.
+        field10 = _qword(obj["field10"], "field10")
+        obj["field10"] = (field10 - _qword(amount, "amount")) & MASK64
     delegate(obj)
 
 
@@ -59,17 +76,19 @@ def variant_init(holder, lazy_init, callback_fn):
     stand-in with the same signature in tests). The inner pointer is
     re-read after the lazy-init call, exactly as in the binary.
     """
-    _check_flag(holder["flag10"], "flag10")
-    _check_flag(holder["flag11"], "flag11")
-    if holder["flag10"] == 0:
+    flag10 = _flag_byte(holder["flag10"], "flag10")
+    if flag10 == 0:
         lazy_init(holder)
+    # Both loads follow the first initializer (0x605e8e5 -> 0x605e8ae).
     inner = holder["inner"]
-    if inner is None:
+    if _is_null_ptr(inner, "inner"):
         return
-    if holder["flag11"] != 0:
+    if _flag_byte(holder["flag11"], "flag11") != 0:
         return
-    if inner["first"] is not None or inner["field20"] != 0:
-        callback_fn(inner, holder["cb_arg"])
+    # field20 is read only when [inner] is null (short-circuit), and
+    # cb_arg only on the arm that actually calls the callback.
+    if not _is_null_ptr(inner["first"], "first") or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+        callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
     holder["flag11"] = 1
 
 

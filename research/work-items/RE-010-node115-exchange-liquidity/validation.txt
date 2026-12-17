@@ -1,0 +1,121 @@
+RE-010 liquidity, offline Linux x86-64 #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node src/exchange/{Cargo.lock,src/bole_reserve.rs,tests/reserve_record.rs} tools/bole_rate115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b768db22b26b057bcfdc0103a62ff3d1379b6da60529313360edc14ecbdaf442  src/exchange/Cargo.lock
+c8e470d2761ce27f9abccc96108e2b8a252e0167dafec940ea747d0cd2230c74  src/exchange/src/bole_reserve.rs
+68ffbc2c977c66bf42d7024f7d5798368c7784a2c03685b057d061f15251175e  src/exchange/tests/reserve_record.rs
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+Output excerpts, workspace paths shortened
+$ python3 -B research/work-items/RE-010-node115-exchange-liquidity/verify.py
+0x2bb91e6 Counter({'positive': 928, 'divisions 0': 915, 'divisions 5': 454, 'zero': 441, 'E3': 232, 'divisions 2': 211, 'E6': 179, 'divisions 3': 150, 'divisions 4': 50})
+0x2bba96e Counter({'positive': 928, 'divisions 0': 915, 'divisions 5': 454, 'zero': 441, 'E3': 232, 'divisions 2': 211, 'E6': 179, 'divisions 3': 150, 'divisions 4': 50})
+0x548fc9e Counter({'positive': 928, 'divisions 0': 915, 'divisions 5': 454, 'zero': 441, 'E3': 232, 'divisions 2': 211, 'E6': 179, 'divisions 3': 150, 'divisions 4': 50})
+0x2c63781 Counter({'positive': 928, 'divisions 0': 915, 'divisions 5': 454, 'zero': 441, 'E3': 232, 'divisions 2': 211, 'E6': 179, 'divisions 3': 150, 'divisions 4': 50})
+0x55e2641 Counter({'positive': 928, 'divisions 0': 915, 'divisions 5': 454, 'zero': 441, 'E3': 232, 'divisions 2': 211, 'E6': 179, 'divisions 3': 150, 'divisions 4': 50})
+0x55e01db Counter({'positive': 928, 'divisions 0': 915, 'divisions 5': 454, 'zero': 441, 'E3': 232, 'divisions 2': 211, 'E6': 179, 'divisions 3': 150, 'divisions 4': 50})
+12 changed results after corruption. Probe bytes 752 target bytes 839
+1780 inputs 10680 comparisons, zero mismatches 972641 instructions
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --release
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --all-targets -- -D warnings
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9m 19s
+     Running unittests src/lib.rs (work/exchange115/build/debug/deps/exchange-64188074870777d0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/debug/deps/bole_position-772f08c1fe5161bb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/end_block.rs (work/exchange115/build/debug/deps/end_block-56566c72ef5b43b9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/debug/deps/funding-d02b1739b336a8eb)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/funding_settlement.rs (work/exchange115/build/debug/deps/funding_settlement-d469318ade33e481)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/debug/deps/integration-2c2bddddf462207d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/debug/deps/maintenance-65d54cdbc1991441)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/debug/deps/nonce_admission-4580ab340e6f8e1d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/outcome.rs (work/exchange115/build/debug/deps/outcome-8bdd8ab5ffa88ab6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reserve_record.rs (work/exchange115/build/debug/deps/reserve_record-c4f13e05a04807bb)
+test outflow_caps_keep_cash_and_utilization_inputs_separate ... ok
+test zero_cash_does_not_suppress_enabled_errors ... ok
+test liquidity_rounds_in_share_space_before_valuing_the_delta ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/debug/deps/stake_clock-7211f1153354ee46)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 09s
+     Running unittests src/lib.rs (work/exchange115/build/release/deps/exchange-a488279313200a18)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/release/deps/bole_position-73280b6ffd9967c8)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/release/deps/end_block-b5df21f5e6d65280)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/release/deps/funding-26c28219116727a2)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/release/deps/funding_settlement-54c1cf531badfdcc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/release/deps/integration-9bf7499549d6ef44)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/release/deps/maintenance-a2c48d767043cd0e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/release/deps/nonce_admission-56b62083e6cd75c1)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/release/deps/outcome-5c7d15ffa2d51059)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/release/deps/reserve_record-05ea0fab432b2629)
+test outflow_caps_keep_cash_and_utilization_inputs_separate ... ok
+test liquidity_rounds_in_share_space_before_valuing_the_delta ... ok
+test zero_cash_does_not_suppress_enabled_errors ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/release/deps/stake_clock-1503ede103eb0ee0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo clippy --fix --lib -p anyhow -- -D warnings` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 18s
+$ python3 -B research/work-items/RE-010-node115-exchange-transitions/verify.py
+accruals Counter({'accrue': 11636}) mismatches {}
+nonces Counter({'nonce': 4500}) mismatches {}
+46308 cases, zero mismatches, nine byte mutations detected
+$ python3 -B research/work-items/RE-010-node115-exchange-utilization/verify.py
+0x36a0040 {'bytes': 441, 'raw_equal_bytes': 401, 'relocation_bytes': 40, 'non_relocation_bytes': 401, 'equal_non_relocation_bytes': 401, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [57, 58, 59, 60, 161, 162, 163, 164, 244, 245, 246, 247, 255, 256, 257, 258, 291, 292, 293, 294, 302, 303, 304, 305, 376, 377, 378, 379, 384, 385, 386, 387, 413, 414, 415, 416, 421, 422, 423, 424], 'non_relocation_difference_offsets': []} rejected 22
+Two builds agree. Unpaired control 299 bytes.
+{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'cases_per_function': 3393, 'categories': {'0x369ff10 zero': 608, '0x36a0040 zero': 34, 'reports 0': 2659, '0x369ff10 positive': 227, '0x36a0040 E16': 469, '0x369ff10 scale': 422, '0x36a0040 positive': 2601, '0x369ff10 E3': 2136, '0x36a0040 E3': 289, 'reports 1': 393, 'reports 2': 233, 'reports 3': 108}, 'inputs_sha256': 'f5f78fc68ff8cc898d427e3249dae8d6fec2f8e3f89800cae7af46366f72e29a', 'decoded_sha256': '8376b64f88de3ceb0de7a8b7127ec13d2b4778ff5dd7f4fa0aa4c11b45e23714', 'rust_sha256': '8376b64f88de3ceb0de7a8b7127ec13d2b4778ff5dd7f4fa0aa4c11b45e23714', 'steps': 735157, 'mismatches': 0}
+$ python3 -B research/work-items/RE-010-node115-exchange-yearly/verify.py
+Unhinted sizes [575, 595]
+Both release codegen settings agree on methods, operands and constants.
+{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'cases_per_function': 10369, 'extra_grid': {'equal': 1000, 'below': 3625, 'above': 3375}, 'inputs_sha256': 'e7a92ae0f8e2688abe73267ae8a0284f5b3d7a7194c1fcad00edb34d0d26e037', 'decoded_sha256': 'fd9feca56f611ab9a036c46575721fbbc8ab9836e63c574bf84ab8d449d0ca06', 'rust_sha256': 'fd9feca56f611ab9a036c46575721fbbc8ab9836e63c574bf84ab8d449d0ca06', 'steps': 3278988, 'mismatches': 0}
+$ python3 -B research/work-items/RE-010-node115-exchange-leg/verify.py
+4648 leg checks {'7': 297, '13': 2891, '12': 364, 'power': 648, 'divide': 108, 'index': 340} zero mismatches
+9 mutants detected, 737003 decoded steps
+Deque search raw equal 284/284. Guard 879 vs 465 bytes.
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (./src/node-runtime)
+    Checking action-dispatch v0.1.0 (./src/action-dispatch)
+    Checking exchange v0.1.0 (./src/exchange)
+    Checking hl-node v0.1.0 (./src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.24s
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115 tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115
+----------------------------------------------------------------------
+Ran 98 tests in 83.988s
+
+OK

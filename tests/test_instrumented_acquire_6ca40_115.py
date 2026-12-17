@@ -111,6 +111,35 @@ class InstrumentedAcquireTests(unittest.TestCase):
         out = mod.acquire(obj(ctx_byte=9), hooks)
         self.assertNotIn("tls_getter", out["events"])
 
+    def test_tls_byte_read_at_byte_width(self):
+        # The TLS field is one byte: 0x100 reads as 0, which is not
+        # above the limit, so the fallback locks directly.
+        hooks, calls = make_hooks(tls_byte=0x100, timer_values=())
+        out = mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(out["events"], ["prologue", "lock"])
+        self.assertFalse(out["record_flag"])
+
+    def test_context_byte_read_at_byte_width(self):
+        # The context field is one byte: 0x100 reads as 0, so the
+        # gate is not fast and, with the TLS byte clear, no begin.
+        hooks, calls = make_hooks(tls_byte=0, timer_values=(3, 8))
+        out = mod.acquire(obj(ctx_byte=0x100), hooks)
+        self.assertEqual(out["events"], ["prologue", "lock"])
+        self.assertEqual(out["counter"], 0)
+
+    def test_type_code_read_at_dword_width(self):
+        # The type code lives in r15d: 0x34 + 2**32 reads as 0x34,
+        # so the virtual-timer path runs and the record/observe
+        # carry the dword value.
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(10, 25))
+        out = mod.acquire(obj(ctx_byte=5, typ=0x34 + 2 ** 32), hooks)
+        self.assertEqual(out["events"], [
+            "prologue", "begin", "now", "lock", "now", "observe",
+        ])
+        self.assertEqual(calls[1][1]["type_code"], 0x34)
+        self.assertEqual(calls[-1], ("observe", 0x34, 15))
+        self.assertEqual(out["counter"], 15)
+
     def test_null_object_raises(self):
         hooks, _ = make_hooks()
         with self.assertRaises(mod.NullObjectError):
@@ -121,6 +150,31 @@ class InstrumentedAcquireTests(unittest.TestCase):
         out = mod.acquire(obj(ctx_byte=None, flag=True), hooks)
         self.assertEqual(out["events"], ["prologue", "lock"])
 
+
+
+class NativeWidthExactnessTests(unittest.TestCase):
+    def test_bool_byte_dword_fields_refused_before_begin_lock(self):
+        for kwargs, o in ((dict(tls_byte=True), obj(ctx_byte=5)),
+                          (dict(tls_byte=5), obj(ctx_byte=True)),
+                          (dict(tls_byte=5), obj(ctx_byte=5, typ=True)),
+                          (dict(tls_byte=5.0), obj(ctx_byte=5))):
+            hooks, calls = make_hooks(**kwargs)
+            with self.assertRaises(ValueError):
+                mod.acquire(o, hooks)
+            # Prologue already ran (binary order); begin/lock did not.
+            self.assertEqual(calls, ["prologue"])
+
+    def test_context_byte_unread_when_ungated(self):
+        hooks, calls = make_hooks(tls_byte=0)
+        out = mod.acquire(obj(ctx_byte=True, flag=False), hooks)
+        self.assertEqual(out["events"], ["prologue", "lock"])
+
+    def test_wide_byte_and_dword_wrap(self):
+        hooks, calls = make_hooks(tls_byte=0x105, timer_values=(10, 25))
+        out = mod.acquire(obj(ctx_byte=0x105, typ=0x34 + (1 << 32)),
+                          hooks)
+        self.assertIn("observe", out["events"])
+        self.assertEqual(out["counter"], 15)
 
 if __name__ == "__main__":
     unittest.main()

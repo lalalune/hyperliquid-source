@@ -44,10 +44,12 @@ UINT64_MAX = 2 ** 64 - 1
 UINT32_MAX = 2 ** 32 - 1
 
 
-def _check_pending(value, limit, label):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= limit:
-        raise ValueError("%s must be an integer 0..%d" % (label, limit))
+def _pending(value, limit, label):
+    # The pending fields are a qword (+0x1430) and a dword (+0x143c):
+    # read at native width, so 2**64 is qword 0 and -1 is all-ones.
+    if type(value) is not int:
+        raise ValueError("%s must be an integer" % label)
+    return value & limit
 
 
 class DrainObject:
@@ -60,10 +62,10 @@ class DrainObject:
     """
 
     def __init__(self, pending_qword=0, pending_dword=0):
-        _check_pending(pending_qword, UINT64_MAX, "pending_qword")
-        _check_pending(pending_dword, UINT32_MAX, "pending_dword")
-        self.pending_qword = pending_qword
-        self.pending_dword = pending_dword
+        self.pending_qword = _pending(pending_qword, UINT64_MAX,
+                                      "pending_qword")
+        self.pending_dword = _pending(pending_dword, UINT32_MAX,
+                                      "pending_dword")
 
 
 class DrainTrace:
@@ -95,12 +97,18 @@ def drain_until_quiet(obj, worker):
     dword_reads = 0
     while True:
         qword_reads += 1
-        if obj.pending_qword != 0:
+        # Re-read at native width each iteration: a worker that
+        # mutates a pending field to a bool/float refuses
+        # instead of aliasing 1; the dword stays unread while
+        # the qword is non-zero.
+        if _pending(obj.pending_qword, UINT64_MAX,
+                    "pending_qword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
         dword_reads += 1
-        if obj.pending_dword != 0:
+        if _pending(obj.pending_dword, UINT32_MAX,
+                    "pending_dword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue

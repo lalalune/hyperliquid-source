@@ -34,7 +34,6 @@ use global_constants::{ChainDisplay, ChainName};
 use l1_shared::chain_ext::{
     ChainKind as SharedChainKind, chain_addresses, is_chain_privileged_address,
 };
-use l1_shared::utils::sha256;
 use node_runtime::error::NodeError;
 use node_runtime::peer_sync::{BlockSink, ConsensusHook};
 use node115_abci::abci_hash::{
@@ -856,9 +855,9 @@ impl NodeEngine {
             .collect()
     }
 
-    /// Read a key directly from the persistent `EvmStateStorage` column family (`node115-db`).
+    /// Both live state and gossip snapshots use the EVM shard's default family.
     pub fn persistent_evm_storage_get(&self, key: &[u8]) -> Option<&[u8]> {
-        self.evm_kv_store.get("EvmStateStorage", key)
+        self.evm_kv_store.get("default", key)
     }
 
     /// Enforce node #115's 100 GB TCP-streamed RocksDB ceiling (`0x5a69415`).
@@ -960,16 +959,15 @@ impl NodeEngine {
         self.user_nonces.is_large()
     }
 
-    /// Build an `action-wire::rmp_signable` connection-ID preimage (`0x36aa9a0`) and digest it
-    /// with `l1-shared::utils::sha256` (`0x38d2920`).
-    pub fn action_connection_id_sha256(
+    /// Keccak-256 of the exact signing preimage returned here (0x36aa9a0).
+    pub fn action_connection_id(
         msgpack_action: &[u8],
         nonce: u64,
         vault_address: Option<[u8; 20]>,
         expires_after: Option<u64>,
     ) -> (Vec<u8>, [u8; 32]) {
         let preimage = connection_id_preimage(msgpack_action, nonce, vault_address, expires_after);
-        let digest = sha256(&preimage);
+        let digest = action_wire::keccak256(&preimage);
         (preimage, digest)
     }
 
@@ -1114,7 +1112,7 @@ impl NodeEngine {
             .storage_hash
             .replace(old_enc.as_deref(), &new_enc);
         self.evm_kv_store
-            .put("EvmStateStorage", k.clone(), v.clone())?;
+            .put("default", k.clone(), v.clone())?;
         self.evm_kvs.insert(k, v);
         Ok(())
     }

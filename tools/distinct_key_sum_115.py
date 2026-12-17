@@ -26,8 +26,11 @@ State shapes (all plain dicts, no binary layout):
 Model-side notes (not binary behavior, stated explicitly): the binary
 has no null checks and would fault on a dangling pointer; a missing
 node, entry object, or field raises KeyError, mirroring a fault. A
-key or field value outside the unsigned 64-bit range raises
-ValueError, mirroring that the binary fields are exactly that wide.
+key or field value is read at unsigned 64-bit width, mirroring
+that the binary fields are exactly that wide: bits above bit 63 are
+not in the object, so a key of 2**64 is the stored key 0 and a
+field10 of -1 is the stored qword 2**64 - 1. A non-integer (float,
+bool, str) key or field still raises ValueError.
 A chain that never returns to head loops forever in the binary; the
 model raises ValueError instead, as a model-only guard. The local
 set's insert helper 0x5f90bb0 is modelled only as insert-if-absent:
@@ -38,11 +41,38 @@ rehash internals cannot change the total.
 MASK64 = (1 << 64) - 1
 LEAF_ADDEND = 62
 
+MASK64 = (1 << 64) - 1
+
+
+def _ptr(value, name="pointer"):
+    # Pointer slots are qwords: an integer spelling reads masked
+    # (a wide zero is null); opaque tokens pass through unchanged.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
+
+
+def _masked_map(mapping, name):
+    out = {}
+    for key, value in mapping.items():
+        masked = _ptr(key, name)
+        if masked in out:
+            raise ValueError("%s keys collide at %r" % (name, masked))
+        out[masked] = value
+    return out
+
+
 
 def _u64(value):
-    if not 0 <= value <= MASK64:
-        raise ValueError("field value %r is outside unsigned 64-bit range" % (value,))
-    return value
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("field value %r is not an integer qword" % (value,))
+    # The key at F + 0x0 and the field at F + 0x10 are qwords: read
+    # them at 64-bit width instead of rejecting a representation
+    # whose bits above bit 63 the binary never sees.
+    return value & MASK64
 
 
 def value_of(obj):
@@ -56,20 +86,23 @@ def distinct_key_sum(head, nodes, objects):
     ``head`` is a node id in ``nodes``. Returns the total, or 0 for a
     self-loop head.
     """
+    nodes = _masked_map(nodes, "node address")
+    objects = _masked_map(objects, "object address")
+    head = _ptr(head, "head")
     seen = set()
     total = 0
-    node = nodes[head]["next"]
+    node = _ptr(nodes[head]["next"], "next")
     visited = set()
     while node != head:
         if node in visited:
             raise ValueError("chain does not return to head")
         visited.add(node)
         for entry in nodes[node]["entries"]:
-            obj = objects[entry["obj"]]
+            obj = objects[_ptr(entry["obj"], "entry object")]
             key = _u64(obj["key"])
             if key in seen:
                 continue
             seen.add(key)
             total = (total + value_of(obj)) & MASK64
-        node = nodes[node]["next"]
+        node = _ptr(nodes[node]["next"], "next")
     return total

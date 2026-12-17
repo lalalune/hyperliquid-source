@@ -60,9 +60,54 @@ def test_only_first_count_groups_counted():
     assert aggregate_sum(obj) == 7
 
 
+def test_short_group_list_raises():
+    try:
+        aggregate_sum({"count": 2, "groups": [[7]]})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for a short group list")
+
+
 def test_64_bit_wrap():
     obj = {"count": 1, "groups": [[(1 << 64) - 1, 2]]}
     assert aggregate_sum(obj) == 1
+
+
+def test_count_read_at_signed_32_bit_width():
+    # The count is the signed 32-bit value at +0x50: a raw dword with
+    # the sign bit set is non-positive, and bits above bit 31 are not
+    # part of the field.
+    assert aggregate_sum({"count": 0xFFFFFFFF, "groups": [[5]]}) == 0
+    assert aggregate_sum({"count": 0x80000000, "groups": [[5]]}) == 0
+    assert aggregate_sum({"count": (1 << 32) + 1,
+                          "groups": [[7], [100]]}) == 7
+
+
+def test_non_integer_count_rejected():
+    for bad in (True, False, 1.0, "1", None):
+        try:
+            aggregate_sum({"count": bad, "groups": [[5]]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for count %r" % (bad,))
+
+
+def test_non_integer_element_rejected():
+    for bad in (True, False, 1.0, "1", None):
+        try:
+            aggregate_sum({"count": 1, "groups": [[bad]]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for element %r" % (bad,))
+
+
+def test_native_width_wrapping_preserved():
+    assert aggregate_sum({"count": (1 << 32) + 1,
+                          "groups": [[(1 << 64) + 5], [100]]}) == 5
+    assert aggregate_sum({"count": 1, "groups": [[-1]]}) == (1 << 64) - 1
 
 
 def test_stub_forwards_aggregate():
@@ -104,6 +149,48 @@ def test_packet_records():
     for name in ("function_0x5eeb650.txt", "function_0x5d8c9d0.txt",
                  "function_0x5f6acb0.txt"):
         assert (PACKET_DIR / name).exists()
+
+
+def test_non_list_group_rejected_not_summed_as_bytes_or_keys():
+    # A bytes group would sum as byte values and a dict group as its
+    # keys; neither is the documented list of +0x10 values.
+    for bad in (b"\x05\x07", bytearray(b"\x05\x07"), {5: "a", 7: "b"},
+                (5, 7), "57"):
+        try:
+            aggregate_sum({"count": 1, "groups": [bad]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for group %r" % (bad,))
+
+
+def test_non_plain_shapes_rejected():
+    class DictSubclass(dict):
+        pass
+
+    class ListSubclass(list):
+        pass
+
+    for bad_obj in (DictSubclass(count=1, groups=[[5]]),
+                    {"count": 1, "groups": ListSubclass([[5]])},
+                    {"count": 1, "groups": [[5]]}):
+        if type(bad_obj) is dict and type(bad_obj["groups"]) is list:
+            continue
+        try:
+            aggregate_sum(bad_obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (bad_obj,))
+    outer = {"field788": {"field30": {"count": 1, "groups": [[9]]}}}
+    for bad_out in ({0: None}, [None, None], [], (None,)):
+        try:
+            aggregate_sum_getter(outer, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for out %r" % (bad_out,))
+
 
 
 def main():

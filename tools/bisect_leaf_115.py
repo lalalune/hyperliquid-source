@@ -55,8 +55,12 @@ Notes on fidelity:
     key is >= the target and 1 when it is below it.
   * The native code reads memory without checks. The model raises
     BisectLeafError instead when the loop would read past the
-    supplied records, when a key or the target is outside the
-    unsigned 64-bit range, or when a record entry is missing.
+    supplied records or when a record entry is missing. A key or
+    the target is read at unsigned 64-bit width, like the byte
+    span: bits above bit 63 are not in the qword the unsigned
+    compare reads, so a target of 2**64 is the target 0 and a
+    key of -1 is the key 2**64 - 1. A non-integer key or target
+    still raises.
 """
 
 
@@ -70,10 +74,9 @@ class BisectLeafError(Exception):
 def _u64(value):
     if not isinstance(value, int) or isinstance(value, bool):
         raise BisectLeafError("value is not an integer: %r" % (value,))
-    if value < 0 or value > MASK64:
-        raise BisectLeafError("value outside unsigned 64-bit range: %r"
-                              % (value,))
-    return value
+    # Key ([[record]]) and target are qwords compared unsigned:
+    # read them at 64-bit width, as the byte span already is.
+    return value & MASK64
 
 
 def _s64(value):
@@ -89,10 +92,8 @@ def bisect_leaf(records, target, byte_span=None):
     64-bit key sought. byte_span overrides the native (end - begin)
     byte difference; it defaults to 16 * len(records).
     """
-    target = _u64(target)
-    keys = [_u64(k) for k in records]
     if byte_span is None:
-        span = 16 * len(keys)
+        span = 16 * len(records)
     else:
         if not isinstance(byte_span, int) or isinstance(byte_span, bool):
             raise BisectLeafError("byte_span is not an integer: %r"
@@ -100,17 +101,22 @@ def bisect_leaf(records, target, byte_span=None):
         span = byte_span & MASK64
     diff = _s64(span)
     if diff <= 0:
+        # The native loop returns the begin index at once on a
+        # non-positive span, without reading any record -- or the
+        # target qword, which only the compare inside the loop reads.
         return 0
+    target = _u64(target)
     remaining = diff >> 4
     lo = 0
     while True:
         half = remaining >> 1
         mid = lo + half
-        if mid < 0 or mid >= len(keys):
+        if mid < 0 or mid >= len(records):
             raise BisectLeafError(
                 "loop would read past the supplied records (mid=%d, "
-                "records=%d)" % (mid, len(keys)))
-        key = keys[mid]
+                "records=%d)" % (mid, len(records)))
+        # The qword load at 0x5f6bbde only touches the selected record.
+        key = _u64(records[mid])
         if key >= target:
             if half == 0:
                 return lo

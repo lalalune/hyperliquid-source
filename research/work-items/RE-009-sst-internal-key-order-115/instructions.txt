@@ -1,0 +1,24 @@
+5eaa09c:	48 89 fd             	mov    rbp,rdi
+5eaa09f:	e8 9c 6e 54 00       	call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+5eaa0a4:	48 8b 43 10          	mov    rax,QWORD PTR [rbx+0x10]
+5eaa0ac:	4c 2b 65 08          	sub    r12,QWORD PTR [rbp+0x8]
+5eaa0b0:	48 c1 e0 08          	shl    rax,0x8
+5eaa0b4:	48 09 d0             	or     rax,rdx
+5eaa0c9:	48 89 ef             	mov    rdi,rbp
+5eaa0cc:	e8 6f 6e 54 00       	call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+5eaa0d1:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+5eaa0fa:	48 8d 3d d1 d3 59 fa 	lea    rdi,[rip+0xfffffffffa59d3d1]        # 4474d2
+5eaa101:	e8 da 6c 54 00       	call   63f0de0 <_ZSt20__throw_length_errorPKc@plt>
+5eaa106:	e8 65 6c 54 00       	call   63f0d70 <__stack_chk_fail@plt>
+5ebcac4:	31 c0                	xor    eax,eax
+5ebcac6:	48 83 fa 07          	cmp    rdx,0x7
+5ebcaca:	0f 86 e0 00 00 00    	jbe    5ebcbb0
+5ebcae2:	88 47 18             	mov    BYTE PTR [rdi+0x18],al
+5ebcae5:	48 c1 e9 08          	shr    rcx,0x8
+5ebcae9:	48 89 57 08          	mov    QWORD PTR [rdi+0x8],rdx
+5ebcaed:	48 89 4f 10          	mov    QWORD PTR [rdi+0x10],rcx
+5ebcaf1:	3c 16                	cmp    al,0x16
+5ebcaf3:	77 4b                	ja     5ebcb40
+5ebcb3d:	0f 1f 00             	nop    DWORD PTR [rax]
+5ebcb40:	3c 0f                	cmp    al,0xf
+5ebcb42:	74 bc                	je     5ebcb00

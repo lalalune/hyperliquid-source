@@ -1,0 +1,23 @@
+[package]
+name = "block-reader-prefix"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "bounds.rs"
+
+[[bin]]
+name = "block-reader-prefix"
+path = "probe.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]

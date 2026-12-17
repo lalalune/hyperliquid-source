@@ -2,79 +2,10 @@
 //! node #115 `net_utils/src/{rw_lock,channel,async_sleep_retry}.rs`.
 
 use std::collections::VecDeque;
-use std::sync::{
-    Arc, Condvar, Mutex, RwLock, RwLockReadGuard, RwLockWriteGuard,
-    atomic::{AtomicU64, Ordering},
-};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-// --- rw_lock.rs (`profiled_rw_lock/`, `blocked_writer/profiled_rw_lock/`) ---
-
-/// Observed primary slow-lock threshold in node #115 `net_utils/src/rw_lock.rs`
-/// (`0x56496fb -> .rodata 0x459038` = `0.05`s = `50` ms).
-pub const SLOW_WRITE_THRESHOLD_MS: u64 = 50;
-
-/// Observed secondary/critical slow-lock alert threshold in node #115 `net_utils/src/rw_lock.rs`
-/// (`0x5649789 -> .rodata 0x458f50` = `0.35`s = `350` ms).
-pub const CRITICAL_WRITE_THRESHOLD_MS: u64 = 350;
-
-/// RwLock wrapper recording acquisition counts and max wait latency.
-#[derive(Debug)]
-pub struct ProfiledRwLock<T> {
-    name: String,
-    inner: RwLock<T>,
-    read_acquisitions: AtomicU64,
-    write_acquisitions: AtomicU64,
-    blocked_writers: AtomicU64,
-    slow_threshold: Duration,
-}
-
-impl<T> ProfiledRwLock<T> {
-    pub fn new(name: impl Into<String>, value: T) -> Self {
-        Self {
-            name: format!("profiled_rw_lock/{}", name.into()),
-            inner: RwLock::new(value),
-            read_acquisitions: AtomicU64::new(0),
-            write_acquisitions: AtomicU64::new(0),
-            blocked_writers: AtomicU64::new(0),
-            slow_threshold: Duration::from_millis(SLOW_WRITE_THRESHOLD_MS),
-        }
-    }
-
-    pub fn metric_name(&self) -> &str {
-        &self.name
-    }
-
-    pub fn read(&self) -> RwLockReadGuard<'_, T> {
-        self.read_acquisitions.fetch_add(1, Ordering::Relaxed);
-        self.inner.read().expect("ProfiledRwLock poisoned on read")
-    }
-
-    pub fn write(&self) -> RwLockWriteGuard<'_, T> {
-        let start = Instant::now();
-        let guard = self
-            .inner
-            .write()
-            .expect("ProfiledRwLock poisoned on write");
-        if start.elapsed() >= self.slow_threshold {
-            self.blocked_writers.fetch_add(1, Ordering::Relaxed);
-        }
-        self.write_acquisitions.fetch_add(1, Ordering::Relaxed);
-        guard
-    }
-
-    pub fn read_count(&self) -> u64 {
-        self.read_acquisitions.load(Ordering::Relaxed)
-    }
-
-    pub fn write_count(&self) -> u64 {
-        self.write_acquisitions.load(Ordering::Relaxed)
-    }
-
-    pub fn blocked_writer_count(&self) -> u64 {
-        self.blocked_writers.load(Ordering::Relaxed)
-    }
-}
+pub use crate::rw_lock::{CRITICAL_WRITE_THRESHOLD_MS, ProfiledRwLock, SLOW_WRITE_THRESHOLD_MS};
 
 // --- channel.rs (`net_utils/src/channel.rs`) ---
 
@@ -166,7 +97,7 @@ impl<T> BoundedChannel<T> {
     pub fn recv_timeout(&self, timeout: Duration) -> Result<T, ChannelError> {
         let (lock, cvar) = &*self.state;
         let mut st = lock.lock().unwrap();
-        let deadline = Instant::now() + timeout;
+        let deadline = Instant::now().checked_add(timeout);
         loop {
             if let Some(item) = st.queue.pop_front() {
                 st.received += 1;
@@ -175,6 +106,12 @@ impl<T> BoundedChannel<T> {
             if st.closed {
                 return Err(ChannelError::Closed);
             }
+            // A deadline beyond the clock's range cannot expire. Keep
+            // checking the queue and closure after each notification.
+            let Some(deadline) = deadline else {
+                st = cvar.wait(st).unwrap();
+                continue;
+            };
             let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
                 return Err(ChannelError::Empty);
             };

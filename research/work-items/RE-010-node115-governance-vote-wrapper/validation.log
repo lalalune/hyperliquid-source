@@ -1,0 +1,38 @@
+rust-debug
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.22s
+running 4 tests
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+test signer_peer_vote_crossing_drains_only_the_target_and_keeps_the_maximum ... ok
+test gov_vote_shares_the_original_delegations_and_staking_locks ... ok
+test both_digest_votes_bind_the_original_sender_before_the_height_guard ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.09s
+rust-release
+    Finished `release` profile [optimized] target(s) in 50.53s
+running 4 tests
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+test signer_peer_vote_crossing_drains_only_the_target_and_keeps_the_maximum ... ok
+test gov_vote_shares_the_original_delegations_and_staking_locks ... ok
+test both_digest_votes_bind_the_original_sender_before_the_height_guard ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.03s
+staking
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+running 1 test
+test governance::tests::proposal_gate_enforces_exact_order_bounds_and_durations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.332s
+
+OK

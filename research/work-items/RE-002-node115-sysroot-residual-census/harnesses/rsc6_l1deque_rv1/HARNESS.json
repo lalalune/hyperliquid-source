@@ -1,0 +1,13 @@
+{
+ "name": "rsc6_l1deque_rv1",
+ "bin_crate": "hl_l6r1_bin",
+ "harness_crates": [
+  "hl_l6r1_g16",
+  "hl_l6r1_g1",
+  "hl_l6r1_bin"
+ ],
+ "codegen_units": "1 for hl_l6r1_g1, default otherwise",
+ "global_allocator": "hl_l6r1_bin",
+ "description": "l1deque reviewer probe 1: VecDeque<T>::insert/insert_mut/push_back and element drop glue for 96- and 104-byte std tuple elements read from #115's element glue: (String, X) with X a 72-byte tuple or array whose glue a second fn-pointer use keeps out of line; ([u64; 8], Result<VecDeque<T112>, BTreeMap<..>>); (([u64; 3], String), Result<VecDeque<T32>, BTreeMap<..>>, [u64; 3]); the last two also with map values that have drop glue and a second drop_in_place::<VecDeque<_>> use. Two library crates at default codegen-units and 1; fn pointers only.",
+ "build_minutes": 1
+}

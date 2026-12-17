@@ -28,6 +28,14 @@ instead of being silently modelled.
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def _require(mapping, key):
     if not isinstance(mapping, dict) or key not in mapping:
         raise ValueError("missing field %r" % (key,))
@@ -44,7 +52,7 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         _active = set()
         _deleted = set()
         _deletes = []
-    head = head & MASK64
+    head = _qword("head", head)
     node_addr = head
     while node_addr != 0:
         if node_addr in _active:
@@ -52,8 +60,8 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         if node_addr in _deleted:
             raise ValueError("list-tree revisits deleted %#x" % node_addr)
         node = _require(nodes, node_addr)
-        nxt = _require(node, "next") & MASK64
-        child = _require(node, "child") & MASK64
+        nxt = _qword("next", _require(node, "next"))
+        child = _qword("child", _require(node, "child"))
         _active.add(node_addr)
         destroy_list(child, nodes, _active, _deleted, _deletes)
         _active.discard(node_addr)

@@ -36,7 +36,10 @@ object carries its count at +0x08 as one 64-bit field. Releasing
 decrements the strong count; when the strong count reaches zero the
 managed object is destroyed through its vtable. The packed value
 0x100000001 (strong 1, weak 1) takes the same destroy path after
-zeroing the field. Whether the decrement is plain or atomic (chosen
+zeroing the field. For the other last-strong cases, 0x5d35070
+decrements the weak dword after the destroy callback. Ref.deleted
+tracks dispatch to the +0x18 slot separately from destruction.
+Whether the decrement is plain or atomic (chosen
 by a global flag byte) does not change the observable outcome and is
 not modelled.
 
@@ -45,7 +48,11 @@ A vector is a ``(begin_present, elements, buffer_size)`` triple where
 ignored for short strings) and ``buffer_size`` is capacity end minus
 begin. A free is recorded as ``("elem", index, size)``,
 ``("buffer", size)``, ``("self", 0x48)``, or ``("destroy", ref_name)``
-for a managed object destroyed by a release.
+for a managed object destroyed by a release. The object, its refs,
+the vector triple, the element list and each element pair are read
+exactly (no subclass, dict-key or generator aliasing, exact-bool
+flags), and the whole object is validated before any stage mutates
+it, so a refused destruction destroys nothing.
 """
 
 DERIVED_VPTR = 0x64D08A8
@@ -53,6 +60,15 @@ MIDDLE_VPTR = 0x64CF200
 BASE_VPTR = 0x64D3430
 OBJECT_SIZE = 0x48
 SPECIAL_PACKED = 0x100000001
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(name, value, mask):
+    """Read a field at native width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not an integer field: %r" % (name, value))
+    return value & mask
 
 
 class Ref:
@@ -60,23 +76,49 @@ class Ref:
 
     def __init__(self, name, strong, weak=0):
         self.name = name
-        self.packed = (weak << 32) | strong
+        self.strong = strong
+        self.weak = weak
         self.destroyed = False
+        self.deleted = False
+
+    @property
+    def packed(self):
+        return ((_exact("weak", self.weak, MASK32) << 32)
+                | _exact("strong", self.strong, MASK32))
 
     def release(self, frees):
-        """Release one strong reference; destroy at zero."""
-        if self.packed == SPECIAL_PACKED:
-            self.packed = 0
+        """Model the two dword decrements without concurrency."""
+        _check_ref(self)
+        if not isinstance(frees, list):
+            raise ValueError("frees must be a list")
+        packed = self.packed
+        self.strong = packed & MASK32
+        self.weak = packed >> 32
+        if packed == SPECIAL_PACKED:
+            # 0x5d35117 clears both halves before calling vtable +0x10.
+            self.strong = self.weak = 0
             self.destroyed = True
             frees.append(("destroy", self.name))
+            self.deleted = True
             return
-        strong = self.packed & 0xFFFFFFFF
-        weak = self.packed >> 32
-        strong -= 1
-        self.packed = (weak << 32) | strong
-        if strong == 0:
+        self.strong = (self.strong - 1) & MASK32
+        if self.strong == 0:
             self.destroyed = True
             frees.append(("destroy", self.name))
+            # 0x5d3507b precedes the +0xc load or lock xadd.
+            self.weak = (self.weak - 1) & MASK32
+            if self.weak == 0:
+                self.deleted = True
+
+
+def _check_ref(ref):
+    """Validate one ref's readable fields without mutating it."""
+    if type(ref) is not Ref:
+        raise ValueError("ref field must be a Ref or None")
+    if type(ref.name) is not str or not ref.name:
+        raise ValueError("ref name must be a non-empty string")
+    # Reading packed validates both halves at dword width.
+    ref.packed
 
 
 class Obj:
@@ -91,39 +133,73 @@ class Obj:
         self.self_freed = False
 
 
-def _base_destroy(obj):
-    obj.vptr = BASE_VPTR
+def _validate(obj):
+    """Validate the whole object and plan the base teardown.
+
+    Nothing is mutated here: a malformed vector or middle ref must
+    not leave the derived ref already destroyed. Short-string
+    capacities and a null vector's buffer_size stay unread.
+    """
+    if type(obj) is not Obj:
+        raise ValueError("destroy takes an Obj")
+    if type(obj.frees) is not list:
+        raise ValueError("frees must be an exact list")
+    for ref in (obj.ptr38, obj.ptr28):
+        if ref is not None:
+            _check_ref(ref)
+    if type(obj.vec) is not tuple or len(obj.vec) != 3:
+        raise ValueError(
+            "vec must be an exact (begin_present, elements, "
+            "buffer_size) triple")
     begin_present, elements, buffer_size = obj.vec
+    if type(begin_present) is not bool:
+        raise ValueError("begin_present must be an exact bool")
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
+    elements = list(elements)
     if not begin_present:
         if elements:
             raise ValueError("null vector begin with elements")
-        return
-    for index, (is_heap, capacity) in enumerate(elements):
-        if is_heap:
-            obj.frees.append(("elem", index, capacity + 1))
-    obj.frees.append(("buffer", buffer_size))
+        return None
+    sizes = []
+    for element in elements:
+        if type(element) is not tuple or len(element) != 2:
+            raise ValueError(
+                "element must be an exact (is_heap, capacity) pair")
+        is_heap, capacity = element
+        if type(is_heap) is not bool:
+            raise ValueError("is_heap must be an exact bool")
+        sizes.append((_exact("capacity", capacity, MASK64) + 1) & MASK64
+                     if is_heap else None)
+    return sizes, _exact("buffer_size", buffer_size, MASK64)
 
 
-def _shared_stages(obj):
+def _destroy(obj, deleting):
+    plan = _validate(obj)
     obj.vptr = DERIVED_VPTR
     if obj.ptr38 is not None:
         obj.ptr38.release(obj.frees)
     obj.vptr = MIDDLE_VPTR
     if obj.ptr28 is not None:
         obj.ptr28.release(obj.frees)
+    obj.vptr = BASE_VPTR
+    if plan is not None:
+        sizes, buffer_size = plan
+        for index, size in enumerate(sizes):
+            if size is not None:
+                obj.frees.append(("elem", index, size))
+        obj.frees.append(("buffer", buffer_size))
+    if deleting:
+        obj.frees.append(("self", OBJECT_SIZE))
+        obj.self_freed = True
+    return obj
 
 
 def complete_destroy(obj):
     """The 0x5d55970 variant: stages + base, no self-free."""
-    _shared_stages(obj)
-    _base_destroy(obj)
-    return obj
+    return _destroy(obj, False)
 
 
 def deleting_destroy(obj):
     """The 0x5d559c0 variant: stages + base + sized self-delete."""
-    _shared_stages(obj)
-    _base_destroy(obj)
-    obj.frees.append(("self", OBJECT_SIZE))
-    obj.self_freed = True
-    return obj
+    return _destroy(obj, True)

@@ -146,3 +146,26 @@ guarded-convert call: what object its `r15` denotes, and
 what the `jne 0x5e63cf3` arm does when the predicate bit is
 set. The acquire callee `0x606ca40` (FDE
 `0x606ca40..0x606cc6a`) is a second decomposition candidate.
+
+## RE-001 follow-up for #3906 — guard lifetime
+
+The FDE at 0x13d9bd4 points to the exception table at 0x4083d2.
+Its two ULEB call-site entries are (0x17, 5, 0, 0) and
+(0x37, 5, 0x5c, 0). The acquire call at 0x5d52c97 has no local
+landing pad. Only the conversion call at 0x5d52cb7 routes to
+0x5d52cdc. Selection loads the three owner fields in order +0xb50,
++0xb68, +0xb58 even when the first and last differ. The load
+at 0x5d52cb3 lies outside both call-site ranges.
+
+The cold FDE at 0x13d9c04 points to 0x4083de. Its sole entry
+(0x0b, 5, 0, 0) covers the resume call at 0x5d52c7b. The normal
+and exceptional paths both use the original member address in RBP.
+
+The [model tests](../../../tests/test_guarded_convert_52c80_115.py)
+check both FDE references, raw exception tables and instructions
+against the authenticated #115 artifact. The original #8323 change
+also logged release for an unmapped selection. A missing Python
+input stops the trace at the missing read. There is no evidence that
+an invalid native memory access would trigger C++ cleanup. The
+16-byte converter contains no call or explicit throw. Injecting an
+exception at the call boundary tests the landing-pad contract only.

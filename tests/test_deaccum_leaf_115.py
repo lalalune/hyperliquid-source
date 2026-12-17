@@ -23,6 +23,27 @@ def check(name, actual, expected):
         raise AssertionError("%s: got %r, want %r" % (name, actual, expected))
 
 
+
+def test_fields_read_exactly_before_first_store():
+    base = {"fb0": 100, "fb8": 50, "fc0": True}
+    try:
+        deaccumulate(base, {"b5": 1, "80": 10, "88": 30})
+        raise AssertionError("bool counter did not raise")
+    except ValueError:
+        pass
+    assert base == {"fb0": 100, "fb8": 50, "fc0": True}
+    # Zero flag byte: counter/element fields stay unread.
+    base = {"fb0": True, "fb8": True, "fc0": True}
+    assert deaccumulate(base, {"b5": 256, "80": True,
+                               "88": True}) is False
+    assert base == {"fb0": True, "fb8": True, "fc0": True}
+    try:
+        deaccumulate({"fb0": 1, "fb8": 1, "fc0": 1},
+                     {"b5": True, "80": 0, "88": 0})
+        raise AssertionError("bool flag did not raise")
+    except ValueError:
+        pass
+
 def main():
     # Flag byte zero: no mutation at all, returns False.
     base = {"fb0": 100, "fb8": 50, "fc0": 3}
@@ -102,6 +123,19 @@ def main():
         pass
     else:
         raise AssertionError("missing obj field not rejected")
+    # Gated off: the flag byte gates the whole update, so the
+    # counter/element qwords are never read and need not be present.
+    base = {"fb0": 100, "fb8": 50, "fc0": 3}
+    check("flag zero needs no element qwords",
+          deaccumulate(base, {"b5": 0}), False)
+    check("flag zero qword-less base untouched", base,
+          {"fb0": 100, "fb8": 50, "fc0": 3})
+    check("flag zero needs no base fields",
+          deaccumulate({}, {"b5": 0}), False)
+    check("flag 256 is byte 0 and gates off",
+          deaccumulate({}, {"b5": 256}), False)
+    check("obj wrapper flag zero needs no obj fields",
+          deaccumulate_from_obj({}, {"b5": 0}), False)
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
@@ -114,8 +148,9 @@ def main():
     check("records call sites", len(records["call_sites"]), 5)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
-    print("OK: 26 checks passed")
+    print("OK: 31 checks passed")
 
 
 if __name__ == "__main__":
     main()
+    test_fields_read_exactly_before_first_store()

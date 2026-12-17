@@ -1,0 +1,389 @@
+{
+  "mode": "linked",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "linked_sha256": "7451641b9d0c24ec23b2a6de5cb06ac92d98fcba473720bebca1ef20456276ab",
+  "bytes": 79,
+  "raw_equal_before": 53,
+  "records": [
+    {
+      "id": "node115-std-1681de0",
+      "offset": 0,
+      "length": 25,
+      "sha256": "c72af79af1957b0e1ed85866a1f025f0cc52c30548eefbd2f259c564f85613d6",
+      "source_sha256": "10d750138912de755567958320278d3aefbdc7aac8675810b9661013c01d3456",
+      "fields": [
+        [
+          10,
+          2,
+          -4,
+          0
+        ],
+        [
+          21,
+          9,
+          -4,
+          1
+        ]
+      ],
+      "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3neg",
+      "dependency": "rust-core",
+      "census_dependency": "rust-core",
+      "census_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3div",
+      "alternatives": [
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3div",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.153",
+              "candidates": [],
+              "message": "attempt to divide with overflow"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3neg",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.155",
+              "candidates": [
+                4647706
+              ],
+              "message": "attempt to negate with overflow"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_div_overflow",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.153",
+              "candidates": [],
+              "message": "attempt to divide with overflow"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.155",
+              "candidates": [
+                4647706
+              ],
+              "message": "attempt to negate with overflow"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "_RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3neg",
+        "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow"
+      ],
+      "references": [
+        {
+          "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.155",
+          "candidates": [
+            4647706
+          ],
+          "message": "attempt to negate with overflow"
+        },
+        {
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "candidates": [
+            105772728
+          ]
+        }
+      ],
+      "bindings": [
+        4647706,
+        105772728
+      ],
+      "candidate_count": 1,
+      "before_raw_equal_bytes": 17,
+      "wrong_binding_mismatches": 1,
+      "wrong_per_reference": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "node115-std-1681e80",
+      "offset": 25,
+      "length": 25,
+      "sha256": "d3e235b445fb7b5451049676754231f05ace1fdf255e55a113b4c4405e556a39",
+      "source_sha256": "c2089d4bbcbb3c9089c293664f50920cb4f297e6e0d4d6b05a36564fb2355aff",
+      "fields": [
+        [
+          10,
+          2,
+          -4,
+          0
+        ],
+        [
+          21,
+          9,
+          -4,
+          1
+        ]
+      ],
+      "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+      "dependency": "rust-core",
+      "census_dependency": "rust-core",
+      "census_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const29panic_const_coroutine_resumed",
+      "alternatives": [
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const29panic_const_coroutine_resumed",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.198",
+              "candidates": [],
+              "message": "coroutine resumed after completion"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.202",
+              "candidates": [
+                4649744
+              ],
+              "message": "`async fn` resumed after panicking"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_coroutine_resumed_drop",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.203",
+              "candidates": [],
+              "message": "coroutine resumed after async drop"
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+      ],
+      "references": [
+        {
+          "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.202",
+          "candidates": [
+            4649744
+          ],
+          "message": "`async fn` resumed after panicking"
+        },
+        {
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "candidates": [
+            105772728
+          ]
+        }
+      ],
+      "bindings": [
+        4649744,
+        105772728
+      ],
+      "candidate_count": 1,
+      "before_raw_equal_bytes": 17,
+      "wrong_binding_mismatches": 1,
+      "wrong_per_reference": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "node115-std-5c9d1a0",
+      "offset": 50,
+      "length": 29,
+      "sha256": "870d4fb390ff4ccfcdf457e342985dea3b38bf0cc68022130bb7b75394ccf6ae",
+      "source_sha256": "3ce17da998ffbb52ce289e9b3cf16cc42fe3a0a77470f84c6de505172221f822",
+      "fields": [
+        [
+          7,
+          2,
+          -4,
+          0
+        ],
+        [
+          14,
+          2,
+          -4,
+          1
+        ],
+        [
+          25,
+          9,
+          -4,
+          2
+        ]
+      ],
+      "source_symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std4sync9lazy_lock14panic_poisoned",
+      "dependency": "rust-std",
+      "census_dependency": "rust-core",
+      "census_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core4cell4lazy14panic_poisoned",
+      "alternatives": [
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core4cell4lazy14panic_poisoned",
+          "member": "core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o",
+          "rlib": "libcore-120cbae4e86ec454.rlib",
+          "dependency": "rust-core",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.175",
+              "candidates": [],
+              "message": "LazyCell instance has previously been poisoned"
+            },
+            {
+              "symbol": ".data.rel.ro..Lanon.58baeeae7d5fe476157d296c9f08f803.177",
+              "candidates": []
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std4sync9lazy_lock14panic_poisoned",
+          "member": "std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o",
+          "rlib": "libstd-d1237ef7159db0a2.rlib",
+          "dependency": "rust-std",
+          "references": [
+            {
+              "symbol": ".rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.432",
+              "candidates": [
+                9739422
+              ],
+              "message": "LazyLock instance has previously been poisoned"
+            },
+            {
+              "symbol": ".data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.434",
+              "candidates": [
+                105658968
+              ]
+            },
+            {
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              "candidates": [
+                105772728
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "_RNvNtNtCsjrHSEGnQ3l9_3std4sync9lazy_lock14panic_poisoned"
+      ],
+      "references": [
+        {
+          "symbol": ".rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.432",
+          "candidates": [
+            9739422
+          ],
+          "message": "LazyLock instance has previously been poisoned"
+        },
+        {
+          "symbol": ".data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.434",
+          "candidates": [
+            105658968
+          ]
+        },
+        {
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "candidates": [
+            105772728
+          ]
+        }
+      ],
+      "bindings": [
+        9739422,
+        105658968,
+        105772728
+      ],
+      "candidate_count": 1,
+      "before_raw_equal_bytes": 19,
+      "wrong_binding_mismatches": 1,
+      "wrong_per_reference": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "census_sha256": "08f67f5d5e55e50093f766f87a4ff858e8e9e589841c0fb3ed06578a7feccc5c",
+  "external_anchors": {
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt": {
+      "packet": "RE-002-node115-std-census",
+      "va": 23596672,
+      "source_sha256": "f660ff9a893dd65db089f41130f896c2a79707388a674b2479b8ffd90c6b230b"
+    }
+  }
+}

@@ -185,8 +185,73 @@ def main():
     check("null refcount still ran the first callee first",
           kinds(events) == ["first-callee"])
 
+    # Native widths: the state compare is cmpl (dword), the
+    # refcount decrement lock decq and the callback table test
+    # %rax (qwords), so values past those widths wrap.
+    cell = Cell(state=2 + (1 << 32), refcount=7,
+                callback_table=0x1000)
+    events = []
+    check("state dword wraps to the released state",
+          release(cell, events) == "noop" and cell.refcount == 7)
+    cell = Cell(state=1, refcount=1 + (1 << 64))
+    events = []
+    release(cell, events)
+    check("refcount qword wraps to zero and destructs",
+          cell.refcount == 0
+          and ("destructor", DESTRUCTOR_NONZERO, "cell+0x8") in events)
+    cell = Cell(state=1, refcount=0)
+    events = []
+    release(cell, events)
+    check("refcount zero wraps to 2^64-1 without a destructor",
+          cell.refcount == (1 << 64) - 1
+          and "destructor" not in kinds(events))
+    cell = Cell(state=1, refcount=2, callback_table=1 << 64,
+                callback_data=0x55)
+    events = []
+    check("callback table qword wraps to absent",
+          release(cell, events) == "returned")
+    cell = Cell(state=1, refcount=2,
+                callback_table=(1 << 64) - 0x10,
+                callback_data=(1 << 64) + 0x55)
+    events = []
+    release(cell, events)
+    check("callback entry and data are qword-width",
+          events[-1] == ("callback-tail", 0x8, 0x55))
+
+    test_native_width_exactness_2300()
     print("%d checks pass" % len(CHECKS))
+
+
+def test_native_width_exactness_2300():
+    # State is a dword, refcount/callback fields qwords: bool/float
+    # spellings refuse before any event or decrement.
+    for bad in (True, 1.0, "1", None):
+        for cell in (Cell(state=bad, refcount=2),
+                     # refcount None is the null-pointer spelling,
+                     # refused after the first callee by contract.
+                     Cell(state=1, refcount=bad if bad is not None else 1.0),
+                     Cell(state=1, refcount=2, callback_table=bad),
+                     Cell(state=1, refcount=2, callback_table=0x1000,
+                          callback_data=bad)):
+            events = []
+            try:
+                release(cell, events)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {bad!r}")
+            check("refused release emits nothing", events == [])
+    # The released arm touches nothing else, and callback_data is
+    # unread when the table is absent.
+    cell = Cell(state=2, refcount="unread", callback_table="unread",
+                callback_data="unread")
+    check("released arm unread fields", release(cell, []) == "noop")
+    cell = Cell(state=1, refcount=2, callback_table=0,
+                callback_data="unread")
+    check("absent callback data unread",
+          release(cell, []) == "returned" and cell.refcount == 1)
 
 
 if __name__ == "__main__":
     main()
+

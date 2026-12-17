@@ -1,0 +1,13 @@
+{
+ "name": "rsc4_nearev_vq",
+ "bin_crate": "hl_r4nvq_bin",
+ "harness_crates": [
+  "hl_r4nvq_l16",
+  "hl_r4nvq_l2",
+  "hl_r4nvq_bin"
+ ],
+ "codegen_units": "hl_r4nvq_l16 default (16); hl_r4nvq_l2 2",
+ "global_allocator": "hl_r4nvq_bin",
+ "description": "nearev round 4: VecDeque::insert_mut (and push_back / insert context) over 40-byte std tuples ([u64;4], Arc<String>) and ([u64;4], Arc<Vec<u8>>): plain data at 0..0x20, Arc at 0x20, as read from #115 0x57eac90's unwind landing pad. Codegen-units 16 and 2. Fn pointers only.",
+ "build_minutes": 1
+}

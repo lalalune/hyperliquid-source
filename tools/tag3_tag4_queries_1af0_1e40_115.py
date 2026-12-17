@@ -31,6 +31,26 @@ WALKER = 0x5D4D490
 TAG_MASK = {3: 0x02, 4: 0x01, 5: 0x04, 6: 0x08, 13: 0x10}
 MAX_STRING = 0x3FFFFFFFFFFFFFFF
 LENGTH_ERROR = "basic_string::append"
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK64
+
+
+def _dword(value, name):
+    return _exact(value, name) & MASK32
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
 
 
 class LengthError(Exception):
@@ -40,6 +60,8 @@ class LengthError(Exception):
 def uleb128(value):
     """The 0x61bd410 encoder: 1 byte to 0x7f, 2 to 0x3fff,
     3 to 0x1fffff, 4 to 0xfffffff, 5 above."""
+    # 0x61bd417 compares ESI with 0x7f and 0x61bd439 shifts ECX.
+    value = _dword(value, "uleb128 value")
     out = bytearray()
     while True:
         byte = value & 0x7F
@@ -54,7 +76,11 @@ def uleb128(value):
 def set_bit(mask, bit):
     """The 0x61b18b0 flag-bit setter: returns (new mask, changed),
     where changed is 1 exactly when the bit was clear before."""
-    new = mask | (1 << bit)
+    mask = _qword(mask, "flag mask")
+    bit = _exact(bit, "flag bit")
+    if bit < 0:
+        raise ValueError("flag bit must not be negative")
+    new = (mask | (1 << bit)) & MASK64
     return new, 1 if new != mask else 0
 
 
@@ -86,7 +112,8 @@ class Obj:
 def limit_check(obj):
     """The 0x61b1910 limit check: 1 exactly when the limit at
     obj+0x08 is below the target slot +0x20 return (unsigned)."""
-    return 1 if obj.limit8 < obj.slot20() else 0
+    return 1 if _qword(obj.limit8, "limit at obj+0x08") \
+        < _qword(obj.slot20(), "slot +0x20 return") else 0
 
 
 def gate(obj, tag):
@@ -97,10 +124,12 @@ def gate(obj, tag):
     if limit_check(obj):
         return False
     mask = TAG_MASK.get(tag)
-    if mask is not None and obj.flags18 & mask:
+    if mask is not None and _qword(obj.flags18, "flag bits") & mask:
         return False
-    obj.counter30 += 1
-    if obj.counter30 < obj.limit10:
+    counter = (_qword(obj.counter30, "throttle counter") + 1) & MASK64
+    limit10 = _qword(obj.limit10, "throttle limit")
+    obj.counter30 = counter
+    if counter < limit10:
         return False
     obj.counter30 = 0
     return True
@@ -117,7 +146,7 @@ def pick_handler(links):
     if len(links) < 13:
         raise ValueError("the walk needs thirteen reachable links")
     for i in range(12):
-        if links[i] != WALKER:
+        if _qword(links[i], "handler slot") != WALKER:
             return i
     return 12
 
@@ -130,6 +159,9 @@ def build_message_tag3(pair):
     even for a zero length (which appends a single 0x00 varint
     byte and no data)."""
     data, length = pair
+    length = _exact(length, "pair length")
+    if length < 0:
+        raise ValueError("pair length must not be negative")
     if length > len(data):
         raise ValueError("pair length exceeds supplied data")
     mask, _ = set_bit(0, 1)
@@ -153,6 +185,9 @@ def build_message_tag4(slot18_value, pair):
     has bits 2 and 3 (0x0c); the length and the bytes are
     appended unconditionally, even for a zero length."""
     data, length = pair
+    length = _exact(length, "pair length")
+    if length < 0:
+        raise ValueError("pair length must not be negative")
     if length > len(data):
         raise ValueError("pair length exceeds supplied data")
     mask = 0
@@ -162,7 +197,7 @@ def build_message_tag4(slot18_value, pair):
     check_append_room(len(out), 8)
     out += struct.pack("<Q", mask)
     check_append_room(len(out), 4)
-    out += struct.pack("<I", slot18_value & 0xFFFFFFFF)
+    out += struct.pack("<I", _dword(slot18_value, "slot +0x18 return"))
     encoded = uleb128(length & 0xFFFFFFFF)
     check_append_room(len(out), len(encoded))
     out += encoded
@@ -176,11 +211,11 @@ def frame(handler_return, tag, message):
     LE32(len(message)) || message."""
     out = bytearray()
     check_append_room(len(out), 8)
-    out += struct.pack("<Q", handler_return & 0xFFFFFFFFFFFFFFFF)
+    out += struct.pack("<Q", _qword(handler_return, "handler return"))
     check_append_room(len(out), 1)
-    out.append(tag & 0xFF)
+    out.append(_byte(tag, "frame tag"))
     check_append_room(len(out), 4)
-    out += struct.pack("<I", len(message))
+    out += struct.pack("<I", len(message) & MASK32)
     check_append_room(len(out), len(message))
     out += message
     return bytes(out)

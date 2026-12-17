@@ -1,0 +1,15 @@
+{
+ "name": "rsc6_nearhit_rv1",
+ "bin_crate": "hl_nr1_bin",
+ "harness_crates": [
+  "hl_nr1_a",
+  "hl_nr1_b",
+  "hl_nr1_c",
+  "hl_nr1_d",
+  "hl_nr1_bin"
+ ],
+ "codegen_units": "3 for hl_nr1_a, 4 for hl_nr1_b, 6 for hl_nr1_c, 8 for hl_nr1_d; bin default",
+ "global_allocator": "hl_nr1_bin",
+ "description": "nearhit reviewer probe rv1: rsc6_enumvec_k's ke3 context (BTreeMap from_iter, inner BTreeMap drop, inner IntoIter next and drop, value drop and BTreeMap::remove in one #[inline(never)] fn per value type) over BTreeMap<[u8; 20], Result<VecDeque<(A, B)>, BTreeMap<A, B>>> with (A, B) = (u64, u64), (u64, [u64; 13]) and ([u8; 20], [u64; 9]), plus OccupiedEntry remove_entry/remove for the last, in four library crates at codegen-units 3, 4, 6 and 8. Fn pointers only. The census credits windows only to the codegen-units 3 and 4 crates; the 6 and 8 crates add none.",
+ "build_minutes": 21
+}

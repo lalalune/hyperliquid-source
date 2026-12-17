@@ -79,7 +79,10 @@ class BytePrefixStepTests(unittest.TestCase):
                 self.assertEqual(subject.model(byte), {0:2, 1:x, 2:y, 8:d})
         self.assertEqual(subject.model(0xc0), {0:9})
         self.assertEqual(subject.model(None), {0:0, 8:d})
-        for invalid in (-1, 256, 'x'):
+        # Native byte width: 256+0xc0 reads as 0xc0, -1 as 0xff.
+        self.assertEqual(subject.model(256 + 0xc0), {0: 9})
+        self.assertEqual(subject.model(-1), {0: 2, 1: 0xe0, 2: 0xff, 8: d})
+        for invalid in ('x', True):
             with self.assertRaises(ValueError):
                 subject.model(invalid)
 

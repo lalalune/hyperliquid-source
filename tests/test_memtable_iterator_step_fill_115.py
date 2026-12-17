@@ -181,6 +181,81 @@ def test_packet_records_window():
     assert records["provider_gate"]["compared_against"].startswith(
         "relocated GOT slot 0x64ed7b0")
 
+def test_native_width_exactness():
+    for make in (lambda: decode_varint("abc"),
+                 lambda: decode_varint([1]),
+                 lambda: decode_varint(b"\x01", limit=True),
+                 lambda: decode_varint(b"\x01", limit=-1),
+                 lambda: parse_length_prefix("hello"),
+                 lambda: StepFill(perf_byte=1.0).run(),
+                 lambda: StepFill(width=True).run(),
+                 lambda: StepFill(initial_status=(True, 0, None)),
+                 lambda: StepFill(known_step=1.0).run(),
+                 lambda: StepFill(predicate_known=1).run(),
+                 lambda: StepFill(initial_valid=1),
+                 lambda: StepFill(provider_default="yes").run(),
+                 lambda: base(width=8, reader=lambda: (0, 0)).run(),
+                 lambda: base(provider_default=False,
+                              provider=lambda: (1,)).run()):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    # Perf byte 0x101 reads as byte 1: helper not called.
+    calls = []
+    m = StepFill(perf_byte=0x101, width=0,
+                 perf_helper=lambda: calls.append(1),
+                 inner_advance=lambda: None,
+                 inner_valid=lambda: True,
+                 default_buffer=lambda: b"\x01x")
+    assert m.run()[0] is True and calls == []
+
+
+def test_review_exactness_gaps():
+    # Reader code/subcode and provider length are exact, and a
+    # refused reader leaves the prior status unoverwritten.
+    m = StepFill(width=1, inner_advance=lambda: None,
+                 inner_valid=lambda: True,
+                 reader=lambda: (True, 0, None),
+                 default_buffer=lambda: b"\x01x")
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool reader code accepted")
+    assert m.status == (0, 0, None) and m.reported == []
+    m = StepFill(width=0, initial_valid=True, provider_default=False,
+                 inner_advance=lambda: None, inner_valid=lambda: True,
+                 provider=lambda: (0x1000, True))
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool provider length accepted")
+    assert decode_varint(memoryview(b"\x01")) == (1, 1)
+    try:
+        decode_varint(memoryview(bytearray(b"\x01\x02\x03"))[::2])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-contiguous buffer accepted")
+    try:
+        StepFill(initial_status=(0, 0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wrong-arity initial_status accepted")
+    # perf_byte is unread on the dispatch arm.
+    m = StepFill(known_step=False, perf_byte=True, width=0,
+                 initial_valid=True,
+                 dispatch_slot=lambda: None,
+                 default_buffer=lambda: b"\x01x")
+    assert m.run()[0] is True
+
 
 def main():
     tests = [v for k, v in sorted(globals().items())

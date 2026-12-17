@@ -33,9 +33,15 @@ first varint) with the handle zeroed.
 
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
+    _exact(value, "varint64 value")
     if not 0 <= value <= MASK64:
         raise ValueError("varint64 value out of range")
     out = bytearray()
@@ -59,9 +65,21 @@ def get_varint64(data, pos=0, limit=None):
     byte, the shift cap is checked after each continuation group,
     and the final group is stored without a separate overflow
     check, so at shift 63 only bit 0 of the last byte survives.
+    A modelled slice outside ``data`` is also a failure, rather
+    than a Python negative-index read or an IndexError.
     """
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise TypeError("data must be bytes-like")
+    # Normalize first: a memoryview over multi-byte elements must
+    # read as its underlying bytes, not as oversized elements.
+    data = bytes(data)
+    _exact(pos, "pos")
+    if limit is not None:
+        _exact(limit, "limit")
     if limit is None:
         limit = len(data)
+    if pos < 0 or limit < pos or limit > len(data):
+        return None
     if pos >= limit:
         return None
     result = 0
@@ -89,6 +107,8 @@ def block_handle_decode(data):
     final slice position), status ("ok" or "corruption") and
     message (None on success, "bad block handle" on failure).
     """
+    if isinstance(data, (bytes, bytearray, memoryview)):
+        data = bytes(data)
     first = get_varint64(data, 0, len(data))
     if first is None:
         return {"ok": False, "offset": 0, "size": 0, "consumed": 0,

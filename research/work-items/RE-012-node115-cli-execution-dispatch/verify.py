@@ -23,7 +23,7 @@ DISPATCH_TARGETS = [
     0x2ae420b, 0x2ae5ff9, 0x2ae5fec, 0x2ae5482,
     0x2ae461d, 0x2ae520a, 0x2ae47ec, 0x2ae553e,
     0x2ae5b9f, 0x2ae5d84, 0x2ae4e81, 0x2ae4b92,
-    0x2ae4d9e, 0x2ae57d9, 0x2ae457f, 0x2ae53e9,
+    0x2ae4d9e, 0x2ae57d9,
 ]
 
 
@@ -66,6 +66,31 @@ def relative_addend(data, sections, slot):
     raise ValueError(f'no dynamic relocation at {slot:#x}')
 
 
+def table_base(data, sections, pc):
+    insn = mapped_bytes(data, sections, pc, 7)
+    expect(insn[:3] == bytes.fromhex('488d0d'), f'expected RIP-relative LEA at {pc:#x}')
+    return pc + 7 + struct.unpack_from('<i', insn, 3)[0]
+
+
+def verify_resume_arm(data, sections, state, start, field, helper):
+    # Each resumable arm derives the inner object, polls it, and tests AL.
+    prefix = bytes.fromhex('4c8db3') + struct.pack('<I', field) + bytes.fromhex('4c89f7')
+    if state == 11:
+        prefix += bytes.fromhex('4889742408')  # save RSI before calling this poller
+    expect(mapped_bytes(data, sections, start, len(prefix)) == prefix,
+           f'state {state}: inner object differs')
+    call = start + len(prefix)
+    expect(direct_target(data, sections, call) == helper, f'state {state}: poll target differs')
+    pc = call + 5
+    prefix = bytes.fromhex('84c07409b001b1') + bytes([state])
+    expect(mapped_bytes(data, sections, pc, len(prefix)) == prefix,
+           f'state {state}: return test or persisted state differs')
+    jump = pc + len(prefix)
+    raw = mapped_bytes(data, sections, jump, 5)
+    expect(raw[0] == 0xe9 and jump + 5 + struct.unpack_from('<i', raw, 1)[0] == 0x2ae5e5d,
+           f'state {state}: wrong state-store edge')
+
+
 def verify(path):
     item = artifacts.manifest_item(ROOT, ARTIFACT)
     artifacts.check(path, item)
@@ -99,10 +124,35 @@ def verify(path):
     # Include the final indirect jump in the independently bounded bytes.
     expect(mapped_bytes(data, sections, 0x2ae4209, 2) == bytes.fromhex('ffe0'),
            'dispatch indirect jump changed')
-    table = mapped_bytes(data, sections, 0x6040e4, 4 * len(DISPATCH_TARGETS))
-    actual_targets = [0x6040e4 + struct.unpack_from('<i', table, 4 * i)[0]
-                      for i in range(len(DISPATCH_TARGETS))]
-    expect(actual_targets == DISPATCH_TARGETS, 'dispatch relative table target changed')
+    resume_base = table_base(data, sections, 0x2ae41fb)
+    command_base = table_base(data, sections, 0x2ae45a7)
+    expect((resume_base, command_base) == (0x6040e4, 0x60411c), 'adjacent table bases changed')
+    expect(mapped_bytes(data, sections, 0x2ae45ae, 9) == bytes.fromhex('486314914801caffe2'),
+           'command dispatcher no longer indexes the second table relative to its own base')
+    table = mapped_bytes(data, sections, resume_base, command_base - resume_base)
+    actual_targets = [resume_base + word for (word,) in struct.iter_unpack('<i', table)]
+    expect(actual_targets == DISPATCH_TARGETS, 'executor resume table differs')
+
+    first_commands = mapped_bytes(data, sections, command_base, 8)
+    command_targets = [command_base + word for (word,) in struct.iter_unpack('<i', first_commands)]
+    expect(command_targets == [0x2ae45b7, 0x2ae5421], 'wrong targets for first two command words')
+    expect(resume_base + struct.unpack_from('<i', first_commands)[0] == 0x2ae457f and
+           mapped_bytes(data, sections, 0x2ae457b, 5) == bytes.fromhex('ba07000000'),
+           'old slot 14 should land inside MOV EDX,7 when rebased incorrectly')
+
+    arms = [
+        (0x220, 0x2aeaef0), (0x220, 0x2aeaef0), (0x2d0, 0x2ae7fd0),
+        (0x2b8, 0x2ae7fd0), (0x2b8, 0x2ae7fd0), (0x2b8, 0x2ae7fd0),
+        (0x238, 0x2a90a50), (0x240, 0x2ae6d70), (0x278, 0x2ae6d70),
+        (0x220, 0x2ae7fd0), (0x400, 0x2ae7fd0),
+    ]
+    for state, (offset, callee) in enumerate(arms, start=3):
+        verify_resume_arm(data, sections, state, actual_targets[state], offset, callee)
+    expect(mapped_bytes(data, sections, 0x2ae5e59, 10) == bytes.fromhex('b10131c0888b1a020000'),
+           'normal exit or shared state store changed')
+    for pc in (0x2ae65e5, 0x2ae669d, 0x2ae6981, 0x2ae6cd1):
+        expect(mapped_bytes(data, sections, pc, 7) == bytes.fromhex('c6831a02000002'),
+               f'unwind state write changed at {pc:#x}')
 
     calls = [(0x2ae42f5, 0x64e73c0, 0x564d700),
              (0x2ae437a, 0x64e73c8, 0x564cce0),
@@ -112,7 +162,7 @@ def verify(path):
                f'indirect slot mismatch at {source:#x}')
         expect(relative_addend(data, sections, slot) == target,
                f'relative relocation addend mismatch at {slot:#x}')
-    print('Verified 5 FDE extents, 2 direct calls, 3 indirect calls/relative relocations, 16 dispatch entries, and 1 negative control.')
+    print('Verified 5 FDEs, 14 resume entries, 11 poll/return/state-store paths, 4 direct unwind stores, and the separate command table.')
 
 
 if __name__ == '__main__':

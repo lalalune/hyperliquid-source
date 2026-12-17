@@ -27,6 +27,12 @@ PERF_BYTE_LIMIT = 4
 TIMER_TYPE = 0x34
 
 
+def _exact(value, mask, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 class NullObjectError(ValueError):
     """Raised when the routine's object pointer is null."""
 
@@ -70,23 +76,30 @@ def acquire(obj, hooks):
         emit("tls_getter")
     ctx = obj.get("ctx")
     gated = bool(obj.get("flag_nonzero")) and ctx is not None
-    tls_flag = hooks.get("tls_byte", 0) > PERF_BYTE_LIMIT
+    # Both perf fields are single bytes and the type code lives in
+    # r15d, so read each at its native width: 0x100 is the byte 0
+    # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
+    tls_flag = _exact(hooks.get("tls_byte", 0), 0xFF,
+                      "tls_byte") > PERF_BYTE_LIMIT
+    type_code = _exact(obj["type_code"], 0xFFFFFFFF, "type_code")
     # Fast path: gated and the context byte is above the limit.
     # Fallback path: the context and the gate flag are zeroed, so the
     # observe step can never run there; only the TLS flag decides
     # whether the begin/timer path is taken.
-    fast = gated and ctx["byte"] > PERF_BYTE_LIMIT
+    # The context byte is read only on the gated arm.
+    fast = gated and _exact(ctx["byte"], 0xFF,
+                            "context byte") > PERF_BYTE_LIMIT
     observe_allowed = fast
     begin_called = fast or tls_flag
     record = {
         "flag": tls_flag,
         "zero_byte": 0,
-        "type_code": obj["type_code"],
+        "type_code": type_code,
     }
     if begin_called:
         emit("begin", record)
     guard_dispose = False
-    if begin_called and obj["type_code"] == TIMER_TYPE:
+    if begin_called and type_code == TIMER_TYPE:
         first = emit("now")
         emit("lock")
         if first:
@@ -95,7 +108,7 @@ def acquire(obj, hooks):
             if tls_flag:
                 hooks["counter"][0] += elapsed
             if observe_allowed:
-                emit("observe", ctx, obj["type_code"], elapsed)
+                emit("observe", ctx, type_code, elapsed)
             guard_dispose = True
         # A zero first timer result skips the second read, the
         # counter add and the observe call, and leaves the record

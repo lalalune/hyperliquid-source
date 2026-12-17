@@ -61,7 +61,7 @@ Observed behaviour (interpreted from bytes, equal in the three copies unless sta
 | wrapper | Container words `(cap, ptr, head, len)`: `cap == 2^63` is a B-tree `(root, height, len)`; otherwise a ring buffer split into two slices (head wraps by `cap`, empty gives equal pointers). |
 | reserve | `max(2*cap, len+add, 8)`, through the grow helper with the alloc or realloc slot. |
 
-Raw per-instruction rows are in `instructions.tsv`; `functions.tsv` has the byte hash of every body, `btree-layout.tsv` the node offsets (each read offset is checked to appear as a displacement of the iterator bodies), `stage-roles.tsv` the stage callees per copy (copy 3 calls its second stage writer first: `0x53206b0`), and `slots.tsv` the relocated slots.
+Raw per-instruction rows are in `instructions.tsv`; `functions.tsv` has the byte hash of every body, `btree-layout.tsv` the node offsets (each read offset is checked to appear as a displacement of the iterator bodies), `stage-roles.tsv` the stage callees per copy, and `slots.tsv` the relocated slots.
 
 ## Implementation and comparison
 

@@ -1,0 +1,26 @@
+[workspace]
+
+[package]
+name = "listen-bind"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+node115-base = { path = "../../../src/node115-base" }
+tokio = { version = "=1.53.1", features = ["full"] }
+net-utils = { path = "../../../src/net-utils", features = ["async-tcp"] }
+tikv-jemallocator = "=0.6.0"
+
+[[bin]]
+name = "timer"
+path = "src/timer.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 24

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_vecstr_b",
+ "bin_crate": "hl_vsb_bin",
+ "harness_crates": [
+  "hl_vsb_lib",
+  "hl_vsb_bin"
+ ],
+ "codegen_units": "7 for hl_vsb_lib, default otherwise",
+ "global_allocator": "hl_vsb_bin",
+ "description": "vecstr round 5 (b): the cold-branch Clone of Reverse<Result<VecDeque<(K, V)>, BTreeMap<K, V>>> for (String, Option<String>) and (String, String) (the scaffolding copied from rsc5_vecstr_a also instantiates it for (Vec<u8>, Option<String>), (String, Option<Vec<u8>>) and (Vec<u8>, Option<Vec<u8>>), with the bare rr::<Vec<u8>, Option<Vec<u8>>>, five VecDeque::clone fn-pointer pins and extend helpers) in two placements: from a free generic cold function (153-byte shape) and from a generic method of a local trait implemented for BTreeMap<K, V>, which rustc places in the btree::map CGU next to clone_subtree (183-byte shape); plus the cold-branch Clone of Vec<Reverse<Result<VecDeque<(String, String)>, BTreeMap<String, String>>>>. BTreeMap<integer, integer> clones and slice map/fold sums (whose Map<Iter<T>, fn(&T) -> u64> takes the harness fn sq::<T> as a value; no census window credited to this harness names a Map or fn-pointer type) weight the btree and map CGUs, so with codegen-units 7 for the lib Cloned<vec_deque::Iter<T>>::try_fold stays out of line in its own CGU (1210-byte VecDeque<T>::clone) while clone_subtree keeps its 1828/1619-byte shape.",
+ "build_minutes": 1
+}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_n2",
+ "bin_crate": "hl_rsc_b_n2_bin",
+ "harness_crates": [
+  "hl_rsc_b_n2_lib",
+  "hl_rsc_b_n2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc_b_n2_lib",
+ "global_allocator": "hl_rsc_b_n2_bin",
+ "description": "Partition B: Iter::next for [u8; 20]/[u32; 5] keys with [u32; 3] values (layout solved from same-skeleton residual #115 FDEs), BTreeMap::from_iter (bulk_push) over a derive-only 12-variant stand-in enum key (niche values 12/13 seen in #115), and nested BTreeMap<K, BTreeMap<K2, V2>> drop glue (which does not reproduce #115 with the allocator in the binary crate; see rsc_b_m2); codegen-units = 2 for the library.",
+ "build_minutes": 3
+}

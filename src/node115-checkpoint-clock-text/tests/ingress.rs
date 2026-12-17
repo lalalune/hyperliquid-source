@@ -48,10 +48,10 @@ fn unsupported_text_has_no_clock_projection() {
         "2000-01-01T23:60:00",
         "2000-01-01T23:59:61",
         "2000-01-01T00:00:00.",
-        "2000-01-01T00:00:00.1234567890",
+        "2000-01-01T00:00:00.1234567890Z",
         "2000-01-01T00:00:00Z",
         "2000-01-01 00:00:00",
-        "0000-01-01T00:00:00",
+        "0000-02-30T00:00:00",
     ] {
         assert!(parse_checkpoint_clock(text).is_none(), "{text}");
     }
@@ -83,4 +83,36 @@ fn decoded_stage_checks_height_and_updates_both_clocks_together() {
     assert_eq!(&image[0x60..0x78], expected);
     assert_eq!(image[..0x60], before[..0x60]);
     assert_eq!(image[0x78..], before[0x78..]);
+}
+
+#[test]
+fn stages_long_fractions_without_rounding_either_clock() {
+    let mut image = vec![0xa5; 0x27a8];
+    image[0x28..0x30].copy_from_slice(&19_u64.to_le_bytes());
+    let current = "2000-02-29T12:34:56.99999999999";
+    let previous = "2016-12-31T23:59:60.000000001987654321";
+    let original = image.clone();
+    for invalid in [
+        "2016-12-31T23:59:60.0000000012Z",
+        "2016-12-31T23:59:60.000000001２",
+    ] {
+        assert_eq!(
+            stage_decoded_clock_pair(&mut image, 19, current, invalid),
+            Err(ClockIngressError::PreviousClock)
+        );
+        assert_eq!(image, original);
+    }
+    stage_decoded_clock_pair(&mut image, 19, current, previous).unwrap();
+    let expected = [
+        0x00fa_03c4_u32,
+        45_296,
+        999_999_999,
+        0x00fc_16e3,
+        86_399,
+        1_000_000_001,
+    ];
+    let bytes: Vec<_> = expected.into_iter().flat_map(u32::to_le_bytes).collect();
+    assert_eq!(&image[0x60..0x78], bytes);
+    assert_eq!(&image[..0x60], &original[..0x60]);
+    assert_eq!(&image[0x78..], &original[0x78..]);
 }

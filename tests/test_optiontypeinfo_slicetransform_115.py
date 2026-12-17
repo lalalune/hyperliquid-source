@@ -389,6 +389,72 @@ def test_default_init_registers():
           obj_slot["obj"] == "default-slice-transform")
 
 
+def test_exactness_hardening():
+    for make in (lambda: m.build_record(True, 2, 0),
+                 lambda: m.manager(True),
+                 lambda: m.manager(1, functor_ptr=1.0),
+                 lambda: m.Status(code=True),
+                 lambda: m.CountedBase(use=True),
+                 lambda: m.SharedPtr(object(), None),
+                 lambda: m.find_registry(m.Registry(), "key")):
+        try:
+            make()
+        except ValueError:
+            check("non-exact spelling refused", True)
+        else:
+            check("non-exact spelling refused", False)
+    # A bad source member refuses copy_record before out changes.
+    src = _record_with_members()
+    src["+0xb0"] = True
+    out = {"keep": 1}
+    try:
+        m.copy_record(out, src)
+    except ValueError:
+        check("refused copy leaves out untouched", out == {"keep": 1})
+    else:
+        check("refused copy leaves out untouched", False)
+    # False/0.0 members are not the empty member; falsy non-list
+    # buckets refuse; mutated hooks refuse before counts zero.
+    for bad_member in (False, 0.0):
+        src = _record_with_members()
+        src["+0x28"] = bad_member
+        out = {"keep": 1}
+        try:
+            m.copy_record(out, src)
+        except ValueError:
+            check("bool/float member refused, out untouched",
+                  out == {"keep": 1})
+        else:
+            check("bool/float member refused, out untouched", False)
+    for bad_buckets in (False, 0, 0.0, ""):
+        try:
+            m.Registry(buckets=bad_buckets)
+        except ValueError:
+            check("falsy non-list buckets refused", True)
+        else:
+            check("falsy non-list buckets refused", False)
+    check("empty registry still constructs",
+          m.Registry().buckets == [] and m.Registry(buckets=[]).buckets == [])
+    counted = m.CountedBase(use=1, weak=1)
+    counted.dispose = "bad"
+    try:
+        counted.release(True, lambda c: None)
+    except ValueError:
+        check("mutated hook refused before counts zero",
+              (counted.use, counted.weak) == (1, 1))
+    else:
+        check("mutated hook refused before counts zero", False)
+    # Cyclic parent registry refuses instead of recursing.
+    reg = m.Registry()
+    reg.parent = reg
+    try:
+        m.find_registry(reg, b"x")
+    except ValueError:
+        check("cyclic registry refused", True)
+    else:
+        check("cyclic registry refused", False)
+
+
 def main():
     test_builder_layout()
     test_builder_temp_cleanup_noop()
@@ -412,6 +478,7 @@ def main():
     test_find_parent_recursion()
     test_find_miss_returns_none()
     test_default_init_registers()
+    test_exactness_hardening()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0

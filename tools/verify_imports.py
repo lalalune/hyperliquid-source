@@ -29,31 +29,62 @@ def _unique_object(pairs):
     return result
 
 
+def _contained_path(root, relative):
+    path = Path(relative)
+    if path.is_absolute() or path.drive or path.anchor or '..' in path.parts:
+        raise ValueError(f'Manifest path escapes repository root: {relative}')
+    resolved = (root / path).resolve()
+    if resolved == root or not resolved.is_relative_to(root):
+        raise ValueError(f'Manifest path escapes repository root: {relative}')
+    return resolved
+
+
 def _load(root, name):
-    path = root / 'provenance' / name
+    path = _contained_path(root, f'provenance/{name}')
     if not path.is_file():
         raise ValueError(f'Missing manifest: provenance/{name}')
     return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
 
 
 def verify(root):
+    root = Path(root).resolve()
     manifest = _load(root, 'imports.json')
     if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
         raise ValueError('Invalid import manifest')
-    if any(not isinstance(item, dict) or 'path' not in item for item in manifest['files']):
+    if any(not isinstance(item, dict) or 'path' not in item
+           or not isinstance(item['path'], str) or not item['path']
+           for item in manifest['files']):
         raise ValueError('Invalid import manifest record')
-    paths = [item['path'] for item in manifest['files']]
-    if len(set(paths)) != len(paths):
-        raise ValueError('Duplicate path in imports manifest')
+    resolved_files = []
+    seen_files = set()
     for item in manifest['files']:
-        check(root / item['path'], item)
+        target = _contained_path(root, item['path'])
+        if target in seen_files:
+            raise ValueError('Duplicate path in imports manifest')
+        seen_files.add(target)
+        resolved_files.append((target, item))
+    for target, item in resolved_files:
+        check(target, item)
     sources = _load(root, 'sources.json')
     if not isinstance(sources, dict) or not isinstance(sources.get('repositories'), list):
         raise ValueError('Invalid sources manifest')
+    resolved_sources = []
+    seen_sources = set()
     for repo in sources['repositories']:
-        if not isinstance(repo, dict) or 'path' not in repo or 'commit' not in repo:
+        if (not isinstance(repo, dict) or 'path' not in repo or 'commit' not in repo
+                or not isinstance(repo['path'], str) or not repo['path']
+                or os.path.normpath(repo['path']) == '.'):
             raise ValueError('Invalid source repository record')
-        if not (root / repo['path'] / '.git').exists():
+        target = _contained_path(root, repo['path'])
+        if target in seen_sources:
+            raise ValueError('Duplicate path in sources manifest')
+        seen_sources.add(target)
+        resolved_sources.append((target, repo))
+    for target, repo in resolved_sources:
+        git_entry = target / '.git'
+        if os.path.lexists(git_entry) and not git_entry.resolve().is_relative_to(target):
+            raise ValueError(f'Manifest path escapes repository root: {repo["path"]}')
+        if not git_entry.exists():
             raise ValueError(f'Missing pinned source: {repo["path"]}; {SETUP}')
         if git(root, repo['path'], 'rev-parse', 'HEAD') != repo['commit']:
             raise ValueError(f"Source commit mismatch: {repo['path']}")

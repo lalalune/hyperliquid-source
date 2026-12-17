@@ -48,3 +48,30 @@ it release the old array?
   rust/Ghidra providers (pre-existing). The model and its tests
   are Python only and were run under plain python3 (pytest is not
   installed on this VM).
+
+## RE-001 follow-up for #3906 — restore on failed allocation
+
+The [find-or-insert packet](../RE-001-hash-find-insert-115/) identifies the
+previously unknown third argument for the sole direct call. At 0x5f0e78a
+the caller saves the qword at table +0x28 to stack +0x10 before calling
+`_M_need_rehash`. At 0x5f0e7d8 it passes the address of this snapshot in
+RDX. Rehash keeps the pointer in R12 from 0x5f0e541 until 0x5f0e566, when
+the successful allocation result replaces it.
+
+At LSDA 0x414a94, the first call-site entry starts at offset 0x39 with
+length 0xd7 and landing offset 0x110. It includes operator new at
+0x5f0e559 and both size throws at 0x5f0e626 and 0x5f0e62b. On these
+paths the handler reads through R12 at 0x5f0e63c, restores table +0x28
+and rethrows. The head detach at 0x5f0e576 has yet to run. The caller's
+LSDA at 0x414ab0 routes both the policy call and rehash to 0x5f0e84e
+for sized deletion of the pending 40-byte node. A policy exception alone
+bypasses the callee's restore. A hardware division fault at 0x5f0e5ad
+occurs after detach and does not enter this C++ catch path.
+
+Run `python3 -B tests/test_hash_table_find_insert_115.py` to verify both
+exception tables, the save and restore instructions against the pinned
+artifact, and the shared model across failure and retry. The qword's
+policy meaning, native deallocation and possible throws after allocation
+remain outside the reconstruction. Integer and cycle checks constrain
+Python model inputs only. The original records preserve the uncertainty
+of the isolated rehash analysis.

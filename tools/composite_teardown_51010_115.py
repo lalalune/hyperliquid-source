@@ -56,6 +56,64 @@ ELEMENT_STRIDE = 0x30
 DELETE_CALLEE = 0x63F0D80
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only).
+
+    An int subclass is refused, not merely a bool: its
+    arithmetic can lie (an ``__and__`` returning 0 would mask
+    every capacity and size to zero), so only the exact int
+    shape the binary's qword slots can hold is read."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _identity(name, value):
+    """Read an opaque pointer identity: None (null) or an
+    exact non-empty str. Anything else (42, True, "", a str
+    subclass with lying equality) cannot be a slot value."""
+    if value is None:
+        return None
+    if type(value) is not str or not value:
+        raise ValueError("%s is not a pointer identity: %r"
+                         % (name, value))
+    return value
+
+
+def _string_plan(name, value):
+    """Snapshot one array slot into delete sizes (None = inline).
+
+    The slot must be an exact list/tuple of exact StringField;
+    a dict/str/set/generator would alias keys, characters or
+    iteration instead of elements. Each element's inline flag
+    must be an exact bool. A heap element's pointer identity
+    and capacity are read; an inline element's pointer and
+    capacity slots are never read by the binary and stay
+    unread here."""
+    if type(value) is not list and type(value) is not tuple:
+        raise ValueError("%s is not an element array: %r"
+                         % (name, value))
+    plan = []
+    for field in tuple(value):
+        if type(field) is not StringField:
+            raise ValueError("%s element is not a StringField: %r"
+                             % (name, field))
+        inline = field.inline
+        if type(inline) is not bool:
+            raise ValueError("%s inline flag is not a bool: %r"
+                             % (name, inline))
+        if inline:
+            plan.append(None)
+        else:
+            plan.append((_identity(name + " pointer", field.pointer),
+                         (_qword(name + " capacity", field.capacity)
+                          + 1) & MASK64))
+    return plan
+
+
 class StringField:
     """One 32-byte string field: pointer, capacity, inline flag.
 
@@ -79,6 +137,15 @@ class CompositeObject:
                  second_buffer_size=None, head_count=0,
                  ptr_begin=None, ptr_end=None, ptr_cap_size=None):
         self.member = member
+        # Snapshot exact arrays only: list() on a dict/str/set
+        # would alias keys/characters/members as elements.
+        # Element and scalar shapes are validated at teardown
+        # time, so a refused object can be corrected and retried.
+        for name, array in (("first", first), ("second", second)):
+            if (array is not None and type(array) is not list
+                    and type(array) is not tuple):
+                raise ValueError("%s is not an element array: %r"
+                                 % (name, array))
         self.first = list(first) if first is not None else []
         self.first_count = len(self.first)
         self.second = list(second) if second is not None else []
@@ -106,38 +173,59 @@ def teardown_composite(obj):
     with no null check; a nonzero first count with no first
     buffer, or a second buffer size without a second buffer,
     likewise raises instead of inventing a layout."""
-    if obj is None:
-        raise ValueError("null object")
+    if type(obj) is not CompositeObject:
+        raise ValueError("null object" if obj is None
+                         else "not a CompositeObject: %r" % (obj,))
+    # Read every slot exactly once and validate everything
+    # that can refuse before the first event or mutation, so
+    # a shape-blind post-construction assignment (or a lying
+    # subclass value) cannot half-tear-down the object.
+    # Inline pointer/capacity slots and the null-begin
+    # ptr_cap_size stay unread, as in the binary.
+    member = _identity("member", obj.member)
+    first_plan = _string_plan("first", obj.first)
+    first_count = _qword("first_count", obj.first_count)
+    if first_count != len(first_plan):
+        raise ValueError("first count does not match first array")
+    second_plan = _string_plan("second", obj.second)
+    second_buffer_size = obj.second_buffer_size
+    if second_buffer_size is not None:
+        second_buffer_size = _qword("second_buffer_size",
+                                    second_buffer_size)
+    head_count = _qword("head_count", obj.head_count)
+    ptr_begin = _identity("ptr_begin", obj.ptr_begin)
+    ptr_end = _identity("ptr_end", obj.ptr_end)
+    ptr_cap_size = (_qword("ptr_cap_size", obj.ptr_cap_size)
+                    if ptr_begin is not None else None)
     events = []
     # Phase 1: member.
-    if obj.member is not None:
-        events.append(("destroy", obj.member))
-        events.append(("delete", obj.member, MEMBER_DELETE_SIZE))
+    if member is not None:
+        events.append(("destroy", member))
+        events.append(("delete", member, MEMBER_DELETE_SIZE))
     # Phase 2: first array, backwards, count written to zero.
-    if obj.first_count != len(obj.first):
-        raise ValueError("first count does not match first array")
-    for field in reversed(obj.first):
-        if not field.inline:
-            events.append(("delete", field.pointer, field.capacity + 1))
-    obj.first_count = 0
+    for entry in reversed(first_plan):
+        if entry is not None:
+            events.append(("delete", entry[0], entry[1]))
+    if first_count:
+        obj.first_count = 0
     # Phase 3: second array, forwards, then reset end to begin.
-    for field in obj.second:
-        if not field.inline:
-            events.append(("delete", field.pointer, field.capacity + 1))
+    for entry in second_plan:
+        if entry is not None:
+            events.append(("delete", entry[0], entry[1]))
     obj.second_end_reset = True
     # Phase 4: post-reset re-walk, vacuous by construction.
     events.append(("rewalk_vacuous",))
     # Phase 5: second-array buffer.
-    if obj.second_buffer_size is not None:
-        events.append(("delete", "second_buffer", obj.second_buffer_size))
+    if second_buffer_size is not None:
+        events.append(("delete", "second_buffer", second_buffer_size))
     # Phase 6: head count.
-    if obj.head_count != 0:
+    if head_count != 0:
         obj.head_count = 0
         events.append(("zero", "head_count"))
     # Phase 7: pointer vector; end reset precedes the null check.
-    if obj.ptr_end != obj.ptr_begin:
-        obj.ptr_end = obj.ptr_begin
+    if ptr_end != ptr_begin:
+        obj.ptr_end = ptr_begin
         events.append(("reset", "ptr_end"))
-    if obj.ptr_begin is not None:
-        events.append(("tail_delete", obj.ptr_begin, obj.ptr_cap_size))
+    if ptr_begin is not None:
+        events.append(("tail_delete", ptr_begin, ptr_cap_size))
     return events

@@ -1,0 +1,13 @@
+{
+ "name": "rsc2_a1_ins2",
+ "bin_crate": "hl_rsc2_a1_ins2_bin",
+ "harness_crates": [
+  "hl_rsc2_a1_ins2_lib",
+  "hl_rsc2_a1_ins2_lib2",
+  "hl_rsc2_a1_ins2_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a1_ins2_lib and hl_rsc2_a1_ins2_lib2",
+ "global_allocator": "hl_rsc2_a1_ins2_bin",
+ "description": "Partition A1 insert layouts, second round: BTreeMap/BTreeSet insert, entry().or_insert (lib) plus remove, clone, from_iter and IntoIter::next (lib2) for niche-bearing 16-byte keys passed by pointer (key first in VacantEntry) and (u64, bool) / [u32; 3] keys with Vec<[u64; N]> values, as read from the #115 insert_entry bodies that rsc2_a1_ins did not reproduce. Instantiated through fn pointers.",
+ "build_minutes": 2
+}

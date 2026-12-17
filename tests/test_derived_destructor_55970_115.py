@@ -88,3 +88,148 @@ def test_null_vector_with_elements_is_an_error():
     except ValueError:
         return
     raise AssertionError("expected ValueError")
+
+
+def test_fields_read_at_native_width():
+    # Ref halves are dwords: strong 2**32+1 releases to 0 and
+    # destroys; weak 2**32+1 packs as weak 1.
+    r = Ref("wide", strong=(1 << 32) + 1, weak=(1 << 32) + 1)
+    assert r.packed == 0x100000001
+    obj = complete_destroy(Obj((False, [], True), ptr38=r))
+    assert obj.frees == [("destroy", "wide")]
+    # Heap capacity and buffer_size are qwords; short capacity and
+    # null-vector buffer_size stay unread.
+    obj = complete_destroy(Obj((True, [(True, (1 << 64) + 7),
+                                        (True, -1), (False, True)],
+                                (1 << 64) + 64)))
+    assert obj.frees == [("elem", 0, 8), ("elem", 1, 0), ("buffer", 64)]
+    for bad in (Ref("b", strong=True),):
+        try:
+            complete_destroy(Obj((False, [], 0), ptr38=bad))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool strong accepted")
+
+
+def test_repeated_release_decrements_stored_count():
+    frees = []
+    r = Ref("x", strong=2, weak=0)
+    r.release(frees)
+    assert frees == [] and r.packed == 1 and r.strong == 1
+    r.release(frees)
+    assert frees == [("destroy", "x")]
+    r.release(frees)
+    assert frees == [("destroy", "x")]
+    frees = []
+    r = Ref("y", strong=1)
+    r.release(frees)
+    r.release(frees)
+    assert frees == [("destroy", "y")]
+    frees = []
+    r = Ref("s", strong=1, weak=1)
+    r.release(frees)
+    r.release(frees)
+    assert frees == [("destroy", "s")]
+
+
+def test_bool_buffer_size_refusal_appends_no_frees():
+    obj = Obj((True, [(True, 7)], True))
+    try:
+        complete_destroy(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool buffer_size accepted")
+    assert obj.frees == []
+
+
+def test_release_updates_weak_half_after_destroy():
+    # 0x5d350c0 branches to 0x5d35070 on the last strong reference.
+    # The packed (1,1) case clears both words before the callback.
+    for weak in (0, 1, 2, 0xFFFFFFFF, (1 << 32) + 2):
+        ref = Ref("node", 1, weak)
+        seen = []
+
+        class Trace(list):
+            def append(self, event):
+                seen.append((ref.strong, ref.weak))
+                super().append(event)
+
+        trace = Trace()
+        ref.release(trace)
+        before = weak & 0xFFFFFFFF
+        assert trace == [("destroy", "node")]
+        assert seen == [(0, 0 if before == 1 else before)]
+        assert ref.weak == (before - 1) & 0xFFFFFFFF
+        assert ref.packed == ref.weak << 32
+        assert ref.deleted == (before == 1)
+
+
+def test_exact_shapes_and_validate_before_destroying():
+    class VecTuple(tuple):
+        pass
+
+    class ElemList(list):
+        pass
+
+    class IntSubclass(int):
+        pass
+
+    def refused(obj, *refs):
+        try:
+            complete_destroy(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed object accepted: %r"
+                                 % (obj.vec,))
+        # Nothing was destroyed or recorded on the way to refusal.
+        assert obj.frees == [] and obj.vptr is None
+        assert not obj.self_freed
+        for ref in refs:
+            assert not ref.destroyed and not ref.deleted
+
+    good_vec = (True, [(True, 7)], 32)
+    # A malformed vector must not leave the derived ref destroyed.
+    r38 = Ref("r38", strong=1)
+    refused(Obj((True, [(True, 7)], True), ptr38=r38), r38)
+    r38 = Ref("r38", strong=1)
+    refused(Obj((1, [(True, 7)], 32), ptr38=r38), r38)
+    # A malformed middle ref must not leave the derived ref destroyed.
+    r38, r28 = Ref("r38", strong=1), Ref("r28", strong=True)
+    refused(Obj(good_vec, ptr28=r28, ptr38=r38), r38, r28)
+    # Container aliases: subclass triple/list, dict/generator
+    # elements, list element pairs, int flag spellings.
+    for vec in (VecTuple(good_vec),
+                [True, [(True, 7)], 32],
+                (True, ElemList([(True, 7)]), 32),
+                (True, {(True, 7): 1}, 32),
+                (True, (e for e in [(True, 7)]), 32),
+                (True, [[True, 7]], 32),
+                (True, [(1, 7)], 32),
+                (True, [(0, 7)], 32),
+                (True, [(True, IntSubclass(7))], 32),
+                (False, {}, 0),
+                (0, [], 0)):
+        r38 = Ref("r38", strong=1)
+        refused(Obj(vec, ptr38=r38), r38)
+    # Ref fields: non-Ref, int-subclass counts, junk name.
+    for bad in (object(), Ref("b", strong=IntSubclass(1)),
+                Ref(7, strong=1)):
+        obj = Obj(good_vec, ptr38=bad)
+        try:
+            complete_destroy(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed ref accepted")
+        assert obj.frees == [] and obj.vptr is None
+    # Unread arms stay unread; a valid walk is unchanged.
+    r38 = Ref("r38", strong=1, weak=1)
+    obj = deleting_destroy(Obj(
+        (True, [(False, "junk"), (True, 7)], 32), ptr38=r38))
+    assert obj.frees == [("destroy", "r38"), ("elem", 1, 8),
+                         ("buffer", 32), ("self", 0x48)]
+    obj = complete_destroy(Obj((False, [], "junk")))
+    assert obj.frees == [] and obj.vptr == BASE_VPTR

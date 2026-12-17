@@ -1,0 +1,115 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+3.14.8 (main, Oct  3 2026, 01:04:31) [Clang 22.1.3 ] 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1  work/main8266-registry.json
+fca2e82699afbabbfa3cfd44362c61bdb6fe05850a799606e8965c5c5de5141d  research/work-items/RE-002-node115-rust-vendor-wave6-census/w6_tokio_1531_deep/Cargo.lock
+7d3680060754d3b9a01b74776e783735ea40f9cd25d6fcdcd687cc0f263626a5  work/park-relock/Cargo.lock
+7d3680060754d3b9a01b74776e783735ea40f9cd25d6fcdcd687cc0f263626a5  research/work-items/RE-002-node115-tokio-runtime-link/probe/Cargo.lock
+Independent offline regeneration from w6_tokio_1531_deep lock
+parkprobe v0.0.0 (work/park-relock)
+├── tikv-jemallocator v0.6.0
+│   ├── libc v0.2.191
+│   └── tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+│       └── libc v0.2.191
+│       [build-dependencies]
+│       └── cc v1.12.0
+│           ├── find-msvc-tools v0.1.16
+│           └── shlex v2.0.1
+└── tokio v1.53.1
+    ├── bytes v1.11.1
+    ├── libc v0.2.191
+    ├── mio v1.2.5
+    │   └── libc v0.2.191
+    ├── parking_lot v0.12.5
+    │   ├── lock_api v0.4.14
+    │   │   └── scopeguard v1.2.0
+    │   └── parking_lot_core v0.9.12
+    │       ├── cfg-if v1.0.5
+    │       ├── libc v0.2.191
+    │       └── smallvec v1.13.2
+    ├── pin-project-lite v0.2.18
+    ├── signal-hook-registry v1.4.8
+    │   ├── errno v0.3.15
+    │   │   └── libc v0.2.191
+    │   └── libc v0.2.191
+    ├── socket2 v0.6.5
+    │   └── libc v0.2.191
+    └── tokio-macros v2.7.2 (proc-macro)
+        ├── proc-macro2 v1.0.107
+        │   └── unicode-ident v1.0.27
+        ├── quote v1.0.47
+        │   └── proc-macro2 v1.0.107 (*)
+        └── syn v3.0.10
+            ├── proc-macro2 v1.0.107 (*)
+            ├── quote v1.0.47 (*)
+            └── unicode-ident v1.0.27
+Clean offline locked one-job build
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.16
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling parking_lot_core v0.9.12
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling smallvec v1.13.2
+   Compiling cfg-if v1.0.5
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.8
+   Compiling tokio-macros v2.7.2
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling bytes v1.11.1
+   Compiling pin-project-lite v0.2.18
+   Compiling tokio v1.53.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling parkprobe v0.0.0 (research/work-items/RE-002-node115-tokio-runtime-link/probe)
+    Finished `release` profile [optimized] target(s) in 3m 56s
+Initial comparison preceding the extra table control and future candidate scan
+55b5020b951a65bf86c561c1b646743d22627aa543c01468e9b08676e3d149a5  work/park-before-extra.py
+afcd32e1d91d07eb97cbe7ce80ac7a35c59eda8c62743d536c7c6561305d9d3c linked-code.bin
+5bd8684ab731703e3cf4373eba0b61e9ed7bfd74df105e67d27cf5273dbfb20a linked-text.bin
+741b8c484bd1f3e9689d3fd86571bf28c1e04e66219c781904358466e5371489 linked-comparison.json
+With further negative controls and future candidate scan
+f628128b2a58c209e60de58bafc97a3f492664b1d499327a744b636455401629  research/work-items/RE-002-node115-tokio-runtime-link/rebuild.py
+afcd32e1d91d07eb97cbe7ce80ac7a35c59eda8c62743d536c7c6561305d9d3c linked-code.bin
+5bd8684ab731703e3cf4373eba0b61e9ed7bfd74df105e67d27cf5273dbfb20a linked-text.bin
+65e6e920f51aff990a7693558350d9bfd7c3e6b5a3efa280d6cd2b3390f90961 linked-comparison.json
+Cold locked build replay
+afcd32e1d91d07eb97cbe7ce80ac7a35c59eda8c62743d536c7c6561305d9d3c linked-code.bin
+5bd8684ab731703e3cf4373eba0b61e9ed7bfd74df105e67d27cf5273dbfb20a linked-text.bin
+65e6e920f51aff990a7693558350d9bfd7c3e6b5a3efa280d6cd2b3390f90961 linked-comparison.json
+records 27
+fields 200 negatives 201
+new 6
+node115-tokio-runtime-5cfc6f0 rust-core _ZN4core3ops8function6FnOnce9call_once
+node115-tokio-runtime-5cfc7e0 rust-core _ZN4core3ptr161drop_in_place$LT$tokio..runtime..schedul
+node115-tokio-runtime-5cfcae0 rust-core _ZN4core3ptr99drop_in_place$LT$alloc..boxed..Box$LT$tok
+node115-tokio-runtime-5cfd5e0 vendored-crates _ZN5tokio7runtime4park10drop_waker
+node115-tokio-runtime-5cfdce0 vendored-crates _ZN5tokio7runtime4park5clone
+node115-tokio-runtime-5cfe1f0 rust-alloc _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core.
+previously_covered 1
+fields 3 negatives 3
+new 0
+node115-w20-unattributed-b-5cfc750 rust-core _ZN4core3ptr154drop_in_place$LT$alloc..boxed..Box$LT$dy
+0x5cfc2a0 0x5cfc310 112 1 15
+0x5cfc6f0 0x5cfd6a0 4016 16 119
+0x5cfd8c0 0x5cfdd00 1088 4 45
+0x5cfe0f0 0x5cfe520 1072 5 25
+0x5cfe870 0x5cfeb40 720 2 15
+errors {'unix': 105666304, 'candidates': [105664880, 105665824], 'pos': 105665824, 'drop': 97374848, 'debug': 97146384, 'alternative_sha256': '6bd8ac5d4702620c57a753fab9704625de8dc6908f98b075efc919d6c2ed8366', 'other_rejected': [[105664880, 97348208, '83c69208bd0ce79cc4365bb2ea31f85c450aeb4921a7ee2ba0c0e96dfb463ce8']]}
+coordinates [['src/runtime/scheduler/multi_thread/worker.rs', 557, 25, [105671560]], ['src/runtime/scheduler/multi_thread/worker.rs', 1356, 49, [105671608]], ['src/runtime/scheduler/current_thread/mod.rs', 916, 36, [105672240]], ['src/runtime/io/scheduled_io.rs', 524, 42, [105672712]]]
+TLS {'index': 80, 'memsz': 4480, 'alignment': 16, 'value_sha256': '356e1ec87f9f054aa60ef6d8a19f65327c4a85fb28def313bf8cd05e6b23b1a8', 'input': '488b1d00000000', 'relaxed': '48c7c3d0eeffff', 'alternate': '48c7c3d8eeffff'}

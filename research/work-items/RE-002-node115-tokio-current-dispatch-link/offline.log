@@ -1,0 +1,39 @@
+RE-002 node #115 Tokio current-thread dispatch with inline cleanup
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils) 2.47
+Compiler objects
+f22ecaf99bd01e14a9e588e4b997b4c48aca695a19ecdb2c19b472c2ada49e5a  work/sf69/canon-a/sizeprobe.sizeprobe.eb713eb65ac12a7a-cgu.12.rcgu.o
+f22ecaf99bd01e14a9e588e4b997b4c48aca695a19ecdb2c19b472c2ada49e5a  work/sf69/canon-b/sizeprobe.sizeprobe.eb713eb65ac12a7a-cgu.12.rcgu.o
+Replay output
+First offline replay
+ef25fdd4776bf56553fec6997cf86d7436a5e26732e9716a5ea964a5fab5e957 linked-code.bin
+8c730e912b8fd90f45ab999f75bead7819b2283c755d7f68f4313b5202e17e3e linked-comparison.json
+Second offline replay
+ef25fdd4776bf56553fec6997cf86d7436a5e26732e9716a5ea964a5fab5e957 linked-code.bin
+8c730e912b8fd90f45ab999f75bead7819b2283c755d7f68f4313b5202e17e3e linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch pairs 14 constructors 28
+new 0x2b3f5d0 0x2b3f6dd 239 to 269 fields 8
+new 0x2b3f6e0 0x2b3f7ed 238 to 269 fields 8
+new 0x2b3f7f0 0x2b3f8fd 238 to 269 fields 8
+new 0x2b3f900 0x2b3fa0d 238 to 269 fields 8
+new 0x2b3fa10 0x2b3fb1d 238 to 269 fields 8
+new 0x2b3fb20 0x2b3fc2d 238 to 269 fields 8
+new 0x2b3fc30 0x2b3fd3d 238 to 269 fields 8
+new 0x2b3fd40 0x2b3fe4d 238 to 269 fields 8
+new 0x2b3fe50 0x2b3ff5d 238 to 269 fields 8
+new 0x2b3ff60 0x2b4006d 238 to 269 fields 8
+new 0x2b40070 0x2b4017d 238 to 269 fields 8
+new 0x2b40180 0x2b4028d 238 to 269 fields 8
+new 0x2b40290 0x2b4039d 238 to 269 fields 8
+new 0x2b403a0 0x2b404ad 238 to 269 fields 8
+new 14 unlinked 3333 linked 3766 different 0
+Shifted fields 112 changed bytes 117 alternatives 378 changed bytes 733
+Single-bit failures 3766

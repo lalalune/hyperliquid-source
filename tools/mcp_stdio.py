@@ -43,9 +43,15 @@ class JsonLineReader:
             if isinstance(line, OSError):
                 raise RuntimeError('REA stdio pipe read failed') from line
             value = json.loads(line)
-            if value.get('id') == request_id:
+            if not isinstance(value, dict):
+                raise RuntimeError('REA stdio server sent a non-object JSON frame')
+            # JSON true and 1.0 both compare equal to request id 1 in
+            # Python; only an id of the same type is this response.
+            if type(value.get('id')) is type(request_id) and value.get('id') == request_id:
                 if 'error' in value:
                     raise RuntimeError(value['error'])
+                if 'result' not in value:
+                    raise RuntimeError('REA stdio response has neither result nor error')
                 return value['result']
         raise RuntimeError('REA stdio handshake deadline exceeded')
 

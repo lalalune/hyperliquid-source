@@ -1,0 +1,272 @@
+#115 acquisition, first build
++ python3 -B research/work-items/RE-012-node115-ip-admission/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 568, 'raw_equal_bytes': 495, 'relocation_bytes': 76, 'non_relocation_bytes': 492, 'equal_non_relocation_bytes': 492, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+28 calls, 3 instruction and 2 displacement mutation controls passed
+Extent differences: [('0x47710e0', 689, 1402), ('0x4774c50', 549, 603), ('0x47849c0', 1973, 825), ('0x476c260', 682, 851), ('0x154ce40', 742, 416), ('0x1629690', 264, 261), ('0x5ce5310', 1070, 988)]
++ python3 -B -m unittest discover -s tests -p 'test_*transport*115.py'
+...............................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 223 tests in 135.383s
+
+OK
+
+#115 acquisition, second build
+    Finished `release` profile [optimized] target(s) in 10m 54s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 568, 'raw_equal_bytes': 495, 'relocation_bytes': 76, 'non_relocation_bytes': 492, 'equal_non_relocation_bytes': 492, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+28 calls, 3 instruction and 2 displacement mutation controls passed
+Extent differences: [('0x47710e0', 689, 1402), ('0x4774c50', 549, 603), ('0x47849c0', 1973, 825), ('0x476c260', 682, 851), ('0x154ce40', 742, 416), ('0x1629690', 264, 261), ('0x5ce5310', 1070, 988)]
+
+Default and all-features test results, debug and release
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11m 06s
+     Running unittests src/lib.rs (work/transport115/check/debug/deps/net_utils-816c5f70636f3fb2)
+running 6 tests
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/transport115/check/debug/deps/lz4_block_bytes-da50bdb8010e7142)
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/transport115/check/debug/deps/stream_protocols-18b96ca4bebb57df)
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/transport115/check/debug/deps/tcp_polls-7bac3d2ec40c97e6)
+running 1 test
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/transport_integration.rs (work/transport115/check/debug/deps/transport_integration-fd0d053f28581394)
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 44s
+     Running unittests src/lib.rs (work/transport115/check/debug/deps/net_utils-88b0c6e89ef6d3d2)
+running 10 tests
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test tcp::asynchronous::reporting::tests::traffic_order_is_stable_across_the_two_sort_paths ... ok
+test tcp::asynchronous::tests::snapshot_advances_baseline_even_when_the_count_moves_backwards ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/transport115/check/debug/deps/lz4_block_bytes-4f3315c00babbc2c)
+running 2 tests
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/transport115/check/debug/deps/stream_protocols-5096f841cfe0035a)
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/transport115/check/debug/deps/tcp_polls-ed5f0514b8651da1)
+running 6 tests
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/transport_integration.rs (work/transport115/check/debug/deps/transport_integration-0f3e46f552d4520e)
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+    Finished `release` profile [optimized] target(s) in 2m 24s
+     Running unittests src/lib.rs (work/transport115/check/release/deps/net_utils-f28e6605c5479cd3)
+running 10 tests
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test tcp::asynchronous::tests::snapshot_advances_baseline_even_when_the_count_moves_backwards ... ok
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test tcp::asynchronous::reporting::tests::traffic_order_is_stable_across_the_two_sort_paths ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/transport115/check/release/deps/lz4_block_bytes-4a04080aa8c3e6d0)
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/transport115/check/release/deps/stream_protocols-1628248b147318b2)
+running 2 tests
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/transport115/check/release/deps/tcp_polls-30b831f0081bef16)
+running 6 tests
+test asynchronous::early_eof_and_cancellation_retain_the_request ... ok
+test asynchronous::prefix_admission_and_lz4_accounting_are_separate ... ok
+test asynchronous::suspended_header_preserves_progress_and_charges_only_once ... ok
+test asynchronous::truncated_payload_stops_after_the_first_requested_chunk ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/transport_integration.rs (work/transport115/check/release/deps/transport_integration-75b4425083716210)
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.23s
+
+Node runtime, gossip_rpc unit filter
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+Node runtime, gossip_rpc integration target
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.93s
+     Running tests/gossip_rpc.rs (work/transport115/check/debug/deps/gossip_rpc-6658b119549b3155)
+running 8 tests
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test response_caps_and_request_wire_limit ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test timeout_link_and_successor_are_independent ... ok
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+Static tests
++ python3 -B -m unittest discover -s tests -p 'test_*permit*static.py'
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 127.734s
+
+OK
++ python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 11.111s
+
+OK
+
+Frozen LZ4 failure before dependency refresh
+    Blocking waiting for file lock on package cache
+error: cannot update the lock file ./research/work-items/transport-lz4-compress-driver-115/reference/Cargo.lock because --frozen was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --frozen flag and use --offline instead.
+
+LZ4 original baseline with baseline.lock
+{
+  "changed_driver_outputs": {
+    "change_match_end_seed": 37,
+    "omit_backward_extension": 86,
+    "single_byte_probe_step": 67
+  },
+  "first_differences": [
+    {
+      "actual_sha256": "5f4d0b8d5622858674765e92d3b5b6fecc62b82c17ee6d45507f17ab741d1e36",
+      "expected_sha256": "7015a3086efb1bdef9525db4eda75d73b15790d4ae0c17beba0a9b16df8aa5c4",
+      "input_bytes": 270,
+      "row": 81
+    },
+    {
+      "actual_sha256": "d34078a49bb7f00b0099aa9176fa7af92f3af3ebdea570e988b75061e5a8a66d",
+      "expected_sha256": "5b12e21b1616efefc3c671d9d3706cfe2591784c553b6c4bc54cc2b67892ac16",
+      "input_bytes": 270,
+      "row": 82
+    }
+  ],
+  "input_sha256": "e3a66e275375263ae3f4dabc7d0f0a0bd2a4538892bd9ea26d4c66d6b884fbf2",
+  "mismatches": {
+    "large": 4,
+    "small": 69
+  },
+  "reference_sha256": "38b0d90433ff761f77d644b93ab1d8d7ef05c56dbc333f3e9aee5490273dcb46",
+  "rows": 182,
+  "table_cases": {
+    "large": 16,
+    "small": 166
+  }
+}
+
+LZ4 current build
+{
+  "changed_driver_outputs": {
+    "change_match_end_seed": 37,
+    "omit_backward_extension": 86,
+    "single_byte_probe_step": 67
+  },
+  "first_differences": [],
+  "input_sha256": "e3a66e275375263ae3f4dabc7d0f0a0bd2a4538892bd9ea26d4c66d6b884fbf2",
+  "mismatches": {
+    "large": 0,
+    "small": 0
+  },
+  "reference_sha256": "38b0d90433ff761f77d644b93ab1d8d7ef05c56dbc333f3e9aee5490273dcb46",
+  "rows": 182,
+  "table_cases": {
+    "large": 16,
+    "small": 166
+  }
+}
+
+TCP poll comparison with the updated lockfile
+    Finished `release` profile [optimized] target(s) in 15m 24s
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
+
+First-party census after concurrent edits
+...
+----------------------------------------------------------------------
+Ran 3 tests in 6.880s
+
+OK
+
+Catalogue tests
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 482.750s
+
+OK
+
+Catalogue regeneration and check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

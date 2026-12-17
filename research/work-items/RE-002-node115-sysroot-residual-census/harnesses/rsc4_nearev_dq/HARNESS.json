@@ -1,0 +1,17 @@
+{
+ "name": "rsc4_nearev_dq",
+ "bin_crate": "hl_r4ndq_bin",
+ "harness_crates": [
+  "hl_r4ndq_p1",
+  "hl_r4ndq_p2",
+  "hl_r4ndq_p16",
+  "hl_r4ndq_q1",
+  "hl_r4ndq_q2",
+  "hl_r4ndq_q16",
+  "hl_r4ndq_bin"
+ ],
+ "codegen_units": "hl_r4ndq_p1 1; hl_r4ndq_p2 2; hl_r4ndq_p16 default (16); hl_r4ndq_q1 1; hl_r4ndq_q2 2; hl_r4ndq_q16 default (16)",
+ "global_allocator": "hl_r4ndq_bin",
+ "description": "nearev round 4: VecDeque<T>::insert_mut over rsc2_c_dq's repr(C) stand-ins B32/B48/B56/B96 holding BTreeMap<K, V> (K, V the registered callee windows' representatives), with drop_in_place::<BTreeMap<K, V>> taken as a fn pointer; crates p1/p2/p16 (codegen-units 1/2/16) leave dying_next to inline (730/845-byte BTreeMap drops), crates q1/q2/q16 also pin btree_map::IntoIter<K, V> next/next_back/drop so dying_next stays out of line (139-byte BTreeMap::drop). Also VecDeque<(NonZeroU64, Arc<String>, Arc<Vec<u64>>)>::insert_mut. Fn pointers only.",
+ "build_minutes": 1
+}

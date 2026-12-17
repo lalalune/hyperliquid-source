@@ -1,0 +1,335 @@
+RE-012-node115-gossip-nv-bootstrap
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fabacff433f99ba02454983fbd2a74f3a1777cb9626bfd4c051dbb843f6f2c62  src/node115-bootstrap-range/lib.rs
+0bf85a31eac92ad9ce45ac6657cd5010d26359c647752577f0fc2528cafb79af  src/node-runtime/wire/bootstrap/Cargo.toml
+1e154a750af05f04b020cd8a9a2a1fb9d87d3d2fee197ebf6ffc592e6eeae329  src/node-runtime/src/gossip_rpc/query.rs
+893945858e238824948da74e0604b3e426c1afbc6c24c1edeb0b1a7d1036cc29  src/node-runtime/src/peer_sync/bootstrap.rs
+93e5ebfd3e2b39cb82956aafe0fa4c835534d96e8e451464fe69f1ed072623f1  src/node-runtime/tests/nv_bootstrap.rs
+e696ed3e314597b9bd791d43143b2e098fc3254d2b8db8b00aa46db134f3b2d8  src/node-runtime/Cargo.toml
+dc1f3df560b8b821d00de7cc5fb3d7284f364dd471de035017e7bbf350bd170a  src/node-runtime/Cargo.lock
+51a380f4ed64fc47dc46bc1a0a909da24c6db61613d6c6107bd81781c64eca00  src/node-runtime/src/peer_sync.rs
+5d3af377282a02ddf79858f79d6f41091d2f31a1e0db113528ff0c54558a5e53  src/node-runtime/src/peer_sync/batch.rs
+aff3359b935c3466b04219aa0af7d83bd6ec700cac2c410053aca7cd8d9764da  src/node-runtime/src/peer_sync/nv.rs
+d3aec665e99c4d6863934bf02fdee5474ef9f3408d28d29342cf0b5dfd51d2b6  src/node-runtime/src/error.rs
+1f7ed2327f4a60af2443ff7c85450746b029a98035cc2e769c513c1e1c8d7dbe  src/node-runtime/tests/nv_stream.rs
+6da79644e33ddc671f32ef6be78c1d7704a0ca6ecf4e0af76efeaa1417637ba8  src/node-runtime/src/gossip_rpc.rs
+8d1da49fc42f7441327e797419a6be3aca7e50d5ae2a87ad98e73e22bdd02979  src/node-runtime/tests/gossip_batch.rs
+38bc1e1360d6e453d0b4e3f14cc7ee2a707bcc22e4c1acb9c7ef69b1c6537d6e  src/node-runtime/tests/gossip_rpc.rs
+8eb3cc3405cad4f430baee2500dd8096e3a1ec93f935f080fae3678fe3a0b236  src/node-runtime/tests/gossip_candidates.rs
+3c34e56cc3fdb25af7aee889258f291b9be3f470248172e1cf5a9b09da912f32  src/hl-node/Cargo.lock
+e6200616cf264791a6a5c2fd9a06a94baa91d0895d239f0ab0f1ebd71580b675  src/hl-node/src/lib.rs
+41ef4be4e826c17e054db9622549ed6fa0d30b738b24e62edccf8fc72ebb289c  src/hl-node/src/gossip.rs
+088259c4fe38e85ac0f7a0e4bac5bf51f351b7295f042b9c74ec81b016894820  src/hl-node/tests/gossip_batch.rs
+a5215874c09e0a72e77149460f0287b5749be21cc836049ddfd918aa95f4cb6d  src/node115-certificate-caller/src/lib.rs
+205183918feb8cb0b1b3c5513481ade58139b455f751d2e1d1b4ca26ab181f7a  src/node115-certificate-caller/src/packed_time.rs
+c77df66fbab80d15a4605c6a36bd20dd3e0461fcfb9f0cfaae3f1e0ecd51077a  src/node115-client-block-success/src/lib.rs
+733436b65530e9b411340b9629171819b12c80ff15d54ed4080d7dc8c2e4bd36  src/node115-nested-certificate-decision/src/history.rs
+353173541d1a94d19aff61d69b42648e629580a2fd7ae898d6627522c21364f1  src/node115-consensus/src/admission.rs
+8b7af7dc9c32be9fb0eb37045d453053b6bd42da61d42050517c288a4cca283e  src/node115-consensus/src/block_rules.rs
+63f472efa0dbafd3f548483cc50a350cf411c72f38aa4900bd633b1d8e78a734  src/node115-consensus/src/signing.rs
+cd9665a33116d932b3da05dd8c12f6afd9caf7921a486f3f67c28b67054a3dfd  src/node115-nested-certificate-decision/src/decision.rs
+3ab8a404565869faabcddaafd6e565f4bdec01c5d45e2103707a1067ef97cf8a  src/node115-nested-certificate-decision/src/verifier.rs
+8e27e43fdb823f122f5a21e68e02afbb82a13b7763346f70bd0a4442cee272cf  src/node115-nested-certificate-decision/src/keccak.rs
+952e75d27ceae1a8b2955a68d2d0e9d56fc0ee32b008ac5b0228dddfca704dec  src/node115-nested-certificate-decision/src/sigmap.rs
+a835a381a0c49e4f4e9068e21c6f7ee0a67c1d74510c4fc353ff95f1c430472a  research/work-items/RE-012-node115-gossip-nv-delivery/delivery.py
+d4fe76813793666087e25a5ed225732948f6057321ea5902eb1f74788ae256f7  research/work-items/RE-012-node115-gossip-client-batch/runner.py
+cfa5b0a6e30f258ee44d93a3caa42e81c007e09634b72630e95e19707bb10f04  research/work-items/RE-012-node115-gossip-client-batch/rows.py
+b5385365ee57ae31c5f699164f19c17ae274dcdae710d8647f631137ebec06af  tools/staking_listed_set115.py
+9c70a9771141084a3aa837fa9b3843fa26851ce6aaad81e2df75a3f372a93f26  tools/action_wire_usd_send_digest_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU ld (GNU Binutils) 2.47
+python3 -B research/work-items/RE-012-node115-gossip-nv-bootstrap/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'cases': 793, 'bodies': 354, 'yields': 4283, 'queries': 2173, 'results': {'live': 202, '57': 24, '1': 30, 'mismatch': 230, 'missing': 87, '47': 12, 'peer': 122, 'timeout': 12, 'parent': 18, 'span': 15, 'old': 30, 'full': 9, 'request': 2}} 3634641 steps 3229 visited 17 controls
+make doctor
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+rustc +1.95.0 --edition 2021 -D warnings --test src/node115-bootstrap-range/lib.rs -o work/runtime-gossip-115/gap-range
+
+running 3 tests
+test progression_tests::advances_from_the_prior_end_and_shortens_the_final_chunk ... ok
+test progression_tests::requests_the_equal_endpoint_then_uses_the_refreshed_baseline ... ok
+test tests::frozen_native_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 24.44s
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 34.00s
+lib.rmeta
+node_runtime-d0f0e410f3b9666b.node_runtime.dddfcff907f70b9f-cgu.0.rcgu.o
+rmeta and object
+fcdcd141298ab7233cb35dc3c888f7ef4215f3027ffb1971121bf611a2245bdd  -
+0db2432b7d70bb21a4526cee3dc0758a5f0552e2b5f4517db4591ca7da5ce7de  -
+cad635e022c7fc62e83b3035ec8af9fe5e2645abf45ebb508a4bec4204880080  work/runtime-gossip-115/build35/release/libnode_runtime.rlib
+b16826cee3cb04159c96093547bad62c1b370d220e61e5ffc48c5665a1d95d0a  work/runtime-gossip-115/nv_bootstrap35
+d9ca0aaf517b40bd27fad8e545e53b0aa33eec5107eafe98ccfb612d9c0e8a1a  work/runtime-gossip-115/gossip_batch35
+f7a54b3a5c8aa31a3e5d3c50970a696ff4d77b66f01fc80d99ccac5dad44b5c6  work/runtime-gossip-115/nv_stream35
+7cdab02786c6d578aa5f0b88dd588c532528781078ff527cfe15224444ebb25e  work/runtime-gossip-115/gossip_rpc35
+8fe6f7ef1e34e90f04954b236469ba39096480f51ec8462b0ae78a5a8436f97d  work/runtime-gossip-115/gossip_candidates35
+lib.rmeta
+node_runtime-d0f0e410f3b9666b.node_runtime.dddfcff907f70b9f-cgu.0.rcgu.o
+rmeta and object
+d4cbd9c92452365bf8acdffe648eed5ce9785ecbc97753176e4551bbcf3d7bbd  -
+0db2432b7d70bb21a4526cee3dc0758a5f0552e2b5f4517db4591ca7da5ce7de  -
+2bb769c775db2e8b3979e6029d39947c3ed76e0384a12377f4030e9710a629d4  work/runtime-gossip-115/build36/release/libnode_runtime.rlib
+b16826cee3cb04159c96093547bad62c1b370d220e61e5ffc48c5665a1d95d0a  work/runtime-gossip-115/nv_bootstrap36
+d9ca0aaf517b40bd27fad8e545e53b0aa33eec5107eafe98ccfb612d9c0e8a1a  work/runtime-gossip-115/gossip_batch36
+f7a54b3a5c8aa31a3e5d3c50970a696ff4d77b66f01fc80d99ccac5dad44b5c6  work/runtime-gossip-115/nv_stream36
+7cdab02786c6d578aa5f0b88dd588c532528781078ff527cfe15224444ebb25e  work/runtime-gossip-115/gossip_rpc36
+8fe6f7ef1e34e90f04954b236469ba39096480f51ec8462b0ae78a5a8436f97d  work/runtime-gossip-115/gossip_candidates36
+bash research/work-items/RE-012-node115-gossip-nv-bootstrap/link.sh work/runtime-gossip-115
+
+running 2 tests
+test completed_peer_refusal_and_unrelated_replies_differ_from_corruption ... ok
+test replay_gap_resumes_each_row_and_checks_the_actual_receiver ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test execution_delay_override_and_partial_delivery_match_node ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test retained_clients_match_native_links_hashes_and_error_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 8 tests
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test response_caps_and_request_wire_limit ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test timeout_link_and_successor_are_independent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+running 7 tests
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test completed_peer_refusal_and_unrelated_replies_differ_from_corruption ... ok
+test replay_gap_resumes_each_row_and_checks_the_actual_receiver ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test execution_delay_override_and_partial_delivery_match_node ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test retained_clients_match_native_links_hashes_and_error_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 8 tests
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test response_caps_and_request_wire_limit ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test timeout_link_and_successor_are_independent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+
+running 7 tests
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test retained_clients_match_native_links_hashes_and_error_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test timeout_link_and_successor_are_independent ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test completed_peer_refusal_and_unrelated_replies_differ_from_corruption ... ok
+test replay_gap_resumes_each_row_and_checks_the_actual_receiver ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test execution_delay_override_and_partial_delivery_match_node ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint --test gossip_batch
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
+test proof_bearing_rpc_batch_fails_before_first_publication ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+make -k verify test catalogue-check (full run across concurrent changes, started before this change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+Focused retries
+make verify
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5890 evidence-packet manifests and 40237 entries (0 grandfathered rows reference no committed file).
+make reproduce
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.104s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 2.270s
+OK
+python3 -B -m unittest discover -s tests -p test_bootstrap_range_115.py -v
+Ran 4 tests in 0.317s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_client_block_success_grammar.py -v
+Ran 4 tests in 66.395s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_nv_stream_execution_wait_loop.py -v
+Ran 4 tests in 13.167s
+OK
+python3 -B -m unittest discover -s tests -p test_artifact_and_stream_msg_115.py -v
+Ran 6 tests in 0.656s
+OK
+python3 -B -m unittest discover -s tests -p test_staking_listed_set115.py -v
+Ran 43 tests in 19.369s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_consensus_crate_map.py -v
+Ran 4 tests in 0.645s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+Ran 12 tests in 14.271s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 3 tests in 7.750s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+Ran 14 tests in 21.573s
+OK

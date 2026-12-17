@@ -129,6 +129,50 @@ impl PriorityLevelQueue {
         Self::default()
     }
 
+    /// Advance the insertion boundary without moving resting orders.
+    /// RE-010-node115-exchange-perp-priority-expiry, 0x23fea20.
+    pub fn expire_priority(&mut self, slab: &OrderSlab, now_ms: u64, window_seconds: f64) {
+        let rounded = (window_seconds * 1000.).round();
+        let window = if rounded.is_finite() { rounded as u64 } else { 0 };
+        let expired = |time: u64| now_ms >= time.saturating_add(window);
+
+        // Once an ordinary order ages out, bids cannot jump it or any
+        // order ahead of it. A missing cursor alone does not reset bids.
+        let mut advanced = false;
+        while let Some(index) = self.level.cursor {
+            let Some(order) = slab.get(index) else {
+                self.level.cursor = None;
+                break;
+            };
+            if !expired(order.timestamp) {
+                break;
+            }
+            self.level.cursor = order.next;
+            advanced = true;
+        }
+        if advanced {
+            self.priority_orders.clear();
+            self.priority_ring.clear();
+            return;
+        }
+
+        // An expired key that still owns a slot protects the whole
+        // prefix ending there. Cancelled and previously drained keys
+        // leave chronological entries but no longer protect a prefix.
+        while let Some(entry) = self.priority_ring.front().copied() {
+            if !expired(entry.timestamp) {
+                break;
+            }
+            self.priority_ring.pop_front();
+            let key = PriorityKey { oid: entry.oid, priority: entry.priority };
+            if self.priority_orders.remove(&key).is_some() {
+                while self.priority_orders.first_key_value().is_some_and(|(&k, _)| k < key) {
+                    self.priority_orders.pop_first();
+                }
+            }
+        }
+    }
+
     /// Insert a resting order with optional `priority`, matching `#115` `0x5911890` -> `0x58df360`.
     #[allow(clippy::too_many_arguments)]
     pub fn insert_resting(
@@ -141,72 +185,57 @@ impl PriorityLevelQueue {
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
     ) -> Result<SlabIndex, SlabError> {
+        let (slot, insert_before_oid) =
+            self.link_resting(slab, order, priority, timestamp, book_total, sink)?;
+        let row = slab.get(slot).ok_or(SlabError::MissingNeighbour(slot))?;
+        diffs.push(LevelDiffEvent::OrderInserted {
+            oid: row.oid,
+            user: row.user,
+            side: row.side,
+            px: row.limit_px,
+            sz: row.sz,
+            insert_before_oid,
+            timestamp,
+        });
+        Ok(slot)
+    }
+
+    /// Shared with the perpetual caller at 0x23ee90e. It needs the ID of
+    /// the successor for the level record before returning to the exchange.
+    pub(crate) fn link_resting(
+        &mut self,
+        slab: &mut OrderSlab,
+        order: OrderRecord,
+        priority: Option<u32>,
+        timestamp: u64,
+        book_total: &mut Sz,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(SlabIndex, Option<u64>), SlabError> {
         if (order.limit_px.raw() as i64) < 0 {
             return Err(SlabError::NegativePriceKey);
         }
         let oid = order.oid;
-        let user = order.user;
-        let side = order.side;
-        let px = order.limit_px;
-        let sz = order.sz;
-
-        match priority {
-            None => {
-                // Non-priority path (`0x5911998..0x59119f1`): append at tail; set cursor if None.
-                let slot = slab.insert_and_link(order, &mut self.level, None, book_total, sink)?;
-                if self.level.cursor.is_none() {
-                    self.level.cursor = Some(slot);
-                }
-                diffs.push(LevelDiffEvent::OrderInserted {
-                    oid,
-                    user,
-                    side,
-                    px,
-                    sz,
-                    insert_before_oid: None,
-                    timestamp,
-                });
-                Ok(slot)
-            }
-            Some(prio) => {
-                // Priority path (`0x5911939..0x5911ad4`): find first existing priority order
-                // sorting strictly after `key`, else fall back to `level.cursor` (first non-priority).
-                let key = PriorityKey {
-                    oid,
-                    priority: prio,
-                };
-                let insert_before = self
-                    .priority_orders
-                    .range((Bound::Excluded(key), Bound::Unbounded))
-                    .next()
-                    .map(|(_, &slot)| slot)
-                    .or(self.level.cursor);
-                let insert_before_oid = insert_before.and_then(|s| slab.get(s).map(|r| r.oid));
-                let slot = slab.insert_and_link(
-                    order,
-                    &mut self.level,
-                    insert_before,
-                    book_total,
-                    sink,
-                )?;
-                self.priority_orders.insert(key, slot);
-                self.priority_ring.push_back(PriorityRingEntry {
-                    oid,
-                    priority: prio,
-                    timestamp,
-                });
-                diffs.push(LevelDiffEvent::OrderInserted {
-                    oid,
-                    user,
-                    side,
-                    px,
-                    sz,
-                    insert_before_oid,
-                    timestamp,
-                });
-                Ok(slot)
-            }
-        }
+        let Some(priority) = priority else {
+            let slot = slab.insert_and_link(order, &mut self.level, None, book_total, sink)?;
+            self.level.cursor.get_or_insert(slot);
+            return Ok((slot, None));
+        };
+        let key = PriorityKey { oid, priority };
+        let insert_before = self
+            .priority_orders
+            .range((Bound::Excluded(key), Bound::Unbounded))
+            .next()
+            .map(|(_, &slot)| slot)
+            .or(self.level.cursor);
+        let insert_before_oid = insert_before.and_then(|s| slab.get(s).map(|r| r.oid));
+        let slot = slab.insert_and_link(order, &mut self.level, insert_before, book_total, sink)?;
+        self.priority_orders.insert(key, slot);
+        self.priority_ring.push_back(PriorityRingEntry {
+            oid,
+            priority,
+            timestamp,
+        });
+        Ok((slot, insert_before_oid))
     }
 
     /// Modify a resting order's size in place, matching `#115` `0x25da200` (`l1/src/book/level.rs:32`).

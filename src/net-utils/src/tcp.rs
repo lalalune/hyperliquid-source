@@ -11,16 +11,36 @@ use node115_tcp_frame_plan::{CHUNK_BYTES, Header, OverLimit, admit, decode_heade
 
 use crate::lz4::{Lz4Error, compress_prepend_size, decompress_size_prepended, should_compress_for_port};
 
-/// Observed write timeout constant in node #115 `net_utils/src/tcp/write.rs`
-/// (`0x2b7a193: movabsq $0x404e000000000000` => `60.0` seconds).
+#[cfg(feature = "async-tcp")]
+pub mod asynchronous;
+#[cfg(feature = "async-tcp")]
+mod deadline;
+#[cfg(feature = "tcp-client")]
+pub mod client;
+#[cfg(feature = "async-tcp")]
+pub mod incoming;
+#[cfg(feature = "async-tcp")]
+pub mod listener;
+#[cfg(all(feature = "tcp-client", feature = "channels"))]
+pub mod outbound;
+#[cfg(feature = "peer-stream")]
+pub mod peer;
+#[cfg(feature = "async-tcp")]
+mod typed;
+#[cfg(feature = "async-tcp")]
+mod write;
+
+/// Socket timeout for the synchronous adapter. The async greeting stores
+/// 60.0 in an inactive field at 0x2b7a193. Its chunk timer uses 20 seconds.
 pub const DEFAULT_WRITE_TIMEOUT_SECS: f64 = 60.0;
 
 /// Observed LZ4 stats reporting window in `net_utils/src/tcp/lz4_stats.rs`
 /// (`0x478540b -> .rodata 0x458f40` => `300.0` seconds).
 pub const LZ4_STATS_WINDOW_SECS: f64 = 300.0;
 
-/// Observed LZ4 ratio warning threshold in `net_utils/src/tcp/lz4_stats.rs`
-/// (`0x47857c0: movabs $0x3fe0000000000000` => `0.5`).
+/// Legacy name for the 0.5 stored at +8 of the timing record (0x47857c0).
+/// The sampled input at 0x47858c4 is elapsed seconds. The captured path
+/// does not establish a warning threshold on the compression ratio.
 pub const LZ4_STATS_RATIO_WARN_THRESHOLD: f64 = 0.5;
 
 /// Observed traffic recorder reporting window in `net_utils/src/tcp/traffic_recorder.rs`
@@ -35,7 +55,7 @@ pub const ACCEPT_RETRY_SLEEP_SECS: f64 = 1.0;
 pub const DEFAULT_MAX_FRAME_BYTES: u64 = node115_listener_prefix::LISTENER_LIMIT;
 
 /// Frame direction matching `.rodata` `0x7e1c9c` (`"in"`, `"out"`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum Direction {
     In,
     Out,
@@ -190,7 +210,7 @@ impl core::fmt::Display for TcpError {
             Self::OverLimit {
                 payload_len,
                 maximum,
-            } => write!(f, "tcp frame length {payload_len} exceeds limit {maximum}"),
+            } => write!(f, "tcp::read_bytes over limit @@ [len: {payload_len}] @ [max_len: {maximum}]"),
             Self::FrameTooLarge(n) => write!(f, "tcp outgoing frame length {n} exceeds u32::MAX"),
             Self::Lz4(e) => write!(f, "{e}"),
             Self::BincodeDecode(e) => write!(f, "TcpRead::bincode err: {e:?}"),
@@ -231,7 +251,10 @@ pub fn write_frame<W: Write>(
     port: u16,
 ) -> Result<(usize, bool), TcpError> {
     let (frame, compressed) = encode_frame(payload, port)?;
-    writer.write_all(&frame).map_err(TcpError::Write)?;
+    // 0x5ab603b..0x5ab605d constructs chunks over the prefix and body together.
+    for chunk in frame.chunks(CHUNK_BYTES as usize) {
+        writer.write_all(chunk).map_err(TcpError::Write)?;
+    }
     writer.flush().map_err(TcpError::Write)?;
     Ok((frame.len(), compressed))
 }
@@ -302,6 +325,7 @@ pub fn read_bincode_frame<R: Read, D: Decode>(
 pub struct FramedTcpStream {
     stream: StdTcpStream,
     peer_addr: SocketAddr,
+    context_port: u16,
     max_wire_bytes: u64,
     max_decoded_bytes: u64,
 }
@@ -309,14 +333,25 @@ pub struct FramedTcpStream {
 impl FramedTcpStream {
     pub fn new(stream: StdTcpStream, max_wire_bytes: u64, max_decoded_bytes: u64) -> io::Result<Self> {
         let peer_addr = stream.peer_addr()?;
+        Ok(Self::with_context(stream, peer_addr, peer_addr.port(), max_wire_bytes, max_decoded_bytes))
+    }
+
+    fn with_context(
+        stream: StdTcpStream,
+        peer_addr: SocketAddr,
+        context_port: u16,
+        max_wire_bytes: u64,
+        max_decoded_bytes: u64,
+    ) -> Self {
         let _ = stream.set_nodelay(true);
         let _ = stream.set_write_timeout(Some(Duration::from_secs_f64(DEFAULT_WRITE_TIMEOUT_SECS)));
-        Ok(Self {
+        Self {
             stream,
             peer_addr,
+            context_port,
             max_wire_bytes,
             max_decoded_bytes,
-        })
+        }
     }
 
     pub fn peer_addr(&self) -> SocketAddr {
@@ -329,7 +364,7 @@ impl FramedTcpStream {
         lz4_stats: Option<&mut Lz4Stats>,
         traffic: Option<&mut TrafficRecorder>,
     ) -> Result<(), TcpError> {
-        let (wire_len, compressed) = write_frame(&mut self.stream, payload, self.peer_addr.port())?;
+        let (wire_len, compressed) = write_frame(&mut self.stream, payload, self.context_port)?;
         if let Some(stats) = lz4_stats {
             stats.record(Direction::Out, payload.len(), wire_len, compressed);
         }
@@ -368,6 +403,17 @@ impl FramedTcpStream {
         };
         let (val, _) = decode_from_slice::<D>(&bytes, cfg).map_err(TcpError::BincodeDecode)?;
         Ok(val)
+    }
+
+    /// The gossip request reader supplies the same ceiling for the wire body,
+    /// decompressed payload and decoder. Keep any tighter transport limits.
+    pub fn recv_limited_bincode<D: Decode>(&mut self, limit: u64) -> Result<D, TcpError> {
+        read_bincode_frame(
+            &mut self.stream,
+            self.max_wire_bytes.min(limit),
+            self.max_decoded_bytes.min(limit),
+            Some(limit),
+        )
     }
 }
 
@@ -418,6 +464,23 @@ impl TcpClient {
         self.stream = None;
     }
 
+    /// Read a response using the caller's protocol-specific frame budget.
+    /// Gossip selects this budget per request (0x2b6a7d2..0x2b6a917).
+    pub fn send_bincode_and_read_bytes<Req: Encode>(
+        &mut self,
+        req: Req,
+        limit: u64,
+    ) -> Result<Vec<u8>, TcpError> {
+        let stream = self.stream.as_mut().ok_or(TcpError::NotConnected)?;
+        let result = stream.send_bincode(req).and_then(|()| {
+            read_frame(&mut stream.stream, limit, limit).map(|(bytes, _)| bytes)
+        });
+        if result.is_err() {
+            self.stream = None;
+        }
+        result
+    }
+
     pub fn send_bincode_and_read_response<Req: Encode, Resp: Decode>(
         &mut self,
         req: Req,
@@ -442,6 +505,7 @@ impl TcpClient {
 #[derive(Debug)]
 pub struct TcpListener {
     inner: StdTcpListener,
+    bind_port: u16,
     max_wire_bytes: u64,
     max_decoded_bytes: u64,
 }
@@ -451,6 +515,7 @@ impl TcpListener {
         let inner = StdTcpListener::bind(addr)?;
         Ok(Self {
             inner,
+            bind_port: addr.port(),
             max_wire_bytes: DEFAULT_MAX_FRAME_BYTES,
             max_decoded_bytes: DEFAULT_MAX_FRAME_BYTES,
         })
@@ -462,7 +527,28 @@ impl TcpListener {
 
     pub fn accept(&self) -> io::Result<(FramedTcpStream, SocketAddr)> {
         let (raw, addr) = self.inner.accept()?;
-        let framed = FramedTcpStream::new(raw, self.max_wire_bytes, self.max_decoded_bytes)?;
+        // 0x2afb7ae..0x2afb7c7 passes the requested local port to 0x4784d00.
+        let framed = FramedTcpStream::with_context(
+            raw, addr, self.bind_port, self.max_wire_bytes, self.max_decoded_bytes,
+        );
         Ok((framed, addr))
+    }
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+
+    #[test]
+    fn accept_retains_requested_port_and_dial_uses_destination_port() {
+        let listener = TcpListener::bind(([127, 0, 0, 1], 0).into()).unwrap();
+        let destination = listener.local_addr().unwrap();
+        let dial = StdTcpStream::connect(destination).unwrap();
+        let (accepted, peer) = listener.accept().unwrap();
+        assert_eq!(accepted.peer_addr, peer);
+        assert_ne!(peer.port(), 0);
+        assert_eq!(accepted.context_port, 0);
+        let outgoing = FramedTcpStream::new(dial, 1024, 1024).unwrap();
+        assert_eq!(outgoing.context_port, destination.port());
     }
 }

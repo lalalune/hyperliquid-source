@@ -293,3 +293,35 @@ byte sits at rsp+0x17 in tag 3, rsp+0x13 in tag 4).
 - The tag-13 query 0x61b2cf0..0x61b3596, the fifth gate caller,
   whose count-mismatch prologue, two-string build and record loop
   are a separate work item.
+
+## RE-001 shared varint width review for #3906 and #8240
+
+The source pair carries a qword length. Each model requires a
+nonnegative length within the supplied bytes. The shared encoder
+at `0x61bd410` compares ESI at `0x61bd417` and shifts ECX at
+`0x61bd439`. Its input is a dword. Both implementations now
+truncate at this boundary, including on direct calls to the leaf.
+The tests distinguish an invalid negative slice length from a
+direct register input of -1, which encodes as `ff ff ff ff 0f`.
+
+Replay under GNU objdump 2.47 first failed on `site-5d61261.txt`.
+Of 30 excerpts across the two packets only the last line of this
+call-site excerpt differed. The window ends at `0x5d61289`,
+inside the branch at `0x5d61286`. Disassembling through
+`0x5d6128c` gives `0f 84 a5 00 00 00` (JE to `0x5d61331`).
+The apparent MOVSL is a truncated decode of the displacement.
+The verifier pins the entire JE and accepts the omitted DS/ES
+prefixes only for that exact A5 line. The archive remains intact.
+
+Offline output from `python3 -B -m pytest -q tests/test_{tag3_tag4_queries_1af0_1e40,twin_inner_queries_21f0_2760}_115.py`
+with the two new width checks follows. The initial run selected
+`-k uleb128_width_boundaries` and used the positive overflow cases.
+
+```text
+FAILED tests/test_tag3_tag4_queries_1af0_1e40_115.py::test_uleb128_width_boundaries
+FAILED tests/test_twin_inner_queries_21f0_2760_115.py::test_uleb128_width_boundaries
+2 failed, 32 deselected in 0.55s
+34 passed in 0.50s
+model tests passed: 18
+ALL CHECKS PASSED
+```

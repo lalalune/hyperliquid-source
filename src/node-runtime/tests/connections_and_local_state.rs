@@ -3,11 +3,12 @@ use std::time::{Duration, Instant};
 
 use net_utils::{GossipStatus, Hardfork};
 use node_runtime::{
-    APPLYING_HARDFORK_MSG, CONNECTION_CHECKS_TIMEOUT_SECS, ConnectionRegistry,
-    ConnectionRejectReason, HANDLE_NODE_CONNECTION_TIMEOUT_SECS, INITIALIZING_WITH_LOCAL_STATE_MSG,
-    INSUFFICIENT_RPC_STATUSES_MSG, LOCAL_HEIGHT_STALE_HARDFORK_MSG,
-    LOCAL_HEIGHT_TOO_FAR_BEHIND_MSG, LocalAbciSnapshot, LocalStateDecision, MAX_LOCAL_HEIGHT_LAG,
-    MIN_VALID_RPC_STATUSES, UPGRADE_ROUND_WINDOW, evaluate_local_abci_state,
+    CONNECTION_CHECKS_TIMEOUT_SECS, ConnectionRegistry, ConnectionRejectReason,
+    HANDLE_NODE_CONNECTION_TIMEOUT_SECS, INITIALIZING_FOR_UPGRADE_MSG,
+    INITIALIZING_WITH_LOCAL_STATE_MSG, INSUFFICIENT_RPC_STATUSES_MSG,
+    LOCAL_HEIGHT_STALE_HARDFORK_MSG, LOCAL_HEIGHT_TOO_FAR_BEHIND_MSG, LocalAbciSnapshot,
+    LocalStateDecision, MAX_LOCAL_HEIGHT_LAG, MIN_VALID_RPC_STATUSES, UPGRADE_ROUND_WINDOW,
+    evaluate_local_abci_state,
 };
 
 #[test]
@@ -46,9 +47,17 @@ fn connection_registry_enforces_node115_checks_and_max_age() {
         Err(ConnectionRejectReason::FailedToVerifyPeer)
     );
 
-    // Admitted cleanly, then duplicate rejected
+    // #115 0x4fac752 compares the previous count with two.
     reg.admit_connection(peer, true, true, Duration::from_secs(5), now)
         .unwrap();
+    reg.admit_connection(
+        peer,
+        true,
+        true,
+        Duration::ZERO,
+        now + Duration::from_secs(1),
+    )
+    .unwrap();
     assert!(reg.is_connected(peer));
     assert_eq!(reg.len(), 1);
     assert_eq!(
@@ -58,10 +67,9 @@ fn connection_registry_enforces_node115_checks_and_max_age() {
 
     // Age eviction at >= max_connection_age
     assert!(reg.evict_expired(now + Duration::from_secs(59)).is_empty());
-    assert_eq!(
-        reg.evict_expired(now + Duration::from_secs(60)),
-        vec![peer]
-    );
+    assert_eq!(reg.evict_expired(now + Duration::from_secs(60)), vec![peer]);
+    assert!(reg.is_connected(peer));
+    assert_eq!(reg.evict_expired(now + Duration::from_secs(61)), vec![peer]);
     assert!(reg.is_empty());
 }
 
@@ -92,7 +100,7 @@ fn local_abci_state_matches_exact_node115_boundaries() {
     let fresh_local = LocalAbciSnapshot {
         height: 80_001,
         hardfork: hf,
-        frozen_for_upgrade: false,
+        use_validator_ips: false,
     };
     let d0 = evaluate_local_abci_state(fresh_local, &[status_a]);
     assert_eq!(d0, LocalStateDecision::InsufficientRpcStatuses);
@@ -102,7 +110,7 @@ fn local_abci_state_matches_exact_node115_boundaries() {
     let at_lag_boundary = LocalAbciSnapshot {
         height: 80_000,
         hardfork: hf,
-        frozen_for_upgrade: false,
+        use_validator_ips: false,
     };
     let d1 = evaluate_local_abci_state(at_lag_boundary, &[status_a, status_b]);
     assert_eq!(d1, LocalStateDecision::StaleTooFarBehind);
@@ -120,27 +128,27 @@ fn local_abci_state_matches_exact_node115_boundaries() {
             version: 4,
             round: 999,
         },
-        frozen_for_upgrade: false,
+        use_validator_ips: false,
     };
     let d3 = evaluate_local_abci_state(stale_hf_tuple, &[status_a, status_b]);
     assert_eq!(d3, LocalStateDecision::StaleHardfork);
     assert_eq!(d3.diagnostic_msg(), LOCAL_HEIGHT_STALE_HARDFORK_MSG);
 
-    // Frozen hardfork upgrade window: local_round + 400 > remote_round (1000+400 > 1399 => Apply)
-    let frozen_ok = LocalAbciSnapshot {
+    // Validator path, remote hardfork round + 400 > latest consensus round.
+    let validators = LocalAbciSnapshot {
         height: 90_000,
         hardfork: hf,
-        frozen_for_upgrade: true,
+        use_validator_ips: true,
     };
-    let d4 = evaluate_local_abci_state(frozen_ok, &[status_a, status_b]);
-    assert_eq!(d4, LocalStateDecision::ApplyHardforkUpgrade);
-    assert_eq!(d4.diagnostic_msg(), APPLYING_HARDFORK_MSG);
+    let d4 = evaluate_local_abci_state(validators, &[status_a, status_b]);
+    assert_eq!(d4, LocalStateDecision::InitializeForUpgrade);
+    assert_eq!(d4.diagnostic_msg(), INITIALIZING_FOR_UPGRADE_MSG);
 
     // At remote_round = 1400 (1000 + 400 <= 1400) => skips upgrade, falls through to UseLocal
     let status_past_window = GossipStatus {
         latest_consensus_round: Some(1400),
         ..status_a
     };
-    let d5 = evaluate_local_abci_state(frozen_ok, &[status_past_window, status_b]);
+    let d5 = evaluate_local_abci_state(validators, &[status_past_window, status_b]);
     assert_eq!(d5, LocalStateDecision::UseLocal);
 }

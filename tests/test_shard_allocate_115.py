@@ -156,6 +156,56 @@ def test_packet_records_digest():
     assert records["windows"]["main"]["end"] == "0x5f11c38"
 
 
+def test_native_width_exactness():
+    for make in (lambda: round_up8(True),
+                 lambda: entry_route(True, 8, 0),
+                 lambda: entry_route(64, 8, 0.0),
+                 lambda: shard_index(True, 3),
+                 lambda: shard_index(7, 3.0),
+                 lambda: grow_size(True, 0),
+                 lambda: bump_allocate(0x1000, True, 8)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    # Wide field40 wraps: 2**64+64 reads as 64, so the TLS gate
+    # compares 16 >= rounded.
+    assert entry_route((1 << 64) + 64, 16, 0) == "tls"
+    assert grow_size(1 << 63, (1 << 64) - 1) == 0
+    # Global path exact-reads the arena result before recording it.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.arena_allocate = lambda *a: True
+    try:
+        alloc.allocate_global(64, 0, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool arena result accepted globally")
+    assert alloc.calls == [] and alloc.global_locked is False
+    alloc.arena_allocate = lambda *a: (1 << 64) | 0x7777
+    assert alloc.allocate_global(64, 0, logger=None) == 0x7777
+    # A raising allocator leaves snapshot/gate fields as spelled.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = (1 << 64) + 100
+    alloc.gate_a = (1 << 64) + 5
+    alloc.gate_b = 5
+    def boom(*a):
+        raise RuntimeError("arena down")
+    alloc.arena_allocate = boom
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising allocator swallowed")
+    assert alloc.snap_remaining == (1 << 64) + 100
+    assert alloc.gate_a == (1 << 64) + 5 and alloc.gate_b == 5
+    assert alloc.global_locked is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

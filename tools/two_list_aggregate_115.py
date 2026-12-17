@@ -16,6 +16,17 @@ Consumers modelled thinly from their own windows:
 MASK = (1 << 64) - 1
 
 
+def _exact(name, value, bits=64):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & ((1 << bits) - 1)
+
+
+def _signed(value, bits):
+    value = _exact("field", value, bits)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
 class Payload:
     """One list node's payload, as the window reads it."""
 
@@ -27,7 +38,9 @@ class Payload:
 
 def element_terms(payload):
     """The three terms of one payload, in the window's order."""
-    return (payload.slot_a50 + payload.slot_a58 + payload.direct) & MASK
+    return (_exact("slot_a50", payload.slot_a50)
+            + _exact("slot_a58", payload.slot_a58)
+            + _exact("direct", payload.direct)) & MASK
 
 
 def aggregate(list1, list2, distinguished=None):
@@ -63,14 +76,21 @@ def threshold_check(limit38, seed30, field10, field28, base, total):
     as the window's setae/setb implement them; the limit38 > 0
     test itself is signed.
     """
+    # Each arm reads only its own fields: the seed/field qwords stay
+    # unread on the positive-limit arm, and field10/field28 (and
+    # base/total) stay unread when the seed arm returns False.
+    limit38 = _signed(limit38, 64)
     if limit38 > 0:
-        return ((base + total) & MASK) >= (limit38 & MASK)
+        return ((_exact("base", base) + _exact("total", total)) & MASK) \
+            >= (limit38 & MASK)
+    seed30 = _signed(seed30, 32)
     if seed30 <= 0:
         return False
-    return ((field10 + field28) & MASK) > (seed30 & MASK)
+    return ((_exact("field10", field10)
+             + _exact("field28", field28)) & MASK) > (seed30 & MASK)
 
 
 def refresh(total, list2_nonempty):
     """The 0x5f13450 cache refresh: store the total and the flag."""
-    return {"cached_total": total & MASK,
+    return {"cached_total": _exact("total", total),
             "list2_nonempty": bool(list2_nonempty)}

@@ -31,6 +31,12 @@ MAGIC = 0xAAAAAAAAAAAAAAAB
 STEP = 0x180
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def span_count_predicate(obj):
     """Apply the 0x5f6ea90 rule.
 
@@ -42,9 +48,9 @@ def span_count_predicate(obj):
     for offset in (0x00, 0x08, 0x10):
         if offset not in obj:
             raise ValueError("obj is missing field %#x" % offset)
-    first = obj[0x00] & MASK64
-    begin = obj[0x08] & MASK64
-    end = obj[0x10] & MASK64
+    first = _exact_int(obj[0x00], "field 0x00") & MASK64
+    begin = _exact_int(obj[0x08], "field 0x08") & MASK64
+    end = _exact_int(obj[0x10], "field 0x10") & MASK64
     raw = (end - begin) & MASK64
     signed = raw - (1 << 64) if raw >> 63 else raw
     shifted = signed >> 7
@@ -60,6 +66,8 @@ def loop_steps(begin, end):
     inverted or unaligned range, whose loop behaviour is not
     claimed here.
     """
+    begin = _exact_int(begin, "begin")
+    end = _exact_int(end, "end")
     if end <= begin:
         raise ValueError("loop_steps needs a nonempty range")
     span = end - begin
@@ -79,8 +87,19 @@ def site_disposition(pred, begin, end, stack70):
     "loop:<n>:followup" when the range is nonempty, where <n>
     is the head/back-edge step count.
     """
-    if pred == 0:
+    # Native widths: the result is tested as %al (test %al,%al
+    # at 0x5fa15a2), the stack flag as a byte (cmpb $0,0x70(%rsp)
+    # at 0x5fa1786), and begin/end as qwords (cmp %rax,%r12 at
+    # 0x5fa15b7), so mask each input to the width the binary
+    # actually reads before comparing.
+    # Arm-only reads stay unread: a zero %al jumps to cleanup
+    # before begin/end/stack70 are touched, and the stack byte
+    # is only compared on the empty-range arm.
+    if _exact_int(pred, "pred") & 0xFF == 0:
         return "cleanup"
+    begin = _exact_int(begin, "begin") & MASK64
+    end = _exact_int(end, "end") & MASK64
     if begin == end:
-        return "followup" if stack70 == 0 else "block-0x5fa1674"
+        stack70 = _exact_int(stack70, "stack70")
+        return "followup" if stack70 & 0xFF == 0 else "block-0x5fa1674"
     return "loop:%d:followup" % loop_steps(begin, end)

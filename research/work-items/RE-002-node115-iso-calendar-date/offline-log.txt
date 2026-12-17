@@ -1,0 +1,73 @@
+Target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+Main has no date-only parser in src/node115-base (existing daycount conversion takes i32 CE days).
+
+$ python3 -B research/work-items/RE-002-node115-iso-calendar-date/verify.py
+Matched 32 instructions in 3 indexed extents, all 8 format items, 2 literal relocations, and the date constructor slot; 2 negative controls rejected.
+
+$ python3 -B research/work-items/RE-002-node115-iso-calendar-date/compare.py
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling chrono v0.4.38
+   Compiling iso-calendar-reference-probe v0.1.0 (/private/tmp/hl-dec3-next25.2cn3vjfo/rfcpieces/research/work-items/RE-002-node115-iso-calendar-date/reference)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.13s
+17297 complete ISO calendar inputs matched Chrono 0.4.38 date results or error kind.
+
+$ cargo test --offline --locked --manifest-path src/node115-base/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/test-target/debug/deps/node115_base-d93a630506edcdba)
+
+running 1 test
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/test-target/debug/deps/integration-81707d024ebb31f6)
+
+running 11 tests
+test cid_hex_and_bytes_match_node115_rodata ... ok
+test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
+test linked_foundation_micro_crates_compose_cleanly ... ok
+test time_unix_day_conversion_and_boundaries ... ok
+test api_url_and_build_mode_match_node115_literals ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test base_debug_structs_and_enums_format_binary_verified_fields ... ok
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test guards_enforce_node115_invariants ... ok
+test ema_panics_when_denom_is_zero - should panic ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/iso_calendar_date.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/test-target/debug/deps/iso_calendar_date-aee3d3f18c65e244)
+
+running 2 tests
+test preserves_error_precedence_and_does_not_accept_loose_suffixes ... ok
+test retrieves_the_packed_civil_day_from_the_visitors_format ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/liner_rotation.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/test-target/debug/deps/liner_rotation-66ce1d1819f1463e)
+
+running 3 tests
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rfc2822_fields.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/test-target/debug/deps/rfc2822_fields-aa1e6c07060c7035)
+
+running 4 tests
+test partial_record_keeps_successful_writes_before_a_conflict ... ok
+test reports_distinct_failures_and_leaves_an_unclosed_comment ... ok
+test builds_fields_and_retains_the_unconsumed_suffix ... ok
+test year_window_military_zones_and_optional_seconds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_base
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

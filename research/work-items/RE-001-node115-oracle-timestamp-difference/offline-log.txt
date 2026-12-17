@@ -1,0 +1,64 @@
+$ python3.12 -B research/work-items/RE-001-node115-oracle-timestamp-difference/verify.py
+161 selected native instructions matched in 2 indexed ranges
+400 Gregorian carry bytes and the oracle call relocation matched
+
+$ python3.12 -B research/work-items/RE-001-node115-oracle-timestamp-difference/check_reference.py
+17940 signed differences matched chrono 0.4.45
+
+$ cargo test --offline --locked --manifest-path src/node115-oracle-entry-lifecycle/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_oracle_entry_lifecycle-979ffe33f6d65b1c)
+
+running 6 tests
+test tests::nonzero_first_marker_stays_and_latest_changes ... ok
+test tests::full_ring_stops_before_growth_without_change ... ok
+test tests::occupied_arbitrary_threshold_is_preserved ... ok
+test tests::only_low_dword_gates_first_record ... ok
+test tests::preexisting_other_variant_exercises_actual_row_moves ... ok
+test tests::wrapped_two_key_insert_remove_and_head_choices ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timing.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/timing-60cf53b82db56463)
+
+running 2 tests
+test normalized_pair_and_native_zero_day_edge ... ok
+test stored_entry_obeys_strict_elapsed_threshold_across_year_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_oracle_entry_lifecycle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo test --offline --locked --release --manifest-path src/node115-oracle-entry-lifecycle/Cargo.toml
+   Compiling node115-oracle-entry-lifecycle v0.1.0 ([checkout]/src/node115-oracle-entry-lifecycle)
+    Finished `release` profile [optimized] target(s) in 0.72s
+     Running unittests lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/release/deps/node115_oracle_entry_lifecycle-1805246ce1a1b9b8)
+
+running 6 tests
+test tests::full_ring_stops_before_growth_without_change ... ok
+test tests::nonzero_first_marker_stays_and_latest_changes ... ok
+test tests::occupied_arbitrary_threshold_is_preserved ... ok
+test tests::only_low_dword_gates_first_record ... ok
+test tests::preexisting_other_variant_exercises_actual_row_moves ... ok
+test tests::wrapped_two_key_insert_remove_and_head_choices ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timing.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/release/deps/timing-b712382f6f4bea57)
+
+running 2 tests
+test normalized_pair_and_native_zero_day_edge ... ok
+test stored_entry_obeys_strict_elapsed_threshold_across_year_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_oracle_entry_lifecycle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

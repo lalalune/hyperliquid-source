@@ -1,0 +1,23 @@
+ThinLTO replay c
+11 entries, 6300 bytes, 6090 raw
+13 decisions, 11 opcodes, 59 redirects checked
+40 new, 0 rechecked, 17134 bytes total.
+ThinLTO replay d
+11 entries, 6300 bytes, 6090 raw
+13 decisions, 11 opcodes, 59 redirects checked
+40 new, 0 rechecked, 17134 bytes total.
+     Running tests/map_wide_rows.rs (work/foundation-wave20-integrated/test-liner/debug/deps/map_wide_rows-1186182511ab8320)
+
+running 3 tests
+test wide_ring_hit_stays_in_place_and_a_miss_preserves_both_segments ... ok
+test sole_key_promotes_on_first_miss_and_stays_in_a_one_row_tree ... ok
+test compact_248_byte_rows_keep_the_64_and_32_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+lookup rc=0
+promotion rc=0
+demotion rc=0
+removal rc=0
+owned rc=0
+timestamps rc=0

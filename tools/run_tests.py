@@ -25,8 +25,12 @@ def test_files(start):
         raise ValueError('test start directory does not exist: ' + str(start))
     if any(start.rglob('__init__.py')):
         raise ValueError('isolated discovery requires a flat test directory, without packages')
+    # VALID_MODULE admits uppercase stems, but fnmatch.fnmatch applies
+    # os.path.normcase, so 'test*.py' silently omits Test_*.py on POSIX
+    # while including it on Windows. Match the stem case explicitly.
     matching = [p for p in start.rglob('*.py') if p.is_file()
-                and VALID_MODULE.match(p.name) and fnmatch.fnmatch(p.name, 'test*.py')]
+                and VALID_MODULE.match(p.name)
+                and fnmatch.fnmatchcase(p.name, '[Tt][Ee][Ss][Tt]*.py')]
     if any(p.parent != start for p in matching):
         raise ValueError('isolated discovery requires a flat test directory, without nested tests')
     return sorted(matching)
@@ -51,8 +55,22 @@ def test_command(python, start, path):
                                              and base.id == 'TestCase'
                                              for base in node.bases)
                                  for node in tree.body)
-            if functions or pytest_classes:
-                return [*python, '-m', 'pytest', '-q', str(path.resolve())]
+            plain_classes = any(
+            isinstance(node, ast.ClassDef)
+            and not node.name.startswith('Test')
+            and not any(isinstance(base, ast.Attribute)
+                        and base.attr == 'TestCase'
+                        or isinstance(base, ast.Name)
+                        and base.id == 'TestCase'
+                        for base in node.bases)
+            and any(isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and child.name.startswith('test_')
+                    for child in node.body)
+            for node in tree.body)
+            if functions or pytest_classes or plain_classes:
+                return [*python, '-m', 'pytest', '-q',
+                    *(['-o', 'python_classes=*'] if plain_classes else []),
+                    str(path.resolve())]
             methods = any(isinstance(node, ast.ClassDef)
                           and any(isinstance(child, ast.FunctionDef)
                                   and child.name.startswith('test_')

@@ -20,16 +20,22 @@ well-formed, and chunk pointers point at 0x200-byte blocks.
 """
 
 CHUNK_SIZE = 0x200
+MASK64 = (1 << 64) - 1
 
 
 def chunked_array_teardown(holder):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
     Returns the ordered op list."""
-    if holder is None:
+    if holder is None or (type(holder) is int
+                          and holder & MASK64 == 0):
         return []
     ops = []
     for _slot in holder["slots"]:
         ops.append(("free_chunk", CHUNK_SIZE))
-    ops.append(("free_inner", holder["inner_count"] * 8))
+    # The tail reads +0x08 only after traversing the slot range.
+    count = holder["inner_count"]
+    if not isinstance(count, int) or isinstance(count, bool):
+        raise ValueError("inner_count must be a qword integer")
+    ops.append(("free_inner", ((count & MASK64) * 8) & MASK64))
     return ops

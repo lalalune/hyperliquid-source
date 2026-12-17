@@ -323,6 +323,43 @@ def main():
     check(raised and h.frees == [],
           "first-allocation failure: cleanup deletes nothing")
 
+    # Hook failure: no landing pad, so no temp cleanup runs.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    src, shead, snodes = h.make_list([0xA, 0xB])
+    real_hook = h.hook
+    hook_calls = [0]
+
+    def failing_hook(node, position):
+        hook_calls[0] += 1
+        if hook_calls[0] == 2:
+            raise RuntimeError("hook failure (modelled)")
+        real_hook(node, position)
+
+    h.hook = failing_hook
+    raised = False
+    try:
+        h.run(dest, dhead, snodes[0], shead)
+    except RuntimeError:
+        raised = True
+    check(raised, "hook failure propagates")
+    check(h.frees == [],
+          "hook failure runs no landing-pad cleanup")
+    check(h.transfers == [], "hook failure: no transfer ran")
+    check(qword(h.mem, dest + 0x10) == 1,
+          "hook failure: destination size untouched")
+
+    # Bool range endpoints are not an empty range.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    raised = False
+    try:
+        h.run(dest, dhead, True, 1)
+    except Exception:
+        raised = True
+    check(raised and h.alloc_count == 0,
+          "bool first endpoint refused before any allocation")
+
     print("%d checks pass" % CHECKS[0])
 
 

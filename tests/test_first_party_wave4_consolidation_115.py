@@ -33,16 +33,91 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
-    def test_registry_rows_are_first_party_and_disjoint(self):
+    def test_registry_rows_keep_crate_attribution_and_are_disjoint(self):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-fp-w4-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (511, 116064))
-        self.assertTrue(all('dependency' not in r for r in rows))
+        p = PACKET.parent / 'RE-002-node115-constants-cgu-ownership'
+        ownership = json.loads((p / 'ownership.json').read_bytes())
+        entries = {r['id']: r for r in ownership['records']}
+        self.assertEqual(len(entries), 22)
+        deps = [r for r in rows if 'dependency' in r]
+        self.assertEqual({r['id'] for r in deps}, {i for i, r in entries.items() if r['dependency']})
+        self.assertEqual((len(deps), sum(r['bytes'] for r in deps)), (17, 9123))
+        self.assertEqual(sum(r['raw_equal'] for r in deps), 11)
+        self.assertEqual(sum(r['dependency'] == 'rust-core' for r in deps), 5)
+        self.assertEqual(sum(r['dependency'] == 'vendored-crates' for r in deps), 12)
+        for row in rows:
+            if row['id'] not in entries:
+                continue
+            source = entries[row['id']]
+            self.assertEqual(row['component'], 'constants')
+            self.assertEqual(row.get('dependency'), source['dependency'])
+            self.assertEqual(row['target_body_sha256'], source['target_body_sha256'])
+            self.assertEqual(row['start'], source['start'])
+            self.assertEqual(row['end'], source['end'])
+            original = row.get('prior_candidate', row)
+            self.assertEqual(original['source']['body_sha256'], source['source_sha256'])
+            self.assertEqual(source['owner'] == 'global_constants', 'dependency' not in row)
+        promoted = [r for r in deps if r['source_kind'] == 'Rust constants JSON methods']
+        self.assertEqual((len(promoted), sum(r['bytes'] for r in promoted)), (10, 4432))
+        self.assertTrue(all(r['raw_equal'] and not r['relocation_bytes'] for r in promoted))
+        placed = {r['id']: r for r in promoted}
+        count = controls = 0
+        for family in ('numbers', 'errors'):
+            packet = PACKET.parent / f'RE-002-node115-constants-json-{family}-link'
+            report = json.loads((packet / 'linked-comparison.json').read_bytes())
+            for item in report['records']:
+                row = placed.pop(item['id'])
+                self.assertEqual(item['sha256'], row['target_body_sha256'])
+                self.assertEqual(item['source_sha256'], row['prior_candidate']['source']['body_sha256'])
+                self.assertEqual(item['source_corruptions'], row['bytes'])
+                count += len(item['fields'])
+                controls += item['wrong_binding_mismatches']
+        self.assertFalse(placed)
+        self.assertEqual(count, 80)
+        self.assertGreater(controls, 0)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
+        # The new diagnostics reuse the exact wave 4 object bytes before linking.
+        packet = PACKET.parent / 'RE-001-node115-violation-link'
+        report = json.loads((packet / 'comparison.json').read_bytes())
+        bound = {int(r['start'], 16): r for r in report['records']}
+        linked = [r for r in rows if r['start'] in bound]
+        self.assertEqual((len(linked), sum(r['bytes'] for r in linked)), (16, 3312))
+        for row in linked:
+            match = bound[row['start']]
+            self.assertTrue(row['raw_equal'])
+            self.assertIsNone(row['relocations'])
+            self.assertEqual(row['source']['body_sha256'], match['linked_sha256'])
+            self.assertEqual(row['prior_candidate']['source']['body_sha256'], match['source_sha256'])
+            self.assertTrue(match['wrong_mismatches'])
         other = [(r['start'], r['end']) for r in cov['windows'] if not r['id'].startswith('node115-fp-w4-')]
         for r in rows:
             for a, b in other:
                 self.assertTrue(r['end'] <= a or r['start'] >= b, hex(r['start']))
+
+    def test_io_error_imports_match_the_constants_body(self):
+        packet = PACKET.parent / 'RE-002-node115-rmp-cleanup-link'
+        proof = json.loads((packet / 'linked-comparison.json').read_bytes())
+        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        row, = [r for r in db['windows'] if r['id'] == 'node115-fp-w4-1778770']
+        link = proof['io_by_value'][str(row['start'])]
+        self.assertEqual(row['dependency'], 'rust-core')
+        self.assertEqual(row['component'], 'constants')
+        self.assertIsNone(row['relocations'])
+        self.assertEqual(link['source_sha256'], row['prior_candidate']['source']['body_sha256'])
+        self.assertEqual(link['sha256'], row['source']['body_sha256'])
+        self.assertEqual((link['length'], len(link['imports'])), (206, 5))
+        original = row['prior_candidate']['source']
+        off = original['offset']
+        body = bytearray((ROOT / original['path']).read_bytes()[off:off+206])
+        for key, dest in link['imports'].items():
+            j = int(key)
+            self.assertEqual(body[j:j+4], bytes(4))
+            body[j:j+4] = (dest-row['start']-j-4).to_bytes(4, 'little', signed=True)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), row['target_body_sha256'])
+        body[104] ^= 1
+        self.assertNotEqual(hashlib.sha256(body).hexdigest(), row['target_body_sha256'])
 
     def test_negative_control_byte_mutation(self):
         bodies = (PACKET / 'bodies.bin').read_bytes()

@@ -1,5 +1,5 @@
 {
- "question": "Which process argument does the base/src/build_mode.rs LazyLock initializer (0x1568de0, cell 0x64f01c0) pick to build the cached build-mode string -- the iteration order, the identity of the argument the \"/cham/\" search hits, the exact candidate set left after the lowercase transform (which of debug / release / run-client are reachable), and the source names of the static and its getter if the artifact carries them?",
+ "question": "Which process argument does the base/src/build_mode.rs LazyLock initializer (0x1568de0, cell 0x64f01c0) pick to build the cached build-mode string -- the iteration order, the identity of the argument the \"/cham/\" search hits, the exact candidate set left after the trimming transform (which of debug / release / run-client are reachable), and the source names of the static and its getter if the artifact carries them?",
  "artifact": "artifacts/node/115/hl-node",
  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "base_commit": "05bc2de303c05525b71e7e257426e741bc66a390",
@@ -90,6 +90,11 @@
   }
  },
  "slots": {
+  "white_space": {
+   "slot": "0x64dfc30",
+   "target": "0x479266",
+   "relocation": "R_X86_64_RELATIVE"
+  },
   "args_ctor": {
    "slot": "0x64e1290",
    "target": "0x5c9a530",
@@ -186,6 +191,8 @@
   "0x1680594": "4181ffc0000000",
   "0x168068b": "48d1eb",
   "0x156b230": "85c9",
+  "0x150cb01": "4c8b052831fd04",
+  "0x150cc59": "4c8b05d02ffd04",
   "0x150cb13": "470fb60c08",
   "0x15648d0": "488d054b2ef0fe",
   "0x15648f2": "488d05242ef0fe"
@@ -307,19 +314,19 @@
    "argv": [
     "/opt/hl/cham/release"
    ],
-   "value": " release"
+   "value": "release"
   },
   {
    "argv": [
     "/opt/hl/cham/debug"
    ],
-   "value": " debug"
+   "value": "debug"
   },
   {
    "argv": [
     "/opt/hl/cham/run-client"
    ],
-   "value": " run"
+   "value": "run"
   },
   {
    "argv": [
@@ -327,14 +334,14 @@
     "--chain",
     "Mainnet"
    ],
-   "value": " run mainnet"
+   "value": "run Mainnet"
   },
   {
    "argv": [
     "--chain",
     "Mainnet"
    ],
-   "value": " mainnet"
+   "value": "Mainnet"
   },
   {
    "argv": [
@@ -350,63 +357,90 @@
    "argv": [
     "/srv/cham/release/bin/hl-node"
    ],
-   "value": " hl"
+   "value": "hl"
   },
   {
    "argv": [
     "rel-ease"
    ],
-   "value": " rel-ease"
+   "value": "rel-ease"
   },
   {
    "argv": [
     "/a/cham/x-y-z"
    ],
-   "value": " x-y"
+   "value": "x-y"
   },
   {
    "argv": [
     "/a/cham/-x"
    ],
-   "value": " "
+   "value": ""
   },
   {
    "argv": [
     "/a/cham/RELEASE"
    ],
-   "value": " release"
+   "value": "RELEASE"
   },
   {
    "argv": [
     "/a/cham/release",
     "/b/cham/debug"
    ],
-   "value": " release debug"
+   "value": "release debug"
   },
   {
    "argv": [
     "/a/cham/run_client"
    ],
-   "value": " run_client"
+   "value": "run_client"
   },
   {
    "argv": [
     "single"
    ],
-   "value": " single"
+   "value": "single"
   },
   {
    "argv": [
     "-"
    ],
-   "value": " -"
+   "value": "-"
   },
   {
    "argv": [
     "--",
     "x"
    ],
-   "value": " x"
+   "value": "x"
+  },
+  {
+   "argv": [
+    "run-client"
+   ],
+   "value": "run-client"
+  },
+  {
+   "argv": [
+    "A",
+    "",
+    "B"
+   ],
+   "value": "A  B"
+  },
+  {
+   "argv": [
+    "\u2000Mixed\u00a0",
+    "\u3000\u03a3\u1680"
+   ],
+   "value": "Mixed \u03a3"
+  },
+  {
+   "argv": [
+    "\u001cTest\u001c"
+   ],
+   "value": "\u001cTest\u001c"
   },
   {
    "argv": [
@@ -421,5 +455,5 @@
    "value": "panic:assertion@build_mode.rs:28:13"
   }
  ],
- "reading": "The initializer runs std::env::args() over the whole argv in order, argv[0] included, with no early exit: the constructor collects the C argv cells into a vector from index 0, and next() converts each element through the UTF-8 validator, unwrapping at library/std/src/env.rs:864:51. Each argument of length >= 2 starting with \"--\" is skipped. Every other argument contributes one lowercased piece to an accumulator via format!(\"{} {}\", acc, piece): the piece is the argument itself, except that an argument containing \"/cham/\" contributes its last path component truncated at its last \"-\"; such an argument ending in \"/\" fires the build_mode.rs:28:13 assertion instead. After the last argument the accumulator is lowercased again and stored. The stored value therefore starts with a space whenever anything contributed and is never exactly \"debug\", \"release\" or \"run-client\"; \"run-client\" contributes only \"run\" through the /cham/ path. The static and getter carry no source name in the artifact (no BUILD_MODE / BuildMode / build-mode string exists); the naming evidence is the module path base/src/build_mode.rs and the assertion local name \"arg\"."
+ "reading": "The initializer runs std::env::args() over the whole argv in order, argv[0] included, with no early exit: the constructor collects the C argv cells into a vector from index 0, and next() converts each element through the UTF-8 validator, unwrapping at library/std/src/env.rs:864:51. Each argument of length >= 2 starting with \"--\" is skipped. Every other argument contributes one trimmed piece to an accumulator via format!(\"{} {}\", acc, piece): the piece is the argument itself, except that an argument containing \"/cham/\" contributes its last path component truncated at its last \"-\"; such an argument ending in \"/\" fires the build_mode.rs:28:13 assertion instead. After the last argument the accumulator is trimmed again and stored. Case is preserved. The stored value can equal any candidate. A plain argument retains \"run-client\", while that component yields \"run\" through the /cham/ path. The static and getter carry no source name in the artifact (no BUILD_MODE / BuildMode / build-mode string exists); the naming evidence is the module path base/src/build_mode.rs and the assertion local name \"arg\"."
 }

@@ -1,0 +1,15 @@
+[package]
+name = "checkpoint-fraction-oracle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "checkpoint-fraction-oracle"
+path = "compare.rs"
+
+[dependencies]
+chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
+node115-checkpoint-clock-text = { path = "../../../../src/node115-checkpoint-clock-text" }
+
+[workspace]

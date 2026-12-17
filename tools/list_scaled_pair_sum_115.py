@@ -30,6 +30,12 @@ MASK = (1 << 64) - 1
 CALLEE = 0x5F09A50
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK
+
+
 class ListNode:
     """One list node: payload at + 0x10, next pointer at + 0x00."""
 
@@ -67,7 +73,10 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         if guard > 1 << 20:
             raise ValueError("list chain does not terminate at the header")
         scaled, clamped = pair_total(node.payload, arg1, arg2)
-        scaled_sum = (scaled_sum + scaled) & MASK
-        clamped_sum = (clamped_sum + clamped) & MASK
+        # Both callee components are qword registers.
+        scaled_sum = (scaled_sum
+                      + _exact_qword(scaled, "scaled")) & MASK
+        clamped_sum = (clamped_sum
+                       + _exact_qword(clamped, "clamped")) & MASK
         node = node.next_node
     return (scaled_sum, clamped_sum)

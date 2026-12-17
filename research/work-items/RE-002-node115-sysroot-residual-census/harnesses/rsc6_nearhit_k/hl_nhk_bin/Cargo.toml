@@ -1,0 +1,16 @@
+[package]
+name = "hl_nhk_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_nhk_nmd = { path = "../hl_nhk_nmd" }
+hl_nhk_nmb = { path = "../hl_nhk_nmb" }
+hl_nhk_cs = { path = "../hl_nhk_cs" }
+hl_nhk_oe = { path = "../hl_nhk_oe" }
+hl_nhk_nm = { path = "../hl_nhk_nm" }
+hl_nhk_bf = { path = "../hl_nhk_bf" }
+hl_nhk_rv = { path = "../hl_nhk_rv" }
+hl_nhk_b2 = { path = "../hl_nhk_b2" }
+tikv-jemallocator = "=0.6.0"

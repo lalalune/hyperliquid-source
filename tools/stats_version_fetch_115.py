@@ -67,16 +67,35 @@ INVALID_ARGUMENT = 4
 _SUFFIX_SHIFT = {b"K": 10, b"M": 20, b"G": 30, b"T": 40}
 
 
+def _exact(value, name, mask=MAX_U64):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
     def __init__(self, code=OK, subcode=0, message=None):
-        self.code = code
-        self.subcode = subcode
-        self.message = message
+        # Code/subcode are the bytes at +0x00/+0x01.
+        self.code = _exact(code, "status code", 0xFF)
+        self.subcode = _exact(subcode, "status subcode", 0xFF)
+        self.message = (None if message is None
+                        else _bytes(message, "status message"))
 
     def is_ok(self):
-        return self.code == OK
+        return _exact(self.code, "status code", 0xFF) == OK
 
     def __repr__(self):
         return "Status(%d, %d, %r)" % (self.code, self.subcode,
@@ -86,6 +105,8 @@ class Status:
 def build_status_message(view1, view2):
     """The Status builder 0x61cf670 composition: view1, plus
     ": " plus view2 when the second view is non-empty."""
+    view1 = _bytes(view1, "first view")
+    view2 = _bytes(view2, "second view")
     if view2:
         return view1 + b": " + view2
     return view1
@@ -94,6 +115,7 @@ def build_status_message(view1, view2):
 def not_found_message(key):
     """The fetch's NotFound message: prefix + key + suffix as
     the first view, with the key as the builder's second view."""
+    key = _bytes(key, "key")
     return build_status_message(
         NOT_FOUND_PREFIX + key + NOT_FOUND_SUFFIX, key)
 
@@ -102,6 +124,11 @@ def select_key(mode):
     """The mode table: 0 leaves the key empty, 1 selects the
     format-version key, 2 the compatible-version key. Returns
     (key, None) or (None, InvalidArgument Status) for mode > 2."""
+    # The mode is an int32 enum argument; a non-integer mode falls
+    # through to InvalidArgument, as it did before the mask.
+    if isinstance(mode, bool) or not isinstance(mode, int):
+        return None, Status(INVALID_ARGUMENT, 0, INVALID_MODE_MESSAGE)
+    mode &= (1 << 32) - 1
     if mode == 0:
         return b"", None
     if mode == 1:
@@ -114,7 +141,9 @@ def select_key(mode):
 def produce_path(slot_e8):
     """The dispatch rule: the source's slot 0xe8 compared against
     the GOT canonical 0x5d33a90."""
-    if slot_e8 == CANONICAL_PRODUCE_E8:
+    if callable(slot_e8):
+        return "custom"
+    if _exact(slot_e8, "slot 0xe8") == CANONICAL_PRODUCE_E8:
         return "default"
     return "custom"
 
@@ -127,7 +156,12 @@ def parse_u64(text):
     on overflow (out_of_range); a leading '-' wraps mod 2**64
     the way strtoull negates."""
     if isinstance(text, str):
-        text = text.encode()
+        try:
+            text = text.encode("ascii")
+        except UnicodeEncodeError:
+            raise ValueError("invalid_argument")
+    else:
+        text = _bytes(text, "decimal text")
     i = 0
     while i < len(text) and text[i:i + 1] in b" \t\n\v\f\r":
         i += 1
@@ -178,21 +212,25 @@ class ProduceResult:
     and the replacement view the 0xf0 path may carry."""
 
     def __init__(self, flag=0, value=b"", aux_flag=0, replacement=b""):
-        self.flag = flag
-        self.value = value
-        self.aux_flag = aux_flag
-        self.replacement = replacement
+        self.flag = _exact(flag, "produce flag", 0xFF)
+        self.value = _bytes(value, "produce value")
+        self.aux_flag = _exact(aux_flag, "aux flag", 0xFF)
+        self.replacement = _bytes(replacement, "replacement")
 
 
 def apply_produce_result(result):
     """The fetch's result protocol. Returns (Status, out_u64 or
     None). A parse failure raises, as in the binary (no handler
     is pinned in the fetch)."""
-    if result.flag != 0:
+    # Only the arm taken is read: a nonzero flag leaves
+    # value/aux/replacement unread, and the aux arm leaves the
+    # plain value unread (and vice versa).
+    if _exact(result.flag, "produce flag", 0xFF) != 0:
         return Status(NOT_FOUND, 0, None), None
-    value = result.value
-    if result.aux_flag != 0:
-        value = result.replacement
+    if _exact(result.aux_flag, "aux flag", 0xFF) != 0:
+        value = _bytes(result.replacement, "replacement")
+    else:
+        value = _bytes(result.value, "produce value")
     if len(value) == 0:
         return Status(NOT_FOUND, 0, None), None
     return Status(OK, 0, None), parse_u64(value)
@@ -213,6 +251,10 @@ class ChainNode:
 
     def __init__(self, callback=None, arg1=None, arg2=None,
                  next_node=None):
+        if callback is not None and not callable(callback):
+            raise ValueError("chain callback must be callable or None")
+        if next_node is not None and not isinstance(next_node, ChainNode):
+            raise ValueError("chain next must be a ChainNode or None")
         self.callback = callback
         self.arg1 = arg1
         self.arg2 = arg2
@@ -229,22 +271,47 @@ def chain_destroy(head):
     callback; otherwise call the callback with (arg1, arg2),
     then walk the next list calling each node's callback and
     freeing each node."""
-    node = head
-    if node.callback is None:
+    if not isinstance(head, ChainNode):
+        raise ValueError("chain head must be a ChainNode")
+    if head.callback is None:
         return
+    # Walk and validate the whole chain before any callback
+    # runs: a cycle or malformed node refuses atomically.
+    nodes = []
+    seen = set()
+    node = head
     while node is not None:
-        if node.callback is not None:
-            node.callback(node.arg1, node.arg2)
+        if not isinstance(node, ChainNode) or id(node) in seen:
+            raise ValueError("cyclic or malformed cleanup chain")
+        if node.callback is not None and not callable(node.callback):
+            raise ValueError("chain callback must be callable or None")
+        seen.add(id(node))
+        # Snapshot the validated callback/args: an early callback
+        # mutating a later node cannot change what runs.
+        nodes.append((node.callback, node.arg1, node.arg2))
         node = node.next
+    for callback, arg1, arg2 in nodes:
+        if callback is not None:
+            callback(arg1, arg2)
 
 
 def call_slot_f0(source):
     """Call a source's slot 0xf0. When the slot is the canonical
     forwarder 0x5d2d0e0 it calls *(source+0x8)'s slot 0xf0 with
     the same arguments (one hop forward)."""
-    if source.slot_f0 == CANONICAL_PRODUCE_F0:
-        return call_slot_f0(source.next_source)
-    return source.slot_f0()
+    seen = set()
+    while True:
+        if id(source) in seen:
+            raise ValueError("cyclic slot-0xf0 forwarder chain")
+        seen.add(id(source))
+        slot = source.slot_f0
+        if callable(slot):
+            return slot()
+        if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
+            raise ValueError("slot 0xf0 must be callable or canonical")
+        if source.next_source is None:
+            raise ValueError("canonical forwarder has no next source")
+        source = source.next_source
 
 
 def default_produce(source):
@@ -257,9 +324,16 @@ def default_produce(source):
     view (applied by the caller through apply_produce_result)."""
     hop = source
     for _ in range(3):
-        if hop.slot_f0 != CANONICAL_PRODUCE_F0:
+        if hop is None:
+            raise ValueError("produce chain ends before a custom slot")
+        slot = hop.slot_f0
+        if callable(slot):
             return call_slot_f0(hop)
+        if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
+            raise ValueError("slot 0xf0 must be callable or canonical")
         hop = hop.next_source
+    if hop is None:
+        raise ValueError("produce chain ends before the fourth hop")
     return call_slot_f0(hop)
 
 
@@ -276,13 +350,16 @@ def fetch(mode, source):
         result = source.slot_e8()
     else:
         result = default_produce(source)
+    if not isinstance(result, ProduceResult):
+        raise ValueError("produce must return a ProduceResult")
     return apply_produce_result_with_message(result, key)
 
 
 def caller_gate(status1, status2):
     """The caller's both-OK gate: both Status codes ORed; both
     zero proceeds."""
-    return status1.code == OK and status2.code == OK
+    return (_exact(status1.code, "status code", 0xFF) == OK
+            and _exact(status2.code, "status code", 0xFF) == OK)
 
 
 def status_to_string(status):
@@ -293,11 +370,14 @@ def status_to_string(status):
     unmapped here."""
     names = {OK: b"OK", NOT_FOUND: b"NotFound",
              INVALID_ARGUMENT: b"InvalidArgument"}
-    if status.code not in names:
-        raise ValueError("unmapped status code %d" % status.code)
-    if status.is_ok():
-        return names[status.code]
-    return names[status.code] + b": " + (status.message or b"")
+    code = _exact(status.code, "status code", 0xFF)
+    if code not in names:
+        raise ValueError("unmapped status code %d" % code)
+    if code == OK:
+        return names[code]
+    message = (b"" if status.message is None
+               else _bytes(status.message, "status message"))
+    return names[code] + b": " + message
 
 
 def caller_log_message(format_status_text, compatible_status_text):
@@ -305,8 +385,10 @@ def caller_log_message(format_status_text, compatible_status_text):
     the file at 0x960600 and the two Statuses' ToString results
     (built with 0x61cfed0)."""
     return (CALLER_LOG_FORMAT
-            % (CALLER_LOG_FILE, format_status_text,
-               compatible_status_text))
+            % (CALLER_LOG_FILE,
+               _bytes(format_status_text, "format status text"),
+               _bytes(compatible_status_text,
+                      "compatible status text")))
 
 
 def caller_fetch_both(source):

@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btbulk_d",
+ "bin_crate": "hl_rsc4_btbulk_d_bin",
+ "harness_crates": [
+  "hl_rsc4_btbulk_d_lib",
+  "hl_rsc4_btbulk_d_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc4_btbulk_d_bin",
+ "description": "btbulk round 4 (d): BTreeMap<[u8; 20], (u64, Option<bool>)>::clone (clone_subtree) plus fn-pointer VecDeque<([u8; 32], bool)> / BTreeMap<[u8; 32], bool> clones and a cold-branch Reverse<Result<..>> clone (the latter do not reproduce #115's 1472-byte VecDeque clone); default codegen-units.",
+ "build_minutes": 1
+}

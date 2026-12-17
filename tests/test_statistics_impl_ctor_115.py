@@ -158,17 +158,30 @@ def test_mutex_ok():
     assert mutex_ok(110) is True
     assert mutex_ok(1) is False
     assert mutex_ok(22) is False
+    # rc is compared as %eax (dword): high bits are dropped natively.
+    assert mutex_ok(2**32) is True
+    assert mutex_ok(2**32 + 16) is True
+    assert mutex_ok(2**32 + 110) is True
+    assert mutex_ok(2**32 + 1) is False
 
 
 def test_allocator_return():
     assert allocator_return(0, 0xDEAD) == 0xDEAD
     assert allocator_return(12, 0xDEAD) is None  # ENOMEM -> NULL
     assert allocator_return(22, 0xDEAD) is None  # EINVAL -> NULL
+    # posix_error is tested as %eax (dword): high bits dropped natively.
+    assert allocator_return(2**32, 0xDEAD) == 0xDEAD
+    assert allocator_return(2**32 + 12, 0xDEAD) is None
 
 
 def test_destroyer_skips():
     assert destroyer_skips(NOOP_DTOR) is True
     assert destroyer_skips(0x5D8B3B0) is False
+    # Slot 0 is loaded and compared as a qword (%rax at
+    # 0x606fd5e/0x606fd61): bits above bit 63 never reach the cmp.
+    assert destroyer_skips(2**64 + NOOP_DTOR) is True
+    assert destroyer_skips(NOOP_DTOR - 2**64) is True
+    assert destroyer_skips(2**64 + 0x5D8B3B0) is False
 
 
 def test_packet_records_digest():
@@ -189,6 +202,37 @@ def test_packet_records_digest():
     assert len(records["record_vtable"]["slots"]) == 16
     assert records["record_vtable"]["slots"][0]["target"] == "0x5d89570"
     assert records["record_vtable"]["slots"][2]["target"] == "0x606b0c0"
+
+
+
+def test_native_width_exactness():
+    # ncpu/count/base/bucket fields are qwords and the pthread /
+    # posix return codes are dwords: bool/float spellings refuse
+    # instead of aliasing 1, wide values wrap at native width.
+    for fn in (lambda: bucket_exponent(True),
+               lambda: bucket_count(9.0),
+               lambda: alloc_size(True),
+               lambda: alloc_size_overflows(1.0),
+               lambda: shard_record_addresses(True, 1),
+               lambda: destroy_order(0x1000, True),
+               lambda: shared_init_writes(True, 0),
+               lambda: shared_init_writes(0x1000, 1.0),
+               lambda: bucket_array_end(True),
+               lambda: bucket_count_value(True, 0x1000),
+               lambda: mutex_ok(True),
+               lambda: allocator_return(0.0, 0x1000),
+               lambda: destroyer_skips(True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed spelling accepted")
+    assert bucket_exponent((1 << 64) + 9) == 4
+    assert mutex_ok((1 << 32) + 16) is True
+    assert allocator_return(1 << 32, 0x1000) == 0x1000
+    assert destroyer_skips((1 << 64) + 0x5D89570) is True
+    assert bucket_count_value(0x1000 + (1 << 64), 0x1000 + 8 * 20) == 20
 
 
 TESTS = [v for k, v in sorted(globals().items())

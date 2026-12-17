@@ -1,0 +1,12 @@
+{
+ "name": "rsc_c_sort1",
+ "bin_crate": "hl_rsc_c_sort1_bin",
+ "harness_crates": [
+  "hl_rsc_c_sort1_lib",
+  "hl_rsc_c_sort1_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_c_sort1_bin",
+ "description": "Partition C sort/deque: core::slice::sort::stable::quicksort::quicksort instantiated by BTreeMap::from_iter over Vec<(K, V)> for 20 std key/value layouts (alloc's own key-compare closure), and VecDeque::spec_extend over Cloned/Copied slice iterators and vec::IntoIter for 8 std element types (u32, i32, f32, [u8; 4], [u16; 2], char, u64, f64) (the full set is needed: with [u8; 4] alone spec_extend comes out 964 B instead of the 1058 B #115 body). Default codegen units and a bin-crate jemalloc allocator, as in the build that first matched these FDEs.",
+ "build_minutes": 10
+}

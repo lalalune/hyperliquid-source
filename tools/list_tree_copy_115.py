@@ -42,6 +42,12 @@ tear down.
 
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 
 class CopyFailed(Exception):
     """An allocation failure, carrying the teardown deletes."""
@@ -64,22 +70,28 @@ def _require(mapping, key):
 
 def _destroy(copies, head, deletes):
     """Post-order teardown of a copy chain: child, node, sibling."""
-    node = head & MASK64
+    node = _exact(head, "copy address") & MASK64
     while node != 0:
         entry = _require(copies, node)
-        _destroy(copies, _require(entry, "child") & MASK64, deletes)
+        _destroy(copies, _exact(_require(entry, "child"),
+                                "child address") & MASK64, deletes)
         deletes.append((node, 0x30))
-        node = _require(entry, "next") & MASK64
+        node = _exact(_require(entry, "next"), "next address") & MASK64
 
 
 def _check_source(nodes, address):
     entry = _require(nodes, address)
-    word = _require(entry, "w0") & 0xFFFFFFFF
+    word = _exact(_require(entry, "w0"), "w0 dword") & 0xFFFFFFFF
     tail = _require(entry, "tail")
-    if not isinstance(tail, bytes) or len(tail) != 16:
+    if not isinstance(tail, (bytes, bytearray, memoryview)):
         raise ValueError("tail of %#x must be 16 bytes" % address)
-    nxt = _require(entry, "next") & MASK64
-    child = _require(entry, "child") & MASK64
+    # Convert before measuring: len() on a multi-byte-format
+    # memoryview counts elements, not the raw tail bytes.
+    tail = bytes(tail)
+    if len(tail) != 16:
+        raise ValueError("tail of %#x must be 16 bytes" % address)
+    nxt = _exact(_require(entry, "next"), "next address") & MASK64
+    child = _exact(_require(entry, "child"), "child address") & MASK64
     return word, tail, nxt, child
 
 
@@ -95,7 +107,9 @@ def copy_list(head, nodes, link, alloc):
     ``copies`` maps a copy address to
     ``{"w0", "tail", "prev", "next", "child"}``.
     """
-    if (head & MASK64) == 0:
+    head = _exact(head, "head address") & MASK64
+    link = _exact(link, "link qword") & MASK64
+    if head == 0:
         raise ValueError("null source head: the routine dereferences it")
     copies = {}
     active = set()
@@ -104,7 +118,7 @@ def copy_list(head, nodes, link, alloc):
         head_copy = 0
         try:
             seen = set()
-            current = src_head & MASK64
+            current = _exact(src_head, "head address") & MASK64
             previous = 0
             current_link = first_link
             while current != 0:
@@ -117,7 +131,7 @@ def copy_list(head, nodes, link, alloc):
                     fresh = alloc()
                 except Exception:
                     raise _AllocFailed()
-                fresh = fresh & MASK64
+                fresh = _exact(fresh, "allocated address") & MASK64
                 copies[fresh] = {"w0": word, "tail": tail,
                                  "prev": current_link, "next": 0, "child": 0}
                 if head_copy == 0:
@@ -153,13 +167,18 @@ def site_tails(copies, head_copy):
     node, and the copy's +0x18 chain from the head copy to its
     last node. Returns ``(last_next, last_child)``.
     """
-    if (head_copy & MASK64) == 0:
+    head_copy = _exact(head_copy, "head copy address") & MASK64
+    if head_copy == 0:
         raise ValueError("null head copy")
-    node = head_copy & MASK64
-    while _require(copies, node)["next"] & MASK64 != 0:
-        node = _require(copies, node)["next"] & MASK64
+    node = head_copy
+    while _exact(_require(copies, node)["next"],
+                 "next address") & MASK64 != 0:
+        node = _exact(_require(copies, node)["next"],
+                      "next address") & MASK64
     last_next = node
-    node = head_copy & MASK64
-    while _require(copies, node)["child"] & MASK64 != 0:
-        node = _require(copies, node)["child"] & MASK64
+    node = head_copy
+    while _exact(_require(copies, node)["child"],
+                 "child address") & MASK64 != 0:
+        node = _exact(_require(copies, node)["child"],
+                      "child address") & MASK64
     return last_next, node

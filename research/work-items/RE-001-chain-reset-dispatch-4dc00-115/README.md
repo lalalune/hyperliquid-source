@@ -27,8 +27,8 @@ In instruction order:
    0x5d4dc56; (c) the same rule disposes the string at node
    +0x20 (capacity at +0x30) at 0x5d4dc70; (d) the node itself
    is deleted with size 0x60 (96) at 0x5d4dc7d. The next pointer
-   (node +0x10) is read before any of the node's fields are
-   deleted, so the walk survives each deletion. Neither string's
+   (node +0x10) is read at 0x5d4dc45 after the dispose call and
+   before either delete. Both capacity increments use 64-bit LEA. Neither string's
    size field (+0x48, +0x28) is ever read.
 3. Struct reset: the fourth struct is reset with four writes —
    +0x10 = 0, +0x18 = the address of the struct's own +0x08
@@ -48,11 +48,20 @@ In instruction order:
    0x606ca40 is called at 0x5d4dce0 with (saved first object
    + 0x700), then the dispatch at 0x5d4dcf5, then the release
    callee 0x60d52f0 at 0x5d4dcff with the same +0x700
-   argument, and the dispatch return value is returned. When
-   the first byte is nonzero, the routine tail-jumps to the
-   dispatch callee at 0x5d4dd36 with the same arguments and
-   no acquire or release call, so the dispatch return value is
-   the routine's return value on both paths.
+   argument. The 64-bit addition at 0x5d4dcd6 wraps. The moves at
+   0x5d4dcfd and 0x5d4dd08 save and restore only the low 32 bits of
+   the return register. When the first byte is nonzero the routine
+   tail-jumps to dispatch at 0x5d4dd36 without either conversion.
+
+The earlier model left the chain reachable through `head` after
+writing zero to `field10`. Both represent the slot loaded at
+0x5d4dc28 and cleared at 0x5d4dc94. A second call on the reset struct
+must see an empty list. The new tests check this even when lookup
+returns null and exercise a dispose callback that updates the link.
+Rejecting a missing or malformed first object before lookup is an
+input convention of the Python model. The native code saves RDI
+without a null test. The wide dispatch result is a register-width
+control using an injected callee, with no inferred application type.
 
 The routine's own transfers are exactly 8 direct calls (lookup,
 dispose, three operator deletes, acquire, dispatch, release),

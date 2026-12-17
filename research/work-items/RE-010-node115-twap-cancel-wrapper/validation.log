@@ -1,0 +1,46 @@
+rust-debug
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 36s
+running 6 tests
+test disabled_spot_paths_end_locally ... ok
+test disabled_twap_ends_locally ... ok
+test modify_preserves_one_row_and_the_separate_mode ... ok
+test modify_reducing_flag_and_mode_are_independent ... ok
+test cancel_resolves_both_markets_and_bounds_the_id ... ok
+test market_and_frozen_errors_precede_both_spot_guards ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rust-release
+    Finished `release` profile [optimized] target(s) in 5.46s
+running 6 tests
+test disabled_spot_paths_end_locally ... ok
+test cancel_resolves_both_markets_and_bounds_the_id ... ok
+test disabled_twap_ends_locally ... ok
+test market_and_frozen_errors_precede_both_spot_guards ... ok
+test modify_reducing_flag_and_mode_are_independent ... ok
+test modify_preserves_one_row_and_the_separate_mode ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_central_reduction_mode_order_and_id (tests.test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_central_reduction_mode_order_and_id) ... ok
+test_complete_direct_and_timed_bodies (tests.test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_complete_direct_and_timed_bodies) ... ok
+test_complete_result_copies_and_limits_cannot_be_masked (tests.test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_complete_result_copies_and_limits_cannot_be_masked) ... ok
+test_every_linked_operand (tests.test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_every_linked_operand) ... ok
+test_shared_market_resolver_and_separate_core_symbols (tests.test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_shared_market_resolver_and_separate_core_symbols) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.347s
+
+OK
+central_modify 0x2c09ff0 1566 1568 186 prefix instructions, no credit
+direct_modify                                  0x2939d00 raw 215/218, non-relocation 214/214
+central_twap_cancel 0x2c0a610 1338 1335 146 prefix instructions, no credit
+direct_twap_cancel                             0x2a2fb70 raw 395/402, non-relocation 394/394
+timed_modify                                   0x52087b0 raw 215/218, non-relocation 214/214
+timed_twap_cancel                              0x543aae0 raw 395/402, non-relocation 394/394
+4 qualified bodies {'bytes': 1240, 'raw_equal_bytes': 1220, 'non_relocation_bytes': 1216, 'relocation_bytes': 24}
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 13.385s
+
+OK

@@ -1,0 +1,121 @@
+#![forbid(unsafe_code)]
+use checkpoint_scan::{canonical, directories, marker};
+use markers::{Home, is_dir, is_file};
+use node115_db::{db_home::DbHome, rocks_db::RocksDbShard};
+use std::{fs, hint::black_box, path::Path};
+
+use std::sync::LazyLock;
+#[path = "../../../src/node115-db/src/owned_db_home/build_mode.rs"]
+mod build_mode;
+static BUILD_MODE: LazyLock<String> = LazyLock::new(|| build_mode::build_mode(std::env::args()));
+
+#[global_allocator]
+static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+#[inline(never)]
+fn scan(home: &Home) -> anyhow::Result<Vec<(String, u64)>> {
+    let outer = format!("{home}/checkpoint");
+    if !is_dir(&outer) {
+        return Err(anyhow::Error::msg(format!(
+            "{}",
+            format_args!("checkpoint outer dir does not exist {outer}")
+        )));
+    }
+    let names = directories(&outer)?;
+    let mut paths = canonical(names.clone(), &outer, "");
+    if paths.is_empty() {
+        return Err(anyhow::Error::msg(format!(
+            "{}",
+            format_args!("no checkpoints to load: {names:?}")
+        )));
+    }
+    paths.reverse();
+    let mut accepted = Vec::new();
+    let mut rejected = Vec::new();
+    for path in &paths {
+        let Some(height) = path
+            .split('/')
+            .next_back()
+            .and_then(|s| s.parse::<u64>().ok())
+        else {
+            continue;
+        };
+        if is_file(&format!("{path}/CHECKPOINT_COMPLETE"))
+            || is_file(&marker(RocksDbShard::EvmState, path))
+        {
+            accepted.push((path.clone(), height));
+        } else {
+            let _ = &*BUILD_MODE;
+            let _ = &*BUILD_MODE;
+            rejected.push(path);
+        }
+    }
+    if accepted.is_empty() {
+        return Err(anyhow::Error::msg(format!(
+            "{}",
+            format_args!("unable to load any current checkpoint from {paths:?} {rejected:?}")
+        )));
+    }
+    let _ = &*BUILD_MODE;
+    Ok(accepted)
+}
+
+#[inline(never)]
+fn exact(home: &Home, height: u64) -> Option<(String, u64)> {
+    let _ = &*BUILD_MODE;
+    match scan(home) {
+        Ok(rows) => rows.into_iter().find(|(_, h)| *h == height),
+        Err(_error) => {
+            let _ = &*BUILD_MODE;
+            None
+        }
+    }
+}
+
+fn main() {
+    let root = std::env::args().nth(1).unwrap();
+    let home = Home(root.clone());
+    let exact = black_box(exact as fn(&Home, u64) -> Option<(String, u64)>);
+    let db = DbHome::new(Path::new(&root)).unwrap();
+    let outer = db.checkpoint_subdir();
+    let compare = || match (scan(&home), db.scan_checkpoints()) {
+        (Ok(rows), Ok(expected)) => {
+            assert_eq!(rows.len(), expected.len());
+            for ((path, height), row) in rows.iter().zip(expected) {
+                assert_eq!(Path::new(path), row.path);
+                assert_eq!(*height, row.height);
+            }
+            println!(
+                "completed {:?}",
+                rows.iter().map(|r| r.1).collect::<Vec<_>>()
+            );
+        }
+        (Err(a), Err(b)) => {
+            assert_eq!(a.to_string(), b.to_string());
+            println!("{}", a.to_string().replace(&root, "<home>"));
+        }
+        _ => panic!("scan disagreement"),
+    };
+    compare();
+    fs::create_dir(&outer).unwrap();
+    compare();
+    fs::create_dir(outer.join("3x")).unwrap();
+    fs::create_dir(outer.join("18446744073709551616")).unwrap();
+    fs::write(outer.join("2"), b"").unwrap();
+    compare();
+    for name in ["007", "+7", "7", "0", "10", "18446744073709551615"] {
+        fs::create_dir(outer.join(name)).unwrap();
+    }
+    fs::write(outer.join("007/CHECKPOINT_COMPLETE"), b"").unwrap();
+    fs::create_dir(outer.join("10/CHECKPOINT_COMPLETE")).unwrap();
+    compare();
+    assert!(exact(&home, black_box(7)).is_none());
+    fs::write(outer.join("7/CHECKPOINT_COMPLETE_EVMSTATE"), b"").unwrap();
+    fs::write(outer.join("0/CHECKPOINT_COMPLETE"), b"").unwrap();
+    compare();
+    let rows = scan(&home).unwrap();
+    assert_eq!(rows.iter().map(|r| r.1).collect::<Vec<_>>(), [7, 7, 7, 0]);
+    assert_eq!(exact(&home, black_box(7)).unwrap(), rows[0]);
+    assert!(exact(&home, black_box(10)).is_none());
+    assert_eq!(exact(&home, black_box(0)).unwrap(), rows[3]);
+}

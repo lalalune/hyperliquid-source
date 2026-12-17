@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Build c
+0x2424fb0 K8_V21: 7 functions, 6157 bytes
+0x4da8a00 K8_V21: 7 functions, 6157 bytes
+0x4da8ba0 K20_V8: 7 functions, 6347 bytes
+0x4da8860 K84_V8: 7 functions, 6445 bytes
+0x4da86a0 K4B_V8B: 7 functions, 6472 bytes
+Both four-byte array keys reproduce the same seven bodies.
+Rejected three incompatible tree helpers and four mutations.
+18 new, 17 rechecked, 31578 bytes in all.
+Build d
+0x2424fb0 K8_V21: 7 functions, 6157 bytes
+0x4da8a00 K8_V21: 7 functions, 6157 bytes
+0x4da8ba0 K20_V8: 7 functions, 6347 bytes
+0x4da8860 K84_V8: 7 functions, 6445 bytes
+0x4da86a0 K4B_V8B: 7 functions, 6472 bytes
+Both four-byte array keys reproduce the same seven bodies.
+Rejected three incompatible tree helpers and four mutations.
+18 new, 17 rechecked, 31578 bytes in all.
+     Running tests/map_removal.rs (offline)
+
+running 2 tests
+test invalid_index - should panic ... ok
+test recovered_pair_layouts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s

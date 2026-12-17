@@ -62,16 +62,41 @@ it append the compaction suffix?
 - Unknowns: the snprintf truncation arms are not pinned (tests keep
   total output well under 1000 bytes); the domain meaning of the
   groups, the max score and the compaction count is not claimed; the
-  six call sites are sites only; a negative base-level array index
-  is not exercised; %.2f rounding agreement between Python and glibc
+  six call sites are sites only; native behavior outside the supplied
+  base-level array remains unknown; %.2f rounding agreement between Python and glibc
   printf is established on the tested values only.
 
 ## Model and tests
 
 - tools/group_report_formatter_115.py — the formatter model, returning
   the buffer text in the non-truncating regime.
-- tests/test_group_report_formatter_115.py — 12 tests: empty and
+- tests/test_group_report_formatter_115.py covers 15 cases including empty and
   multi-group normal paths, the special prefix and every gate
   condition (flag, count, +0.0, -0.0, NaN), the compaction suffix
   with its arithmetic and unsigned wrap, %d truncation, first-count
   slicing, negative counts, max-score formatting, and packet checks.
+
+
+## Native-width replay for #3906 and #8206
+
+A flag of 256 has a zero low byte. With two groups and a nonzero multiplier
+the prefix must appear. The submitted test failed on the previous model.
+A raw count of 0xffffffff skips the loop, while 0x100000002 visits two rows.
+The signed branches at 0x5f6c345, 0x5f6c386 and 0x5f6c3e4 bound those cases.
+
+The submitted source and tests invalidated two manifest entries. After
+rebinding them the verifier still failed on the absolute checkout path in
+the first objdump header. The original excerpt retains its digest. Replay
+substitutes only the local input path and compares the format and remaining
+bytes exactly. With the verified ELF at `work/hl-node-115.bin`, run
+`python3 -B research/work-items/RE-001-group-report-formatter-115/verify.py`.
+
+## Signed base level in #8211
+
+The special branch loads the array base at `0x5f6c488`, sign-extends the
+level at `0x5f6c498` and indexes in units of eight bytes at `0x5f6c4ad`.
+The offset for level −1 is −8. Python would select the final element.
+The model raises `IndexError` when the supplied sequence lacks the requested
+address. This defines the input boundary of the model. The captured code
+does not establish a native error or the value at an out-of-range address.
+Only the special branch reads the array. See [replay](signed-level.txt).

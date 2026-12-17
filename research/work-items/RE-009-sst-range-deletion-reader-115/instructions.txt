@@ -1,0 +1,44 @@
+60e7f7f:	4c 89 ef             	mov    rdi,r13
+60e7f82:	e8 d9 8b 30 00       	call   63f0b60 <pthread_mutex_lock@plt>
+60e7f87:	85 c0                	test   eax,eax
+60e7f96:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+60e7f9b:	e8 40 7d c6 ff       	call   5d4fce0
+60e7fa0:	4c 89 ef             	mov    rdi,r13
+60e7fa3:	e8 c8 8b 30 00       	call   63f0b70 <pthread_mutex_unlock@plt>
+60e7fa8:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+60e8007:	41 b8 05 00 00 00    	mov    r8d,0x5
+60e800d:	31 d2                	xor    edx,edx
+60e800f:	48 89 e9             	mov    rcx,rbp
+61841c5:	48 89 e7             	mov    rdi,rsp
+61841c8:	e8 53 fd ff ff       	call   6183f20
+61841cd:	80 3c 24 00          	cmp    BYTE PTR [rsp],0x0
+61841d1:	75 07                	jne    61841da
+61841d3:	48 83 7d 00 00       	cmp    QWORD PTR [rbp+0x0],0x0
+61841d8:	74 36                	je     6184210
+618420d:	0f 1f 00             	nop    DWORD PTR [rax]
+6184210:	48 83 7d 08 00       	cmp    QWORD PTR [rbp+0x8],0x0
+6184215:	75 c3                	jne    61841da
+6184251:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+6184256:	e8 15 b4 04 00       	call   61cf670
+618425b:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+6184263:	74 8c                	je     61841f1
+6184265:	e8 56 cb 26 00       	call   63f0dc0 <_ZdaPv@plt>
+618426a:	eb 85                	jmp    61841f1
+5f3292f:	48 8b 40 10          	mov    rax,QWORD PTR [rax+0x10]
+5f32933:	48 39 d0             	cmp    rax,rdx
+5f32936:	75 78                	jne    5f329b0
+5f32938:	48 8b 43 68          	mov    rax,QWORD PTR [rbx+0x68]
+5f3293c:	48 85 c0             	test   rax,rax
+5f3293f:	74 7f                	je     5f329c0
+5f32941:	48 8b 93 88 00 00 00 	mov    rdx,QWORD PTR [rbx+0x88]
+5f32948:	48 39 50 08          	cmp    QWORD PTR [rax+0x8],rdx
+5f3294c:	74 72                	je     5f329c0
+5f32956:	48 8d 04 c8          	lea    rax,[rax+rcx*8]
+5f3295a:	48 39 83 90 00 00 00 	cmp    QWORD PTR [rbx+0x90],rax
+5f32961:	74 5d                	je     5f329c0
+5f3299b:	ff 50 10             	call   QWORD PTR [rax+0x10]
+5f3299e:	85 c0                	test   eax,eax
+5f329a0:	7f 1e                	jg     5f329c0
+5f329b3:	ff d0                	call   rax
+5f329b5:	84 c0                	test   al,al
+5f329b7:	75 27                	jne    5f329e0

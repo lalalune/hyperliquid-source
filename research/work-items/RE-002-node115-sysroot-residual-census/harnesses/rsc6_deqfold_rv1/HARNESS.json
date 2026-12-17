@@ -1,0 +1,14 @@
+{
+ "name": "rsc6_deqfold_rv1",
+ "bin_crate": "hl_dfr1_bin",
+ "harness_crates": [
+  "hl_dfr1a",
+  "hl_dfr1b",
+  "hl_dfr1c",
+  "hl_dfr1_bin"
+ ],
+ "codegen_units": "default (16) for hl_dfr1a, 3 for hl_dfr1b, 2 for hl_dfr1c, default (16) for hl_dfr1_bin",
+ "global_allocator": "hl_dfr1_bin",
+ "description": "Package deqfold round 6 reviewer probe 1. r1a (default codegen-units) and r1b (codegen-units 3): VecDeque<T> clone, extend(slice.iter().cloned()) and extend(deque.iter().cloned()) fn pointers for T = ((u64, u64, u64, u64), bool, u64, f64, u16, ()), whose trailing zero-sized field puts the bool after the u16 while the derived Clone loads it first; r1c (codegen-units 2): a lone <VecDeque<T1> as Clone>::clone fn pointer for T1 = (([u64; 2], u64), (NonZeroU64, u8)) and lone tuple clones of (String | Vec<u8>, String | Vec<u8>, Result<VecDeque<T1>, BTreeMap<[u8; 20], (u64, Option<bool>)>>, u64, u64, u32, [u8; 20], u8). Fn pointers only, std types only. Only r1b adds a census window (the Enumerate map_fold closure 0x29dff00, 120 B); r1a and the r1c clones match nothing new.",
+ "build_minutes": 2
+}

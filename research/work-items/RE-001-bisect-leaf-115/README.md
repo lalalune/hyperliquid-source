@@ -76,10 +76,11 @@ behavior; the 14 sites are what make it observable.
 - Records are 16 bytes and sorted by key in the callers' use; the leaf
   itself does not check sortedness, and an unsorted array returns
   whatever the loop lands on, as the native code would.
-- A null element pointer, a null key-holder pointer, or a record
-  array shorter than the byte span would be read unchecked by the
-  native code; the model raises BisectLeafError for those inputs
-  instead.
+- The loads at `0x5f6bbd8` and `0x5f6bbdb` dereference the selected
+  midpoint, then `0x5f6bbde` compares its qword against RSI. The model
+  now reads only those records. A missing or malformed probed key
+  raises BisectLeafError. An unused record is never inspected. The
+  seven-record test probes indices 3, 5 and 4 in that order.
 - The containing functions of the 14 call sites are not claimed here;
   what each caller passes as the target key is left open.
 
@@ -89,7 +90,7 @@ verify.py checks, all against the real binary: digest and provenance
 binding, MANIFEST.sha256, excerpt regeneration byte-for-byte from a
 fresh objdump run, 5 gate + 3 extra instructions byte-for-byte
 against a fresh objdump run and against the raw binary bytes, the FDE
-range, the census site lists, and the model tests (27 checks across 7 groups,
+range, the census site lists, and the model tests (36 checks across 9 groups,
 including unsigned high-bit ordering, partial spans, and guards).
 Run from the clone root:
 

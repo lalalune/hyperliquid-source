@@ -8,11 +8,15 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "channels")]
+pub mod channel;
 pub mod gossip;
 pub mod ip_semaphore;
 pub mod lz4;
 pub mod primitives;
+pub mod rate_config;
 pub mod rate_limiter;
+pub mod rw_lock;
 pub mod stream_protocols;
 pub mod tcp;
 

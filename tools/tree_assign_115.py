@@ -78,19 +78,33 @@ model raises on a repeated node instead of looping forever).
 
 HEADER = "header"
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 
 class Node:
     """One 0x60-byte node. ``link`` is a Node, HEADER, or None."""
 
     def __init__(self, label, tag=0, link=None, next_=None, child=None,
                  stra="", strb=""):
-        self.label = label
-        self.tag = tag
+        self.label = _exact_str(label, "label")
+        self.tag = _exact(tag, "tag")
         self.link = link
         self.next = next_
         self.child = child
-        self.stra = stra
-        self.strb = strb
+        self.stra = _exact_str(stra, "string A")
+        self.strb = _exact_str(strb, "string B")
         # Capacity of each string as built: inline strings carry no
         # heap buffer, so their dispose is a no-op; heap strings
         # free length + 1 bytes. The builder stores at most 15
@@ -109,7 +123,7 @@ class Container:
         self.root = root
         self.slot18 = slot18
         self.slot20 = slot20
-        self.count = count
+        self.count = _exact(count, "count")
 
 
 def _dispose(node, events):
@@ -122,6 +136,11 @@ def _dispose(node, events):
 
 def _build(node, src):
     """Rebuild both strings from src (A first, then B)."""
+    # Validate both source strings/tag before disposing/building
+    # is the caller's job; re-read them exactly here too.
+    _exact_str(src.stra, "string A")
+    _exact_str(src.strb, "string B")
+    _exact(src.tag, "tag")
     node.stra = src.stra
     node.stra_inline = len(src.stra) <= 15
     node.strb = src.strb
@@ -174,8 +193,28 @@ def _teardown(node, events, seen):
         node = nxt
 
 
+def _validate_tree(node, seen=None):
+    # Whole-tree exactness before any pool node is disposed. One
+    # shared seen set: a node reachable twice (cycle or DAG) is
+    # refused, as a tree node carries a single link.
+    seen = set() if seen is None else seen
+    while node is not None:
+        if id(node) in seen:
+            raise ValueError("cyclic tree")
+        seen.add(id(node))
+        _exact_str(node.label, "label")
+        _exact(node.tag, "tag")
+        _exact_str(node.stra, "string A")
+        _exact_str(node.strb, "string B")
+        _validate_tree(node.child, seen)
+        node = node.next
+
+
 def rebuilder(src, link, pool, events, counter):
     """Rebuild src's tree reusing pool nodes; return the new root."""
+    _validate_tree(src)
+    if type(counter[0]) is not int or counter[0] < 0:
+        raise ValueError("counter must be an exact count")
     node = _pop(pool)
     if node is None:
         node = Node("fresh%d" % counter[0])
@@ -185,7 +224,7 @@ def rebuilder(src, link, pool, events, counter):
     else:
         _dispose(node, events)
         _build(node, src)
-    node.tag = src.tag
+    node.tag = _exact(src.tag, "tag")
     node.link = link
     node.next = None
     node.child = None
@@ -203,7 +242,7 @@ def rebuilder(src, link, pool, events, counter):
         else:
             _dispose(sib, events)
             _build(sib, cur)
-        sib.tag = cur.tag
+        sib.tag = _exact(cur.tag, "tag")
         sib.link = prev
         sib.next = None
         sib.child = None
@@ -219,6 +258,11 @@ def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
     if dst is src:
         return
+    # Count is a qword and the whole source tree is validated,
+    # both before dst is cleared: a refused assign (bad count,
+    # bad nested tag/string/label, cycle) leaves dst untouched.
+    src_count = _exact(src.count, "count")
+    _validate_tree(src.root)
     old_root = dst.root
     old_last = dst.slot20
     pool = [old_root, None]
@@ -239,7 +283,7 @@ def assign(dst, src, events):
             dst.root = rebuilt
             dst.slot18 = last10
             dst.slot20 = last18
-            dst.count = src.count
+            dst.count = src_count
         return
     if isinstance(old_last, Node):
         pool[1] = old_last.next if old_last.next is not None else old_last
@@ -261,7 +305,7 @@ def assign(dst, src, events):
         dst.root = rebuilt
         dst.slot18 = last10
         dst.slot20 = last18
-        dst.count = src.count
+        dst.count = src_count
     node = pool[0]
     seen = set()
     while node is not None:

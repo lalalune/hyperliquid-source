@@ -28,6 +28,7 @@ use node115_digest_support_gate::{Key20, Key32, supports};
 use node115_digest_vote_admission::{
     Admission, Snapshot as AdmissionSnapshot, Voter, admission_for,
 };
+use node115_raw_history_retention::{prune_through, publish_into};
 
 /// Upper bound on ABCI digest-vote height checked in `0x58694f9..0x5869506` (`>=` rejects with 0x154).
 pub const VOTE_HEIGHT_EXCLUSIVE_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
@@ -320,11 +321,41 @@ pub struct ReplayBlock {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum BlockAdmissionError {
+    FreezeHeightBelowCurrent { height: u64, freeze: u64 },
+    StateFrozen { height: u64 },
     NonAdvancingRound { prev_round: u64, new_round: u64 },
     PrevRoundMismatch { state_round: u64, block_prev_round: u64 },
     LoaderSeqMismatch { state_seq: u64, block_seq: u64 },
     CopiedRoundMismatch { state_copied: u64, block_copied: u64 },
     InvalidActionTag { tag: u64 },
+    /// Mode 2 checks this after finalization. Earlier stores remain visible.
+    SharedHeightMismatch { state: u64, observed: u64 },
+}
+
+/// Both replay entry points check the current height before comparing rounds.
+pub fn validate_unfrozen(height: u64, freeze: Option<u64>) -> Result<(), BlockAdmissionError> {
+    match freeze {
+        Some(h) if h < height => Err(BlockAdmissionError::FreezeHeightBelowCurrent {
+            height,
+            freeze: h,
+        }),
+        Some(h) if h == height => Err(BlockAdmissionError::StateFrozen { height }),
+        _ => Ok(()),
+    }
+}
+
+/// This fixture input contains only votes already routed to the digest arm.
+/// Reject a malformed slice before applying any of its entries.
+pub fn validate_digest_votes(votes: &[ExternalDigestVote]) -> Result<(), BlockAdmissionError> {
+    if let Some(vote) = votes
+        .iter()
+        .find(|v| v.action_tag != ACTION_TAG_ABCI_DIGEST_VOTE)
+    {
+        return Err(BlockAdmissionError::InvalidActionTag {
+            tag: vote.action_tag,
+        });
+    }
+    Ok(())
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -359,6 +390,8 @@ pub struct ReplayEngineFixture {
     pub pending_timer_heights: BTreeSet<u64>,
     /// `ctx + 0x400` local raw-root history (strictly local provenance).
     pub local_raw_history: BTreeMap<u64, Digest>,
+    /// Optional high-water mark at ctx +0x10/+0x18, distinct from the tracker maximum.
+    pub raw_quorum_height: Option<u64>,
     /// `[S + 0x39c8]` periodic root cadence modulus (0 disables periodic non-10k trigger).
     pub periodic_cadence: u64,
     /// Optional `[S + 0x10f0]` hardfork height trigger.
@@ -379,6 +412,7 @@ impl ReplayEngineFixture {
             tracker_handoff: TrackerProjection::default(),
             pending_timer_heights: BTreeSet::new(),
             local_raw_history: BTreeMap::new(),
+            raw_quorum_height: None,
             periodic_cadence,
             hardfork_height,
             selector_cell: RootSelectorCell::default(),
@@ -538,8 +572,8 @@ impl ReplayEngineFixture {
     }
 
     /// Run the fixture with the selected local history pruning branch.
-    /// `history_prune_base` is the caller-supplied context word at `ctx + 0x18`
-    /// when pruning is enabled. `None` models the disabled flag at `ctx + 0x10`.
+    /// `history_prune_base` can seed the prior context maximum. Newly drained
+    /// heights also contribute to it, including rows with no local match.
     pub fn apply_block_with_history_pruning<F>(
         &mut self,
         block: &ReplayBlock,
@@ -552,7 +586,8 @@ impl ReplayEngineFixture {
     where
         F: FnMut(&mut RootSelectorCell, usize) -> u64,
     {
-        // Step 1: Pre-execution header checks (`0x5a04eea..0x5a04f23`).
+        // Step 1: Pre-execution header checks (`0x5a04ec3..0x5a04f23`).
+        validate_unfrozen(self.state.height, self.hardfork_height)?;
         if block.new_round <= block.prev_round {
             return Err(BlockAdmissionError::NonAdvancingRound {
                 prev_round: block.prev_round,
@@ -578,6 +613,8 @@ impl ReplayEngineFixture {
             });
         }
 
+        validate_digest_votes(&block.votes)?;
+
         // Step 2: Saturating height advance `H -> H + 1` and round update (`0x54838d3..0x54838f1`).
         self.state.height = self.state.height.saturating_add(1);
         self.state.round = block.new_round;
@@ -596,6 +633,10 @@ impl ReplayEngineFixture {
             }
         }
         let drained_rows = self.tracker_handoff.drain_ready();
+        self.raw_quorum_height = self
+            .raw_quorum_height
+            .max(history_prune_base)
+            .max(drained_rows.iter().map(|row| row.height).max());
         let drained_provenance: Vec<RootProvenance> = drained_rows
             .iter()
             .map(|row| RootProvenance::ExternalDigestVoteQuorum {
@@ -612,20 +653,21 @@ impl ReplayEngineFixture {
         // The selected branch removes old local entries after this block's comparison
         // and before the end selector can insert the next root.
         let comparison_completed = !handoff.has_mismatch();
-        if comparison_completed && let Some(base) = history_prune_base {
-            self.local_raw_history = self.local_raw_history.split_off(&base.saturating_add(1));
+        if comparison_completed && let Some(base) = self.raw_quorum_height {
+            prune_through(&mut self.local_raw_history, base);
         }
 
         // Step 6: Post-comparison local root production (`0x5a05fc9 -> 0x5a07ec0 -> 0x5a03fa0`).
         let post_height = self.state.height;
-        let local_root_recorded = if comparison_completed && self.root_cadence_matches(post_height) {
+        let local_root_recorded = if comparison_completed && self.root_cadence_matches(post_height)
+        {
             if let Some(local_digest) = block.synthetic_local_root {
                 let trace = select_root_impl(
                     &mut self.selector_cell,
                     |cell, _| cell.words[0],
                     fallback_cpuid,
                 );
-                self.local_raw_history.insert(post_height, local_digest);
+                publish_into(&mut self.local_raw_history, post_height, local_digest);
                 Some((
                     RootProvenance::LocalPostComparison {
                         height: post_height,

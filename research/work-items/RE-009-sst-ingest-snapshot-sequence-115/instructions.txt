@@ -1,0 +1,12 @@
+5ec98c3:	53                   	push   rbx
+5ec98c4:	e8 37 f6 ff ff       	call   5ec8f00
+5ec98c9:	41 5a                	pop    r10
+5ec9a5b:	4c 89 e6             	mov    rsi,r12
+5ec9a5e:	e8 ed 3f ff ff       	call   5ebda50
+5ec9a63:	48 8b 8d 38 fe ff ff 	mov    rcx,QWORD PTR [rbp-0x1c8]
+5ec8f66:	48 c7 47 08 00 00 00 00 	mov    QWORD PTR [rdi+0x8],0x0
+5ec8f6e:	84 c9                	test   cl,cl
+5ec8f70:	74 5e                	je     5ec8fd0
+5ec8f72:	49 8d 41 01          	lea    rax,[r9+0x1]
+5ec8f76:	48 89 06             	mov    QWORD PTR [rsi],rax
+5ec8f79:	41 80 f8 01          	cmp    r8b,0x1

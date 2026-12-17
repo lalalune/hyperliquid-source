@@ -1,0 +1,40 @@
+$ python3.12 -B research/work-items/RE-007-node115-quote-migration-state/verify.py
+217 selected native instructions matched in 8 indexed ranges
+migration dispatch and both distinct m fields matched
+
+$ python3.12 -B research/work-items/RE-007-node115-quote-migration-state/check_wire.py
+80 MessagePack snapshots matched across 32 migration outcomes
+
+$ cargo test --locked --offline --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 ([checkout]/src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+     Running unittests src/lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/dex_registry-ddc852ff94f1feda)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/integration-ed49dd5f9fee9f2e)
+
+running 4 tests
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/quote_migration_state-bf312339768aba4b)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dex_registry
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Review follow-up (macOS arm64, Python 3.12.13, Capstone 5.0.7, Rust/Cargo 1.95.0): 217 native instructions in 8 ranges verified. Five dex-registry integration tests and two compile-fail doctests passed. The independent decoder matched 80 snapshots across 32 outcomes.

@@ -1,0 +1,108 @@
+RE-010 perpetual limit pretrade. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+319a99750eed1a93a6f3b392f1256be38f0c4621a69cf3f8f647183dd498377e  src/exchange/src/perp_pretrade.rs
+547d7a28d35e3b4f655559f0b348128e0a3244a6d10f4d00ad5a5e03b2381515  src/exchange/src/placement_accounts.rs
+dadd4ee4602d18e3dfe98ffd52df27ef796355fe56e787862f057dc3ac2d6251  src/exchange/src/placement_gate.rs
+293e7c29f1cb24dfa5b35b6d61f2e391360484587ea551596c6917b7e3a88fb6  src/exchange/src/trading.rs
+756929dee40c986aa8eea645113d0511d0d4a50bf7d46768559ae43e1994626d  src/exchange/src/spot_orders.rs
+6effe1292c55a39697bf3013ab4a6e241c2b17304e4b76b9a8579277e728a45d  src/exchange/src/priority_debit.rs
+1ce2db22f2dc0de07964fa3a90b6d01d348136ed904b456f7aa6f62b80554c1a  src/exchange/src/resting_priority.rs
+4f980f01e415658e599f83252a7c502cb565c552e815a2785a1f9938b77a23af  src/exchange/src/placement.rs
+b80790a0400828cc03a0171c2be7c0db73b74080fffafa0db3fbde1966e36dd6  src/exchange/src/orchestrator.rs
+fa39f12f1febb34d078f9cf945706b39e31a7318a05396b157d23cff490f0156  src/exchange/src/margin_acceptance.rs
+9590dd0d8b0f862607229db6955a60622dec499e1392c8bbb361590e8e04376b  src/exchange/src/priority.rs
+afa6bd72b7384b95c2c46e9af93b914ee5f23d42b99d7662b685d81ed1b36c3e  src/exchange/src/builder_fees.rs
+3716abbd945a91325f1da78184cb58069946df935f37bca41c27535696f48927  src/exchange/src/lib.rs
+cb0a12b7999ec4e1745ef2fa79ccc86b50672b9b95e6cfd58e8623877b531f33  src/exchange/tests/trading.rs
+1d75841ccb0d7d446c113a25b1813f8d0df73c73fd3effaa8517c12aba5ad488  src/node115-orderbook/src/price_shape.rs
+a136476c9f9b9161d37366da48dd3bec9548de0a09566c37b71c4f5807a070d6  src/node115-mid-market-order-builder/src/lib.rs
+08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73  research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+0ed509f50223ec59157e074426d42e9a6d2e1c87542beb93ba0cafe1143d9346  src/node115-assets/src/meta.rs
+613e52085f941fc023ccb33e9b572c25e72b9f8442535f93158631b68f6fbeed  src/node115-assets/src/qtys.rs
+918ce66fd221a21d13c23a8cdd2027123f3d8be66cbac59a2b4d9ee5ff0da91e  src/node115-orderbook/src/books.rs
+68baffc371b1ecd6e3d3c31cc3a90aba90c43015ec62ca02f40c537c598bea65  src/node115-orderbook/src/matching.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+Initial ring-only coverage check
+ValueError: unreached helpers ['0x5138500', '0x2389af0']
+Offline command excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-perp-pretrade/verify.py
+0x23ea310 1668 {'0x0': 335, '0x8000000000000017': 80, '0x8000000000000016': 163, '0x8000000000000015': 80, '0x8000000000000008': 299, '0x8000000000000006': 102, '0x8000000000000019': 319, '0x800000000000001a': 9, '0x8000000000000005': 120, '0x8000000000000001': 59, '0x8000000000000000': 102}
+0x58fc770 1668 {'0x0': 335, '0x8000000000000017': 80, '0x8000000000000016': 163, '0x8000000000000015': 80, '0x8000000000000008': 299, '0x8000000000000006': 102, '0x8000000000000019': 319, '0x800000000000001a': 9, '0x8000000000000005': 120, '0x8000000000000001': 59, '0x8000000000000000': 102}
+0x5900070 1668 {'0x0': 335, '0x8000000000000017': 80, '0x8000000000000016': 163, '0x8000000000000015': 80, '0x8000000000000008': 299, '0x8000000000000006': 102, '0x8000000000000019': 319, '0x800000000000001a': 9, '0x8000000000000005': 120, '0x8000000000000001': 59, '0x8000000000000000': 102}
+    Finished `release` profile [optimized] target(s) in 3.08s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5004 matches, 33 changes detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 39s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test pretrade_rechecks_the_book_and_restores_depth_around_limit_admission ... ok
+test pretrade_exact_close_and_clamp_use_the_funding_position ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+    Finished `release` profile [optimized] target(s) in 1m 16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test pretrade_rechecks_the_book_and_restores_depth_around_limit_admission ... ok
+test pretrade_exact_close_and_clamp_use_the_funding_position ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 05s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0 (<repo>/src/exchange)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 05s

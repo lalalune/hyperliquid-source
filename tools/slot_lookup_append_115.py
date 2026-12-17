@@ -95,10 +95,20 @@ class SlotLookupError(ValueError):
 
 
 def _u64(value):
+    if type(value) is not int:
+        raise SlotLookupError("qword field must be an integer")
     return value & MASK64
 
 
+def _byte(value):
+    if type(value) is not int:
+        raise SlotLookupError("byte field must be an integer")
+    return value & 0xFF
+
+
 def _signed32(value):
+    if type(value) is not int:
+        raise SlotLookupError("index must be an integer")
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -114,7 +124,7 @@ def make_element(key=0, lo=0, hi=0, ref=0, flag=0):
         "lo": _u64(lo),
         "hi": _u64(hi),
         "ref": _u64(ref),
-        "flag": flag & 0xFF,
+        "flag": _byte(flag),
     }
 
 
@@ -131,11 +141,11 @@ def make_slot(mode1=0, chain1=None, table1=None, count1=0,
     with `is`) or any other object for a different owner.
     """
     return {
-        "mode1": mode1,
+        "mode1": _u64(mode1),
         "chain1": list(chain1) if chain1 is not None else [],
         "table1": dict(table1) if table1 is not None else {},
         "count1": _u64(count1),
-        "mode2": mode2,
+        "mode2": _u64(mode2),
         "table2": dict(table2) if table2 is not None else {},
         "count2": _u64(count2),
         "list2": list(list2) if list2 is not None else [],
@@ -168,13 +178,16 @@ def _need(mapping, field):
 
 def _leaf(acc, element):
     """The 0x5f6b620 accumulator apply; returns "leaf"."""
-    if _need(element, "flag") == 0:
+    if _byte(_need(element, "flag")) == 0:
         return "leaf"
-    hi = _need(element, "hi")
-    lo = _need(element, "lo")
-    acc["fb0"] = (acc["fb0"] + hi - lo) & MASK64
-    acc["fb8"] = (acc["fb8"] - hi) & MASK64
-    acc["fc0"] = (acc["fc0"] - 1) & MASK64
+    hi = _u64(_need(element, "hi"))
+    lo = _u64(_need(element, "lo"))
+    fb0 = _u64(_need(acc, "fb0"))
+    fb8 = _u64(_need(acc, "fb8"))
+    fc0 = _u64(_need(acc, "fc0"))
+    acc["fb0"] = (fb0 + hi - lo) & MASK64
+    acc["fb8"] = (fb8 - hi) & MASK64
+    acc["fc0"] = (fc0 - 1) & MASK64
     return "leaf"
 
 
@@ -186,6 +199,9 @@ def _append(acc, element, index):
     group = groups[index]
     items = _need(group, "items")
     cap = _need(group, "cap")
+    if type(cap) is not int:
+        raise SlotLookupError("group capacity must be an integer")
+    ref = _u64(_need(element, "ref"))
     if len(items) != 0 and len(items) > cap:
         raise SlotLookupError("group cursor past capacity end")
     if len(items) < cap:
@@ -196,7 +212,7 @@ def _append(acc, element, index):
         # docstring) and append.
         group["cap"] = len(items) + 1
         items.append(element)
-    element["ref"] = (_need(element, "ref") + 1) & MASK64
+    element["ref"] = (ref + 1) & MASK64
     return "append"
 
 
@@ -210,9 +226,9 @@ def _owner_test(acc, element, index, record):
 def _stage3_or_list(slots, acc, element, index, key):
     """Stage 3/list resolution; returns "leaf" or "append"."""
     slot = slots[index]
-    mode2 = _need(slot, "mode2")
+    mode2 = _u64(_need(slot, "mode2"))
     if mode2 != 0:
-        count2 = _need(slot, "count2")
+        count2 = _u64(_need(slot, "count2"))
         if count2 == 0:
             raise SlotLookupError(
                 "native divide-by-zero: stage-3 count is zero")
@@ -224,17 +240,17 @@ def _stage3_or_list(slots, acc, element, index, key):
         if not chain:
             raise SlotLookupError(
                 "stage-3 bucket entry non-null but chain empty")
-        if _need(chain[0], "key") == key:
+        if _u64(_need(chain[0], "key")) == key:
             return _owner_test(acc, element, index, chain[0])
         for record in chain[1:]:
-            rkey = _need(record, "key")
+            rkey = _u64(_need(record, "key"))
             if rkey % count2 != bucket:
                 return _append(acc, element, index)
             if rkey == key:
                 return _owner_test(acc, element, index, record)
         return _append(acc, element, index)
     for record in _need(slot, "list2"):
-        if _need(record, "key") == key:
+        if _u64(_need(record, "key")) == key:
             return _owner_test(acc, element, index, record)
     return _append(acc, element, index)
 
@@ -245,22 +261,18 @@ def slot_lookup(slots, acc, element, index):
     slots is the slot-array list; acc and element are dicts in the
     layouts above; index is the int32 index argument.
     """
-    for field in ("fb0", "fb8", "fc0", "groups"):
-        _need(acc, field)
-    for field in ("key", "lo", "hi", "ref", "flag"):
-        _need(element, field)
     index = _signed32(index)
     if index < 0 or index >= len(slots):
         raise SlotLookupError("index out of range: %d" % index)
     slot = slots[index]
-    key = _need(element, "key") & KEY_MASK
-    mode1 = _need(slot, "mode1")
+    key = _u64(_need(element, "key")) & KEY_MASK
+    mode1 = _u64(_need(slot, "mode1"))
     if mode1 == 0:
         for ckey in _need(slot, "chain1"):
             if _u64(ckey) == key:
                 return _leaf(acc, element)
         return _stage3_or_list(slots, acc, element, index, key)
-    count1 = _need(slot, "count1")
+    count1 = _u64(_need(slot, "count1"))
     if count1 == 0:
         raise SlotLookupError("native divide-by-zero: stage-2 count is zero")
     bucket = key % count1

@@ -47,6 +47,12 @@ end := begin store. Returns {"deletes": [(target, size), ...],
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 class _Embedded:
     pass
 
@@ -60,11 +66,28 @@ def string_field(ptr, other):
 
 
 def _dispose(field, deletes):
-    """The binary's dispose: skip SSO buffers, delete heap buffers."""
+    """The binary's dispose: skip SSO buffers, delete heap buffers.
+
+    The capacity qword (``other``) is read only on the heap arm;
+    embedded/null fields leave it unread.
+    """
     ptr = field["ptr"]
     if ptr is EMBEDDED or ptr is None:
         return
-    deletes.append((ptr, (field["other"] + 1) & MASK64))
+    deletes.append((ptr, (_qword("other", field["other"]) + 1) & MASK64))
+
+
+def _live(array, keys, what):
+    """Validate one array's live count and its heap capacities."""
+    live = _qword(what + " live", array["live"])
+    if live > len(array["elements"]):
+        raise ValueError("%s live count past the modelled elements" % what)
+    for element in array["elements"][:live]:
+        for key in keys:
+            field = element[key] if key else element["field"]
+            if field["ptr"] is not EMBEDDED and field["ptr"] is not None:
+                _qword("other", field["other"])
+    return live
 
 
 def _clear_buffer(buf, what):
@@ -75,6 +98,29 @@ def _clear_buffer(buf, what):
 
 def element_reset(obj, node_callback):
     """The 0x5f54ee0 window. Returns the delete/node-call log."""
+    # Validate every field the reset will read before the first
+    # store/delete/callback, so a malformed live count, heap
+    # capacity, tail qword or buffer leaves the object untouched.
+    # Elements past the live count and embedded/null capacities
+    # stay unread.
+    live80 = _live(obj["array_0x80"], (None,), "array_0x80")
+    livec8 = _live(obj["array_0xc8"],
+                   ("f_0x100", "f_0xe0", "f_0x50", "f_0x30"), "array_0xc8")
+    livee0 = _live(obj["array_0xe0"], ("f_0x38", "f_0x18"), "array_0xe0")
+    tail100 = _qword("field_0xf8", obj["field_0xf8"])
+    tail118 = _qword("field_0x110", obj["field_0x110"])
+    for buf_key in ("buf_0x08", "buf_0x28", "buf_0x138", "buf_0x160"):
+        if not obj[buf_key]:
+            raise ValueError("null/empty buffer at %s would fault" % buf_key)
+    if len(obj["block_0x48"]) < 0x38:
+        raise ValueError("block_0x48 shorter than 0x38 bytes")
+    seen = set()
+    node = obj["list_0xa8"]["head"]
+    while node is not None:
+        if id(node) in seen:
+            raise ValueError("cyclic list")
+        seen.add(id(node))
+        node = node["next"]
     deletes = []
     node_calls = []
 
@@ -96,7 +142,7 @@ def element_reset(obj, node_callback):
 
     # First array (+ 0x80, stride 0x28): one dispose per live element.
     first = obj["array_0x80"]
-    for element in first["elements"][:first["live"]]:
+    for element in first["elements"][:live80]:
         _dispose(element["field"], deletes)
     first["live"] = 0
 
@@ -117,22 +163,22 @@ def element_reset(obj, node_callback):
 
     # Second array (+ 0xc8, stride 0x130): four disposes per element.
     second = obj["array_0xc8"]
-    for element in second["elements"][:second["live"]]:
+    for element in second["elements"][:livec8]:
         for key in ("f_0x100", "f_0xe0", "f_0x50", "f_0x30"):
             _dispose(element[key], deletes)
     second["live"] = 0
 
     # Third array (+ 0xe0, stride 0x58): two disposes per element.
     third = obj["array_0xe0"]
-    for element in third["elements"][:third["live"]]:
+    for element in third["elements"][:livee0]:
         for key in ("f_0x38", "f_0x18"):
             _dispose(element[key], deletes)
     third["live"] = 0
 
     # Tail scalars: conditional stores, then the zero stores and
     # the two buffer-byte stores.
-    obj["field_0x100"] = obj["field_0xf8"]
-    obj["field_0x118"] = obj["field_0x110"]
+    obj["field_0x100"] = tail100
+    obj["field_0x118"] = tail118
     obj["field_0x128"] = 0
     obj["field_0x130"] = 0
     obj["field_0x134"] = 0

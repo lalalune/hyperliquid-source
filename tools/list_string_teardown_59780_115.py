@@ -26,13 +26,37 @@ count * 8 bytes when the begin is not holder+0x30.
 """
 
 NODE_SIZE = 0x38
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def dispose_string(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
     if field[0] == "short":
         return "skip_string"
-    return ("free_string", field[1] + 1)
+    if field[0] != "heap":
+        raise ValueError("unknown string field kind %r" % (field[0],))
+    capacity = _qword("capacity", field[1])
+    return ("free_string", (capacity + 1) & MASK64)
+
+
+def _buffer_kind(holder):
+    kind = holder["buffer"]
+    if kind not in ("heap", "inline"):
+        raise ValueError("unknown buffer kind")
+    return kind
+
+
+def _byte_count(holder):
+    count = _qword("count", holder["count"])
+    return (count * 8) & MASK64
 
 
 def list_string_teardown(holder):
@@ -47,11 +71,15 @@ def list_string_teardown(holder):
         else:
             ops.append((index, op))
         ops.append((index, "free_node", NODE_SIZE))
-    size = holder["count"] * 8
+    size = _byte_count(holder)
+    _buffer_kind(holder)
     ops.append(("memset_buffer", size))
+    # 0x5d597ee and 0x5d597f3 reload both fields, even on an inline exit.
+    begin = _buffer_kind(holder)
+    release_size = _byte_count(holder)
     ops.append(("zero_slots", (0x10, 0x18)))
-    if holder["buffer"] == "inline":
+    if begin == "inline":
         ops.append("return_inline_buffer")
     else:
-        ops.append(("free_buffer", size))
+        ops.append(("free_buffer", release_size))
     return ops

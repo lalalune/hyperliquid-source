@@ -33,8 +33,12 @@ class KeyRecord:
     """
 
     def __init__(self, value_c38, key_id=0):
-        self.value_c38 = value_c38
-        self.key_id = key_id
+        # Both are native qwords: value_c38 is loaded with
+        # `mov 0xc38(%rdi),%rax` and key_id stands in for the
+        # 64-bit pointer the hash mode divides, so neither can
+        # carry bits above bit 63.
+        self.value_c38 = value_c38 & MASK
+        self.key_id = key_id & MASK
 
 
 class ChainEntry:
@@ -61,7 +65,10 @@ class LinearQuery:
 
 class HashQuery:
     def __init__(self, divisor, buckets):
-        self.divisor = divisor
+        # The bucket count is `mov 0x8(%rbp),%r8` feeding the
+        # 64-bit `div %r8`, so it is a native qword too: 2**64
+        # reads back as 0 and faults like any zero divisor.
+        self.divisor = divisor & MASK
         self.buckets = buckets
 
 
@@ -153,11 +160,18 @@ def caller_min(flag_nonzero, field948, scan_nodes, record8e8_value):
     object + 0x8e8, with a zero value leaving the candidate in
     place instead of forcing zero.
     """
+    # field948 (`mov 0x948(%rdi),%rbp`) is a native 64-bit load and
+    # is returned at once on the zero-flag arm, so it is masked here.
+    # The +0x8e8 record value (the same qword callee) is only read
+    # after the scan on the nonzero arm; masking it eagerly crashed
+    # the zero-flag arm on a placeholder for a field the caller
+    # never reads there.
+    field948 &= MASK
     if not flag_nonzero:
         return field948
     s = scan(scan_nodes, None)
     candidate = s if (s != 0 and s < field948) else field948
-    v = record8e8_value
+    v = record8e8_value & MASK
     if v != 0 and v < candidate:
         return v
     return candidate

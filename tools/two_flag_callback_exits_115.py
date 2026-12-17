@@ -53,6 +53,14 @@ relocations.txt).
 
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 KNOWN_CHAIN_FN = 0x5D8AEE0    # runtime value of qword at 0x64ece40
 KNOWN_NOTIFY_FN = 0x5D48820   # runtime value of qword at 0x64ed568
 NOTIFY_CALLS = (0x60D5230, 0x60D52F0, 0x60D5700)
@@ -63,6 +71,9 @@ class ThrowSystemError(Exception):
     """__throw_system_error(errno) was entered; carries the code."""
 
     def __init__(self, code):
+        code = _exact(code, "errno", 0xFFFFFFFF)
+        if code >= (1 << 31):
+            code -= 1 << 32
         super().__init__("system error %d" % code)
         self.code = code
 
@@ -75,10 +86,13 @@ class Mem:
     """Flat byte-addressed memory over [base, base + size)."""
 
     def __init__(self, base, size):
-        self.base = base
+        self.base = _exact(base, "memory base")
+        if type(size) is not int or size < 0:
+            raise ValueError("memory size must be an exact count")
         self.buf = bytearray(size)
 
     def _i(self, addr, n):
+        addr = _exact(addr, "address")
         i = addr - self.base
         if i < 0 or i + n > len(self.buf):
             raise IndexError("address out of range: %#x" % addr)
@@ -89,26 +103,31 @@ class Mem:
         return int.from_bytes(self.buf[i:i + 8], "little")
 
     def setq(self, addr, value):
+        value = _exact(value, "stored qword")
         i = self._i(addr, 8)
-        self.buf[i:i + 8] = (value & MASK64).to_bytes(8, "little")
+        self.buf[i:i + 8] = value.to_bytes(8, "little")
 
     def byte(self, addr):
         return self.buf[self._i(addr, 1)]
 
     def setbyte(self, addr, value):
-        self.buf[self._i(addr, 1)] = value & 0xFF
+        self.buf[self._i(addr, 1)] = _exact(value, "stored byte", 0xFF)
 
     def dword(self, addr):
         i = self._i(addr, 4)
         return int.from_bytes(self.buf[i:i + 4], "little")
 
     def setdword(self, addr, value):
+        value = _exact(value, "stored dword", 0xFFFFFFFF)
         i = self._i(addr, 4)
-        self.buf[i:i + 4] = (value & 0xFFFFFFFF).to_bytes(4, "little")
+        self.buf[i:i + 4] = value.to_bytes(4, "little")
 
 
 def _lock(log, lock_fail, addr):
-    rc = lock_fail.get(addr, 0)
+    addr = _exact(addr, "mutex address")
+    rc = _exact(lock_fail.get(addr, 0), "lock errno", 0xFFFFFFFF)
+    if rc >= (1 << 31):
+        rc -= 1 << 32
     log.append(("lock", addr, rc))
     return rc
 
@@ -130,6 +149,9 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
     the unlock sequence the LSDA assigns to the failing call site
     (the this-mutex's own failure has no landing pad: no unlocks).
     """
+    # this/size are qwords, validated before the outer lock.
+    this = _exact(this, "this")
+    size = _exact(size, "size")
     lock_fail = lock_fail or {}
     if chain_call is None:
         def chain_call(fn, out, obj, total):
@@ -192,6 +214,8 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
     frees only the still-empty local list: no log events) and
     re-raises CalleeThrow after logging the pad's mutex unlock.
     """
+    this = _exact(this, "this")
+    local_head = _exact(local_head, "local head")
     lock_fail = lock_fail or {}
     if notify_call is None:
         def notify_call(fn, elem):

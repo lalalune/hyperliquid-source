@@ -1,0 +1,41 @@
+5f5c407:	4c 89 ee             	mov    rsi,r13
+5f5c40a:	e8 e1 10 26 00       	call   61bd4f0
+5f5c40f:	48 89 c7             	mov    rdi,rax
+5f5c42d:	48 89 94 24 98 00 00 00 	mov    QWORD PTR [rsp+0x98],rdx
+5f5c435:	3d c8 00 00 00       	cmp    eax,0xc8
+5f5c43a:	0f 84 90 0e 00 00    	je     5f5d2d0
+5f5c440:	0f 86 e6 08 00 00    	jbe    5f5cd2c
+5f5c446:	3d 08 20 00 00       	cmp    eax,0x2008
+5f5c44b:	0f 87 ac 12 00 00    	ja     5f5d6fd
+5f5c451:	3d 00 20 00 00       	cmp    eax,0x2000
+5f5c456:	0f 86 e4 0c 00 00    	jbe    5f5d140
+5f5c46e:	4c 01 f8             	add    rax,r15
+5f5c471:	3e ff e0             	notrack jmp rax
+5f5c474:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+5f5c4a0:	48 89 ea             	mov    rdx,rbp
+5f5c4a3:	e8 48 10 26 00       	call   61bd4f0
+5f5c4a8:	48 89 c1             	mov    rcx,rax
+5f5c8d1:	48 89 ea             	mov    rdx,rbp
+5f5c8d4:	e8 17 0c 26 00       	call   61bd4f0
+5f5c8d9:	48 85 c0             	test   rax,rax
+5f5cd4c:	4c 01 f0             	add    rax,r14
+5f5cd4f:	3e ff e0             	notrack jmp rax
+5f5cd52:	66 0f 1f 44 00 00    	nop    WORD PTR [rax+rax*1+0x0]
+5f55379:	48 89 8c 24 c0 00 00 00 	mov    QWORD PTR [rsp+0xc0],rcx
+5f55381:	48 89 94 24 c8 00 00 00 	mov    QWORD PTR [rsp+0xc8],rdx
+5f55389:	48 89 c6             	mov    rsi,rax
+5f553c3:	4c 89 ef             	mov    rdi,r13
+5f553c6:	e8 45 80 26 00       	call   61bd410
+5f553cb:	4c 29 e8             	sub    rax,r13
+5f553e4:	4c 89 f7             	mov    rdi,r14
+5f553e7:	e8 54 bb 49 00       	call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+5f553ec:	4c 8b 6c 24 08       	mov    r13,QWORD PTR [rsp+0x8]
+5f55404:	4c 89 e7             	mov    rdi,r12
+5f55407:	e8 04 80 26 00       	call   61bd410
+5f5540c:	4c 29 e0             	sub    rax,r12
+5f554e6:	48 01 ea             	add    rdx,rbp
+5f554e9:	0f 11 8c 24 c8 00 00 00 	movups XMMWORD PTR [rsp+0xc8],xmm1
+5f554f1:	4c 8b 6a 10          	mov    r13,QWORD PTR [rdx+0x10]
+5f5589c:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+5f558a1:	48 8b 90 c8 00 00 00 	mov    rdx,QWORD PTR [rax+0xc8]
+5f558a8:	48 3b 90 d0 00 00 00 	cmp    rdx,QWORD PTR [rax+0xd0]

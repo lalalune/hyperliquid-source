@@ -33,6 +33,16 @@ no defined destroy order; the binary itself would dereference
 or loop on them.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
 TREE_OFFSETS = (0x318, 0x2E8)
 STRINGS_AFTER_TREES = (0x2B8, 0x298, 0x278, 0x258, 0x238, 0x218,
@@ -46,15 +56,17 @@ class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
     def __init__(self, kind, capacity=0):
-        if kind not in ("inline", "heap"):
+        if type(kind) is not str or kind not in ("inline", "heap"):
             raise ValueError("bad string kind %r" % (kind,))
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
+        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
+            raise ValueError("bad string kind %r" % (self.kind,))
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword("capacity", self.capacity) + 1) & MASK64
 
 
 class Node:
@@ -66,6 +78,28 @@ class Node:
         self.next = nxt
         self.str_a = str_a if str_a is not None else StringField("inline")
         self.str_b = str_b if str_b is not None else StringField("inline")
+
+
+def _check_string(field):
+    if type(field) is not StringField:
+        raise ValueError("bad string field %r" % (field,))
+    field.delete_size()
+
+
+def _check_list(head, seen):
+    node = head
+    while node is not None:
+        if type(node) is not Node:
+            raise ValueError("dangling node reference")
+        if id(node) in seen:
+            raise ValueError("cyclic tree at node %r" % (node.label,))
+        if type(node.label) is not str:
+            raise ValueError("node label must be a string")
+        seen.add(id(node))
+        _check_list(node.child, seen)
+        _check_string(node.str_b)
+        _check_string(node.str_a)
+        node = node.next
 
 
 def _destroy_list(head, deletes, seen):
@@ -92,19 +126,27 @@ def destroy_object(obj):
 
     obj is a dict with keys "trees" (dict offset -> head Node or
     None, required for 0x318 and 0x2e8) and "strings" (dict offset
-    -> StringField, required for all eighteen offsets). The input
-    is not mutated.
+    -> StringField, required for all eighteen offsets). Shapes are read exactly
+    (no subclass or dict-key aliasing) and the whole object is validated before
+    any delete is emitted. The input is not mutated.
     """
-    if not isinstance(obj, dict) or "trees" not in obj or "strings" not in obj:
+    if (type(obj) is not dict or any(type(key) is not str for key in obj)
+            or set(obj) != {"trees", "strings"}):
         raise ValueError("object must carry 'trees' and 'strings'")
-    for offset in TREE_OFFSETS:
-        if offset not in obj["trees"]:
-            raise ValueError("missing tree field %#x" % offset)
+    if type(obj["trees"]) is not dict or \
+            set(obj["trees"]) != set(TREE_OFFSETS) or \
+            any(type(offset) is not int for offset in obj["trees"]):
+        raise ValueError("trees must carry exactly the two tree fields")
+    if type(obj["strings"]) is not dict or \
+            set(obj["strings"]) != set(STRING_OFFSETS) or \
+            any(type(offset) is not int for offset in obj["strings"]):
+        raise ValueError("strings must carry exactly the eighteen "
+                         "string fields")
     for offset in STRING_OFFSETS:
-        if offset not in obj["strings"]:
-            raise ValueError("missing string field %#x" % offset)
-        if not isinstance(obj["strings"][offset], StringField):
-            raise ValueError("bad string field %#x" % offset)
+        _check_string(obj["strings"][offset])
+    seen = set()
+    for offset in TREE_OFFSETS:
+        _check_list(obj["trees"][offset], seen)
     deletes = []
     seen = set()
     for offset in STRINGS_BEFORE_TREES:

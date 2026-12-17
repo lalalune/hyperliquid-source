@@ -1,0 +1,25 @@
+Offline RE-001 / RE-002, Foundation #3906
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+python3 -B research/work-items/RE-001-node115-violation-link/rebuild.py work/registry-id/rebuild
+    Finished `release` profile [optimized] target(s) in 0.90s
+Group 1: expanded import, 5 linked functions, 7 Debug vtables
+Group 2: normal import, 8 linked functions, 7 Debug vtables
+Group 3: normal import, 5 linked functions, 7 Debug vtables
+Group 4: normal import, 5 linked functions, 7 Debug vtables
+23 distinct FDEs, 5082 raw equal before, 5841/5841 after
+Both compiler archives and the comparison report reproduced
+7323a6792105d93de3bfdbb9c09f9ec861045c277e6b3722c67129d1fc8352e5  work/registry-id/rebuild/unlinked.bin
+ab64f25a4655ab3d546ee7f56da899c43fc1c73f49779e27352fd111b65746d3  work/registry-id/rebuild/linked.bin
+48e82614ae7d4730b9a819d34837aca8391ea6ea2d1567687648c0d997754544  work/registry-id/rebuild/comparison.json
+cmp research/work-items/RE-001-node115-violation-link/unlinked.bin work/registry-id/rebuild/unlinked.bin
+unlinked.bin identical
+cmp research/work-items/RE-001-node115-violation-link/linked.bin work/registry-id/rebuild/linked.bin
+linked.bin identical

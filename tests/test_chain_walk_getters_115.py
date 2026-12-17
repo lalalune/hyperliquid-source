@@ -48,6 +48,25 @@ def test_head_slot_differs_from_sentinel_invoked_immediately():
     assert run(node(0x1111, "first")) == (1, "first")
 
 
+def test_head_slot_compared_at_qword_width():
+    # The slot is the qword at vtable + SLOT: a head slot value
+    # differing from the sentinel only above bit 63 is the same
+    # qword, so the walk continues to the second node instead of
+    # invoking the head.
+    head = chain([SENT + 2 ** 64, 0x2222], ["default", "second"])
+    assert run(head) == (1, "second")
+    head = chain([SENT - 2 ** 64, 0x2222], ["default", "second"])
+    assert run(head) == (1, "second")
+
+
+def test_later_slot_compared_at_qword_width():
+    # Same qword-width compare against prev on later nodes: the
+    # second node's slot equals the sentinel as a qword, so the
+    # third node is the first differing slot.
+    head = chain([SENT, SENT + 2 ** 64, 0x3333], ["a", "b", "third"])
+    assert run(head) == (1, "third")
+
+
 def test_differ_at_second_node():
     head = chain([SENT, 0x2222], ["default", "second"])
     assert run(head) == (1, "second")
@@ -126,6 +145,29 @@ def test_packet_files_exist():
         assert (packet / name).is_file(), f"missing packet file {name}"
     assert (root / "tools" / "chain_walk_getters_115.py").is_file()
 
+
+
+def test_head_and_slot_values_at_qword_width():
+    # Wide-zero head is null: return 0, out untouched.
+    out = ["untouched"]
+    assert run_getter(outer(1 << 64), 0x70, out) == 0
+    assert out == ["untouched"]
+    # Handler result stores as a qword; bool slot/handler refuse.
+    head = node(1, (1 << 64) + 7)
+    assert run(head) == (1, 7)
+    for bad in (node(True, 7), node(1, True), node(1, 1.5)):
+        try:
+            run(bad)
+            raise AssertionError("bool value did not raise")
+        except ValueError:
+            pass
+    # Wide-zero next exhausts the chain like a null link.
+    head = node(SENT, 7, nxt=1 << 64)
+    try:
+        run(head)
+        raise AssertionError("wide-zero next did not raise")
+    except ValueError:
+        pass
 
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())

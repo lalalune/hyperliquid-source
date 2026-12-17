@@ -99,9 +99,61 @@ def main():
     resolve(obj, 3, lambda s, i: 909)
     check("sub-untouched", sub, {"default": 808})
 
+    # Qword width: the default at +0x118 and the lookup result are
+    # qwords, so values at/above 2**64 (or negative) read at their
+    # low 64 bits, exactly like the id dword above.
+    check("leaf-wide", default_leaf({"default": 1 << 64}), 0)
+    check("leaf-negative", default_leaf({"default": -1}), (1 << 64) - 1)
+    obj = {"sub": {"default": 1 << 64}}
+    check("wide-default-bool", resolve(obj, 0, lambda s, i: 9999), 0)
+    check("wide-default-slot10", obj["slot_0x10"], 0)
+    check("wide-default-slot38", obj["slot_0x38"], 0)
+    obj = {"sub": {"default": 1234}}
+    check("wide-lookup-bool",
+          resolve(obj, 7, lambda s, i: 1 << 64), 0)
+    check("wide-lookup-slot10", obj["slot_0x10"], 0)
+    check("wide-lookup-hit-bool",
+          resolve(obj, 7, lambda s, i: (1 << 64) + 5), 1)
+    check("wide-lookup-hit-slot10", obj["slot_0x10"], 5)
+    check("wide-lookup-hit-slot38", obj["slot_0x38"], 5)
+
     # Guards.
     check_raises("missing-sub", lambda: resolve({}, 0, lambda s, i: 1))
     check_raises("missing-default", lambda: resolve({"sub": {}}, 0, lambda s, i: 1))
+
+    # Exact integers: bool must not alias 1/0 (a False id would
+    # take the zero-id default arm, a True default/lookup result
+    # would cache as pointer 1), and float/str/None refuse with
+    # ValueError instead of TypeError in the masks.
+    for bad in (True, False, 1.0, "7", None):
+        check_raises("bad-id-%r" % (bad,),
+                     lambda bad=bad: resolve(
+                         {"sub": {"default": 1}}, bad, lambda s, i: 1))
+        check_raises("bad-default-%r" % (bad,),
+                     lambda bad=bad: default_leaf({"default": bad}))
+        check_raises("bad-default-arm-%r" % (bad,),
+                     lambda bad=bad: resolve(
+                         {"sub": {"default": bad}}, 0, lambda s, i: 1))
+        check_raises("bad-lookup-result-%r" % (bad,),
+                     lambda bad=bad: resolve(
+                         {"sub": {"default": 1}}, 7, lambda s, i: bad))
+    # A malformed id refuses before the lookup is called, and a
+    # malformed result leaves both cached slots untouched.
+    calls = []
+    check_raises("bad-id-no-lookup",
+                 lambda: resolve({"sub": {"default": 1}}, True,
+                                 lambda s, i: calls.append(i) or 1))
+    check("bad-id-lookup-calls", calls, [])
+    obj = {"sub": {"default": 1}, "slot_0x10": 111, "slot_0x38": 222}
+    check_raises("bad-result-slots",
+                 lambda: resolve(obj, 7, lambda s, i: True))
+    check("bad-result-slot10-kept", obj["slot_0x10"], 111)
+    check("bad-result-slot38-kept", obj["slot_0x38"], 222)
+    obj = {"sub": {"default": False}, "slot_0x10": 111, "slot_0x38": 222}
+    check_raises("bad-default-slots",
+                 lambda: resolve(obj, 0, lambda s, i: 1))
+    check("bad-default-slot10-kept", obj["slot_0x10"], 111)
+    check("bad-default-slot38-kept", obj["slot_0x38"], 222)
 
     print("checks pass (%d checks)" % len(CHECKS))
 

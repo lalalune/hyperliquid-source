@@ -48,6 +48,38 @@ class Crc32cCombineTests(unittest.TestCase):
         self.assertEqual(
             m.crc32c_combine(0xFFFFFFFF, 0, 9, self.table), 0x441A975C)
 
+    def test_len_is_read_at_usize_width(self):
+        self.assertEqual(m.crc32c_combine(1, 0, 1 << 64, self.table), 1)
+        self.assertEqual(m.crc32c_combine(0xFFFFFFFF, 0, (1 << 64) + 9, self.table), m.crc32c_combine(0xFFFFFFFF, 0, 9, self.table))
+        self.assertEqual(m.crc32c_combine(1, 0, -1, self.table), m.crc32c_combine(1, 0, (1 << 64) - 1, self.table))
+        for bad in (True, 1.5, 'a'):
+            with self.assertRaises(ValueError):
+                m.crc32c_combine(1, 0, bad, self.table)
+
+    def test_crc_and_len_are_exact_ints(self):
+        class AndAlias(int):
+            def __and__(self, other):
+                return 1
+
+        class XorAlias(int):
+            def __xor__(self, other):
+                return 0x12345678
+
+        class LenAlias(int):
+            def __and__(self, other):
+                return 9
+
+        # A crc1 spelled 0 must not combine as crc1=1, a crc2 spelled 0
+        # must not xor in 0x12345678, and a len spelled 0 must not
+        # advance by 9 zero bytes.
+        for args in ((AndAlias(0), 0, 0), (0, XorAlias(0), 0),
+                     (0xFFFFFFFF, 0, LenAlias(0)), (True, 0, 0),
+                     (0, False, 0)):
+            with self.assertRaises(ValueError):
+                m.crc32c_combine(*args, self.table)
+            with self.assertRaises(ValueError):
+                m.crc32c_combine_reference(*args)
+
     def test_split_concatenation(self):
         # Stored-form concatenation needs the extra advance(0xFFFFFFFF, n)
         # term; a bare ~combine(~s1, ~s2, n) is not the stored CRC.

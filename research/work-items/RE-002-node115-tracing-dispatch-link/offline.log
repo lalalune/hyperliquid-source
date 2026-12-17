@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+3.14.8 (main, Oct  3 2026, 01:04:31) [Clang 22.1.3 ] 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+13b7597d7d4a89b876ae3b8faeeed4e74d9aaf8fbabc73a23472a22084a96446  work/latest-registry.json
+4a91540b301cfcdce6ac8ef6c9d4c4599bc15add0121e187cf2587ddcac0e4c7  research/work-items/RE-002-node115-tracing-dispatch-link/event.rs
+999f0ca294cb6c6b7afeb96e9db33dd98907f24db2e074d1faedaa40dc2c69e2  research/work-items/RE-002-node115-tracing-dispatch-link/compile.sh
+2d14215b98056b84abb79f0fdb342c709f325694263341c47571326ab853d68a  work/tracetarget2/x86_64-unknown-linux-gnu/release/deps/libtracing_core-c7a249b1f14cb4e9.rlib
+Event specialization after rustc +1.95.0
+5 .text._ZN12tracing_core5event5Event8dispatch17h80dd150a03bc8bc7E 38 2cb056c03c478b2d55cdbf7fb6dde43741245cb68375e1776f599f263ed11af0
+[(29, 4, '_ZN12tracing_core10dispatcher11get_default17', 0, 0, -4)]
+3 .text._ZN12tracing_core10dispatcher11get_default17h878c0ba9fde65a72E 448 dc8538eb2288ed0f3fe33a237e2a85b8afd64c85b729c5ea6eb7c58c9683fde1
+[(14, 9, '_ZN12tracing_core10dispatcher12SCOPED_COUNT1', 22, 0, -4), (34, 19, '_ZN12tracing_core10dispatcher13CURRENT_STATE', 23, 0, -4), (42, 4, '__tls_get_addr', 0, 0, -4), (70, 2, '_ZN3std3sys12thread_local6native5eager7destr', 0, 0, -4), (79, 9, '_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_l', 0, 0, -4), (151, 9, '_ZN12tracing_core10dispatcher11GLOBAL_INIT17', 18, 0, -4), (171, 9, '_ZN12tracing_core10dispatcher15GLOBAL_DISPAT', 27, 0, -4), (183, 9, '_ZN12tracing_core10dispatcher11GLOBAL_INIT17', 18, 0, -4), (197, 9, '_ZN12tracing_core10dispatcher15GLOBAL_DISPAT', 27, 0, -4), (208, 9, '_ZN12tracing_core10dispatcher13NO_SUBSCRIBER', 24, 0, -4), (223, 2, 'anon.d81f41aafbacb477e07e05a8b4d33e6e.2.llvm', 25, 0, -4), (319, 9, '_ZN12tracing_core10dispatcher4NONE17he7d073e', 29, 0, -4), (407, 2, 'anon.d81f41aafbacb477e07e05a8b4d33e6e.1.llvm', 20, 0, -4), (413, 9, '_RNvNtCsgEmfK2I1SDS_4core4cell30panic_alread', 0, 0, -4), (431, 4, '_Unwind_Resume', 0, 0, -4), (444, 4, '_Unwind_Resume', 0, 0, -4)]
+Static comparison
+fb8a99a05d2f563db8a29c18f157c4f54d6a83f2c4fdc7fdb5c9335991370d65 linked-code.bin
+77950f89cd4c34ec255539e22f03aee032e9be723b95edb4da6dcbe8bcf46816 linked-text.bin
+1d207b13522c60e9b17f8a9b33520a289c11c37333b40561e3afac5b09d447f5 linked-comparison.json
+
+2026-12-12 integration replay with committed tracing subscriber inputs
+fb8a99a05d2f563db8a29c18f157c4f54d6a83f2c4fdc7fdb5c9335991370d65 linked-code.bin
+77950f89cd4c34ec255539e22f03aee032e9be723b95edb4da6dcbe8bcf46816 linked-text.bin
+0b5b2d76a515907555965888a83d899667dfde99a19167679af5d3cefc702af9 linked-comparison.json

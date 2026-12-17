@@ -21,3 +21,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-rmp-serde-j
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.py --verify --rebuild
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_rmp_serde_json_monomorph_census_115 -v
 ```
+
+Note (2026-12-11): after RE-009-ctx-encoder-115 merged, its `contexts.json` FDE disassembly contexts (0x4e0b920..0x4e0b9a5, 0x4e0dd00..0x4e0dd85) coincided with this packet's windows and were picked up by the broad peer-JSON scan in `load_occupied_intervals`. RE-009 requests no byte coverage and no packet with instruction-listing rows sources a `research/byte-windows.json` window, so `census.py` now skips rows carrying an `instructions` list. Census records, `census.json` and `bodies.bin` are unchanged; `--verify` still reports 1,588 windows / 332,234 B, 0 overlaps.

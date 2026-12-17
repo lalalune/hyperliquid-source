@@ -1,0 +1,55 @@
+reduction
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+running 2 tests
+test empty_and_mixed_flags_survive_nested_signatures ... ok
+test only_batch_modify_discards_the_length_error_before_testing_any_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+integration
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+running 1 test
+test timed_router_guards_and_action_tag_classifier_match_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+handler_admission
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+running 2 tests
+test typed_classifier_agrees_with_nested_and_row_predicates ... ok
+test every_selector_and_classifier_table_entry ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 97 filtered out; finished in 0.00s
+test_call_and_field_corruption (tests.test_action_dispatch_reduction_115.Reduction.test_call_and_field_corruption) ... ok
+test_length_error_and_row_corruption (tests.test_action_dispatch_reduction_115.Reduction.test_length_error_and_row_corruption) ... ok
+test_predicate_routes (tests.test_action_dispatch_reduction_115.Reduction.test_predicate_routes) ... ok
+test_table_order_is_binding (tests.test_action_dispatch_reduction_115.Reduction.test_table_order_is_binding) ... ok
+test_manifest_sha256_and_no_pycache (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.103s
+
+OK
+0x36c30f0 36 of 37 instructions
+0x41d5cb0 23 of 23 instructions
+0x42320d0 15 of 235 instructions
+358 traces, 92 table entries, raw 88 / 91 unmasked 87
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 18.252s
+
+OK

@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Build a
+Five Signature field tables, 36 unwind bytes, 15 changes and 14 redirects checked.
+{'bytes': 564, 'raw_equal_bytes': 513, 'relocation_bytes': 56, 'non_relocation_bytes': 508, 'equal_non_relocation_bytes': 508, 'windows': 3, 'raw_equal_windows': 1, 'relocation_qualified_windows': 3}
+Excluded 0x15f7d90: 1167 versus 1413
+Excluded 0x158bca0: 90 versus 302
+running 4 tests
+test log_settings::signature_tests::scalar_decimal_and_recovery_byte_debug ... ok
+test log_settings::signature_tests::wallet_result_layout ... ok
+test tests::recovery_range_and_error_layout ... ok
+test tests::compare_decimal_and_byte_fields ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Build b
+Five Signature field tables, 36 unwind bytes, 15 changes and 14 redirects checked.
+{'bytes': 564, 'raw_equal_bytes': 513, 'relocation_bytes': 56, 'non_relocation_bytes': 508, 'equal_non_relocation_bytes': 508, 'windows': 3, 'raw_equal_windows': 1, 'relocation_qualified_windows': 3}
+Excluded 0x15f7d90: 1167 versus 1413
+Excluded 0x158bca0: 90 versus 302
+running 4 tests
+test log_settings::signature_tests::scalar_decimal_and_recovery_byte_debug ... ok
+test log_settings::signature_tests::wallet_result_layout ... ok
+test tests::recovery_range_and_error_layout ... ok
+test tests::compare_decimal_and_byte_fields ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115-base tests
+test log_settings::signature_tests::scalar_decimal_and_recovery_byte_debug ... ok
+test log_settings::signature_tests::wallet_result_layout ... ok
+177 passed, 0 failed
+node115-base feature
+test log_settings::signature_tests::scalar_decimal_and_recovery_byte_debug ... ok
+test log_settings::signature_tests::wallet_result_layout ... ok
+195 passed, 0 failed

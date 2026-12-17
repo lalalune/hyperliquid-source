@@ -1,0 +1,141 @@
+#![forbid(unsafe_code)]
+#[path = "../RE-001-node115-foundation-map-call-bindings/wave20.rs"]
+mod layouts;
+use layouts::*;
+use node115_base::l1_map::{Entry, L1Map, OccupiedEntry};
+use std::collections::{btree_map, BTreeMap, VecDeque};
+use std::hint::black_box;
+
+#[inline(never)]
+fn roots<K: Ord + 'static, V: 'static>() {
+    black_box(Entry::<'static, K, V>::or_insert as fn(_, _) -> _);
+    black_box(OccupiedEntry::<'static, K, V>::remove_entry as fn(_) -> _);
+    black_box(L1Map::<K, V>::insert as fn(&mut _, _, _) -> _);
+    black_box(L1Map::<K, V>::entry as for<'a> fn(&'a mut _, _) -> Entry<'a, K, V>);
+    black_box(btree_map::VacantEntry::<'static, K, V>::insert as fn(_, _) -> _);
+    black_box(btree_map::VacantEntry::<'static, K, V>::insert_entry as fn(_, _) -> _);
+    black_box(BTreeMap::<K, V>::insert as fn(&mut _, _, _) -> _);
+    black_box(VecDeque::<(K, V)>::insert as fn(&mut _, _, _) -> _);
+    black_box(VecDeque::<(K, V)>::push_back as fn(&mut _, _) -> _);
+    black_box(VecDeque::<(K, V)>::push_front as fn(&mut _, _) -> _);
+}
+type Inner = L1Map<u64, [u64; 3]>;
+type Large = L1Map<u64, [u64; 12]>;
+type Nested = L1Map<u64, Inner>;
+type Entries = Vec<L1Map<u64, [u64; 75]>>;
+pub fn map_roots() {
+    roots::<u64, u64>();
+    roots::<u64, [Option<Option<[u64; 4]>>; 2]>();
+    roots::<[u8; 20], u64>();
+    roots::<[u8; 20], f64>();
+    roots::<[u8; 20], Option<(bool, u8)>>();
+    roots::<([u8; 20], bool), u64>();
+    roots::<[u8; 20], [u64; 3]>();
+    roots::<[u8; 20], L1Map<u64, u64>>();
+    roots::<[u8; 20], (u64, u64)>();
+    roots::<u32, (u64, u64)>();
+    roots::<[u8; 20], [u64; 6]>();
+    roots::<[u8; 20], [u32; 3]>();
+    roots::<u64, BTreeMap<u64, u64>>();
+    roots::<[u8; 20], (u64, Option<[u32; 3]>)>();
+    roots::<[u8; 20], Vec<String>>();
+    roots::<u32, (u64, bool)>();
+    roots::<[u8; 20], [u32; 7]>();
+    roots::<u8, [u64; 22]>();
+    roots::<[u8; 32], [u64; 9]>();
+    roots::<[u8; 20], F2>();
+    roots::<u64, H35>();
+    roots::<u64, M1>();
+    roots::<[u8; 20], (u64, u64, Option<[u32; 3]>)>();
+    roots::<[u8; 20], Q1>();
+    roots::<u64, std::num::NonZeroU64>();
+    roots::<u64, S1b>();
+    roots::<E3, Vec<u64>>();
+    roots::<E23, (Option<u64>, u64)>();
+    roots::<E5, (Option<u64>, u64)>();
+    roots::<[u8; 32], VDeque2>();
+    roots::<[u8; 32], VD8>();
+    roots::<u64, Vec<u32>>();
+    roots::<[u8; 20], S1b>();
+    roots::<u64, U1>();
+    roots::<[u8; 20], X4>();
+    roots::<[u8; 20], Vec<u128>>();
+    roots::<[u64; 6], VDeque2>();
+    roots::<[u8; 32], U3>();
+    roots::<[u8; 32], H35>();
+    roots::<[u8; 20], Y1>();
+    roots::<u32, u64>();
+    roots::<u32, Vec<u64>>();
+    roots::<u64, [u32; 3]>();
+    roots::<u64, [u64; 3]>();
+    roots::<u64, [u64; 4]>();
+    roots::<u64, [u64; 6]>();
+    roots::<u64, [u64; 14]>();
+    roots::<u64, [u64; 20]>();
+    roots::<u64, Vec<u64>>();
+    roots::<u64, VecDeque<u64>>();
+    roots::<[u32; 3], Vec<u64>>();
+    roots::<[u64; 2], u64>();
+    roots::<[u8; 20], [u64; 4]>();
+    roots::<[u8; 20], Vec<u64>>();
+    roots::<[u8; 20], VecDeque<u64>>();
+    roots::<[u8; 20], BTreeMap<u64, u64>>();
+    roots::<[u64; 4], [u64; 4]>();
+    roots::<[u64; 4], [u64; 11]>();
+    roots::<[u64; 22], [u64; 16]>();
+
+    roots::<u64, Inner>();
+    roots::<u64, Entries>();
+    roots::<u64, Vec<[u64; 2]>>();
+    roots::<u64, Vec<[u64; 4]>>();
+    roots::<u64, Vec<[u64; 8]>>();
+    roots::<u64, Vec<[u64; 16]>>();
+    roots::<[u32; 3], Entries>();
+    roots::<[u32; 3], Vec<[u64; 2]>>();
+    roots::<[u8; 20], Entries>();
+    roots::<[u8; 20], Inner>();
+    roots::<[u8; 20], (VecDeque<u64>, Nested, Option<u64>, u64)>();
+    roots::<[u8; 20], (Inner, Nested, Option<u64>, u64)>();
+    roots::<[u8; 20], (Inner, Large, [u64; 3])>();
+    roots::<[u8; 32], (Large, Inner)>();
+    roots::<[u64; 6], (Inner, Large)>();
+    roots::<[u8; 32], (Inner, Large, [u64; 3])>();
+    roots::<u64, (Inner, Large)>();
+    roots::<u64, (Inner, Large, u64)>();
+    roots::<u64, (Inner, Large, [u64; 3])>();
+    roots::<u64, (Nested, Inner, [u64; 3])>();
+    roots::<u32, Entries>();
+    roots::<u32, Vec<[u64; 2]>>();
+    roots::<[u8; 20], (Inner, u64)>();
+    roots::<[u8; 20], (Inner, [u64; 3])>();
+    roots::<u64, (Entries, u64)>();
+    roots::<u64, (Entries, [u64; 2])>();
+    roots::<u64, (Entries, [u64; 5])>();
+    roots::<[u8; 32], (Entries, [u64; 6])>();
+    roots::<[u8; 32], (Entries, [u64; 8])>();
+
+    roots::<[u32; 3], Vec<[u64; 4]>>();
+    roots::<E23, BTreeMap<u64, u64>>();
+    roots::<E5, BTreeMap<u64, u64>>();
+    roots::<[u8; 20], L1Map<u64, [u64; 11]>>();
+    roots::<[u8; 20], L1Map<u64, [u64; 3]>>();
+    roots::<[u8; 32], (Nested, Nested)>();
+    roots::<[u8; 32], (Nested, Large)>();
+    roots::<[u8; 32], (Entries, Entries, u64, u64)>();
+    roots::<[u8; 32], (VecDeque<Entries>, VecDeque<Entries>)>();
+    roots::<[u8; 32], (L1Map<u64, [u64; 11]>, L1Map<u64, [u64; 11]>)>();
+
+    black_box(core::ptr::drop_in_place::<(Large, Inner)> as unsafe fn(*mut (Large, Inner)));
+    black_box(core::ptr::drop_in_place::<(Nested, Nested)> as unsafe fn(*mut (Nested, Nested)));
+    black_box(core::ptr::drop_in_place::<(Nested, Large)> as unsafe fn(*mut (Nested, Large)));
+    black_box(
+        core::ptr::drop_in_place::<L1Map<u64, [u64; 11]>> as unsafe fn(*mut L1Map<u64, [u64; 11]>),
+    );
+    black_box(core::ptr::drop_in_place::<Inner> as unsafe fn(*mut Inner));
+    roots::<u64, (Large, Inner)>();
+    roots::<u64, (Nested, Nested)>();
+    roots::<u64, (Nested, Large)>();
+    roots::<[u8; 20], (Large, Inner)>();
+    roots::<[u8; 20], (Nested, Nested)>();
+    roots::<[u8; 20], (Nested, Large)>();
+}

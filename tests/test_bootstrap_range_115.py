@@ -31,6 +31,32 @@ class RangeTests(unittest.TestCase):
                                         (maximum, maximum, f'W\t{maximum}\t{maximum}')]:
             self.assertEqual(subject.evaluate(self.image, lower, target)[0], expected)
 
+    def test_model_reads_inputs_at_qword_width(self):
+        maximum = subject.cpu.U64
+        for lower, target, expected in [(1 << 64, 1 << 64, 'W\t0\t0'),
+                                        (0, 1 << 64, 'W\t0\t0'),
+                                        (-1, -1, f'W\t{maximum}\t{maximum}'),
+                                        (maximum + 1, 30001, 'S')]:
+            self.assertEqual(subject.model(lower, target), expected)
+        for bad in [True, 1.5, '0']:
+            with self.assertRaisesRegex(ValueError, 'qword'):
+                subject.model(bad, 0)
+
+    def test_model_refuses_int_subclass_qwords(self):
+        class Alias(int):
+            def __new__(cls, spelled, reported):
+                obj = int.__new__(cls, spelled)
+                obj.reported = reported
+                return obj
+            def __and__(self, other):
+                return self.reported
+        # A lower spelled 0 reporting 40000 would flip W to R/S, and a
+        # target spelled 0 reporting 40000 would flip W to S.
+        for lower, target in [(Alias(0, 40000), 0), (0, Alias(0, 40000)),
+                              (Alias(0, 0), 0), (0, Alias(0, 0))]:
+            with self.assertRaisesRegex(ValueError, 'qword'):
+                subject.model(lower, target)
+
     def test_unqualified_memory_and_helpers_fail_closed(self):
         m = subject.Machine(self.image)
         for address, write in [(subject.STATE, False), (subject.LOW, True),

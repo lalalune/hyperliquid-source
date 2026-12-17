@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Python model of node #115 routine 0x5d5b3a0 (FDE 0x5d5b3a0..0x5d5b4b7).
 
-The routine is a whole-object destructor for a holder at rdi. It
+The routine destroys the RocksDB WalManager passed in rdi. It
 returns nothing, pushes rbp/rbx, reserves 8 bytes of stack and
 performs no canary check. Phases, in order:
 
 1. Member at +0x160: if non-null, released via the shared-release
    helper 0x5d350c0 (contract pinned in the #2737 packet).
-2. Member at +0x110: passed to callee 0x60d5170 (callee body not
-   pinned here; only the call is recorded).
+2. Always destroy the embedded cache mutex at +0x110 via
+   0x60d5170. Of the low 32 bits of the pthread result only
+   0, 16 and 110 allow the rest of the destructor to run.
 3. List at +0xe8: every 0x18-byte plain node is freed by sized
    delete of exactly 0x18 via the _ZdlPvm PLT 0x63f0d80; the
    next pointer at node +0x00 is loaded before the free.
@@ -27,13 +28,11 @@ performs no canary check. Phases, in order:
    storage at +0x88, the buffer is freed by a tail jump to
    sized delete of (begin, count * 8).
 
-The holder itself is never freed. Fields never read here
-(+0x00..+0x58 except the members named, +0x68..+0xa8 except
-+0xb0/+0xc0/+0xd0, +0xf8..+0x108 except +0x110, +0x118..+0x158
-except +0x160) have no role claimed for them.
+The holder itself is never freed. See RE-001-node115-wal-manager-teardown.
 """
 
 PLT_DELETE = 0x63F0D80
+PLT_ABORT = 0x63F0BF0
 PLT_MEMSET = 0x63F0A90
 HELPER_RELEASE = 0x5D350C0
 MEMBER_CALL = 0x60D5170
@@ -42,8 +41,27 @@ NODE_SIZE = 0x18
 INLINE_DELTA = 0x30
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _check_member(name, value):
+    if value is not None and (type(value) is not str or not value):
+        raise ValueError("%s must be a non-empty string or None" % name)
+
+
 class Holder:
-    """Minimal holder state the model observes."""
+    """Minimal WalManager state.
+
+    member_110 remains a checked boolean for old input records. It
+    cannot suppress the call on the embedded mutex, even when false.
+    """
 
     def __init__(self, member_160=None, member_110=False, nodes=(),
                  buf_begin=None, buf_count=0, member_d0=None,
@@ -51,6 +69,8 @@ class Holder:
                  sub_buf_count=0):
         self.member_160 = member_160
         self.member_110 = member_110
+        if type(nodes) is not list and type(nodes) is not tuple:
+            raise ValueError("nodes must be a list or tuple")
         self.nodes = list(nodes)
         self.buf_begin = buf_begin
         self.buf_count = buf_count
@@ -61,39 +81,67 @@ class Holder:
         self.sub_buf_count = sub_buf_count
 
 
-def destruct(holder, inline_base=0x1000):
+def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     """Return the ordered observable-effect trace for `holder`.
 
     `inline_base` stands for the holder address: the +0xd8
     buffer's inline storage is inline_base + 0x108 and the
     +0x58 sub-holder's inline storage is inline_base + 0x88.
-    Effects are tuples; a "call" to a helper records its
-    target and argument kind, not the helper's internals.
+    mutex_result supplies EAX from pthread_mutex_destroy. A terminal
+    abort event summarizes the diagnostic path, assuming normal
+    helper returns and an intact stack canary. Other helper internals
+    are outside this trace. The model validates every input before
+    emitting effects. Subclass and truthiness aliases are rejected.
     """
+    if type(holder) is not Holder:
+        raise ValueError("destruct takes a Holder")
+    inline_base = _qword("inline_base", inline_base)
+    _check_member("member_160", holder.member_160)
+    _check_member("member_d0", holder.member_d0)
+    _check_member("member_c0", holder.member_c0)
+    _check_member("member_b0", holder.member_b0)
+    if type(holder.member_110) is not bool:
+        raise ValueError("member_110 must be an exact bool")
+    if type(holder.nodes) is not list or any(
+            type(node) is not str or not node for node in holder.nodes):
+        raise ValueError("nodes must be exact non-empty strings")
+    buf_size = (_qword("buf_count", holder.buf_count) * 8) & MASK64
+    buf_begin = holder.buf_begin
+    if buf_begin is not None:
+        buf_begin = _qword("buf_begin", buf_begin)
+    sub_buf_begin = holder.sub_buf_begin
+    if sub_buf_begin is not None:
+        sub_buf_begin = _qword("sub_buf_begin", sub_buf_begin)
+    # The property map clear consumes the count even for inline buckets.
+    # The outer routine also loads it at 0x5d5b492 before testing the pointer.
+    sub_count = _qword("sub_buf_count", holder.sub_buf_count)
+    if type(mutex_result) is not int:
+        raise ValueError("mutex_result must be an integer")
+    result = mutex_result & 0xFFFFFFFF
     trace = []
     if holder.member_160 is not None:
         trace.append(("release", HELPER_RELEASE, "+0x160"))
-    if holder.member_110:
-        trace.append(("call", MEMBER_CALL, "+0x110"))
+    # The null branch for +0x160 rejoins at the address calculation
+    # for this embedded member. Both paths call 0x60d5170 at 0x5d5b3c5.
+    trace.append(("call", MEMBER_CALL, "+0x110"))
+    if result not in (0, 16, 110):
+        trace.append(("abort", PLT_ABORT, result))
+        return trace
     for node in holder.nodes:
         trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
-    # The buffer phase always runs: memset even for a null begin
-    # with count 0, then the zeroing, then the free unless the
-    # begin equals the inline storage address.
-    trace.append(("memset", PLT_MEMSET, holder.buf_begin,
-                  holder.buf_count * 8))
+    trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
     trace.append(("zero", "+0xf0"))
     trace.append(("zero", "+0xe8"))
-    if holder.buf_begin != inline_base + 0x108:
-        trace.append(("free_buffer", PLT_DELETE, holder.buf_begin,
-                      holder.buf_count * 8))
+    if buf_begin != (inline_base + 0x108) & MASK64:
+        trace.append(("free_buffer", PLT_DELETE, buf_begin,
+                      buf_size))
     for field, member in (("+0xd0", holder.member_d0),
                           ("+0xc0", holder.member_c0),
                           ("+0xb0", holder.member_b0)):
         if member is not None:
             trace.append(("release", HELPER_RELEASE, field))
     trace.append(("call", SUB_CLEAR, "+0x58"))
-    if holder.sub_buf_begin != inline_base + 0x88:
+    if sub_buf_begin != (inline_base + 0x88) & MASK64:
         trace.append(("free_buffer_tail", PLT_DELETE,
-                      holder.sub_buf_begin, holder.sub_buf_count * 8))
+                      sub_buf_begin, (sub_count * 8) & MASK64))
     return trace

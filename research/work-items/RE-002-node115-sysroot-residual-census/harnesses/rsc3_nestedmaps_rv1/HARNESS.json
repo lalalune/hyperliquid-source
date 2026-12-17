@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_nestedmaps_rv1",
+ "bin_crate": "hl_rsc3_nestedmaps_rv1_bin",
+ "harness_crates": [
+  "hl_rsc3_nmrv1_lib",
+  "hl_rsc3_nestedmaps_rv1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_nestedmaps_rv1_bin",
+ "description": "nestedmaps reviewer probe: BTreeMap<String|Vec<u8>, f64|u64|i64>::from_iter over vec::IntoIter, giving bulk_push<DedupSortedIter<..>> out of line; default codegen-units.",
+ "build_minutes": 1
+}

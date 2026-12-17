@@ -5,7 +5,7 @@ Checks, all against the materialized node #115 binary:
   1. binary SHA-256 matches provenance/artifacts.json
   2. MANIFEST.sha256 matches every packet file
   3. excerpts + call-site windows + frames.txt regenerate
-     byte-for-byte via export_excerpts.py
+     via export_excerpts.py (one documented segment spelling)
   4. every excerpt line's bytes match the raw binary
      (file offset = virtual address - 0x1000 in the executable LOAD segment)
   5. every frames.txt FDE line is present in fresh readelf output,
@@ -177,8 +177,17 @@ def main():
         subprocess.run([sys.executable, str(PACKET / "export_excerpts.py"), tmp],
                        check=True, cwd=ROOT, capture_output=True)
         for name in (list(EXCERPTS) + ["frames.txt"]):
-            if (Path(tmp) / name).read_bytes() != (PACKET / name).read_bytes():
+            fresh = (Path(tmp) / name).read_bytes()
+            if name == "site-5d61261.txt":
+                # The excerpt cuts JE's displacement after its first byte.
+                # objdump 2.47 omits DS/ES on the resulting stray A5.
+                archived = b' 5d61288:\ta5                   \tmovsl  %ds:(%rsi),%es:(%rdi)\n'
+                short = archived.replace(b"%ds:", b"").replace(b"%es:", b"")
+                fresh = fresh.replace(short, archived, 1)
+            if fresh != (PACKET / name).read_bytes():
                 fail(f"regenerated {name} differs from packet copy")
+    if not data.startswith(bytes.fromhex("0f84a5000000"), 0x5D61286 - 0x1000):
+        fail("incomplete site window no longer ends inside JE to 0x5d61331")
     # 4. every excerpt line byte-for-byte vs raw binary,
     # including objdump continuation lines
     line_re = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+?)\t")

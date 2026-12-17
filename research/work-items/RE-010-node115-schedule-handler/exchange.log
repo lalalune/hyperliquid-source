@@ -1,0 +1,200 @@
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+   Compiling node115-certificate-caller v0.1.0 (src/node115-certificate-caller)
+   Compiling action-wire v0.1.0 (src/action-wire)
+   Compiling node115-consensus v0.1.0 (src/node115-consensus)
+   Compiling action-dispatch v0.1.0 (src/action-dispatch)
+   Compiling exchange v0.1.0 (src/exchange)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.76s
+     Running unittests src/lib.rs (src/exchange/target/debug/deps/exchange-301e39b6f13ff069)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/end_block.rs (src/exchange/target/debug/deps/end_block-b45d86aba0e5d26c)
+
+running 3 tests
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/funding.rs (src/exchange/target/debug/deps/funding-9c2be025902fc442)
+
+running 5 tests
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test clocks_and_unsigned_bucket_boundaries ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/funding_settlement.rs (src/exchange/target/debug/deps/funding_settlement-75d69af07fe72ed8)
+
+running 5 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/exchange/target/debug/deps/integration-2e0ac7b60179e370)
+
+running 6 tests
+test bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115 ... ok
+test bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115 ... ok
+test exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle ... ok
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test stake_requirement_table_cooldown_and_gates_match_node115_0x2c59480 ... ok
+test token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/maintenance.rs (src/exchange/target/debug/deps/maintenance-30dfebfda73c94d8)
+
+running 3 tests
+test invokes_all_present_wrappers_even_when_disabled ... ok
+test oracle_checks_both_activation_paths_before_reading_row_zero ... ok
+test oracle_delay_applies_to_argument_time_at_nanosecond_precision ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nonce_admission.rs (src/exchange/target/debug/deps/nonce_admission-fa3d439211896cbd)
+
+running 3 tests
+test lookup_precedes_rejection_and_only_success_advances_both_counters ... ok
+test counters_saturate_independently_at_both_inc_cmove_pairs ... ok
+test two_addresses_select_window_and_ring_independently ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/outcome.rs (src/exchange/target/debug/deps/outcome-0346a8e3ee5bf648)
+
+running 2 tests
+test diagnostics_precede_insertion_and_repeat_for_duplicates ... ok
+test absent_and_zero_addresses_still_signal_rejection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reserve_record.rs (src/exchange/target/debug/deps/reserve_record-d91f645c52b83245)
+
+running 5 tests
+test different_raw_clock_with_zero_elapsed_time_still_stamps ... ok
+test exactly_a_julian_year_updates_both_indices_and_reports_both_saturations ... ok
+test exact_word_equality_bypasses_math_but_same_millisecond_does_not ... ok
+test rate_readers_select_the_segment_endpoint_on_error ... ok
+test equity_reports_each_saturation_and_stops_on_error ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/stake_clock.rs (src/exchange/target/debug/deps/stake_clock-efc29125152cb61a)
+
+running 2 tests
+test calendar_carry_and_static_maximum_are_distinct ... ok
+test a_nanosecond_past_the_deadline_releases_both_kinds_of_stake ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests exchange
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

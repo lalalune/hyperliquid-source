@@ -85,3 +85,104 @@ def test_short_form_strings_and_null_chains_free_nothing():
         ("call", "arg"),
         ("delete", 0x1000, 0x60),
     ]
+
+
+def test_capacity_read_at_qword_width():
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, (1 << 64) + 7)
+    obj["str_208"] = String(None, True, False)  # short: unread
+    obj["str_c8"] = heap(0x3000, -1)
+    assert object_teardown(obj) == [
+        ("delete", 0x1000, 8),
+        ("delete", 0x3000, 0),
+    ]
+
+
+def test_middle_capacity_and_malformed_heap():
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, (1 << 64) + 7)
+    obj["str_1e8"] = heap(0x2000, -1)
+    obj["str_c8"] = String(None, True, False)  # short: unread
+    assert object_teardown(obj) == [("delete", 0x1000, 8),
+                                    ("delete", 0x2000, 0)]
+    obj["str_228"] = heap(0x1000, True)
+    try:
+        object_teardown(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool capacity accepted")
+
+
+def test_exact_shapes_refused_and_unread_slots_stay_unread():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class StringSub(String):
+        pass
+
+    class NodeSub(Node):
+        pass
+
+    class KeySub(str):
+        pass
+
+    class DictSub(dict):
+        pass
+
+    def refused(obj):
+        try:
+            object_teardown(obj)
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted: %r" % (obj,))
+
+    # An int subclass must not mask the capacity to zero.
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, EvilAnd(15))
+    refused(obj)
+    # Truthy non-bool is_heap, subclass/duck strings, junk pointers.
+    for bad in (String(0x1000, 0, 1), String(0x1000, 0, "yes"),
+                StringSub(0x1000, 0, True), (0x1000, 0, True),
+                heap(None, 0), heap("0x1000", 0)):
+        obj = empty_obj()
+        obj["str_c8"] = bad
+        refused(obj)
+    # Chain shapes: subclass node, junk node pointer, junk successor,
+    # a cycle, and a node shared between the two chains.
+    obj = empty_obj()
+    obj["chain_288"] = NodeSub(0x1000, "arg", short(), short())
+    refused(obj)
+    obj = empty_obj()
+    obj["chain_288"] = Node("0x1000", "arg", short(), short())
+    refused(obj)
+    obj = empty_obj()
+    obj["chain_258"] = Node(0x1000, "arg", short(), short(), nxt=[])
+    refused(obj)
+    obj = empty_obj()
+    node = Node(0x1000, "arg", short(), short())
+    node.next = node
+    obj["chain_288"] = node
+    refused(obj)
+    obj = empty_obj()
+    node = Node(0x1000, "arg", short(), short())
+    obj["chain_288"] = node
+    obj["chain_258"] = node
+    refused(obj)
+    # Object shape: non-dict, dict subclass, missing member, and a
+    # str-subclass alias of a member key are refused, not KeyError.
+    refused([])
+    refused(DictSub(empty_obj()))
+    obj = empty_obj()
+    del obj["str_c8"]
+    refused(obj)
+    obj = empty_obj()
+    obj[KeySub("str_c8")] = obj.pop("str_c8")
+    refused(obj)
+    # Unread slots stay unread: a short string's pointer/capacity and
+    # extra object members are never inspected.
+    obj = empty_obj()
+    obj["str_228"] = String("junk", True, False)
+    obj["extra"] = object()
+    assert object_teardown(obj) == []

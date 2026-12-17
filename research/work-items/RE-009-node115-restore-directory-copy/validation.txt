@@ -1,0 +1,64 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU nm (GNU Binutils) 2.47
+bash research/work-items/RE-009-node115-restore-directory-copy/check.sh work/storage115/j
+    Finished `release` profile [optimized] target(s) in 0.14s
+     Running unittests main.rs (work/storage115/j/release/deps/restore_words-3d238044e120e6b4)
+
+running 4 tests
+test tests::output_preparation ... ok
+test tests::redirect_order ... ok
+test tests::filter_and_quote ... ok
+test tests::restore_copy_fixture ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+488d12d5b04e1d170f2e6d65efcbd235061d3abd8e85acabdf6406d804606ec7  work/storage115/j/release/restore-words
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x1541040 714 666 raw equal, all byte changes rejected
+0x150d100 555 507 raw equal, all byte changes rejected
+0x5c67050 1284 1201 raw equal, all byte changes rejected
+0x14cca10 31 23 raw equal, all byte changes rejected
+0x14cbe80 152 129 raw equal, all byte changes rejected
+0x14cb630 12 8 raw equal, all byte changes rejected
+0x14cb970 11 7 raw equal, all byte changes rejected
+0x14ca700 25 21 raw equal, all byte changes rejected
+0x5c66f50 25 21 raw equal, all byte changes rejected
+0x14c5370 16 13 raw equal, all byte changes rejected
+0x15028f0 741 against 648 excluded
+0x15b0450 428 against 469 excluded
+0x14cba80 33 against 33 excluded
+bash research/work-items/RE-009-node115-restore-directory-copy/check.sh work/storage115/k
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running unittests main.rs (work/storage115/k/release/deps/restore_words-3d238044e120e6b4)
+
+running 4 tests
+test tests::filter_and_quote ... ok
+test tests::output_preparation ... ok
+test tests::redirect_order ... ok
+test tests::restore_copy_fixture ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+488d12d5b04e1d170f2e6d65efcbd235061d3abd8e85acabdf6406d804606ec7  work/storage115/k/release/restore-words
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x1541040 714 666 raw equal, all byte changes rejected
+0x150d100 555 507 raw equal, all byte changes rejected
+0x5c67050 1284 1201 raw equal, all byte changes rejected
+0x14cca10 31 23 raw equal, all byte changes rejected
+0x14cbe80 152 129 raw equal, all byte changes rejected
+0x14cb630 12 8 raw equal, all byte changes rejected
+0x14cb970 11 7 raw equal, all byte changes rejected
+0x14ca700 25 21 raw equal, all byte changes rejected
+0x5c66f50 25 21 raw equal, all byte changes rejected
+0x14c5370 16 13 raw equal, all byte changes rejected
+0x15028f0 741 against 648 excluded
+0x15b0450 428 against 469 excluded
+0x14cba80 33 against 33 excluded

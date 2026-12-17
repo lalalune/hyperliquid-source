@@ -71,10 +71,25 @@ def guard_release(slot, mem):
     SystemErrorThrow(1) on the not-owning arm, with slot and mem
     untouched.
     """
+    # Refuse a malformed slot before any write lands: an immutable
+    # or short slot would otherwise clear the lock byte in ``mem``
+    # and only then raise on the owns-byte store, leaving a
+    # half-released guard no run of the window can produce.
+    if not isinstance(slot, bytearray) or len(slot) < SLOT_SIZE:
+        raise ValueError(
+            "slot must be a bytearray of at least %#x bytes: %r"
+            % (SLOT_SIZE, slot))
     if slot[OWNS_OFFSET] == 0:
         raise SystemErrorThrow(THROW_CODE)
     device = _load_qword(slot, DEVICE_OFFSET)
     if device != 0:
+        # ``mem`` is read only on this arm (the throw and
+        # null-device arms never touch it), so validate it here,
+        # before the lock byte is cleared.
+        if not isinstance(mem, bytearray) or device >= len(mem):
+            raise ValueError(
+                "device offset %#x names no byte of mem: %r"
+                % (device, mem))
         mem[device] = 0
         slot[OWNS_OFFSET] = 0
     return None

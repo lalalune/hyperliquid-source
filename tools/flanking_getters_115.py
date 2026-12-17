@@ -31,35 +31,42 @@ the getters store to.
 
 Model-side notes (not binary behavior, stated explicitly): the binary
 has no null checks and would fault on a dangling pointer; a missing
-field raises KeyError, mirroring a fault. A 64-bit value outside the
-unsigned 64-bit range raises ValueError, and a refresh-field value
-outside the signed 32-bit range raises ValueError, mirroring that the
-binary fields are exactly that wide. The delegating getter's target
+field raises KeyError, mirroring a fault. Field values are read at
+their native width: the delegating getter's stored result is a qword
+(wrapping modulo 2**64) and the refresh field is a signed 32-bit
+dword sign-extended by movslq, so a raw dword such as 0xffffffff
+reads back as -1. The delegating getter's target
 and the refresh getter's refresh are caller-supplied stand-ins for
 by-contract callees, not claims about those callees' internals.
 """
 
 MASK64 = (1 << 64) - 1
-INT32_MIN = -(1 << 31)
-INT32_MAX = (1 << 31) - 1
 
 
-def _u64(value):
-    if not 0 <= value <= MASK64:
-        raise ValueError("field value %r is outside unsigned 64-bit range" % (value,))
+def _exact_int(value, name):
+    # A native-width field/result is an exact integer: bool must not
+    # alias 1/0, and float/str/None are refused, not masked.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer, got %r" % (name, value))
     return value
 
 
-def _signed32(value):
-    if not INT32_MIN <= value <= INT32_MAX:
-        raise ValueError("field value %r is outside signed 32-bit range" % (value,))
-    return value
+def _u64(value, name="target result"):
+    # The stored result is one qword: read it at 64-bit width.
+    return _exact_int(value, name) & MASK64
+
+
+def _signed32(value, name="field1440"):
+    # movslq reads the low dword and sign-extends it: a raw
+    # 0xffffffff is -1, and bits above the dword never participate.
+    value = _exact_int(value, name) & 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
     slot = obj["vptr"]["slot478"]
-    out[0] = slot(obj) & 0xFF
+    out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
 
 

@@ -1,0 +1,18 @@
+5e11dcf:	40 88 33             	mov    BYTE PTR [rbx],sil
+5e11dd2:	40 80 fe 02          	cmp    sil,0x2
+5e11dd6:	0f 87 ec 00 00 00    	ja     5e11ec8
+5e11df4:	4c 89 e6             	mov    rsi,r12
+5e11df7:	e8 44 b7 3a 00       	call   61bd540
+5e11dfc:	48 89 c7             	mov    rdi,rax
+5e11e08:	4c 89 e6             	mov    rsi,r12
+5e11e0b:	e8 30 b7 3a 00       	call   61bd540
+5e11e10:	48 89 c7             	mov    rdi,rax
+5e11e1c:	4c 89 e6             	mov    rsi,r12
+5e11e1f:	e8 1c b7 3a 00       	call   61bd540
+5e11e24:	48 85 c0             	test   rax,rax
+5e11e29:	49 29 c4             	sub    r12,rax
+5e11e2c:	49 83 fc 01          	cmp    r12,0x1
+5e11e30:	0f 84 6d 04 00 00    	je     5e122a3
+5e11e6f:	48 29 f8             	sub    rax,rdi
+5e11e72:	80 3b 00             	cmp    BYTE PTR [rbx],0x0
+5e11e75:	0f 85 71 ff ff ff    	jne    5e11dec

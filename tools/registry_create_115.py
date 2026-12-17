@@ -603,14 +603,24 @@ def create_by_name(registry, name, shared_slot):
     shared_ptr<Statistics> in ``shared_slot``. Returns the out
     Status. The creator receives (functor, name, &slot,
     &err_string); ``slot`` is the Statistics* slot at rsp+0x38
-    and ``err_string`` is its error-message channel."""
+    and ``err_string`` is its error-message channel. A creator
+    that raises after installing an object in the slot has that
+    object disposed the same way as on the error paths, and the
+    exception propagates."""
     found = find_factory(registry, name)
     if not found.found:
         # No factory: code 3, "Could not load to Statistics".
         return Status.build(NOT_SUPPORTED, 0, MSG_COULD_NOT_LOAD, name)
     slot = PtrSlot()
     err_string = [""]
-    returned = found.creator(found.functor, name, slot, err_string)
+    try:
+        returned = found.creator(found.functor, name, slot, err_string)
+    except Exception:
+        left = slot.get()
+        if left is not None:
+            delete_object(left)
+            slot.set(None)
+        raise
     # The translator destroys the cloned functor (manager op 3)
     # once the creator has run; a no-op for this manager.
     manager_call(3, [found.functor], found.functor)

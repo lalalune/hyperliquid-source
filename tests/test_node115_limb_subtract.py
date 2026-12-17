@@ -104,8 +104,13 @@ class LimbSubtractTests(unittest.TestCase):
                 self.assertEqual(bind.model(a, b), (expected, borrow))
         with self.assertRaises(ValueError):
             bind.model([0] * 3, [0] * 4)
+        # Each limb is a qword: 2**64 reads as 0, -1 as all-ones.
+        self.assertEqual(bind.model([0] * 4, [0, 0, 0, 1 << 64]),
+                         ([0, 0, 0, 0], 0))
+        self.assertEqual(bind.model([-1, 0, 0, 0], [1, 0, 0, 0]),
+                         ([m - 1, 0, 0, 0], 0))
         with self.assertRaises(ValueError):
-            bind.model([0] * 4, [0, 0, 0, 1 << 64])
+            bind.model([True, 0, 0, 0], [0] * 4)
 
     def test_model_against_whole_integer(self):
         # Deterministic non-random cross product covers limb carry propagation.

@@ -1,0 +1,31 @@
+$ python3.12 -B research/work-items/RE-007-node115-price-retention-messages/verify.py
+203 selected native instructions matched in 9 indexed ranges
+both numeric placeholders and six format argument slots matched
+
+$ python3.12 -B research/work-items/RE-007-node115-price-retention-messages/compare.py
+180 price-list cases matched the target templates, retention and rendered amounts
+
+$ cargo test --offline --locked --manifest-path src/node115-price-list-retain/Cargo.toml
+   Compiling node115-price-list-retain v0.1.0 ([checkout]/src/node115-price-list-retain)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running unittests src/lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_price_list_retain-b575db104b4735e6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retain.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/retain-be5e47f8d5591069)
+
+running 4 tests
+test stops_at_bad_book_row_preserving_processed_prefix_and_later_lists ... ok
+test rejected_row_renders_source_and_list_kind_in_the_observed_positions ... ok
+test overflow_callback_precedes_the_cap_word_observation ... ok
+test three_ordered_stable_passes_use_same_key_for_tree_and_wrapped_ring ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_price_list_retain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

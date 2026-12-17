@@ -52,11 +52,36 @@ def test_trim():
           trim_trailing_empty_groups(3, [(0, 8), E, (16, 24)]), 3)
     expect_error("short list guarded",
                  lambda: trim_trailing_empty_groups(3, [(0, 8)]))
-    expect_error("count out of s32 range guarded",
-                 lambda: trim_trailing_empty_groups(1 << 31, []))
+    # The count is the signed dword at +0x10: read at native width,
+    # a raw 0xffffffff is -1 and bits above the dword do not count.
+    check("raw 0xffffffff count is -1",
+          trim_trailing_empty_groups(0xFFFFFFFF, []), -1)
+    # SUB EDX,1 then JS at 0x5f6bc30 observes the wrapped sign bit.
+    for count in (-(1 << 31), 0x80000000, 0x180000000, -0x180000000):
+        expect_error("pre-base group read for %#x" % count,
+                     lambda: trim_trailing_empty_groups(count, [E]))
+    check("INT32_MIN + 1 returns without accessing groups",
+          trim_trailing_empty_groups(0x80000001, []), -0x7fffffff)
+    expect_error("INT32_MAX requires groups",
+                 lambda: trim_trailing_empty_groups(0x7fffffff, []))
+    check("negative begin aliases the largest qword",
+          trim_trailing_empty_groups(1, [(-1, (1 << 64) - 1)]), 0)
+    check("distinct high dwords remain distinct",
+          trim_trailing_empty_groups(1, [(0, 1 << 32)]), 1)
+    check("count above dword width wraps to low dword",
+          trim_trailing_empty_groups((1 << 32) + 2, [(0, 8), E]), 1)
+    check("begin/end compared at qword width",
+          trim_trailing_empty_groups(2, [(0, 8), ((1 << 64) + 8, 8)]), 1)
 
 
 def test_pipeline():
+    steps = []
+    expect_error("pre-base read stops the pipeline model",
+                 lambda: pipeline_prologue(0x80000000, [], 1, steps))
+    check("no later calls after the unsupported read", steps, [("0x5f6b660",)])
+    _, seq, _ = pipeline_prologue(0x80000001, [], 1)
+    check("0x5f9c7b0 receives sign-extended negative dword",
+          seq[4], ("0x5f9c7b0", -0x7fffffff))
     groups = [(0, 8), (8, 16), E]
     trimmed, seq, final = pipeline_prologue(3, groups, 0, steps=[])
     check("pipeline trimmed count", trimmed, 2)
@@ -71,10 +96,48 @@ def test_pipeline():
           False)
     check("flag set tails direct", final, "tail-direct")
     check("flag set still trims", trimmed, 2)
+    # The flag at arg2 + 0x193 is one byte: 256 reads as flag 0 and
+    # takes the 0x5f6d700 path, while 257 reads as flag 1.
+    trimmed, seq, final = pipeline_prologue(3, groups, 256, steps=[])
+    check("flag 256 is byte 0", final, "via-0x5f6d700")
+    trimmed, seq, final = pipeline_prologue(3, groups, 257, steps=[])
+    check("flag 257 is byte 1", final, "tail-direct")
     trimmed, seq, final = pipeline_prologue(2, [E, E], 0, steps=[])
     check("all-empty pipeline trims to zero", trimmed, 0)
     check("all-empty 0x5f9c7b0 arg is zero",
           [s for s in seq if s[0] == "0x5f9c7b0"], [("0x5f9c7b0", 0)])
+
+    # Count/begin/end/flag are exact native fields: bool and int
+    # subclasses are refused, including a subclass whose __and__
+    # aliases the width mask to a different value (a count spelled
+    # 3 reporting 0, a begin spelled 0 reporting 8, a flag spelled
+    # 0 reporting 1).
+    class Alias(int):
+        def __new__(cls, spelled, reported):
+            obj = int.__new__(cls, spelled)
+            obj.reported = reported
+            return obj
+
+        def __and__(self, other):
+            return self.reported
+
+    expect_error("bool count refused",
+                 lambda: trim_trailing_empty_groups(True, [(0, 8)]))
+    expect_error("subclass count refused",
+                 lambda: trim_trailing_empty_groups(
+                     Alias(3, 3), [(0, 8), (8, 16), E]))
+    expect_error("aliasing count refused",
+                 lambda: trim_trailing_empty_groups(
+                     Alias(3, 0), [(0, 8), (8, 16), E]))
+    expect_error("aliasing begin refused",
+                 lambda: trim_trailing_empty_groups(1, [(Alias(0, 8), 8)]))
+    expect_error("aliasing end refused",
+                 lambda: trim_trailing_empty_groups(1, [(8, Alias(8, 0))]))
+    expect_error("bool flag refused",
+                 lambda: pipeline_prologue(1, [(0, 8)], True, steps=[]))
+    expect_error("aliasing flag refused",
+                 lambda: pipeline_prologue(
+                     1, [(0, 8)], Alias(0, 1), steps=[]))
 
 
 def test_packet():

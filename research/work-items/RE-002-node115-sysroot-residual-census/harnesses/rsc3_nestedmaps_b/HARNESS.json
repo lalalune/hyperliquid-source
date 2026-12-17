@@ -1,0 +1,23 @@
+{
+ "name": "rsc3_nestedmaps_b",
+ "bin_crate": "hl_rsc3_nestedmaps_b_bin",
+ "harness_crates": [
+  "hl_rsc3_nmb_a",
+  "hl_rsc3_nmb_af",
+  "hl_rsc3_nmb_b",
+  "hl_rsc3_nmb_bf",
+  "hl_rsc3_nmb_ab",
+  "hl_rsc3_nmb_c",
+  "hl_rsc3_nmb_d",
+  "hl_rsc3_nmb_df",
+  "hl_rsc3_nmb_d2",
+  "hl_rsc3_nmb_e",
+  "hl_rsc3_nmb_r8",
+  "hl_rsc3_nmb_s4",
+  "hl_rsc3_nestedmaps_b_bin"
+ ],
+ "codegen_units": "1 for every hl_rsc3_nmb_* library crate",
+ "global_allocator": "hl_rsc3_nestedmaps_b_bin",
+ "description": "nestedmaps package round 3, codegen-units=1 contexts: one nested std-type family per crate so the BTreeMap/BTreeSet drops inside Result<VecDeque<(K, V)>, BTreeMap<K, V>> pair glue inline as in #115 (pairs T64a=(R1,R2a), T64b=(R1,R2b), T64c=(R3,R4), T64d=(R5,R6), T64e=(R5,R7)); insert/entry, remove/clone/from_iter profiles, VecDeque insert_mut over repr(C) standins (P96 pair at 0x20, P80 Result at 0x8), and BTreeSet<[u8; 4]> set operations. Fn pointers only.",
+ "build_minutes": 3
+}

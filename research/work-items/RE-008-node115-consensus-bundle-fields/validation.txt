@@ -1,0 +1,147 @@
+RE-008 bundle, vote and adu writers, offline Linux x86-64
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+$ K=research/work-items/RE-008-node115-consensus-bundle-fields
+$ python3 -B $K/replay_bundle.py --write
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11
+   Compiling consensus_number_fields v0.0.0 (research/work-items/RE-008-node115-consensus-number-fields)
+    Finished `release` profile [optimized] target(s) in 7.15s
+
+running 3 tests
+test compact_escapes_duplicate_keys_and_growth ... ok
+test decimal_boundaries_and_direct_entry_control ... ok
+test pretty_separators_and_unsigned_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test all_octets_in_wire_order ... ok
+test empty_slice_emits_only_prefix ... ok
+test zeroes_and_null_are_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test absent_empty_and_multilevel_votes ... ok
+test action_delegates_to_the_stand_in ... ok
+test empty_and_shared_bundles ... ok
+test pretty_field_and_non_finite_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 20f2d97bc908a9c23d71fc9ebd5efc755744bf0e40fdfc7caa83c644b084612b
+bodies.bin 85a98e84903bc2feb7058e84f682b28c7e90c05d617aaf20e7cc644dbbb7d84d
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records 0x5075db0 signed_action_bundles raw 1147 / 1215 RELAs 21 outside differences []
+records 0x5090810 signed_actions raw 612 / 654 RELAs 13 outside differences []
+records 0x506d150 broadcaster raw 387 / 418 RELAs 9 outside differences []
+records 0x5079ee0 broadcaster_nonce raw 448 / 486 RELAs 11 outside differences []
+records 0x4dfe400 nonce decimal raw 294 / 322 RELAs 7 outside differences []
+records 0x2ec7bd0 votes raw 1571 / 1642 RELAs 21 outside differences []
+records 0x2ede1b0 vote address hex raw 235 / 260 RELAs 7 outside differences []
+records 0x282d550 adu raw 161 / 193 RELAs 8 outside differences []
+rechecked 0x53caf10 bundle raw 288 / 326 RELAs 9 outside differences [93, 94, 131, 132]
+rechecked 0x2ec30e0 action raw 355 / 384 RELAs 9 outside differences []
+rechecked 0x2ebc090 quorumReached raw 503 / 535 RELAs 10 outside differences []
+negatives 0x2762880 adu float raw 202 / 230 RELAs 4 outside differences [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+PASS registered source layouts, call, pointer, opcode and displacement controls
+{'total': 300, 'matched': 275, 'total_bytes': 121063, 'matched_bytes': 104026}
+$ python3 -B $K/replay_bundle.py
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11
+   Compiling consensus_number_fields v0.0.0 (research/work-items/RE-008-node115-consensus-number-fields)
+    Finished `release` profile [optimized] target(s) in 4.59s
+
+running 3 tests
+test compact_escapes_duplicate_keys_and_growth ... ok
+test decimal_boundaries_and_direct_entry_control ... ok
+test pretty_separators_and_unsigned_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test all_octets_in_wire_order ... ok
+test empty_slice_emits_only_prefix ... ok
+test zeroes_and_null_are_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test absent_empty_and_multilevel_votes ... ok
+test action_delegates_to_the_stand_in ... ok
+test empty_and_shared_bundles ... ok
+test pretty_field_and_non_finite_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 20f2d97bc908a9c23d71fc9ebd5efc755744bf0e40fdfc7caa83c644b084612b
+bodies.bin 85a98e84903bc2feb7058e84f682b28c7e90c05d617aaf20e7cc644dbbb7d84d
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records 0x5075db0 signed_action_bundles raw 1147 / 1215 RELAs 21 outside differences []
+records 0x5090810 signed_actions raw 612 / 654 RELAs 13 outside differences []
+records 0x506d150 broadcaster raw 387 / 418 RELAs 9 outside differences []
+records 0x5079ee0 broadcaster_nonce raw 448 / 486 RELAs 11 outside differences []
+records 0x4dfe400 nonce decimal raw 294 / 322 RELAs 7 outside differences []
+records 0x2ec7bd0 votes raw 1571 / 1642 RELAs 21 outside differences []
+records 0x2ede1b0 vote address hex raw 235 / 260 RELAs 7 outside differences []
+records 0x282d550 adu raw 161 / 193 RELAs 8 outside differences []
+rechecked 0x53caf10 bundle raw 288 / 326 RELAs 9 outside differences [93, 94, 131, 132]
+rechecked 0x2ec30e0 action raw 355 / 384 RELAs 9 outside differences []
+rechecked 0x2ebc090 quorumReached raw 503 / 535 RELAs 10 outside differences []
+negatives 0x2762880 adu float raw 202 / 230 RELAs 4 outside differences [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+PASS registered source layouts, call, pointer, opcode and displacement controls
+{'total': 300, 'matched': 275, 'total_bytes': 121063, 'matched_bytes': 104026}
+Registration delta at insertion
+First-party / dependency [(5195, 1773079), (63531, 24543627)] -> [(5195, 1773079), (63539, 24548817)]
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 62.832s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Related files via tools.run_tests.test_command
+Testing test_wave20_consolidation_115.py
+Ran 5 tests in 15.185s
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+Testing test_wave20_serde_json_a_115.py
+Ran 5 tests in 1.478s
+OK
+attempted 2 failed 0 []
+$ make reproduce (excerpt)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

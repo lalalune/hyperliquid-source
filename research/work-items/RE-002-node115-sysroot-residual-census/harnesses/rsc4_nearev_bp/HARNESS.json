@@ -1,0 +1,13 @@
+{
+ "name": "rsc4_nearev_bp",
+ "bin_crate": "hl_r4nbp_bin",
+ "harness_crates": [
+  "hl_r4nbp_l16",
+  "hl_r4nbp_l2",
+  "hl_r4nbp_bin"
+ ],
+ "codegen_units": "hl_r4nbp_l16 default (16); hl_r4nbp_l2 2",
+ "global_allocator": "hl_r4nbp_bin",
+ "description": "nearev round 4: rsc2_a1_col's BTreeMap::from_iter collect profile (stable sort, DedupSortedIter, bulk_push, iteration, drop) for [u8; 20] keys with (Option<bool>, u8) / (u8, Option<bool>) / (Option<bool>, Option<bool>) values (a three-valued niche byte, Peekable niche constants 3/4) and with Vec<[u64; 6]> values; codegen-units 16 and 2. Fn-pointer key/value generators only.",
+ "build_minutes": 1
+}

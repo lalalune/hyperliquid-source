@@ -1,0 +1,2634 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "locks": {
+    "RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.lock": "cc32fa6f79c41c83cb177e2794d2faea7c64c2170b718123bc924089fc34eadc",
+    "RE-002-node115-rust-vendor-wave5-census/w5_evm_alloy_revm41/Cargo.lock": "68c6ff61935f807b2c345ba4fe72f524a0bfdd08875df0f3c94d8293018ea215",
+    "RE-002-node115-vendor-census/gcc-revm4003/Cargo.lock": "c1ec0486936c81f89d5c18bd8136f4f06eaac644534e804ab8e5e2894048f368"
+  },
+  "g2_candidates": [
+    {
+      "length": 902,
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.13.rcgu.o.rcgu.o",
+      "unlinked_sha256": "f93583df75ff1ebd07a6c196c95915ea52f3626a55eb01b1460fe69688ebb431"
+    },
+    {
+      "length": 796,
+      "member": "w5_evm_alloy_revm41-53930677e2303258.revm_precompile-72165c913e59301b.revm_precompile.f7996003b4d24ac6-cgu.14.rcgu.o.rcgu.o",
+      "unlinked_sha256": "85720f1fa6b437cde12f42b3bb63268745198486d6e210fc30dafdc60e69037f"
+    },
+    {
+      "length": 796,
+      "member": "revm_precompile-bb3586c2b5307086.revm_precompile.35ffdb51bb20117f-cgu.14.rcgu.o",
+      "unlinked_sha256": "85720f1fa6b437cde12f42b3bb63268745198486d6e210fc30dafdc60e69037f"
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-w2-thinlto-5be9a10",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.00.rcgu.o.rcgu.o",
+      "symbol": "_ZN6ark_ff6fields5prime10PrimeField23from_be_bytes_mod_order17h0d985ac1dc495b03E",
+      "offset": 0,
+      "length": 3053,
+      "sha256": "bb9fbecb5f39ea89206179e3b792baf35080f1318ec6cb32c4c28797d4b343c1",
+      "unlinked_sha256": "72e57e4eb7914c11a9ac697d064c67361f3b081b966a5132d250f9dcccdd6bdb",
+      "before_raw_equal_bytes": 2987,
+      "control_mismatches": 27,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 56,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_malloc",
+          "destination": 105772160,
+          "placements": [],
+          "initial_destination": 105772160,
+          "control_destination": 105772168
+        },
+        {
+          "offset": 83,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 629,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 681,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 734,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 771,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 898,
+          "kind": 2,
+          "addend": -4,
+          "name": "/library/core/src/iter/adapters/enumerate.rs:82:9",
+          "destination": 105643536,
+          "placements": [
+            104821112,
+            104821360,
+            104843592,
+            104884216,
+            104884768,
+            104887792,
+            104922208,
+            105041080,
+            105096896,
+            105144848,
+            105171160,
+            105199616,
+            105253776,
+            105469840,
+            105470696,
+            105508488,
+            105552016,
+            105609880,
+            105628520,
+            105643536,
+            105649264,
+            105651368,
+            105668808
+          ],
+          "initial_destination": 105643536,
+          "control_destination": 104821112
+        },
+        {
+          "offset": 1160,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models2fp18montgomery_backend10MontConfig11from_bigint17h615cd8144d2af029E",
+          "destination": 96556512,
+          "placements": [
+            96556512
+          ],
+          "initial_destination": 96556512,
+          "control_destination": 96556520
+        },
+        {
+          "offset": 1239,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models2fp18montgomery_backend10MontConfig11from_bigint17h615cd8144d2af029E",
+          "destination": 96556512,
+          "placements": [
+            96556512
+          ],
+          "initial_destination": 96556512,
+          "control_destination": 96556520
+        },
+        {
+          "offset": 1307,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 2687,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models2fp18montgomery_backend10MontConfig11from_bigint17h615cd8144d2af029E",
+          "destination": 96556512,
+          "placements": [
+            96556512
+          ],
+          "initial_destination": 96556512,
+          "control_destination": 96556520
+        },
+        {
+          "offset": 2908,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ff-0.5.0/src/fields/models/fp/mod.rs:505:52",
+          "destination": 105643584,
+          "placements": [
+            105643584
+          ],
+          "initial_destination": 105643584,
+          "control_destination": 105643592
+        },
+        {
+          "offset": 2919,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "destination": 105773104,
+          "placements": [],
+          "initial_destination": 105773104,
+          "control_destination": 105773112
+        },
+        {
+          "offset": 2928,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ff-0.5.0/src/fields/models/fp/mod.rs:442:52",
+          "destination": 105643608,
+          "placements": [
+            105643608
+          ],
+          "initial_destination": 105643608,
+          "control_destination": 105643616
+        },
+        {
+          "offset": 2937,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-bn254/src/fields/fr.rs:3:10",
+          "destination": 105643656,
+          "placements": [
+            105643656
+          ],
+          "initial_destination": 105643656,
+          "control_destination": 105643664
+        },
+        {
+          "offset": 2948,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "placements": [],
+          "initial_destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 2966,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "placements": [],
+          "initial_destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 2982,
+          "kind": 2,
+          "addend": -4,
+          "name": "/library/core/src/iter/adapters/enumerate.rs:141:17",
+          "destination": 105643512,
+          "placements": [
+            105064544,
+            105096872,
+            105124264,
+            105255488,
+            105256560,
+            105308432,
+            105468184,
+            105516488,
+            105551992,
+            105601840,
+            105643512
+          ],
+          "initial_destination": 105643512,
+          "control_destination": 105064544
+        },
+        {
+          "offset": 2991,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ff-0.5.0/src/fields/prime.rs:83:75",
+          "destination": 105643560,
+          "placements": [
+            105643560
+          ],
+          "initial_destination": 105643560,
+          "control_destination": 105643568
+        },
+        {
+          "offset": 3007,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "placements": [],
+          "initial_destination": 105772184,
+          "control_destination": 105772192
+        },
+        {
+          "offset": 3041,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 3049,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "initial_destination": 104794704,
+          "control_destination": 104794712
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-5c0bb80",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.10.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile9utilities13right_pad_vec17hd0c0f80b505b9accE",
+      "offset": 3053,
+      "length": 121,
+      "sha256": "f93704d24cfa6b878998cc2efb539aa7d1f8be660134bb66d2c7e47906941974",
+      "unlinked_sha256": "12abc7af63caa3ccfa165ce3bc7255fd544a6dfca893282f726a21c29fd8a020",
+      "before_raw_equal_bytes": 112,
+      "control_mismatches": 3,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 36,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_calloc",
+          "destination": 105772440,
+          "placements": [],
+          "initial_destination": 105772440,
+          "control_destination": 105772448
+        },
+        {
+          "offset": 59,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 117,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "placements": [],
+          "initial_destination": 105772184,
+          "control_destination": 105772192
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-5c0bc00",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.10.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile9utilities15left_pad_vec_be17hfb7d2cf5bc6e3a0aE",
+      "offset": 3174,
+      "length": 154,
+      "sha256": "1ec24ed535104b9ed47322e538343943a64fddd431585796e121db4f212e2dac",
+      "unlinked_sha256": "585f803e916632232be718920d6cf35f8a709e824e183a0e0fa8bd87ba22ff0b",
+      "before_raw_equal_bytes": 145,
+      "control_mismatches": 3,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 33,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "placements": [],
+          "initial_destination": 105772184,
+          "control_destination": 105772192
+        },
+        {
+          "offset": 91,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_calloc",
+          "destination": 105772440,
+          "placements": [],
+          "initial_destination": 105772440,
+          "control_destination": 105772448
+        },
+        {
+          "offset": 126,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-5c1a0a0",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.08.rcgu.o.rcgu.o",
+      "symbol": "_ZN4core3ptr124drop_in_place$LT$alloc..boxed..Box$LT$$u5b$core..option..Option$LT$revm_precompile..Precompile$GT$$u3b$$u20$300$u5d$$GT$$GT$17h2ce3bb504390336eE",
+      "offset": 3328,
+      "length": 114,
+      "sha256": "b057fd05fce0909674c54ce0360f9fcbc983bd3296f566e10dd69bd9b383b5ab",
+      "unlinked_sha256": "41d4c45f49d23403529275da7187f340e4b94217aaeeb7b2a444cf9d485c2ef4",
+      "before_raw_equal_bytes": 108,
+      "control_mismatches": 2,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 30,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 110,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-5c1a1f0",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.08.rcgu.o.rcgu.o",
+      "symbol": "_ZN4core3ptr99drop_in_place$LT$$u5b$core..option..Option$LT$revm_precompile..Precompile$GT$$u3b$$u20$300$u5d$$GT$17h27e7cef1c8c532f8E",
+      "offset": 3442,
+      "length": 99,
+      "sha256": "a1b83ee99fa6da7c4b2094ace563be53f71032759f6ee134a521d482b9b2ec33",
+      "unlinked_sha256": "7501f61878f61aaf9296a9e8e3efccac56460eb2b4228769bf6dec191fd1645f",
+      "before_raw_equal_bytes": 96,
+      "control_mismatches": 1,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 30,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-vendor-w5-vendored-crates-5c1d370",
+      "member": "w5_evm_alloy_revm41-53930677e2303258.revm_precompile-72165c913e59301b.revm_precompile.f7996003b4d24ac6-cgu.11.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile9interface6Crypto23bls12_381_pairing_check17h7a5a7253750d0168E",
+      "offset": 3541,
+      "length": 4802,
+      "sha256": "33032420ca7e6d4c01e6dd4a5e66df0626d67afd159e2c1c11bf7add6547e99c",
+      "unlinked_sha256": "db8fb5f72fd2664e01e8f35451025167c75595c8b9bfcf6e755b1074956416d2",
+      "before_raw_equal_bytes": 4727,
+      "control_mismatches": 26,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 56,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_malloc",
+          "destination": 105772160,
+          "placements": [],
+          "initial_destination": 105772160,
+          "control_destination": 105772168
+        },
+        {
+          "offset": 634,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN15revm_precompile9bls12_3814blst17_extract_g2_input17h8e217271f37897d1E",
+          "destination": 96702320,
+          "placements": [
+            96702320
+          ],
+          "initial_destination": 96702320,
+          "control_destination": 96702328
+        },
+        {
+          "offset": 652,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 684,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN15revm_precompile9bls12_3814blst17_extract_g1_input17he529aaf35aaa0523E",
+          "destination": 96701792,
+          "placements": [
+            96701792
+          ],
+          "initial_destination": 96701792,
+          "control_destination": 96701800
+        },
+        {
+          "offset": 813,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN15revm_precompile9bls12_3814blst17_extract_g2_input17h8e217271f37897d1E",
+          "destination": 96702320,
+          "placements": [
+            96702320
+          ],
+          "initial_destination": 96702320,
+          "control_destination": 96702328
+        },
+        {
+          "offset": 850,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 976,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h11d2e76d4f15628dE",
+          "destination": 105825312,
+          "placements": [],
+          "initial_destination": 105825312,
+          "control_destination": 105825320
+        },
+        {
+          "offset": 3427,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 3456,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN15revm_precompile9bls12_3814blst17_extract_g1_input17he529aaf35aaa0523E",
+          "destination": 96701792,
+          "placements": [
+            96701792
+          ],
+          "initial_destination": 96701792,
+          "control_destination": 96701800
+        },
+        {
+          "offset": 4204,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_one",
+          "destination": 105781824,
+          "placements": [],
+          "initial_destination": 105781824,
+          "control_destination": 105781832
+        },
+        {
+          "offset": 4244,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_miller_loop",
+          "destination": 105825000,
+          "placements": [],
+          "initial_destination": 105825000,
+          "control_destination": 105825008
+        },
+        {
+          "offset": 4282,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_one",
+          "destination": 105781824,
+          "placements": [],
+          "initial_destination": 105781824,
+          "control_destination": 105781832
+        },
+        {
+          "offset": 4318,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_final_exp",
+          "destination": 105825016,
+          "placements": [],
+          "initial_destination": 105825016,
+          "control_destination": 105825024
+        },
+        {
+          "offset": 4349,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_is_one",
+          "destination": 105825024,
+          "placements": [],
+          "initial_destination": 105825024,
+          "control_destination": 105825032
+        },
+        {
+          "offset": 4463,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 4515,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_one",
+          "destination": 105781824,
+          "placements": [],
+          "initial_destination": 105781824,
+          "control_destination": 105781832
+        },
+        {
+          "offset": 4537,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 4572,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_miller_loop",
+          "destination": 105825000,
+          "placements": [],
+          "initial_destination": 105825000,
+          "control_destination": 105825008
+        },
+        {
+          "offset": 4632,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_one",
+          "destination": 105781824,
+          "placements": [],
+          "initial_destination": 105781824,
+          "control_destination": 105781832
+        },
+        {
+          "offset": 4661,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_mul",
+          "destination": 105825008,
+          "placements": [],
+          "initial_destination": 105825008,
+          "control_destination": 105825016
+        },
+        {
+          "offset": 4690,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp12_one",
+          "destination": 105781824,
+          "placements": [],
+          "initial_destination": 105781824,
+          "control_destination": 105781832
+        },
+        {
+          "offset": 4727,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_miller_loop",
+          "destination": 105825000,
+          "placements": [],
+          "initial_destination": 105825000,
+          "control_destination": 105825008
+        },
+        {
+          "offset": 4756,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "placements": [],
+          "initial_destination": 105772184,
+          "control_destination": 105772192
+        },
+        {
+          "offset": 4790,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 4798,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "initial_destination": 104794704,
+          "control_destination": 104794712
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-vendor-w5-vendored-crates-5c331e0",
+      "member": "w5_evm_alloy_revm41-53930677e2303258.revm_precompile-72165c913e59301b.revm_precompile.f7996003b4d24ac6-cgu.13.rcgu.o.rcgu.o",
+      "symbol": "_ZN6ark_ec7pairing7Pairing13multi_pairing17h570f73dbe1ebe0daE",
+      "offset": 8343,
+      "length": 4207,
+      "sha256": "83eb9d66054885390250890124ad90eef6c84794cccb9ac0942cab60d974612d",
+      "unlinked_sha256": "9c59c13265678fd75775be56cbd1f60420f7dc3bfc0f40716f5a3d160b0873d7",
+      "before_raw_equal_bytes": 3775,
+      "control_mismatches": 229,
+      "initial_mismatches": 19,
+      "fields": [
+        {
+          "offset": 122,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN115_$LT$core..iter..adapters..filter_map..FilterMap$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hf1462fb263068c9bE",
+          "destination": 96626080,
+          "placements": [
+            96626080
+          ],
+          "initial_destination": 96626080,
+          "control_destination": 96626088
+        },
+        {
+          "offset": 234,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_malloc",
+          "destination": 105772160,
+          "placements": [],
+          "initial_destination": 105772160,
+          "control_destination": 105772168
+        },
+        {
+          "offset": 528,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN115_$LT$core..iter..adapters..filter_map..FilterMap$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hf1462fb263068c9bE",
+          "destination": 96626080,
+          "placements": [
+            96626080
+          ],
+          "initial_destination": 96626080,
+          "control_destination": 96626088
+        },
+        {
+          "offset": 614,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h819b0fb089af0a0cE",
+          "destination": 96597616,
+          "placements": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            23989456,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96374080,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "initial_destination": 96736704,
+          "control_destination": 21082192
+        },
+        {
+          "offset": 693,
+          "kind": 2,
+          "addend": 44,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 705,
+          "kind": 2,
+          "addend": 28,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 717,
+          "kind": 2,
+          "addend": 12,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 729,
+          "kind": 2,
+          "addend": -4,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 918,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 942,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h18a09278bfe3b667E",
+          "destination": 96517760,
+          "placements": [
+            96517760
+          ],
+          "initial_destination": 96517760,
+          "control_destination": 96517768
+        },
+        {
+          "offset": 962,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ec/src/models/bn/mod.rs:95:52",
+          "destination": 105646832,
+          "placements": [
+            105646832
+          ],
+          "initial_destination": 105646832,
+          "control_destination": 105646840
+        },
+        {
+          "offset": 1035,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1215,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1231,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1242,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1258,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1287,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2151_$LT$impl$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$10mul_by_03417h65a9c05cef10e8e9E",
+          "destination": 96438560,
+          "placements": [
+            96438560
+          ],
+          "initial_destination": 96438560,
+          "control_destination": 96438568
+        },
+        {
+          "offset": 1308,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ec/src/models/bn/mod.rs:99:52",
+          "destination": 105646856,
+          "placements": [
+            105646856
+          ],
+          "initial_destination": 105646856,
+          "control_destination": 105646864
+        },
+        {
+          "offset": 1387,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1562,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1578,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1589,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1605,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 1629,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2151_$LT$impl$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$10mul_by_03417h65a9c05cef10e8e9E",
+          "destination": 96438560,
+          "placements": [
+            96438560
+          ],
+          "initial_destination": 96438560,
+          "control_destination": 96438568
+        },
+        {
+          "offset": 1670,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1685,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 1755,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1783,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 1806,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1850,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 1866,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN108_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$ark_ff..fields..Field$GT$7inverse17h476f41def1a09babE",
+          "destination": 96414768,
+          "placements": [
+            96414768
+          ],
+          "initial_destination": 96414768,
+          "control_destination": 96414776
+        },
+        {
+          "offset": 1926,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 1985,
+          "kind": 2,
+          "addend": -4,
+          "name": "64-byte constant 9d7392a2b9fbdcdc5fea6a42c8e7ec9a6f740ca64a20711d3d72fa70c535dca3",
+          "destination": 9711776,
+          "placements": [
+            4568920,
+            9711776
+          ],
+          "initial_destination": 4568920,
+          "control_destination": 4568920
+        },
+        {
+          "offset": 1993,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 2017,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 2041,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 2057,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 2081,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 2105,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 2129,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 2145,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 2152,
+          "kind": 2,
+          "addend": 124,
+          "name": "768-byte constant 1754e306913ecaa5d1794e3cf76d2f34ff02eb2bcefabe3a4e16c937ecd3a0c7",
+          "destination": 9713360,
+          "placements": [
+            9713360
+          ],
+          "initial_destination": 9713360,
+          "control_destination": 9713368
+        },
+        {
+          "offset": 2162,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 2167,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models10fp6_3over2141_$LT$impl$u20$ark_ff..fields..models..cubic_extension..CubicExtField$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$GT$$GT$17mul_assign_by_fp217hec5effe76158f087E",
+          "destination": 96683136,
+          "placements": [
+            96683136
+          ],
+          "initial_destination": 96683136,
+          "control_destination": 96683144
+        },
+        {
+          "offset": 2178,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 2205,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN112_$LT$ark_ff..fields..models..cubic_extension..CubicExtField$LT$P$GT$$u20$as$u20$num_traits..identities..Zero$GT$7is_zero17h9769dca6ddf5ced4E",
+          "destination": 96625776,
+          "placements": [
+            96625776
+          ],
+          "initial_destination": 96625776,
+          "control_destination": 96625784
+        },
+        {
+          "offset": 2222,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN112_$LT$ark_ff..fields..models..cubic_extension..CubicExtField$LT$P$GT$$u20$as$u20$num_traits..identities..Zero$GT$7is_zero17h9769dca6ddf5ced4E",
+          "destination": 96625776,
+          "placements": [
+            96625776
+          ],
+          "initial_destination": 96625776,
+          "control_destination": 96625784
+        },
+        {
+          "offset": 2233,
+          "kind": 2,
+          "addend": -4,
+          "name": "8-byte constant c1514ece7159d4dfa1285f43807c82b1c3da03b97e0a93c7a680a420fbeee165",
+          "destination": 4559440,
+          "placements": [
+            4559440
+          ],
+          "initial_destination": 4559440,
+          "control_destination": 4559448
+        },
+        {
+          "offset": 2252,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6ark_ff10biginteger10arithmetic8find_naf17h9ac6b34f6aab665aE",
+          "destination": 105774176,
+          "placements": [],
+          "initial_destination": 105774176,
+          "control_destination": 105774184
+        },
+        {
+          "offset": 2317,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields10cyclotomic8exp_loop17h21ec5794231b63f3E",
+          "destination": 96682576,
+          "placements": [
+            96682576
+          ],
+          "initial_destination": 96682576,
+          "control_destination": 96682584
+        },
+        {
+          "offset": 2349,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 2379,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$26cyclotomic_square_in_place17ha0ba5d89b5573d19E",
+          "destination": 96449984,
+          "placements": [
+            96449984
+          ],
+          "initial_destination": 96449984,
+          "control_destination": 96449992
+        },
+        {
+          "offset": 2431,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$26cyclotomic_square_in_place17ha0ba5d89b5573d19E",
+          "destination": 96449984,
+          "placements": [
+            96449984
+          ],
+          "initial_destination": 96449984,
+          "control_destination": 96449992
+        },
+        {
+          "offset": 2461,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 2510,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN112_$LT$ark_ff..fields..models..cubic_extension..CubicExtField$LT$P$GT$$u20$as$u20$num_traits..identities..Zero$GT$7is_zero17h9769dca6ddf5ced4E",
+          "destination": 96625776,
+          "placements": [
+            96625776
+          ],
+          "initial_destination": 96625776,
+          "control_destination": 96625784
+        },
+        {
+          "offset": 2527,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN112_$LT$ark_ff..fields..models..cubic_extension..CubicExtField$LT$P$GT$$u20$as$u20$num_traits..identities..Zero$GT$7is_zero17h9769dca6ddf5ced4E",
+          "destination": 96625776,
+          "placements": [
+            96625776
+          ],
+          "initial_destination": 96625776,
+          "control_destination": 96625784
+        },
+        {
+          "offset": 2538,
+          "kind": 2,
+          "addend": -4,
+          "name": "8-byte constant c1514ece7159d4dfa1285f43807c82b1c3da03b97e0a93c7a680a420fbeee165",
+          "destination": 4559440,
+          "placements": [
+            4559440
+          ],
+          "initial_destination": 4559440,
+          "control_destination": 4559448
+        },
+        {
+          "offset": 2557,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6ark_ff10biginteger10arithmetic8find_naf17h9ac6b34f6aab665aE",
+          "destination": 105774176,
+          "placements": [],
+          "initial_destination": 105774176,
+          "control_destination": 105774184
+        },
+        {
+          "offset": 2622,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields10cyclotomic8exp_loop17h21ec5794231b63f3E",
+          "destination": 96682576,
+          "placements": [
+            96682576
+          ],
+          "initial_destination": 96682576,
+          "control_destination": 96682584
+        },
+        {
+          "offset": 2654,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 2706,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$26cyclotomic_square_in_place17ha0ba5d89b5573d19E",
+          "destination": 96449984,
+          "placements": [
+            96449984
+          ],
+          "initial_destination": 96449984,
+          "control_destination": 96449992
+        },
+        {
+          "offset": 2755,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN112_$LT$ark_ff..fields..models..cubic_extension..CubicExtField$LT$P$GT$$u20$as$u20$num_traits..identities..Zero$GT$7is_zero17h9769dca6ddf5ced4E",
+          "destination": 96625776,
+          "placements": [
+            96625776
+          ],
+          "initial_destination": 96625776,
+          "control_destination": 96625784
+        },
+        {
+          "offset": 2772,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN112_$LT$ark_ff..fields..models..cubic_extension..CubicExtField$LT$P$GT$$u20$as$u20$num_traits..identities..Zero$GT$7is_zero17h9769dca6ddf5ced4E",
+          "destination": 96625776,
+          "placements": [
+            96625776
+          ],
+          "initial_destination": 96625776,
+          "control_destination": 96625784
+        },
+        {
+          "offset": 2783,
+          "kind": 2,
+          "addend": -4,
+          "name": "8-byte constant c1514ece7159d4dfa1285f43807c82b1c3da03b97e0a93c7a680a420fbeee165",
+          "destination": 4559440,
+          "placements": [
+            4559440
+          ],
+          "initial_destination": 4559440,
+          "control_destination": 4559448
+        },
+        {
+          "offset": 2802,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6ark_ff10biginteger10arithmetic8find_naf17h9ac6b34f6aab665aE",
+          "destination": 105774176,
+          "placements": [],
+          "initial_destination": 105774176,
+          "control_destination": 105774184
+        },
+        {
+          "offset": 2867,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields10cyclotomic8exp_loop17h21ec5794231b63f3E",
+          "destination": 96682576,
+          "placements": [
+            96682576
+          ],
+          "initial_destination": 96682576,
+          "control_destination": 96682584
+        },
+        {
+          "offset": 2902,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 2940,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 2948,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 2991,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3024,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3087,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3139,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3177,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3233,
+          "kind": 2,
+          "addend": 28,
+          "name": "64-byte constant 9d7392a2b9fbdcdc5fea6a42c8e7ec9a6f740ca64a20711d3d72fa70c535dca3",
+          "destination": 9711776,
+          "placements": [
+            4568920,
+            9711776
+          ],
+          "initial_destination": 4568920,
+          "control_destination": 4568920
+        },
+        {
+          "offset": 3241,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3248,
+          "kind": 2,
+          "addend": -4,
+          "name": "64-byte constant 9d7392a2b9fbdcdc5fea6a42c8e7ec9a6f740ca64a20711d3d72fa70c535dca3",
+          "destination": 9711776,
+          "placements": [
+            4568920,
+            9711776
+          ],
+          "initial_destination": 4568920,
+          "control_destination": 4568920
+        },
+        {
+          "offset": 3272,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3296,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3312,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 3336,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3360,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3384,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3400,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 3407,
+          "kind": 2,
+          "addend": 60,
+          "name": "768-byte constant 1754e306913ecaa5d1794e3cf76d2f34ff02eb2bcefabe3a4e16c937ecd3a0c7",
+          "destination": 9713360,
+          "placements": [
+            9713360
+          ],
+          "initial_destination": 9713360,
+          "control_destination": 9713368
+        },
+        {
+          "offset": 3415,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models10fp6_3over2141_$LT$impl$u20$ark_ff..fields..models..cubic_extension..CubicExtField$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$GT$$GT$17mul_assign_by_fp217hec5effe76158f087E",
+          "destination": 96683136,
+          "placements": [
+            96683136
+          ],
+          "initial_destination": 96683136,
+          "control_destination": 96683144
+        },
+        {
+          "offset": 3441,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 3460,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3498,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3522,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3546,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3562,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 3586,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3610,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3634,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3650,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 3657,
+          "kind": 2,
+          "addend": 124,
+          "name": "768-byte constant 1754e306913ecaa5d1794e3cf76d2f34ff02eb2bcefabe3a4e16c937ecd3a0c7",
+          "destination": 9713360,
+          "placements": [
+            9713360
+          ],
+          "initial_destination": 9713360,
+          "control_destination": 9713368
+        },
+        {
+          "offset": 3665,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models10fp6_3over2141_$LT$impl$u20$ark_ff..fields..models..cubic_extension..CubicExtField$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$GT$$GT$17mul_assign_by_fp217hec5effe76158f087E",
+          "destination": 96683136,
+          "placements": [
+            96683136
+          ],
+          "initial_destination": 96683136,
+          "control_destination": 96683144
+        },
+        {
+          "offset": 3696,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 3710,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3745,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17he2d431432b4e84afE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 3783,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 3815,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3836,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3860,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3876,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 3900,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3924,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3948,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN146_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$GT$$GT$10mul_assign17h51197807fdc13ef6E",
+          "destination": 96376128,
+          "placements": [
+            21350144,
+            96376128
+          ],
+          "initial_destination": 96376128,
+          "control_destination": 21350144
+        },
+        {
+          "offset": 3964,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN137_$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$u20$as$u20$ark_ff..fields..models..cubic_extension..CubicExtConfig$GT$28mul_base_field_by_frob_coeff17h63083d28fa379c0bE",
+          "destination": 96695088,
+          "placements": [
+            96695088
+          ],
+          "initial_destination": 96695088,
+          "control_destination": 96695096
+        },
+        {
+          "offset": 3971,
+          "kind": 2,
+          "addend": 188,
+          "name": "768-byte constant 1754e306913ecaa5d1794e3cf76d2f34ff02eb2bcefabe3a4e16c937ecd3a0c7",
+          "destination": 9713360,
+          "placements": [
+            9713360
+          ],
+          "initial_destination": 9713360,
+          "control_destination": 9713368
+        },
+        {
+          "offset": 3979,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models10fp6_3over2141_$LT$impl$u20$ark_ff..fields..models..cubic_extension..CubicExtField$LT$ark_ff..fields..models..fp6_3over2..Fp6ConfigWrapper$LT$P$GT$$GT$$GT$17mul_assign_by_fp217hec5effe76158f087E",
+          "destination": 96683136,
+          "placements": [
+            96683136
+          ],
+          "initial_destination": 96683136,
+          "control_destination": 96683144
+        },
+        {
+          "offset": 4017,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17h34e85946e7481ee9E",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 4068,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "destination": 105773104,
+          "placements": [],
+          "initial_destination": 105773104,
+          "control_destination": 105773112
+        },
+        {
+          "offset": 4077,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ec/src/pairing.rs:108:67",
+          "destination": 105646880,
+          "placements": [
+            105646880
+          ],
+          "initial_destination": 105646880,
+          "control_destination": 105646888
+        },
+        {
+          "offset": 4083,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "destination": 105773104,
+          "placements": [],
+          "initial_destination": 105773104,
+          "control_destination": 105773112
+        },
+        {
+          "offset": 4099,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "placements": [],
+          "initial_destination": 105772184,
+          "control_destination": 105772192
+        },
+        {
+          "offset": 4128,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 4136,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "initial_destination": 104794704,
+          "control_destination": 104794712
+        },
+        {
+          "offset": 4163,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 4195,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4core3ptr628drop_in_place$LT$alloc..vec..Vec$LT$$LP$ark_ec..models..bn..g1..G1Prepared$LT$ark_bn254..curves..Config$GT$$C$alloc..vec..into_iter..IntoIter$LT$$LP$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp2..Fp2ConfigWrapper$LT$ark_bn254..fields..fq2..Fq2Config$GT$$GT$$C$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp2..Fp2ConfigWrapper$LT$ark_bn254..fields..fq2..Fq2Config$GT$$GT$$C$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp2..Fp2ConfigWrapper$LT$ark_bn254..fields..fq2..Fq2Config$GT$$GT$$RP$$GT$$RP$$GT$$GT$17h8c8fb19336a99d00E",
+          "destination": 96666416,
+          "placements": [
+            96666416
+          ],
+          "initial_destination": 96666416,
+          "control_destination": 96666424
+        },
+        {
+          "offset": 4203,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "initial_destination": 104794704,
+          "control_destination": 104794712
+        }
+      ]
+    },
+    {
+      "id": "node115-w2-thinlto-5c34250",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.09.rcgu.o.rcgu.o",
+      "symbol": "_ZN6ark_ff6fields10cyclotomic8exp_loop17hd1295870e766058eE",
+      "offset": 12550,
+      "length": 556,
+      "sha256": "6458e5913fce9e350a572c573ec2060ce034dff008facfe8d9ccf54a5404e380",
+      "unlinked_sha256": "e45ba3d113b712882361293220db9e449b898f0e2c3383b009313e0d4415aead",
+      "before_raw_equal_bytes": 504,
+      "control_mismatches": 19,
+      "initial_mismatches": 7,
+      "fields": [
+        {
+          "offset": 44,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 52,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$27cyclotomic_inverse_in_place17hc3b4b537a885d8caE",
+          "destination": 96484576,
+          "placements": [
+            96484576
+          ],
+          "initial_destination": 96484576,
+          "control_destination": 96484584
+        },
+        {
+          "offset": 76,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 94,
+          "kind": 2,
+          "addend": 44,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 106,
+          "kind": 2,
+          "addend": 28,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 118,
+          "kind": 2,
+          "addend": 12,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 130,
+          "kind": 2,
+          "addend": -4,
+          "name": "64-byte constant aa09ade7556a96cf3beaab74889ef8fff335f69f729b0b3fb16f01d048921916",
+          "destination": 9708880,
+          "placements": [
+            9708688,
+            9708880,
+            9709168,
+            9712592,
+            9712976,
+            9713360
+          ],
+          "initial_destination": 9708688,
+          "control_destination": 9708688
+        },
+        {
+          "offset": 375,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN192_$LT$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$u20$as$u20$core..ops..arith..MulAssign$LT$$RF$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$P$GT$$GT$$GT$10mul_assign17hbc762778e4bc441fE",
+          "destination": 96656176,
+          "placements": [
+            96656176
+          ],
+          "initial_destination": 96656176,
+          "control_destination": 96656184
+        },
+        {
+          "offset": 403,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields6models16fp12_2over3over2214_$LT$impl$u20$ark_ff..fields..cyclotomic..CyclotomicMultSubgroup$u20$for$u20$ark_ff..fields..models..quadratic_extension..QuadExtField$LT$ark_ff..fields..models..fp12_2over3over2..Fp12ConfigWrapper$LT$P$GT$$GT$$GT$26cyclotomic_square_in_place17hd11699e93b3181ceE",
+          "destination": 96449984,
+          "placements": [
+            96449984
+          ],
+          "initial_destination": 96449984,
+          "control_destination": 96449992
+        },
+        {
+          "offset": 445,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 467,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 492,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ff-0.5.0/src/fields/cyclotomic.rs:100:32",
+          "destination": 105646904,
+          "placements": [
+            105646904
+          ],
+          "initial_destination": 105646904,
+          "control_destination": 105646912
+        },
+        {
+          "offset": 498,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "destination": 105773104,
+          "placements": [],
+          "initial_destination": 105773104,
+          "control_destination": 105773112
+        },
+        {
+          "offset": 544,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "initial_destination": 105772192,
+          "control_destination": 105772200
+        },
+        {
+          "offset": 552,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "initial_destination": 104794704,
+          "control_destination": 104794712
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-5c38f70",
+      "member": "w5_evm_alloy_revm41-53930677e2303258.revm_precompile-72165c913e59301b.revm_precompile.f7996003b4d24ac6-cgu.14.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile9bls12_3814blst17_extract_g2_input17h8e217271f37897d1E",
+      "offset": 13106,
+      "length": 796,
+      "sha256": "7375d41474b3c8ffa97c0f4e8d71ebed301e83b3e03b0c6e9713669cebb75879",
+      "unlinked_sha256": "85720f1fa6b437cde12f42b3bb63268745198486d6e210fc30dafdc60e69037f",
+      "before_raw_equal_bytes": 744,
+      "control_mismatches": 16,
+      "initial_mismatches": 0,
+      "fields": [
+        {
+          "offset": 50,
+          "kind": 2,
+          "addend": -4,
+          "name": "48-byte constant 7d09bc32b776303e5bdddcf4519cec28c57c352fdad53291b00855b09a28353a",
+          "destination": 9714884,
+          "placements": [
+            9714884
+          ],
+          "initial_destination": 9714884,
+          "control_destination": 9714892
+        },
+        {
+          "offset": 64,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcmp",
+          "destination": 105773904,
+          "placements": [],
+          "initial_destination": 105773904,
+          "control_destination": 105773912
+        },
+        {
+          "offset": 104,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp_from_bendian",
+          "destination": 105825288,
+          "placements": [],
+          "initial_destination": 105825288,
+          "control_destination": 105825296
+        },
+        {
+          "offset": 146,
+          "kind": 2,
+          "addend": -4,
+          "name": "48-byte constant 7d09bc32b776303e5bdddcf4519cec28c57c352fdad53291b00855b09a28353a",
+          "destination": 9714884,
+          "placements": [
+            9714884
+          ],
+          "initial_destination": 9714884,
+          "control_destination": 9714892
+        },
+        {
+          "offset": 160,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcmp",
+          "destination": 105773904,
+          "placements": [],
+          "initial_destination": 105773904,
+          "control_destination": 105773912
+        },
+        {
+          "offset": 200,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp_from_bendian",
+          "destination": 105825288,
+          "placements": [],
+          "initial_destination": 105825288,
+          "control_destination": 105825296
+        },
+        {
+          "offset": 290,
+          "kind": 2,
+          "addend": -4,
+          "name": "48-byte constant 7d09bc32b776303e5bdddcf4519cec28c57c352fdad53291b00855b09a28353a",
+          "destination": 9714884,
+          "placements": [
+            9714884
+          ],
+          "initial_destination": 9714884,
+          "control_destination": 9714892
+        },
+        {
+          "offset": 304,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcmp",
+          "destination": 105773904,
+          "placements": [],
+          "initial_destination": 105773904,
+          "control_destination": 105773912
+        },
+        {
+          "offset": 344,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp_from_bendian",
+          "destination": 105825288,
+          "placements": [],
+          "initial_destination": 105825288,
+          "control_destination": 105825296
+        },
+        {
+          "offset": 386,
+          "kind": 2,
+          "addend": -4,
+          "name": "48-byte constant 7d09bc32b776303e5bdddcf4519cec28c57c352fdad53291b00855b09a28353a",
+          "destination": 9714884,
+          "placements": [
+            9714884
+          ],
+          "initial_destination": 9714884,
+          "control_destination": 9714892
+        },
+        {
+          "offset": 400,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcmp",
+          "destination": 105773904,
+          "placements": [],
+          "initial_destination": 105773904,
+          "control_destination": 105773912
+        },
+        {
+          "offset": 440,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_fp_from_bendian",
+          "destination": 105825288,
+          "placements": [],
+          "initial_destination": 105825288,
+          "control_destination": 105825296
+        },
+        {
+          "offset": 665,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_p2_affine_on_curve",
+          "destination": 105825320,
+          "placements": [],
+          "initial_destination": 105825320,
+          "control_destination": 105825328
+        },
+        {
+          "offset": 701,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 724,
+          "kind": 9,
+          "addend": -4,
+          "name": "blst_p2_affine_in_g2",
+          "destination": 105825328,
+          "placements": [],
+          "initial_destination": 105825328,
+          "control_destination": 105825336
+        },
+        {
+          "offset": 748,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "placements": [],
+          "initial_destination": 105772296,
+          "control_destination": 105772304
+        }
+      ]
+    }
+  ]
+}

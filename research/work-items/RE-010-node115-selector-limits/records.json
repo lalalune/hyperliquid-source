@@ -1,0 +1,214 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selector": 45987248,
+  "table": 6332544,
+  "rustc": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--edition",
+    "2021"
+  ],
+  "capstone": "5.0.7",
+  "records": [
+    {
+      "index": 2,
+      "name": "batch",
+      "arm": 45987561,
+      "selector_call": 45987568,
+      "start": 47121472,
+      "end": 47121562,
+      "file_offset": 47117376,
+      "target_body_sha256": "169f9c6796ca8fd4056399306a1ac846f2c809fb6910150e1d5c987b82fce08a",
+      "source_offset": 0,
+      "source_body_sha256": "e3cd4d73a110eb450e0495e02f321e6a002903d3b09d034adbc157a43a3644a0",
+      "source_symbol": "_ZN5roots5batch17h3c5cc0bea3741589E",
+      "relocations": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots12collect_rows17hdcef71f03723e6deE",
+          "target_va": 41436992
+        }
+      ],
+      "comparison": {
+        "bytes": 90,
+        "raw_equal_bytes": 86,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 86,
+        "equal_non_relocation_bytes": 86,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          77,
+          78,
+          79,
+          80
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "index": 3,
+      "name": "cancel",
+      "arm": 45987875,
+      "selector_call": 45987882,
+      "start": 39882464,
+      "end": 39882550,
+      "file_offset": 39878368,
+      "target_body_sha256": "006c0cecdae3f37463e57b13031e85fa22429e7e2abe684ff45488d8b8770762",
+      "source_offset": 90,
+      "source_body_sha256": "aec7890927bc0730f27b1d83f0ab7d4421f07bade76447416caefb5f50a01063",
+      "source_symbol": "_ZN5roots6cancel17h8972f20047a51642E",
+      "relocations": [
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots12collect_rows17he0a9af4a3b40fb63E",
+          "target_va": 41439920
+        }
+      ],
+      "comparison": {
+        "bytes": 86,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 82,
+        "equal_non_relocation_bytes": 82,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "index": 4,
+      "name": "cloid",
+      "arm": 45987611,
+      "selector_call": 45987618,
+      "start": 38859632,
+      "end": 38859719,
+      "file_offset": 38855536,
+      "target_body_sha256": "a6522dfe3de8babb703a485ace45f8060523cdf003d8df9b168e99a8fa187240",
+      "source_offset": 176,
+      "source_body_sha256": "1e7773f221eaec3d0a82788f016001ce385038335a4b5fe0ebfeec28b22fd3be",
+      "source_symbol": "_ZN5roots5cloid17hbd8730971579e3c6E",
+      "relocations": [
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots12collect_rows17h81e84ae8e405d622E",
+          "target_va": 41441808
+        }
+      ],
+      "comparison": {
+        "bytes": 87,
+        "raw_equal_bytes": 84,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 83,
+        "equal_non_relocation_bytes": 83,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          74,
+          75,
+          76
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "index": 69,
+      "name": "transfer",
+      "arm": 45987653,
+      "selector_call": 45987660,
+      "start": 38195232,
+      "end": 38195354,
+      "file_offset": 38191136,
+      "target_body_sha256": "b9e62af48b77e25b3fae4917c687f0ec662058a1c24e0bd148b733d7453fb4ab",
+      "source_offset": 263,
+      "source_body_sha256": "26aed1dadcbdf40570e85793c5833fb9d8bc6a935ad3ef3f57bdcc9ed7907e68",
+      "source_symbol": "_ZN5roots8transfer17hbd2c68a2cf766c96E",
+      "relocations": [
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots12resolve_send17h92ecd0ff8a6a763fE",
+          "target_va": 46360896
+        }
+      ],
+      "comparison": {
+        "bytes": 122,
+        "raw_equal_bytes": 119,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 118,
+        "equal_non_relocation_bytes": 118,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          109,
+          110,
+          111
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "index": 81,
+      "name": "transfer",
+      "arm": 45987833,
+      "selector_call": 45987840,
+      "start": 37298560,
+      "end": 37298682,
+      "file_offset": 37294464,
+      "target_body_sha256": "0721eca77140aef20dd9d44d037d701249663d2d59f64f75725a7558de049e07",
+      "source_offset": 263,
+      "source_body_sha256": "26aed1dadcbdf40570e85793c5833fb9d8bc6a935ad3ef3f57bdcc9ed7907e68",
+      "source_symbol": "_ZN5roots8transfer17hbd2c68a2cf766c96E",
+      "relocations": [
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots12resolve_send17h92ecd0ff8a6a763fE",
+          "target_va": 46360896
+        }
+      ],
+      "comparison": {
+        "bytes": 122,
+        "raw_equal_bytes": 119,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 118,
+        "equal_non_relocation_bytes": 118,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          109,
+          110,
+          111
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

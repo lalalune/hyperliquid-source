@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from three_release_55830_115 import RefCounted, teardown
+from three_release_55830_115 import RefCounted, release, teardown
 
 
 def empty_holder():
@@ -84,3 +84,48 @@ def test_holder_fields_are_not_cleared():
     holder["+0x18"] = ref
     teardown(holder)
     assert holder["+0x18"] is ref
+
+
+def test_count_halves_read_at_dword_width():
+    # Wide halves read as their low dwords: (1, 1) packed sentinel.
+    ref = RefCounted("r", (1 << 32) + 1, (1 << 32) + 1)
+    events = []
+    release(ref, events)
+    assert events == [("destructor", "r"), ("deleter", "r")]
+    assert (ref.low, ref.high) == (0, 0)
+    # -1 reads as the all-ones dword and decrements within it.
+    ref = RefCounted("r", -1, 2)
+    events = []
+    release(ref, events)
+    assert events == [] and ref.low == (1 << 32) - 2
+    # A count reading as zero on both halves is the zero target.
+    ref = RefCounted("r", 1 << 32, 0)
+    try:
+        release(ref, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("zero-reading count accepted")
+    ref = RefCounted("r", True, 1)
+    try:
+        release(ref, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count half accepted")
+
+
+def test_packed_count_halves_are_read_at_dword_width():
+    ref = RefCounted("w", 2**32 + 1, 2**32 + 1)
+    holder = empty_holder()
+    holder["+0x28"] = ref
+    assert teardown(holder) == [("destructor", "w"), ("deleter", "w")]
+    assert (ref.low, ref.high) == (0, 0)
+
+def test_bool_count_half_is_rejected():
+    for low, high in ((True, 1), (1, True)):
+        try:
+            release(RefCounted("b", low, high), [])
+        except ValueError:
+            continue
+        raise AssertionError("bool count half was accepted")

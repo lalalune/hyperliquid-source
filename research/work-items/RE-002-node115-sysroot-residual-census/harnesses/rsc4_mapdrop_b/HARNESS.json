@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_b",
+ "bin_crate": "hl_rsc4_mdb_bin",
+ "harness_crates": [
+  "hl_rsc4_mdb_lib",
+  "hl_rsc4_mdb_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_mdb_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mdb_bin",
+ "description": "mapdrop round 4 (b): drop_in_place of BTreeMap<K, V> (IntoIter drop inlined) for K/V whose IntoIter drop lives in rsc4_mapdrop_a; same fn-pointer context recipe; codegen-units 2 for the lib.",
+ "build_minutes": 1
+}

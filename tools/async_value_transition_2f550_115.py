@@ -19,17 +19,34 @@ four-entry relative jump table at 0x938f54:
     call the destructor selected by the flag byte at env +0x18)
     and release the field at env +0x28 via 0x5a52490; store
     state 1 and return 0 either way.
-  state 1: call the completion resume guard (0x1681e60) with the
-    global cell 0x64b8130; the guard does not return. Its
-    cleanup releases env +0x28, stores state 2, and resumes the
-    unwind. Modelled as an ("unwind", message) outcome.
-  state 2: call the panicking resume guard (0x1681e80) first,
-    then the same cleanup and resume as state 1.
+  states 1 and 2: the completion and panicking resume guards
+    unwind without local cleanup or a state write.
+  helper unwind: drop the slot at +0x10 via 0x5a55e70, using
+    the same tag-3 test and releases as the false path.
+  destructor unwind: release +0x28 once. A first exception
+    escaping the helper or a release stores state 2 before
+    resuming. A second exception during cleanup is terminal.
 
 States above 3 are not modelled: the binary would dispatch
 through table slots past the four in-window entries, and no
-caller-visible write of such a state is pinned.
+caller-visible write of such a state is pinned. The state, tag
+and flag fields are single bytes, so each is read at byte width:
+only its low 8 bits select the arm (a stored 0x100 reads as
+state 0, a tag of 0x103 reads as tag 3, a flag of 0x100 reads
+as flag clear). Each such field, the qword arc counter and the
+helper's AL verdict must be an exact integer when read: a bool
+does not alias a native operand and a float/string/None is
+refused with ValueError instead of crashing on the mask. Fields
+on an arm that never reads them stay unread.
 """
+
+if __package__:
+    from .async_duration_step_2f760_115 import CleanupPanic as HelperCleanupPanic
+    from .shared_release_52490_115 import CleanupPanic, PANIC_MESSAGE, PANIC_SHIM
+else:
+    from async_duration_step_2f760_115 import CleanupPanic as HelperCleanupPanic
+    from shared_release_52490_115 import CleanupPanic, PANIC_MESSAGE, PANIC_SHIM
+
 
 ROUTINE = 0x5A2F550
 ROUTINE_FDE = (0x5A2F550, 0x5A2F661)
@@ -62,6 +79,12 @@ GUARD_MESSAGE_COMPLETION = "`async fn` resumed after completion"
 GUARD_MESSAGE_PANICKING = "`async fn` resumed after panicking"
 
 
+def _read(value, name, mask):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 class Env:
     """The environment object the routine transitions."""
 
@@ -76,50 +99,98 @@ class Env:
         self.state = state        # byte at +0x90
 
 
-def _release_field28(env, events):
-    events.append("release field +0x28 via %#x" % RELEASE)
-
-
-def _guard_unwind(env, events, guard, message):
+def _guard_unwind(events, guard, message):
     events.append("guard %#x called with global cell %#x"
                   % (guard, GLOBAL_CELL))
-    _release_field28(env, events)
-    env.state = 2
-    events.append("state := 2; resume unwind")
     return ("unwind", message)
 
 
-def _helper_arm(env, helper, arg, events):
+def _cleanup(events, site, operation):
+    try:
+        operation()
+    except CleanupPanic:
+        raise
+    except Exception as second:
+        events.append("cleanup panic %#x at %#x" % (PANIC_SHIM, site))
+        raise CleanupPanic(PANIC_MESSAGE) from second
+
+
+def _drop_slot(env, events, on_drop, *, unwinding):
+    # 0x5a2f5b1 inline, or 0x5a55e74 with slot = env + 0x10.
+    if _read(env.tag, "tag", 0xFF) != 3:
+        return
+    dtor = (ARC_DTOR_FLAG_SET if _read(env.flag, "flag", 0xFF)
+            else ARC_DTOR_FLAG_CLEAR)
+    env.arc_count = (_read(env.arc_count, "arc_count",
+                           (1 << 64) - 1) - 1) & ((1 << 64) - 1)
+    events.append("arc counter at +0x20 decremented to %d" % env.arc_count)
+
+    def release():
+        events.append("release field +0x28 via %#x" % RELEASE)
+        if on_drop is not None:
+            on_drop(RELEASE)
+
+    if env.arc_count == 0:
+        events.append("arc destructor %#x called" % dtor)
+        if on_drop is not None:
+            try:
+                on_drop(dtor)
+            except CleanupPanic:
+                raise
+            except Exception:
+                # 0x5a2f61b inline or 0x5a55ec5 in the slot drop.
+                _cleanup(events, 0x5A55EDC if unwinding else 0x5A2F629, release)
+                raise
+    release()
+
+
+def _poison(env, events):
+    env.state = 2
+    events.append("state := 2; resume unwind")
+
+
+def _helper_arm(env, helper, arg, events, on_drop):
     events.append("helper %#x called with env +0x10 and the "
                   "forwarded second argument" % HELPER)
-    if helper(env, arg, events):
+    try:
+        verdict = helper(env, arg, events)
+    except (CleanupPanic, HelperCleanupPanic):
+        raise
+    except Exception:
+        events.append("drop slot +0x10 via %#x" % CLEANUP_SLOT)
+        _cleanup(events, 0x5A2F65B,
+                 lambda: _drop_slot(env, events, on_drop, unwinding=True))
+        _poison(env, events)
+        raise
+    if _read(verdict, "helper verdict", 0xFF):
         env.state = 3
         events.append("state := 3")
         return ("returned", 1)
-    if env.tag == 3:
-        env.arc_count -= 1
-        events.append("arc counter at +0x20 decremented to %d"
-                      % env.arc_count)
-        if env.arc_count == 0:
-            dtor = (ARC_DTOR_FLAG_SET if env.flag != 0
-                    else ARC_DTOR_FLAG_CLEAR)
-            events.append("arc destructor %#x called" % dtor)
-        _release_field28(env, events)
+    try:
+        _drop_slot(env, events, on_drop, unwinding=False)
+    except CleanupPanic:
+        raise
+    except Exception:
+        _poison(env, events)
+        raise
     env.state = 1
     events.append("state := 1")
     return ("returned", 0)
 
 
-def transition(env, helper, arg, events):
+def transition(env, helper, arg, events, *, on_drop=None):
     """Run one transition of the routine at 0x5a2f550.
 
     helper is the verdict callable for 0x5a2f760: it receives
-    (env, arg, events), may rewrite env.tag, and returns a bool.
+    (env, arg, events), may rewrite env.tag, and returns AL.
+    Optional on_drop(target) models the selected destructor or
+    shared release. Exceptions from either callable unwind.
+    CleanupPanic represents a terminal call to 0x1680cab.
     arg is the routine's second argument, forwarded to the
     helper unmodified and otherwise unread. Returns
     ("returned", 0|1) or ("unwind", guard message).
     """
-    state = env.state
+    state = _read(env.state, "state", 0xFF)
     if state == 0:
         env.copy = env.value
         events.append("copy +0x0 -> +0x8")
@@ -130,13 +201,13 @@ def transition(env, helper, arg, events):
         env.slot = env.value
         env.tag = 0
         events.append("store +0x0 -> +0x10; tag := 0")
-        return _helper_arm(env, helper, arg, events)
+        return _helper_arm(env, helper, arg, events, on_drop)
     if state == 3:
-        return _helper_arm(env, helper, arg, events)
+        return _helper_arm(env, helper, arg, events, on_drop)
     if state == 1:
-        return _guard_unwind(env, events, GUARD_COMPLETION,
+        return _guard_unwind(events, GUARD_COMPLETION,
                              GUARD_MESSAGE_COMPLETION)
     if state == 2:
-        return _guard_unwind(env, events, GUARD_PANICKING,
+        return _guard_unwind(events, GUARD_PANICKING,
                              GUARD_MESSAGE_PANICKING)
     raise ValueError("state byte %#x not modelled" % state)

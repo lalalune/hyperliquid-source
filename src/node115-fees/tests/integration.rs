@@ -235,6 +235,39 @@ fn volume_fold_and_open_order_cap_match_node115() {
     );
     assert_eq!(r, OpenOrderDecision::Reject);
     assert_eq!(r.raw_head(), OPEN_ORDER_REJECT_HEAD);
+    // Cap follows the SCALED chain, not raw: raw=0 / scaled=500M -> limit 1001.
+    let scaled_only = check_open_order_cap(
+        &addr(1),
+        1_000,
+        OpenOrderDescriptor::Other {
+            flag_31: false,
+            tag_19: 2,
+        },
+        &[UserVolumeTotals {
+            raw: RawVlm(0),
+            scaled: ScaledVlm(500_000_000),
+        }],
+        UserVolumeTotals::default(),
+        &mut sink,
+        );
+    assert_eq!(scaled_only, OpenOrderDecision::Pass);
+
+    // Raw volume alone must NOT raise the cap: raw=500M / scaled=0 -> limit 1000.
+    let raw_only = check_open_order_cap(
+        &addr(1),
+        1_000,
+        OpenOrderDescriptor::Other {
+            flag_31: false,
+            tag_19: 2,
+        },
+        &[UserVolumeTotals {
+            raw: RawVlm(500_000_000),
+            scaled: ScaledVlm(0),
+        }],
+        UserVolumeTotals::default(),
+        &mut sink,
+        );
+    assert_eq!(raw_only, OpenOrderDecision::Reject);
 
     // All-ones key always passes
     assert_eq!(
@@ -965,5 +998,47 @@ fn fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration() {
     assert_eq!(
         tracker.create_referral_code(addr(20), &long_code, true),
         Err(FeeLifecycleError::ReferralCodeTooLong)
+    );
+}
+
+#[test]
+fn fresh_referrer_code_starts_with_zero_bucket_quota() {
+    use node115_fees::{
+        BaseFeeRates, FeeLifecycleError, FeeLifecycleTracker, FeeSchedule,
+    };
+    let sched = FeeSchedule {
+        rates: BaseFeeRates {
+            perp_cross: 0.00045,
+            perp_add: 0.00015,
+            spot_cross: 0.00070,
+            spot_add: 0.00040,
+        },
+        vip_tiers: vec![],
+        mm_tiers: vec![],
+        referral_discount: 0.04,
+        referrer_keep: 0.10,
+        destination: addr(1),
+        extra_destination_fractions: vec![],
+        stake_discount_tiers: vec![],
+        weigh_spot_volume_double: false,
+    };
+    let mut tracker = FeeLifecycleTracker::new(sched, 86_400_000);
+    let referrer = addr(10);
+    let user = addr(11);
+    tracker.register_referrer_code("FRESH", referrer, 0);
+    // Native 0x3c193d0 inserts the record with zero remaining quota, zero
+    // bucket (RE-010-node115-referral-code-source), so no referral can be
+    // spent while the current bucket is still bucket 0 (0x3c17590 -> 0xa5).
+    assert_eq!(tracker.code_to_referrer["FRESH"].remaining_in_bucket, 0);
+    assert_eq!(tracker.code_to_referrer["FRESH"].last_bucket, 0);
+    assert_eq!(
+        tracker.set_referrer(user, "FRESH", 0),
+        Err(FeeLifecycleError::NoMoreReferralsInBucket)
+    );
+    // The first call in a later bucket refreshes to max(custom, 1000) and succeeds.
+    assert_eq!(tracker.set_referrer(user, "FRESH", 86_400_000), Ok(()));
+    assert_eq!(
+        tracker.code_to_referrer["FRESH"].remaining_in_bucket,
+        999
     );
 }

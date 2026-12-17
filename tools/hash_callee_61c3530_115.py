@@ -81,6 +81,17 @@ DELEGATE_MID = 0x61C3230   # lengths 129..240
 DELEGATE_LONG = 0x61C2CB0  # lengths 241+
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    return bytes(value)
+
+
 class DelegatedHash(Exception):
     """Raised for lengths the window hands off by tail jump."""
 
@@ -118,6 +129,7 @@ def _final_mix(x):
 
 def delegate_target(length):
     """The tail-jump target for a length, or None if in-window."""
+    length = _exact(length, "length")
     if 129 <= length <= 240:
         return DELEGATE_MID
     if length > 240:
@@ -132,8 +144,8 @@ def hash_callee(data, seed):
     length 129 and above raises DelegatedHash carrying the
     tail-jump target the window uses.
     """
-    data = bytes(data)
-    seed &= MASK64
+    data = _bytes_like(data, "data")
+    seed = _exact(seed, "seed") & MASK64
     n = len(data)
     target = delegate_target(n)
     if target is not None:

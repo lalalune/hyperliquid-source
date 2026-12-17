@@ -1,0 +1,294 @@
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+   Compiling node115-db v0.1.0 (./src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 22s
+     Running tests/checkpoint_home.rs (src/node115-db/target/debug/deps/checkpoint_home-dcdeac0ef44d10ce)
+
+running 1 test
+test exact_and_latest_scan_the_same_outer_directory ... FAILED
+
+failures:
+
+---- exact_and_latest_scan_the_same_outer_directory stdout ----
+
+thread 'exact_and_latest_scan_the_same_outer_directory' (pid removed) panicked at tests/checkpoint_home.rs:13:5:
+assertion failed: home.find_checkpoint_at(5000).is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exact_and_latest_scan_the_same_outer_directory
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test checkpoint_home`
+--- corrected debug and release tests ---
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.71s
+     Running unittests src/lib.rs (src/node115-db/target/debug/deps/node115_db-3ba5343d83c6966d)
+
+running 1 test
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_home.rs (src/node115-db/target/debug/deps/checkpoint_home-dcdeac0ef44d10ce)
+
+running 1 test
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-db/target/debug/deps/integration-3960227207d7d79e)
+
+running 14 tests
+test checkpoint_shard_marker_uses_node115_ascii_uppercase ... ok
+test db_home_checkpoint_subdir_lt_hashes_and_74_slot_capture_offsets ... ok
+test indexed_block_reader_point_and_range_query_inclusive ... ok
+test db_hub_byte_key_storage_decode_and_snapshot_selectors ... ok
+test db_hub_29_kind_prefix_table_and_3_shard_routing ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test rocks_db_niche_block_reader_and_indexed_artifact_variants ... ok
+test rocks_db_owned_db_dir_guard ... ok
+test db_home_guard_discovery_plan_restore_copy_and_replica_height ... ok
+test latest_checkpoint_parses_only_directories ... ok
+test latest_checkpoint_checks_markers_under_rendered_heights ... ok
+test storage_db_closure_latest_checkpoint_loader_db_hub_path_and_single_run_block_query ... ok
+test rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip ... ok
+test latest_checkpoint_checks_both_regular_marker_forms ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kv_snapshot_exhaustion.rs (src/node115-db/target/debug/deps/kv_snapshot_exhaustion-65bf587f2c46d2e3)
+
+running 1 test
+test shard_restore_requires_exactly_one_complete_column_family_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned_directory.rs (src/node115-db/target/debug/deps/owned_directory-7d99074edd2bac75)
+
+running 3 tests
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_guards.rs (src/node115-db/target/debug/deps/shard_guards-8c76273701aa281f)
+
+running 4 tests
+test block_size_follows_the_open_body_even_with_cache_override ... ok
+test bundle_names_are_case_sensitive_substrings_in_the_rendered_home ... ok
+test opening_a_shard_checks_its_bundle_group_before_creating_directories ... ok
+test writer_names_follow_the_configuration_mask_and_table_kind ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_write_rollback.rs (src/node115-db/target/debug/deps/shard_write_rollback-12429ac2bb9f01d3)
+
+running 1 test
+test failed_single_writes_leave_live_and_reopened_shard_values_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/typed_marker_retry.rs (src/node115-db/target/debug/deps/typed_marker_retry-d48b886e4df2d65b)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write_batch_validation.rs (src/node115-db/target/debug/deps/write_batch_validation-92d6506e8f776f5c)
+
+running 1 test
+test bad_column_family_leaves_earlier_batch_operations_unapplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-replica-end-height v0.1.0 (./src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+   Compiling node115-db v0.1.0 (./src/node115-db)
+    Finished `release` profile [optimized] target(s) in 2.78s
+     Running unittests src/lib.rs (src/node115-db/target/release/deps/node115_db-78d1c70feb9ca4e1)
+
+running 1 test
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_home.rs (src/node115-db/target/release/deps/checkpoint_home-99b9b1bf1408c50d)
+
+running 1 test
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-db/target/release/deps/integration-c3ec351bf2f0495a)
+
+running 14 tests
+test checkpoint_shard_marker_uses_node115_ascii_uppercase ... ok
+test db_home_checkpoint_subdir_lt_hashes_and_74_slot_capture_offsets ... ok
+test db_hub_29_kind_prefix_table_and_3_shard_routing ... ok
+test db_hub_byte_key_storage_decode_and_snapshot_selectors ... ok
+test indexed_block_reader_point_and_range_query_inclusive ... ok
+test rocks_db_niche_block_reader_and_indexed_artifact_variants ... ok
+test latest_checkpoint_checks_markers_under_rendered_heights ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test rocks_db_owned_db_dir_guard ... ok
+test latest_checkpoint_parses_only_directories ... ok
+test latest_checkpoint_checks_both_regular_marker_forms ... ok
+test storage_db_closure_latest_checkpoint_loader_db_hub_path_and_single_run_block_query ... ok
+test rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip ... ok
+test db_home_guard_discovery_plan_restore_copy_and_replica_height ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kv_snapshot_exhaustion.rs (src/node115-db/target/release/deps/kv_snapshot_exhaustion-5e187a251fe9e3be)
+
+running 1 test
+test shard_restore_requires_exactly_one_complete_column_family_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned_directory.rs (src/node115-db/target/release/deps/owned_directory-342d2e8461e09277)
+
+running 3 tests
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_guards.rs (src/node115-db/target/release/deps/shard_guards-1152ea087349cb1d)
+
+running 4 tests
+test block_size_follows_the_open_body_even_with_cache_override ... ok
+test bundle_names_are_case_sensitive_substrings_in_the_rendered_home ... ok
+test writer_names_follow_the_configuration_mask_and_table_kind ... ok
+test opening_a_shard_checks_its_bundle_group_before_creating_directories ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_write_rollback.rs (src/node115-db/target/release/deps/shard_write_rollback-921a958b3907bd2a)
+
+running 1 test
+test failed_single_writes_leave_live_and_reopened_shard_values_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/typed_marker_retry.rs (src/node115-db/target/release/deps/typed_marker_retry-247ede95f438c9bb)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write_batch_validation.rs (src/node115-db/target/release/deps/write_batch_validation-acf713bea33ca9c9)
+
+running 1 test
+test bad_column_family_leaves_earlier_batch_operations_unapplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.06s
+     Running unittests src/lib.rs (src/node115-checkpoint-discovery/target/debug/deps/node115_checkpoint_discovery-48e097224d6fb169)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (src/node115-checkpoint-discovery/target/debug/deps/discovery-722beb74093a06ed)
+
+running 5 tests
+test admits_the_node115_uppercase_evm_marker ... ok
+test canonical_spelling_precedes_marker_admission_and_preserves_duplicates ... ok
+test only_global_or_uppercase_evm_marker_qualifies ... ok
+test selects_an_exact_numeric_height_and_requires_a_regular_marker ... ok
+test visits_more_than_one_small_sort_window ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_discovery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+    Finished `release` profile [optimized] target(s) in 0.46s
+     Running unittests src/lib.rs (src/node115-checkpoint-discovery/target/release/deps/node115_checkpoint_discovery-eb962ff5a1555933)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (src/node115-checkpoint-discovery/target/release/deps/discovery-1e43147431af5957)
+
+running 5 tests
+test admits_the_node115_uppercase_evm_marker ... ok
+test canonical_spelling_precedes_marker_admission_and_preserves_duplicates ... ok
+test only_global_or_uppercase_evm_marker_qualifies ... ok
+test selects_an_exact_numeric_height_and_requires_a_regular_marker ... ok
+test visits_more_than_one_small_sort_window ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_discovery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- marker fixture ---
+   Compiling markers v0.1.0 (./research/work-items/RE-009-node115-checkpoint-home-selection)
+    Finished `release` profile [optimized] target(s) in 11.50s
+Both marker names passed missing, directory, file, file link and dangling link checks
+0000000000038e60 000000000000003d t <&T as core::fmt::Display>::fmt
+00000000000d8b70 0000000000000020 d markers::BUILD_MODE
+0000000000037410 00000000000007ca t markers::build_mode::build_mode
+0000000000038760 00000000000000d2 t markers::predicates::ensure_dirs
+0000000000038840 000000000000006c t markers::predicates::ensure_dirs::{{closure}}
+00000000000388b0 0000000000000123 T markers::predicates::is_dir
+00000000000389e0 0000000000000123 T markers::predicates::is_file
+0000000000039170 000000000000034e T markers::directories
+00000000000394c0 000000000000003e T markers::checkpoint_dir
+0000000000039500 0000000000000192 T markers::prepare
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+[{'start': 39665440, 'end': 39668907, 'sha256': 'cd11b83dc9a67867122c303d7fd4350800d82d4585281ce7553aadde1dfa1ba7', 'instructions': 762}, {'start': 94370352, 'end': 94373819, 'sha256': '23e92e995ecc417a1f4dc7cf37a9036792b985cf03c59b3f7cb6be8fa113a3c6', 'instructions': 762}, {'start': 71732784, 'end': 71735744, 'sha256': '421edcae1144c573c8fddfa47a31632e1c6b62fb54142b847d013f66f9cba42e', 'instructions': 646}]
+102 different operands across exact scans, 23 change destinations
+31 mutated operands, key fields, data and branches rejected
+0x15020f0 parent 210 210 (183, False)
+0x1500b90 error 108 115 extent differs
+0x1500d20 is_file 291 291 (243, True)
+0x1500a60 is_dir 291 291 (243, True)
+0x25eb3b0 display 61 61 (27, False)
+0x5a2edc0 display 61 61 (28, False)
+0x44dbed0 display 61 61 (28, False)
+    Finished `release` profile [optimized] target(s) in 0.01s
+Both marker names passed missing, directory, file, file link and dangling link checks
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+[{'start': 39665440, 'end': 39668907, 'sha256': 'cd11b83dc9a67867122c303d7fd4350800d82d4585281ce7553aadde1dfa1ba7', 'instructions': 762}, {'start': 94370352, 'end': 94373819, 'sha256': '23e92e995ecc417a1f4dc7cf37a9036792b985cf03c59b3f7cb6be8fa113a3c6', 'instructions': 762}, {'start': 71732784, 'end': 71735744, 'sha256': '421edcae1144c573c8fddfa47a31632e1c6b62fb54142b847d013f66f9cba42e', 'instructions': 646}]
+102 different operands across exact scans, 23 change destinations
+31 mutated operands, key fields, data and branches rejected
+0x15020f0 parent 210 210 (183, False)
+0x1500b90 error 108 115 extent differs
+0x1500d20 is_file 291 291 (243, True)
+0x1500a60 is_dir 291 291 (243, True)
+0x25eb3b0 display 61 61 (27, False)
+0x5a2edc0 display 61 61 (28, False)
+0x44dbed0 display 61 61 (28, False)

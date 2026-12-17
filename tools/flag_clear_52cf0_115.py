@@ -61,22 +61,32 @@ BROADCAST_CALLEE = 0x60D57C0
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
 
+def _exact(name, value, mask):
+    """Read a native field: exact integers only (bool refused),
+    masked to the field width, so wide/negative inputs wrap as
+    the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 class Entry:
     """One 0x20-byte entry: a key qword and a flag byte at +0x10."""
 
     def __init__(self, key, flag=1):
-        self.key = key & MASK64
-        self.flag = flag
+        self.key = _exact("key", key, MASK64)
+        self.flag = _exact("flag", flag, 0xFF)
 
 
 class Chunk:
     """One 0x200-byte chunk: 16 entries, addressed by base."""
 
     def __init__(self, base, entries):
-        self.base = base
+        self.base = _exact("base", base, MASK64)
         self.entries = entries
 
     def entry_at(self, address):
+        address = _exact("address", address, MASK64)
         index = (address - self.base) // ENTRY_SIZE
         if address < self.base or (address - self.base) % ENTRY_SIZE:
             raise ValueError("cursor %#x is not an entry start" % address)
@@ -99,11 +109,11 @@ def flag_clear(owner, threshold, events):
     """
     if owner is None:
         raise ValueError("null owner pointer")
-    threshold &= MASK64
+    threshold = _exact("threshold", threshold, MASK64)
     events.append("acquire stub called (0x60d5390, owner +0x9c8, no-op)")
-    cursor = owner["cursor"]
-    chunk_end = owner["chunk_end"]
-    end = owner["end"]
+    cursor = _exact("cursor", owner["cursor"], MASK64)
+    chunk_end = _exact("chunk_end", owner["chunk_end"], MASK64)
+    end = _exact("end", owner["end"], MASK64)
     slots = owner["slots"]
     chunks = owner["chunks"]
     if not slots:
@@ -112,25 +122,27 @@ def flag_clear(owner, threshold, events):
     while True:
         if cursor == end:
             break
-        chunk = chunks.get(slots[slot_index])
+        slot = _exact("slot", slots[slot_index], MASK64)
+        chunk = chunks.get(slot)
         if chunk is None:
-            raise ValueError("no chunk for slot %#x" % slots[slot_index])
+            raise ValueError("no chunk for slot %#x" % slot)
         entry = chunk.entry_at(cursor)
-        if entry.key > threshold:
+        key = _exact("key", entry.key, MASK64)
+        if key > threshold:
             events.append("stop: key %#x above threshold %#x"
-                          % (entry.key, threshold))
+                          % (key, threshold))
             break
         entry.flag = 0
         events.append("cleared flag at %#x (key %#x)"
-                      % (cursor, entry.key))
-        cursor += ENTRY_SIZE
+                      % (cursor, key))
+        cursor = (cursor + ENTRY_SIZE) & MASK64
         if cursor != chunk_end:
             continue
         slot_index += 1
         if slot_index >= len(slots):
             raise ValueError("map slot list exhausted at chunk end")
-        cursor = slots[slot_index]
-        chunk_end = cursor + CHUNK_SIZE
+        cursor = _exact("slot", slots[slot_index], MASK64)
+        chunk_end = (cursor + CHUNK_SIZE) & MASK64
         if cursor == end:
             break
     events.append("broadcast called (0x60d57c0, owner +0xb70)")

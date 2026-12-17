@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_enumfold_a",
+ "bin_crate": "hl_efa_bin",
+ "harness_crates": [
+  "hl_efa_lib",
+  "hl_efa_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_efa_bin",
+ "description": "Package enumfold round 4 (a): VecDeque clone/extend over Option<([u64; 2], u64, u64, bool)> (validates the bool-niche Option payload clone order) and (char, (NonZeroU64, u64)).",
+ "build_minutes": 1
+}

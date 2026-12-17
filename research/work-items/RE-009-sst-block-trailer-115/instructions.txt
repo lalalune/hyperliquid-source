@@ -1,0 +1,24 @@
+615384c:	45 0f be f7          	movsx  r14d,r15b
+6153850:	49 8d 54 24 01       	lea    rdx,[r12+0x1]
+6153855:	48 89 de             	mov    rsi,rbx
+6153858:	42 8b 6c 23 01       	mov    ebp,DWORD PTR [rbx+r12*1+0x1]
+615385d:	44 89 f7             	mov    edi,r14d
+6153860:	e8 3b 84 01 00       	call   616bca0
+6153865:	89 c3                	mov    ebx,eax
+6153867:	39 e8                	cmp    eax,ebp
+6153869:	0f 84 21 15 00 00    	je     6154d90
+616bcd5:	5d                   	pop    rbp
+616bcd6:	e9 d5 eb 06 00       	jmp    61da8b0
+616bcdb:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+616bcf4:	48 89 ef             	mov    rdi,rbp
+616bcf7:	e8 54 f9 06 00       	call   61db650
+616bcfc:	48 89 c2             	mov    rdx,rax
+616bcff:	0f b6 44 1d ff       	movzx  eax,BYTE PTR [rbp+rbx*1-0x1]
+616bd04:	69 c0 d9 83 90 6b    	imul   eax,eax,0x6b9083d9
+616bd0a:	31 d0                	xor    eax,edx
+616bd1f:	48 83 c4 08          	add    rsp,0x8
+616bd23:	c1 c8 0f             	ror    eax,0xf
+616bd26:	5b                   	pop    rbx
+616bd36:	31 d2                	xor    edx,edx
+616bd38:	e8 e3 f0 06 00       	call   61dae20
+616bd3d:	48 83 c4 08          	add    rsp,0x8

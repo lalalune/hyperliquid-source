@@ -117,3 +117,36 @@ def test_two_elements_order():
 def test_string_capacity_plus_one():
     ops = release_array(_holder([_elem(None, ("heap", 0))], 0x40))
     assert (0, "free_string", 1) in ops, ops
+
+def test_native_width_exactness():
+    # Heap capacity + 1 wraps at qword width.
+    ops = release_array(_holder([_elem(None, ("heap", (1 << 64) - 1))],
+                                (1 << 64) + 0x40))
+    assert ops == [(0, "skip_null_control"), (0, "free_string", 0),
+                   ("free_buffer", 0x40)], ops
+    # A bool capacity refuses before any control is released.
+    ctrl = Control(2, 2)
+    try:
+        release_array(_holder([_elem(ctrl, ("short",)),
+                               _elem(None, ("heap", True))], 0x40))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool capacity not refused")
+    assert ctrl.use == 2 and not ctrl.disposed
+    # Halves stored after construction read at dword width: this
+    # packs to the sentinel and takes the dispose/destroy path.
+    ctrl = Control(0, 0)
+    ctrl.use = (1 << 32) + 1
+    ctrl.weak = (1 << 32) + 1
+    ops = release_array(_holder([_elem(ctrl, ("short",))], 0x40))
+    assert (0, "sentinel_dispose_destroy") in ops, ops
+    # Bool buffer size / counts are refused, not aliased to 1.
+    for fn in (lambda: release_array(_holder([], True)),
+               lambda: Control(True, 1)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool field not refused")

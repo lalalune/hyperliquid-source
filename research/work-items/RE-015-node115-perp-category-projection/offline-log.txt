@@ -1,0 +1,26 @@
+arm64 macOS; Python 3.14.7; rustc 1.95.0 (59807616e); source base e1a6cc9d0d4ea8036c929ef5d640857e99dff502.
+
+$ python3 -B research/work-items/RE-015-node115-perp-category-projection/verify.py
+Verified 112 selected instructions in 14 indexed ranges; 14 mutation controls passed
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/node115-assets/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test last_equal_name_survives_the_small_sort_and_unresolved_names_are_empty ... ok
+test independently_projects_each_unresolved_asset_to_an_empty_name ... ok
+test resolves_and_sorts_categories_across_dexs ... ok
+test supplies_an_empty_projection_and_bounds_large_sort_ties ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --locked --offline --release --manifest-path src/node115-assets/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test independently_projects_each_unresolved_asset_to_an_empty_name ... ok
+test last_equal_name_survives_the_small_sort_and_unresolved_names_are_empty ... ok
+test resolves_and_sorts_categories_across_dexs ... ok
+test supplies_an_empty_projection_and_bounds_large_sort_ties ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

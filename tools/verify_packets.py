@@ -41,7 +41,10 @@ def manifests_under(root):
     seen = set()
     for name in MANIFEST_NAMES:
         for path in sorted(packets.rglob(name)):
-            key = str(path).lower()  # One spelling per directory.
+            # Both spellings denote one file on a case-insensitive host;
+            # dedupe that alias only, never distinct case-differing paths.
+            info = path.stat()
+            key = (str(path.parent), info.st_dev, info.st_ino)
             if key in seen:
                 continue
             seen.add(key)
@@ -61,7 +64,11 @@ def resolved(root, packet, relative):
         if not ancestor.is_relative_to(root):
             break
         candidate = ancestor / relative
-        if candidate.exists():
+        # lexists, not exists: a broken symlink is a committed packet
+        # entry whose payload vanished, not a grandfathered row that
+        # resolves nowhere. It must stop the ancestor fallback and
+        # fail the is_file check in verify().
+        if os.path.lexists(candidate):
             absolute = candidate.resolve()
             if not absolute.is_relative_to(root):
                 raise ValueError(f'Manifest path outside the repository: {relative}')

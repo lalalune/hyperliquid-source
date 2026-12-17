@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib_hb_tls", "bin_hb_tls"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

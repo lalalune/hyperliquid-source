@@ -68,6 +68,20 @@ BUCKET_FORMAT = "%c %7lu, %7lu ] %8lu %7.3f%% %7.3f%% "           # 0x966d98
 LENGTH_ERROR_MESSAGE = "basic_string::append"  # 0x4474d2
 
 
+def _qword(value, name="value"):
+    # A native qword field read exactly: bool/float spellings
+    # never alias, wide values wrap to 64 bits.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _double(value, name="value"):
+    if type(value) not in (int, float):
+        raise ValueError("%s must be a number" % name)
+    return float(value)
+
+
 class LengthError(Exception):
     """Raised where the binary throws __throw_length_error."""
 
@@ -79,7 +93,7 @@ def u64_to_f64(value):
     the (x >> 1 | x & 1) conversion doubled (0x606b3c0-style
     fixup), which is round-to-nearest-even.
     """
-    value &= MASK64
+    value = _qword(value)
     if value < TWO63:
         return float(value)
     return float((value >> 1) | (value & 1)) * 2.0
@@ -142,7 +156,7 @@ def bucket_index(value):
     Values at or above the ceiling go to the last bucket
     (count - 1); the binary search is std::lower_bound.
     """
-    value &= MASK64
+    value = _qword(value)
     if value >= CEILING:
         return BUCKET_COUNT - 1
     lo, hi = 0, BUCKET_COUNT
@@ -174,15 +188,20 @@ class Histogram:
 
     def is_empty(self):
         """0x606b110 (vtable slot 0x18, via thunk 0x606b120)."""
-        return self.count == 0
+        # mov 0x10(%rdi),%rax / test %rax,%rax (0x606b114): the
+        # count is qword storage, so mask on read -- a value stored
+        # after construction reads back mod 2**64.
+        return _qword(self.count, "count") == 0
 
     def min_value(self):
         """0x606af50 (vtable slot 0x40)."""
-        return self.min
+        # mov 0x8(%rdi),%rax (0x606af54): qword field, mask on read.
+        return _qword(self.min, "min")
 
     def max_value(self):
         """0x606af60 (vtable slot 0x48)."""
-        return self.max
+        # mov 0x10(%rdi),%rax (0x606af64): qword field, mask on read.
+        return _qword(self.max, "max")
 
     def add(self, value):
         """0x606b130 (vtable slot 0x20, via thunk 0x606b1c0).
@@ -190,16 +209,28 @@ class Histogram:
         Bucket from 0x606afa0; min/max by comparison; count,
         sum and sum-of-squares by wrapping u64 addition.
         """
-        value &= MASK64
+        value = _qword(value)
+        # Validate every field this call touches before mutating.
+        buckets = [_qword(b, "bucket") for b in self.buckets]
+        cur_min = _qword(self.min, "min")
+        cur_max = _qword(self.max, "max")
+        count = _qword(self.count, "count")
+        total = _qword(self.sum, "sum")
+        sum_sq = _qword(self.sum_sq, "sum of squares")
         index = bucket_index(value)
-        self.buckets[index] = (self.buckets[index] + 1) & MASK64
-        if value < self.min:
+        buckets[index] = (buckets[index] + 1) & MASK64
+        self.buckets[:] = buckets  # keep bucket-list identity
+        # mov 0x0(%rbp),%rax / cmp %rax,%rbx / jb (0x606b15b) and
+        # mov 0x8(%rbp),%rax / cmp %rbx,%rax / jb (0x606b164):
+        # min/max comparisons read the qword fields, so a value
+        # stored after construction compares mod 2**64.
+        if value < cur_min:
             self.min = value
-        if value > self.max:
+        if value > cur_max:
             self.max = value
-        self.count = (self.count + 1) & MASK64
-        self.sum = (self.sum + value) & MASK64
-        self.sum_sq = (self.sum_sq + value * value) & MASK64
+        self.count = (count + 1) & MASK64
+        self.sum = (total + value) & MASK64
+        self.sum_sq = (sum_sq + value * value) & MASK64
 
     def percentile(self, pct):
         """0x606b260 (vtable slot 0x60, via thunk 0x606b530).
@@ -210,15 +241,24 @@ class Histogram:
         the result to [min, max]. An empty bucket contributes its
         lower boundary; running past the last bucket returns max.
         """
+        pct = _double(pct, "percentile")
+        if not math.isfinite(pct):
+            raise ValueError("percentile must be finite")
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
+        # Snapshot bucket qwords once so cumulative and the
+        # divisor read the same values.
+        buckets = [_qword(b, "bucket") for b in self.buckets]
         cumulative = 0
         previous = 0
         for index in range(BUCKET_COUNT):
-            cumulative = (cumulative + self.buckets[index]) & MASK64
+            cumulative = (cumulative + buckets[index]) & MASK64
             if u64_to_f64(cumulative) >= threshold:
                 lower = 0 if index == 0 else BOUNDARIES[index - 1]
                 upper = BOUNDARIES[index]
-                bucket_count = self.buckets[index]
+                # Bucket entries are qwords at inner+0x28; mask on
+                # read so a stored 2**64 is the empty bucket the
+                # binary sees, not a divisor that converts to 0.0.
+                bucket_count = buckets[index]
                 if bucket_count == 0:
                     value = float(lower)
                 else:
@@ -235,7 +275,9 @@ class Histogram:
 
     def average(self):
         """0x606b540 (vtable slot 0x68, via thunk 0x606b5c0)."""
-        if self.count == 0:
+        # mov 0x10(%rdi),%rax / test %rax,%rax / je (0x606b544):
+        # the zero-count arm tests the qword count.
+        if _qword(self.count, "count") == 0:
             return 0.0
         return u64_to_f64(self.sum) / u64_to_f64(self.count)
 
@@ -245,7 +287,7 @@ class Histogram:
         sqrt(max(0, (count*sumSq - sum*sum) / count*count));
         count == 0 returns 0.0.
         """
-        if self.count == 0:
+        if _qword(self.count, "count") == 0:
             return 0.0
         count_f = u64_to_f64(self.count)
         variance = (count_f * u64_to_f64(self.sum_sq)
@@ -269,8 +311,8 @@ class Histogram:
             "average": self.average(),
             "stddev": self.stddev(),
             "p100": u64_to_f64(self.max),
-            "count": self.count,
-            "sum": self.sum,
+            "count": _qword(self.count, "count"),
+            "sum": _qword(self.sum, "sum"),
             "min": u64_to_f64(self.min),
         }
 
@@ -287,16 +329,31 @@ class Histogram:
         """
         if other.name() != self.name():
             return False
-        if other.min < self.min:
-            self.min = other.min
-        if other.max > self.max:
-            self.max = other.max
-        self.count = (self.count + other.count) & MASK64
-        self.sum = (self.sum + other.sum) & MASK64
-        self.sum_sq = (self.sum_sq + other.sum_sq) & MASK64
-        for index in range(BUCKET_COUNT):
-            self.buckets[index] = (
-                self.buckets[index] + other.buckets[index]) & MASK64
+        # Validate both sides' qwords before any field moves.
+        o_min = _qword(other.min, "other min")
+        o_max = _qword(other.max, "other max")
+        o_count = _qword(other.count, "other count")
+        o_sum = _qword(other.sum, "other sum")
+        o_sum_sq = _qword(other.sum_sq, "other sum of squares")
+        o_buckets = [_qword(b, "other bucket") for b in other.buckets]
+        s_min = _qword(self.min, "min")
+        s_max = _qword(self.max, "max")
+        s_count = _qword(self.count, "count")
+        s_sum = _qword(self.sum, "sum")
+        s_sum_sq = _qword(self.sum_sq, "sum of squares")
+        s_buckets = [_qword(b, "bucket") for b in self.buckets]
+        # mov (%rdi),%rax / mov (%rsi),%rsi / cmp %rax,%rsi
+        # (0x606b1d4) and the +0x8 pair at 0x606b1ec: both sides'
+        # min/max are qword reads before the lock cmpxchg.
+        if o_min < s_min:
+            self.min = o_min
+        if o_max > s_max:
+            self.max = o_max
+        self.count = (s_count + o_count) & MASK64
+        self.sum = (s_sum + o_sum) & MASK64
+        self.sum_sq = (s_sum_sq + o_sum_sq) & MASK64
+        self.buckets[:] = [(s_buckets[i] + o_buckets[i]) & MASK64
+                           for i in range(BUCKET_COUNT)]
         return True
 
     def _check_append_room(self, out_len, chunk_len):
@@ -313,12 +370,17 @@ class Histogram:
         per non-empty bucket with a '#' bar of one '#' per 5
         percent (rounded) and a trailing newline.
         """
+        # The renderer prints the qword fields with %lu; mask on
+        # read so stored values print mod 2**64, and the empty
+        # arm keys off the qword count.
+        count = _qword(self.count, "count")
         out = ""
-        line = COUNT_FORMAT % (self.count, self.average(), self.stddev())
+        line = COUNT_FORMAT % (count, self.average(), self.stddev())
         self._check_append_room(len(out), len(line))
         out += line
-        if self.count != 0:
-            line = MIN_MAX_FORMAT % (self.min, self.median(), self.max)
+        if count != 0:
+            line = MIN_MAX_FORMAT % (_qword(self.min, "min"), self.median(),
+                                     _qword(self.max, "max"))
         else:
             line = MIN_MAX_FORMAT % (0, self.median(), 0)
         self._check_append_room(len(out), len(line))
@@ -331,12 +393,12 @@ class Histogram:
         out += line
         self._check_append_room(len(out), len(DASHES))
         out += DASHES
-        if self.count == 0:
+        if count == 0:
             return out
-        per_unit = PCT_DIVISOR / u64_to_f64(self.count)
+        per_unit = PCT_DIVISOR / u64_to_f64(count)
         cumulative = 0
         for index in range(BUCKET_COUNT):
-            bucket = self.buckets[index]
+            bucket = _qword(self.buckets[index], "bucket")
             if bucket == 0:
                 continue
             cumulative = (cumulative + bucket) & MASK64

@@ -27,30 +27,47 @@ def _s64(value):
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
+def _exact_int(value, name):
+    # Stored fields are exact integers: bool is an int subclass, so
+    # True/False would otherwise alias 1/0, and float/str/None crash
+    # with TypeError in the masking below instead of refusing cleanly.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 class LaterGroupPredicate:
     def __init__(self, count, entries, group, elem_index, selector):
         """count: signed 32-bit group count; entries: list of (begin, end);
         group: the element's group index (ecx); elem_index: r8d, read only
         when group == 0; selector: callable(later_group_index) -> 0/1."""
-        if not isinstance(group, int) or group < 0:
+        if type(group) is not int or group < 0:
             raise ValueError("group must be a non-negative index")
-        self.count = _s32(count)
+        self.count = _s32(_exact_int(count, "count"))
         self.entries = list(entries)
-        self.group = group
-        self.elem_index = elem_index & MASK32
+        self.group = group & MASK32
+        # r8d is read only on the group == 0 arm, so carry elem_index
+        # untouched here and mask it there; masking eagerly crashed on
+        # a non-integer index the predicate never reads.
+        self.elem_index = elem_index
         self.selector = selector
 
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        return self.entries[index]
+        begin, end = self.entries[index]
+        # Begin/end are qwords in the entry array: the native equality
+        # test compares the stored 64-bit patterns, so bits above bit 63
+        # in a Python representation cannot make an empty group nonempty.
+        return (_exact_int(begin, "entry begin") & MASK64,
+                _exact_int(end, "entry end") & MASK64)
 
     def run(self):
         if self.group == 0:
             begin, end = self._entry(0)
             diff = _s64(end - begin)
             last = ((_s64(diff >> 3) & MASK32) - 1) & MASK32
-            if self.elem_index != last:
+            if _exact_int(self.elem_index, "elem_index") & MASK32 != last:
                 return 1
             if self.count <= 1:
                 return 0

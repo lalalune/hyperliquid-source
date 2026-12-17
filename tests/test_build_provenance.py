@@ -197,6 +197,11 @@ class DeriveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'DT_NEEDED string is not UTF-8'):
             derive(dynamic_elf([(1, 1), (0, 0)], dynstr=b'\0\xff\0'))
 
+    def test_dynamic_without_dynstr_is_rejected(self):
+        data = sectioned_elf([(b'.dynamic', struct.pack('<qQ', 0, 0))])
+        with self.assertRaisesRegex(ValueError, r'Missing \.dynstr section for \.dynamic'):
+            derive(data)
+
     def test_stripping_inference_preserves_retained_debug_sections(self):
         for symbols, debug, expected in (
                 (False, True, 'static symbols absent; debug sections retained'),

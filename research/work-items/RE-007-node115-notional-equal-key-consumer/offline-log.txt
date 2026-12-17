@@ -1,0 +1,38 @@
+$ python3.12 -B research/work-items/RE-007-node115-notional-equal-key-consumer/verify.py
+162 selected native instructions matched in 4 indexed ranges
+
+$ python3.12 -B research/work-items/RE-007-node115-notional-equal-key-consumer/compare.py
+1233 notional survivor and route comparisons matched SQLite
+
+$ cargo test --locked --offline --manifest-path src/node115-notional-collector/Cargo.toml
+   Compiling node115-notional-collector v0.1.0 ([checkout]/src/node115-notional-collector)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_notional_collector-0fc910713dbfa967)
+
+running 18 tests
+test consumer::tests::completed_collector_keeps_last_payload_at_the_caller_boundary ... ok
+test consumer::tests::large_or_stopped_reports_retain_their_original_rows ... ok
+test prior::tests::balance_saturation_is_independent_of_an_exact_ratio ... ok
+test prior::tests::division_happens_before_scaling ... ok
+test prior::tests::exact_positive_ratio_updates_balance_and_words ... ok
+test prior::tests::index_and_field_offset_follow_the_remainder ... ok
+test prior::tests::inexact_u64_magnitude_rounds_before_the_subtraction ... ok
+test prior::tests::minimum_product_magnitude_saturates_at_the_high_encoding ... ok
+test prior::tests::magnitude_above_two_pow_63_saturates ... ok
+test prior::tests::negative_multiplier_uses_the_absolute_numerator ... ok
+test prior::tests::nonfinite_scaled_product_becomes_zero ... ok
+test prior::tests::rejected_inputs_leave_the_balance_decision_unapplied ... ok
+test tests::all_filtered_or_absent_consumes_original_cursor ... ok
+test tests::balance_diagnostic_keeps_prior_debits_and_omits_current_output ... ok
+test tests::difference_diagnostic_precedes_balance_mutation_and_output ... ok
+test tests::oracle_bounds_precedes_zero_denominator_for_eligible_rows ... ok
+test tests::ordered_two_position_outputs_and_cursor_copy ... ok
+test tests::span_splits_and_growth_preserve_all_full_keys ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_notional_collector
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

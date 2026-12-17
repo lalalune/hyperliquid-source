@@ -25,14 +25,38 @@ revisited node or an unknown id so the Python model always
 terminates; tests pin both guards.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _ptr(value, name="pointer"):
+    # Pointer slots are qwords: an integer spelling reads masked
+    # (a wide zero is null); opaque tokens pass through unchanged.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
+
+
+def _masked_map(mapping, name):
+    out = {}
+    for key, value in mapping.items():
+        masked = _ptr(key, name)
+        if masked in out:
+            raise ValueError("%s keys collide at %r" % (name, masked))
+        out[masked] = value
+    return out
+
 
 def teardown(head, nodes):
     """Delete the tree rooted at the chain ``head``; return delete order."""
     order = []
     seen = set()
+    nodes = _masked_map(nodes, "node address")
 
     def walk(chain):
-        node = chain
+        node = _ptr(chain, "chain head")
         while node is not None:
             if node in seen:
                 raise ValueError("cycle: node %r visited twice" % (node,))
@@ -40,8 +64,8 @@ def teardown(head, nodes):
                 raise ValueError("unknown node %r" % (node,))
             seen.add(node)
             entry = nodes[node]
-            child = entry["child"]
-            nxt = entry["next"]
+            child = _ptr(entry["child"], "child pointer")
+            nxt = _ptr(entry["next"], "next pointer")
             # Child and next are read before the delete, as in the binary.
             if child is not None:
                 walk(child)

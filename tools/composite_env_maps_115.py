@@ -65,21 +65,38 @@ INITIALIZER = 0x5FE0760
 
 
 def decode_pack(pack: int) -> tuple[int, int]:
-    """Split a record pack into (OptionType, OptionVerification)."""
+    """Split a record pack into (OptionType, OptionVerification).
+
+    The pack is the qword at record+0xa0: type in the low dword,
+    verification in the high dword; bits above 63 never read.
+    """
+    if type(pack) is not int:
+        raise ValueError("pack must be an exact integer")
+    pack &= (1 << 64) - 1
     return pack & 0xFFFFFFFF, pack >> 32
 
 
+def _map_addr(map_addr):
+    # Map addresses are pointers (qwords), read exactly: an int
+    # subclass overriding __and__ must not alias another map.
+    if type(map_addr) is not int:
+        raise ValueError("map_addr must be an exact integer")
+    return map_addr & ((1 << 64) - 1)
+
+
 def option_type(map_addr: int) -> int:
-    return decode_pack(MAPS[map_addr]["pack"])[0]
+    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[0]
 
 
 def verification(map_addr: int) -> int:
-    return decode_pack(MAPS[map_addr]["pack"])[1]
+    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[1]
 
 
 def lookup(map_addr: int, key: str):
     """Return the entry dict for key in map, or None (one entry per map)."""
-    entry = MAPS.get(map_addr)
+    if type(key) is not str:
+        raise ValueError("key must be an exact string")
+    entry = MAPS.get(_map_addr(map_addr))
     if entry is None or entry["key"] != key:
         return None
     return entry

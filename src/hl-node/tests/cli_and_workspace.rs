@@ -149,7 +149,13 @@ fn cli_rejects_invalid_node115_validator_inputs() {
     assert!(!aux.stream_with_block_info);
     assert_eq!(
         aux.enabled_streams,
-        vec!["node_trades", "node_fills", "node_order_statuses"]
+        vec![
+            "node_trades",
+            "node_fills",
+            "node_twap_statuses",
+            "node_order_statuses",
+            "evm_block_and_receipts",
+        ]
     );
 }
 
@@ -168,7 +174,10 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
 
     let ver = Command::new(bin).arg("--version").output().unwrap();
     assert!(ver.status.success());
-    assert_eq!(String::from_utf8_lossy(&ver.stdout).trim(), "hl-node 0.1.0");
+    assert_eq!(
+        String::from_utf8_lossy(&ver.stdout).trim(),
+        format!("hl-node {}", node_runtime::cli::NODE115_BUILD_STAMP)
+    );
 
     let dry = Command::new(bin)
         .args([
@@ -191,4 +200,26 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
 
     let bad = Command::new(bin).arg("no-such-command").output().unwrap();
     assert_eq!(bad.status.code(), Some(2));
+}
+
+#[test]
+fn address_options_use_the_same_fixed_width_reader_as_the_runtime() {
+    let digits = "AbfEDa0012".repeat(4);
+    for (command, required, key) in [
+        ("delegate", "--wei=13", "validator"),
+        ("change-validator-profile", "--abci-state-fln=sample", "signer"),
+    ] {
+        for text in [digits.clone(), format!("0x00{digits}"), format!("0{digits}")] {
+            let flag = format!("--{key}");
+            let args = ["--chain=Local", command, required, &flag, &text];
+            assert!(matches!(parse_args(args), Ok(CliAction::Command(_))));
+            assert!(node_runtime::parse_args(&args).is_ok());
+        }
+        for text in ["f".repeat(39), format!("0X{digits}"), format!("1{digits}"), "x".repeat(40)] {
+            let flag = format!("--{key}={text}");
+            let args = ["--chain=Local", command, required, &flag];
+            assert_eq!(parse_args(args), Err(CliError::InvalidAddress(key)));
+            assert!(node_runtime::parse_args(&args).is_err());
+        }
+    }
 }

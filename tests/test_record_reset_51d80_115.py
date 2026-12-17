@@ -137,6 +137,35 @@ def main():
         check(calls[0][0] == "build",
               "gate byte %d proceeds to build" % gate)
 
+    # Both gates are single bytes: values whose low byte is zero
+    # take the zero arm even when the Python int is non-zero.
+    for gate in (0x100, -0x100):
+        record = make_record(gate, "old")
+        _r, calls, events = run(make_obj(0), record,
+                                TempString("t", 0, True))
+        check(calls == [] and
+              events == ["early-return: record gate byte zero"],
+              "gate %#x reads as byte 0 and returns early" % gate)
+        check(record["ptr_0x08"] == "old",
+              "gate %#x leaves the record untouched" % gate)
+    for flag in (0x100, -0x100):
+        record = make_record(1, None)
+        _r, calls, _e = run(make_obj(flag), record,
+                            TempString("t", 0, True))
+        check(calls[0][0] == "build",
+              "flag %#x reads as byte 0 and proceeds" % flag)
+        check(record["byte_0x00"] == 0,
+              "flag %#x still resets the record" % flag)
+    # Controls: a low byte of 1 keeps the non-zero arm on both gates.
+    record = make_record(0x101, None)
+    _r, calls, _e = run(make_obj(0), record, TempString("t", 0, True))
+    check(calls[0][0] == "build", "gate 0x101 reads as byte 1")
+    _r, calls, events = run(make_obj(0x101), make_record(1, "old"),
+                            TempString("t", 0, True))
+    check(calls == [] and
+          events[-1] == "early-return: object flag non-zero",
+          "flag 0x101 reads as byte 1 and blocks")
+
     # Null object or record raises (binary dereferences unconditionally).
     expect_raises(lambda: run(None, make_record(1, None),
                               TempString("t", 0, True)),
@@ -145,6 +174,76 @@ def main():
                               TempString("t", 0, True)),
                   "null record raises")
 
+    # Throwing emit: the landing pad disposes the temp and
+    # unwinding resumes; the record reset does not run.
+    for temp, disposal in (
+            (TempString("heap-ptr", 41, False),
+             "delete temp pointer size 42"),
+            (TempString("temp+0x10", 15, True),
+             "temp inline: no free")):
+        record = make_record(1, "old-ptr")
+        events = []
+
+        def build_throw(slot, rec, temp=temp):
+            return temp
+
+        def emit_throw(level, field, fmt, file, ptr):
+            raise RuntimeError("emit failed")
+
+        try:
+            record_reset(make_obj(0), record, build_throw,
+                         emit_throw, events)
+            check("throwing emit propagates", False)
+        except RuntimeError:
+            check("throwing emit propagates", True)
+        check(events == ["read object flag 0x333", "build called",
+                         disposal],
+              "throwing emit disposes the temp: %s" % disposal)
+        check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"},
+              "throwing emit leaves the record untouched")
+
+    _r, _c, events = run(make_obj(0), make_record(1, None),
+                         TempString("h", 2 ** 64 + 5, False))
+    check("delete temp pointer size 6" in events,
+          "wide temp capacity reads as qword 5")
+    _r, _c, events = run(make_obj(0), make_record(1, None),
+                         TempString("h", 0xFFFFFFFFFFFFFFFF, False))
+    check("delete temp pointer size 0" in events,
+          "max temp capacity wraps delete size to zero")
+    _r, _c, events = run(make_obj(0), make_record(1, None),
+                         TempString("temp+0x10", "bogus", True))
+    check("temp inline: no free" in events,
+          "inline temp capacity stays unread")
+    expect_raises(
+        lambda: run(make_obj(0), make_record(1, None),
+                    TempString("h", True, False)),
+        "bool heap temp capacity accepted")
+    expect_raises(
+        lambda: run(make_obj(0), make_record(True, None),
+                    TempString("t", 0, True)),
+        "bool record gate byte accepted")
+    expect_raises(
+        lambda: run(make_obj(True), make_record(1, None),
+                    TempString("t", 0, True)),
+        "bool object flag byte accepted")
+    _r, calls, events = run(make_obj(True), make_record(0, "old"),
+                            TempString("t", 0, True))
+    check(calls == [] and
+          events == ["early-return: record gate byte zero"],
+          "object flag stays unread behind a zero gate")
+    record = make_record(1, "old-ptr")
+    events = []
+    try:
+        record_reset(
+            make_obj(0), record,
+            lambda slot, rec: TempString("h", 2 ** 64 + 41, False),
+            lambda *args: (_ for _ in ()).throw(
+                RuntimeError("emit failed")),
+            events)
+    except RuntimeError:
+        pass
+    check(events[-1] == "delete temp pointer size 42",
+          "throwing emit disposes at qword width")
     print("%d checks pass" % CHECKS[0])
 
 

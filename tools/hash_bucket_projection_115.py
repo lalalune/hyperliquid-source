@@ -38,9 +38,14 @@ MAGIC = 0x6DB6DB6DB6DB6DB7
 ENTRY_BYTES = 56
 QWORDS_PER_ENTRY = 7
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 def _signed64(value):
-    value &= MASK64
+    value = _exact(value, "64-bit value") & MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
@@ -63,6 +68,8 @@ def limb_high_product(hash_value, scaled):
     crossed and carried the same way). Used by the tests to prove
     the transcription equals the closed form.
     """
+    hash_value = _exact(hash_value, "hash value") & MASK64
+    scaled = _exact(scaled, "scaled count") & MASK64
     h_lo = hash_value & 0xFFFFFFFF
     h_hi = (hash_value >> 32) & 0xFFFFFFFF
     m_lo = scaled & 0xFFFFFFFF
@@ -84,12 +91,14 @@ def limb_high_product(hash_value, scaled):
 
 def bucket_index(hash_value, span_bytes):
     """Bucket for a hash value over a table span in bytes."""
-    return limb_high_product(hash_value & MASK64, scaled_count(span_bytes))
+    return limb_high_product(_exact(hash_value, "hash value") & MASK64,
+                             scaled_count(span_bytes))
 
 
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
-    return base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)
+    base = _exact(base, "base") & MASK64
+    return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
 
 
 def project(host_base, host_end, key, hash_fn):
@@ -100,5 +109,7 @@ def project(host_base, host_end, key, hash_fn):
     hash_fn the hash callee (key bytes -> unsigned 64-bit value).
     Returns the entry address the window returns.
     """
-    span = _signed64(host_end - host_base)
+    host_base = _exact(host_base, "host base") & MASK64
+    host_end = _exact(host_end, "host end") & MASK64
+    span = _signed64((host_end - host_base) & MASK64)
     return entry_address(host_base, hash_fn(key), span)

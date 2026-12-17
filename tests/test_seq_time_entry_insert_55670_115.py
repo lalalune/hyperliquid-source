@@ -47,6 +47,21 @@ def test_chain_picks_first_differing_node():
     assert events[0] == ("producer", 0)
 
 
+def test_short_chain_first_differing_node_needs_no_later_links():
+    # The walk calls the first differing slot at once and never
+    # reads later links, so a chain ending right after that node
+    # still resolves: node 0 differs from the expected global, and
+    # a two-node chain whose node 1 differs resolves at node 1.
+    events = []
+    insert(_holder([0x111]), _producer(), lambda h: 9,
+           _consumer(1), events)
+    assert events[0] == ("producer", 0)
+    events = []
+    insert(_holder([EXPECTED_SLOT, 0x222]), _producer(),
+           lambda h: 9, _consumer(1), events)
+    assert events[0] == ("producer", 1)
+
+
 def test_chain_picks_second_node():
     events = []
     insert(_holder([EXPECTED_SLOT, 0x222, 0x333, 0x444]),
@@ -152,3 +167,130 @@ def test_exception_in_consumer_unlocks_and_resumes():
         raise AssertionError("exception did not propagate")
     assert events[-2:] == [("release_landing",), ("resume",)]
     assert ("release",) not in events
+
+
+def test_consumer_return_read_at_low_byte_width():
+    # mov %eax,%ebp at 0x5d5576b, test %bpl,%bpl at 0x5d55775:
+    # a return of 0x100 has a zero low byte, so the failure log
+    # runs and the modelled byte is 0; 0x101 is a success byte 1.
+    for raw, byte, logs in ((0x100, 0, True), (0x101, 1, False),
+                            (-256, 0, True), (255, 255, False)):
+        events = []
+        result = insert(_holder([0x111, 0, 0, 0]),
+                        _producer(), lambda h: 9, _consumer(raw), events)
+        assert result == byte, (raw, result)
+        assert any(e[0] == "log" for e in events) == logs, (raw, events)
+
+
+def test_fifth_node_after_four_matches():
+    for final in (0x555, EXPECTED_SLOT):
+        h = _holder([EXPECTED_SLOT] * 4 + [final])
+        chosen = []
+        events = []
+        insert(h, lambda n: (chosen.append(n), 42), None, _consumer(1), events)
+        assert events[0] == ("producer", 4)
+        assert chosen == [h.chain_head.next_node.next_node.next_node.next_node]
+
+
+def test_matching_prefix_cannot_select_a_missing_node():
+    for size in range(5):
+        h = Holder(_chain([EXPECTED_SLOT] * size) if size else None, 0x5D48710, 0)
+        events = []
+        try:
+            insert(h, _producer(), None, _consumer(1), events)
+        except ValueError:
+            assert events == []
+        else:
+            raise AssertionError("accepted matching prefix of length %d" % size)
+
+
+def test_slot_loads_stop_at_selected_node():
+    class Traced:
+        def __init__(self, i):
+            self.i = i
+
+        @property
+        def slot(self):
+            trace.append(("slot", self.i))
+            return EXPECTED_SLOT if self.i < depth else 0x777
+
+        @property
+        def next_node(self):
+            trace.append(("next", self.i))
+            assert self.i < depth
+            return Traced(self.i + 1)
+
+    for depth in range(5):
+        trace = []
+        events = []
+        insert(Holder(Traced(0), 0x5D48710, 0), _producer(), None, _consumer(1), events)
+        assert events[0] == ("producer", depth)
+        assert trace == [(op, i) for i in range(depth) for op in ("slot", "next")] + [
+            ("slot", depth)
+        ]
+
+
+def test_live_slot_width_and_consumer_qwords():
+    from seq_time_entry_insert_55670_115 import resolve_producer
+    wrap = 1 << 64
+    nodes = [Node(EXPECTED_SLOT + wrap) for _ in range(4)] + [Node(wrap + 9)]
+    assert resolve_producer(iter(nodes)) == (4, 9)
+    h = _holder([n.slot for n in nodes], inner=0x5D48710 - wrap, fallback=-1)
+    values = []
+    events = []
+    insert(h, _producer(heap=wrap, length=wrap + 1), None,
+           lambda t, r, n: values.append((r, n)) or 0, events)
+    assert values == [(wrap - 1, 1)]
+    assert events[0] == ("producer", 4)
+    assert events[1] == ("acquire",)
+    assert events[-1][-2:] == (wrap - 1, 1)
+    events = []
+    insert(_holder([9], inner=wrap + 7), _producer(heap=-1), lambda h: -2,
+           _consumer(0), events)
+    assert events[1:3] == [("free", wrap - 1), ("resolver_call", 7)]
+    assert events[-1][-2:] == (wrap - 2, 42)
+
+
+def test_pre_lock_exceptions_do_not_release():
+    def panic(arg):
+        raise RuntimeError("before lock")
+
+    for producer, expected in [(panic, [("producer", 0)]),
+                               (_producer(None), [("producer", 0), ("resolver_call", 7)])]:
+        events = []
+        try:
+            insert(_holder([9], inner=7), producer, panic, _consumer(0), events)
+        except RuntimeError:
+            assert events == expected
+        else:
+            raise AssertionError("pre-lock error was swallowed")
+
+
+def test_native_width_exactness():
+    # A bool shared length is refused before the free/resolver
+    # steps; a bool consumer result must not alias byte 1.
+    events = []
+    try:
+        insert(_holder([0x111]), _producer(length=True),
+               lambda h: 9, _consumer(1), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool length not refused")
+    assert events == [("producer", 0)]
+    events = []
+    try:
+        insert(_holder([0x111]), _producer(), lambda h: 9,
+               _consumer(True), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool consumer result not refused")
+    assert ("log", LOG_FILE, LOG_FORMAT, "component", 77, 42) \
+        not in events
+    # Wide length/result wrap at native width.
+    events = []
+    result = insert(_holder([0x111]),
+                    _producer(length=(1 << 64) + 42),
+                    lambda h: 9, _consumer(0x101), events)
+    assert result == 1

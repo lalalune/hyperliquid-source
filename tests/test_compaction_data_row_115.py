@@ -126,6 +126,15 @@ def test_row_truncation():
     assert row.encode("utf-8") == c_row(long_label, metrics)
 
 
+def test_snprintf_counts_label_bytes_and_can_split_a_character():
+    metrics = sample_metrics()
+    for label in ("é", "水", "é\x00tail", "é" * 1000, "x" * 1998 + "水"):
+        expected = c_row(label, metrics)
+        assert m.format_row_bytes(label, metrics) == expected
+        assert m.format_row(label, metrics).encode("utf-8", "surrogateescape") == expected
+    assert len(expected) == 1999 and expected.endswith(b"\xe6")
+
+
 def test_missing_key_raises():
     metrics = sample_metrics()
     for key in (1, 2, 3, 16, 17, 18, 21):
@@ -253,6 +262,39 @@ def test_column_metadata():
     metrics[3] = 1024.0
     row = m.format_row("L0", metrics)
     assert len(row) == 192, len(row)
+
+
+def test_native_width_exactness():
+    for make in (lambda: m.cvttsd2si(True),
+                 lambda: m.cvttsd2si32("1"),
+                 lambda: m.int_format(True),
+                 lambda: m.human_size(1.0),
+                 lambda: m.format_double(1.5, True, 2),
+                 lambda: m.format_row("x", {True: 1.0})):
+        try:
+            make()
+        except (ValueError, KeyError):
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    assert m.int_format((1 << 64) + 5) == "5"
+    assert m.human_size((1 << 64) + 1024) == m.human_size(1024)
+    # Signed printf width/precision; truncating division signs.
+    assert m.format_double(1.5, -1, 2) == "1.50"
+    assert m.format_double(1.5, 0xFFFFFFFF, 2) == "1.50"
+    assert m.format_double(1.5, 10, -1) == "  1.500000"
+    assert m.format_double(1.5, 10, 0xFFFFFFFF) == "  1.500000"
+    assert m.trunc_div(7, -2) == -3
+    assert m.trunc_div(-7, -2) == 3
+    for make in (lambda: m.trunc_div(7, 0),
+                 lambda: m.format_double(1.5, 10 ** 6, 2),
+                 lambda: m.cvttsd2si(10 ** 400)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("absurd spelling accepted")
 
 
 if __name__ == "__main__":

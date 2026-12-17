@@ -189,3 +189,15 @@ directly; no pytest on this VM). The 64-bit hash callee
 
     python3 research/work-items/RE-001-record-insert-115/verify.py
     python3 tests/test_record_insert_115.py
+
+## RE-001 follow-up for #3906 — varint input width
+
+The compares at 0x61bd417, 0x61bd43c, 0x61bd460 and 0x61bd474
+use ESI. The encoder and its length calculation now take the low
+32 bits before processing groups of seven bits. The nine additional
+checks in #8313 cover the encoding, length and decoded value for
+-1, 2^32 and 2^35 + 5. The original packet census records 150
+checks. Its fixed success string rejected the expanded suite with
+`AssertionError: model tests failed` followed by `ALL 159 CHECKS PASSED`.
+The verifier now requires the new total, preserving the original census
+and the binary checks.

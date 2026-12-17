@@ -160,6 +160,57 @@ def main():
     m["value_buckets"] = [None, None, {"next": value_node(42, 0xABCD)}, None]
     check("end to end hash+bucketed", lookup(m, b"apple", 13), 0xABCD)
 
+    # Native field widths. The count at map+0x18 is a qword
+    # compared unsigned against 20 (cmpq $0x14,0x18(%rdi); ja at
+    # 0x5d8cf88): -1 is the all-ones qword and takes the hash
+    # path, while 2**64 + 3 reads back as 3 and stays small.
+    m = base_map(count=-1, buckets=[None, {"next": hit}, None, None])
+    check("count qword all-ones hash path", lookup_id(m, b"apple", 13), 42)
+    m = base_map(count=2 ** 64 + 3, small_head=n1,
+                 buckets=[None, {"next": hit}, None, None])
+    check("count qword wraps small", lookup_id(m, b"pear", 13), 20)
+
+    # The computed hash (rax from _Hash_bytes), the stored hash
+    # at node+0x30 (mov 0x30(%rbx),%rcx; cmp %rcx,%r14 at
+    # 0x5d8d05f) and the bucket count at map+0x08 (div %rbp at
+    # 0x5d8d023) are all qwords.
+    m = base_map(count=21, buckets=[None, {"next": hit}, None, None])
+    check("computed hash qword", lookup_id(m, b"apple", 2 ** 64 + 13), 42)
+    wide_hit = key_node(b"apple", 42, 2 ** 64 + 13)
+    m = base_map(count=21, buckets=[None, {"next": wide_hit}, None, None])
+    check("stored hash qword", lookup_id(m, b"apple", 13), 42)
+    m = base_map(count=21, bucket_count=2 ** 64 + 4,
+                 buckets=[None, {"next": hit}, None, None])
+    check("bucket count qword", lookup_id(m, b"apple", 13), 42)
+
+    # The value flag at map+0x50 is a qword (cmpq $0x0,0x50(%rdi)
+    # at 0x5d8ce94): 2**64 reads back as zero, the small path.
+    # The value bucket count at map+0x40 is likewise a qword
+    # (div %r9 at 0x5d8ced0).
+    m = base_map(value_flag=2 ** 64, value_head=v1)
+    check("value flag qword wraps zero", value_lookup(m, 20), 0x6000)
+    m = base_map(value_flag=1, value_bucket_count=2 ** 64 + 4,
+                 value_buckets=[None, {"next": vfirst}, None, None])
+    check("value bucket count qword", value_lookup(m, 21), 0x9000)
+
+    # The successor id in the bucketed segment check is loaded
+    # as a dword (mov 0x8(%r8),%edi at 0x5d8cef5, zero-extended
+    # before div %r9): 2**32 + 21 reads back as 21, whose
+    # bucket 21 % 3 = 0 keeps the segment going. Reading it at
+    # full width gives (2**32 + 21) % 3 = 1 and stops early.
+    seg_hit = value_node(2 ** 32 + 21, 0x9000)
+    seg_first = value_node(18, 0x7000, seg_hit)  # 18 % 3 = 0
+    m = base_map(value_flag=1, value_bucket_count=3,
+                 value_buckets=[{"next": seg_first}, None, None])
+    check("successor id dword segment", value_lookup(m, 21), 0x9000)
+
+    # The value at node+0x10 is a qword pointer (mov
+    # 0x10(%rcx),%rcx at 0x5d8cebd).
+    m = base_map(value_head=value_node(10, -1))
+    check("value qword all-ones", value_lookup(m, 10), (1 << 64) - 1)
+    m = base_map(value_head=value_node(10, 2 ** 64 + 0x5000))
+    check("value qword wraps", value_lookup(m, 10), 0x5000)
+
     # Guards: missing fields and degenerate bucket counts raise.
     check_raises("guard missing count", lambda: lookup_id({}, b"a", 0))
     check_raises("guard hash zero buckets",
@@ -170,6 +221,35 @@ def main():
                  lambda: lookup_id(base_map(count=21, buckets=[{"next": None}, None, None, None]), b"a", 0))
     check_raises("guard missing value flag",
                  lambda: value_lookup({"value_head": None}, 1))
+
+    # Exactness: bool/float field values are rejected, not silently
+    # aliased to 1/0 (bool is an int subclass; a float fails later
+    # with a TypeError from the bit ops). Only out-of-range ints
+    # wrap, as pinned by the native-width checks above.
+    check_raises("exact count bool",
+                 lambda: lookup_id(base_map(count=True, small_head=n1), b"apple", 0))
+    check_raises("exact count float",
+                 lambda: lookup_id(base_map(count=1.0, small_head=n1), b"apple", 0))
+    check_raises("exact hash bool",
+                 lambda: lookup_id(base_map(small_head=n1), b"apple", True))
+    check_raises("exact hash float",
+                 lambda: lookup_id(base_map(small_head=n1), b"apple", 1.0))
+    check_raises("exact node id bool",
+                 lambda: lookup_id(base_map(small_head=key_node(b"apple", True, 0)), b"apple", 0))
+    check_raises("exact node hash bool",
+                 lambda: lookup_id(base_map(count=21, buckets=[None, {"next": key_node(b"apple", 42, True)}, None, None]), b"apple", 13))
+    check_raises("exact bucket count bool",
+                 lambda: lookup_id(base_map(count=21, bucket_count=True, buckets=[None, {"next": hit}, None, None]), b"apple", 13))
+    check_raises("exact wanted id bool",
+                 lambda: value_lookup(base_map(value_head=v1), True))
+    check_raises("exact value flag bool",
+                 lambda: value_lookup(base_map(value_flag=True, value_head=v1), 20))
+    check_raises("exact value id bool",
+                 lambda: value_lookup(base_map(value_head=value_node(True, 0x5000)), True))
+    check_raises("exact value bool",
+                 lambda: value_lookup(base_map(value_head=value_node(10, True)), 10))
+    check_raises("exact value bucket count bool",
+                 lambda: value_lookup(base_map(value_flag=1, value_bucket_count=True, value_buckets=[None, {"next": vfirst}, None, None]), 21))
 
     print("%d checks pass" % len(CHECKS))
 

@@ -1,0 +1,780 @@
+{
+  "relro": {
+    "first": 105673144,
+    "stop": 105673512,
+    "sha256": "d27960013ef21955eec024450196159e68f0b76d5d1bd52cc5ea5c5e59f987da",
+    "methods": [
+      [
+        24,
+        "2:21",
+        97519328
+      ],
+      [
+        32,
+        "2:23",
+        97519360
+      ],
+      [
+        40,
+        "2:25",
+        97519392
+      ],
+      [
+        48,
+        "2:20",
+        97519312
+      ],
+      [
+        56,
+        "6:31",
+        97519968
+      ],
+      [
+        64,
+        "2:24",
+        97519376
+      ],
+      [
+        72,
+        "2:24",
+        97519376
+      ],
+      [
+        80,
+        "2:19",
+        97519296
+      ],
+      [
+        88,
+        "2:21",
+        97519328
+      ],
+      [
+        96,
+        "2:21",
+        97519328
+      ],
+      [
+        104,
+        "2:21",
+        97519328
+      ],
+      [
+        112,
+        "2:14",
+        97519232
+      ],
+      [
+        120,
+        "2:22",
+        97519344
+      ],
+      [
+        128,
+        "6:5",
+        97519488
+      ],
+      [
+        136,
+        "2:15",
+        97519248
+      ],
+      [
+        144,
+        "2:17",
+        97519264
+      ]
+    ],
+    "source_locations": [
+      4481927,
+      4424134,
+      4425484
+    ]
+  },
+  "unresolved": {
+    "va": 97519264,
+    "section": "2:17",
+    "reason": "absent 16-byte TypeId"
+  },
+  "abort": {
+    "external": 105825560,
+    "inner": [
+      23594688,
+      97123696
+    ],
+    "alternatives": [
+      96961376,
+      96961392,
+      96961408,
+      97103648,
+      97103952
+    ],
+    "caller": 97103952,
+    "dest": 97123696,
+    "got": 105775848
+  },
+  "panic": {
+    "counter": 105774736,
+    "bss": 105906320,
+    "alternatives": 23,
+    "witnesses": [
+      [
+        [
+          96939984,
+          105774736
+        ]
+      ],
+      [
+        [
+          96944288,
+          105774736
+        ],
+        [
+          96947552,
+          105774736
+        ]
+      ]
+    ],
+    "tls": 97120576,
+    "tls_got": 105776816
+  },
+  "got": {
+    "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync6rwlock5futexNtB2_6RwLock22wake_writer_or_readers": 105825712,
+    "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral": 105773568,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": 105772224,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner": 105781264,
+    "_RNvNtCsjrHSEGnQ3l9_3std7process5abort": 105775848,
+    "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail": 105772400,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path": 105776816,
+    "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT": 105774736,
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow": 105773136,
+    "__errno_location": 105775048,
+    "_rjem_sdallocx": 105772192,
+    "write": 105775040
+  },
+  "registration": {
+    "va": 97127712,
+    "slot": 105776400,
+    "sha256": "b41b5cc834002de4b875118dffe3ede7cd50f595dd8e5103a0f08a9cedae254e"
+  },
+  "borrow_display": {
+    "va": 23635280,
+    "choices": [
+      23635280
+    ],
+    "fields": [
+      [
+        6,
+        4554720,
+        -4
+      ],
+      [
+        17,
+        105772832,
+        -4
+      ]
+    ]
+  },
+  "borrow": {
+    "va": 23595936,
+    "slot": 105779344,
+    "choices": [
+      97112512,
+      23595936,
+      23595888
+    ],
+    "fields": [
+      [
+        22,
+        105783056,
+        -4
+      ],
+      [
+        33,
+        4438103,
+        -4
+      ],
+      [
+        43,
+        105772728,
+        -4
+      ]
+    ]
+  },
+  "state": {
+    "subscriber": 9756408,
+    "none": 105673440,
+    "global_va": 105901640,
+    "table": 105673288,
+    "callsites": 105906352,
+    "bss": [
+      [
+        105906368,
+        105827496
+      ],
+      [
+        105906376,
+        105827472
+      ]
+    ],
+    "got": [
+      105827480,
+      105827504,
+      105827512
+    ]
+  },
+  "tls": {
+    "index": 160,
+    "filesz": 2848,
+    "memsz": 4480,
+    "alignment": 16,
+    "value_sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143",
+    "input": "66488d3d00000000666648e800000000",
+    "relaxed": "64488b042500000000488d8020efffff",
+    "alternate": "64488b042500000000488d8028efffff"
+  },
+  "text_layout": {
+    "first": 97517408,
+    "stop": 97519264,
+    "methods": 13,
+    "bytes": 1856,
+    "padding": 74,
+    "sha256": "77950f89cd4c34ec255539e22f03aee032e9be723b95edb4da6dcbe8bcf46816"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_sha256": "13b7597d7d4a89b876ae3b8faeeed4e74d9aaf8fbabc73a23472a22084a96446",
+  "trace_sha256": "b7e5218d1179f4869529023372c5e04713f272a3267292b6e64969caf3dd70a5",
+  "lock_sha256": "1b9fbcc1863aa56e8587e16ba5a1baf8f01196cc6a06947b1c58a6ece68621d3",
+  "archive_sha256": "b9d12581f227e93f094d3af2ae690a574abb8a2b9b7a96e7cfe9647b2b617678",
+  "records": [
+    {
+      "id": "node115-thinlto-5d000d0",
+      "start": 97517776,
+      "length": 236,
+      "fde": 20800876,
+      "status": "upgrade",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "sha256": "5cdc8ddab5ae105d68fb4145c9afe203868beb249268c207b0e231f0bae6b38d",
+      "unlinked_sha256": "a21f9b290e49d9494fe023da8c12230d2a64cc1fb1ffeaec7e19f143882fc352",
+      "builds": [
+        {
+          "unit": "tracing_core-1",
+          "section_index": 3,
+          "symbol": "_ZN12tracing_core8callsite15DefaultCallsite8register",
+          "version": "0.1.34",
+          "fields": [
+            [
+              22,
+              2,
+              ".bss._ZN12tracing_core8callsite9CALLSITES",
+              105906352,
+              -4
+            ],
+            [
+              56,
+              2,
+              ".bss._ZN12tracing_core8callsite9CALLSITES",
+              105906352,
+              -4
+            ],
+            [
+              95,
+              4,
+              "_ZN12tracing_core10dispatcher11get_default",
+              97518336,
+              -4
+            ],
+            [
+              171,
+              2,
+              ".rodata..Lanon.3",
+              9756157,
+              -4
+            ],
+            [
+              178,
+              2,
+              ".data.rel.ro..Lanon.4",
+              105673240,
+              -4
+            ],
+            [
+              205,
+              9,
+              "_ZN4core9panicking13assert_failed",
+              105827520,
+              -4
+            ],
+            [
+              218,
+              4,
+              ".text._ZN4core3ptr67drop_in_place$LT$tracing_core..callsite..dispatchers..Rebuilder$GT$",
+              97518176,
+              -4
+            ],
+            [
+              226,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              232,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              22,
+              "9573a70c778b83ecf9440300e08b3f1451e86697c19855c43cad5df580432b65"
+            ],
+            [
+              56,
+              "655c556ab41ba7302960d771382b72cf9f8ab45aad0ebd0c991b221d9bffeef6"
+            ],
+            [
+              95,
+              "79e287bc1f853a3ebe598d850e328ed196bdbe02421a18d0b5ecfd1cccb367c5"
+            ],
+            [
+              171,
+              "276e94b2c5d3b9972d2a0b9f4925d912f3946681d5e01d87bd13776e233bcb8d"
+            ],
+            [
+              178,
+              "8a6dd057a57428b193513bb0805d2289da482ae6920814da1c85d62081c1f81b"
+            ],
+            [
+              205,
+              "25efb0a00a9d48c85ec8e10b6a3dc709feb14e91e19fece1b4511d3a93a3ef96"
+            ],
+            [
+              218,
+              "03748c48f6c11ded596ef4cb296d4c87b2c85578aca21432dfa9a2243bd49ed7"
+            ],
+            [
+              226,
+              "80bcdba94ed400df88fefc75f5936214b17b72ecf099b27e36c8c6bf2d9de18f"
+            ],
+            [
+              232,
+              "b8f8892f6ebe058f0a3b957c768e0492c3ef8326a828fcc2b78a96ef78d31bd1"
+            ]
+          ],
+          "control_offset": 22,
+          "control_sha256": "9573a70c778b83ecf9440300e08b3f1451e86697c19855c43cad5df580432b65",
+          "tls_relaxation": false
+        }
+      ],
+      "before_raw_equal_bytes": 211,
+      "offset": 0
+    },
+    {
+      "id": "node115-rust-tls-rt-vendored-crates-5d00300",
+      "start": 97518336,
+      "length": 445,
+      "fde": 20800916,
+      "status": "upgrade",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "sha256": "b4344427ed7027ab928b26abd5466c6b5ffd9abd7e54c4f77f8c33aa9030911c",
+      "unlinked_sha256": "9a213f8123db5a0a62928967a991d8b1af80124ecbaff0ee2e7fd1d4e17ac7d6",
+      "builds": [
+        {
+          "unit": "tracing_core-2",
+          "section_index": 6,
+          "symbol": "_ZN12tracing_core10dispatcher11get_default",
+          "version": "0.1.34",
+          "fields": [
+            [
+              14,
+              9,
+              "_ZN12tracing_core10dispatcher12SCOPED_COUNT",
+              105827472,
+              -4
+            ],
+            [
+              66,
+              2,
+              "_ZN3std3sys12thread_local6native5eager7destroy",
+              97519680,
+              -4
+            ],
+            [
+              75,
+              9,
+              "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+              105776400,
+              -4
+            ],
+            [
+              141,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              161,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              196,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              213,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              224,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              239,
+              2,
+              "anon.2",
+              105673288,
+              -4
+            ],
+            [
+              319,
+              9,
+              "_ZN12tracing_core10dispatcher4NONE",
+              105827512,
+              -4
+            ],
+            [
+              404,
+              2,
+              ".data.rel.ro..Lanon.1",
+              105673264,
+              -4
+            ],
+            [
+              410,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed",
+              105779344,
+              -4
+            ],
+            [
+              428,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              441,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              14,
+              "440095cabf65853c06e518a02e5a80abaee9bacf3da67392c4f4d30330bb3196"
+            ],
+            [
+              66,
+              "3f5debc7c5d2f68dbb45241d4eff1823ecc68452a8f231a05b481a3f7bc42f13"
+            ],
+            [
+              75,
+              "9f051a4fdb5bc90b1b90ec0add2521906e85a4d8eae176cd0b1898e20b6a27f0"
+            ],
+            [
+              141,
+              "4e3c46f14f1fde207db682f59203c51f02a80cd8e0a5dcd59f025f46a65853ee"
+            ],
+            [
+              161,
+              "803b4e4e3709ee6e3e3b450a8060ee7fd1dcd007bc6cb7711c434da1063b62a5"
+            ],
+            [
+              196,
+              "4cc35900151cab6fc8edd2c89fc72469fb1024a018bab651ddb568d6150adae8"
+            ],
+            [
+              213,
+              "dcb1d5aa2951884f4d3e89046d0f890413a54c99177bf8ce9facd421d7f09587"
+            ],
+            [
+              224,
+              "58ef248c0e4e066c9a40cfb92644e39f9274b2352e67e8257295f901fd76836f"
+            ],
+            [
+              239,
+              "f1a721061376553f8173199ffdf47755a9841bde9f3aac00a2d8aada8f0f7dde"
+            ],
+            [
+              319,
+              "e754717f29af0eebf1b162786b6f3ba6dc7084b01596fdf6d4012c6517ff177f"
+            ],
+            [
+              404,
+              "1d62647d51fb335e8b17060375cca225d63b8a789a6a39a4f262b6e9dbdeda58"
+            ],
+            [
+              410,
+              "094aeeb4f423f05d4009199329620baa2b80fa5949e5984a5ecbdd46147c4480"
+            ],
+            [
+              428,
+              "33ff0514932235b2cb7aa17cfb3cafa3bf37f6e040bdde5bdaa710e240d2d371"
+            ],
+            [
+              441,
+              "ed6f43607fe83b65c504cd8a842ffd282f719f899204a37e710f18b8a22960ba"
+            ],
+            [
+              30,
+              "e23fe2410ead86daa632d3a583f6b6fc9887170ee9a85fa69117996dd08e89e6"
+            ]
+          ],
+          "control_offset": 14,
+          "control_sha256": "440095cabf65853c06e518a02e5a80abaee9bacf3da67392c4f4d30330bb3196",
+          "tls_relaxation": true,
+          "paired_fields": [
+            [
+              34,
+              19,
+              "_ZN12tracing_core10dispatcher13CURRENT_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL",
+              -4
+            ],
+            [
+              42,
+              4,
+              "__tls_get_addr",
+              -4
+            ]
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 392,
+      "offset": 236
+    },
+    {
+      "id": "node115-rust-tls-rt-vendored-crates-5d004c0",
+      "start": 97518784,
+      "length": 448,
+      "fde": 20800992,
+      "status": "upgrade",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "sha256": "f38fb9cd7f14a16c97e7f4674abf050d9d636ce3129aa9a16c9ec54ac614d70c",
+      "unlinked_sha256": "dc8538eb2288ed0f3fe33a237e2a85b8afd64c85b729c5ea6eb7c58c9683fde1",
+      "builds": [
+        {
+          "unit": "tracing_core-2",
+          "section_index": 3,
+          "symbol": "_ZN12tracing_core10dispatcher11get_default",
+          "version": "0.1.34",
+          "fields": [
+            [
+              14,
+              9,
+              "_ZN12tracing_core10dispatcher12SCOPED_COUNT",
+              105827472,
+              -4
+            ],
+            [
+              70,
+              2,
+              "_ZN3std3sys12thread_local6native5eager7destroy",
+              97519680,
+              -4
+            ],
+            [
+              79,
+              9,
+              "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+              105776400,
+              -4
+            ],
+            [
+              151,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              171,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              183,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              197,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              208,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              223,
+              2,
+              "anon.2",
+              105673288,
+              -4
+            ],
+            [
+              319,
+              9,
+              "_ZN12tracing_core10dispatcher4NONE",
+              105827512,
+              -4
+            ],
+            [
+              407,
+              2,
+              "anon.1",
+              105673264,
+              -4
+            ],
+            [
+              413,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed",
+              105779344,
+              -4
+            ],
+            [
+              431,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              444,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              14,
+              "7d5e56df5bcfd967e66cd0674ce211700ccafa921901edadc8d08506bbee9332"
+            ],
+            [
+              70,
+              "bd950114cc61338c3b773702111616a341a13bcc4a1f19d6b0b0c05ed8b16773"
+            ],
+            [
+              79,
+              "10e36070a90b7e85e4e39c5941d18037f9cd939d21b93b30e8e4b8f326f5bc00"
+            ],
+            [
+              151,
+              "a611cf819dfe1cde20ee867fb11bb08fbf50bf673bf33d48607641e7bed2fad6"
+            ],
+            [
+              171,
+              "424b9d440b7079ac21bc20b27821ba45b14fe70b3d401dcc28e8d35a0b66938d"
+            ],
+            [
+              183,
+              "7addcb0595d2b45428e2959f0e3d0c6fdf5144a81c8caf6d19d4a9f477598dd5"
+            ],
+            [
+              197,
+              "cf12a2e5189e528719d4da1e765e591926c639570b180951c5b978e36216f5f1"
+            ],
+            [
+              208,
+              "d4b81356058c8c27462faf3089fc034962c68fab82929a1756de6255b5e57ce7"
+            ],
+            [
+              223,
+              "c6ea8cbbcb77de9216489d24d8e43d25f91c4849ec32721da638a617a32705e2"
+            ],
+            [
+              319,
+              "183761cb94895c837af588ed12d7fabde8b9c430d0ae847a68ac30943727aeb4"
+            ],
+            [
+              407,
+              "7982dbd8804b352e761722e5b97897cf5a4e43adace5e41bc308ff63efdebcfa"
+            ],
+            [
+              413,
+              "38f4303ed00cdd06125477b1c8a48397fd0ce07a8cb1491fc49f51995e9bb6a7"
+            ],
+            [
+              431,
+              "42312ea0ad0f04cfaa6d92ae49640baffb41bafb2790a917f86ddc20ee28abe7"
+            ],
+            [
+              444,
+              "354bf58544536ab9c8b883e6feac38a0bc5b803f74f987fe0a727972243cc996"
+            ],
+            [
+              30,
+              "0bf217c8214dd9390240e8fdeb66b4bf6882174aba751d5368d1f8346ca2856c"
+            ]
+          ],
+          "control_offset": 14,
+          "control_sha256": "7d5e56df5bcfd967e66cd0674ce211700ccafa921901edadc8d08506bbee9332",
+          "tls_relaxation": true,
+          "paired_fields": [
+            [
+              34,
+              19,
+              "_ZN12tracing_core10dispatcher13CURRENT_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL",
+              -4
+            ],
+            [
+              42,
+              4,
+              "__tls_get_addr",
+              -4
+            ]
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 395,
+      "offset": 681
+    }
+  ],
+  "code_bytes": 1129,
+  "code_sha256": "fb8a99a05d2f563db8a29c18f157c4f54d6a83f2c4fdc7fdb5c9335991370d65"
+}

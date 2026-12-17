@@ -1,0 +1,12 @@
+{
+ "name": "rsc_c_dq1",
+ "bin_crate": "hl_rsc_c_dq1_bin",
+ "harness_crates": [
+  "hl_rsc_c_dq1_lib",
+  "hl_rsc_c_dq1_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_c_dq1_bin",
+ "description": "Partition C VecDeque::insert / VecDeque::insert_mut over std element types (scalars, scalar pairs, arrays, tuples, Option/Result, and std types with drop glue), taken directly as std function pointers; a generic push wrapper also references VecDeque::grow from the harness CGU. Default codegen units, bin-crate jemalloc allocator. (most of the time is the tikv-jemalloc-sys C build on a cold target dir).",
+ "build_minutes": 45
+}

@@ -1,0 +1,50 @@
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+    Finished `release` profile [optimized] target(s) in 3m 52s
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+    Finished `release` profile [optimized] target(s) in 1m 42s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+test strict_wide_comparison_and_both_overflow_paths ... ok
+test wrapped_lookup_and_multilevel_tree_agree_across_quorum_boundary ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Recheck after counter integration
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (353, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (353, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+
+Replays after file timestamp integration
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+
+Replays after accumulator integration
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(227, 304), (185, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(227, 304), (185, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+
+With numeric paths included, two builds
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (162, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.

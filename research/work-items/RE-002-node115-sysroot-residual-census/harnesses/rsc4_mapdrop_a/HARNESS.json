@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_a",
+ "bin_crate": "hl_rsc4_mda_bin",
+ "harness_crates": [
+  "hl_rsc4_mda_lib",
+  "hl_rsc4_mda_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_mda_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mda_bin",
+ "description": "mapdrop round 4 (a): drop_in_place of btree_map::IntoIter<K, V> / BTreeMap<K, V> with nested BTreeMap or Result<VecDeque<E>, BTreeMap<K2, V2>> values, IntoIter next/next_back and inner-map drop/next/next_back as fn-pointer context (some K/V twice under a layout-equal key spelling); codegen-units 2 for the lib.",
+ "build_minutes": 1
+}

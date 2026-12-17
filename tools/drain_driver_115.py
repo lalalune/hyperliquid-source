@@ -20,11 +20,24 @@ State shapes (all plain dicts, no binary layout):
   (first-to-last order; empty means the header points at itself).
 
 Model-side guards (not binary behavior, stated explicitly): the
-binary has no consistency check on the flag byte range and would
-fault on a dangling pointer. ``drive`` raises ValueError when the
-flag is outside 0..255 so the Python model always stays consistent;
-tests pin the guard.
+binary would fault on a dangling pointer. The flag is the byte at
+outer + 0x01, so ``drive`` reads it at byte width: bits above bit 7
+are not in the object, a flag of 0x101 is the byte 1 (cleared after
+refresh) and a flag of 0x100 is the byte 0 (left as 0). A
+non-integer flag raises ValueError. Bool is rejected for both the
+flag byte and the refcount: it is not a modelled byte/count, and
+reading ``True`` as 1 would take the flag-clear / refcount fast
+path on a value the object never held. Int subclasses are rejected
+for the same reason: a subclass ``__and__`` could spell one
+byte/count and report another at the masking read.
 """
+
+
+def _signed_count(value):
+    if type(value) is not int:
+        raise ValueError("refcount must be an integer")
+    bits = value & 0xffffffff
+    return bits - (1 << 32) if bits >= (1 << 31) else bits
 
 
 def prepare(outer, move, init):
@@ -38,12 +51,13 @@ def prepare(outer, move, init):
     as ``released`` when it reaches zero).
     """
     inner = outer["inner"]
-    if inner["refcount"] == 1:
+    if _signed_count(inner["refcount"]) == 1:
         return inner
     new = move(outer, inner)
+    outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
-    outer["inner"] = new
-    inner["refcount"] -= 1
+    inner["refcount"] = _signed_count(
+        _signed_count(inner["refcount"]) - 1)
     if inner["refcount"] == 0:
         inner["released"] = True
     return new
@@ -51,9 +65,16 @@ def prepare(outer, move, init):
 
 def refresh(outer, aggregate):
     """Aggregate cache + nonempty byte 0x5f13450."""
-    inner = outer["inner"]
-    outer["agg"] = aggregate(inner)
-    outer["nonempty"] = 1 if inner["list"] else 0
+    value = aggregate(outer["inner"])
+    outer["agg"] = value & 0xffffffffffffffff if isinstance(value, int) else value
+    # 0x5f13465 reloads the pointer after calling aggregate.
+    outer["nonempty"] = 1 if outer["inner"]["list"] else 0
+
+
+def _flag_byte(value):
+    if type(value) is not int:
+        raise ValueError("flag byte must be an integer")
+    return value & 0xFF
 
 
 def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
@@ -65,12 +86,15 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     any other value is left unchanged (the binary's cmpxchg stack
     byte is dead and is not modelled).
     """
-    if not 0 <= outer["flag"] <= 255:
-        raise ValueError("flag byte out of range")
+    outer["flag"] = _flag_byte(outer["flag"])
     prepare_fn(outer)
     inner = outer["inner"]
     popped = drain_fn(inner, collection, pred_arg)
+    # EBP saves the dword from EAX across the refresh call.
+    if isinstance(popped, int):
+        popped &= 0xffffffff
     refresh_fn(outer)
-    if outer["flag"] == 1:
-        outer["flag"] = 0
+    # 0x5f141cf compares the current byte after refresh (0x5f141be).
+    flag = _flag_byte(outer["flag"])
+    outer["flag"] = 0 if flag == 1 else flag
     return popped

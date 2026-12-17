@@ -17,9 +17,9 @@ research/work-items/RE-001-buffer-grow-963a10-115/):
   +0x00. The descriptor's +0x10 length field is neither read nor
   written here: the current length arrives as the rsi argument.
 - rsi = current length in elements, rdx = additional elements
-  requested. rcx is forwarded unchanged as the allocator callee's
-  last argument. r8 is the element size in bytes: it drives the
-  minimum-capacity table and the zero test below. (At the byte-wise
+  requested. rcx is alignment. It becomes r8 for
+  the allocator call. r8 on entry is the element width in bytes.
+  It drives the minimum and zero check and survives in r9. (At the byte-wise
   JSON writer sites both rcx and r8 are 1.)
 
 Pinned behavior, reproduced exactly:
@@ -35,7 +35,11 @@ Pinned behavior, reproduced exactly:
   1 for sizes 0x401 and up.
 - The allocator callee 0x5963650 (FDE 0x5963650..0x5963739) is
   called as alloc(&out, old_capacity, old_data_pointer,
-  new_capacity, forwarded_rcx) and writes a 24-byte result:
+  new_capacity, forwarded_rcx, element_size): the forwarded rcx
+  lands in the callee's r8 (alignment) slot and this routine's
+  r8 element size in its r9 (element width) slot, matching the
+  callee's pinned six-argument contract (see
+  tools/alloc_boundary_63650_115.py). It writes a 24-byte result:
   a tag dword at +0x00, a word at +0x08, a word at +0x10. Tag 1
   is the error case: the routine transfers through the same slot
   0x64df498 to 0x141e264 with (rdi, rsi) = (result word +0x08,
@@ -47,11 +51,14 @@ Pinned behavior, reproduced exactly:
   raise out of the allocator callee runs no cleanup in this
   frame, and the frame holds nothing to clean.
 
-The allocator callee's body and the failure entry's body are
-cited, not pinned; the model takes the allocator as a callable
-returning the (tag, word1, word2) triple and raises for the two
-non-returning transfers.
+grow accepts a supplied result triple. grow_with_allocator follows
+0x5963650 through the actual size guard and allocator selection. The
+caller of that function supplies only the leaf allocation result.
+See RE-001-node115-reserve-growth for the failure dispatch at 0x141e264.
 """
+
+import inspect
+import struct
 
 MASK64 = (1 << 64) - 1
 
@@ -60,12 +67,16 @@ ALLOCATOR_CALLEE = 0x5963650
 FAILURE_SLOT = 0x64DF498
 FAILURE_ENTRY = 0x141E264
 
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 class GrowthFailure(Exception):
-    """The plain non-returning failure transfer: element size 0
-    or length + additional overflow. The routine calls the shared
-    failure entry 0x141e264 (through slot 0x64df498) with edi = 0.
-    """
+    """The zero first word at 0x141e264 selects capacity overflow."""
 
 
 class AllocFailure(GrowthFailure):
@@ -82,6 +93,8 @@ def min_capacity(elem_size):
     """The pinned minimum-capacity table, by element size in
     bytes. Only defined for nonzero sizes: size 0 never reaches
     the table (it takes the failure transfer first)."""
+    # r8 is a qword argument: only its low 64 bits reach the table.
+    elem_size = _exact(elem_size, "element size")
     if elem_size == 1:
         return 8
     if elem_size < 0x401:
@@ -99,6 +112,14 @@ def new_capacity(capacity, length, additional, elem_size):
     the other two terms, while 2**64 - 1 doubles to 2**64 - 2
     and wins it.
     """
+    # capacity, length, additional and elem_size arrive as qwords
+    # (descriptor +0x00, rsi, rdx, r8): read each at 64-bit width
+    # before any test, so e.g. an element size of 2**64 is the
+    # zero size that takes the failure transfer.
+    capacity = _exact(capacity, "capacity")
+    length = _exact(length, "length")
+    additional = _exact(additional, "additional")
+    elem_size = _exact(elem_size, "element size")
     if elem_size == 0:
         raise GrowthFailure("element size 0")
     needed = length + additional
@@ -124,19 +145,70 @@ class Buffer:
 def grow(buf, length, additional, forwarded, elem_size, allocator):
     """Grow buf's allocation; return the new capacity.
 
-    allocator(old_capacity, old_data_ptr, new_capacity, forwarded)
-    returns the callee's result triple (tag, word1, word2). On
-    tag == 1 the model raises AllocFailure(word1, word2) and buf
-    is unchanged, mirroring the routine: the descriptor stores
-    happen only on the success path. On success buf.data_ptr
-    becomes word1 and buf.capacity the new capacity; buf.length
-    is never touched.
+    allocator(old_capacity, old_data_ptr, new_capacity, forwarded,
+    elem_size) returns the callee's result triple (tag, word1,
+    word2). The final two arguments are the callee's r8 alignment
+    and r9 element width. The descriptor only changes on success.
+    Legacy fixed-width test callbacks may omit the last parameter.
     """
-    cap = new_capacity(buf.capacity, length, additional, elem_size)
-    tag, word1, word2 = allocator(buf.capacity, buf.data_ptr, cap,
-                                  forwarded)
+    # Read every qword up front, before new_capacity can fail on
+    # e.g. a zero element size: which refusal fires must not depend
+    # on which other argument is also malformed.
+    capacity = _exact(buf.capacity, "capacity")
+    data_ptr = _exact(buf.data_ptr, "data pointer")
+    length = _exact(length, "length")
+    additional = _exact(additional, "additional")
+    forwarded = _exact(forwarded, "alignment")
+    elem_size = _exact(elem_size, "element size")
+    cap = new_capacity(capacity, length, additional, elem_size)
+    # The callee takes six arguments: forwarded rcx becomes its
+    # r8 alignment and this routine's r8 element width.
+    args = (capacity, data_ptr, cap, forwarded, elem_size)
+    # The original reserve evidence supplies four-argument callbacks.
+    # Select their shape before calling so a callback error cannot cause
+    # a second allocation attempt.
+    try:
+        signature = inspect.signature(allocator)
+    except (TypeError, ValueError):
+        pass  # No Python signature. Use the complete callee contract.
+    else:
+        try:
+            signature.bind(*args)
+        except TypeError:
+            signature.bind(*args[:-1])
+            args = args[:-1]
+    tag, word1, word2 = allocator(*args)
+    # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
+    # 32 bits of the allocator result tag participate. The result
+    # words are qwords; validate them before storing anything, so
+    # a refused spelling leaves the descriptor unchanged. word2 is
+    # read only on the error arm (handle_error's rsi).
+    tag = _exact(tag, "result tag", 0xFFFFFFFF)
+    word1 = _exact(word1, "result word +0x08")
     if tag == 1:
-        raise AllocFailure(word1, word2)
+        # handle_error tests rdi before using rsi. The byte-size guard
+        # writes zero to word1 but leaves the old stack data in word2.
+        if word1 == 0:
+            raise GrowthFailure("capacity overflow")
+        raise AllocFailure(word1, _exact(word2, "result word +0x10"))
+    # The result word is stored to descriptor +0x08 as one qword.
     buf.data_ptr = word1
     buf.capacity = cap
     return cap
+
+
+def grow_with_allocator(buf, length, additional, align, elem_size, allocate, *, initial=None):
+    """Model the reserve call through finish_grow to the allocator leaf.
+
+    allocate(kind, args) supplies a result pointer. initial can seed the
+    24-byte result area to test the guard's partial write.
+    """
+    # The original standalone capacity check loads this file by path.
+    from tools.alloc_boundary_63650_115 import alloc_boundary
+
+    def finish(old_cap, old_ptr, count, alignment, width):
+        result, _ = alloc_boundary(old_cap, old_ptr, count, alignment,
+                                   width, allocate, initial)
+        return struct.unpack("<QQQ", result)
+
+    return grow(buf, length, additional, align, elem_size, finish)

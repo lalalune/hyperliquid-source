@@ -54,3 +54,31 @@ def test_null_begin_nonzero_count_is_not_modelled():
     except ValueError:
         return
     raise AssertionError("null begin with nonzero count was modelled")
+
+
+def _expect_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_unknown_begin_kind_is_rejected():
+    _expect_value_error(lambda: destroy_holder([], "inlnie", 1))
+
+
+def test_count_read_at_native_qword_width():
+    assert destroy_holder([], None, 1 << 64) == [
+        ("memset_buffer", 0), ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 0)]
+    assert destroy_holder([], "heap", -1) == [
+        ("memset_buffer", 0xFFFFFFFFFFFFFFF8),
+        ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 0xFFFFFFFFFFFFFFF8)]
+    _expect_value_error(lambda: destroy_holder([], "heap", True))
+    _expect_value_error(lambda: destroy_holder([], None, (1 << 64) + 1))
+
+
+def test_fractional_count_is_rejected():
+    _expect_value_error(lambda: destroy_holder([], "heap", 0.5))

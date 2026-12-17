@@ -83,9 +83,28 @@ class RingOffsetTests(unittest.TestCase):
         for args, expected in vectors:
             with self.subTest(args=args):
                 self.assertEqual(subject.model(*args), expected)
-        for bad in (-1, 1 << 64):
-            with self.assertRaises(ValueError):
-                subject.model(bad, 0, 1)
+        # Inputs are qwords: wide/negative values read at native
+        # qword width; non-integers still raise.
+        self.assertEqual(subject.model((1 << 64) + 8, 3, 10), (0, 5))
+        self.assertEqual(subject.model(-1, 0, 1), (0, 0))
+        with self.assertRaises(ValueError):
+            subject.model(True, 0, 1)
+
+    def test_model_rejects_int_subclasses_that_alias_words(self):
+        # A subclass overriding __and__ makes the qword masking read a
+        # different word than the one spelled: capacity spelled 8 would
+        # mask to 100, head spelled 3 to 0, length spelled 10 to 1.
+        class Aliased(int):
+            def __and__(self, other):
+                return {8: 100, 3: 0, 10: 1}[int(self)]
+
+        for args in [(Aliased(8), 3, 10), (8, Aliased(3), 10),
+                     (8, 3, Aliased(10))]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    subject.model(*args)
+        # Exact ints keep the documented qword-width reading.
+        self.assertEqual(subject.model(8, 3, 10), (0, 5))
 
     def test_loop_telescoping_and_unsigned_branches(self):
         rng = random.Random(115)

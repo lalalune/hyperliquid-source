@@ -3,8 +3,8 @@
 Run under plain python3 (pytest is not installed on this VM):
     python3 tests/test_batch_lookup_115.py
 
-Every rule below is pinned to the verbatim disassembly in
-research/work-items/RE-014-batch-lookup-115/.
+See RE-014-batch-lookup-115 and the corrected descriptor widths
+and FDE extent in RE-002-node115-rocksdb-batch-probe-width.
 """
 
 import json
@@ -47,9 +47,9 @@ def words_for(hash32, count, rounds, flip_round=None):
     """A word table where every tested round passes, except
     flip_round (if given) which misses one mask bit."""
     base = probe_base(count, hash32)
-    prod = (hash32 * MASK_CONST) & MASK64
+    prod = ((hash32 & 0xFFFFFFFF) * MASK_CONST) & MASK64
     words = [0] * 4096
-    n = rounds if rounds >= 1 else 1
+    n = max(1, rounds & 0xFFFFFFFF)
     for k in range(n):
         mask = probe_mask(prod)
         words[base ^ k] = mask if k != flip_round else mask & (mask - 1)
@@ -74,15 +74,70 @@ def test_collect_direct():
 def test_skip_word():
     check("skip word ORs all three sources",
           skip_word(0b0010, 0b0100, 0b1000) == 0b1110)
+    check("skip word is a qword read",
+          skip_word(1 << 64, -1, 0) == (1 << 64) - 1)
 
 
 def test_probe_math():
     check("probe base (3 * 2**31) >> 32 == 1",
           probe_base(3, 0x80000000) == 1)
+    check("hash32 is a dword read",
+          probe_base(3, (1 << 32) + 0x80000000) == 1)
     check("ror12(0x1000) == 1", ror12(0x1000) == 1)
     check("mask of product 0 is bit 0", probe_mask(0) == 1)
     check("mask of product 0x40 is bits 0 and 1",
           probe_mask(0x40) == 0b11)
+
+
+def test_descriptor_dwords():
+    high = 1 << 32
+    check("count above u32 uses its low dword",
+          probe_base(high + 3, 0x80000000) == 1)
+    check("zero low count dword selects base zero",
+          probe_base(high, 1) == 0)
+    check("two maximal dwords retain the full product high half",
+          probe_base(high - 1, high - 1) == high - 2)
+
+    # For hash 0xffffffff the initial product is 0xe113025980b583ed.
+    # Its first two masks are fixed here independently of words_for.
+    class Table:
+        def __init__(self, second):
+            self.reads = []
+            self.second = second
+
+        def __getitem__(self, index):
+            self.reads.append(index)
+            return {2: 0x200000008000, 3: self.second}.get(index, 0)
+
+    for raw in (high, high + 1):
+        table = Table(0)
+        check(f"raw rounds {raw} tests just the first word",
+              probe_passes(-1, high + 3, table, raw) and table.reads == [2])
+    table = Table(0x200001000000)
+    check("two rounds use base XOR 1 for the second word",
+          probe_passes(-1, high + 3, table, high + 2)
+          and table.reads == [2, 3])
+    for raw in (high + 2, 0x80000000):
+        table = Table(0x200000000000)
+        check(f"unsigned rounds {raw} reaches a missing bit at word two",
+              not probe_passes(-1, 3, table, raw) and table.reads == [2, 3])
+
+
+def test_probe_count_width():
+    # 0x5f0da78..0x5f0da96 zero-extend both factors before imul.
+    assert probe_base((1 << 32) + 3, 1 << 31) == 1
+    assert probe_base((1 << 64) - 1, (1 << 64) - 1) == 0xfffffffe
+    assert probe_passes(1 << 31, (1 << 32) + 3, {1: 1}, 1)
+
+
+def test_probe_round_width():
+    # 0x5f0db52 reads the first word even for a zero low dword.
+    for rounds in (1 << 32, (1 << 64) + 1):
+        assert probe_passes(0, 1, {0: 1}, rounds)
+        assert not probe_passes(0, 1, {0: 0}, rounds)
+    # A missing mask bit in an intermediate word exits before word 2.
+    assert not probe_passes(0, 1, {0: 1, 1: 0}, 0xffffffff)
+    assert probe_passes(0, 1, {0: 1, 1: 1}, (1 << 32) + 2)
 
 
 def test_probe_filter():
@@ -97,6 +152,18 @@ def test_probe_filter():
     check("round 0 failure fails even when rounds is 0",
           probe_passes(h, count,
                        words_for(h, count, 0, flip_round=0), 0) is False)
+    for name, args in (
+            ("negative count rejected instead of wrapping to words[-1]",
+             (1 << 30, -4, [0] * 8, 1)),
+            ("bool count rejected", (h, True, words_for(h, count, 1), 1)),
+            ("bool rounds rejected", (h, count, words_for(h, count, 1), True)),
+            ("negative rounds rejected", (h, count, words_for(h, count, 1), -1))):
+        try:
+            probe_passes(*args)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
     # Corruption control: flipping one bit in a passing word fails.
     words = words_for(h, count, 1)
     base = probe_base(count, h)
@@ -109,6 +176,27 @@ def test_driver_outcomes():
     check("result nonzero sweeps", driver_outcome(1, 0) == "sweep")
     check("flag only installs status6", driver_outcome(0, 1) == "status6")
     check("both zero advances", driver_outcome(0, 0) == "next")
+
+
+def test_byte_widths():
+    # movzbl/test %al/setne: only the low byte participates.
+    check("flag options35 0x100 falls through to zero host",
+          batch_flag(0x100, 0) == 0)
+    check("flag host a60 0x100 is zero", batch_flag(0, 0x100) == 0)
+    check("flag options35 0x101 reads as 1", batch_flag(0x101, 0) == 1)
+    check("collect host30 0x100 is the predicate path",
+          collect_direct(True, 0x100) is False)
+    check("driver result 0x100 does not sweep",
+          driver_outcome(0x100, 0) == "next")
+    check("driver flag 0x100 does not install status6",
+          driver_outcome(0, 0x100) == "next")
+    records, counters, f10, ended = run_batch(
+        n=2, skip=set(), flag=0x100, probe_present=True,
+        probe_pass={0: True, 1: True},
+        driver={0: "next", 1: "next"},
+        second_word={}, f10=0, options78=100)
+    check("run_batch flag 0x100 skips the probe",
+          counters == {"hit": 0, "miss": 0} and ended == "normal")
 
 
 def test_sweep():
@@ -168,10 +256,12 @@ def test_packet():
     here = os.path.join(os.path.dirname(__file__), "..", "research",
                          "work-items", "RE-014-batch-lookup-115")
     records = json.load(open(os.path.join(here, "records.json")))
-    check("packet window bounds",
+    # The historical packet has correct endpoints but a stale size field.
+    window = records["window"]
+    check("node 115 FDE extent from verified endpoints",
           records["window"]["start"] == "0x5f0d740"
           and records["window"]["end"] == "0x5f0e2c7"
-          and records["window"]["size_bytes"] == 1415)
+          and int(window["end"], 16) - int(window["start"], 16) == 2951)
     check("packet digest matches provenance",
           records["window"]["artifact_sha256"]
           == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
@@ -181,18 +271,52 @@ def test_packet():
           and records["census"]["relative_slots"] == [])
 
 
+def test_native_width_exactness():
+    # Byte fields, skip/pair/max qwords and probe words: bool must
+    # not alias 1; host_a60/flag_byte/host30 stay unread on the
+    # arms that never read them.
+    for fn in (lambda: batch_flag(True, 0),
+               lambda: batch_flag(0, True),
+               lambda: collect_direct(True, True),
+               lambda: driver_outcome(True, 0),
+               lambda: driver_outcome(0, True),
+               lambda: skip_word(True, 0, 0),
+               lambda: pair_index(True, 0x1000),
+               lambda: pair_address(0x1000, True),
+               lambda: max_update(10, True),
+               lambda: probe_base(True, 1),
+               lambda: ror12(True),
+               lambda: probe_mask(True),
+               lambda: sweep_aftermath(True, 100, [])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    check("host_a60 unread when options35 set", batch_flag(5, True) == 5)
+    check("flag byte unread on sweep", driver_outcome(1, True) == "sweep")
+    check("host30 unread when c58 null",
+          collect_direct(False, True) is True)
+
+
 def main():
     test_flag()
     test_collect_direct()
     test_skip_word()
     test_probe_math()
+    test_probe_count_width()
+    test_probe_round_width()
+    test_descriptor_dwords()
     test_probe_filter()
     test_driver_outcomes()
+    test_byte_widths()
     test_sweep()
     test_member_feed()
     test_end_to_end()
     test_end_to_end_no_probe()
     test_end_to_end_sweep_limit()
+    test_native_width_exactness()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))

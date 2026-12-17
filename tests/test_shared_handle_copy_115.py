@@ -1,8 +1,9 @@
 """Tests for tools/shared_handle_copy_115.py, the model of node #115
 routine 0x5d50400. The oracle is the routine's own selection and
 count rules: selector null or flag 0 copies slot A, flag non-zero
-copies slot B, a non-null copied control count rises by exactly 1,
-and the destination's previous pair is never released by the copy.
+copies slot B, a non-null copied control count rises by exactly 1
+modulo 2**32, and the destination's previous pair is never released
+by the copy.
 """
 
 import sys
@@ -34,7 +35,7 @@ def expect_raises(kind, fn, label):
 
 
 def main():
-    # Selector null -> slot A, lock form at the captured global byte 0.
+    # Selector null -> slot A, lock form for the supplied zero global byte.
     ctrl_a, ctrl_b = ControlBlock(3), ControlBlock(7)
     holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", ctrl_b))
     ptr, ctrl, form = copy_active_handle(holder, global_byte=0)
@@ -89,16 +90,90 @@ def main():
     copy_active_handle(holder)
     check(ctrl_a.count == 2, "two copies increment twice, no release")
 
-    # Model guards (not binary claims): out-of-range flag and global
-    # byte values are rejected instead of silently wrapped.
-    expect_raises(ValueError, lambda: Selector(256), "flag above a byte")
-    expect_raises(ValueError, lambda: Selector(-1), "negative flag")
-    expect_raises(ValueError,
-                  lambda: copy_active_handle(holder, global_byte=256),
-                  "global byte above a byte")
+    # The count is a 32-bit dword: the increment wraps at the top of
+    # the range instead of growing past it.
+    ctrl_a = ControlBlock(0xFFFFFFFF)
+    holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", None))
+    copy_active_handle(holder)
+    check(ctrl_a.count == 0, "count 0xFFFFFFFF wraps to 0")
+    ctrl_a = ControlBlock(0xFFFFFFFE)
+    holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", None))
+    copy_active_handle(holder)
+    check(ctrl_a.count == 0xFFFFFFFF,
+          "count 0xFFFFFFFE rises to 0xFFFFFFFF")
+
+    # Native-width reads: selector/global bytes keep only their low
+    # byte and the count is a dword; non-integers still raise.
+    check(Selector(256).flag == 0, "selector 256 reads as byte 0")
+    check(Selector(-1).flag == 255, "selector -1 reads as byte 255")
+    ctrl_a = ControlBlock(2)
+    holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", None))
+    check(copy_active_handle(holder, global_byte=256)[2] == "lock",
+          "global byte 256 reads as byte 0 (lock form)")
     expect_raises(TypeError,
                   lambda: copy_active_handle(holder, global_byte="x"),
                   "non-integer global byte")
+    check(ControlBlock(0x100000000).count == 0,
+          "count 2**32 reads as dword 0")
+    check(ControlBlock(-1).count == 0xFFFFFFFF,
+          "count -1 reads as all-ones dword")
+    expect_raises(TypeError, lambda: ControlBlock(True), "boolean count")
+
+    # Both arms reload the copied control and skip the GOT load for null.
+    sel = Selector(1)
+    holder = Holder(("a", None), sel, ("b", None))
+    sel.flag = 256
+    check(copy_active_handle(holder)[0] == "a", "reload selector byte")
+    for flag in (0, 1):
+        sel.flag = flag
+        check(copy_active_handle(holder, object())[2] is None,
+              "no global byte read for a null control")
+    sel.flag = False
+    expect_raises(TypeError, lambda: copy_active_handle(holder), "mutated non-integer selector")
+
+    # A changed count is read as a dword. A malformed count must not
+    # trigger an update, and a failed global read precedes the increment.
+    ctrl = ControlBlock(0)
+    holder = Holder(("a", None), Selector(1), ("b", ctrl))
+    ctrl.count = (1 << 64) - 1
+    copy_active_handle(holder, 1)
+    check(ctrl.count == 0, "current count wraps at dword width")
+    ctrl.count = True
+    expect_raises(TypeError, lambda: copy_active_handle(holder), "mutated non-integer count")
+    check(ctrl.count is True, "invalid count left intact")
+    ctrl.count = 17
+    expect_raises(TypeError, lambda: copy_active_handle(holder, None), "invalid global byte")
+    check(ctrl.count == 17, "invalid global leaves count intact")
+
+
+    # Exact reads: an int subclass is not a native byte/dword, at
+    # construction or mutated in afterwards; the global byte stays
+    # unread when the copied control is null.
+    class Sub(int):
+        pass
+
+    expect_raises(TypeError, lambda: ControlBlock(Sub(1)),
+                  "subclass count refused")
+    expect_raises(TypeError, lambda: Selector(Sub(1)),
+                  "subclass flag refused")
+    ctrl = ControlBlock(3)
+    holder = Holder(("a", ctrl), None, ("b", None))
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(holder, Sub(0)),
+                  "subclass global byte refused")
+    check(ctrl.count == 3, "subclass global leaves count intact")
+    ctrl.count = Sub(3)
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "mutated subclass count refused")
+    check(type(ctrl.count) is Sub, "subclass count left intact")
+    sel = Selector(0)
+    sel.flag = Sub(1)
+    holder = Holder(("a", None), sel, ("b", None))
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "mutated subclass flag refused")
+    holder = Holder(("a", None), None, ("b", None))
+    check(copy_active_handle(holder, Sub(1))[2] is None,
+          "subclass global byte unread for a null control")
 
     print("%d checks pass" % CHECKS[0])
 

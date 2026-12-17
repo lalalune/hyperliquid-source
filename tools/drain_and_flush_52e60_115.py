@@ -51,6 +51,20 @@ EMIT = 0x5E4B7C0
 TAIL_CALL = 0x60D57C0
 RECORD_SIZE = 0x68
 CHUNK_SIZE = 0x200
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK32
 
 
 def _dispose_string(label, string):
@@ -58,7 +72,8 @@ def _dispose_string(label, string):
     _text, heap_cap = string
     if heap_cap is None:
         return ("dispose_string", label, "short")
-    return ("dispose_string", label, "sized", heap_cap + 1)
+    return ("dispose_string", label, "sized",
+            (_qword(heap_cap, "string capacity") + 1) & MASK64)
 
 
 def drain(chunks, label, destroy_size, entry_guard=True):
@@ -100,9 +115,15 @@ def unlink(table, head, record_id, records, modulus):
     binary's order: cross-bucket predecessor store, head store, bucket
     clear, predecessor link.
     """
+    modulus = _qword(modulus, "table modulus")
+    key = _qword(records[record_id]["key"], "record key")
+    return _unlink(table, head, record_id, records, modulus, key)
+
+
+def _unlink(table, head, record_id, records, modulus, key):
     ops = []
     record = records[record_id]
-    index = record["key"] % modulus
+    index = key % modulus
     bucket_head = table.get(index)
 
     def nxt(node):
@@ -126,7 +147,7 @@ def unlink(table, head, record_id, records, modulus):
             table[index] = None
             ops.append(("store", ("bucket", index), None))
         else:
-            succ_index = records[succ]["key"] % modulus
+            succ_index = _qword(records[succ]["key"], "record key") % modulus
             if succ_index != index:
                 table[succ_index] = pred
                 ops.append(("store", ("bucket", succ_index), pred))
@@ -142,7 +163,7 @@ def unlink(table, head, record_id, records, modulus):
         ops.append(("store", ("next", pred), succ))
     else:
         if succ is not None:
-            succ_index = records[succ]["key"] % modulus
+            succ_index = _qword(records[succ]["key"], "record key") % modulus
             if succ_index != index:
                 table[succ_index] = pred
                 ops.append(("store", ("bucket", succ_index), pred))
@@ -167,11 +188,14 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     if build is None:
         def build(text):
             return (text, None)
-    records = {k: dict(v) for k, v in records.items()}
-    table = dict(table)
     ops = []
     ops.extend(drain(chunks_a, "A", 0x58, entry_guard=True))
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))
+    # The first count check at 0x5d52f80 follows both drains.
+    count = _qword(count, "record count")
+    table = dict(table)
+    if count:
+        records = {k: dict(v) for k, v in records.items()}
     while count > 0:
         if head is None:
             raise ValueError("record count nonzero but head is null")
@@ -180,8 +204,15 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         ops.append(("build", "A", record["str_a"][0]))
         out_b = build(record["str_b"][0])
         ops.append(("build", "B", record["str_b"][0]))
+        # Preserve the registers loaded at 0x5d5300d..0x5d53032 before
+        # division and unlinking. The record is freed before the callback.
+        f58 = _qword(record["f58"], "f58")
+        divisor = _qword(modulus, "table modulus")
+        f50 = _dword(record["f50"], "f50")
+        key = _qword(record["key"], "record key")
+        f60 = _dword(record["f60"], "f60")
         removed = head
-        head, link_ops = unlink(table, head, removed, records, modulus)
+        head, link_ops = _unlink(table, head, removed, records, divisor, key)
         ops.extend(link_ops)
         ops.append(_dispose_string("B", record["str_b"]))
         ops.append(_dispose_string("A", record["str_a"]))
@@ -189,12 +220,11 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         count -= 1
         ops.append(("count", count))
         ops.append(("guard_close", GUARD_CLOSE))
-        ops.append(("emit", EMIT, record["f60"], out_a[0], out_b[0],
-                    record["f50"], record["f58"]))
+        ops.append(("emit", EMIT, f60, out_a[0], out_b[0], f50, f58))
         ops.append(("guard_open", GUARD_OPEN))
         ops.append(_dispose_string("outB", out_b))
         ops.append(_dispose_string("outA", out_a))
-    tail_counter -= 1
+    tail_counter = (_dword(tail_counter, "tail counter") - 1) & MASK32
     ops.append(("tail_count", tail_counter))
     ops.append(("tail_call", TAIL_CALL))
     ops.append(("tail_jump", GUARD_CLOSE))

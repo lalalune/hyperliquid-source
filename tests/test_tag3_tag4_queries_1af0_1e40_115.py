@@ -45,6 +45,11 @@ def _decode_uleb128(data):
 
 
 def test_uleb128_width_boundaries():
+    # The leaf receives a dword in ESI even though the slice length
+    # stored beside the pointer is a qword.
+    assert uleb128(1 << 32) == b"\x00"
+    assert uleb128(-1) == b"\xff\xff\xff\xff\x0f"
+    assert uleb128((1 << 32) + 128) == b"\x80\x01"
     assert uleb128(0x7F) == b"\x7f"
     assert uleb128(0x80) == b"\x80\x01"
     assert uleb128(0x3FFF) == b"\xff\x7f"
@@ -266,6 +271,101 @@ def test_end_to_end_first_mismatch_handler():
 
 def test_zero_out_record_shape():
     assert zero_out_record() == {"u32": 0, "u16": 0, "qword": 0}
+
+
+def test_negative_pair_length_rejected():
+    # The pair length is the qword beside the data pointer; it
+    # cannot be negative. Before the guard, length=-1 slipped
+    # past the exceeds-data check, encoded as ULEB128(0xffffffff)
+    # and appended data[:-1] -- silently dropping the last byte.
+    for build in (lambda: build_message_tag3((b"AB", -1)),
+                  lambda: build_message_tag4(0, (b"AB", -1))):
+        try:
+            build()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("negative pair length accepted")
+
+
+def test_limit_check_reads_qword_width():
+    assert limit_check(_obj(limit8=2 ** 64 + 5,
+                            slot20=lambda: 10)) == 1
+    assert limit_check(_obj(limit8=10,
+                            slot20=lambda: 2 ** 64 + 5)) == 0
+    for obj in (_obj(limit8=True), _obj(slot20=lambda: True)):
+        try:
+            limit_check(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool limit field accepted")
+
+
+def test_gate_counter_and_limit_read_qword_width():
+    obj = _obj(limit10=2 ** 64)
+    assert gate(obj, 3) is True
+    assert obj.counter30 == 0
+    obj = _obj(limit10=1)
+    obj.counter30 = 2 ** 64 - 1
+    assert gate(obj, 4) is False
+    assert obj.counter30 == 0
+    obj = _obj(flags18=2 ** 64 + 0x02, limit10=1)
+    assert gate(obj, 3) is False
+    assert obj.counter30 == 0
+    for obj in (_obj(flags18=True), _obj(limit10=True)):
+        try:
+            gate(obj, 3)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool gate field accepted")
+        assert obj.counter30 == 0
+
+
+def test_pick_handler_reads_slot_qwords():
+    assert pick_handler([2 ** 64 + WALKER] + [WALKER] * 11
+                        + ["bogus"]) == 12
+    assert pick_handler([WALKER, 2 ** 64 + 0x2222]
+                        + [WALKER] * 11) == 1
+    try:
+        pick_handler([True] + [WALKER] * 12)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool handler slot accepted")
+
+
+def test_set_bit_and_uleb128_read_native_width():
+    assert set_bit(2 ** 64, 1) == (0x02, 1)
+    assert set_bit(2 ** 64 + 0x02, 1) == (0x02, 0)
+    assert uleb128(2 ** 32 + 5) == b"\x05"
+    for bad in (lambda: set_bit(True, 1), lambda: set_bit(0, True),
+                lambda: set_bit(0, -1), lambda: uleb128(True)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/negative field accepted")
+
+
+def test_build_and_frame_reject_bool_fields():
+    assert build_message_tag4(2 ** 64 + 7, (b"", 0)) == \
+        build_message_tag4(7, (b"", 0))
+    assert frame(2 ** 64 + 0x99, 0x100 + 3, b"MSG") == frame(
+        0x99, 3, b"MSG")
+    for bad in (lambda: build_message_tag3((b"AB", True)),
+                lambda: build_message_tag4(True, (b"", 0)),
+                lambda: build_message_tag4(0, (b"AB", True)),
+                lambda: frame(True, 3, b"MSG"),
+                lambda: frame(0x99, True, b"MSG")):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool field accepted")
 
 
 if __name__ == "__main__":

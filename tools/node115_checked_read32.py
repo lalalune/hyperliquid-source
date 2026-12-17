@@ -115,16 +115,23 @@ def scan_callers(data, text_offset):
 def model(mode, count, limit, remaining, payload):
     """Model observable writes, assuming nonoverlapping, valid native memory."""
     max64 = (1 << 64) - 1
-    if not 0 <= mode < (1 << 32):
-        raise ValueError('mode must be the low 32-bit word')
-    if any(not 0 <= n <= max64 for n in (count, limit, remaining)):
-        raise ValueError('u64 input required')
+    if any(isinstance(v, bool) or not isinstance(v, int)
+           for v in (mode, count, remaining)):
+        raise ValueError('integer input required')
+    # mode is a dword; count/limit/remaining are qwords. Limit is
+    # validated/masked only where the mode-1 arm reads it, after
+    # the count-overflow early return.
+    mode &= (1 << 32) - 1
+    count &= max64
+    remaining &= max64
     next_count = count
     if mode == 1:
         if count > max64 - 32:
             return {'tag': 1, 'error': 2, 'count': count, 'remaining': remaining}
         next_count = count + 32
-        if next_count > limit:
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise ValueError('integer input required')
+        if next_count > limit & max64:
             return {'tag': 1, 'error': 2, 'count': next_count, 'remaining': remaining}
     if remaining < 32:
         return {'tag': 1, 'error': 0, 'missing': 32 - remaining, 'count': next_count, 'remaining': remaining}

@@ -1,0 +1,17 @@
+[workspace]
+members = ["c1", "c2", "c16", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_n6r1]
+codegen-units = 1
+
+[profile.release.package.hl_n6r2]
+codegen-units = 2
+
+[profile.release.package.hl_n6r16]
+codegen-units = 16

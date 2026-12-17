@@ -22,6 +22,7 @@ from async_duration_step_2f760_115 import (
     CONVERSION_MESSAGES,
     GUARD_MESSAGES,
     ConversionPanic,
+    CleanupPanic,
     GuardPanic,
     StepObject,
     convert_f64_seconds,
@@ -57,9 +58,9 @@ def bits_of(value):
 def oracle(bits):
     """Exact spec: ("ok", (secs, nanos)) or ("panic", kind)."""
     value = struct.unpack("<d", struct.pack("<Q", bits))[0]
-    if math.isnan(value) or 0.0 > value:
+    if value < 0:
         return ("panic", 0)
-    if math.isinf(value):
+    if not math.isfinite(value):
         return ("panic", 1)
     total = Fraction(value) * NANOS
     whole = total.numerator // total.denominator
@@ -130,7 +131,7 @@ def test_conversion_panics():
         panic = expect_raises(
             ConversionPanic, lambda b=bits: convert_f64_seconds(b),
             "NaN %#x must panic" % bits)
-        check(panic.kind == 0, "NaN takes the kind-0 arm")
+        check(panic.kind == 1, "NaN reaches the exponent overflow arm")
     for value in (float("inf"), 2.0 ** 64, 1e300):
         panic = expect_raises(
             ConversionPanic,
@@ -154,10 +155,15 @@ def test_conversion_rejects_non_bits():
                   "float input rejected")
     expect_raises(TypeError, lambda: convert_f64_seconds(True),
                   "bool input rejected")
-    expect_raises(ValueError, lambda: convert_f64_seconds(-1),
-                  "negative bits rejected")
-    expect_raises(ValueError, lambda: convert_f64_seconds(1 << 64),
-                  "oversize bits rejected")
+    # Bits are the f64 qword at +0x00: read at native width, so
+    # 2**64+bits(1.5) converts as 1.5 and -1 is the all-ones
+    # (NaN) pattern taking the overflow/NaN panic arm.
+    check(convert_f64_seconds(bits_of(1.5) + (1 << 64)) == (1, 500000000),
+          "wide bits read at qword width")
+    panic = expect_raises(ConversionPanic,
+                          lambda: convert_f64_seconds(-1),
+                          "all-ones bits are NaN pattern")
+    check(panic.kind == 1, "all-ones bits panic kind 1")
 
 
 def test_step_tag0_true():
@@ -207,8 +213,8 @@ def test_step_tag0_conversion_panic_precedes_effects():
     panic = expect_raises(ConversionPanic,
                           lambda: step(obj, predicate_result=True),
                           "negative input panics inside step")
-    check(panic.kind == 0 and obj.tag == 0,
-          "conversion panic leaves the tag at 0")
+    check(panic.kind == 0 and obj.tag == 2,
+          "conversion panic enters the poison pad")
 
 
 def test_step_tag3():
@@ -241,10 +247,97 @@ def test_step_guards():
     check(GUARD_MESSAGES[2].endswith("panicking"), "guard 2 text")
 
 
+def test_step_value_flag_any_nonzero_byte():
+    # The destructor selector is the value's first byte: byte 0
+    # selects 0x5ce86d0, any nonzero byte selects 0x5ce8da0. A
+    # stored flag of 0x80 is a byte the binary can hold, so the
+    # model must accept it and take the nonzero arm.
+    obj = StepObject(3, value_flag=0x80)
+    returned, effects = step(obj, predicate_result=False,
+                             counter_reaches_zero=True)
+    check(returned is False and obj.tag == 1,
+          "tag3 flag 0x80 false -> tag 1")
+    check(effects == [("predicate", 0x5CF2D30), ("decq",),
+                      ("destroy", 0x5CE8DA0), ("release", 0x5A52490)],
+          "tag3 flag 0x80 selects the nonzero destructor: %r"
+          % (effects,))
+    obj = StepObject(0, f64_bits=bits_of(1.5))
+    returned, effects = step(obj, predicate_result=False,
+                             counter_reaches_zero=True,
+                             constructed_flag=0xFF)
+    check(("destroy", 0x5CE8DA0) in effects,
+          "constructed flag 0xff selects the nonzero destructor: %r"
+          % (effects,))
+    # Tag/value/constructed flags are single bytes: read at
+    # native byte width (256 -> 0, -1 -> 0xff nonzero arm).
+    check(StepObject(256).tag == 0, "tag 256 reads as byte 0")
+    check(StepObject(3, value_flag=256).value_flag == 0,
+          "value_flag 256 reads as byte 0")
+    obj = StepObject(0, f64_bits=bits_of(1.5))
+    _, effects = step(obj, predicate_result=False,
+                      counter_reaches_zero=True, constructed_flag=-1)
+    check(("destroy", 0x5CE8DA0) in effects,
+          "constructed_flag -1 reads as byte 0xff nonzero arm")
+    expect_raises(ValueError, lambda: StepObject(4),
+                  "tag byte 4 outside modelled range")
+
+
 def test_unwind_poisons_tag():
     obj = StepObject(3)
     check(unwind_poisons_tag(obj) == 2 and obj.tag == 2,
           "unwind writes tag 2")
+
+
+def test_live_bytes_and_landing_pads():
+    # Read the tag anew. Neither guard validates the unused constructor result.
+    for tag in (1, 2):
+        obj = StepObject(0)
+        obj.tag = tag + 256
+        panic = expect_raises(GuardPanic, lambda: step(obj, False, constructed_flag=None),
+                              "guard precedes construction")
+        check(panic.tag == tag and obj.tag == tag + 256, "unprotected guard")
+    obj = StepObject(3)
+    obj.value_flag = 256
+    returned, events = step(obj, False, constructed_flag=None)
+    check(not returned and ("destroy", 0x5CE86D0) in events, "current selector byte")
+    obj = StepObject(0, 0xFFF0000000000001)
+    panic = expect_raises(ConversionPanic, lambda: step(obj, False, constructed_flag=None),
+                          "NaN does not reach the constructor")
+    check(panic.kind == 1 and obj.tag == 2, "unordered conversion poisons the tag")
+    expect_raises(GuardPanic, lambda: step(obj, True), "resume after conversion panic")
+
+    for tag in (0, 3):
+        for flag in (0, 1):
+            destroy = 0x5CE8DA0 if flag else 0x5CE86D0
+            stages = [] if tag else [("construct", 0x5CF2150, 0, 0)]
+            stages.extend([("predicate", 0x5CF2D30), ("destroy", destroy), ("release", 0x5A52490)])
+            for index, failing in enumerate(stages):
+                obj = StepObject(tag, value_flag=flag)
+                seen = []
+
+                def fail(event):
+                    seen.append(event)
+                    if event == failing:
+                        raise RuntimeError("first")
+
+                expect_raises(RuntimeError, lambda: step(obj, False, constructed_flag=flag,
+                                                         on_call=fail), "protected call")
+                cleanup = {"predicate": [("drop", 0x5A423A0)],
+                           "destroy": [("release", 0x5A52490)]}.get(failing[0], [])
+                check(seen == stages[:index+1] + cleanup, "call-site-specific cleanup")
+                check(obj.tag == 2, "unwind poison store")
+                if cleanup:
+                    obj = StepObject(tag, value_flag=flag)
+
+                    def twice(event):
+                        if event == failing or event in cleanup:
+                            raise RuntimeError(event[0])
+
+                    panic = expect_raises(CleanupPanic,
+                                          lambda: step(obj, False, constructed_flag=flag,
+                                                       on_call=twice), "second cleanup failure")
+                    check(panic.args == (0x1680CAB,) and obj.tag == tag,
+                          "double panic before poison store")
 
 
 def main():
@@ -256,9 +349,36 @@ def main():
     test_step_tag0_conversion_panic_precedes_effects()
     test_step_tag3()
     test_step_guards()
+    test_step_value_flag_any_nonzero_byte()
     test_unwind_poisons_tag()
+    test_live_bytes_and_landing_pads()
     print("%d checks pass" % CHECKS[0])
 
 
+def compare_reference():
+    seen = set()
+    mismatches = 0
+    for line in sys.stdin:
+        pattern, expected = line.rstrip().split(" ", 1)
+        bits = int(pattern, 16)
+        if bits in seen:
+            raise AssertionError("duplicate input " + pattern)
+        seen.add(bits)
+        try:
+            actual = "%s %s" % convert_f64_seconds(bits)
+        except ConversionPanic as exc:
+            actual = exc.message
+        if actual != expected:
+            if mismatches < 5:
+                print(pattern, actual, expected)
+            mismatches += 1
+    print("Rust Duration inputs", len(seen), "mismatches", mismatches)
+    if len(seen) != 24576 or mismatches:
+        raise AssertionError("duration comparison failed")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--reference"]:
+        compare_reference()
+    else:
+        main()

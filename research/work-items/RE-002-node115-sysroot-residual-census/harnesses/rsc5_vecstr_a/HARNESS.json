@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_vecstr_a",
+ "bin_crate": "hl_vsa_bin",
+ "harness_crates": [
+  "hl_vsa_lib",
+  "hl_vsa_bin"
+ ],
+ "codegen_units": "16 for hl_vsa_lib, default otherwise",
+ "global_allocator": "hl_vsa_bin",
+ "description": "vecstr round 5 (a): the internal out-of-line Clone of Reverse<Result<VecDeque<(K, V)>, BTreeMap<K, V>>> (and of the bare Result for one pair) reached from a cold branch, for (String|Vec<u8>, Option<String>|Option<Vec<u8>>) and (String, String), with VecDeque::clone pinned through a fn pointer and extend(iter().cloned()) from VecDeque and slice sources; codegen-units 16 for the lib (no CGU merging), the context in which VecDeque<T>::clone keeps the map_fold and clone try_fold closures out of line (1353-byte shape) next to the 1828-byte clone_subtree::<String, Option<String>>.",
+ "build_minutes": 1
+}

@@ -1,0 +1,19 @@
+[package]
+name = "restore-height"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "restore-height"
+path = "height.rs"
+
+[dependencies]
+itoa = "=1.0.11"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[workspace]

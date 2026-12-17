@@ -1,0 +1,19 @@
+RE-002 node #115 Tokio MPSC ThinLTO placement history
+First offline replay
+13bfad958dfcd0ca411851368c3b589fb6f29d5b0035e805d2dcd387599b557b linked-code.bin
+2205a021c6638e4e4f4eda7b96634e33f435b19fc75bc936e98742eacc48cc81 linked-comparison.json
+Second offline replay
+13bfad958dfcd0ca411851368c3b589fb6f29d5b0035e805d2dcd387599b557b linked-code.bin
+2205a021c6638e4e4f4eda7b96634e33f435b19fc75bc936e98742eacc48cc81 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Block and list witnesses 4 4
+upgrade 0x2e99a10 0x2e99bf5 469 to 485 fields 4
+upgrade 0x2e99c00 0x2e99dbb 427 to 443 fields 4
+upgrade 0x5819f10 0x581a0fc 483 to 492 fields 3
+upgrade 0x581b8c0 0x581ba7b 431 to 443 fields 4
+upgrade 0x581c6c0 0x581c87b 431 to 443 fields 4
+upgrade 5 unlinked 2241 linked 2306 different 0
+Shifted fields 19 changed bytes 21 alternatives 20 changed bytes 60
+Single-bit failures 2306
+Partial predecessors 5 prior fields confirmed 14 prior equal bytes 2289

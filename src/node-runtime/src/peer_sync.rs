@@ -3,15 +3,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
+use std::sync::Arc;
 
-use bincode_fork::ByteVec;
+use bincode_fork::{ByteVec, decode_from_slice, standard};
 use net_utils::{
-    ClientBlocksError, DEFAULT_MAX_FRAME_BYTES, GossipRpcRequest, GossipRpcResponse, GossipStatus,
-    PEERS_RESPONSE_LIMIT, PeerEntry, TcpClient, TcpListener,
+    GossipRpcRequest, GossipRpcResponse, GossipStatus, PeerEntry, TcpClient, TcpListener,
 };
 
 use crate::error::NodeError;
 use crate::gossip_config::GossipConfigInner;
+use crate::gossip_rpc::GossipLimits;
 
 /// Storage/ABCI integration hook for committing synchronized client blocks.
 /// Ready to wire directly to `storage-abci` (`node115-db` / `abci`).
@@ -40,6 +41,7 @@ impl ConsensusHook for AcceptAllConsensus {
 #[derive(Clone, Debug, Default)]
 pub struct MemoryBlockStore {
     blocks: BTreeMap<u64, Vec<u8>>,
+    limits: Arc<GossipLimits>,
 }
 
 impl MemoryBlockStore {
@@ -78,7 +80,50 @@ impl BlockSink for MemoryBlockStore {
     }
 }
 
-/// Active peer discovery table bounded by `GossipConfigInner`.
+mod batch;
+mod bootstrap;
+mod candidates;
+mod channel;
+// The dependency-free #115 cursor is also used by the completed-frame decoder.
+#[path = "../../node115-replay-completed-payload/src/conversion.rs"]
+mod conversion;
+mod execution;
+mod inbox;
+mod ips;
+mod mempool;
+mod nv;
+mod publication;
+mod reconnect;
+mod replay;
+mod session;
+mod stake;
+#[cfg(unix)]
+mod worker;
+pub use batch::{ClientBatchError, verify_client_batch};
+pub use bootstrap::{BootstrapReply, NvReplay, ReplayOutcome, ReplaySpanExit};
+pub use candidates::{CandidateFailure, NvStreamCandidates};
+pub use channel::{NvReadError, NvReceiver, NvSender};
+pub use execution::{NvExecutionPublisher, NvExecutionSnapshot, NvExecutionUpdate, NvProposers};
+pub use inbox::{ReplayInbox, ReplaySender};
+pub use ips::{ComputedIps, FirewallDecision, PeerIpSource, PeerRules};
+mod refresh;
+pub use refresh::{PeerRefresh, PeerRefreshIo};
+pub(crate) use mempool::Fixed;
+pub use mempool::{MempoolLog, MempoolTx, SignedAction, SignedActionBundle};
+pub use nv::{ExecutionWait, NvExecution, NvStream, NvStreamError, NvStreamIo};
+pub use publication::{ExecutionCandidates, ExecutionProjection, ExecutionPublication, ExecutionValue};
+pub use reconnect::{NvDisconnect, NvForwardIo};
+pub use replay::{
+    AppliedBlock, ArchiveResponses, ConvertedBlock, ReplayBundle, ReplayDriver, ReplayInput,
+    ReplayStep, ReplayWorker, ReplayWorkerError,
+};
+pub use session::{NvInput, NvInputError, NvSession, NvWireMessage};
+pub use stake::NvStakeSnapshot;
+#[cfg(unix)]
+pub use worker::{NvPeerIo, NvWorkerExit};
+
+/// Bounded loopback discovery table. The outbound NV stream search uses
+/// `NvStreamCandidates`, which retains duplicate candidates across replies.
 #[derive(Clone, Debug)]
 pub struct PeerTable {
     root_peers: BTreeSet<Ipv4Addr>,
@@ -114,7 +159,10 @@ impl PeerTable {
     /// respecting `try_new_peers`, `reserved_peer_ips`, and `max_gossip_peers`.
     pub fn merge_discovered(&mut self, entries: &[PeerEntry]) -> usize {
         let mut added = 0;
-        for &entry in entries {
+        // 0x2dd2a7b..0x2dd2b3d keeps the last wire row per address, in
+        // octet order, before a capacity limit can affect which peers remain.
+        let normalized: BTreeMap<_, _> = entries.iter().map(|&e| (e.ip, e)).collect();
+        for entry in normalized.into_values() {
             if entry.ip.is_unspecified() {
                 continue;
             }
@@ -145,35 +193,29 @@ impl PeerTable {
     }
 }
 
-/// Serve a single gossip RPC request on an already-bound `TcpListener`.
+/// Loopback adapter for opaque, consecutively numbered fixture blocks.
+/// Use `gossip_rpc::GossipRpc` for structured #115 Client records.
 pub fn serve_one_gossip_rpc(
     listener: &TcpListener,
     peers: &[PeerEntry],
     store: &MemoryBlockStore,
     status: Option<GossipStatus>,
 ) -> Result<GossipRpcRequest, NodeError> {
-    let (mut stream, _addr) = listener
-        .accept()
-        .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
-    let req: GossipRpcRequest = stream
-        .recv_bincode(Some(DEFAULT_MAX_FRAME_BYTES))
-        .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
+    let (mut stream, ip, req, _permit) = store.limits.receive(listener)?;
     let resp = match &req {
         GossipRpcRequest::Peers => GossipRpcResponse::Peers(peers.to_vec()),
         GossipRpcRequest::ClientBlocks {
             start_height,
             end_height,
         } => {
-            if start_height > end_height {
-                GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::InvalidRange {
-                    start_round: *start_height,
-                    end_round: *end_height,
-                }))
-            } else if store.is_empty() {
-                GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::NoClientBlocks))
-            } else {
-                GossipRpcResponse::ClientBlocks(Ok(store.get_range(*start_height, *end_height)))
-            }
+            let range = store.limits.range(
+                ip, peers.iter().any(|peer| peer.ip == ip), *start_height, *end_height,
+                || {
+                    let (&first, _) = store.blocks.first_key_value()?;
+                    Some((first.saturating_sub(1), store.latest_height()))
+                },
+            );
+            GossipRpcResponse::ClientBlocks(range.map(|r| store.get_range(*r.start(), *r.end())))
         }
         GossipRpcRequest::Status => GossipRpcResponse::GossipStatus(status),
     };
@@ -183,47 +225,50 @@ pub fn serve_one_gossip_rpc(
     Ok(req)
 }
 
+fn query(
+    addr: SocketAddrV4,
+    label: &str,
+    request: GossipRpcRequest,
+) -> Result<GossipRpcResponse, net_utils::TcpError> {
+    let limit = request.response_limit();
+    let mut client = TcpClient::new(SocketAddr::V4(addr), label)?;
+    client.connect()?;
+    let bytes = client.send_bincode_and_read_bytes(request, limit)?;
+    decode_from_slice(&bytes, standard().with_limit_bytes(limit))
+        .map(|(value, _)| value)
+        .map_err(net_utils::TcpError::BincodeDecode)
+}
+
 /// Discover peers from a remote gossip RPC endpoint and merge them into `table`.
 pub fn discover_peers_from(
     addr: SocketAddrV4,
     table: &mut PeerTable,
 ) -> Result<usize, NodeError> {
-    let mut client = TcpClient::new(SocketAddr::V4(addr), "gossip_rpc_peers")
-        .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
-    client
-        .connect()
-        .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
-    let resp: GossipRpcResponse = client
-        .send_bincode_and_read_response(GossipRpcRequest::Peers, Some(PEERS_RESPONSE_LIMIT))
+    query_peers(addr).map(|entries| table.merge_discovered(&entries))
+}
+
+/// Fetch a Peers reply before applying the receiver's selection policy.
+pub fn query_peers(addr: SocketAddrV4) -> Result<Vec<PeerEntry>, NodeError> {
+    let resp = query(addr, "gossip_rpc_peers", GossipRpcRequest::Peers)
         .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
     match resp {
-        GossipRpcResponse::Peers(entries) => Ok(table.merge_discovered(&entries)),
-        other => Err(NodeError::GossipRpc(format!(
-            "unexpected response to Peers: {other:?}"
-        ))),
+        GossipRpcResponse::Peers(entries) => Ok(entries),
+        _ => Err(NodeError::GossipRpc("incorrect rpc response variant".into())),
     }
 }
 
 /// Query remote `GossipStatus` over gossip RPC (`node/src/local_abci_state.rs`).
 pub fn query_gossip_status(addr: SocketAddrV4) -> Result<Option<GossipStatus>, NodeError> {
-    let mut client = TcpClient::new(SocketAddr::V4(addr), "gossip_rpc_status")
-        .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
-    client
-        .connect()
-        .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
-    let resp: GossipRpcResponse = client
-        .send_bincode_and_read_response(GossipRpcRequest::Status, Some(DEFAULT_MAX_FRAME_BYTES))
+    let resp = query(addr, "gossip_rpc_status", GossipRpcRequest::Status)
         .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
     match resp {
         GossipRpcResponse::GossipStatus(status) => Ok(status),
-        other => Err(NodeError::GossipRpc(format!(
-            "incorrect rpc response variant: {other:?}"
-        ))),
+        _ => Err(NodeError::GossipRpc("incorrect rpc response variant".into())),
     }
 }
 
-/// Synchronize client blocks `[start_height..=end_height]` from `addr`, verifying
-/// via `consensus` before committing into `sink`.
+/// Synchronize a consecutive loopback fixture batch. Native round ranges can
+/// contain gaps and use `gossip_rpc::query_client_blocks` instead.
 pub fn sync_client_blocks<S: BlockSink, C: ConsensusHook>(
     addr: SocketAddrV4,
     start_height: u64,
@@ -231,19 +276,8 @@ pub fn sync_client_blocks<S: BlockSink, C: ConsensusHook>(
     consensus: &C,
     sink: &mut S,
 ) -> Result<usize, NodeError> {
-    let mut client = TcpClient::new(SocketAddr::V4(addr), "gossip_rpc_blocks")
-        .map_err(|e| NodeError::QueryClientBlocks(e.to_string()))?;
-    client
-        .connect()
-        .map_err(|e| NodeError::QueryClientBlocks(e.to_string()))?;
-    let resp: GossipRpcResponse = client
-        .send_bincode_and_read_response(
-            GossipRpcRequest::ClientBlocks {
-                start_height,
-                end_height,
-            },
-            Some(DEFAULT_MAX_FRAME_BYTES),
-        )
+    let request = GossipRpcRequest::ClientBlocks { start_height, end_height };
+    let resp = query(addr, "gossip_rpc_blocks", request)
         .map_err(|e| NodeError::QueryClientBlocks(e.to_string()))?;
 
     let blocks = match resp {
@@ -258,6 +292,11 @@ pub fn sync_client_blocks<S: BlockSink, C: ConsensusHook>(
         }
     };
 
+    if end_height.checked_sub(start_height).and_then(|span| span.checked_add(1))
+        != Some(blocks.len() as u64)
+    {
+        return Err(NodeError::QueryClientBlocks("incomplete loopback batch".into()));
+    }
     consensus.verify_client_block_batch(start_height, &blocks)?;
     let count = blocks.len();
     for (offset, block) in blocks.into_iter().enumerate() {

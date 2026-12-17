@@ -1,0 +1,22 @@
+   Compiling node115-db v0.1.0 (/Users/a1/Documents/Codex/2026-10-31/ni-x/work/hyperliquid-source/src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running tests/checkpoint_overwrite_failure.rs (src/node115-db/target/debug/deps/checkpoint_overwrite_failure-bc91a500c048c2e4)
+
+running 1 test
+test failed_shard_checkpoint_overwrite_revokes_completion_markers ... FAILED
+
+failures:
+
+---- failed_shard_checkpoint_overwrite_revokes_completion_markers stdout ----
+
+thread 'failed_shard_checkpoint_overwrite_revokes_completion_markers' (214131403) panicked at tests/checkpoint_overwrite_failure.rs:16:5:
+assertion failed: !checkpoint.join("CHECKPOINT_COMPLETE").exists()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    failed_shard_checkpoint_overwrite_revokes_completion_markers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--test checkpoint_overwrite_failure`

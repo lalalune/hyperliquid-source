@@ -93,6 +93,34 @@ def relaxation_bytes(source, target, offset, kind, name):
     return None
 
 
+def check_tpoff32(source, target, offset, row):
+    """Check local-exec TLS RELA fields without accepting any opcode relaxation."""
+    base, addend = row.get('tls_offset'), row['addend']
+    require(type(base) is int and -(1 << 31) <= base < 0 and 0 <= addend < -base
+            and source[offset:offset + 4] == bytes(4)
+            and target[offset:offset + 4] == (base + addend).to_bytes(4, 'little', signed=True),
+            'Invalid TPOFF32 displacement')
+    # std::panicking::panic_count cleanup: dec qword fs:[base] followed by
+    # mov byte fs:[base+8],0. Some paths save rdx in r12 in between.
+    if addend in (0, 8) and base < -8:
+        dec, clear = b'\x64\x48\xff\x0c\x25', b'\x64\xc6\x04\x25'
+        for save in (b'', b'\x49\x89\xd4'):
+            start = offset - 5 - (8 + len(save) if addend else 0)
+            end = start + 18 + len(save)
+            if start >= 0 and source[start:end] == dec + bytes(4) + save + clear + bytes(5):
+                require(target[start:end] == dec + base.to_bytes(4, 'little', signed=True)
+                        + save + clear + (base+8).to_bytes(4, 'little', signed=True) + b'\0',
+                        'Unexpected TPOFF32 panic cleanup')
+                return
+    # cmp byte ptr fs:[disp32], imm8 or mov rax,fs:[0] followed by lea reg,[rax+disp32].
+    thread_pointer = b'\x64\x48\x8b\x04\x25\0\0\0\0'
+    prefixes = (b'\x64\x80\x3c\x25', thread_pointer + b'\x48\x8d\x80',
+                thread_pointer + b'\x48\x8d\xb8')
+    require(any(offset >= len(p) and (p != prefixes[0] or offset + 4 < len(target))
+                and source[offset-len(p):offset] == target[offset-len(p):offset] == p
+                for p in prefixes), 'Unexpected TPOFF32 instruction')
+
+
 def compare(source, target, relocations):
     require(len(source) == len(target) and len(target) > 0, 'Unequal/empty comparison extent')
     masks = set()
@@ -107,9 +135,11 @@ def compare(source, target, relocations):
         # PC-relative field; TLSGD (19) and GOTTPOFF (22) are accepted only with an exact
         # named psABI TLS relaxation verified byte-for-byte against both captures.
         require(type(offset) is int and type(width) is int and width == 4
-                and kind in (2, 4, 9, 19, 22, 41, 42) and type(row['addend']) is int,
-                'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TLS-relaxed fields are supported')
+                and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
+                'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TLS fields are supported')
         field = set(range(offset, offset + width))
+        if kind == 23:
+            check_tpoff32(source, target, offset, row)
         if kind in (19, 22):
             require('relaxation' in row and type(row['relaxation']) is str and row['relaxation'] in TLS_RELAXATIONS,
                     'TLSGD/GOTTPOFF sites require a named psABI TLS relaxation')

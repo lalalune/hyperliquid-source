@@ -1,0 +1,107 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline Bash replay in README.md, Python 3.14.10 on Linux x86-64
+python3 -B -m pytest -q --tb=short "${tests[@]}"
+Base 528b97fb308e0010576f38f72b235d953ae0ab74 with the same 50 tests, then direct python3 -B "$f" for 19 scripts
+........................................................................ [ 19%]
+..........................................................F............. [ 39%]
+.........F...............................F.............................. [ 59%]
+........................................................................ [ 79%]
+.........................F.............................................. [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_release_updates_weak_half_after_destroy _________________
+tests/test_derived_destructor_55970_115.py:164: in test_release_updates_weak_half_after_destroy
+    assert ref.weak == (before - 1) & 0xFFFFFFFF
+E   assert 0 == ((0 - 1) & 4294967295)
+E    +  where 0 = <derived_destructor_55970_115.Ref object at 0x7f320f5eb850>.weak
+_________________ test_zero_map_address_skips_array_and_count __________________
+tests/test_composite_teardown_5a350_115.py:226: in test_zero_map_address_skips_array_and_count
+    assert destruct(holder) == [("return",)]
+           ^^^^^^^^^^^^^^^^
+tools/composite_teardown_5a350_115.py:179: in destruct
+    chunk_addr = holder.chunk_ptrs[(cursor - chunk_begin) // 8]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+____________________ test_qword_sum_wraps_before_entry_test ____________________
+tests/test_destructor_chain_519d0_115.py:215: in test_qword_sum_wraps_before_entry_test
+    assert destroy_chain(obj) == [
+           ^^^^^^^^^^^^^^^^^^
+tools/destructor_chain_519d0_115.py:119: in destroy_chain
+    raise ValueError("first-chunk walk past the chunk")
+E   ValueError: first-chunk walk past the chunk
+_____________ test_null_qword_skips_capacity_end_at_all_four_tests _____________
+tests/test_record_string_vector_triple_5ae50_115.py:150: in test_null_qword_skips_capacity_end_at_all_four_tests
+    assert destroy({"records": [], "begin": null}) == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/record_string_vector_triple_5ae50_115.py:89: in destroy
+    events.append(("free_span", _span(holder["begin"], holder["cap"])))
+                                                       ^^^^^^^^^^^^^
+E   KeyError: 'cap'
+=========================== short test summary info ============================
+FAILED tests/test_derived_destructor_55970_115.py::test_release_updates_weak_half_after_destroy
+FAILED tests/test_composite_teardown_5a350_115.py::test_zero_map_address_skips_array_and_count
+FAILED tests/test_destructor_chain_519d0_115.py::test_qword_sum_wraps_before_entry_test
+FAILED tests/test_record_string_vector_triple_5ae50_115.py::test_null_qword_skips_capacity_end_at_all_four_tests
+4 failed, 358 passed in 0.97s
+Traceback (most recent call last):
+  File "tests/test_destructor_chain_519d0_115.py", line 239, in <module>
+    main()
+    ~~~~^^
+  File "tests/test_destructor_chain_519d0_115.py", line 234, in main
+    test_qword_sum_wraps_before_entry_test()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "tests/test_destructor_chain_519d0_115.py", line 215, in test_qword_sum_wraps_before_entry_test
+    assert destroy_chain(obj) == [
+           ~~~~~~~~~~~~~^^^^^
+  File "tools/destructor_chain_519d0_115.py", line 119, in destroy_chain
+    raise ValueError("first-chunk walk past the chunk")
+ValueError: first-chunk walk past the chunk
+Traceback (most recent call last):
+  File "tests/test_composite_destructor_50de0_115.py", line 219, in <module>
+    main()
+    ~~~~^^
+  File "tests/test_composite_destructor_50de0_115.py", line 209, in main
+    check(destroy_composite(CompositeObject(
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        "wrap", ptr_first_count=(1 << 64) - 1, ptr_second=["unread"])) == [
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/composite_destructor_50de0_115.py", line 238, in destroy_composite
+    for pointer in _walk(obj.ptr_first, obj.ptr_second,
+                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         ptr_first_count, "pointer vector"):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/composite_destructor_50de0_115.py", line 187, in _walk
+    raise DestructorError(
+        "%s walk index %d past first chunk" % (label, i))
+composite_destructor_50de0_115.DestructorError: pointer vector walk index 0 past first chunk
+Updated modules, same cases
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+362 passed in 8.07s
+passed test_count_range_destroy_115 27 checks pass
+passed test_string_dispose_50740_115 13 checks pass
+passed test_string_dispose_4_115 13 checks pass
+passed test_string_dispose_10_115 13 checks pass
+passed test_record_teardown_509c0_115 15 checks pass
+passed test_destructor_5d55110_115 checks pass: 15
+passed test_destructor_5d5e5d0_115 checks pass (21 checks)
+passed test_two_tree_destructor_115 checks pass (20 checks)
+passed test_vector_destructor_115 checks pass (17)
+passed test_composite_teardown_51010_115 33 checks pass
+passed test_destructor_chain_519d0_115 32 checks pass
+passed test_object_release_51c70_115 21 checks pass
+passed test_list_tree_teardown_115 15 checks passed
+passed test_tree_teardown_48str_115 21 checks pass
+passed test_teardown_pair_115 14 model checks passed
+passed test_composite_destructor_50de0_115 25 checks pass
+passed test_recursive_teardown_115 aises
+ok - test_packet_records
+ok - test_node_pointers_read_at_qword_width
+11 tests passed
+passed test_tree_teardown_58_115 14 checks pass
+passed test_tree_teardown_hook_115 29 checks pass
+scripts 19 failed invocations 0

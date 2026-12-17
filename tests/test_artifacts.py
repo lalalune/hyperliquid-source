@@ -111,6 +111,26 @@ class ArtifactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.load_manifest(self.root)
 
+    def test_manifest_escaping_path_rejected(self):
+        sha = self.item['sha256']
+        for bad in ('../outside.bin', '/tmp/outside.bin', 'bin/../../outside.bin'):
+            self.write_manifest(
+                '{"signing_fingerprint": "X", "files": ['
+                f'{{"path": "{bad}", "size": 4, "sha256": "{sha}"}}]}}')
+            with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+                a.load_manifest(self.root)
+
+    def test_fetch_escaping_path_writes_nothing_outside_root(self):
+        source = self.root / 'source'
+        source.write_bytes(b'good')
+        outside = self.root.parent / f'escape-{self.root.name}.bin'
+        self.addCleanup(outside.unlink, missing_ok=True)
+        for bad in (f'../{outside.name}', str(outside)):
+            item = dict(self.item, path=bad, recovery_url=source.as_uri())
+            with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+                a.fetch_one(self.root, item)
+            self.assertFalse(outside.exists())
+
     def test_manifest_loads_and_item_lookup(self):
         sha = self.item['sha256']
         self.write_manifest(

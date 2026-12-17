@@ -87,3 +87,13 @@ def test_oversize_sso_produced_is_rejected():
         pass
     else:
         raise AssertionError("expected a precondition failure")
+
+
+def test_capacities_read_at_qword_width():
+    dest, frees = refresh_string_field(
+        heap(b"old", (1 << 64) + 7), heap(b"v", (1 << 64) + 16))
+    assert frees == [("old", 8)]
+    assert dest["capacity"] == 16
+    dest, frees = refresh_string_field(
+        heap(b"old", -1), heap(b"v", 16))
+    assert frees == [("old", 0)]

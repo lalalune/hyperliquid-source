@@ -23,8 +23,12 @@ After the produce call the out pair's second element is freed with
 delete[] when non-null, and the aux value becomes node +0x30.
 
 Mutex entry: flag != 0 calls 0x606ca40 on holder +0x700, flag == 0
-calls 0x60d5390 on the same object. If holder +0xc98 is zero the
-node is destroyed through its vtable slot 0x20 (relocation value
+calls 0x60d5390 on the same object. Only the flag's low byte is
+tested (``mov %edx,%r12d`` at 0x5d5463d, ``test %r12b,%r12b`` at
+0x5d54718 and 0x5d547b4), so a flag of 0x100 takes the flag-clear
+arm on every path, including the release gate. If holder +0xc98
+is zero the node
+is destroyed through its vtable slot 0x20 (relocation value
 0x5d54f30) and NULL is returned; on that path the flag != 0 case
 first calls 0x60d52f0 (release), while the flag == 0 case destroys
 directly with no release call. That asymmetry is literal.
@@ -38,7 +42,8 @@ Node layout: +0x00 vptr 0x64c92d0, +0x10 = 1, +0x18 =
 holder +0x11e0, +0x20 = [holder +0x11f8] (anchor tail), +0x28 =
 holder +0x11e0, +0x30 = aux, +0x38 = -1, +0x40 = esi byte.
 Splice (literal): [tail + 0x20] = node, [tail + 0x18] = node,
-holder +0x1228 count += 1. On success with flag != 0 the routine
+holder +0x1228 count += 1 (``addq`` at 0x5d547ac, wrapping at
+64 bits). On success with flag != 0 the routine
 calls 0x60d52f0 (release) and returns the node; with flag == 0 it
 returns the node with no release call.
 """
@@ -50,6 +55,21 @@ MUTEX_OFFSET = 0x700
 COUNT_OFFSET = 0x1228
 GLOBAL_SLOT_ADDR = 0x64ED3E8
 GLOBAL_SLOT480_ADDR = 0x64ED550
+MASK64 = (1 << 64) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK64
 
 
 class Node:
@@ -93,12 +113,22 @@ class Holder:
         self.destroyed = []
 
 
+def _slot_eq(a, b):
+    # Slot values are qwords at node +0xc0; opaque non-integer
+    # stand-ins compare by identity/equality as before.
+        if isinstance(a, bool) or isinstance(b, bool):
+            raise ValueError("slot value must be an exact integer")
+        if isinstance(a, int) and isinstance(b, int):
+            return a & MASK64 == b & MASK64
+        return a == b
+
+
 def walk_chain(head, global_slot):
     """Return the chain node whose handler the routine calls."""
     node = head
     prev = global_slot
     for i in range(5):
-        if i == 4 or node.slot_id != prev:
+        if i == 4 or not _slot_eq(node.slot_id, prev):
             return node
         prev = node.slot_id
         node = node.next
@@ -116,6 +146,7 @@ def link_node(holder, byte_arg, flag):
     node = Node()
     node.vptr = VPTR
     node.f10 = 1
+    flag = _byte(flag, "flag byte")
     if flag != 0:
         holder.mutex_calls.append(("acquire_606ca40", MUTEX_OFFSET))
     else:
@@ -125,22 +156,28 @@ def link_node(holder, byte_arg, flag):
             holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
         holder.destroyed.append(node)
         return None
-    if holder.slot480_value != holder.slot480_global:
+    if not _slot_eq(holder.slot480_value, holder.slot480_global):
         node.f08 = holder.slot480_fn(holder)
     elif holder.flag_17b2_zero:
         node.f08 = holder.obj68_120
     else:
         node.f08 = holder.obj68_108
     tail = holder.anchor_tail
-    node.f18 = holder.anchor_addr
+    # Anchor address is stored as a qword.
+    if isinstance(holder.anchor_addr, bool):
+        raise ValueError("anchor address must be an exact integer")
+    anchor = holder.anchor_addr & MASK64 \
+        if isinstance(holder.anchor_addr, int) \
+        else holder.anchor_addr
+    node.f18 = anchor
     node.f20 = tail
-    node.f28 = holder.anchor_addr
+    node.f28 = anchor
     node.f30 = aux[0]
     node.f38 = -1
-    node.f40 = byte_arg & 0xFF
+    node.f40 = _byte(byte_arg, "byte argument")
     tail.f20 = node
     tail.f18 = node
-    holder.count += 1
+    holder.count = (_qword(holder.count, "holder count") + 1) & MASK64
     if flag != 0:
         holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
     return node

@@ -74,6 +74,20 @@ K_OK = 0
 K_NOT_FOUND = 1
 K_NOT_SUPPORTED = 3
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
+
+
+def _byte(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & 0xFF
+
 
 class Status:
     """A 16-byte Status: code + message."""
@@ -121,7 +135,7 @@ class ROT13BlockCipher:
 
     def __init__(self, block_size):
         self.vtable = VT_ROT13
-        self.block_size = block_size  # stored at +0x20 (8-byte store)
+        self.block_size = _qword(block_size, "block_size")  # +0x20, 8-byte store
         self.groups_registered = []
 
     def register_group(self, name, options_map):
@@ -151,6 +165,7 @@ def dispatch(name, block_size, holder):
     """
     if not holder.cipher.is_null():
         return (Status(K_NOT_SUPPORTED, GATE_MESSAGE), "gate-error")
+    block_size = _qword(block_size, "block_size")
     if name == "ROT13":
         cipher = ROT13BlockCipher(block_size)
         cipher.register_group(GROUP_NAME, MAP_BLOCK)
@@ -209,6 +224,7 @@ def dispatcher_factory_tail(code, opts_byte_01):
     "null-configure" when a code-0 result falls through to 0x609e2d0,
     and "propagate" otherwise.
     """
+    opts_byte_01 = _byte(opts_byte_01, "opts_byte_01")
     if opts_byte_01 != 0 and code == 3:
         return "swallow-to-ok"
     if opts_byte_01 == 0 and code == 0:
@@ -222,7 +238,10 @@ def wrapper_id_guard(rcx_count, rcx_name_starts_with_id, r8_plus_0x08):
     Returns "clear" when rcx+0x08 == 2, the rcx name starts with "id"
     (0x6469) and r8+0x08 == 0; otherwise "forward" to the dispatcher.
     """
-    if (rcx_count == 2 and rcx_name_starts_with_id
-            and r8_plus_0x08 == 0):
+    if _qword(rcx_count, "rcx_count") != 2:
+        return "forward"
+    if not rcx_name_starts_with_id:
+        return "forward"
+    if _qword(r8_plus_0x08, "r8_plus_0x08") == 0:
         return "clear"
     return "forward"

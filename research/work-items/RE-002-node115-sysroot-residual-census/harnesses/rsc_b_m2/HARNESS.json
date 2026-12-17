@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_m2",
+ "bin_crate": "hl_rsc_b_m2_bin",
+ "harness_crates": [
+  "hl_rsc_b_m2_lib",
+  "hl_rsc_b_m2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc_b_m2_lib",
+ "global_allocator": "hl_rsc_b_m2_lib",
+ "description": "Partition B: BTreeMap insert/remove over the primitive-array layouts of residual #115 insert_recursing FDEs plus nested BTreeMap<K, BTreeMap<K2, V2>> / BTreeMap<K, BTreeSet<K2>> drop glue, with #[global_allocator] Jemalloc in the library crate (allocator visible during the library's pre-link optimisation); this placement reproduces a remove-path BalancingContext::bulk_steal_right that the bin-allocator harnesses do not. codegen-units = 2 for the library. (Build minutes are unloaded estimates; on a load-80 machine the jemalloc-sys C build dominates, up to ~50 min wall.)",
+ "build_minutes": 6
+}

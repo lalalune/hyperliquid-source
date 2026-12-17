@@ -1,0 +1,56 @@
+Native archives reused in both runs
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/libsnappy.a
+Separate explicit ReadOptions trial, excluded
+   Compiling native-block-reads v0.1.0 (./research/work-items/RE-009-node115-native-block-reads)
+    Finished `release` profile [optimized] target(s) in 12.86s
+12 native points and 1728 scans agreed with the ordered fixture
+malformed suffixes and values, inclusive endpoints, pin lifetime and overwrite passed
+0000000000170c70 00000000000004aa t native_block_reads::scan
+0000000000171120 000000000000008f t native_block_reads::point
+0000000000171430 000000000000005d t core::ptr::drop_in_place<rocksdb::db_options::ReadOptions>
+0000000000172850 000000000000003a t core::ptr::drop_in_place<rocksdb::db_options::ReadOptions>
+0000000000174440 000000000000005d t core::ptr::drop_in_place<rocksdb::db_options::ReadOptions>
+0000000000174550 00000000000001f2 t rocksdb::db::DBCommon<T,D>::get_pinned
+0000000000211630 00000000000001c9 T rocksdb_get_pinned
+1069 4 -4 0x0 _ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h597aa828d89efbfdE.llvm.137738537875
+_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h597aa828d89efbfdE 93
+_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h597aa828d89efbfdE.llvm.13773853787503722221 58
+_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h597aa828d89efbfdE.llvm.8830080526372902533 93
+486 4 -4 0x0 _ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h597aa828d89efbfdE.llvm.883008052637
+Final offline release build and verification j
+   Compiling native-block-reads v0.1.0 (./research/work-items/RE-009-node115-native-block-reads)
+    Finished `release` profile [optimized] target(s) in 16.54s
+12 native points and 1728 scans agreed with the ordered fixture
+malformed suffixes and values, inclusive endpoints, pin lifetime and overwrite passed
+0000000000170660 00000000000004aa t native_block_reads::scan
+0000000000170b10 000000000000008f t native_block_reads::point
+0000000000173ea0 000000000000005d t core::ptr::drop_in_place<rocksdb::db_options::ReadOptions>
+00000000001740b0 00000000000001f2 t rocksdb::db::DBCommon<T,D>::get_pinned
+0000000000211030 00000000000001c9 T rocksdb_get_pinned
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2698f40 143 394 None
+0x2698000 1194 1484 None
+0x2a0d810 498 576 None
+0x29edc80 93 93 81
+0x26ac0f0 103 103 87
+0x2437f20 93 93 81
+33 rejected operand mutations and three rejected entry changes
+Final offline release build and verification k
+   Compiling native-block-reads v0.1.0 (./research/work-items/RE-009-node115-native-block-reads)
+    Finished `release` profile [optimized] target(s) in 12.05s
+12 native points and 1728 scans agreed with the ordered fixture
+malformed suffixes and values, inclusive endpoints, pin lifetime and overwrite passed
+0000000000170660 00000000000004aa t native_block_reads::scan
+0000000000170b10 000000000000008f t native_block_reads::point
+0000000000173ea0 000000000000005d t core::ptr::drop_in_place<rocksdb::db_options::ReadOptions>
+00000000001740b0 00000000000001f2 t rocksdb::db::DBCommon<T,D>::get_pinned
+0000000000211030 00000000000001c9 T rocksdb_get_pinned
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2698f40 143 394 None
+0x2698000 1194 1484 None
+0x2a0d810 498 576 None
+0x29edc80 93 93 81
+0x26ac0f0 103 103 87
+0x2437f20 93 93 81
+33 rejected operand mutations and three rejected entry changes

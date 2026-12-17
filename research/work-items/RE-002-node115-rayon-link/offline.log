@@ -1,0 +1,48 @@
+Initial control build
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.18
+   Compiling rayon-core v1.12.1
+   Compiling crossbeam-deque v0.8.5
+   Compiling either v1.19.0
+   Compiling rayon v1.10.0
+   Compiling rayonguard v0.0.0 (research/work-items/RE-002-node115-rayon-link/probe)
+    Finished `release` profile [optimized] target(s) in 2m 48s
+First build with matched epoch source coordinates and retained control
+    Updating crossbeam-epoch v0.9.18 -> v0.9.20
+      Adding rayonepoch v0.0.0 (research/work-items/RE-002-node115-rayon-link/probe)
+note: pass `--verbose` to see 2 unchanged dependencies behind latest
+   Compiling crossbeam-epoch v0.9.20
+   Compiling crossbeam-deque v0.8.5
+   Compiling rayon-core v1.12.1
+   Compiling rayon v1.10.0
+   Compiling rayonepoch v0.0.0 (research/work-items/RE-002-node115-rayon-link/probe)
+    Finished `release` profile [optimized] target(s) in 42.58s
+   Compiling rayonguard v0.0.0 (research/work-items/RE-002-node115-rayon-link/earlier)
+    Finished `release` profile [optimized] target(s) in 23.96s
+Second build
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.20
+   Compiling rayon-core v1.12.1
+   Compiling crossbeam-deque v0.8.5
+   Compiling either v1.19.0
+   Compiling rayon v1.10.0
+   Compiling rayonepoch v0.0.0 (research/work-items/RE-002-node115-rayon-link/probe)
+    Finished `release` profile [optimized] target(s) in 16.87s
+   Compiling crossbeam-epoch v0.9.18
+   Compiling crossbeam-deque v0.8.5
+   Compiling rayon-core v1.12.1
+   Compiling rayon v1.10.0
+   Compiling rayonguard v0.0.0 (research/work-items/RE-002-node115-rayon-link/earlier)
+    Finished `release` profile [optimized] target(s) in 18.71s
+First replay
+074c437082ede2e88efcff2e6764330de249fa3168d40a1f0116b3fa48cd5dfd linked-code.bin
+9d41870f1983264bfccaba685c26fec6a26920817671a7a632bc2bdfac10712c jump-table.bin
+9b2bc71a17e432edbeac097d8a4ac7a3de8274d8a0bf27b46d29961ccd2d94e0 trial-hashes.bin
+84e78a088cc8c4e1b5e2253ddffdc3ce49d18a7d74eb4c3d510e92b0892dccdf linked-text.bin
+e9a75e9ef6e2232b6618fe48a12f8626064fcb658221105e3b79d933f0cbfeee linked-comparison.json
+Second replay
+074c437082ede2e88efcff2e6764330de249fa3168d40a1f0116b3fa48cd5dfd linked-code.bin
+9d41870f1983264bfccaba685c26fec6a26920817671a7a632bc2bdfac10712c jump-table.bin
+9b2bc71a17e432edbeac097d8a4ac7a3de8274d8a0bf27b46d29961ccd2d94e0 trial-hashes.bin
+84e78a088cc8c4e1b5e2253ddffdc3ce49d18a7d74eb4c3d510e92b0892dccdf linked-text.bin
+e9a75e9ef6e2232b6618fe48a12f8626064fcb658221105e3b79d933f0cbfeee linked-comparison.json

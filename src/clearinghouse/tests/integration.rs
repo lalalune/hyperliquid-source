@@ -832,3 +832,36 @@ fn spot_clearinghouse_pro_rata_distribution_balance_and_fill_deltas_match_node11
     assert_eq!(acc.quote_debit, 1_017);
     assert_eq!(acc.base_debit, 3_010);
 }
+
+// Regression test for the round-11 clamp-boundary fix in
+// src/clearinghouse/src/liquidation.rs::finite_clamp_i64.
+//
+// RE-007: only values ABOVE 0x43dfffffffffffff (2^63 - 1024) saturate to
+// i64::MAX; the boundary value itself truncates (cf. node115-assets
+// scale_nonneg_i64_by_f64_clamped, which uses strict `>`, and
+// node115-clearinghouse-ntl-ratio ratio_to_i64).
+// Before the fix this test fails: allocated_margin is i64::MAX,
+// liquidation_pnl is 9_223_372_036_853_775_807, remaining is 0.
+// After the fix it passes: allocated_margin is 2^63 - 1024,
+// liquidation_pnl is 2^63 - 1024 - 1_000_000, remaining is 1_023.
+#[test]
+fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
+    use clearinghouse::liquidation::backstop_liquidate_position_allocation;
+
+    let oracles = [1_000_000i64];
+    let mut remaining = i64::MAX;
+    let a = backstop_liquidate_position_allocation(
+        0,
+        1,
+        &oracles,
+        1_000_000,
+        9_223_372_036_854_774_784,
+        &mut remaining,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(a.allocated_margin, 9_223_372_036_854_774_784);
+    assert_eq!(a.liquidation_pnl, 9_223_372_036_853_774_784);
+    assert_eq!(remaining, 1_023);
+    assert!(!a.saturated);
+}

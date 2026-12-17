@@ -1,0 +1,60 @@
+RE-010-node115-action-public-recovery a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bash research/work-items/RE-010-node115-action-public-recovery/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.77s
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 0.12s
+python3 -B -m unittest tests.test_first_party_byte_census_115 -v
+AssertionError: 4908 != 4907
+Ran 3 tests in 9.218s
+FAILED (failures=1)
+python3 -B research/work-items/RE-010-node115-action-public-recovery/linked.py
+python3 -B research/work-items/RE-010-node115-action-public-recovery/traces.py
+python3 -B -m unittest tests.test_first_party_byte_census_115 tests.test_action_wire_closure_115 tests.test_wave20_consolidation_115 -v
+RE-010-node115-action-public-recovery a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json 1ca1b019a4bff1c46dd41ce6278763627bb14c1f4590ad1214c626ad1fa1dd0c
+rebuilt.hex 5dadceb58bd03392925c7f055056019ec0972626a9b4288f923430d297c7caff
+0x1536a90 1183 / 1247 raw, 1183 / 1183 unmasked, 16 fields, 0 LSDA bytes
+0x5c4dfd0 109 / 137 raw, 101 / 101 unmasked, 9 fields, 0 LSDA bytes
+0x5c4de70 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+0x1536fe0 39 / 51 raw, 39 / 39 unmasked, 3 fields, 0 LSDA bytes
+0x1534050 39 / 51 raw, 39 / 39 unmasked, 3 fields, 0 LSDA bytes
+0x14cca30 37 / 45 raw, 37 / 37 unmasked, 2 fields, 0 LSDA bytes
+0x14cc260 135 / 158 raw, 134 / 134 unmasked, 6 fields, 28 LSDA bytes
+0x14cb6f0 57 / 72 raw, 56 / 56 unmasked, 4 fields, 12 LSDA bytes
+0x14cb580 8 / 12 raw, 8 / 8 unmasked, 1 fields, 0 LSDA bytes
+0x14cb9b0 7 / 11 raw, 7 / 7 unmasked, 1 fields, 0 LSDA bytes
+0x14cbbd0 29 / 33 raw, 29 / 29 unmasked, 1 fields, 0 LSDA bytes
+Two links, three action references, all 29 table entries and two previous error methods
+Rejected 13 opcode mutations, 51 shifted destinations and 29 altered jump entries
+Downcast data {'source_type_id': 'a231687f4efb29d3835597cbad169b94', 'target_type_id': '59f4401a15bbd3031742ef9198fb7558', 'equal': False}
+RE-010-node115-action-public-recovery a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+290 public inputs, 870 static traces, all 256 recovery bytes
+241 addresses, 18 curve errors, 31 invalid recovery IDs
+recovery.tsv 2cb75ebdae4ded36d5d030f22e8c8de1767ccaf69c6cbfad02a38e83a071a8e3
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_manifest_sha256_and_no_pycache (tests.test_action_wire_closure_115.TestActionWireClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_wire_closure_115.TestActionWireClosure115.test_verify_self_test_and_summary_counts) ... ok
+test_manifest (tests.test_wave20_consolidation_115.Wave20Consolidation115.test_manifest) ... ok
+test_reinjected_duplicate_is_rejected (tests.test_wave20_consolidation_115.Wave20Consolidation115.test_reinjected_duplicate_is_rejected) ... ok
+test_skipped_duplicates_match_kept_copy (tests.test_wave20_consolidation_115.Wave20Consolidation115.test_skipped_duplicates_match_kept_copy) ... ok
+test_totals_and_skips (tests.test_wave20_consolidation_115.Wave20Consolidation115.test_totals_and_skips) ... ok
+test_verify_passes (tests.test_wave20_consolidation_115.Wave20Consolidation115.test_verify_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 25.547s
+
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
++ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test action_signing
+     Running tests/action_signing.rs (work/action-wire-115/isolated/debug/deps/action_signing-f81ec0818d4b28e7)
+
+running 2 tests
+test recovery_uses_the_action_digest_and_native_scalar_order ... ok
+test public_recovery_vectors_cover_every_v_and_curve_failure_stage ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

@@ -40,6 +40,16 @@ begin is null while elements are present; the binary would
 dereference or loop on such inputs instead.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
 TREE_OFFSETS = (0x318, 0x2E8)
 STRINGS_AFTER_TREES = (0x2B8, 0x298, 0x278, 0x258, 0x238, 0x218,
@@ -54,15 +64,17 @@ class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
     def __init__(self, kind, capacity=0):
-        if kind not in ("inline", "heap"):
+        if type(kind) is not str or kind not in ("inline", "heap"):
             raise ValueError("bad string kind %r" % (kind,))
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
+        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
+            raise ValueError("bad string kind %r" % (self.kind,))
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword("capacity", self.capacity) + 1) & MASK64
 
 
 class Node:
@@ -76,10 +88,51 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
+def _check_string(field):
+    if type(field) is not StringField:
+        raise ValueError("bad string field %r" % (field,))
+    field.delete_size()
+
+
+def _check_list(head, seen):
+    node = head
+    while node is not None:
+        if type(node) is not Node:
+            raise ValueError("dangling node reference")
+        if id(node) in seen:
+            raise ValueError("cyclic tree at node %r" % (node.label,))
+        if type(node.label) is not str:
+            raise ValueError("node label must be a string")
+        seen.add(id(node))
+        _check_list(node.child, seen)
+        _check_string(node.str_b)
+        _check_string(node.str_a)
+        node = node.next
+
+
+def _check_element(element, seen):
+    if (type(element) is not dict or any(type(k) is not str for k in element)
+            or set(element) != {"trees", "strings"}):
+        raise ValueError("element must carry 'trees' and 'strings'")
+    if type(element["trees"]) is not dict or \
+            set(element["trees"]) != set(TREE_OFFSETS) or \
+            any(type(offset) is not int for offset in element["trees"]):
+        raise ValueError("trees must carry exactly the two tree fields")
+    if type(element["strings"]) is not dict or \
+            set(element["strings"]) != set(STRING_OFFSETS) or \
+            any(type(offset) is not int for offset in element["strings"]):
+        raise ValueError("strings must carry exactly the eighteen "
+                         "string fields")
+    for offset in STRING_OFFSETS:
+        _check_string(element["strings"][offset])
+    for offset in TREE_OFFSETS:
+        _check_list(element["trees"][offset], seen)
+
+
 def _destroy_list(head, deletes, seen):
     node = head
     while node is not None:
-        if not isinstance(node, Node):
+        if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
             raise ValueError("cyclic tree at node %r" % (node.label,))
@@ -96,17 +149,6 @@ def _destroy_list(head, deletes, seen):
 
 
 def _destroy_element(element, deletes, seen):
-    if not isinstance(element, dict) or "trees" not in element \
-            or "strings" not in element:
-        raise ValueError("element must carry 'trees' and 'strings'")
-    for offset in TREE_OFFSETS:
-        if offset not in element["trees"]:
-            raise ValueError("missing tree field %#x" % offset)
-    for offset in STRING_OFFSETS:
-        if offset not in element["strings"]:
-            raise ValueError("missing string field %#x" % offset)
-        if not isinstance(element["strings"][offset], StringField):
-            raise ValueError("bad string field %#x" % offset)
     for offset in STRINGS_BEFORE_TREES:
         size = element["strings"][offset].delete_size()
         if size is not None:
@@ -127,24 +169,29 @@ def destroy_vector(vector):
     capacity_end - begin byte count; required when begin is
     present, ignored when it is not). The input is not mutated.
     """
-    if not isinstance(vector, dict) or "begin_present" not in vector \
-            or "elements" not in vector or "capacity_bytes" not in vector:
+    if (type(vector) is not dict or any(type(k) is not str for k in vector)
+            or set(vector) != {"begin_present", "elements", "capacity_bytes"}):
         raise ValueError("vector must carry 'begin_present', "
                          "'elements' and 'capacity_bytes'")
     elements = vector["elements"]
-    if not isinstance(elements, list):
+    if type(elements) is not list:
         raise ValueError("elements must be a list")
+    if type(vector["begin_present"]) is not bool:
+        raise ValueError("begin presence must be an exact bool")
     if not vector["begin_present"]:
         if elements:
             raise ValueError("null begin with a nonzero range")
         return []
-    if not isinstance(vector["capacity_bytes"], int) \
-            or vector["capacity_bytes"] < len(elements) * ELEMENT_STRIDE:
+    capacity_bytes = _qword("capacity_bytes", vector["capacity_bytes"])
+    if capacity_bytes < len(elements) * ELEMENT_STRIDE:
         raise ValueError("bad capacity_bytes %r"
                          % (vector["capacity_bytes"],))
+    seen = set()
+    for element in elements:
+        _check_element(element, seen)
     deletes = []
     seen = set()
     for element in elements:
         _destroy_element(element, deletes, seen)
-    deletes.append(("delete-storage", vector["capacity_bytes"]))
+    deletes.append(("delete-storage", capacity_bytes))
     return deletes

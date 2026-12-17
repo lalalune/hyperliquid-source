@@ -109,10 +109,20 @@ class DelimitedKeyParseTests(unittest.TestCase):
             parse_delimited_key(None, 0)
         with self.assertRaises(TypeError):
             parse_delimited_key("12#k", "0")
-        with self.assertRaises(ValueError):
-            parse_delimited_key("12#k", -1)
-        with self.assertRaises(ValueError):
-            parse_delimited_key("12#k", 1 << 64)
+        # Bound is read at qword width: 2**64+5 is bound 5 and
+        # -1 is u64 max, so 12 passes the first, not the second.
+        self.assertEqual(parse_delimited_key("12#k", (1 << 64) + 5),
+                         (12, "k"))
+        self.assertEqual(parse_delimited_key("12#k", -1),
+                         (0xFFFFFFFFFFFFFFFF, ""))
+
+    def test_extract_suffix_pos_exact(self):
+        self.assertEqual(_extract_suffix("abcd", 2), "cd")
+        for bad in (True, 1.0, -1, "2"):
+            with self.assertRaises(ValueError):
+                _extract_suffix("abcd", bad)
+        with self.assertRaises(TypeError):
+            _parse_prefix_number(b"12")
 
 
 if __name__ == "__main__":

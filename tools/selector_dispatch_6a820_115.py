@@ -8,7 +8,7 @@ the range: 1 means some file overlaps, 0 means none does (one arm-B
 sub-case returns the flag itself, see below).
 
 Native arguments, mirrored here:
-  flag     -- esi: 0 selects the linear-scan arm; any nonzero value
+  flag     -- sil: 0 selects the linear-scan arm; any nonzero value
               selects the find arm.
   count    -- the qword at brief+0 (re-read at every loop bound check
               in the native code; the model treats it as stable across
@@ -44,7 +44,7 @@ Raises LengthError when the key builder's capacity guard trips
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
-FOOTER_PACKED = (-8) & MASK64   # qword the caller stores at record+0x10
+FOOTER_PACKED = 0x00FFFFFFFFFFFFFF  # 0x5f6a951, stored at record+0x10
 FOOTER_TAG = 0x16               # byte the caller loads from rodata 0x9702ab
 STRING_MAX = 0x3FFFFFFFFFFFFFFF  # the builder's capacity constant
 
@@ -53,14 +53,31 @@ class LengthError(Exception):
     """The key builder's length guard tripped (native: length_error)."""
 
 
+def _exact(value, name, mask):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s must be an integer" % name)
+    return value & mask
+
+
 def user_slice(key):
     """(data, size) entry key -> compared slice (data, size - 8 wrapping)."""
     data, size = key
-    return (data, (size - 8) & MASK64)
+    # Entry key sizes are qwords (+0x38/+0x48).
+    return (data, (_exact(size, "entry key size", MASK64) - 8) & MASK64)
+
+
+def _slice(value):
+    if value is None:
+        return None
+    data, length = value
+    if isinstance(length, bool) or not isinstance(length, int):
+        raise ValueError("slice length must be an integer")
+    # Slice lengths are qwords.
+    return (data, length & MASK64)
 
 
 def _build(smallest):
-    data, length = smallest
+    data, length = _slice(smallest)
     if length > STRING_MAX:
         raise LengthError("slice length above builder capacity")
     if length > len(data):
@@ -75,17 +92,30 @@ def _build(smallest):
 class SelectorDispatch:
     def __init__(self, flag, count, entries, smallest, largest,
                  compare, find):
-        """flag: esi (0 or nonzero); count: brief+0 qword; entries: list
+        """flag: esi (low byte selects the arm); count: brief+0 qword; entries: list
         of ((a_data, a_size), (b_data, b_size)); smallest/largest:
         (data, length) slice values or None; compare: oracle(a, b)->int;
         find: oracle(built_bytes)->int."""
-        self.flag = flag & MASK32
+        # flag (esi) and count (the qword at brief+0) are read in
+        # run(), at dword/qword width respectively; storing them raw
+        # keeps construction from validating before the native read.
+        self.flag = flag
         self.count = count
         self.entries = list(entries)
+        # Slice lengths are read (and masked) only by the arm that
+        # actually reads each slice; storing them raw keeps a
+        # malformed length on an unread slice from raising here,
+        # matching the native read order.
         self.smallest = smallest
         self.largest = largest
         self.compare = compare
         self.find = find
+
+    def _compare(self, left, right):
+        # test eax and the sign-bit extraction at 0x5f6aa1d use
+        # the signed low dword of the comparator result.
+        result = _exact(self.compare(left, right), "compare result", MASK32)
+        return result - (1 << 32) if result & (1 << 31) else result
 
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
@@ -93,29 +123,32 @@ class SelectorDispatch:
         return self.entries[index]
 
     def _scan_arm(self):
-        # flag == 0; count > 0 already established by run().
+        # sil == 0; count > 0 already established by run().
         if self.smallest is None:
             return self._null_start_arm()
+        smallest = _slice(self.smallest)
         index = 0
         while True:
             key_a, key_b = self._entry(index)
-            if self.compare(self.smallest, user_slice(key_b)) <= 0:
+            if self._compare(smallest, user_slice(key_b)) <= 0:
                 if self.largest is None:
                     return 1
-                if self.compare(self.largest, user_slice(key_a)) >= 0:
+                if self._compare(_slice(self.largest),
+                                 user_slice(key_a)) >= 0:
                     return 1
             index += 1
             if index >= self.count:
                 return 0
 
     def _null_start_arm(self):
-        # flag == 0, count > 0, smallest is null.
+        # sil == 0, count > 0, smallest is null.
         if self.largest is None:
             return 1
+        largest = _slice(self.largest)
         index = 0
         while True:
             key_a, _key_b = self._entry(index)
-            if self.compare(self.largest, user_slice(key_a)) >= 0:
+            if self._compare(largest, user_slice(key_a)) >= 0:
                 return 1
             index += 1
             if index >= self.count:
@@ -126,18 +159,21 @@ class SelectorDispatch:
             index = 0
         else:
             built = _build(self.smallest)
-            index = self.find(built) & MASK32
+            index = _exact(self.find(built), "find result", MASK32)
+        self.count = _exact(self.count, "count", MASK64)
         if index >= self.count:
             return 0
         if self.largest is None:
             return self.flag
         key_a, _key_b = self._entry(index)
-        result = self.compare(self.largest, user_slice(key_a))
+        result = self._compare(_slice(self.largest), user_slice(key_a))
         return 1 if result >= 0 else 0
 
     def run(self):
-        if self.flag != 0:
+        self.flag = _exact(self.flag, "flag", MASK32)
+        if self.flag & 0xff:
             return self._find_arm()
+        self.count = _exact(self.count, "count", MASK64)
         if self.count == 0:
             return 0
         return self._scan_arm()

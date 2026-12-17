@@ -92,12 +92,15 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         dict with code, target, masked_p08 and status.
     """
     flag = _need(elt, FLAG_FIELD)
-    if flag != 0:
+    if flag & 0xFF != 0:
         return 0
-    p78 = _need(elt, P78_FIELD)
+    # cmpq $0x0,0x78(%rsi) at 0x5f771c0: p78 is a qword, so only
+    # its low 64 bits decide whether the attempt arm runs.
+    p78 = _need(elt, P78_FIELD) & MASK64
     if p78 != 0:
         return 0
     status, result = oracle(obj, elt)
+    status &= 0xFF  # status is a byte
     elt[FLAG_FIELD] = 1
     if status != 0:
         if error_calls is not None:
@@ -110,6 +113,16 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         return 0
     if result is None:
         return 0
-    for src, dst in COPY_FIELDS:
-        elt[dst] = _need(result, src)
+    # Read every copy source before writing any element field: a
+    # result missing a later source (the model-only
+    # missing-field guard) otherwise left the earlier fields
+    # already overwritten on an element whose flag is set, so the
+    # half-copied values
+    # stuck and no retry could repair them. Each copy is a qword
+    # mov (0x5f7722b..0x5f77260), so the stored value is the
+    # source's low 64 bits.
+    copies = [(_need(result, src) & MASK64, dst)
+              for src, dst in COPY_FIELDS]
+    for value, dst in copies:
+        elt[dst] = value
     return 1

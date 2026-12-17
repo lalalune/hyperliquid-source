@@ -140,6 +140,22 @@ def test_accumulator_frame_shape():
     return 3
 
 
+def test_native_width_exactness():
+    # data is a byte buffer: a list of ints must not decode as one,
+    # while bytearray/memoryview hash identically to bytes.
+    payload = bytes(range(256)) + b"seedless"
+    assert hash_seedless(bytearray(payload)) == hash_seedless(payload)
+    assert hash_seedless(memoryview(payload)) == hash_seedless(payload)
+    for fn in (lambda: hash_seedless(list(payload)),
+               lambda: final_acc(list(payload))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("list data not refused")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

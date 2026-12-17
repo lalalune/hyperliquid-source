@@ -1,0 +1,38 @@
+/var/cache/pacman/pkg/openssl-3.6.5-1-x86_64.pkg.tar.zst: OK
+gpgv: Signature made Tue Sep 29 09:03:19 2026 PDT
+gpgv:                using EDDSA key 3E80CA1A8B89F69CBA57D98A76A5EF9054449A5C
+gpgv: Good signature from "Pierre Schmitz <pierre@archlinux.org>"
+gpgv:                 aka "Pierre Schmitz <pierre@archlinux.de>"
+80d9b9534fdbdab12c29cb8c62887ede14bbb7112b93e838a63d6815400f5f0b  work/openssl36/usr/include/openssl/opensslv.h
+Build first connector probe
+   Compiling openssl-sys v0.9.109
+   Compiling openssl v0.10.73
+   Compiling native-tls v0.2.14
+   Compiling connprobe v0.0.0 (research/work-items/RE-002-node115-openssl-connector-link/probe)
+    Finished `release` profile [optimized] target(s) in 15.01s
+Build File and X509 probe
+   Compiling connprobe v0.0.0 (research/work-items/RE-002-node115-openssl-connector-link/probe)
+    Finished `release` profile [optimized] target(s) in 13.21s
+0a15cc38a77ac7760e89240f05814253bc029d8798f37b0c8bf6af776a78e1c8 linked-code.bin
+eaa3db9d8c1dfbd458ba0806274c434a7b5df74f5fac2405b4149cfddcb6c599 linked-text.bin
+f3c71bc7f5702e63800fda990026b761573757615fbf67e5d7d880cc55da2f94 jump-tables.bin
+976e8337d511cbb829dc856b78e6076df52d5c303aca47842e6af639873a6bfb linked-comparison.json
+Separate target directories
+   Compiling openssl-sys v0.9.109
+   Compiling openssl v0.10.73
+   Compiling native-tls v0.2.14
+   Compiling connprobe v0.0.0 (research/work-items/RE-002-node115-openssl-connector-link/probe)
+    Finished `release` profile [optimized] target(s) in 15.45s
+   Compiling connprobe v0.0.0 (research/work-items/RE-002-node115-openssl-connector-link/probe)
+    Finished `release` profile [optimized] target(s) in 10.32s
+0a15cc38a77ac7760e89240f05814253bc029d8798f37b0c8bf6af776a78e1c8 linked-code.bin
+eaa3db9d8c1dfbd458ba0806274c434a7b5df74f5fac2405b4149cfddcb6c599 linked-text.bin
+f3c71bc7f5702e63800fda990026b761573757615fbf67e5d7d880cc55da2f94 jump-tables.bin
+976e8337d511cbb829dc856b78e6076df52d5c303aca47842e6af639873a6bfb linked-comparison.json
+Check verifier and probe hashes
+40eca8d3f4b5eb9954918d465df09d24553835d013d42f484bf1a8f2e35d4f12  rebuild.py
+349afd1a5fd7c5bef9da6bc6413f282e2ca187da69b4afb36a8ecee4f786271b  compile.sh
+6f51183defe1bd839af35b6050dadfaefed7a36e418faa657d7170daf8099468  probe/Cargo.lock
+b6e62d2efcb693c298e833df74d82dd043cc767a8f671bb4572be85088548a77  probe/Cargo.toml
+7c049186f98f7472001211eec66911403b228a92434346645732ab2e4a962099  probe/src/main.rs
+acb06f229965d0882795e14361459f25e214f8cc1e017dbc7f8ab345ea915b1d  probe/src/bin/check509.rs

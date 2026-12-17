@@ -57,6 +57,39 @@ DELETE_CALLEE = 0x63F0D80
 FIRST_CHUNK_LIMIT = 8
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _chunk(name, value):
+    """Snapshot a chunk exactly: a list/tuple, never an alias.
+
+    A dict would alias to its keys, a string to its characters
+    and a set/generator to iteration order; only an exact
+    list/tuple spells the modelled qword array.
+    """
+    if value is None:
+        return []
+    if type(value) not in (list, tuple):
+        raise ValueError("%s is not a list/tuple: %r" % (name, value))
+    return list(value)
+
+
+def _identity(name, value):
+    """Read an identity token: None (null) or a non-empty string."""
+    if value is None:
+        return None
+    if type(value) is not str or not value:
+        raise ValueError("%s is not an identity: %r" % (name, value))
+    return value
+
+
 class CompositeObject:
     """The object destroyed by 0x5d519d0, as plain fields."""
 
@@ -71,9 +104,9 @@ class CompositeObject:
         # identities (None for a null pointer);
         # second_cap_size is +0x278 minus +0x268 in bytes,
         # used only when second_begin is not None.
-        self.first_chunk = list(first_chunk) if first_chunk is not None else []
+        self.first_chunk = _chunk("first_chunk", first_chunk)
         self.first_count = first_count
-        self.second_chunk = list(second_chunk) if second_chunk is not None else []
+        self.second_chunk = _chunk("second_chunk", second_chunk)
         self.second_begin = second_begin
         self.second_end = second_end
         self.second_cap_size = second_cap_size
@@ -87,41 +120,63 @@ def destroy_chain(obj):
     ("reset", field) and ("tail",) tuples, in binary order.
     A null object raises, matching the binary calling
     0x5d50de0 with rdi immediately and with no null check;
-    a negative first count, or an index walk that runs past
+    an index walk that runs past
     a modelled chunk, likewise raises instead of inventing
     a layout."""
     if obj is None:
         raise ValueError("null object")
-    if obj.first_count < 0:
-        raise ValueError("negative first count")
+    if type(obj) is not CompositeObject:
+        raise ValueError("object is not a CompositeObject: %r" % (obj,))
+    # Read each field once and validate everything the phases
+    # read before the first event or mutation, so a malformed
+    # later phase cannot leave a half-torn-down object. Fields
+    # a phase never reads stay unread: first_chunk under a zero
+    # total, chunk slots past the walk, and second_cap_size
+    # under a null begin pointer.
+    first_count = _qword("first_count", obj.first_count)
+    # The second chunk's length is always read: it is the
+    # (end - begin) / 8 term of the total, even when no
+    # second-chunk slot is visited.
+    second_chunk = _chunk("second_chunk", obj.second_chunk)
+    total = (first_count + len(second_chunk)) & MASK64
+    first_needed = min(total, FIRST_CHUNK_LIMIT)
+    second_needed = total - FIRST_CHUNK_LIMIT if total > FIRST_CHUNK_LIMIT else 0
+    elements = []
+    if first_needed:
+        first_chunk = _chunk("first_chunk", obj.first_chunk)
+        if first_needed > len(first_chunk):
+            raise ValueError("first-chunk walk past the chunk")
+        elements.extend(
+            _identity("first_chunk[%d]" % index, first_chunk[index])
+            for index in range(first_needed))
+    if second_needed > len(second_chunk):
+        raise ValueError("second-chunk walk past the chunk")
+    elements.extend(
+        _identity("second_chunk[%d]" % index, second_chunk[index])
+        for index in range(second_needed))
+    second_begin = _identity("second_begin", obj.second_begin)
+    second_end = _identity("second_end", obj.second_end)
+    second_cap_size = None
+    if second_begin is not None:
+        second_cap_size = _qword("second_cap_size", obj.second_cap_size)
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
     # Phase 2: pointer vector, index order, chunk rule literal.
-    total = obj.first_count + len(obj.second_chunk)
-    for index in range(total):
-        if index < FIRST_CHUNK_LIMIT:
-            if index >= len(obj.first_chunk):
-                raise ValueError("first-chunk walk past the chunk")
-            element = obj.first_chunk[index]
-        else:
-            second_index = index - FIRST_CHUNK_LIMIT
-            if second_index >= len(obj.second_chunk):
-                raise ValueError("second-chunk walk past the chunk")
-            element = obj.second_chunk[second_index]
+    for element in elements:
         if element is None:
             continue
         events.append(("destroy", element))
         events.append(("delete", element, ELEMENT_DELETE_SIZE))
     # Phase 3: field handling, in binary order.
-    if obj.first_count != 0:
+    if first_count != 0:
         obj.first_count = 0
         events.append(("zero", "first_count"))
-    if obj.second_end != obj.second_begin:
-        obj.second_end = obj.second_begin
+    if second_end != second_begin:
+        obj.second_end = second_begin
         events.append(("reset", "second_end"))
-    if obj.second_begin is not None:
-        events.append(("delete", "second_buffer", obj.second_cap_size))
+    if second_begin is not None:
+        events.append(("delete", "second_buffer", second_cap_size))
     # Phase 4: teardown tail jump.
     events.append(("tail",))
     return events

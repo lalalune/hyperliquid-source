@@ -118,8 +118,17 @@ def main():
                   "elements without a buffer raise")
     expect_raises(lambda: ReleaseObject("g", capacity_slots=1),
                   "capacity without a buffer raises")
-    expect_raises(lambda: ReleaseObject("g", capacity_slots=-1),
-                  "negative capacity raises")
+    expect_raises(lambda: ReleaseObject("g", capacity_slots=True),
+                  "bool capacity raises")
+    # capacity_slots is a qword: wide/negative values wrap on read.
+    wide = ReleaseObject("w", buffer="buf", capacity_slots=(1 << 64) + 2)
+    check(wide.capacity_slots == 2, "wide capacity reads at qword width")
+    check(release_object(wide) == [("delete_buffer", "buf", 16)],
+          "wide capacity delete size")
+    neg = ReleaseObject("n", buffer="buf", capacity_slots=-1)
+    check(release_object(neg) ==
+          [("delete_buffer", "buf", 0xFFFFFFFFFFFFFFF8)],
+          "negative capacity wraps at qword width")
 
     print("%d checks pass" % CHECKS[0])
 

@@ -1,0 +1,11 @@
+[workspace]
+members = ["hl_g2b_p", "hl_g2b_q", "hl_g2b_r", "hl_g2b_s", "hl_g2b_t", "hl_rsc4_glue2_b_bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_g2b_t]
+codegen-units = 1

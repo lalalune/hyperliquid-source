@@ -23,20 +23,39 @@ it does not change the groups, the slot, or the flag.
 MASK = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _u64(value):
-    return value & MASK
+    return _exact(value, "stamp") & MASK
+
+
+def _s32(value):
+    value = _exact(value, "count") & 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def has_zero_stamp(groups, count):
     """Predicate 0x5f6c4e0: 1 when any element in groups[0:count]
     has stamp 0, else 0. A non-positive count returns 0 without
     reading any group."""
+    count = _s32(count)
     if count <= 0:
         return False
     for group in groups[:count]:
         for stamp in group:
-            if stamp == 0:
+            if _u64(stamp) == 0:
                 return True
+    if len(groups) < count:
+        # The native predicate reads the first count groups; a model
+        # that supplies fewer is missing required values, so it must
+        # not silently answer for the prefix alone. A zero stamp in
+        # the supplied prefix still returns True above, matching the
+        # native short-circuit before the missing groups.
+        raise ValueError("fewer groups than count")
     return False
 
 
@@ -45,8 +64,15 @@ def max_stamp(groups, count):
     groups[0:count] under an unsigned compare, starting from 0,
     so an empty selection yields 0."""
     result = 0
+    count = _s32(count)
     if count <= 0:
         return 0
+    if len(groups) < count:
+        # The native maximum reads the first count groups; refusing a
+        # short supply matches apply_group_stamp and the sibling
+        # aggregate/distinct-sum models instead of silently taking
+        # the maximum of the supplied prefix.
+        raise ValueError("fewer groups than count")
     for group in groups[:count]:
         for stamp in group:
             stamp = _u64(stamp)
@@ -80,13 +106,19 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     path, previous slot value on the max path) is not a pinned
     part of this contract.
     """
+    count = _s32(count)
     if count < 0:
         raise ValueError("negative group count")
     if len(groups) < count:
         raise ValueError("fewer groups than count")
-    stamps = [[_u64(s) for s in group] for group in groups]
+    # Only groups[0:count] are read by the predicate, the maximum and
+    # the caller; groups beyond the count are carried through untouched
+    # instead of being masked (or crashing on a non-integer stamp the
+    # routine never reads).
+    stamps = ([[_u64(s) for s in group] for group in groups[:count]]
+              + list(groups[count:]))
     slot = 1  # entry xchg writes 1 to the slot
-    if flag_byte != 0:
+    if _exact(flag_byte, "flag byte") & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
     if has_zero_stamp(stamps, count):
         for gi in range(count - 1, 0, -1):

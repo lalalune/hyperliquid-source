@@ -125,6 +125,55 @@ class PredicateTests(unittest.TestCase):
             subject.lazy_materialize_predicate(
                 {}, e, lambda o, x: (0, {"f58": 1}))
 
+    def test_missing_copy_source_leaves_element_fields_untouched(self):
+        # A result missing a later copy source raises the model-only
+        # ValueError; the earlier fields must not already be
+        # overwritten, since the set flag makes the half-copied
+        # element unretryable.
+        e = elt(f80=101, f88=102, f98=103, f90=104, fa0=105)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, {"f58": 1, "f68": 2}))
+        self.assertEqual(
+            (e["f80"], e["f88"], e["f98"], e["f90"], e["fa0"]),
+            (101, 102, 103, 104, 105))
+        self.assertEqual(e["flag"], 1)
+
+    def test_flag_and_status_are_read_as_bytes(self):
+        def run(flag, status):
+            errors = []
+            value = subject.lazy_materialize_predicate({}, elt(flag=flag), lambda obj, e: (status, result()), error_calls=errors)
+            return value, errors
+
+        self.assertEqual(run(0x100, 0)[0], 1)
+        self.assertEqual(run(0x101, 0)[0], 0)
+        self.assertEqual(run(0, 0x100)[0], 1)
+        value, errors = run(0, 0x101)
+        self.assertEqual(value, 0)
+        self.assertEqual(errors[0]["status"], 1)
+
+    def test_p78_and_copies_are_read_as_qwords(self):
+        # cmpq $0x0,0x78(%rsi) at 0x5f771c0 and the qword copy
+        # movs at 0x5f7722b..0x5f77260: only low 64 bits count.
+        calls = []
+        e = elt(p78=1 << 64)
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: calls.append(1) or (0, result())), 1)
+        self.assertEqual(len(calls), 1)
+        e = elt(p78=(1 << 64) + 7)
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: calls.append(1) or (0, result())), 0)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(e["flag"], 0)
+        e = elt()
+        big = result(f58=(1 << 64) + 11, f78=(2 << 64) + 55)
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, big)), 1)
+        self.assertEqual((e["f80"], e["fa0"]), (11, 55))
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")

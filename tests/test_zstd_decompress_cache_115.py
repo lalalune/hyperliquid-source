@@ -37,11 +37,17 @@ def main():
     n += check("ncpu 64", table_params(64) == (6, 64, 0x1008))
     n += check("ncpu 65", table_params(65) == (7, 128, 0x2008))
     n += check("ncpu 1024", table_params(1024) == (10, 1024, 0x10008))
-    try:
-        table_params(2 ** 57 + 1)
-        raise AssertionError("overflow not raised")
-    except OverflowError:
-        n += check("ncpu 2**57+1 overflows", True)
+    n += check("hardware_concurrency uses eax", table_params(2**57 + 1) == (3, 8, 0x208))
+    n += check("signed high bit", table_params(0x80000000) == (3, 8, 0x208))
+    n += check("largest signed power", table_params(1 << 30)
+               == (30, 1 << 30, (1 << 36) + 8))
+    for count in ((1 << 30) + 1, 0x7FFFFFFF):
+        try:
+            table_params(count)
+        except ValueError:
+            n += check("signed shift loop has no exit", True)
+        else:
+            raise AssertionError("nonterminating shift loop accepted")
 
     # --- fresh table: every entry null, marker -1, claim is itself.
     t = build_table(4)
@@ -113,6 +119,8 @@ def main():
     n += check("dctx 0x75e0", d["fields"][0x75E0] == 1)
     n += check("dctx last qword", d["fields"][0x176E8] == 0)
     n += check("dctx feature leaf<=6", d["fields"][0x75E4] == 0)
+    n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
+    n += check("low dword below leaf 7", cpu_feature_flag((1 << 32) + 6, 0x108) == 0)
     n += check("feature both bits", cpu_feature_flag(7, 0x108) == 1)
     n += check("feature bmi1 only", cpu_feature_flag(7, 0x8) == 0)
     n += check("feature bmi2 only", cpu_feature_flag(7, 0x100) == 0)
@@ -130,6 +138,45 @@ def main():
     n += check("factory size", h["size"] == 0x38)
     n += check("factory rejects 6", make_holder(6, 0, 0, lambda: None) is None)
     n += check("factory rejects 0x40", make_holder(0x40, 0, 0, lambda: None) is None)
+
+    # --- native-width fields.
+    n += check("seed dword width",
+               mersenne_step((1 << 32) + 1) == mersenne_step(1))
+    n += check("cpuid max leaf dword width",
+               cpuid_picker(1 << 32, 0xFF000000) == -1)
+    n += check("cpuid ebx dword width",
+               cpuid_picker(1, (1 << 32) + 0xAB000000) == 0xAB)
+    n += check("ncpu int32 width", table_params((1 << 32) + 8)
+               == table_params(8))
+    n += check("pick cpu/shift dword width",
+               pick_index((1 << 32) + 5, SeedState(1), (1 << 32) + 3)
+               == 5)
+    n += check("feature leaf dword width",
+               cpu_feature_flag((1 << 32) + 7, 0x108) == 1)
+    h2 = make_holder(7 + 256, (1 << 32) + 2, (1 << 64) + 3,
+                     lambda: object())
+    n += check("holder kind byte / field widths",
+               h2 is not None and h2["field_c"] == 2
+               and h2["field_10"] == 3)
+
+    # Native-width exactness: bool/float dword/qword spellings
+    # refuse; a non-7 kind leaves its args unread.
+    for make in (lambda: mersenne_step(True),
+                 lambda: cpuid_picker(1.0, 0),
+                 lambda: table_params(True),
+                 lambda: pick_index(True, SeedState(1), 3),
+                 lambda: cpu_feature_flag(7, "x"),
+                 lambda: make_holder(True, 0, 0, lambda: None),
+                 lambda: make_holder(7, 0, 1.0, lambda: None),
+                 lambda: SeedState(1.0)):
+        try:
+            make()
+        except ValueError:
+            n += check("non-exact spelling refused", True)
+        else:
+            n += check("non-exact spelling refused", False)
+    n += check("non-7 kind args unread",
+               make_holder(6, True, "x", lambda: None) is None)
 
     print("all %d tests passed" % n)
     return 0

@@ -83,6 +83,24 @@ def test_wrapping_subtractions_and_object_add():
     check("wrapped case still inverts", result == 0)
 
 
+def test_record_first_fields_read_at_qword_width():
+    # Record fields are copied qwords: f20/f40 read at their low
+    # 64 bits, like the wrapping f28/f48 subtractions beside them.
+    oracle = Capture(0)
+    selector_inversion_wrapper(
+        5, oracle, link=0x5000,
+        source=((1 << 64) + 0x1000, 0x2008, (1 << 64) + 0x3000, 0x4008))
+    _obj, _index, rec1, rec2 = oracle.calls[0]
+    check("wide f20 reads at qword width", rec1 == (0x1000, 0x2000))
+    check("wide f40 reads at qword width", rec2 == (0x3000, 0x4000))
+    oracle = Capture(0)
+    selector_inversion_wrapper(
+        5, oracle, link=0x5000, source=(-1, 8, -2, 8))
+    _obj, _index, rec1, rec2 = oracle.calls[0]
+    check("negative f20 reads at qword width", rec1 == (MASK64, 0))
+    check("negative f40 reads at qword width", rec2 == (MASK64 - 1, 0))
+
+
 def test_signed_index_passed_to_selector():
     oracle = Capture(0)
     selector_inversion_wrapper(0xFFFFFFFF, oracle, link=0x1000,
@@ -121,13 +139,49 @@ def test_packet_sanity():
           "0x5ebd196" in records["census"]["selector"]["direct_calls"])
 
 
+def test_exact_integer_reads_refuse_malformed_values():
+    # Bool/float/str/None must not alias a dword index, qword link or
+    # record field, or the selector result; refusal is ValueError and
+    # (except for a malformed result) happens before any selector call.
+    good = {"link": 0x1000, "source": (0, 8, 0, 8)}
+    cases = []
+    for bad in (True, False, 1.0, "1", None):
+        cases.append((bad, Capture(0), good))
+    for bad in (True, 1.0, "x", None):
+        cases.append((3, Capture(0), {"link": bad, "source": (0, 8, 0, 8)}))
+        for pos in range(4):
+            src = [0, 8, 0, 8]
+            src[pos] = bad
+            cases.append((3, Capture(0),
+                          {"link": 0x1000, "source": tuple(src)}))
+    for index, oracle, kwargs in cases:
+        try:
+            selector_inversion_wrapper(index, oracle, **kwargs)
+            check("malformed input refused: %r %r" % (index, kwargs), False)
+        except ValueError:
+            check("malformed input refused: %r %r" % (index, kwargs), True)
+        check("no selector call on refusal", oracle.calls == [])
+    for bad in (True, False, 0.0, "0", None):
+        try:
+            selector_inversion_wrapper(3, Capture(bad), **good)
+            check("malformed selector result refused: %r" % (bad,), False)
+        except ValueError:
+            check("malformed selector result refused: %r" % (bad,), True)
+    # Zero index still reads nothing: malformed link/source are ignored.
+    check("zero index ignores malformed link/source",
+          selector_inversion_wrapper(0, Capture(0), link=True,
+                                     source=(True, "x", None, 1.0)) == 1)
+
+
 def main():
     test_zero_index_returns_one_without_reading_inputs()
     test_inversion_both_ways()
     test_record_construction_and_selector_object()
     test_wrapping_subtractions_and_object_add()
+    test_record_first_fields_read_at_qword_width()
     test_signed_index_passed_to_selector()
     test_nonzero_index_requires_inputs()
+    test_exact_integer_reads_refuse_malformed_values()
     test_packet_sanity()
     print("%d model checks pass" % len(CHECKS))
     return 0

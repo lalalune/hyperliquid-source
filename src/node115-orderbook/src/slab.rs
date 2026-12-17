@@ -4,7 +4,7 @@
 //! `l1/src/book/level.rs:32`).
 
 use node115_assets::pdi::Side;
-use node115_assets::qtys::{OverflowKind, OverflowSink, Px, Sz};
+use node115_assets::qtys::{OverflowSink, Px, Sz};
 use node115_fees::UserAddress;
 
 /// Stable slab slot index for a resting order.
@@ -261,8 +261,8 @@ impl OrderSlab {
         }))
     }
 
-    /// Reduce the remaining size of an occupied order in place, updating both `level.total_sz`
-    /// and `caller_total` with `#115` saturating subtraction.
+    /// 0x23ed1ec then 0x25da3e0. Replace the old contribution to
+    /// each total separately, even when a corrupt total is below it.
     pub fn reduce_order_sz(
         &mut self,
         slot: SlabIndex,
@@ -272,16 +272,14 @@ impl OrderSlab {
         sink: &mut impl OverflowSink,
     ) -> Option<Sz> {
         let rec = self.get_mut(slot)?;
-        let (new_sz, borrow) = rec.sz.raw().overflowing_sub(fill_sz.raw());
-        if borrow {
-            sink.report(OverflowKind::UnsignedSub);
-            rec.sz = Sz::ZERO;
-        } else {
-            rec.sz = Sz(new_sz);
+        let old = rec.sz;
+        let new = old.sat_sub(fill_sz, sink);
+        if old != new {
+            rec.sz = new;
+            *caller_total = caller_total.sat_sub(old, sink).sat_add(new, sink);
+            level.total_sz = level.total_sz.sat_sub(old, sink).sat_add(new, sink);
         }
-        level.total_sz = Sz(level.total_sz.raw().saturating_sub(fill_sz.raw()));
-        *caller_total = caller_total.sat_sub(fill_sz, sink);
-        Some(rec.sz)
+        Some(new)
     }
 
     /// Collect all order slots in a level in FIFO (head -> tail) order.

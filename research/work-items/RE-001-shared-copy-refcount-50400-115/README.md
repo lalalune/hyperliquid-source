@@ -70,3 +70,20 @@ relocations — reached only by code, never by data.
   block; the routine's observable behaviour is the copy plus the
   single dword increment, and that reading is an inference, not a
   pinned claim.
+
+## Field widths and read order
+
+The two copy paths store 16 bytes before reading the control pointer
+from destination +8 at `0x5d5041d` or `0x5d50458`. The address-based
+model now resolves this little-endian qword from the selected record.
+Two targets sharing their low dword distinguish a full pointer from a
+truncated one. If the high qword is zero, neither path consults the
+flag or the control map. Otherwise the flag at `0x5d5042d` chooses
+the plain or locked dword add using only its low byte. Both increments
+wrap at 32 bits.
+
+The existing entry point accepts a previously resolved target. The
+address-based test uses synthetic addresses, an explicit flag byte
+and a mapping of accessible controls. It records the locked instruction
+choice without simulating concurrent execution. A missing control
+stops the model and makes no native error-handling claim.

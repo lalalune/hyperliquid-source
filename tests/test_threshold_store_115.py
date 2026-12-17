@@ -184,6 +184,54 @@ def test_short_scan_array_guard():
         raise AssertionError("expected ThresholdStoreError")
 
 
+def test_native_width_flag_byte_and_inline_first_dword():
+    # cmpb $0,0xb4(%rax) at 0x5f6c070 reads one flag byte: 0x100 is
+    # zero at native width (not skipped), 0x101 is nonzero (skipped).
+    # Inline append zeroes the record then copies only the first dword
+    # (movl $0,(%rax) 0x5f6c0ef; mov (%r12),%edx / mov %edx,(%rax)
+    # 0x5f6c104/0x5f6c108), so first=0x1_00000005 lands as 5.
+    obj = make_obj(f28=10, f30=100,
+                   scan_inline=[rec(5, flag=0x100, first=0x1_00000005),
+                                rec(3, flag=0x101),
+                                rec(30, flag=0x100)],
+                   scan_extra=3)
+    set_threshold(obj, 20)
+    assert collection(obj) == [(5, make_element(0x100, 5))]
+    assert obj["f28"] == 30
+    # Heap append copies the full 16-byte record (movdqu 0x5f6c12b),
+    # so a heap record's first qword is preserved whole.
+    obj = make_obj(f28=10, f30=100,
+                   scan_inline=[rec(i) for i in range(1, 9)],
+                   scan_heap=[rec(9, first=0x1_00000009)],
+                   scan_extra=8)
+    set_threshold(obj, 20)
+    assert collection(obj)[-1] == (0x1_00000009, make_element(0, 9))
+
+
+def test_native_width_qword_counts_and_minimum():
+    # +0xdd8 (collection size), +0xd30 (scan extra count) and +0xf28
+    # (minimum) are qwords (layout above: unsigned 64-bit unless
+    # noted), so values past 2**64 read back wrapped, like f28/f30
+    # and element values already do in make_obj/make_element.
+    obj = make_obj(f28=10, f30=100, coll_size=(1 << 64) + 2,
+                   coll_inline=[rec(1), rec(2)],
+                   scan_inline=[rec(5), rec(25)],
+                   scan_extra=(1 << 64) + 2)
+    assert obj["coll_size"] == 2
+    assert obj["scan_extra"] == 2
+    set_threshold(obj, 20)
+    assert collection(obj) == [rec(5)]
+    assert obj["f28"] == 25
+    # A minimum written past qword width still compares wrapped:
+    # 2**64 + 10 is 10, which is below 20, so the recompute runs.
+    obj = make_obj(f28=10, f30=0,
+                   scan_inline=[rec(5), rec(25), rec(30)], scan_extra=3)
+    obj["f28"] = (1 << 64) + 10
+    set_threshold(obj, 20)
+    assert collection(obj) == [rec(5)]
+    assert obj["f28"] == 25
+
+
 def test_packet_files_present():
     for name in ("README.md", "records.json", "MANIFEST.sha256",
                  "verify.py", "export_excerpts.py", "census.py",
@@ -194,6 +242,63 @@ def test_packet_files_present():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["windows"]["setter"]["start"] == "0x5f6c270"
     assert records["windows"]["recompute"]["start"] == "0x5f6bfe0"
+
+
+def test_native_width_exactness_2300():
+    # Threshold/minimum/counts/element fields are exact native
+    # words: bool/float spellings refuse, wide values wrap.
+    obj = make_obj(f28=100, f30=0)
+    for bad in (True, 1.0, "5", None):
+        try:
+            set_threshold(obj, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted {bad!r}")
+        assert obj["f30"] == 0
+    obj = make_obj(f28=100, f30=7)
+    obj["f28"] = True
+    try:
+        set_threshold(obj, 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool minimum")
+    assert obj["f30"] == 7
+    # A malformed scanned element refuses before the collection or
+    # minimum is cleared; a skipped record's first qword is unread.
+    obj = make_obj(f28=50, f30=10, coll_size=1,
+                   coll_inline=[(1, make_element(0, 3))],
+                   scan_inline=[("unread", {"flag": 1, "value": 3}),
+                                (0, {"flag": 0, "value": True})],
+                   scan_extra=2)
+    try:
+        recompute(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool element value")
+    assert obj["coll_size"] == 1 and obj["f28"] == 50
+    obj = make_obj(f28=50, f30=10,
+                   scan_inline=[("unread", {"flag": 0x100, "value": 30})],
+                   scan_extra=1)
+    recompute(obj)
+    assert obj["f28"] == 30
+    assert make_element(0x100, (1 << 64) + 5) == {"flag": 0, "value": 5}
+    # Refusals raise the module guard type, and a mutated wide
+    # heap capacity is stored back wrapped (retained capacity
+    # reads at qword width, not as the wide spelling).
+    try:
+        make_element(True, 5)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("bool flag did not raise ThresholdStoreError")
+    obj = make_obj(f28=50, f30=10,
+                   scan_inline=[(0, make_element(0, 3))], scan_extra=1)
+    obj["coll_heap_capacity"] = (1 << 64) + 1  # mutated post-construction
+    recompute(obj)
+    assert obj["coll_heap_capacity"] == 1
 
 
 if __name__ == "__main__":

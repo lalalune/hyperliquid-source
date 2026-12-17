@@ -27,6 +27,15 @@ forever; that guard is a model safety property, not a binary claim.
 """
 
 _DELETED_SIZE = 0x48
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 class StringField:
@@ -44,7 +53,7 @@ class StringField:
             self.inline = True
             self.capacity = None
         else:
-            if capacity is None or capacity < len(self.data):
+            if capacity is None or _qword("capacity", capacity) < len(self.data):
                 raise ValueError("heap string needs capacity >= length")
             self.inline = False
             self.capacity = capacity
@@ -53,7 +62,7 @@ class StringField:
         """Delete size for the heap case, or None for inline."""
         if self.inline:
             return None
-        return self.capacity + 1
+        return (_qword("capacity", self.capacity) + 1) & MASK64
 
 
 class Node:

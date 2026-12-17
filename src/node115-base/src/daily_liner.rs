@@ -1,0 +1,330 @@
+//! Registered line streams and timestamp-driven path selection in node #115.
+use crate::liner_date::{Day, Hour};
+use crate::record_writer::RecordWriter;
+use crate::registration::{Registration, generated_name, name_suffix};
+use crate::time;
+use chrono::{NaiveDate, NaiveDateTime};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::{fs, path::Path};
+
+// Zero-initialized byte at 0x64ffe50. The observed setter only enables it.
+static EXTRA_FLUSH: AtomicBool = AtomicBool::new(false);
+
+/// Enable the process-wide flush request for participating streams.
+pub fn enable_extra_flush() {
+    EXTRA_FLUSH.store(true, Ordering::Relaxed);
+}
+
+/// The directory and its registration precede the writer at +0x48.
+/// Only the directory, date (+0x98) and optional hour (+0xa8) enter rotation.
+pub struct DailyLiner {
+    // Drop the writer before freeing the directory and releasing the name
+    // (0x57e1f80). Rust places this field after both strings in memory.
+    stream: Option<RecordWriter>,
+    directory: String,
+    _registration: Registration,
+    date: NaiveDate,
+    last_time: NaiveDateTime,
+    hour: Option<u8>,
+    // The three report writers test the byte at +0xaa against zero.
+    extra_flush: u8,
+}
+
+impl DailyLiner {
+    /// Reconstruct 0x1546700 with the resolved home, UTC clock and random
+    /// word source supplied by the caller. The initial date precedes registration.
+    ///
+    /// # Panics
+    /// A leading or trailing slash, two registration collisions, invalid
+    /// configuration or failure to prepare the directory.
+    #[must_use]
+    pub fn open(
+        home: &str,
+        name: &str,
+        mut clock: impl FnMut() -> NaiveDateTime,
+        draw: impl FnOnce() -> u32,
+    ) -> Self {
+        let date = clock().date();
+        assert!(!name.ends_with('/') && !name.starts_with('/'), "{name}");
+        let registration =
+            Registration::with_fallback("daily_liner", &format!("{home}/data/{name}"), || {
+                name_suffix(generated_name(draw(), clock()))
+            });
+        let stream = RecordWriter::open(daily(Day(date), registration.name()));
+        let directory = registration.name().to_owned();
+        Self {
+            directory,
+            _registration: registration,
+            stream: Some(stream),
+            date,
+            last_time: clock(),
+            hour: None,
+            extra_flush: 0,
+        }
+    }
+
+    /// Switch to hourly paths as at 0x1546000. This can remove an empty
+    /// daily file for the selected date after replacing the writer.
+    ///
+    /// # Panics
+    /// The new stream cannot be prepared or an empty daily file cannot be removed.
+    #[must_use]
+    pub fn into_hourly(mut self, now: &NaiveDateTime) -> Self {
+        let date = now.date();
+        let hour = time::calendar_hour(now);
+        self.date = date;
+        self.hour = Some(hour);
+        let previous = daily(Day(date), &self.directory);
+        self.stream = Some(RecordWriter::open(hourly(
+            Day(date),
+            Hour(hour),
+            &self.directory,
+        )));
+        if is_file(&previous) && fs::metadata(&previous).is_ok_and(|m| m.len() == 0) {
+            remove_file_if_exists(&previous).unwrap();
+        }
+        self
+    }
+
+    /// At 0x1546570 a different bucket requests a replacement even for a late record.
+    #[must_use]
+    pub fn rotation(&self, time: &NaiveDateTime) -> Option<(NaiveDate, Option<u8>, String)> {
+        self.select_bucket(*time)
+    }
+
+    // The report writers pass a separate copy of the timestamp to 0x1546570.
+    fn select_bucket(&self, time: NaiveDateTime) -> Option<(NaiveDate, Option<u8>, String)> {
+        let date = time.date();
+        if let Some(prev) = self.hour {
+            let hour = time::calendar_hour(&time);
+            if hour == prev && date == self.date {
+                return None;
+            }
+            Some((
+                date,
+                Some(hour),
+                hourly(Day(date), Hour(hour), &self.directory),
+            ))
+        } else {
+            if date == self.date {
+                return None;
+            }
+            Some((date, None, daily(Day(date), &self.directory)))
+        }
+    }
+
+    /// Opt this stream into the process-wide flush request.
+    pub fn request_extra_flush(&mut self) {
+        self.extra_flush = 1;
+    }
+
+    /// Flush the selected writer without changing the rotation or time gates.
+    /// The ABCI sampler requests this after the handoff at 0x51c9c63.
+    #[inline(always)]
+    pub fn flush(&mut self) {
+        if let Some(stream) = &mut self.stream {
+            stream.flush();
+        }
+    }
+
+    /// Initially the second clock read in the constructor. Each completed
+    /// write attempt publishes its time here, including late timestamps.
+    #[must_use]
+    pub fn last_time(&self) -> NaiveDateTime {
+        self.last_time
+    }
+
+    /// Write preframed bytes after selecting the bucket.
+    pub fn write_record(&mut self, time: &NaiveDateTime, record: &[u8]) {
+        self.write_with(time, |line| line.stream.write_record(&line.time, record));
+    }
+
+    /// Frame one byte-oriented line. A failed encoder discards its
+    /// partial output and still returns to the timestamp publication step.
+    #[inline(always)]
+    pub fn write_line<E>(
+        &mut self,
+        time: &NaiveDateTime,
+        encode: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
+    ) {
+        self.write_with(time, |line| write_frame(line.stream, &line.time, encode));
+    }
+
+    /// The TCP writers encode after selecting the stream. A failed encode
+    /// skips the write and still publishes the timestamp.
+    #[inline(always)]
+    pub fn write_text_line<E>(
+        &mut self,
+        time: &NaiveDateTime,
+        encode: impl FnOnce() -> Result<String, E>,
+    ) {
+        #[inline(never)]
+        fn write_frame<E>(
+            stream: &mut RecordWriter,
+            time: &NaiveDateTime,
+            encode: impl FnOnce() -> Result<String, E>,
+        ) {
+            if let Ok(mut text) = encode() {
+                let now = *time;
+                // 0x4774405 writes at the current end but uses the length
+                // saved before reserving space for this UTF-8 character.
+                text.push('\n');
+                stream.write_record(&now, text.as_bytes());
+            }
+        }
+
+        self.write_with(time, |line| write_frame(line.stream, &line.time, encode));
+    }
+
+    // The optional path is already owned here. A missing stream releases
+    // it without publishing the timestamp. Replacement commits the bucket
+    // only after the old writer has been dropped.
+    #[inline(always)]
+    fn select_stream(
+        &mut self,
+        next: Option<(NaiveDate, Option<u8>, String)>,
+    ) -> Option<&mut RecordWriter> {
+        let stream = self.stream.as_mut()?;
+        if let Some((date, hour, path)) = next {
+            *stream = RecordWriter::open(path);
+            self.date = date;
+            self.hour = hour;
+        }
+        Some(stream)
+    }
+
+    #[inline(always)]
+    fn write_with(&mut self, time: &NaiveDateTime, write: impl FnOnce(&mut PendingLine)) {
+        let Some(stream) = self.select_stream(self.select_bucket(*time)) else {
+            return;
+        };
+        write(&mut PendingLine {
+            stream,
+            time: *time,
+        });
+        self.last_time = *time;
+        if self.extra_flush != 0 && EXTRA_FLUSH.load(Ordering::Relaxed) {
+            self.flush();
+        }
+    }
+
+    #[must_use]
+    pub fn directory(&self) -> &str {
+        &self.directory
+    }
+}
+
+// The traffic and LZ4 writers pass the selected stream together with a
+// snapshot of the time. Publication and any extra flush happen afterwards.
+struct PendingLine<'a> {
+    stream: &'a mut RecordWriter,
+    time: NaiveDateTime,
+}
+
+#[inline(never)]
+fn write_frame<E>(
+    stream: &mut RecordWriter,
+    time: &NaiveDateTime,
+    encode: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
+) {
+    // At 0x4774348 a failed encoder frees its partial buffer before
+    // dropping the error. Keep that order even when the error drop panics.
+    let mut bytes = Vec::with_capacity(128);
+    if let Ok(mut bytes) = encode(&mut bytes).map(|()| bytes) {
+        let now = *time;
+        bytes.push(b'\n');
+        stream.write_record(&now, &bytes);
+    }
+}
+
+fn daily(day: Day, dir: &str) -> String {
+    format!("{dir}/{day}")
+}
+fn hourly(day: Day, hour: Hour, dir: &str) -> String {
+    format!("{dir}/hourly/{day}/{hour}")
+}
+
+/// Shared by daily output and the IP configuration loader at 0x1500d20.
+/// Follows symlinks and forces the argument cache only on a second probe failure.
+#[inline(never)]
+pub fn is_file(path: &str) -> bool {
+    if !Path::new(path).exists() {
+        return false;
+    }
+    match fs::metadata(path) {
+        Ok(metadata) => metadata.is_file(),
+        Err(_error) => {
+            let _ = crate::build_mode::cached_arguments();
+            false
+        }
+    }
+}
+
+// The unlink helper at 0x1502b80 tolerates a concurrent disappearance.
+fn remove_file_if_exists(path: &str) -> anyhow::Result<()> {
+    if is_file(path) {
+        if let Err(error) = fs::remove_file(path) {
+            let _ = crate::build_mode::cached_arguments();
+            if is_file(path) {
+                anyhow::bail!("remove_file_if_exists {path}: {error}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DailyLiner;
+    use std::mem::{offset_of, size_of};
+
+    #[test]
+    fn nonzero_local_flag_flushes_and_a_missing_stream_skips_publication() {
+        use std::fs;
+
+        let root = std::env::temp_dir().join(format!("report-flush-byte-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let now = chrono::NaiveDate::from_ymd_opt(2024, 2, 29)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
+        let mut liner = DailyLiner::open(root.to_str().unwrap(), "tcp", || now, || unreachable!());
+        let path = root.join("data/tcp/20240229");
+        super::enable_extra_flush();
+        liner.write_record(&now, b"first");
+        liner.write_record(&now, b" buffered");
+        assert_eq!(fs::read(&path).unwrap(), b"first");
+
+        // Synthetic noncanonical bytes distinguish the zero test at
+        // 0x476faaf from comparison with the public setter's value of one.
+        liner.extra_flush = 2;
+        liner.write_record(&now, b" second");
+        assert_eq!(fs::read(&path).unwrap(), b"first buffered second");
+        liner.extra_flush = u8::MAX;
+        liner.write_record(&now, b" third");
+        assert_eq!(fs::read(&path).unwrap(), b"first buffered second third");
+
+        drop(liner.stream.take());
+        let next = now + chrono::TimeDelta::days(1);
+        liner.write_line(&next, |_| -> Result<(), ()> {
+            panic!("encoded without stream")
+        });
+        assert_eq!(liner.last_time(), now);
+        assert!(liner.rotation(&next).is_some());
+        assert!(!root.join("data/tcp/20240301").exists());
+        drop(liner);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn registration_and_writer_offsets_match_the_release_path() {
+        assert_eq!(size_of::<DailyLiner>(), 176);
+        assert_eq!(offset_of!(DailyLiner, directory), 0);
+        assert_eq!(offset_of!(DailyLiner, _registration), 24);
+        assert_eq!(offset_of!(DailyLiner, stream), 72);
+        assert_eq!(offset_of!(DailyLiner, date), 152);
+        assert_eq!(offset_of!(DailyLiner, last_time), 156);
+        assert_eq!(offset_of!(DailyLiner, hour), 168);
+        assert_eq!(offset_of!(DailyLiner, extra_flush), 170);
+    }
+}

@@ -25,14 +25,23 @@ were. What the record and its strings denote is not claimed.
 
 The model is deliberately data-only: pointers are opaque tokens,
 capacities are integers, and a freed buffer is recorded as a
-(pointer, size) pair in disposal order. It raises on malformed
-model inputs (a negative capacity, a non-integer capacity) as a
-model safety property, not a binary claim.
+(pointer, size) pair in disposal order. Heap capacity and capacity + 1 use
+qword arithmetic. Inline strings leave the capacity slot unread.
+The model rejects non-integer heap capacities.
 """
 
 # Disposal order, exactly as the routine walks the fields.
 FIELD_OFFSETS = (0x190, 0x170, 0x150, 0x130, 0xD0, 0xB0, 0x80, 0x60,
                  0x20, 0x00)
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read the +0x10 capacity field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError("%s must be an integer" % name)
+    return value & MASK64
+
 
 
 class StringField:
@@ -45,10 +54,9 @@ class StringField:
     """
 
     def __init__(self, pointer, capacity, inline):
-        if not isinstance(capacity, int) or isinstance(capacity, bool):
-            raise TypeError("capacity must be an integer")
-        if capacity < 0:
-            raise ValueError("capacity must not be negative")
+        # Capacity is validated only on the heap disposal arm:
+        # an inline field's +0x10 slot holds string bytes and is
+        # never read as a capacity by this routine.
         self.pointer = pointer
         self.capacity = capacity
         self.inline = inline
@@ -81,5 +89,6 @@ def dispose_record_strings(record):
         field = record.fields[offset]
         if field.inline:
             continue
-        freed.append((field.pointer, field.capacity + 1))
+        freed.append((field.pointer,
+                      (_qword("capacity", field.capacity) + 1) & MASK64))
     return freed

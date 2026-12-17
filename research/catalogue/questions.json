@@ -5,6 +5,73 @@
     "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
   },
   "ownership_freshness": "historical read-only GitHub context fetched 2026-11-26T21:37:02Z; treat as stale after 30 minutes and run `python3 tools/question_registry.py --status`",
+  "reservation_status": "unknown (no coordinator ledger stored)",
+  "prerequisites_summary": {
+    "qcp-checkpoint-replay-root-fixture": {
+      "unmet": [],
+      "met": [
+        {
+          "question_id": "qcp-first-replay-key",
+          "contract": "restored height and round provenance",
+          "condition": "The selected restore-to-replay field relationship is reproduced from its retained packet."
+        },
+        {
+          "question_id": "qcp-expected-root-provenance",
+          "contract": "expected-root input provenance",
+          "condition": "The H+1 input producer or an explicit fixture contract with provenance is established."
+        },
+        {
+          "question_id": "qcp-root-selector",
+          "contract": "root selector production",
+          "condition": "The selector path and runtime unknowns are reviewed."
+        },
+        {
+          "question_id": "qcp-root-cell-writer",
+          "contract": "fallback cell writer",
+          "condition": "The selected store destination and limits are reviewed with the selector evidence."
+        }
+      ]
+    },
+    "qcp-expected-root-provenance": {
+      "unmet": [],
+      "met": []
+    },
+    "qcp-first-replay-key": {
+      "unmet": [],
+      "met": []
+    },
+    "qcp-root-cell-writer": {
+      "unmet": [],
+      "met": [
+        {
+          "question_id": "qcp-root-selector",
+          "contract": "selected fallback target and destination cell",
+          "condition": "The selector-to-fallback edge and destination relocation are reviewed together."
+        }
+      ]
+    },
+    "qcp-root-selector": {
+      "unmet": [],
+      "met": []
+    }
+  },
+  "binary_overlaps": [
+    {
+      "questions": [
+        "qcp-root-cell-writer",
+        "qcp-root-selector"
+      ],
+      "overlap_start": "0x6500098",
+      "overlap_end": "0x65000b0",
+      "purposes": [
+        ".bss root digest cell destination (offsets 0x0, 0x8, 0x10)",
+        ".bss root digest selector cell (24 bytes)"
+      ],
+      "independent_verification_allowed": true,
+      "review_note": "Shared binary range flagged for review; independent verification and distinct-scope analyses remain eligible."
+    }
+  ],
+  "contradictions_reassessment": [],
   "questions": [
     {
       "question_id": "qcp-checkpoint-replay-root-fixture",
@@ -95,7 +162,32 @@
         "Offline fixture design",
         "Independent review of dependency contracts"
       ],
-      "evidence_review": [],
+      "evidence_review": [
+        {
+          "url": "https://github.com/lalalune/hyperliquid-source/pull/3988",
+          "decision": "merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture"
+        },
+        {
+          "url": "https://github.com/lalalune/hyperliquid-source/pull/4011",
+          "decision": "merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture"
+        },
+        {
+          "url": "https://github.com/lalalune/hyperliquid-source/pull/4157",
+          "decision": "merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture"
+        },
+        {
+          "url": "https://github.com/lalalune/hyperliquid-source/pull/4117",
+          "decision": "merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture"
+        },
+        {
+          "url": "https://github.com/lalalune/hyperliquid-source/pull/5584",
+          "decision": "merged evidence; reviewed prerequisite contract qcp-root-selector connected by this fixture"
+        },
+        {
+          "url": "https://github.com/lalalune/hyperliquid-source/pull/5591",
+          "decision": "merged evidence; reviewed prerequisite contract qcp-root-cell-writer connected by this fixture"
+        }
+      ],
       "linked_issue": {
         "url": "https://github.com/lalalune/hyperliquid-source/issues/3923",
         "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"
@@ -169,7 +261,34 @@
         "url": "https://github.com/lalalune/hyperliquid-source/issues/3923",
         "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"
       },
-      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+      "binary_ranges": [
+        {
+          "start": "0x5a04e40",
+          "end": "0x5a065f8",
+          "purpose": "replay apply_block single-owner join FDE (&ctx.state = ctx+0x450)"
+        },
+        {
+          "start": "0x5483850",
+          "end": "0x5483f43",
+          "purpose": "block action executor FDE with H->H+1 saturating increment"
+        },
+        {
+          "start": "0x5869400",
+          "end": "0x586960e",
+          "purpose": "slow-engine 0xdd ABCI digest vote handler FDE targeting S+0x3e50"
+        },
+        {
+          "start": "0x54897e0",
+          "end": "0x548c8e0",
+          "purpose": "finalizer FDE draining S+0x3e50 via 0x5afa030"
+        },
+        {
+          "start": "0x5a07ec0",
+          "end": "0x5a0871c",
+          "purpose": "post-comparison end_root_selector FDE writing local root to ctx+0x400"
+        }
+      ]
     },
     {
       "question_id": "qcp-first-replay-key",
@@ -230,7 +349,24 @@
         "url": "https://github.com/lalalune/hyperliquid-source/issues/3923",
         "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"
       },
-      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+      "binary_ranges": [
+        {
+          "start": "0x2cb6500",
+          "end": "0x2cbbbdf",
+          "purpose": "startup continuation FDE copying restored +0x28/+0x30 to +0x9a0/+0x9a8"
+        },
+        {
+          "start": "0x2cbbbe0",
+          "end": "0x2cbfc3f",
+          "purpose": "parent B output staging FDE"
+        },
+        {
+          "start": "0x3c12800",
+          "end": "0x3c12af5",
+          "purpose": "checkpoint loader FDE reading +0x28 and copying +0x30 to +0x20"
+        }
+      ]
     },
     {
       "question_id": "qcp-root-cell-writer",
@@ -294,7 +430,19 @@
         "url": "https://github.com/lalalune/hyperliquid-source/issues/3923",
         "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"
       },
-      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+      "binary_ranges": [
+        {
+          "start": "0x5cadd50",
+          "end": "0x5cae3da",
+          "purpose": "selected fallback writer FDE storing three qwords to 0x6500098"
+        },
+        {
+          "start": "0x6500098",
+          "end": "0x65000b0",
+          "purpose": ".bss root digest cell destination (offsets 0x0, 0x8, 0x10)"
+        }
+      ]
     },
     {
       "question_id": "qcp-root-selector",
@@ -347,7 +495,19 @@
         "url": "https://github.com/lalalune/hyperliquid-source/issues/3923",
         "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"
       },
-      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+      "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+      "binary_ranges": [
+        {
+          "start": "0x160bee0",
+          "end": "0x160bf68",
+          "purpose": "root digest selector FDE reading cell 0x6500098"
+        },
+        {
+          "start": "0x6500098",
+          "end": "0x65000b0",
+          "purpose": ".bss root digest selector cell (24 bytes)"
+        }
+      ]
     }
   ],
   "ownership_snapshot": {

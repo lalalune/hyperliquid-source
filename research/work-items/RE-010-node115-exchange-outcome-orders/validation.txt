@@ -1,0 +1,102 @@
+RE-010 indexed outcome replay. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3ecb5b84c18789766970b012a204f9cd2961eada5ef552d02d0236a53dcf1d1e  src/exchange/src/outcome_orders.rs
+a1fbad24001298c6cc9ebc210c2fc6e19d87e7605e96680b08295566c847e29d  src/exchange/src/spot_orders.rs
+3a98b3575fcbdf53f0f74e3fb798e1073cc7bc6dacd97c652c1e1a784478235d  src/exchange/src/trading.rs
+6ba7a3e2e3ee5d50550a157be26aa57a5ab37f46b66eca65785d02f498a28cf2  src/exchange/tests/spot_orders.rs
+ed35ae1da0c6a6eeda7b75e6fea1ff88dddd5c7ea94ae9aa3a44c85e6b44d94c  research/work-items/RE-010-node115-exchange-spot-orders/verify.py
+1a1e7b444608806270b188d9b63249c20f7cb9585fb8df46b66d3f1ef3d0c557  research/work-items/RE-010-node115-exchange-priority/verify.py
+68baffc371b1ecd6e3d3c31cc3a90aba90c43015ec62ca02f40c537c598bea65  src/node115-orderbook/src/matching.rs
+2696c8c0c4003dbd2611c3f27e82e83eb33c9f1fe546e60a1decfb73925669b9  src/clearinghouse/src/spot_clearinghouse.rs
+7719c4b7ea508b04b409bf4c9de13ba86c74284ebd0a20935eb2b23142c3ce1a  src/action-wire/src/delay/seconds.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+Offline command excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-spot-orders/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4302 matches, 33 changes detected
+$ python3 -B research/work-items/RE-010-node115-exchange-outcome-orders/verify.py
+0x2d40ae0 1407 {'0x1a2': 602, '0xc8': 567, '0x195': 84, '0x6a': 6, '0x1d': 24, '0x75': 48, '0x192': 2, '0x193': 6, '0x100': 20, '0x104': 32, '0xb9': 12, '0x78': 4}
+0x592fd30 1407 {'0x1a2': 602, '0xc8': 567, '0x195': 84, '0x6a': 6, '0x1d': 24, '0x75': 48, '0x192': 2, '0x193': 6, '0x100': 20, '0x104': 32, '0xb9': 12, '0x78': 4}
+0x5932490 1407 {'0x1a2': 602, '0xc8': 567, '0x195': 84, '0x6a': 6, '0x1d': 24, '0x75': 48, '0x192': 2, '0x193': 6, '0x100': 20, '0x104': 32, '0xb9': 12, '0x78': 4}
+    Finished `release` profile [optimized] target(s) in 3.79s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4221 matches, 36 changes detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test spot_unsupported_feature_checks_follow_every_row ... ok
+test spot_band_uses_last_trade_even_when_zero ... ok
+test spot_indexed_minimum_precedes_tick_and_uses_total_balance ... ok
+test spot_row_rejections_keep_target_order ... ok
+test spot_builder_cap_and_priority_at_exact_balance ... ok
+test spot_indexed_pair_requires_reverse_mapping_and_live_outcome ... ok
+test spot_indexed_prices_combine_both_books_and_fall_back_independently ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 26.84s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test spot_builder_cap_and_priority_at_exact_balance ... ok
+test spot_indexed_minimum_precedes_tick_and_uses_total_balance ... ok
+test spot_indexed_pair_requires_reverse_mapping_and_live_outcome ... ok
+test spot_indexed_prices_combine_both_books_and_fall_back_independently ... ok
+test spot_band_uses_last_trade_even_when_zero ... ok
+test spot_unsupported_feature_checks_follow_every_row ... ok
+test spot_row_rejections_keep_target_order ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.46s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.49s

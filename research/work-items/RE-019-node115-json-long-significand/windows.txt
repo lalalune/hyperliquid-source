@@ -1,0 +1,184 @@
+Apple LLVM version 21.0.0
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 3ef2515: 4c 39 c1                     	cmpq	%r8, %rcx
+ 3ef2518: 76 c6                        	jbe	0x3ef24e0 <.text+0x2ad91e0>
+ 3ef251a: 4c 39 d1                     	cmpq	%r10, %rcx
+ 3ef251d: 75 06                        	jne	0x3ef2525 <.text+0x2ad9225>
+ 3ef251f: 41 80 fb 05                  	cmpb	$0x5, %r11b
+ 3ef2523: 76 bb                        	jbe	0x3ef24e0 <.text+0x2ad91e0>
+ 3ef2525: 0f b6 d2                     	movzbl	%dl, %edx
+ 3ef2528: 48 8d 7c 24 08               	leaq	0x8(%rsp), %rdi
+ 3ef252d: ff 15 0d ee 5e 02            	callq	*0x25eee0d(%rip)        # 0x64e1340
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 3ef23c9: 0f b6 d2                     	movzbl	%dl, %edx
+ 3ef23cc: 48 89 e0                     	movq	%rsp, %rax
+ 3ef23cf: 48 89 fb                     	movq	%rdi, %rbx
+ 3ef23d2: 48 89 c7                     	movq	%rax, %rdi
+ 3ef23d5: ff 15 5d ef 5e 02            	callq	*0x25eef5d(%rip)        # 0x64e1338
+ 3ef23db: e9 a6 fe ff ff               	jmp	0x3ef2286 <.text+0x2ad8f86>
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c51bd0: 47 0f b6 74 13 ff            	movzbl	-0x1(%r11,%r10), %r14d
+ 5c51bd6: 41 8d 6e d0                  	leal	-0x30(%r14), %ebp
+ 5c51bda: 40 80 fd 0a                  	cmpb	$0xa, %bpl
+ 5c51bde: 73 45                        	jae	0x5c51c25 <.text+0x4838925>
+ 5c51be0: 4e 8d 34 10                  	leaq	(%rax,%r10), %r14
+ 5c51be4: 49 ff c6                     	incq	%r14
+ 5c51be7: 4c 89 76 28                  	movq	%r14, 0x28(%rsi)
+ 5c51beb: 4c 39 d3                     	cmpq	%r10, %rbx
+ 5c51bee: 74 60                        	je	0x5c51c50 <.text+0x4838950>
+ 5c51bf0: 47 0f b6 34 13               	movzbl	(%r11,%r10), %r14d
+ 5c51bf5: 41 8d 6e d0                  	leal	-0x30(%r14), %ebp
+ 5c51bf9: 40 80 fd 09                  	cmpb	$0x9, %bpl
+ 5c51bfd: 77 23                        	ja	0x5c51c22 <.text+0x4838922>
+ 5c51bff: 4e 8d 34 10                  	leaq	(%rax,%r10), %r14
+ 5c51c03: 49 83 c6 02                  	addq	$0x2, %r14
+ 5c51c07: 4c 89 76 28                  	movq	%r14, 0x28(%rsi)
+ 5c51c0b: 44 89 d5                     	movl	%r10d, %ebp
+ 5c51c0e: 83 c5 02                     	addl	$0x2, %ebp
+ 5c51c11: 0f 80 43 01 00 00            	jo	0x5c51d5a <.text+0x4838a5a>
+ 5c51c17: 49 83 c2 02                  	addq	$0x2, %r10
+ 5c51c1b: 4d 39 d1                     	cmpq	%r10, %r9
+ 5c51c1e: 75 b0                        	jne	0x5c51bd0 <.text+0x48388d0>
+ 5c51c20: eb 2e                        	jmp	0x5c51c50 <.text+0x4838950>
+ 5c51c22: 41 ff c2                     	incl	%r10d
+ 5c51c25: 45 89 d0                     	movl	%r10d, %r8d
+ 5c51c28: 41 80 fe 2e                  	cmpb	$0x2e, %r14b
+ 5c51c2c: 0f 84 ee 00 00 00            	je	0x5c51d20 <.text+0x4838a20>
+ 5c51c32: 41 0f b6 c6                  	movzbl	%r14b, %eax
+ 5c51c36: 83 f8 45                     	cmpl	$0x45, %eax
+ 5c51c39: 74 05                        	je	0x5c51c40 <.text+0x4838940>
+ 5c51c3b: 83 f8 65                     	cmpl	$0x65, %eax
+ 5c51c3e: 75 10                        	jne	0x5c51c50 <.text+0x4838950>
+ 5c51c40: 0f b6 d2                     	movzbl	%dl, %edx
+ 5c51c43: 48 89 fb                     	movq	%rdi, %rbx
+ 5c51c46: e8 a5 f9 ff ff               	callq	0x5c515f0 <.text+0x48382f0>
+ 5c51c4b: e9 db 00 00 00               	jmp	0x5c51d2b <.text+0x4838a2b>
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c51d16: f2 0f 5e c1                  	divsd	%xmm1, %xmm0
+ 5c51d1a: 84 d2                        	testb	%dl, %dl
+ 5c51d1c: 74 da                        	je	0x5c51cf8 <.text+0x48389f8>
+ 5c51d1e: eb e0                        	jmp	0x5c51d00 <.text+0x4838a00>
+ 5c51d20: 0f b6 d2                     	movzbl	%dl, %edx
+ 5c51d23: 48 89 fb                     	movq	%rdi, %rbx
+ 5c51d26: e8 35 f1 ff ff               	callq	0x5c50e60 <.text+0x4837b60>
+ 5c51d2b: 48 89 d8                     	movq	%rbx, %rax
+ 5c51d2e: eb dd                        	jmp	0x5c51d0d <.text+0x4838a0d>
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c50ed0: 44 0f b6 6c 03 ff            	movzbl	-0x1(%rbx,%rax), %r13d
+ 5c50ed6: 41 8d 6d d0                  	leal	-0x30(%r13), %ebp
+ 5c50eda: 40 80 fd 0a                  	cmpb	$0xa, %bpl
+ 5c50ede: 73 59                        	jae	0x5c50f39 <.text+0x4837c39>
+ 5c50ee0: 4c 39 d9                     	cmpq	%r11, %rcx
+ 5c50ee3: 76 13                        	jbe	0x5c50ef8 <.text+0x4837bf8>
+ 5c50ee5: 4c 39 e1                     	cmpq	%r12, %rcx
+ 5c50ee8: 0f 85 96 01 00 00            	jne	0x5c51084 <.text+0x4837d84>
+ 5c50eee: 40 80 fd 05                  	cmpb	$0x5, %bpl
+ 5c50ef2: 0f 87 8c 01 00 00            	ja	0x5c51084 <.text+0x4837d84>
+ 5c50ef8: 44 0f b6 ed                  	movzbl	%bpl, %r13d
+ 5c50efc: 48 89 46 28                  	movq	%rax, 0x28(%rsi)
+ 5c50f00: 48 01 c9                     	addq	%rcx, %rcx
+ 5c50f03: 48 8d 0c 89                  	leaq	(%rcx,%rcx,4), %rcx
+ 5c50f07: 4c 01 e9                     	addq	%r13, %rcx
+ 5c50f0a: 0f 82 c9 01 00 00            	jb	0x5c510d9 <.text+0x4837dd9>
+ 5c50f10: 44 89 f5                     	movl	%r14d, %ebp
+ 5c50f13: ff cd                        	decl	%ebp
+ 5c50f15: 0f 80 cb 01 00 00            	jo	0x5c510e6 <.text+0x4837de6>
+ 5c50f1b: 49 ff ce                     	decq	%r14
+ 5c50f1e: 48 ff c0                     	incq	%rax
+ 5c50f21: 4d 39 f7                     	cmpq	%r14, %r15
+ 5c50f24: 75 aa                        	jne	0x5c50ed0 <.text+0x4837bd0>
+ 5c50f26: 44 39 ca                     	cmpl	%r9d, %edx
+ 5c50f29: 0f 84 1f 01 00 00            	je	0x5c5104e <.text+0x4837d4e>
+ 5c50f2f: 45 01 d0                     	addl	%r10d, %r8d
+ 5c50f32: 71 3d                        	jno	0x5c50f71 <.text+0x4837c71>
+ 5c50f34: e9 c7 01 00 00               	jmp	0x5c51100 <.text+0x4837e00>
+ 5c50f39: 45 85 f6                     	testl	%r14d, %r14d
+ 5c50f3c: 0f 84 17 01 00 00            	je	0x5c51059 <.text+0x4837d59>
+ 5c50f42: 45 01 f0                     	addl	%r14d, %r8d
+ 5c50f45: 0f 80 b5 01 00 00            	jo	0x5c51100 <.text+0x4837e00>
+ 5c50f4b: 41 83 cd 20                  	orl	$0x20, %r13d
+ 5c50f4f: 41 83 fd 65                  	cmpl	$0x65, %r13d
+ 5c50f53: 75 1c                        	jne	0x5c50f71 <.text+0x4837c71>
+ 5c50f55: 40 0f b6 d7                  	movzbl	%dil, %edx
+ 5c50f59: 48 8b 7c 24 08               	movq	0x8(%rsp), %rdi
+ 5c50f5e: 48 83 c4 28                  	addq	$0x28, %rsp
+ 5c50f62: 5b                           	popq	%rbx
+ 5c50f63: 41 5c                        	popq	%r12
+ 5c50f65: 41 5d                        	popq	%r13
+ 5c50f67: 41 5e                        	popq	%r14
+ 5c50f69: 41 5f                        	popq	%r15
+ 5c50f6b: 5d                           	popq	%rbp
+ 5c50f6c: e9 7f 06 00 00               	jmp	0x5c515f0 <.text+0x48382f0>
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c51084: 45 01 f0                     	addl	%r14d, %r8d
+ 5c51087: 0f 80 80 00 00 00            	jo	0x5c5110d <.text+0x4837e0d>
+ 5c5108d: 40 0f b6 d7                  	movzbl	%dil, %edx
+ 5c51091: 48 8b 7c 24 08               	movq	0x8(%rsp), %rdi
+ 5c51096: 48 83 c4 28                  	addq	$0x28, %rsp
+ 5c5109a: 5b                           	popq	%rbx
+ 5c5109b: 41 5c                        	popq	%r12
+ 5c5109d: 41 5d                        	popq	%r13
+ 5c5109f: 41 5e                        	popq	%r14
+ 5c510a1: 41 5f                        	popq	%r15
+ 5c510a3: 5d                           	popq	%rbp
+ 5c510a4: ff 25 8e 02 89 00            	jmpq	*0x89028e(%rip)         # 0x64e1338
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c52480: 47 0f b6 5c 0a ff            	movzbl	-0x1(%r10,%r9), %r11d
+ 5c52486: 41 8d 5b d0                  	leal	-0x30(%r11), %ebx
+ 5c5248a: 80 fb 09                     	cmpb	$0x9, %bl
+ 5c5248d: 77 16                        	ja	0x5c524a5 <.text+0x48391a5>
+ 5c5248f: 4c 89 4e 28                  	movq	%r9, 0x28(%rsi)
+ 5c52493: 4e 8d 1c 08                  	leaq	(%rax,%r9), %r11
+ 5c52497: 49 ff c3                     	incq	%r11
+ 5c5249a: 49 ff c1                     	incq	%r9
+ 5c5249d: 49 83 fb 01                  	cmpq	$0x1, %r11
+ 5c524a1: 75 dd                        	jne	0x5c52480 <.text+0x4839180>
+ 5c524a3: eb 1e                        	jmp	0x5c524c3 <.text+0x48391c3>
+ 5c524a5: 41 83 cb 20                  	orl	$0x20, %r11d
+ 5c524a9: 41 83 fb 65                  	cmpl	$0x65, %r11d
+ 5c524ad: 75 14                        	jne	0x5c524c3 <.text+0x48391c3>
+ 5c524af: 0f b6 d2                     	movzbl	%dl, %edx
+ 5c524b2: 48 89 fb                     	movq	%rdi, %rbx
+ 5c524b5: e8 36 f1 ff ff               	callq	0x5c515f0 <.text+0x48382f0>
+ 5c524ba: 48 89 d8                     	movq	%rbx, %rax
+ 5c524bd: 48 83 c4 20                  	addq	$0x20, %rsp
+ 5c524c1: 5b                           	popq	%rbx
+ 5c524c2: c3                           	retq
+00000000064e1330  0000000000000008 R_X86_64_RELATIVE                         945558
+00000000064e1338  0000000000000008 R_X86_64_RELATIVE                         5c52460
+00000000064e1340  0000000000000008 R_X86_64_RELATIVE                         5c51b90

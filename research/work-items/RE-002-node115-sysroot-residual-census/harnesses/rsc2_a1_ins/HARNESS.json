@@ -1,0 +1,13 @@
+{
+ "name": "rsc2_a1_ins",
+ "bin_crate": "hl_rsc2_a1_ins_bin",
+ "harness_crates": [
+  "hl_rsc2_a1_ins_lib",
+  "hl_rsc2_a1_ins_lib2",
+  "hl_rsc2_a1_ins_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a1_ins_lib and hl_rsc2_a1_ins_lib2",
+ "global_allocator": "hl_rsc2_a1_ins_bin",
+ "description": "Partition A1 insert layouts: BTreeMap<K, V>::insert, entry().or_insert and BTreeSet<K>::insert (VacantEntry::insert_entry + Handle::insert_recursing) over std key/value types whose layouts were read from #115 insert_entry bodies (leaf size, key/value strides and offsets, register or pointer passing). hl_rsc2_a1_ins_lib is the insert-only profile; hl_rsc2_a1_ins_lib2 adds remove, clone, from_iter and IntoIter::next for the same types. Instantiated through fn pointers; no harness closure in a std generic argument.",
+ "build_minutes": 2
+}

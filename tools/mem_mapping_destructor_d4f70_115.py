@@ -71,6 +71,8 @@ differential answer it with a recording stub.
 
 
 def _rd64(mem, addr):
+    if addr < 0 or addr + 8 > len(mem):
+        raise ValueError("qword read outside model memory")
     return int.from_bytes(mem[addr:addr + 8], "little")
 
 
@@ -85,6 +87,14 @@ def mem_mapping_release(mem, pair, env):
     and its return value is the result. The model
     writes no memory, mirroring the routine.
     """
+    if type(pair) is not int:
+        raise ValueError("pair address must be an exact integer")
+    if not isinstance(mem, (bytes, bytearray, memoryview)):
+        raise ValueError("mem must be a bytes-like buffer")
+    # Normalize so a multi-byte-format memoryview reads as its
+    # underlying bytes; the length word stays unread when the
+    # pointer word is null.
+    mem = bytes(mem)
     ptr = _rd64(mem, pair)
     if ptr == 0:
         return 0

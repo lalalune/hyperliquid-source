@@ -31,6 +31,16 @@ or a dangling (unknown) node reference; the binary would loop
 or dereference on such inputs instead.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
                   0x1B0, 0x190, 0x170, 0x150, 0x130, 0x40, 0x20, 0x00)
 NODE_SIZE = 0x60
@@ -40,15 +50,17 @@ class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
     def __init__(self, kind, capacity=0):
-        if kind not in ("inline", "heap"):
+        if type(kind) is not str or kind not in ("inline", "heap"):
             raise ValueError("bad string kind %r" % (kind,))
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
+        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
+            raise ValueError("bad string kind %r" % (self.kind,))
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword("capacity", self.capacity) + 1) & MASK64
 
 
 class Node:
@@ -60,6 +72,28 @@ class Node:
         self.next = nxt
         self.str_a = str_a if str_a is not None else StringField("inline")
         self.str_b = str_b if str_b is not None else StringField("inline")
+
+
+def _check_string(field):
+    if type(field) is not StringField:
+        raise ValueError("bad string field %r" % (field,))
+    field.delete_size()
+
+
+def _check_list(head, seen):
+    node = head
+    while node is not None:
+        if type(node) is not Node:
+            raise ValueError("dangling node reference")
+        if id(node) in seen:
+            raise ValueError("cyclic tree at node %r" % (node.label,))
+        if type(node.label) is not str:
+            raise ValueError("node label must be a string")
+        seen.add(id(node))
+        _check_list(node.child, seen)
+        _check_string(node.str_b)
+        _check_string(node.str_a)
+        node = node.next
 
 
 def _destroy_list(head, deletes, seen):
@@ -86,18 +120,24 @@ def destroy_object(obj):
 
     obj is a dict with "teardown_list" (head Node or None),
     "inline_list" (head Node or None) and "strings" (dict
-    offset -> StringField for all fifteen offsets). The input
-    is not mutated.
+    offset -> StringField for all fifteen offsets). Shapes are read exactly
+    (no subclass or dict-key aliasing) and the whole object is validated before
+    any delete is emitted. The input is not mutated.
     """
-    if not isinstance(obj, dict) or "teardown_list" not in obj \
-            or "inline_list" not in obj or "strings" not in obj:
+    if (type(obj) is not dict or any(type(key) is not str for key in obj)
+            or set(obj) != {"teardown_list", "inline_list", "strings"}):
         raise ValueError("object must carry 'teardown_list', "
                          "'inline_list' and 'strings'")
+    if type(obj["strings"]) is not dict or \
+            set(obj["strings"]) != set(STRING_OFFSETS) or \
+            any(type(offset) is not int for offset in obj["strings"]):
+        raise ValueError("strings must carry exactly the fifteen "
+                         "string fields")
     for offset in STRING_OFFSETS:
-        if offset not in obj["strings"]:
-            raise ValueError("missing string field %#x" % offset)
-        if not isinstance(obj["strings"][offset], StringField):
-            raise ValueError("bad string field %#x" % offset)
+        _check_string(obj["strings"][offset])
+    seen = set()
+    _check_list(obj["teardown_list"], seen)
+    _check_list(obj["inline_list"], seen)
     deletes = []
     seen = set()
     _destroy_list(obj["teardown_list"], deletes, seen)

@@ -175,3 +175,34 @@ fn evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls() {
         DecodeError::InvalidBytesLength
     );
 }
+
+#[test]
+fn evm_batch_reserves_32_bytes_per_row_and_refunds_before_decoding_each_pair() {
+    // 0x232c181 reserves count << 5 in addition to the u32 tag and usize count.
+    let decode =
+        |bytes: &[u8], n| decode_from_slice::<EvmKvsMsg>(bytes, standard().with_limit_bytes(n));
+    let one = [0, 1, 0, 0];
+    assert_eq!(decode(&one, 43), Err(DecodeError::LimitExceeded));
+    assert_eq!(
+        decode(&one, 44),
+        Ok((
+            EvmKvsMsg::Batch(vec![(ByteVec(vec![]), ByteVec(vec![]))]),
+            4
+        ))
+    );
+    // First key and value cost 8 + 17 + 8. The second descriptor
+    // remains charged until the next iteration at 0x232c260.
+    let mut two = vec![0, 2, 17];
+    two.extend([9; 17]);
+    two.extend([0, 0, 0]);
+    assert_eq!(decode(&two, 76), Err(DecodeError::LimitExceeded));
+    assert_eq!(decode(&two, 77).unwrap().1, two.len());
+    assert_eq!(decode(&[0, 1], 43), Err(DecodeError::LimitExceeded));
+    assert_eq!(
+        decode(&[0, 1], 44),
+        Err(DecodeError::UnexpectedEnd { additional: 1 })
+    );
+    let mut overflow = vec![0, 253];
+    overflow.extend((1u64 << 59).to_le_bytes());
+    assert_eq!(decode(&overflow, u64::MAX), Err(DecodeError::LimitExceeded));
+}

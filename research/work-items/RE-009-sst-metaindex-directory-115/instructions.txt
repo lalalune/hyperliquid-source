@@ -1,0 +1,42 @@
+6183699:	31 c0                	xor    eax,eax
+618369b:	48 39 eb             	cmp    rbx,rbp
+618369e:	74 54                	je     61836f4
+61836da:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+61836df:	e8 cc 6a fa ff       	call   612a1b0
+61836e4:	48 89 df             	mov    rdi,rbx
+61836e7:	e8 b4 d7 26 00       	call   63f0ea0 <_ZSt18_Rb_tree_incrementPSt18_Rb_tree_node_base@plt>
+61836ec:	48 89 c3             	mov    rbx,rax
+61836ef:	48 39 c5             	cmp    rbp,rax
+61836f2:	75 bc                	jne    61836b0
+6183714:	e9 f7 64 fa ff       	jmp    6129c10
+6183719:	e8 52 d6 26 00       	call   63f0d70 <__stack_chk_fail@plt>
+61841c5:	48 89 e7             	mov    rdi,rsp
+61841c8:	e8 53 fd ff ff       	call   6183f20
+61841cd:	80 3c 24 00          	cmp    BYTE PTR [rsp],0x0
+61841d1:	75 07                	jne    61841da
+61841d3:	48 83 7d 00 00       	cmp    QWORD PTR [rbp+0x0],0x0
+61841d8:	74 36                	je     6184210
+618420d:	0f 1f 00             	nop    DWORD PTR [rax]
+6184210:	48 83 7d 08 00       	cmp    QWORD PTR [rbp+0x8],0x0
+6184215:	75 c3                	jne    61841da
+6183f6a:	48 89 54 24 18       	mov    QWORD PTR [rsp+0x18],rdx
+6183f6f:	ff d0                	call   rax
+6183f71:	48 8b 03             	mov    rax,QWORD PTR [rbx]
+6183f77:	48 89 de             	mov    rsi,rbx
+6183f7a:	ff 50 68             	call   QWORD PTR [rax+0x68]
+6183f7d:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+6183fa1:	48 89 df             	mov    rdi,rbx
+6183fa4:	41 ff 57 10          	call   QWORD PTR [r15+0x10]
+6183fa8:	84 c0                	test   al,al
+6183fb6:	48 8b 55 08          	mov    rdx,QWORD PTR [rbp+0x8]
+6183fba:	48 3b 50 08          	cmp    rdx,QWORD PTR [rax+0x8]
+6183fbe:	0f 84 a4 00 00 00    	je     6184068
+618401b:	ff 50 50             	call   QWORD PTR [rax+0x50]
+618401e:	49 39 d7             	cmp    r15,rdx
+6184021:	75 89                	jne    6183fac
+618402b:	48 89 c7             	mov    rdi,rax
+618402e:	e8 6d ca 26 00       	call   63f0aa0 <memcmp@plt>
+6184033:	4c 8b 3b             	mov    r15,QWORD PTR [rbx]
+6184053:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+6184058:	e8 d3 3d fe ff       	call   6167e30
+618405d:	e9 7c ff ff ff       	jmp    6183fde

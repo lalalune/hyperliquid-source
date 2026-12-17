@@ -20,6 +20,12 @@ import struct
 
 MASK64 = (1 << 64) - 1
 
+
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 # The 14 role names, in slot order (research/work-items/.../records.json
 # name_table).  The table at 0x6503c00 holds std::string objects built at
 # load by the initializer 0x5f007f0 from these literals.
@@ -62,7 +68,7 @@ def to_string_u64(value):
     a time using the digit-pair table.  The result equals str(value) for
     every u64; the tests check it against str() on 200,000 values.
     """
-    value &= MASK64
+    value = _qword("value", value)
     if value <= 9:
         return chr(0x30 + value)
     # General path: repeated /100, two digits at a time from the end.
@@ -87,7 +93,7 @@ def u64_to_f64(value):
     float(v) on 200,000 random 64-bit values with no difference, so the
     branch is reproduced literally rather than short-circuited.
     """
-    value &= MASK64
+    value = _qword("value", value)
     if value < (1 << 63):
         return float(value)
     t = (value >> 1) | (value & 1)
@@ -103,8 +109,8 @@ def elapsed_ns(last_value, prev_value):
     The code is `mov $0x0,%edx; cmovae %rdx,%rax` (0x5eee59b/0x5eee5a0),
     and rdx was just zeroed, so the else branch returns 0, not last.
     """
-    last_value &= MASK64
-    prev_value &= MASK64
+    last_value = _qword("last_value", last_value)
+    prev_value = _qword("prev_value", prev_value)
     if prev_value < last_value:
         return (last_value - prev_value) & MASK64
     return 0
@@ -116,7 +122,7 @@ def divide_by_1e6(value):
     Verified against x // 1_000_000 on 200,010 values (0, 1, 10**6 - 1,
     10**6, 2**63, 2**64 - 1 and 200,000 random 64-bit values): no mismatch.
     """
-    value &= MASK64
+    value = _qword("value", value)
     return (((value * _DIV_MAGIC) >> 64) & MASK64) >> 18
 
 
@@ -155,13 +161,16 @@ def build_map(snapshot, slot_now):
                                    snapshot["prev_value"])) / 1e6
     out["secs_for_last_collection"] = format_pct(ratio)
     secs_since = divide_by_1e6(
-        (slot_now - snapshot["last_value"]) & MASK64)
+        (_qword("slot_now", slot_now)
+         - _qword("last_value", snapshot["last_value"])) & MASK64)
     out["secs_since_last_collection"] = to_string_u64(secs_since)
     # Entry loop (main.txt 0x5ef84ef..0x5ef8ec8): 14 slots.
-    capacity = snapshot["capacity"]
+    # Capacity is a qword: a wide spelling of zero takes the
+    # zero-capacity portion arm, not a division by 0.0.
+    capacity = _qword("capacity", snapshot["capacity"])
     for i, role in enumerate(ROLE_NAMES):
-        count = snapshot["counts"][i] & MASK64
-        value = snapshot["values"][i] & MASK64
+        count = _qword("count", snapshot["counts"][i])
+        value = _qword("value", snapshot["values"][i])
         out["count." + role] = to_string_u64(count)
         out["bytes." + role] = to_string_u64(value)
         if capacity == 0:

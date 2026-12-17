@@ -1,0 +1,10 @@
+[package]
+name = "gossip-probe"
+version = "0.1.0"
+edition = "2024"
+[lib]
+path = "lib.rs"
+[dependencies]
+bincode-fork = { path = "../../../src/bincode-fork" }
+node115-replay-wire-encoder = { path = "../../../src/node115-replay-wire-encoder" }
+node115-client-block-success = { path = "../../../src/node115-client-block-success" }

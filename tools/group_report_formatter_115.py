@@ -39,17 +39,23 @@ unknown in the packet.
 MASK = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _u64(value):
-    return value & MASK
+    return _exact(value, "qword") & MASK
 
 
 def _s64(value):
-    value &= MASK
+    value = _exact(value, "64-bit value") & MASK
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _s32(value):
-    value &= 0xFFFFFFFF
+    value = _exact(value, "32-bit value") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -61,17 +67,19 @@ def _c_percent_d(value64):
 def _group_element_count(begin, end):
     """(end - begin) >> 3, arithmetic shift on the wrapped 64-bit
     difference, as the formatter's group loop computes it."""
-    return _s64(end - begin) >> 3
+    return _s64((_u64(end) - _u64(begin)) & MASK) >> 3
 
 
 def _compaction_count(bd0, bc8, b38):
     """((bd0 - bc8) >> 4, arithmetic) + b38, wrapping at 64 bits."""
-    return _u64((_s64(bd0 - bc8) >> 4) + b38)
+    return _u64((_s64((_u64(bd0) - _u64(bc8)) & MASK) >> 4) + _u64(b38))
 
 
 def _fmt_double_2(value):
     """C %.2f of a double. Python's format uses the same binary-double
     value and the same round-half-even rule glibc printf applies."""
+    if type(value) not in (int, float):
+        raise ValueError("double must be an exact number")
     return format(float(value), ".2f")
 
 
@@ -85,8 +93,16 @@ def format_group_report(obj, groups):
     groups is a list of (begin, end) pairs; only groups[:count] are
     read, and only when count > 0.
     """
-    flag = obj["flag_a90"]
-    count = obj["count"]
+    # Read both fields at native width: the flag is the byte at
+    # obj+0xa90 (cmpb $0,0xa90 at 0x5f6c338), so 256 is flag 0, and
+    # the count is the signed 32-bit field at obj+0x10 (cmpl $1 at
+    # 0x5f6c341; mov/test/jle at 0x5f6c380), so a raw dword with
+    # the sign bit set is negative and bits above bit 31 are not
+    # part of the count.
+    flag = _exact(obj["flag_a90"], "flag") & 0xFF
+    count = _s32(obj["count"])
+    if type(obj["af8"]) not in (int, float):
+        raise ValueError("af8 must be an exact number")
     af8 = float(obj["af8"])
     # Special branch: flag == 0, count > 1, and af8 != 0.0. The native
     # test is ucomisd against +0.0 with jp/jne to the special branch,
@@ -96,6 +112,12 @@ def format_group_report(obj, groups):
     out = ""
     if special:
         level = _s32(obj["af0"])
+        # The native index is the sign-extended i32 into the qword
+        # array at obj+0x18: a negative level reads before the array,
+        # it does not wrap to the last element as Python indexing
+        # would. Guard it like the past-the-end case (IndexError).
+        if level < 0 or level >= len(obj["arr18"]):
+            raise IndexError("base level %d outside arr18" % level)
         base = obj["arr18"][level]
         out += ("base level %d level multiplier %s max bytes base %d "
                 % (level, _fmt_double_2(af8), _u64(base)))

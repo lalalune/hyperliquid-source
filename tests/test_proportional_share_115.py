@@ -91,6 +91,13 @@ def test_only_first_count_entries_consumed():
     assert share(100, 100, 30, 1, [(0, 1600), (0, 8000)]) == 140
 
 
+def test_positive_count_stops_at_the_last_entry():
+    def entries():
+        yield (0, 16)
+        raise AssertionError("unexpected read beyond count")
+    assert share(1, 10, 2, 1, entries()) == 16
+
+
 def test_short_entry_list_raises():
     try:
         share(100, 100, 30, 2, [(0, 1600)])
@@ -98,6 +105,50 @@ def test_short_entry_list_raises():
         pass
     else:
         raise AssertionError("expected ValueError for a short entry list")
+
+
+def test_early_returns_leave_later_fields_unread():
+    # total == 0 returns at once: hi/lo/count/entries are never
+    # read, so non-integer placeholders there cannot crash it.
+    # The total itself is still a qword: 2**64 reads as 0.
+    assert share(0, None, None, None, None) == 0
+    assert share(1 << 64, None, None, None, None) == 0
+    # lo >= hi returns 0 before count/entries are read.
+    assert share(10, 50, 50, None, None) == 0
+    # count <= 0 returns the span before entries are read; the
+    # count is a signed dword, so 2**32 reads as 0.
+    assert share(10, 100, 30, 0, None) == 70
+    assert share(10, 100, 30, 1 << 32, None) == 70
+
+
+def test_read_fields_must_be_exact_ints():
+    # Operands the routine reads must be exact integers: bool must
+    # not alias a native qword/dword, and float/string/None must be
+    # refused with ValueError, not crash with TypeError.
+    bad = [
+        (True, 100, 30, 1, [(0, 800)]),       # total
+        (10.0, 100, 30, 1, [(0, 800)]),       # total
+        (10, True, 30, 1, [(0, 800)]),        # hi
+        (10, 100, "30", 1, [(0, 800)]),       # lo
+        (10, 100, 30, True, [(0, 800)]),      # count
+        (10, 100, 30, 1.0, [(0, 800)]),       # count
+        (10, 100, 30, 1, [(True, 800)]),      # entry first
+        (10, 100, 30, 1, [(0, 800.0)]),       # entry second
+        (10, 100, 30, 1, [(0, None)]),        # entry second
+    ]
+    for args in bad:
+        try:
+            share(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (args,))
+    # Wide entry qwords still wrap at native width before the
+    # subtraction: second == 2**64 + 1600 reads as 1600.
+    assert share(100, 100, 30, 1, [(0, (1 << 64) + 1600)]) == 140
+    # Fields past count stay unread even when malformed.
+    assert share(100, 100, 30, 1,
+                 [(0, 1600), (True, "x")]) == 140
 
 
 def test_packet_records():

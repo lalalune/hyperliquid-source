@@ -1,0 +1,337 @@
+//! Node #115 two-level admission at 0x4770f40 and 0x47849c0.
+
+use node115_base::{
+    l1_map::L1Map,
+    lock_id::CodeLocation,
+    time::{NaiveDateTime, utc_now},
+};
+use std::{
+    net::IpAddr,
+    panic::Location,
+    sync::Arc,
+    time::{Duration, Instant},
+};
+
+type Pair = (OwnedSemaphorePermit, OwnedSemaphorePermit);
+
+#[derive(Debug)]
+#[repr(C)]
+pub(crate) struct Pool {
+    global: Arc<Semaphore>,
+    per_ip_semaphores: PerIp,
+}
+
+impl Pool {
+    // The public compatibility API also identifies which gate was empty.
+    #[inline(always)]
+    fn acquire<E>(
+        &self,
+        ip: &IpAddr,
+        error: impl Fn(TryAcquireError, bool) -> E,
+    ) -> Result<Pair, E> {
+        let global = self
+            .global
+            .clone()
+            .try_acquire_owned()
+            .map_err(|e| error(e, false))?;
+        let local_permit = self.per_ip_semaphores.try_acquire(ip);
+        let local = local_permit.map_err(|e| error(e, true))?;
+        Ok((global, local))
+    }
+
+    #[cfg(feature = "tokio-permits")]
+    #[inline(never)]
+    pub(crate) fn try_acquire_owned(&self, ip: &IpAddr) -> Result<Pair, TryAcquireError> {
+        self.acquire(ip, |e, _| e)
+    }
+}
+
+#[cfg(not(feature = "tokio-permits"))]
+mod packed;
+#[cfg(not(feature = "tokio-permits"))]
+use packed::{OwnedSemaphorePermit, Semaphore, TryAcquireError};
+#[cfg(feature = "tokio-permits")]
+use parking_lot::Mutex;
+#[cfg(not(feature = "tokio-permits"))]
+use std::sync::Mutex;
+#[cfg(feature = "tokio-permits")]
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, TryAcquireError};
+
+pub const IP_SEMAPHORE_STATS_INTERVAL_SECS: f64 = 60.0;
+pub const IP_SEMAPHORE_WARN_UTILIZATION: f64 = 0.8;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SemaphoreError {
+    GlobalExhausted,
+    IpExhausted,
+    Closed,
+}
+
+/// Cloneable handle to one global pool and one registry.
+#[derive(Clone, Debug)]
+pub struct IpSemaphore(Arc<Pool>);
+
+/// Both fields release on drop, in global then local order.
+#[derive(Debug)]
+pub struct IpSemaphorePermit {
+    _global: OwnedSemaphorePermit,
+    _local: OwnedSemaphorePermit,
+}
+
+impl IpSemaphore {
+    pub fn new(name: impl Into<String>, global_permits: usize, per_ip_limit: usize) -> Self {
+        Self(Arc::new(Pool {
+            global: Arc::new(Semaphore::new(global_permits)),
+            per_ip_semaphores: PerIp {
+                state: Mutex::new(Registry::new(per_ip_limit)),
+                lock: LockSite::new(),
+                name: format!("{}_ip_semaphore", name.into()),
+            },
+        }))
+    }
+
+    pub fn metric_name(&self) -> &str {
+        &self.0.per_ip_semaphores.name
+    }
+
+    pub fn try_acquire(&self, ip: IpAddr) -> Result<IpSemaphorePermit, SemaphoreError> {
+        let (global, local) = self.0.acquire(&ip, |e, local| match e {
+            TryAcquireError::Closed => SemaphoreError::Closed,
+            TryAcquireError::NoPermits if local => SemaphoreError::IpExhausted,
+            TryAcquireError::NoPermits => SemaphoreError::GlobalExhausted,
+        })?;
+        Ok(IpSemaphorePermit {
+            _global: global,
+            _local: local,
+        })
+    }
+
+    /// Preserve the native two-way error and the two independent owned permits.
+    #[cfg(feature = "tokio-permits")]
+    pub fn try_acquire_owned(&self, ip: &IpAddr) -> Result<Pair, TryAcquireError> {
+        self.0.try_acquire_owned(ip)
+    }
+
+    pub fn close(&self) {
+        self.0.global.close();
+    }
+
+    pub fn global_available(&self) -> usize {
+        self.0.global.available_permits()
+    }
+
+    pub fn ip_in_use(&self, ip: IpAddr) -> usize {
+        let state = self.0.per_ip_semaphores.lock_registry();
+        state
+            .map
+            .get(&ip)
+            .map_or(0, |s| state.limit - s.available_permits())
+    }
+}
+
+#[derive(Debug)]
+#[repr(C)]
+struct PerIp {
+    state: Mutex<Registry>,
+    lock: LockSite,
+    name: String,
+}
+
+impl PerIp {
+    #[cfg(feature = "tokio-permits")]
+    fn lock_registry(&self) -> parking_lot::MutexGuard<'_, Registry> {
+        self.state.lock()
+    }
+
+    #[cfg(not(feature = "tokio-permits"))]
+    fn lock_registry(&self) -> std::sync::MutexGuard<'_, Registry> {
+        self.state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    #[inline]
+    #[track_caller]
+    fn try_acquire(&self, ip: &IpAddr) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+        let location = Location::caller();
+        let site = code_location(location);
+        self.lock.run(
+            Request {
+                registry: self,
+                ip,
+                site: &site,
+            },
+            false,
+            location,
+        )
+    }
+
+    // #115 records both wait and time holding the lock. The caller consumes
+    // only the result. The sampled telemetry sink is still unresolved.
+    #[inline(never)]
+    fn timed_acquire(
+        &self,
+        ip: &IpAddr,
+    ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
+        let start = Instant::now();
+        let mut state = self.lock_registry();
+        let acquired = Instant::now();
+        let wait = acquired.duration_since(start).as_secs_f64();
+        let result = state.acquire(*ip, utc_now());
+        drop(state);
+        (result, wait, acquired.elapsed().as_secs_f64())
+    }
+}
+
+#[derive(Debug)]
+#[repr(C)]
+struct Registry {
+    map: L1Map<IpAddr, Arc<Semaphore>>,
+    limit: usize,
+    cadence: Cadence,
+}
+
+impl Registry {
+    fn new(limit: usize) -> Self {
+        Self {
+            map: L1Map::new(),
+            limit,
+            cadence: Cadence::new(IP_SEMAPHORE_STATS_INTERVAL_SECS),
+        }
+    }
+
+    fn acquire(
+        &mut self,
+        ip: IpAddr,
+        now: NaiveDateTime,
+    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+        if self.cadence.tick(&now) {
+            prune(&mut self.map, &self.limit);
+        }
+        let entry = self.map.entry(ip);
+        let sem = entry.or_insert_with(|| Arc::new(Semaphore::new(self.limit)));
+        sem.clone().try_acquire_owned()
+    }
+}
+
+#[inline(never)]
+fn prune(map: &mut L1Map<IpAddr, Arc<Semaphore>>, limit: &usize) {
+    match map {
+        L1Map::Small(m) => m.retain(|(_, s)| s.available_permits() != *limit),
+        L1Map::Large(m) => m.retain(|_, s| s.available_permits() != *limit),
+    }
+    // Both retain paths test the tree tag and length before returning.
+    if let L1Map::Large(m) = map
+        && m.len() < 32
+    {
+        *map = L1Map::Small(std::mem::take(m).into_iter().collect());
+    }
+}
+
+// 0x154ce40 compares a UTC timestamp strictly against the previous deadline.
+// Overflow selects the ordinary final second at 0x4679d0 for comparison.
+#[derive(Debug)]
+pub(crate) struct Cadence {
+    interval: f64,
+    last: Option<NaiveDateTime>,
+}
+
+impl Cadence {
+    pub(crate) fn new(interval: f64) -> Self {
+        Self {
+            interval,
+            last: None,
+        }
+    }
+
+    #[inline(never)]
+    pub(crate) fn tick(&mut self, now: &NaiveDateTime) -> bool {
+        if self.last.is_some_and(|last| {
+            // 0x154ce88 uses the same bounded conversion as client deadlines.
+            let delay: Duration = node115_base::cadence::duration_from_seconds(self.interval);
+            let nanos = delay.as_nanos().min(i64::MAX as u128) as i64;
+            let deadline = last.checked_add_signed(chrono::TimeDelta::nanoseconds(nanos));
+            deadline.as_ref().unwrap_or(&NaiveDateTime::MAX) >= now
+        }) {
+            return false;
+        }
+        self.last = Some(*now);
+        true
+    }
+}
+
+fn code_location(location: &Location<'static>) -> CodeLocation {
+    CodeLocation {
+        fln: location.file(),
+        line: location.line(),
+    }
+}
+
+// Prefix constructed by 0x154c700. This counter is local to IP admission.
+// #115 constructs this lock with order checking disabled.
+#[derive(Debug)]
+#[repr(C)]
+pub(crate) struct LockSite {
+    created: CodeLocation,
+    id: u64,
+    detection: bool,
+}
+
+pub(crate) struct Request<'a> {
+    registry: &'a PerIp,
+    ip: &'a IpAddr,
+    site: &'a CodeLocation,
+}
+
+impl LockSite {
+    #[track_caller]
+    fn new() -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        Self {
+            created: code_location(Location::caller()),
+            id: NEXT.fetch_add(1, Ordering::Relaxed),
+            detection: false,
+        }
+    }
+
+    #[inline(never)]
+    pub(crate) fn run(
+        &self,
+        request: Request<'_>,
+        skip_check: bool,
+        caller: &Location<'static>,
+    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+        let _guard = self.detection.then(|| {
+            let check_site = (!skip_check).then_some(*request.site);
+            ACTIVE
+                .with_borrow_mut(|locks| locks.push((self.id, code_location(caller), check_site)));
+            ActiveLock
+        });
+        request.registry.timed_acquire(request.ip).0
+    }
+}
+
+// The optional diagnostic branch pushes a thread-local record and unwinds
+// it at 0x4787f20. Cross-lock ordering checks remain outside this reconstruction.
+thread_local! {
+    static ACTIVE: std::cell::RefCell<Vec<(u64, CodeLocation, Option<CodeLocation>)>> = const {
+        std::cell::RefCell::new(Vec::new())
+    };
+}
+
+struct ActiveLock;
+
+impl Drop for ActiveLock {
+    fn drop(&mut self) {
+        ACTIVE.with_borrow_mut(|locks| {
+            locks.pop();
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests;
+
+#[cfg(test)]
+mod cadence_tests;

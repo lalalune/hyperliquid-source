@@ -127,10 +127,60 @@ class SortedUniqueClearTest(unittest.TestCase):
         self.assertEqual(out["freed_bytes"], 64)
         self.assertEqual(tracker["head_calls"], [])
 
+    def test_native_width_flag_pairs_and_freed(self):
+        # Flag byte 256 reads as clear: free-only path.
+        tracker = new_tracker()
+        o = obj(flag=256, pairs=[(9, 90)], capacity=(1 << 64) + 64)
+        out = clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertEqual(out["freed_bytes"], 64)
+        # Pair qwords: wrapped duplicates dedupe to one copy.
+        tracker = new_tracker()
+        o = obj(flag=257, pairs=[((1 << 64) + 9, 90), (9, 90),
+                                 (9, (1 << 64) + 90)])
+        clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [(9, 90)])
+
     def test_null_object_guard(self):
         with self.assertRaises(NullObjectError):
             clear_container(None, new_tracker())
 
+
+
+class NativeWidthExactnessTest(unittest.TestCase):
+    def test_bool_pair_refused_before_any_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10), (True, 20)], head="h")
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["head"], "h")
+
+    def test_bool_capacity_refused_before_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], capacity=True)
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+
+    def test_unread_arms_stay_unread(self):
+        # Flag-zero path never reads the pairs; an absent buffer
+        # never reads the capacity qword.
+        tracker = new_tracker()
+        o = obj(flag=False, pairs=[(True, True)], capacity=True,
+                buffer=False)
+        out = clear_container(o, tracker)
+        self.assertEqual(out, {"freed_bytes": None, "tail": True})
+
+    def test_float_flag_and_wide_pair_wrap(self):
+        tracker = new_tracker()
+        with self.assertRaises(ValueError):
+            clear_container(obj(flag=1.0), tracker)
+        tracker = new_tracker()
+        o = obj(pairs=[((1 << 64) + 1, 10)])
+        clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [(1, 10)])
 
 if __name__ == "__main__":
     unittest.main()

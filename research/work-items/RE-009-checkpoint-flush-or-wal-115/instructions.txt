@@ -1,0 +1,9 @@
+61e744e:	ff b5 f8 fb ff ff    	push   QWORD PTR [rbp-0x408]
+61e7454:	e8 07 e7 ff ff       	call   61e5b60
+61e7459:	8b 85 40 fc ff ff    	mov    eax,DWORD PTR [rbp-0x3c0]
+5dd0f28:	48 8b 40 08          	mov    rax,QWORD PTR [rax+0x8]
+5dd0f2c:	48 83 f8 ff          	cmp    rax,0xffffffffffffffff
+5dd0f30:	0f 84 84 00 00 00    	je     5dd0fba
+5dd0f36:	48 85 c0             	test   rax,rax
+5dd0f39:	0f 85 ae 19 00 00    	jne    5dd28ed
+5dd0f3f:	48 8b 44 24 30       	mov    rax,QWORD PTR [rsp+0x30]

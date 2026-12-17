@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_enumglue_rv2",
+ "bin_crate": "hl_egrv2_bin",
+ "harness_crates": [
+  "hl_egrv2_lib",
+  "hl_egrv2_bin"
+ ],
+ "codegen_units": "2 for hl_egrv2_lib, default otherwise",
+ "global_allocator": "hl_egrv2_bin",
+ "description": "enumglue reviewer probe: VecDeque<T>::insert/insert_mut and drop glue of T, [T] and VecDeque<T> for four 72-byte std tuple spellings of T holding Result<VecDeque<([u32;5],[u64;3])>, BTreeMap<[u32;5],[u64;3]>> at +0x10 between Copy arrays, inner key [u32;5] in nested 1-tuples per context; codegen-units 2 for the lib. Reproduces #115 VecDeque::insert_mut 0x454bf20, VecDeque drops 0x3d06650/0x3d8cda0 and VecDeque Drop::drop 0x458d480; its T glue matches #115 0x4531d90 masked but is not taken because its dying_next callee is not 0x3904b80",
+ "build_minutes": 2
+}

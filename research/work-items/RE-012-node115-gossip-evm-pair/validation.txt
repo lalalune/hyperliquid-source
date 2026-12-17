@@ -1,0 +1,121 @@
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils) 2.47
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+Capstone 5.0.7
+DEPS_DIR="$PWD/$d/evm-pages-clean/target/release" bash "$p/build.sh" "$d/evm-pair"
+c24e771dbb1d82813561061e98efe1772de0435324d1dadfe51165070039af25  work/runtime-gossip-115/evm-pair/first/main.read.read.a86ee08184ac52a7-cgu.0.rcgu.o.rcgu.o
+3282c5d21561bf764f030597154648b15e6df2f886b8d9d78120d3383b786d17  work/runtime-gossip-115/evm-pair/first/main.bytes.bytes.4a905968ca614da9-cgu.0.rcgu.o.rcgu.o
+0000000000000000 00000000000001c9 T _ZN4read4pair17hcc4dc9e6f1a429a2E
+0000000000000000 000000000000027c T _ZN4read4rows17h764b796a1bf6d6d7E
+                 U _ZN5bytes5bytes17h9fa9a584e1d7ac01E
+0000000000000000 00000000000000f9 T _ZN5bytes5bytes17h9fa9a584e1d7ac01E
+Rebuilt key/value cases passed for both fields, five widths/boundaries, truncation, budget and remaining input
+c24e771dbb1d82813561061e98efe1772de0435324d1dadfe51165070039af25  work/runtime-gossip-115/evm-pair/second/main.read.read.a86ee08184ac52a7-cgu.0.rcgu.o.rcgu.o
+3282c5d21561bf764f030597154648b15e6df2f886b8d9d78120d3383b786d17  work/runtime-gossip-115/evm-pair/second/main.bytes.bytes.4a905968ca614da9-cgu.0.rcgu.o.rcgu.o
+0000000000000000 00000000000001c9 T _ZN4read4pair17hcc4dc9e6f1a429a2E
+0000000000000000 000000000000027c T _ZN4read4rows17h764b796a1bf6d6d7E
+                 U _ZN5bytes5bytes17h9fa9a584e1d7ac01E
+0000000000000000 00000000000000f9 T _ZN5bytes5bytes17h9fa9a584e1d7ac01E
+Rebuilt key/value cases passed for both fields, five widths/boundaries, truncation, budget and remaining input
+466ba43836354dd86c6d2687e8d90a6e72b409be2217a1585329780a5412e8f5  work/runtime-gossip-115/evm-pair/implicit/main.read.read.a86ee08184ac52a7-cgu.0.rcgu.o.rcgu.o
+3282c5d21561bf764f030597154648b15e6df2f886b8d9d78120d3383b786d17  work/runtime-gossip-115/evm-pair/implicit/main.bytes.bytes.4a905968ca614da9-cgu.0.rcgu.o.rcgu.o
+0000000000000000 00000000000001c9 T _ZN4read4pair17hcc4dc9e6f1a429a2E
+0000000000000000 000000000000027c T _ZN4read4rows17h764b796a1bf6d6d7E
+                 U _ZN5bytes5bytes17h9fa9a584e1d7ac01E
+0000000000000000 00000000000000f9 T _ZN5bytes5bytes17h9fa9a584e1d7ac01E
+Rebuilt key/value cases passed for both fields, five widths/boundaries, truncation, budget and remaining input
+python3 -B "$p/verify.py" "$d/evm-pair"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 9 FDEs 424 instructions
+{'bytes': 457, 'raw_equal_bytes': 405, 'relocation_bytes': 56, 'non_relocation_bytes': 401, 'equal_non_relocation_bytes': 401, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 33, 34, 35, 36, 79, 80, 81, 82, 101, 102, 103, 104, 172, 173, 174, 175, 185, 186, 198, 199, 200, 201, 244, 245, 246, 247, 263, 264, 265, 266, 326, 327, 328, 329, 347, 348, 349, 350, 410, 411, 412, 413, 445, 446, 447, 448, 453, 454, 455, 456], 'non_relocation_difference_offsets': []} {'non_operand': 401, 'changed_binding': 56}
+without explicit shrink [63, 64, 228, 229]
+0x2cd7960 89 89 already registered raw match
+0x232bd60 249 295 extent mismatch
+0x232c140 636 635 extent mismatch
+python3 -B "$q/verify.py" "$d"/evm-pages-clean/{first,second}/link.batch*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 22, 'edges': 67, 'instructions': 819, 'slots': 4, 'jumps': 10} 40 jump controls
+0x2cd7fb0 {'bytes': 318, 'raw_equal_bytes': 294, 'relocation_bytes': 24, 'non_relocation_bytes': 294, 'equal_non_relocation_bytes': 294, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [45, 46, 47, 48, 104, 105, 106, 107, 140, 141, 142, 143, 191, 192, 193, 194, 270, 271, 272, 273, 305, 306, 307, 308], 'non_relocation_difference_offsets': []} {'non_operand': 294, 'changed_binding': 24}
+0x232d8b0 {'bytes': 299, 'raw_equal_bytes': 282, 'relocation_bytes': 20, 'non_relocation_bytes': 279, 'equal_non_relocation_bytes': 279, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [45, 46, 47, 113, 114, 115, 157, 158, 159, 289, 290, 291, 292, 295, 296, 297, 298], 'non_relocation_difference_offsets': []} {'non_operand': 279, 'changed_binding': 20}
+0x2787e80 {'bytes': 334, 'raw_equal_bytes': 321, 'relocation_bytes': 16, 'non_relocation_bytes': 318, 'equal_non_relocation_bytes': 318, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [120, 121, 122, 170, 172, 279, 280, 281, 282, 318, 319, 320, 321], 'non_relocation_difference_offsets': []} {'non_operand': 318, 'changed_binding': 16}
+0x2935e30 {'bytes': 680, 'raw_equal_bytes': 652, 'relocation_bytes': 28, 'non_relocation_bytes': 652, 'equal_non_relocation_bytes': 652, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [310, 311, 312, 313, 366, 367, 368, 369, 422, 423, 424, 425, 482, 483, 484, 485, 538, 539, 540, 541, 598, 599, 600, 601, 654, 655, 656, 657], 'non_relocation_difference_offsets': []} {'non_operand': 652, 'changed_binding': 28}
+0x29360e0 {'bytes': 155, 'raw_equal_bytes': 147, 'relocation_bytes': 8, 'non_relocation_bytes': 147, 'equal_non_relocation_bytes': 147, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [145, 146, 147, 148, 151, 152, 153, 154], 'non_relocation_difference_offsets': []} {'non_operand': 147, 'changed_binding': 8}
+0x231e050 extent mismatch 127 vs 142
+0x232baa0 extent mismatch 362 vs 365
+python3 -B "$a/verify.py" "$d"/receive{5,6}
+Matched 2366 decode results and final byte charges
+Matched 2366 decode results and final byte charges
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 35, 'edges': 119, 'instructions': 1081, 'slots': 13, 'jumps': 10, 'branch_controls': 11}
+{'cases': 2366, 'outcomes': Counter({'limit': 1389, 'ok': 977}), 'totals': 384, 'submits': 30, 'jump_controls': 40}
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.943s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+test_all_scope_is_node115_with_no_unearned_gates (test_node115_catalogue.CatalogueTests.test_all_scope_is_node115_with_no_unearned_gates) ... ok
+test_census_relaxed_match_uses_the_comparator_rule (test_node115_catalogue.CatalogueTests.test_census_relaxed_match_uses_the_comparator_rule) ... ok
+test_census_relocation_pointer_must_name_the_window_record (test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+test_completed_gate_requires_evidence (test_node115_catalogue.CatalogueTests.test_completed_gate_requires_evidence) ... ok
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite (test_node115_catalogue.CatalogueTests.test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite) ... ok
+test_index_coverage_counts_coincident_starts_independently_of_the_end (test_node115_catalogue.CatalogueTests.test_index_coverage_counts_coincident_starts_independently_of_the_end) ... ok
+test_multi_copy_windows_are_native_and_fully_explained (test_node115_catalogue.CatalogueTests.test_multi_copy_windows_are_native_and_fully_explained) ... ok
+test_old_target_cannot_enter_generated_scope (test_node115_catalogue.CatalogueTests.test_old_target_cannot_enter_generated_scope) ... ok
+test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes (test_node115_catalogue.CatalogueTests.test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes) ... ok
+test_relocation_field_rejections_cannot_widen_credit (test_node115_catalogue.CatalogueTests.test_relocation_field_rejections_cannot_widen_credit) ... ok
+test_rustc_195_std_windows_are_relocation_qualified_dependencies (test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies) ... ok
+test_vendored_crate_windows_are_own_crate_dependencies (test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies) ... ok
+test_wrong_owner_target_and_changed_evidence_rejected (test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 31.581s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+test_all_21_node_runtime_source_paths (test_node_runtime_115.TestNodeRuntime115.test_all_21_node_runtime_source_paths) ... ok
+test_all_7_node_port_jump_table_arms_and_ports (test_node_runtime_115.TestNodeRuntime115.test_all_7_node_port_jump_table_arms_and_ports) ... ok
+test_artifact_digest_pinned (test_node_runtime_115.TestNodeRuntime115.test_artifact_digest_pinned) ... ok
+test_packet_manifest_valid (test_node_runtime_115.TestNodeRuntime115.test_packet_manifest_valid) ... ok
+test_rodata_cli_config_and_build_stamp_anchors (test_node_runtime_115.TestNodeRuntime115.test_rodata_cli_config_and_build_stamp_anchors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.121s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+test_manifest_integrity (test_node_runtime_closure_115.TestNodeRuntimeClosure115.test_manifest_integrity) ... ok
+test_verify_self_test (test_node_runtime_closure_115.TestNodeRuntimeClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.394s
+
+OK
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

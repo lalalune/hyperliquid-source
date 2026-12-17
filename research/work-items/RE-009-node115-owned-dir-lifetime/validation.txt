@@ -1,0 +1,31 @@
++ export CARGO_TARGET_DIR=./work/storage115/i 'RUSTFLAGS=-C save-temps'
++ CARGO_TARGET_DIR=./work/storage115/i
++ RUSTFLAGS='-C save-temps'
++ cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-009-node115-owned-dir-lifetime/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.08s
++ ./work/storage115/i/release/dir-lifetime
++ sha256sum ./work/storage115/i/release/dir-lifetime
+4296523b87486a2842daf96aad42f56676395be0e97fa3b0b60076b544d8d3cd  ./work/storage115/i/release/dir-lifetime
++ python3 -B research/work-items/RE-009-node115-owned-dir-lifetime/compare_owner.py ./work/storage115/i/release/deps
+0x16961b0 1401 1401 (1280, True)
+0x1560e30 455 442 extent differs
+0x1570bf0 352 347 extent differs
+0x153a130 666 359 extent differs
+0x153aa70 471 314 extent differs
+0x1696190 20 20 (16, True)
+0x1696870 241 241 (241, True)
+0x1696780 219 231 extent differs
+0x1696730 79 79 (63, True)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rejected 12 changes to lifetime decisions and all matched entry mutations
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-db/Cargo.toml
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok

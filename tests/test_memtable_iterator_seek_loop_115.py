@@ -81,6 +81,21 @@ def test_probe_math():
     check("probe corruption control",
           probe_passes(words3, 8, 1, h32)
           and not probe_passes(corrupted, 8, 1, h32))
+    # count/hash32/rounds are dwords: values past 2**32 wrap before
+    # the imul, the mask multiply and the unsigned rounds compare.
+    check("probe base count dword",
+          probe_base(8 + (1 << 32), h32) == probe_base(8, h32))
+    check("probe base hash dword",
+          probe_base(8, h32 + (1 << 32)) == probe_base(8, h32))
+    check("probe base negative count dword",
+          probe_base(-1, 0x12345678) == 305419895)
+    check("probe hash dword miss",
+          not probe_passes(corrupted, 8, 1, h32 + (1 << 32)))
+    words4 = list(words)
+    words4[base ^ 1] = 0
+    check("probe rounds dword",
+          probe_passes(words4, 8, (1 << 32) + 1, h32)
+          and not probe_passes(words4, 8, 2, h32))
 
 
 def test_length_prefix():

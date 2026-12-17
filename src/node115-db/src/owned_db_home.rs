@@ -66,9 +66,23 @@ impl OwnedDbOpenConfig {
         Self {
             profile,
             cache_budget_bytes: open_cache_budget(profile, flag, gib_override),
-            block_size: BLOCK_SIZE,
+            block_size: match profile {
+                OpenProfile::Live => BLOCK_SIZE,
+                OpenProfile::Slow => crate::rocks_db::CORE_BLOCK_SIZE as u32,
+            },
             options_flag: OPTIONS_FLAG,
             companion_bytes: COMPANION_BYTES,
         }
     }
+}
+
+mod build_mode;
+mod directory;
+mod singleton;
+pub use directory::OwnedDbDir;
+
+fn registry() -> std::sync::MutexGuard<'static, std::collections::BTreeMap<String, ()>> {
+    use std::{collections::BTreeMap, sync::Mutex};
+    static NAMES: Mutex<BTreeMap<String, ()>> = Mutex::new(BTreeMap::new());
+    NAMES.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }

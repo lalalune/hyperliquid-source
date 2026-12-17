@@ -1,0 +1,50 @@
+--- a/roots.rs
++++ b/roots.rs
+@@ -3,5 +3,5 @@
+ #![allow(dead_code)]
+ #![deny(unsafe_code)]
+-#[path = "../../../src/action-dispatch/src/dispatch.rs"]
++#[path = "dispatch.rs"]
+ mod dispatch;
+ use dispatch::*;
+@@ -347,4 +347,8 @@
+             fn disabled() -> Error { Error::Disabled }
+             fn amount_error(amount: u64) -> Error { Error::Amount(amount) }
++            #[inline(always)]
++            fn ok() -> Reply { Reply::Ok }
++            #[inline(always)]
++            fn err(e: Error) -> Reply { Reply::Err(e) }
+             fn fold(result: Check) -> Reply {
+                 match result {
+@@ -374,5 +378,5 @@
+             }
+             #[inline(always)]
+-            fn validator_sign_withdrawal(&mut self, user: Key, payload: &P) -> Check {
++            fn validator_sign_withdrawal(&mut self, user: &Key, payload: &P) -> Check {
+                 slot41(&mut self.b[0], self.mode, user, payload, &mut self.v[0])
+             }
+@@ -383,6 +387,6 @@
+             }
+             #[inline(never)]
+-            fn vote_eth_finalized_withdrawal(&mut self, mut user: Key, payload: &P) -> Check {
+-                black_box((self, &mut user, payload, 47, T));
++            fn vote_eth_finalized_withdrawal(&mut self, user: &Key, payload: &P) -> Check {
++                black_box((self, user, payload, 47, T));
+                 black_box(Ok(()))
+             }
+@@ -404,5 +408,5 @@
+             }
+             #[inline(always)]
+-            fn cuser_modify(&mut self, user: Key, payload: &P) {
++            fn cuser_modify(&mut self, user: &Key, payload: &P) {
+                 slot63(&mut self.d[0], self.time, self.mode, user, payload)
+             }
+@@ -419,6 +423,6 @@
+             }
+             #[inline(never)]
+-            fn bole(&mut self, mut user: Key, payload: &P) -> Check {
+-                black_box((self, &mut user, payload, 74, T));
++            fn bole(&mut self, user: &Key, payload: &P) -> Check {
++                black_box((self, user, payload, 74, T));
+                 black_box(Ok(()))
+             }

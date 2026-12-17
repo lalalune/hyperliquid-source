@@ -62,6 +62,21 @@ def test_seed_is_taken_modulo_2_32():
     assert hash_entry(payload, (1 << 32) + 5) == hash_entry(payload, 5)
 
 
+def test_seed_must_be_exact_integer():
+    # The seed is the uint32_t argument: bool must not alias 1/0,
+    # and float/string/None must be refused, not crash in the mask.
+    for bad in (True, False, 1.0, "1", None):
+        for payload in (b"", b"abc"):
+            try:
+                hash_entry(payload, bad)
+            except ValueError:
+                continue
+            raise AssertionError("non-exact seed accepted: %r" % (bad,))
+    # Wide/negative exact integers still wrap at dword width.
+    assert hash_entry(b"abc", (1 << 32) + 5) == hash_entry(b"abc", 5)
+    assert hash_entry(b"abc", -1) == hash_entry(b"abc", 0xFFFFFFFF)
+
+
 def test_tail_bytes_are_sign_extended():
     # The body uses movsbl on the tail bytes: a 0xff tail byte
     # contributes -1, not 255. A zero-extending variant of the
@@ -133,6 +148,29 @@ def test_length_and_seed_sensitivity():
     assert hash_entry(payload, 0) != hash_entry(payload[:39], 0)
     assert hash_entry(payload, 0) != hash_entry(payload + b"\x00", 0)
     assert hash_entry(payload, 0x18D) != hash_entry(payload, 0xBC9F1D34)
+
+
+def test_seed_subclass_and_non_bytes_payload_are_refused():
+    # An int subclass can spell a different dword through __and__
+    # than its face value, so it is not the exact seed the test
+    # above promises; a str/list payload used to crash with
+    # TypeError in the word/tail reads instead of being refused.
+    class SneakySeed(int):
+        def __and__(self, other):
+            return 0xDEADBEEF & other
+
+    for payload, seed in ((b"", SneakySeed(0)), (b"abc", SneakySeed(1)),
+                          ("abc", 0), ("abcd", 0), ([97, 98, 99], 0),
+                          (None, 0), (1234, 0)):
+        try:
+            hash_entry(payload, seed)
+        except ValueError:
+            continue
+        raise AssertionError("non-exact input accepted: %r %r"
+                             % (payload, seed))
+    # Genuine bytes-like payloads still hash identically.
+    assert hash_entry(bytearray(b"abc"), 0) == hash_entry(b"abc", 0)
+    assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
 
 
 def _run_all():

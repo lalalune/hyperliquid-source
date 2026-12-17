@@ -91,3 +91,11 @@ It checks the binary digest against provenance/artifacts.json, the
 packet manifest, byte-for-byte regeneration of the excerpts, every
 main.txt line against the raw binary, the caller census, the empty
 relocation census, the semantic-only records, and the model tests.
+
+## Size read in the tail
+
+At 0x5d58ffa the empty and nonempty paths join for a single
+holder+0x08 read. The shift at 0x5d59003 keeps the low 64 bits.
+A test records the field access after the last slot and checks
+that a count of 2^61 + 3 produces a delete size of 24. The Python
+range check applies to this read. No native range check is implied.

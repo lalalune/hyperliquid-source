@@ -1,0 +1,57 @@
+Python 3.14.10
+pytest 8.4.1
+x86_64
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Exploratory variants with tuples of cut addresses in MiB. Pairs are measured plans and mapping keys.
+(46, 71)
+pairs 1889 789
+Counter({'bytes': 437858, 'correct': 14008, 'after': 880, 'before': 746, 'lost': 0}) Counter({(2, True, False): 823, (4, True, False): 63, (2, False, False): 22, (4, False, False): 6})
+bad [(('0x6465128', '0x63f8368'), 2), (('0x2471fd0', '0x2f0cdf0'), 2), (('0x2442b80', '0x39077c0'), 2), (('0x913338', '0x5cd6a8'), 1), (('0x649a468', '0x641fa70'), 1), (('0x649a4e0', '0x641fae8'), 1), (('0x913518', '0x5cd888'), 1), (('0x649a5d0', '0x641fbd8'), 1)]
+good [(('0x641fb00', '0x649a4f8'), 61), (('0x641fae8', '0x649a4e0'), 61), (('0x5cd6a8', '0x913338'), 43), (('0x641fa70', '0x649a468'), 43), (('0x5cd888', '0x913518'), 39), (('0x641fbd8', '0x649a5d0'), 39)]
+(24, 46, 48, 71, 72)
+pairs 2018 453
+Counter({'bytes': 308519, 'correct': 14128, 'after': 649, 'before': 593, 'lost': 0}) Counter({(2, True, False): 813, (4, True, False): 70, (4, False, False): 2})
+bad [(('0x2448aa0', '0x51dda90'), 2)]
+good [(('0x641fae8', '0x649a4e0'), 98), (('0x641fb00', '0x649a4f8'), 98), (('0x5cd6a8', '0x913338'), 73), (('0x641fa70', '0x649a468'), 73), (('0x5cd888', '0x913518'), 58), (('0x641fbd8', '0x649a5d0'), 58)]
+(24, 46, 49, 71, 73)
+pairs 2010 480
+Counter({'bytes': 311239, 'correct': 14153, 'after': 674, 'before': 618, 'lost': 0}) Counter({(2, True, False): 813, (4, True, False): 69, (4, False, False): 2})
+bad [(('0x2448aa0', '0x51dda90'), 2)]
+good [(('0x641fae8', '0x649a4e0'), 98), (('0x641fb00', '0x649a4f8'), 98), (('0x5cd6a8', '0x913338'), 73), (('0x641fa70', '0x649a468'), 73), (('0x5cd888', '0x913518'), 58), (('0x641fbd8', '0x649a5d0'), 58)]
+(23, 46, 48, 71, 72)
+pairs 2017 459
+Counter({'bytes': 306838, 'correct': 14074, 'after': 643, 'before': 589, 'lost': 0}) Counter({(2, True, False): 813, (4, True, False): 23, (4, False, False): 2})
+bad [(('0x2448aa0', '0x51dda90'), 2)]
+good [(('0x641fae8', '0x649a4e0'), 98), (('0x641fb00', '0x649a4f8'), 98), (('0x5cd6a8', '0x913338'), 73), (('0x641fa70', '0x649a468'), 73), (('0x5cd888', '0x913518'), 58), (('0x641fbd8', '0x649a5d0'), 58)]
+(24, 48, 72)
+pairs 1969 542
+Counter({'bytes': 374996, 'correct': 14154, 'after': 795, 'before': 674, 'lost': 0}) Counter({(2, True, False): 844, (4, True, False): 73, (4, False, False): 20})
+bad [(('0x452ef20', '0x57db080'), 8), (('0x452dd80', '0x57db080'), 6), (('0x2442b80', '0x39077c0'), 4), (('0x2448aa0', '0x51dda90'), 2)]
+good [(('0x641fb00', '0x649a4f8'), 82), (('0x641fae8', '0x649a4e0'), 82), (('0x5cd6a8', '0x913338'), 60), (('0x641fa70', '0x649a468'), 60), (('0x5cd888', '0x913518'), 45), (('0x641fbd8', '0x649a5d0'), 45)]
+Final disjoint placement and deterministic replay
+1105 compiler templates, 1326 outside functions, 788 direct peers, 789 region lookups
+1889 plans frozen before reading any measured body
+{"after_equal": 1335843, "attempted": 1889, "before_equal": 1281327, "cross_region": 431, "full": 880, "full_bytes": 437858, "peer_only_bytes": 262355, "peer_only_full": 746, "registered": 1870, "rejected": 1009, "remaining_differences": 9467, "remaining_fields": 2536, "shifted_changed_bytes": 14487, "shifted_fields": 14008, "trial_bytes": 1345310, "trial_equal": 1338649}
+{"2": {"accepted": 2479, "accepted_translated": 823, "proposed": 2932, "translated": 845}, "4": {"accepted": 2131, "accepted_translated": 63, "proposed": 3707, "translated": 69}, "9": {"accepted": 9398, "accepted_translated": 0, "proposed": 9905, "translated": 0}}
+19adf5d7dbf7ee62abbaf7c06ee2b2b3fa5e312f5b92ddf4b9cbc57fd4406a09 placed.bin
+5f6429aebc1b1e1bb31cd22c4c74319343579236997e8eb6b5449dcb690295c5 rejected.bin
+5c8741cebc1f38fc80f9394ab56ab17a2ecd004f0780fb871f072411a5dc0621 previous.json
+ec28a2cf4b6b38b14c0e516d24ab5ee068358e18c389cfad5953a77e991c3a34 comparison.json
+Independent review of the 28 concurrent #8795 entries
+new rows 28 edits 1870 both [] removed 0
+replayed 28 bytes 19661
+Original direct-pointer check, prior to preserving the unlinked inputs in the test
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ SysrootResidualCensus115Tests.test_windows_registered_and_qualified ______
+tests/test_sysroot_residual_census_115.py:111: in test_windows_registered_and_qualified
+    self.assertEqual(w['relocations'], {'path': str(PACKET.relative_to(ROOT) / 'census.json'),
+E   AssertionError: None != {'path': 'research/work-items/RE-002-node[78 chars]ns']}
+=========================== short test summary info ============================
+FAILED tests/test_sysroot_residual_census_115.py::SysrootResidualCensus115Tests::test_windows_registered_and_qualified
+1 failed in 1.62s
+First independent replay found an ordering difference in witness lists
+E   First differing element 116:
+After sorting the supporting triples, unchanged placed, rejected and prior bytes
+...........                                                              [100%]
+11 passed in 2.50s

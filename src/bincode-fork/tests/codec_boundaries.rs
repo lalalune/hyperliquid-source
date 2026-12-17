@@ -211,6 +211,32 @@ fn signed_i64_zigzag_matches_node115_signed_scalar() {
 }
 
 #[test]
+fn signed_i64_streaming_reports_i128_for_marker_254() {
+    // Same input as the slice slow path above, but through a streaming reader: the
+    // non-slice fallback used to delegate to the unsigned reader and report found=U128.
+    let slow_bad = [254u8; 8];
+    let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&slow_bad[..])), standard());
+    assert_eq!(
+        i64::decode(&mut dec),
+        Err(DecodeError::InvalidIntegerType {
+            expected: IntegerType::I64,
+            found: IntegerType::I128,
+        })
+    );
+
+    // Marker 255 stays Reserved on the streaming path too.
+    let fast_bad = [255u8; 9];
+    let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&fast_bad[..])), standard());
+    assert_eq!(
+        i64::decode(&mut dec),
+        Err(DecodeError::InvalidIntegerType {
+            expected: IntegerType::I64,
+            found: IntegerType::Reserved,
+        })
+    );
+}
+
+#[test]
 fn fork_invalid_bytes_length_precedence_and_oom_defense() {
     // 1. Valid ByteVec round-trip including empty and multi-byte length prefix
     let payload = ByteVec((0..300u16).map(|i| (i & 0xff) as u8).collect());

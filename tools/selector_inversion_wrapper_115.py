@@ -50,6 +50,12 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _wrap64(value):
     return value & MASK64
 
@@ -66,14 +72,22 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     source: (f20, f28, f40, f48) raw qwords. selector: oracle callable
     (selector_obj, index_signed32, rec1, rec2) -> 0 or 1.
     """
-    index32 = index & MASK32
+    index32 = _exact_int(index, "index") & MASK32
     if index32 == 0:
         # Native fast path: return 1 before reading anything else.
         return 1
     if link is None or source is None:
         raise ValueError("nonzero index requires link and source")
+    link = _exact_int(link, "link")
     f20, f28, f40, f48 = source
+    f20 = _exact_int(f20, "source+0x20")
+    f28 = _exact_int(f28, "source+0x28")
+    f40 = _exact_int(f40, "source+0x40")
+    f48 = _exact_int(f48, "source+0x48")
     selector_obj = _wrap64(link + 0x40)
-    rec1 = (f20, _wrap64(f28 - 8))
-    rec2 = (f40, _wrap64(f48 - 8))
-    return selector(selector_obj, _signed32(index32), rec1, rec2) ^ 1
+    rec1 = (_wrap64(f20), _wrap64(f28 - 8))
+    rec2 = (_wrap64(f40), _wrap64(f48 - 8))
+    result = _exact_int(
+        selector(selector_obj, _signed32(index32), rec1, rec2),
+        "selector result")
+    return _wrap64(result ^ 1)

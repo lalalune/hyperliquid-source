@@ -1,0 +1,13 @@
+[workspace]
+[package]
+name = "settings-layout"
+version = "0.1.0"
+edition = "2024"
+[lib]
+path = "lib.rs"
+[dependencies]
+serde_json = { version = "=1.0.140", features = ["preserve_order"] }
+indexmap = "=2.7.1"
+[profile.release]
+overflow-checks = true
+lto = "thin"

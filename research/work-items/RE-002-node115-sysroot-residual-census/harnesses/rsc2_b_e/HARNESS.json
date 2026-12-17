@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_b_e",
+ "bin_crate": "hl_rsc2_b_e_bin",
+ "harness_crates": [
+  "hl_rsc2_b_e_lib",
+  "hl_rsc2_b_e_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc2_b_e_bin",
+ "description": "Partition B round 2: std-only clones of Result<VecDeque<T>, M> and Result<M, VecDeque<T>> (and one-field std wrappers around them), T a (Vec<u8>|String, scalar) tuple and M a BTreeMap/BTreeSet; reproduces the VecDeque<(Vec<u8>, bool|u32|usize)>::clone bodies those clones call; default codegen-units.",
+ "build_minutes": 4
+}

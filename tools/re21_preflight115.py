@@ -728,12 +728,26 @@ def checked_u64(n):
     return n
 
 
+def _u64_word(n):
+    """Read a qword operand at native width (exact int, masked)."""
+    if type(n) is not int:
+        raise ValueError('expected unsigned 64-bit integer')
+    return n & U64
+
+
+def _byte_word(n):
+    """Read a byte operand at native width (exact int, masked)."""
+    if type(n) is not int:
+        raise ValueError('expected byte')
+    return n & 0xff
+
+
 def account_hash_model(key, seed, secret):
     """Unsigned arithmetic in the selected account-map hash; inputs are synthetic."""
     if not isinstance(key, bytes) or len(key) != 20:
         raise ValueError('expected 20-byte key')
-    checked_u64(seed)
-    checked_u64(secret)
+    seed = _u64_word(seed)
+    secret = _u64_word(secret)
     a, b, c = struct.unpack('<QQI', key)
     wide = (a ^ seed) * (b ^ secret)
     mixed = ((wide & U64) ^ (wide >> 64) ^ c) * secret
@@ -774,25 +788,27 @@ def membership_compact_model(key, tagged_pointer, packed_length, words):
     suffix = int.from_bytes(key[18:], 'big')
     if suffix >= 300:
         raise ValueError('outside compact-key range')
-    checked_u64(tagged_pointer)
-    checked_u64(packed_length)
+    tagged_pointer = _u64_word(tagged_pointer)
+    packed_length = _u64_word(packed_length)
     if not isinstance(words, list):
         raise ValueError('invalid backing words')
-    for word in words:
-        checked_u64(word)
     if suffix >= packed_length >> 3:
         raise IndexError('compact bit index exceeds logical length')
     bit = ((tagged_pointer & 7) << 3) + (packed_length & 7) + suffix
     if bit // 64 >= len(words):
         raise ValueError('backing words too short')
-    return (words[bit // 64] >> (bit % 64)) & 1
+    # Only the backing word holding the bit is read; the rest of
+    # the list is never validated.
+    return (_u64_word(words[bit // 64]) >> (bit % 64)) & 1
 
 
 def loader_miss_model(mode, membership):
     """Selected boolean policy gate and new-entry journal decision."""
-    if type(mode) is not int or mode not in (0, 1):
+    mode = _byte_word(mode)
+    membership = _byte_word(membership)
+    if mode not in (0, 1):
         raise ValueError('expected boolean mode byte')
-    if type(membership) is not int or membership not in (0, 1):
+    if membership not in (0, 1):
         raise ValueError('expected boolean membership result')
     if mode and not membership:
         return 'result-byte-2'
@@ -895,14 +911,12 @@ def payment_extended_model(balance, gas, cap, value, kind, adjusted, base, tip,
 
 
 def prefix_model(mode, flag, word0, word1):
-    for x in (mode, flag):
-        if type(x) is not int or not 0 <= x <= 255:
-            raise ValueError('expected byte')
-    checked_u64(word0)
-    checked_u64(word1)
-    if mode > 8 and not (flag & 1):
+    mode = _byte_word(mode)
+    # flag is read only past the mode > 8 gate, and the two
+    # qwords only past mode > 10; unread operands are unchecked.
+    if mode > 8 and not (_byte_word(flag) & 1):
         return 0x21, 0
-    if mode > 10 and not (word0 | word1):
+    if mode > 10 and not (_u64_word(word0) | _u64_word(word1)):
         return 0x21, 1
     return None
 

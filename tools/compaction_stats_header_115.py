@@ -58,6 +58,17 @@ COLUMN_KEYS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
                18, 19, 20, 21]
 
 MAXLEN = 2000
+
+
+def _c_string(text):
+    """The part of `text` a C ``%s`` conversion reads: up to the NUL.
+
+    The formatter passes char* values to __snprintf_chk, so a name,
+    label or display string containing an embedded NUL ends there;
+    the bytes after it are not part of the string the binary formats,
+    and must not lengthen the row or the dash underline either.
+    """
+    return text.split("\x00", 1)[0]
 HEADER_FMT = "\n** Compaction Stats [%s] **\n"
 ROW_FMT = "%s    %s   %s     %s %s  %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n"
 DASH_FMT = "%s\n"
@@ -84,7 +95,7 @@ def _snprintf(buf, offset, maxlen, text):
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
     names = second if second is not None else SECOND
-    cols = [label] + [names[k] for k in COLUMN_KEYS]
+    cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
     if len(cols) != 21:
         raise AssertionError("header row must have 21 columns")
     return ROW_FMT % tuple(cols)
@@ -108,7 +119,7 @@ def format_header(name, label, second=None):
     # The caller's stack buffer is 2024 bytes; the formatter never
     # writes past offset 2000 (the three snprintf budgets sum to 2000).
     buf = bytearray(2024)
-    header = HEADER_FMT % name
+    header = HEADER_FMT % _c_string(name)
     n1 = _snprintf(buf, 0, MAXLEN, header)
     pos1 = min(n1, MAXLEN)
     row = header_row(label, names)

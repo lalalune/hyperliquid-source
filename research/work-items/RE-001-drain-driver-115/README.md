@@ -70,7 +70,7 @@ refresh(outer)                              # 0x5f13450
 if byte [outer + 0x01] == 1:                # lock cmpxchg at 0x5f141cf
     byte [outer + 0x01] = 0
 # any other value at [outer + 0x01] is left unchanged
-return popped
+return low_dword(popped)
 ```
 
 Notes, stated literally:
@@ -81,6 +81,10 @@ Notes, stated literally:
 - The drain's object is the post-prepare inner object, not the
   pre-prepare one: the driver reloads [outer + 0x08] after the
   prepare returns, so a copy-on-write swap changes what gets drained.
+- The drain result moves from EAX to EBP at `0x5f141bc` and back
+  at `0x5f141ee`. Only the low dword survives. The byte tested at
+  `0x5f141cf` comes from the post-refresh state. Tests use injected
+  callbacks to distinguish the input byte from the final byte.
 - The flag step is a single `lock cmpxchg` (eax = 1, edx = 0): when
   the byte at [outer + 0x01] equals 1 it is written to 0; otherwise
   the old byte is copied into a stack byte at rsp + 0x07 that is
@@ -110,6 +114,11 @@ release(old = inner, 0)                     # tail jump at 0x5f13fe4 to 0x5f13ea
 
 Notes, stated literally:
 
+- The `cmpl` at `0x5f13f9c` checks just the low dword. The store
+  at `0x5f13fcf` publishes the new pointer before the call at
+  `0x5f13fd6`. The old reference remains held until after initialization.
+  The release starts with `83 6f 40 01` at `0x5f13ea4` (32-bit
+  subtraction). The model retains its signed representation of this field.
 - The +0x40 field is a reference count: 0x5f13ea0 first decrements
   [old + 0x40] and returns at once when the result is nonzero; only
   on zero does it run its destroy path (transfer-draining both
@@ -142,6 +151,7 @@ Arguments: rdi = outer object. Returns void.
 ```
 inner = [outer + 0x08]
 [outer + 0x20] = aggregate(inner)           # 0x5f13130, two-list aggregate mapped by #2182
+inner = [outer + 0x08]                    # reload at 0x5f13465
 [outer + 0x28] = 1 if [inner + 0x18] != inner + 0x18 else 0
 ```
 

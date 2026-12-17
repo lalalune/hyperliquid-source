@@ -1,0 +1,208 @@
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+   Compiling node115-schedule-cancel v0.1.0 (src/node115-schedule-cancel)
+   Compiling action-dispatch v0.1.0 (src/action-dispatch)
+    Finished `release` profile [optimized] target(s) in 55.21s
+     Running unittests src/lib.rs (work/re010-dispatch/local-build/release/deps/action_dispatch-201bc7011c27176b)
+
+running 1 test
+test rewards::scale::tests::entry_zero_bypasses_metadata_and_value_zero_uses_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batches.rs (work/re010-dispatch/local-build/release/deps/batches-7ef1f219964c2e5f)
+
+running 5 tests
+test cancel_copies_every_row_even_if_selection_deduplicates ... ok
+test client_bytes_and_counter_saturation ... ok
+test only_both_eight_member_sets_touch_time_including_empty_batches ... ok
+test batch_modify_copies_key_order_and_shared_mode_after_reduction ... ok
+test errors_before_the_item_loop_and_length_boundary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/claim_settlement.rs (work/re010-dispatch/local-build/release/deps/claim_settlement-295905f5b3196f44)
+
+running 4 tests
+test credit_saturates_total_and_counter_and_preserves_entry_on_overflow ... ok
+test entry_price_fallback_differs_from_account_valuation ... ok
+test ordinary_cap_is_after_the_strict_wide_quotient_guard ... ok
+test writer_completes_before_ledger_and_skips_small_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fallible_handlers.rs (work/re010-dispatch/local-build/release/deps/fallible_handlers-11aa2ebe7eb3b44a)
+
+running 2 tests
+test evm_guard_runs_after_selection_and_both_admission_checks ... ok
+test deposits_project_different_words_after_selection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handler_admission.rs (work/re010-dispatch/local-build/release/deps/handler_admission-ae79234c806a8872)
+
+running 26 tests
+test agents_and_fee_reassessment_forward_transformed_inputs ... ok
+test deployment_subtable_and_class_conflict ... ok
+test probe_checks_candidates_before_empty_and_rejects_corruption ... ok
+test names_and_referrals_share_state_across_actions ... ok
+test spot_user_dusting_toggles_guard_the_original_address ... ok
+test typed_classifier_agrees_with_nested_and_row_predicates ... ok
+test canonical_market_round_trip ... ok
+test effective_user_checks_and_original_user_effects ... ok
+test every_selector_and_classifier_table_entry ... ok
+test frozen_then_approval_then_class_and_first_assignment ... ok
+test local_guards_at_exact_thresholds ... ok
+test overrides_stop_after_two_hops_even_on_cycles ... ok
+test percentage_fallback_integrality_and_signed_bounds ... ok
+test reward_writer_credits_original_once ... ok
+test schedule_cancel_uses_the_original_volume_and_preserves_trigger_counts ... ok
+test send_asset_lookup_and_error_order ... ok
+test special_address_iterator_and_half_open_endpoints ... ok
+test text_wrappers_count_bytes_after_both_prior_key_checks ... ok
+test vector_layouts_and_nested_reduction ... ok
+test weight_debits_the_original_and_credits_the_requested_user ... ok
+test withdrawal_requires_active_stake_before_applying_the_queue_cap ... ok
+test both_approval_forms_reach_one_writer_and_zero_bypasses_summary ... ok
+test address_hash_matches_all_recorded_hash20_vectors ... ok
+test token_delegate_preserves_the_caller_and_raw_undelegate_mode ... ok
+test validator_status_is_keyed_by_original_in_the_central_switch ... ok
+test both_digest_votes_bind_the_original_sender_before_the_height_guard ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration.rs (work/re010-dispatch/local-build/release/deps/integration-1580ce81ae58b3d0)
+
+running 5 tests
+test handler_micro_crates_compose_under_action_dispatch ... ok
+test route_action_honors_flag_50_gate_and_timer_sentinel ... ok
+test timed_router_guards_and_action_tag_classifier_match_node115 ... ok
+test prior_key_wrapper_enforces_override_alias_btree_and_dual_checks ... ok
+test router_table_matches_0x2bda7c0_92_arms_and_flag_50_mask ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/key_selector.rs (work/re010-dispatch/local-build/release/deps/key_selector-aeaf93e66a03af0d)
+
+running 2 tests
+test all_selectors_and_nested_inputs ... ok
+test projected_rows_and_unsigned_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selector_limits.rs (work/re010-dispatch/local-build/release/deps/selector_limits-0419fc1e630c2d1b)
+
+running 3 tests
+test valid_transfer_propagates_the_resolver_error_without_reordering_names ... ok
+test transfer_checks_all_utf8_byte_lengths_in_address_order ... ok
+test batch_limit_keeps_the_input_header_and_checks_before_collecting ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_classes.rs (work/re010-dispatch/local-build/release/deps/spot_classes-fe0106c6146a496b)
+
+running 3 tests
+test class_check_collapses_both_nonzero_values ... ok
+test fixed_set_and_missing_mapping_short_circuit ... ok
+test record_lookup_uses_the_mapped_index_and_first_token ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests action_dispatch
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

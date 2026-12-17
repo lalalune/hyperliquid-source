@@ -25,6 +25,30 @@ def check(name, condition):
     CHECKS.append(name)
 
 
+
+def test_pointer_slots_read_at_qword_width():
+    obj = {"array_0xd10": [1 << 64, (1 << 64) + 0x8000],
+           "default_0xd08": (1 << 64) + 0x9000}
+    seen = []
+    def miss(query, index):
+        seen.append(query)
+        return 1 << 64  # wide-zero callee result is null
+    # Wide-zero entry falls through to the masked default.
+    assert fallback_lookup(obj, (1 << 64) + 0x7000, 0, miss) == 0x9000
+    assert seen == [0x7000]
+    assert fallback_lookup(obj, "q", 1, miss) == 0x8000
+    assert fallback_lookup(
+        obj, "q", 0, lambda q, i: (1 << 64) + 0x6000) == 0x6000
+    # Wide-zero array pointer is the null array pointer: the
+    # modelled ValueError, not a subscript TypeError.
+    try:
+        fallback_lookup({"array_0xd10": 1 << 64,
+                         "default_0xd08": "d"},
+                        "q", 0, lambda q, i: None)
+        raise AssertionError("wide-zero array did not raise")
+    except ValueError:
+        pass
+
 def main():
     calls = []
 
@@ -80,15 +104,25 @@ def main():
         "query", 1, callee_miss)
     check("index 1 selects second entry", result == "second")
 
-    # 6. Input guards: null object raises before any call, and a
-    # null array pointer on the miss path raises too.
+    # 6. Input guards: the object is read only on the miss
+    # paths, so a null object with a callee hit returns the
+    # callee result; a null object on a callee miss raises
+    # after the callee call, and a null array pointer on the
+    # miss path raises too.
+    calls.clear()
+    result = fallback_lookup(None, "query", 2, callee_hit)
+    check("null object callee hit returns callee result",
+          result == "callee-result")
+    check("null object callee hit still calls callee",
+          calls == [("callee", "query", 2)])
     calls.clear()
     try:
         fallback_lookup(None, "query", 0, callee_miss)
         check("null object raises", False)
     except ValueError:
         check("null object raises", True)
-    check("null object makes no calls", calls == [])
+    check("null object miss calls callee first",
+          calls == [("callee", "query", 0)])
     try:
         fallback_lookup({"array_0xd10": None, "default_0xd08": "d"},
                         "query", 0, callee_miss)
@@ -96,8 +130,29 @@ def main():
     except ValueError:
         check("null array raises", True)
 
+    # 7. A negative index is out of range for the pointer array:
+    # it must raise like a too-large index, not wrap to the last
+    # entry the way Python list indexing would.
+    try:
+        fallback_lookup({"array_0xd10": ["a0", "a1", "a2"],
+                         "default_0xd08": "default"},
+                        "query", -1, callee_miss)
+        check("negative index raises", False)
+    except IndexError:
+        check("negative index raises", True)
+
+    # 8. The index is the rdx qword: 2**64 + 1 reaches the callee
+    # and the array as index 1.
+    calls.clear()
+    result = fallback_lookup(
+        {"array_0xd10": ["a0", "a1", "a2"], "default_0xd08": "default"},
+        "query", (1 << 64) + 1, callee_miss)
+    check("index read at qword width", result == "a1")
+    check("callee sees masked index", calls == [("callee", "query", 1)])
+
     print("%d checks pass" % len(CHECKS))
 
 
 if __name__ == "__main__":
     main()
+    test_pointer_slots_read_at_qword_width()

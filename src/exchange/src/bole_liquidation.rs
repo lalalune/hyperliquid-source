@@ -1,6 +1,6 @@
 //! Binary-verified node #115 borrow-lend (`bole`) liquidation spot order construction
-//! (`0x2c80670`, `l1/src/exchange/impl_bole.rs:384:35`) and `begin_block` 7-phase periodic
-//! lifecycle (`0x2bdf8f0`) / `end_block` action router handoff (`0x2c71250`, `RE-010`).
+//! (`0x2c80670`, `l1/src/exchange/impl_bole.rs:384:35`) and seven periodic
+//! guards selected from `begin_block` (`0x2bdf8f0`, `RE-010`).
 //!
 //! Target binary: Linux x86-64 `hl-node` #115, SHA-256
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -12,27 +12,27 @@ use crate::Address;
 /// `0x2c80904..0x2c80913` via `0x4518f0` + `movl $0xbbbbbbbb`).
 pub const BOLE_LIQUIDATOR_ADDRESS: Address = [0xbb; 20];
 
-/// Exact #115 `begin_block` (`0x2bdf8f0`) 7 periodic phase identifiers in VA execution order.
+/// Seven selected exchange guards in #115 `begin_block` (`0x2bdf8f0`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BeginBlockPhase {
-    /// `0x2bdfb11` (`0x60e19e`), bucket guard `(0.35, 0.05)` (`0x453890`).
+    /// `0x2bdfb11` (`0x60e19e`), diagnostics `(0.35, 0.05)` (`0x453890`).
     DistributeFunding,
-    /// `0x2be0732` (`0x60e1db`), bucket guard `(0.01, 0.05)` (`0x453530`).
+    /// `0x2be0732` (`0x60e1db`), diagnostics `(0.01, 0.05)` (`0x453530`).
     UpdateFundingRates,
-    /// `0x2be11a0` (`0x60e23a`), bucket guard `(0.01, 0.05)` (`0x453530`).
+    /// `0x2be11a0` (`0x60e23a`), diagnostics `(0.01, 0.05)` (`0x453530`).
     CancelAggressiveOrdersAtOiCap,
-    /// `0x2be191a` (`0x60e21e`), bucket guard `(0.05, 0.05)` (`0x453520`).
+    /// `0x2be191a` (`0x60e21e`), diagnostics `(0.05, 0.05)` (`0x453520`).
     PruneBookEmptyUserStates,
-    /// `0x2be66b6` (`0x60e25c`, alert `begin_block.rs:266:51`), bucket guard `(0.01, 0.05)` (`0x453530`).
+    /// `0x2be66b6` (`0x60e25c`, alert `begin_block.rs:266:51`), diagnostics `(0.01, 0.05)` (`0x453530`).
     RefreshMainPerpDexStaleOracle,
-    /// `0x2be6cb5` (`0x60e203`), bucket guard `(0.01, 0.05)` (`0x453530`).
+    /// `0x2be6cb5` (`0x60e203`), diagnostics `(0.01, 0.05)` (`0x453530`).
     RefreshHip3StaleMarkPxs,
-    /// `0x2be7ab5` (`0x60e1b0`, sentinel `0xbb * 20` at `0x60e1c7`), bucket guard `(0.01, 0.05)` (`0x453530`).
+    /// `0x2be7ab5` (`0x60e1b0`, sentinel `0xbb * 20` at `0x60e1c7`), diagnostics `(0.01, 0.05)` (`0x453530`).
     ApplyBoleLiquidations,
 }
 
 impl BeginBlockPhase {
-    /// Exact #115 execution order inside `0x2bdf8f0`.
+    /// Relative order of these guards. Other hooks and eligibility checks intervene.
     pub const SCHEDULE_ORDER: [Self; 7] = [
         Self::DistributeFunding,
         Self::UpdateFundingRates,
@@ -56,7 +56,7 @@ impl BeginBlockPhase {
         }
     }
 
-    /// Exact `.rodata` bucket-guard `(f64, f64)` thresholds loaded before each phase.
+    /// Diagnostic values loaded with the name, separate from the integer bucket interval.
     pub const fn bucket_guard(self) -> (f64, f64) {
         match self {
             Self::DistributeFunding => (0.35, 0.05),

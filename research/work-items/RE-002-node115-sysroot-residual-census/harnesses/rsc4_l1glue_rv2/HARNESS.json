@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_l1glue_rv2",
+ "bin_crate": "hl_l1grv2_bin",
+ "harness_crates": [
+  "hl_l1grv2_lib",
+  "hl_l1grv2_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_l1grv2_bin",
+ "description": "l1glue reviewer probe: K -> (R<A,B>, R<C,D>, [u64;12]) with R = Result<VecDeque<(K2,V2)>,BTreeMap<K2,V2>>, 16-byte (A,B) and 40-byte (C,D) inner elements (the 168-byte element of #115 glue 0x24b5e20), K in u64/i64, rsc4_l1glue_f fn-pointer context recipe; default CGU",
+ "build_minutes": 1
+}

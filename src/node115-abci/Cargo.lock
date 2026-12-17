@@ -9,11 +9,15 @@ dependencies = [
  "node115-abci-blake3",
  "node115-abci-checkpoint-replay-fixture",
  "node115-chain-name-codec",
+ "node115-checkpoint-clock-text",
  "node115-db",
  "node115-digest-reference-handoff",
  "node115-digest-support-gate",
  "node115-digest-vote-admission",
+ "node115-json-string-scanner",
  "node115-quorum-line",
+ "node115-raw-history-retention",
+ "node115-storage-key-builder",
 ]
 
 [[package]]
@@ -28,6 +32,7 @@ dependencies = [
  "node115-digest-reference-handoff",
  "node115-digest-support-gate",
  "node115-digest-vote-admission",
+ "node115-raw-history-retention",
 ]
 
 [[package]]
@@ -39,6 +44,14 @@ name = "node115-chain-name-codec"
 version = "0.1.0"
 
 [[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
 name = "node115-checkpoint-discovery"
 version = "0.1.0"
 dependencies = [
@@ -47,6 +60,10 @@ dependencies = [
 
 [[package]]
 name = "node115-checkpoint-plan"
+version = "0.1.0"
+
+[[package]]
+name = "node115-date-time-display"
 version = "0.1.0"
 
 [[package]]
@@ -62,6 +79,8 @@ dependencies = [
  "node115-replica-end-height",
  "node115-restore-copy",
  "node115-storage-value-decode",
+ "snap",
+ "twox-hash",
 ]
 
 [[package]]
@@ -88,6 +107,10 @@ name = "node115-indexed-artifact-variant"
 version = "0.1.0"
 
 [[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
 name = "node115-owned-db-open"
 version = "0.1.0"
 
@@ -97,6 +120,10 @@ version = "0.1.0"
 dependencies = [
  "node115-digest-reference-handoff",
 ]
+
+[[package]]
+name = "node115-raw-history-retention"
+version = "0.1.0"
 
 [[package]]
 name = "node115-replica-end-height"
@@ -123,5 +150,21 @@ name = "node115-startup-admission"
 version = "0.1.0"
 
 [[package]]
+name = "node115-storage-key-builder"
+version = "0.1.0"
+
+[[package]]
 name = "node115-storage-value-decode"
 version = "0.1.0"
+
+[[package]]
+name = "node115-time-producer"
+version = "0.1.0"
+
+[[package]]
+name = "snap"
+version = "1.1.1"
+
+[[package]]
+name = "twox-hash"
+version = "2.1.5"

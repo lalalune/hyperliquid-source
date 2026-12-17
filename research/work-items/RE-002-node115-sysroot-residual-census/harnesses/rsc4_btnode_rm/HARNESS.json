@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btnode_rm",
+ "bin_crate": "hl_rsc4_btnode_rm_bin",
+ "harness_crates": [
+  "hl_rsc4_btnode_rm_lib",
+  "hl_rsc4_btnode_rm_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc4_btnode_rm_bin",
+ "description": "btnode round 4, removal only: BTreeMap remove/remove_entry/pop_first/pop_last/OccupiedEntry::remove(_entry)/retain/ExtractIf::next over 11 std-only (K, V) layouts of the #115 removal bodies ([u8; 20] keys with ()/u32/[u64; 4] values, u64 keys with [u32; 3]/[u64; 3]/[u64; 8], [u64; 4] -> [u64; 11]/[u64; 47], () -> [u64; 34], [u8; 17] -> u64, &str -> [u64; 7]); reproduces remove_leaf_kv, fix_node_and_affected_ancestors, bulk_steal_right and merge_tracking_child_edge in the ExtractIf/retain context. Fn-pointer instantiation, one #[inline(never)] context per (K, V); predicates are fn-pointer types, never harness closures; default codegen-units.",
+ "build_minutes": 1
+}

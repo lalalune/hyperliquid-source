@@ -35,10 +35,13 @@ COUNT_OFFSET = 0x40
 UINT32_MAX = 2 ** 32 - 1
 
 
-def _check_count(value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= UINT32_MAX:
+def _count(value):
+    # The count is the dword at object +0x40, read at native
+    # width: bits above bit 31 never participate. Bool/non-integer
+    # inputs are still refused.
+    if type(value) is not int:
         raise ValueError("count must be an unsigned 32-bit integer")
+    return value & UINT32_MAX
 
 
 def refcount_increment(count):
@@ -51,5 +54,4 @@ def refcount_increment(count):
     packet's Unicorn differential, which compares the whole
     object page.
     """
-    _check_count(count)
-    return (count + 1) & UINT32_MAX
+    return (_count(count) + 1) & UINT32_MAX

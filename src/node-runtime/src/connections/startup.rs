@@ -1,0 +1,271 @@
+//! State-request arm of the startup peer at 0x2ad7140.
+
+use bincode_fork::ByteVec;
+use net_utils::{
+    AbciStreamGreeting, FramedTcpStream, GreetingHash, WireSignature,
+    gossip::{BroadcastGroup, TcpGreeting, TcpId},
+};
+use node115_abci::abci_hash::{
+    ReductionNode, compute_linked_l1_digest, compute_reduction_node_root,
+};
+use node115_abci::blake3::compute_vote_digest;
+
+use super::{EvmCheckpointHome, EvmCheckpointStore};
+use crate::{Chain, NodeError};
+
+/// Inputs to the two startup quorum layouts. Signatures cover `message`,
+/// the BLAKE3 digest of the MessagePack pair (height, hex L1 hash).
+#[derive(Debug, PartialEq, Eq)]
+pub struct StateVote {
+    pub height: u64,
+    pub l1_hash: [u8; 32],
+    pub message: [u8; 32],
+}
+
+impl StateVote {
+    fn new(height: u64, l1_hash: [u8; 32]) -> Self {
+        Self {
+            height,
+            l1_hash,
+            message: compute_vote_digest(height, &l1_hash),
+        }
+    }
+}
+
+/// Signature lists have two ordered gates. The map path has one combined
+/// decision. The rows here are the original wire entries, before key
+/// normalization by [`super::state_quorum`].
+#[derive(Debug)]
+pub enum StateQuorum<'a> {
+    Left(&'a [WireSignature]),
+    Right(&'a [WireSignature]),
+    Maps {
+        left: &'a [([u8; 20], WireSignature)],
+        right: &'a [([u8; 20], WireSignature)],
+    },
+}
+
+/// State at the handoff to the join stage. The ABCI digest is the peer's
+/// input to the linked hash. Validation against restored state occurs later.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ReceivedGossipState {
+    pub height: u64,
+    pub serialized_state: ByteVec,
+    pub l1_hash: [u8; 32],
+    pub abci_digest: [u8; 32],
+    pub evm_bytes: u64,
+}
+
+/// The MessagePack decoder and state builder supplied by the application.
+/// Decoding runs on the state worker. Building and capture run on the
+/// receiving thread, in that order, after EVM receipt has finished.
+pub trait GossipStateRestore {
+    type Decoded: Send + 'static;
+    type State;
+
+    /// Return the persisted height (state +0x28) and the decoded state.
+    fn decode(serialized: &[u8]) -> Option<(u64, Self::Decoded)>;
+
+    /// Attach the received checkpoint and return the chain of the resulting
+    /// state (+0xb9a). The height already matches the persisted state.
+    fn build(
+        &mut self,
+        decoded: Self::Decoded,
+        home: &EvmCheckpointHome,
+        height: u64,
+    ) -> (Chain, Self::State);
+
+    /// Capture the restored state tree using the mode-1 path at 0x5646bdb.
+    fn capture(&mut self, state: &Self::State) -> ReductionNode;
+}
+
+/// State and original greeting evidence carried by the successful join.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RestoredGossipState<S> {
+    pub state: S,
+    pub height: u64,
+    pub serialized_state: ByteVec,
+    pub hash: Box<GreetingHash>,
+    pub evm_bytes: u64,
+}
+
+struct AdmittedState {
+    serialized_state: ByteVec,
+    height: u64,
+    hash: Box<GreetingHash>,
+    l1_hash: [u8; 32],
+    abci_digest: [u8; 32],
+}
+
+impl EvmCheckpointHome {
+    /// Request state on an already connected stream. The quorum callback
+    /// must check the indicated evidence against the local trust configuration
+    /// for the supplied height and L1 hash. A positive decision alone does
+    /// not admit the checkpoint. The linked digest must also agree.
+    pub fn request_state(
+        &self,
+        stream: &mut FramedTcpStream,
+        group: BroadcastGroup,
+        quorum: impl FnMut(&StateVote, StateQuorum<'_>) -> bool,
+        store: &mut impl EvmCheckpointStore,
+    ) -> Result<ReceivedGossipState, NodeError> {
+        let AdmittedState {
+            serialized_state,
+            height,
+            l1_hash,
+            abci_digest,
+            ..
+        } = Self::state_greeting(stream, group, quorum)?;
+        let evm_bytes = self.receive(height, stream, store)?;
+        Ok(ReceivedGossipState {
+            height,
+            serialized_state,
+            l1_hash,
+            abci_digest,
+            evm_bytes,
+        })
+    }
+
+    /// Restore a startup snapshot. As in request_state, the caller must
+    /// verify each quorum request against its local trust configuration.
+    /// The worker owns the blob, so a failed page read can safely detach it.
+    pub fn restore_state<R: GossipStateRestore>(
+        &self,
+        stream: &mut FramedTcpStream,
+        group: BroadcastGroup,
+        chain: Chain,
+        quorum: impl FnMut(&StateVote, StateQuorum<'_>) -> bool,
+        store: &mut impl EvmCheckpointStore,
+        restore: &mut R,
+    ) -> Result<RestoredGossipState<R::State>, NodeError> {
+        let AdmittedState {
+            serialized_state,
+            height,
+            hash,
+            abci_digest,
+            ..
+        } = Self::state_greeting(stream, group, quorum)?;
+        // 0x2ad8f28 launches the decoder before the first directory probe.
+        let worker = std::thread::spawn(move || {
+            let decoded = R::decode(&serialized_state.0);
+            (decoded, serialized_state)
+        });
+        // On this edge the receiver already cleaned up the failed height.
+        // Dropping the handle detaches the thread (0x2ada121).
+        let evm_bytes = self.receive(height, stream, store)?;
+        let result = (|| {
+            let (decoded, serialized_state) = worker.join().map_err(|_| NodeError::ThreadJoin)?;
+            let (found, decoded) =
+                decoded.ok_or_else(|| NodeError::AbciStateDeserialize(String::new()))?;
+            if height != found {
+                return Err(NodeError::L1HashHeightMismatch {
+                    expected: height,
+                    found,
+                });
+            }
+            let (actual_chain, state) = restore.build(decoded, self, height);
+            if actual_chain != chain {
+                return Err(NodeError::Chain);
+            }
+            let tree = restore.capture(&state);
+            let computed = compute_reduction_node_root(&tree)
+                .expect("capture exceeds MessagePack array width");
+            if computed != abci_digest {
+                return Err(NodeError::AbciDigestMismatch {
+                    computed,
+                    quorum: abci_digest,
+                });
+            }
+            Ok(RestoredGossipState {
+                state,
+                height,
+                serialized_state,
+                hash,
+                evm_bytes,
+            })
+        })();
+        if result.is_err() {
+            // 0x2ada3d2..0x2ada414 removes even a marked checkpoint.
+            let path = self.directory(height);
+            if store.is_dir(&path) {
+                let _ = store.remove_dir(&path);
+            }
+        }
+        result
+    }
+
+    fn state_greeting(
+        stream: &mut FramedTcpStream,
+        group: BroadcastGroup,
+        mut quorum: impl FnMut(&StateVote, StateQuorum<'_>) -> bool,
+    ) -> Result<AdmittedState, NodeError> {
+        stream
+            .send_bincode(TcpGreeting {
+                send_abci: true,
+                broadcast_group: group,
+                id: TcpId::Live,
+            })
+            .map_err(|e| NodeError::Gossip(e.to_string()))?;
+        // 0x2b686fc selects this limit for both framing and bincode.
+        let reply = stream
+            .recv_limited_bincode(4_000_000_000)
+            .map_err(|e| NodeError::Gossip(e.to_string()))?;
+        let (serialized_state, height, hash) = match reply {
+            AbciStreamGreeting::Kind0 { blob, height, hash } => (blob, height, hash),
+            AbciStreamGreeting::Kind1 { .. } | AbciStreamGreeting::Kind3 => {
+                return Err(NodeError::PeerInconsistentGreeting);
+            }
+            AbciStreamGreeting::Kind2 => return Err(NodeError::PeerNoQuorumL1Hash),
+            AbciStreamGreeting::Kind4 => return Err(NodeError::PeerFull),
+            AbciStreamGreeting::Kind5 => return Err(NodeError::PeerRateLimit),
+        };
+        let (l1_hash, abci_digest) = match hash.as_ref() {
+            GreetingHash::Signatures {
+                first,
+                left,
+                right,
+                last,
+            } => {
+                // Both gates receive the result of 0x2ad87fc. A rejection
+                // at 0x2ad884a skips the second gate.
+                let vote = StateVote::new(height, *first);
+                if !quorum(&vote, StateQuorum::Left(left))
+                    || !quorum(&vote, StateQuorum::Right(right))
+                {
+                    return Err(NodeError::L1HashNoQuorum);
+                }
+                (*first, *last)
+            }
+            GreetingHash::Maps {
+                first,
+                left,
+                right,
+                last,
+            } => {
+                // 0x5647226 hashes the same pair inside the map checker.
+                let vote = StateVote::new(height, *first);
+                if !quorum(&vote, StateQuorum::Maps { left, right }) {
+                    return Err(NodeError::L1HashNoQuorum);
+                }
+                (*first, *last)
+            }
+            GreetingHash::Fixed(_) => return Err(NodeError::PeerInconsistentGreeting),
+        };
+        // 0x2ad8dc1..0x2ad8df6 compares all 32 bytes before the first
+        // directory probe. The separate height is not part of this hash.
+        let computed = compute_linked_l1_digest(&serialized_state.0, &abci_digest);
+        if computed != l1_hash {
+            return Err(NodeError::L1HashMismatch {
+                computed,
+                quorum: l1_hash,
+            });
+        }
+        Ok(AdmittedState {
+            height,
+            serialized_state,
+            l1_hash,
+            abci_digest,
+            hash,
+        })
+    }
+}

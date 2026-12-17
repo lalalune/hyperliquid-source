@@ -58,22 +58,52 @@ GATE_TIMED_CODE = 0x34     # timed path only when code == 52
 
 
 def level_name(level):
-    return STATS_LEVEL_NAMES[level]
+    return STATS_LEVEL_NAMES[_level_byte(level)]
+
+
+def _exact(value, name, mask):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _level_byte(level):
+    """The level as the binary reads it: one byte at +0x20 (movzbl)."""
+    return _exact(level, "stats level", 0xFF)
+
+
+def _dword(value):
+    """An id/code as the binary reads it: one dword (%esi/%ebx/cmpl)."""
+    return _exact(value, "id/code", 0xFFFFFFFF)
+
+
+def _qword(value):
+    """An unsigned register or counter at the native qword width."""
+    return _exact(value, "counter", 0xFFFFFFFFFFFFFFFF)
+
+
+def _double(value, name):
+    # A native double field: bool spellings never alias 1.0.
+    if type(value) not in (int, float):
+        raise ValueError("%s must be a number" % name)
+    return float(value)
 
 
 def record_tick_allowed(level, ticker_id):
     """recordTick slot 0xb0 (0x606fba0): level != 0 and id <= 0xb1."""
-    return level != 0 and 0 <= ticker_id <= TICKER_ID_MAX
+    return _level_byte(level) != 0 and _dword(ticker_id) <= TICKER_ID_MAX
 
 
 def record_hist_allowed(level):
     """recordHistogram slots 0xd8/0xd0: level > 1."""
-    return level > GATE_HIST_LEVEL
+    return _level_byte(level) > GATE_HIST_LEVEL
 
 
 def forwarder_allowed(level):
     """recordInHistogram slot 0xc8 (0x5d48960): level > 2, else return."""
-    return level > GATE_FORWARD_LEVEL
+    return _level_byte(level) > GATE_FORWARD_LEVEL
 
 
 def timed_lock_allowed(stats_present, clock_present, level, code):
@@ -83,7 +113,8 @@ def timed_lock_allowed(stats_present, clock_present, level, code):
     (level > 4) and the stats code must be DB_MUTEX_WAIT_MICROS (52).
     """
     return (stats_present and clock_present
-            and level > GATE_TIMED_LEVEL and code == GATE_TIMED_CODE)
+            and _level_byte(level) > GATE_TIMED_LEVEL
+            and _dword(code) == GATE_TIMED_CODE)
 
 
 class Statistics:
@@ -99,7 +130,9 @@ class Statistics:
         self.hists = {}   # hist id -> list of values
 
     def set_stats_level(self, level):
-        # Non-virtual inline: relaxed atomic store == plain byte store.
+        # Non-virtual inline: relaxed atomic store == plain byte
+        # store, so membership is tested on the byte as read.
+        level = _level_byte(level)
         if level not in STATS_LEVEL_NAMES:
             raise ValueError("not a StatsLevel: %r" % (level,))
         self.level = level
@@ -109,16 +142,22 @@ class Statistics:
         return self.level
 
     def record_tick(self, ticker_id, count=1):
+        ticker_id = _dword(ticker_id)
         if not record_tick_allowed(self.level, ticker_id):
             return False
-        self.ticks[ticker_id] = self.ticks.get(ticker_id, 0) + count
+        # 0x606fbf1 adds %r12 to the ticker with a locked qword add.
+        count = _qword(count)
+        self.ticks[ticker_id] = _qword(
+            self.ticks.get(ticker_id, 0) + count)
         if self.delegate is not None:
             self.delegate.record_tick(ticker_id, count)
         return True
 
     def record_hist(self, hist_id, value):
+        hist_id = _dword(hist_id)
         if not record_hist_allowed(self.level):
             return False
+        value = _double(value, "histogram value")
         self.hists.setdefault(hist_id, []).append(value)
         if self.delegate is not None and hist_id <= HIST_ID_MAX:
             self.delegate.record_hist(hist_id, value)
@@ -138,10 +177,12 @@ class FakeClock:
         self.now = 0
 
     def now_micros(self):
-        return self.now
+        # The clock reading arrives in %rax (vtable slot 0xa0 call at
+        # 606cbd7 / 606ce47): a qword, so it wraps at 64 bits.
+        return _qword(self.now)
 
     def advance(self, micros):
-        self.now += micros
+        self.now = _qword(_qword(self.now) + _qword(micros))
 
 
 class InstrumentedMutex:
@@ -164,13 +205,20 @@ class InstrumentedMutex:
                               self.clock is not None,
                               self.stats.level if self.stats else 0,
                               self.code):
-            start = self.clock.now_micros()
+            # The wait is read only on the timed arm.
+            wait_micros = _qword(wait_micros)
+            start = _qword(self.clock.now_micros())
             self.clock.advance(wait_micros)
-            end = self.clock.now_micros()
-            elapsed = end - start
-            self.wait_micros += elapsed
-            self.stats.record_tick(self.code, elapsed)
+            # 0x606cbf4 tests the saved start after the lock is acquired.
             self.locked = True
+            if start == 0:
+                return ("plain", 0)
+            end = self.clock.now_micros()
+            # sub %rbx,%rax at 606cc0a: qword subtraction.
+            elapsed = _qword(end - start)
+            # 0x606cc50 adds to the enabled perf counter at qword width.
+            self.wait_micros = _qword(self.wait_micros + elapsed)
+            self.stats.record_tick(self.code, elapsed)
             return ("timed", elapsed)
         self.locked = True
         return ("plain", 0)
@@ -196,9 +244,15 @@ class InstrumentedCondVar:
                               self.clock is not None,
                               self.stats.level if self.stats else 0,
                               self.code):
-            start = self.clock.now_micros()
+            wait_micros = _qword(wait_micros)
+            start = _qword(self.clock.now_micros())
             self.clock.advance(wait_micros)
-            elapsed = self.clock.now_micros() - start
+            # Wait at 0x606ce64 and TimedWait at 0x606d04c skip the
+            # ending clock read and both counters when the start is zero.
+            if start == 0:
+                return ("plain", 0)
+            # sub %rbx,%rax at 606ce7a: qword subtraction.
+            elapsed = _qword(self.clock.now_micros() - start)
             self.stats.record_tick(self.code, elapsed)
             return ("timed", elapsed)
         return ("plain", 0)
@@ -215,13 +269,17 @@ def split_microseconds(value_us):
 
     The binary does it with the magic 0x431bde82d7b634db; the model
     uses plain division, which the tests cross-check against the
-    magic-number computation on seeded inputs.
+    magic-number computation on seeded inputs. The argument arrives
+    in %rsi and is multiplied as a qword (mul %rsi at 0x60d5614), so
+    it wraps at 64 bits before the split.
     """
+    value_us = _qword(value_us)
     return (value_us // 1000000, value_us % 1000000)
 
 
 def split_microseconds_magic(value_us):
     """The binary's own method: multiply by the magic, shift, subtract."""
+    value_us = _qword(value_us)
     magic = 0x431BDE82D7B634DB
     q = ((value_us * magic) & ((1 << 128) - 1)) >> 64
     q >>= 0x12

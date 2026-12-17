@@ -37,12 +37,18 @@ as the binary never does on the paths that reach them.
 
 HEADER = "header"
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 
 class Node:
     """One tree node: a u8 key plus BST links."""
 
     def __init__(self, key):
-        if not 0 <= key <= 0xFF:
+        if not 0 <= _exact(key, "key") <= 0xFF:
             raise ValueError("key must be a single byte")
         self.key = key
         self.parent = None
@@ -114,14 +120,26 @@ def decrement(node):
     return parent
 
 
+def _key_byte(key):
+    # The search key is the single payload byte at node +0x20.
+    return _exact(key, "key") & 0xFF
+
+
+def _node_key(node):
+    # Re-read a stored node key at byte width (it may have been
+    # mutated past the constructor).
+    return _exact(node.key, "node key") & 0xFF
+
+
 def get_insert_unique_pos(tree, key):
     """Unhinted search 0x5d49910: the plain tree descent."""
+    key = _key_byte(key)
     x = tree.root
     y = tree.header
     comp = True  # went-left on the last step; True before any step
     while x is not None:
         y = x
-        comp = key < x.key
+        comp = key < _node_key(x)
         x = x.left if comp else x.right
     if comp:
         if y is tree.leftmost:
@@ -129,34 +147,37 @@ def get_insert_unique_pos(tree, key):
         j = decrement(y)
     else:
         j = y
-    if j.key < key:
+    if _node_key(j) < key:
         return (None, y)
     return (j, None)
 
 
 def get_insert_hint_unique_pos(tree, hint, key):
     """Hinted search 0x5d4e260; hint is a node or tree.header (end)."""
+    key = _key_byte(key)
     if hint is tree.header:
-        if tree.count > 0 and tree.rightmost.key < key:
+        # Node count is the qword at tree +0x28.
+        count = _exact(tree.count, "node count") & ((1 << 64) - 1)
+        if count > 0 and _node_key(tree.rightmost) < key:
             return (None, tree.rightmost)
         # The hinted routine inlines this same descent here; the
         # model delegates to the unhinted routine, which the binary
         # also reaches by tail jump on the other fallback paths.
         return get_insert_unique_pos(tree, key)
-    if key < hint.key:
+    if key < _node_key(hint):
         if hint is tree.leftmost:
             return (hint, hint)
         before = decrement(hint)
-        if before.key < key:
+        if _node_key(before) < key:
             if before.right is None:
                 return (None, before)
             return (hint, hint)
         return get_insert_unique_pos(tree, key)
-    if hint.key < key:
+    if _node_key(hint) < key:
         if hint is tree.rightmost:
             return (None, tree.rightmost)
         after = increment(hint)
-        if key < after.key:
+        if key < _node_key(after):
             if hint.right is None:
                 return (None, hint)
             return (after, after)

@@ -27,6 +27,14 @@ Data model (plain dicts, mirroring the binary's fields):
 Events recorded, in order: ("notify", slot, item_index) for virtual
 calls, ("call", callee, ptr) for destructor calls, and
 ("delete", ptr, size) for sized deletes.
+
+Shapes are read exactly: holder/record/item must be plain dicts,
+arrays plain lists or tuples, and every qword a plain int. The whole
+holder is read once into a validated plan before the first event or
+mutation, so a malformed shape is refused side-effect-free and no
+slot can change meaning between validation and teardown. Slots the
+binary never reads stay unread: field10 of an inline-skipped item,
+items/pointers past the visited prefix of a list, and a null tail.
 """
 
 NOOP_SLOT = 0x5D48450
@@ -34,82 +42,180 @@ REC_DTOR = 0x5D8D820
 PHASE2_DTOR = 0x5F10D40
 PHASE3_DTOR = 0x5F04800
 TAIL_DTOR = 0x5F3C850
+MASK64 = (1 << 64) - 1
 
 
-def _list_elements(inline, heap, inline_count):
-    """Elements of one shaped list, in the binary's visiting order."""
-    total = len(heap) + inline_count
-    out = []
-    for i in range(total):
-        if i <= 7:
-            out.append(inline[i])
-        else:
-            out.append(heap[i - 8])
-    return out
+def _qword(name, value):
+    """Read a count/pointer/capacity field at native qword width."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
-def _teardown_record(record, events):
-    # 1. Notify: virtual handler per pair, skipping the no-op slot.
-    items = _list_elements(record["inline_items"], record["heap_items"],
-                           record["inline_count"])
-    for idx, item in enumerate(items):
-        for slot in item["target_pairs"]:
-            if slot == NOOP_SLOT:
-                continue
-            events.append(("notify", slot, idx))
-    # 2. Pop inline items in reverse index order.
-    count = record["inline_count"]
-    while count != 0:
-        count -= 1
-        item = record["inline_items"][count]
-        if item["ptr"] != item["addr"] + 0x10:
-            events.append(("delete", item["ptr"], item["field10"] + 1))
-    record["inline_count"] = 0
-    # 3. Dispose heap items in forward order.
-    for item in record["heap_items"]:
-        if item["ptr"] != item["addr"] + 0x10:
-            events.append(("delete", item["ptr"], item["field10"] + 1))
-    record["heap_items_cleared"] = True
-    # 4. Dispose the record's pointer array.
-    ptrs = _list_elements(record["ptrs_inline"], record["ptrs_heap"],
-                          record["ptr_count"])
+def _exact_dict(name, value):
+    if type(value) is not dict or any(type(key) is not str
+                                      for key in value):
+        raise ValueError("%s is not a plain dict: %r" % (name, value))
+    return value
+
+
+def _snapshot(name, value):
+    """Copy an exact list/tuple array; refuse dict/str/set/generator
+    aliasing and list subclasses with lying iteration."""
+    # Identity, not membership: a subclass metaclass can lie in
+    # __eq__ and pass a `type(value) in (list, tuple)` check.
+    if type(value) is not list and type(value) is not tuple:
+        raise ValueError("%s is not a plain list/tuple: %r"
+                         % (name, value))
+    return list(value)
+
+
+def _field(container, key):
+    try:
+        return container[key]
+    except KeyError:
+        raise ValueError("missing field %r" % (key,)) from None
+
+
+def _list_elements(name, inline, heap, count):
+    """Elements of one shaped list, in the binary's visiting order.
+
+    count is the already-masked inline count. The loop runs
+    len(heap) + count times, taking inline[i] for i <= 7 and
+    heap[i - 8] after that, so a count above 8 or an inline segment
+    shorter than the visited prefix can never be satisfied; refuse
+    it here instead of indexing past the segment mid-teardown.
+    """
+    total = len(heap) + count
+    if count > 8 or min(total, 8) > len(inline):
+        raise ValueError("%s count %d does not fit its segments"
+                         % (name, count))
+    return [inline[i] if i <= 7 else heap[i - 8]
+            for i in range(total)]
+
+
+def _pointer(name, value):
+    """A pointer-list element: None, or an exact qword."""
+    if value is None:
+        return None
+    return _qword(name, value)
+
+
+def _dispose_plan(item):
+    """(ptr, size) for one disposed item, size None when its pointer
+    is its inline slot. field10 is read only on the heap arm."""
+    _exact_dict("item", item)
+    ptr = _qword("ptr", _field(item, "ptr"))
+    addr = _qword("addr", _field(item, "addr"))
+    if ptr == (addr + 0x10) & MASK64:
+        return (ptr, None)
+    size = (_qword("field10", _field(item, "field10")) + 1) & MASK64
+    return (ptr, size)
+
+
+def _record_plan(record):
+    _exact_dict("record", record)
+    inline_items = _snapshot("inline_items",
+                             _field(record, "inline_items"))
+    heap_items = _snapshot("heap_items", _field(record, "heap_items"))
+    inline_count = _qword("inline_count",
+                          _field(record, "inline_count"))
+    ptrs_inline = _snapshot("ptrs_inline",
+                            _field(record, "ptrs_inline"))
+    ptrs_heap = _snapshot("ptrs_heap", _field(record, "ptrs_heap"))
+    ptr_count = _qword("ptr_count", _field(record, "ptr_count"))
+
+    # 1. Notify plan: virtual handler slots per visited item.
+    notify = []
+    visited = _list_elements("inline_items", inline_items, heap_items,
+                             inline_count)
+    for idx, item in enumerate(visited):
+        _exact_dict("item", item)
+        pairs = _snapshot("target_pairs", _field(item, "target_pairs"))
+        notify.append((idx, [_qword("slot", slot) for slot in pairs]))
+    # 2. Pop plan: inline items in reverse index order. The pop loop
+    # indexes inline_items[count - 1 .. 0], so count must fit it.
+    if inline_count > len(inline_items):
+        raise ValueError("inline_count %d does not fit inline_items"
+                         % inline_count)
+    pop = [_dispose_plan(inline_items[i])
+           for i in range(inline_count - 1, -1, -1)]
+    # 3. Heap items in forward order.
+    heap = [_dispose_plan(item) for item in heap_items]
+    # 4. The record's pointer array.
+    ptrs = [_pointer("ptr", ptr)
+            for ptr in _list_elements("ptrs_inline", ptrs_inline,
+                                      ptrs_heap, ptr_count)]
+    return (record, notify, pop, heap, ptrs, ptr_count)
+
+
+def _pointer_list_plan(name, holder, inline_key, heap_key, count_key):
+    inline = _snapshot(inline_key, _field(holder, inline_key))
+    heap = _snapshot(heap_key, _field(holder, heap_key))
+    count = _qword(count_key, _field(holder, count_key))
+    return [_pointer("ptr", ptr)
+            for ptr in _list_elements(name, inline, heap, count)]
+
+
+def _holder_plan(holder):
+    """Read and validate every slot the teardown will use, in
+    traversal order, before the first event or mutation. Unread arms
+    (inline-skipped field10, unvisited items/pointers, null tail)
+    stay unread."""
+    _exact_dict("holder", holder)
+    records = [_record_plan(record)
+               for record in _snapshot("records",
+                                       _field(holder, "records"))]
+    phase2 = _pointer_list_plan("phase2_inline", holder,
+                                "phase2_inline", "phase2_heap",
+                                "phase2_count")
+    phase3 = _pointer_list_plan("phase3_inline", holder,
+                                "phase3_inline", "phase3_heap",
+                                "phase3_count")
+    tail = _pointer("tail_scalar", _field(holder, "tail_scalar"))
+    return (records, phase2, phase3, tail)
+
+
+def _emit_pointer_list(ptrs, dtor, size, events):
     for ptr in ptrs:
-        if ptr is None:
-            continue
-        events.append(("call", REC_DTOR, ptr))
-        events.append(("delete", ptr, 0x290))
-    if record["ptr_count"] != 0:
-        record["ptr_count"] = 0
-    record["ptrs_heap_cleared"] = True
-
-
-def _teardown_pointer_list(inline, heap, count, dtor, size, events):
-    for ptr in _list_elements(inline, heap, count):
-        if ptr is None:
+        if ptr is None or ptr == 0:
             continue
         events.append(("call", dtor, ptr))
         events.append(("delete", ptr, size))
-    return 0  # count field cleared (when it was non-zero, as in the binary)
 
 
 def teardown_holder(holder):
     """Run the whole routine on a holder dict; return the event list."""
+    records, phase2, phase3, tail = _holder_plan(holder)
     events = []
-    for record in holder["records"]:
-        _teardown_record(record, events)
-    holder["phase2_count"] = _teardown_pointer_list(
-        holder["phase2_inline"], holder["phase2_heap"],
-        holder["phase2_count"], PHASE2_DTOR, 0xD20, events)
+    for record, notify, pop, heap, ptrs, ptr_count in records:
+        for idx, slots in notify:
+            for slot in slots:
+                if slot == NOOP_SLOT:
+                    continue
+                events.append(("notify", slot, idx))
+        for ptr, size in pop:
+            if size is not None:
+                events.append(("delete", ptr, size))
+        record["inline_count"] = 0
+        for ptr, size in heap:
+            if size is not None:
+                events.append(("delete", ptr, size))
+        record["heap_items_cleared"] = True
+        _emit_pointer_list(ptrs, REC_DTOR, 0x290, events)
+        if ptr_count != 0:
+            record["ptr_count"] = 0
+        record["ptrs_heap_cleared"] = True
+    _emit_pointer_list(phase2, PHASE2_DTOR, 0xD20, events)
+    holder["phase2_count"] = 0
     holder["phase2_heap_cleared"] = True
-    holder["phase3_count"] = _teardown_pointer_list(
-        holder["phase3_inline"], holder["phase3_heap"],
-        holder["phase3_count"], PHASE3_DTOR, 0x58, events)
+    _emit_pointer_list(phase3, PHASE3_DTOR, 0x58, events)
+    holder["phase3_count"] = 0
     holder["phase3_heap_cleared"] = True
-    scalar = holder["tail_scalar"]
     holder["tail_scalar"] = None
-    if scalar is not None:
-        events.append(("call", TAIL_DTOR, scalar))
-        events.append(("delete", scalar, 0x10))
+    if tail is not None and tail != 0:
+        events.append(("call", TAIL_DTOR, tail))
+        events.append(("delete", tail, 0x10))
     return events
 
 

@@ -27,7 +27,7 @@ def test_predicate_false_at_once_pops_nothing():
     obj = {"list2": [make_payload()], "size": 1}
     coll = make_collection()
     target = [100]
-    assert drain(obj, coll, target, 0, lambda o, a: False, lambda p: 9) == 0
+    assert drain(obj, coll, target, 0, lambda o, a: 0, lambda p: 9) == 0
     assert len(obj["list2"]) == 1 and obj["size"] == 1
     assert coll["inline"] == [] and target == [100]
 
@@ -35,7 +35,7 @@ def test_predicate_false_at_once_pops_nothing():
 def test_predicate_true_but_empty_list_returns_zero():
     obj = {"list2": [], "size": 0}
     coll = make_collection()
-    assert drain(obj, coll, [50], 0, lambda o, a: True, lambda p: 9) == 0
+    assert drain(obj, coll, [50], 0, lambda o, a: 1, lambda p: 9) == 0
 
 
 def test_single_pop_transfers_and_returns_one():
@@ -43,7 +43,7 @@ def test_single_pop_transfers_and_returns_one():
     obj = {"list2": [payload], "size": 1}
     coll = make_collection()
     target = [100]
-    assert drain(obj, coll, target, 0, lambda o, a: True, lambda p: 30) == 1
+    assert drain(obj, coll, target, 0, lambda o, a: 1, lambda p: 30) == 1
     assert obj["list2"] == [] and obj["size"] == 0
     assert coll["inline"] == [payload] and coll["count"] == 1
     assert target == [70]
@@ -59,7 +59,7 @@ def test_pop_order_is_last_first():
         seen.append(payload)
         return 0
 
-    assert drain(obj, coll, [0], 0, lambda o, a: True, aggregate) == 1
+    assert drain(obj, coll, [0], 0, lambda o, a: 1, aggregate) == 1
     assert seen == [last, middle, first]
     assert coll["inline"] == [last, middle, first]
 
@@ -72,7 +72,7 @@ def test_drain_stops_when_predicate_turns_false():
 
     def predicate(o, a):
         calls["n"] += 1
-        return calls["n"] <= 2
+        return 1 if calls["n"] <= 2 else 0
 
     assert drain(obj, coll, [0], 0, predicate, lambda p: 0) == 1
     assert len(obj["list2"]) == 1 and obj["size"] == 1
@@ -80,14 +80,14 @@ def test_drain_stops_when_predicate_turns_false():
 
 def test_size_field_decrements_per_pop():
     obj = {"list2": [make_payload(1), make_payload(1)], "size": 2}
-    drain(obj, make_collection(), [0], 0, lambda o, a: True, lambda p: 0)
+    drain(obj, make_collection(), [0], 0, lambda o, a: 1, lambda p: 0)
     assert obj["size"] == 0
 
 
 def test_size_mismatch_guard_raises():
     obj = {"list2": [make_payload(1)], "size": 5}
     try:
-        drain(obj, make_collection(), [0], 0, lambda o, a: True, lambda p: 0)
+        drain(obj, make_collection(), [0], 0, lambda o, a: 1, lambda p: 0)
     except ValueError:
         return
     raise AssertionError("expected ValueError")
@@ -129,6 +129,121 @@ def test_transfer_subtracts_aggregate_return():
     target = [55]
     transfer(target, coll, make_payload(1), lambda p: 55)
     assert target == [0]
+
+
+def test_native_width_refcount_count_predicate_and_subtract():
+    # Refcount is a dword: mov 0x70(%rdx),%eax / sub $1,%eax /
+    # mov %eax,0x70(%rdx) / test %eax,%eax / jle at
+    # 0x5f13e0a..0x5f13e1a. 0x1_00000001 decrements to 0 and
+    # transfers; 0x80000001 decrements to the signed-negative
+    # 0x80000000 and transfers; 0x80000000 decrements to the
+    # signed-positive 0x7fffffff and does not. The subtraction
+    # target is a qword (sub %rdx,(%rax) at 0x5f13e55) and wraps.
+    payload = make_payload(0x1_00000001)
+    coll = make_collection()
+    target = [10]
+    assert transfer(target, coll, payload, lambda p: 25) is True
+    assert payload["refcount"] == 0
+    assert coll["inline"] == [payload] and coll["count"] == 1
+    assert target == [(10 - 25) & ((1 << 64) - 1)]
+
+    payload = make_payload(0x80000001)
+    coll = make_collection()
+    assert transfer([0], coll, payload, lambda p: 0) is True
+    assert payload["refcount"] == 0x80000000
+
+    payload = make_payload(0x80000000)
+    coll = make_collection()
+    assert transfer([0], coll, payload, lambda p: 0) is False
+    assert payload["refcount"] == 0x7FFFFFFF
+    assert coll["inline"] == [] and coll["vector"] == []
+
+    # Collection count is a qword compared unsigned against 7
+    # (mov (%rsi),%rax / cmp $7,%rax / ja at 0x5f13e28..0x5f13e35):
+    # 2**64 reads as 0 and appends inline, 2**64 + 8 reads as 8
+    # and appends to the overflow vector.
+    coll = make_collection(count=1 << 64)
+    payload = make_payload(1)
+    assert transfer([0], coll, payload, lambda p: 0) is True
+    assert coll["inline"] == [payload] and coll["count"] == 1
+
+    coll = make_collection(count=(1 << 64) + 8)
+    payload = make_payload(1)
+    assert transfer([0], coll, payload, lambda p: 0) is True
+    assert coll["vector"] == [payload] and coll["count"] == 8
+
+    # The predicate result is tested as one byte (test %al,%al at
+    # 0x5f14078): 0x100 stops the drain, 0x101 runs it.
+    obj = {"list2": [make_payload()], "size": 1}
+    coll = make_collection()
+    assert drain(obj, coll, [0], 0, lambda o, a: 0x100,
+                 lambda p: 0) == 0
+    assert len(obj["list2"]) == 1 and coll["inline"] == []
+
+    obj = {"list2": [make_payload()], "size": 1}
+    coll = make_collection()
+    assert drain(obj, coll, [0], 0, lambda o, a: 0x101,
+                 lambda p: 0) == 1
+    assert obj["list2"] == [] and len(coll["inline"]) == 1
+
+
+def test_fields_and_returns_are_exact_integers():
+    # Bool must not alias 1/0 and float/str/None must raise the
+    # model-only ValueError, not TypeError or a silent transfer.
+    for bad in (True, False, 1.0, "1", None):
+        payload = make_payload(bad)
+        coll = make_collection()
+        try:
+            transfer([100], coll, payload, lambda p: 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad refcount accepted: %r" % (bad,))
+        assert payload["refcount"] is bad
+        assert coll["inline"] == [] and coll["vector"] == []
+
+    # Malformed count / target / aggregate return on the transfer
+    # arm: nothing is stored or appended.
+    for coll, target, agg in (
+            (make_collection(count=True), [100], lambda p: 1),
+            (make_collection(), [True], lambda p: 1),
+            (make_collection(), [100], lambda p: True),
+            (make_collection(), [100], lambda p: 1.5)):
+        payload = make_payload(1)
+        try:
+            transfer(target, coll, payload, agg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad transfer field accepted")
+        assert payload["refcount"] == 1
+        assert coll["inline"] == [] and coll["vector"] == []
+
+    # Still-positive refcount arm leaves count/target/aggregate
+    # unread: malformed values there do not raise.
+    payload = make_payload(2)
+    assert transfer([True], make_collection(count="x"), payload,
+                    lambda p: "x") is False
+    assert payload["refcount"] == 1
+
+    # Predicate return and size are exact integers too.
+    obj = {"list2": [make_payload()], "size": True}
+    try:
+        drain(obj, make_collection(), [0], 0, lambda o, a: 1,
+              lambda p: 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool size accepted")
+    obj = {"list2": [make_payload()], "size": 1}
+    try:
+        drain(obj, make_collection(), [0], 0, lambda o, a: True,
+              lambda p: 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool predicate return accepted")
+    assert len(obj["list2"]) == 1 and obj["size"] == 1
 
 
 def test_packet_records_match_windows():

@@ -88,37 +88,82 @@ impl Reader for SliceReader<'_> {
     }
 }
 
-/// Decoder state matching node #115 `z_forks/bincode-fork/src/de/decoder.rs`.
+/// Decoder state for the #115 serialization fork. For the standard slice
+/// decoder passed to TCP greeting decode at 0x27000fc, the limit and slice
+/// precede the cumulative charge.
 ///
-/// Layout verified in `0x5821150` / `0x5821250` / `0x5821340` / `0x5824570`:
-/// - `config.limit` (`+0x0` mode, `+0x8` limit)
+/// The greeting at 0x2ce1590 and both calls to 0x2cd79c0 use these fields.
+/// - `config` (`+0x0` mode, `+0x8` limit)
 /// - `reader` (`+0x10` ptr, `+0x18` len)
 /// - `bytes_read` (`+0x20` cumulative claimed bytes)
+#[repr(C)]
 pub struct DecoderImpl<R> {
+    config: DecoderConfig,
     reader: R,
-    config: Configuration,
     bytes_read: u64,
+}
+
+#[repr(u32)]
+enum LimitMode {
+    Unlimited,
+    Limited,
+}
+
+// #115 compares a dword at +0 with 1 and loads the limit at +8.
+// The public Configuration would shift the reader by eight bytes.
+// Keep this crate's runtime format options in the intervening space.
+// Their location is a local choice. The TCP path uses Little and Varint.
+#[repr(C)]
+struct DecoderConfig {
+    mode: LimitMode,
+    endian: Endian,
+    int_encoding: IntEncoding,
+    maximum: u64,
+}
+
+impl From<Configuration> for DecoderConfig {
+    fn from(config: Configuration) -> Self {
+        let (mode, maximum) = match config.limit {
+            Limit::NoLimit => (LimitMode::Unlimited, 0),
+            Limit::Bytes(n) => (LimitMode::Limited, n),
+        };
+        Self {
+            mode,
+            endian: config.endian,
+            int_encoding: config.int_encoding,
+            maximum,
+        }
+    }
+}
+
+impl DecoderConfig {
+    fn limit(&self) -> Limit {
+        match self.mode {
+            LimitMode::Unlimited => Limit::NoLimit,
+            LimitMode::Limited => Limit::Bytes(self.maximum),
+        }
+    }
 }
 
 impl<R: Reader> DecoderImpl<R> {
     pub fn new(reader: R, config: Configuration) -> Self {
-        Self {
-            reader,
-            config,
-            bytes_read: 0,
-        }
+        Self::with_initial_bytes_read(reader, config, 0)
     }
 
     pub fn with_initial_bytes_read(reader: R, config: Configuration, bytes_read: u64) -> Self {
         Self {
             reader,
-            config,
+            config: config.into(),
             bytes_read,
         }
     }
 
     pub fn config(&self) -> Configuration {
-        self.config
+        Configuration {
+            limit: self.config.limit(),
+            endian: self.config.endian,
+            int_encoding: self.config.int_encoding,
+        }
     }
 
     pub fn reader(&self) -> &R {
@@ -140,7 +185,7 @@ impl<R: Reader> DecoderImpl<R> {
     /// - Otherwise, the sum is STORED into `bytes_read` BEFORE comparing `> limit`,
     ///   so an over-limit charge remains recorded after returning `LimitExceeded`.
     pub fn claim_bytes_read(&mut self, n: usize) -> Result<(), DecodeError> {
-        if let Limit::Bytes(limit) = self.config.limit {
+        if let Limit::Bytes(limit) = self.config.limit() {
             let next = self
                 .bytes_read
                 .checked_add(n as u64)
@@ -155,7 +200,7 @@ impl<R: Reader> DecoderImpl<R> {
 
     /// Claim container payload bytes `len * size_of::<T>()`, matching `0x58245aa..0x58245ca`.
     pub fn claim_container_read<T>(&mut self, len: usize) -> Result<(), DecodeError> {
-        if let Limit::Bytes(limit) = self.config.limit {
+        if let Limit::Bytes(limit) = self.config.limit() {
             let total = (len as u64)
                 .checked_mul(core::mem::size_of::<T>() as u64)
                 .ok_or(DecodeError::LimitExceeded)?;
@@ -174,7 +219,7 @@ impl<R: Reader> DecoderImpl<R> {
     /// Refund previously pre-claimed bytes before decoding an element, matching
     /// `z_forks/bincode-fork/src/de/decoder.rs:93:13` (`0x5824692..0x58246aa`, `0x5821606..0x5821618`).
     pub fn unclaim_bytes_read(&mut self, n: usize) {
-        if let Limit::Bytes(_) = self.config.limit {
+        if let Limit::Bytes(_) = self.config.limit() {
             self.bytes_read = self
                 .bytes_read
                 .checked_sub(n as u64)
@@ -1213,5 +1258,33 @@ impl Decode for SystemTime {
         UNIX_EPOCH
             .checked_add(duration)
             .ok_or(DecodeError::InvalidSystemTime { duration })
+    }
+}
+
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+#[test]
+fn tcp_greeting_slice_state_matches_the_three_read_sites() {
+    use std::mem::{offset_of, size_of};
+    type State = DecoderImpl<SliceReader<'static>>;
+
+    // 0x27000d1 initializes the reader for 0x2ce1590, which also calls
+    // 0x2cd79c0 for both tags. The charge immediately follows the slice.
+    assert_eq!(offset_of!(State, config), 0);
+    assert_eq!(offset_of!(DecoderConfig, mode), 0);
+    assert_eq!(size_of::<LimitMode>(), 4);
+    assert_eq!(offset_of!(DecoderConfig, maximum), 8);
+    assert_eq!(offset_of!(State, reader), 0x10);
+    assert_eq!(offset_of!(State, bytes_read), 0x20);
+    assert_eq!(size_of::<State>(), 0x28);
+
+    for format in [crate::standard(), crate::legacy()] {
+        for format in [format, format.with_big_endian()] {
+            for limit in [Limit::NoLimit, Limit::Bytes(0), Limit::Bytes(u64::MAX)] {
+                let config = Configuration { limit, ..format };
+                let decoder = State::new(SliceReader::new(&[]), config);
+                assert_eq!(decoder.config(), config);
+                assert_eq!(decoder.bytes_read(), 0);
+            }
+        }
     }
 }

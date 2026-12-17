@@ -97,3 +97,56 @@ def test_dest_pairs_copied_verbatim():
     dest = Dest()
     apply(dest, ("x", None), ("y", None), Singleton(), lambda e: None)
     assert (dest.a0, dest.b0) == ("x", "y")
+
+
+def _assert_raises(exc, fn):
+    try:
+        fn()
+    except exc:
+        return
+    raise AssertionError(f"expected {exc.__name__}")
+
+
+def test_apply_refuses_bad_inputs_before_mutating():
+    a, old = Ref("A", owners=1), Ref("old", owners=1)
+    dest = Dest(a0="keep-a", a1=None, b0="keep-b", owner=old)
+    # Malformed src_b: pair A must not be installed or increfed first.
+    _assert_raises(ValueError, lambda: apply(
+        dest, ("a0", a), ("b0",), Singleton(), lambda e: None))
+    assert (dest.a0, dest.a1, dest.b0, dest.owner) == ("keep-a", None, "keep-b", old)
+    assert a.owners == 1 and old.owners == 1
+    # Non-callable emit / aliased singleton guard: old owner not released.
+    _assert_raises(TypeError, lambda: apply(
+        dest, ("a0", a), ("b0", None), Singleton(), None))
+    bad = Singleton()
+    bad.guard = 1
+    _assert_raises(TypeError, lambda: apply(
+        dest, ("a0", a), ("b0", None), bad, lambda e: None))
+    assert dest.owner is old and a.owners == 1 and old.owners == 1
+
+
+def test_refcount_state_read_exactly():
+    _assert_raises(ValueError, lambda: Ref("A", owners=True))
+    _assert_raises(ValueError, lambda: Ref("A", owners=1.0))
+    _assert_raises(ValueError, lambda: Ref("A", owners=-1))
+    _assert_raises(TypeError, lambda: Ref(1, owners=1))
+
+    class RefSub(Ref):
+        pass
+
+    dest = Dest()
+    _assert_raises(TypeError, lambda: apply(
+        dest, ("a0", RefSub("A", owners=1)), ("b0", None),
+        Singleton(), lambda e: None))
+    assert dest.a0 is None and dest.owner is None
+
+
+def test_cleanup_refuses_bad_ref_before_releasing():
+    a = Ref("A", owners=2)
+    dest = Dest(a1=a, owner=Ref("O", owners=1))
+    dest.b1 = "not-a-ref"  # corrupted after construction
+    new = NewObject()
+    new.sub.a1 = a
+    events = []
+    _assert_raises(TypeError, lambda: cleanup_full(new, dest, events))
+    assert a.owners == 2 and events == []

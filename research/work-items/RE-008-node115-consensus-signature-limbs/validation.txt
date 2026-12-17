@@ -1,0 +1,131 @@
+RE-008 signature limbs, Linux offline comparisons. Base with local changes
+043140db1f03cf49f10d462436a5f385ad28abb3
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4e963f018b2551932bdd2a60dfe05a03b439c4e2b0a9e8200ef03a9bd4ef6888  src/node115-consensus/src/signature_decode.rs
+d4040bda067d96c47dc8c87500fa754ec957cf43c39d7eb1cf20db29e44fb15d  src/node115-consensus/tests/signature_decode.rs
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+Initial uniform refund trials (length = differing non-RELA bytes / RELA count)
+500 -Crelocation-model=pie  ys5limbs:479=3/8 u64_slow:316/3 $6decode:228/4 s6decode:14/1
+610 -Crelocation-model=pie  ys5limbs:540=3/8 u64_slow:316/3 $6decode:228/4 s6decode:14/1
+Split refund trials
+1312 -Crelocation-model=pie  ys5limbs:540=0/8 u64_slow:316/3 $6decode:228/4 s6decode:14/1
+1412 -Crelocation-model=pie  ys5limbs:479=0/8 u64_slow:316/3 $6decode:228/4 s6decode:14/1
+$ J=research/work-items/RE-008-node115-consensus-signature-limbs
+$ python3 -B "$J/replay_limbs.py"
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 6a8f527d6dc6dff59309d74acfa505fac9c4c39308c27d6a8c402e763085001c
+bodies.bin b1f363371761cfdaee2b3e43940bf86bcfe0741fc6694f82110e5a38af21e00b
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cd7d90 8 RELAs {'bytes': 540, 'raw_equal_bytes': 508, 'equal_non_relocation_bytes': 508}
+0x5821540 8 RELAs {'bytes': 479, 'raw_equal_bytes': 451, 'equal_non_relocation_bytes': 447}
+PASS scalar, mode, displacement, source anchor and path pointer controls
+{'total': 300, 'matched': 272, 'total_bytes': 121063, 'matched_bytes': 100976}
+$ CARGO_HOME=$PWD/work/re008-next/empty python3 -B "$J/replay_limbs.py"
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 6a8f527d6dc6dff59309d74acfa505fac9c4c39308c27d6a8c402e763085001c
+bodies.bin b1f363371761cfdaee2b3e43940bf86bcfe0741fc6694f82110e5a38af21e00b
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cd7d90 8 RELAs {'bytes': 540, 'raw_equal_bytes': 508, 'equal_non_relocation_bytes': 508}
+0x5821540 8 RELAs {'bytes': 479, 'raw_equal_bytes': 451, 'equal_non_relocation_bytes': 447}
+PASS scalar, mode, displacement, source anchor and path pointer controls
+{'total': 300, 'matched': 272, 'total_bytes': 121063, 'matched_bytes': 100976}
+Registration delta when added
+First-party / dependency [(5187, 1762082), (63509, 24536815)] -> [(5189, 1763101), (63509, 24536815)]
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ cargo +1.95.0 test --offline --locked [--release] --manifest-path src/$pkg/Cargo.toml
+Isolated Cargo home. node115-certificate-caller debug then release, node115-consensus debug then release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+$ cargo +1.95.0 check --locked --offline --manifest-path src/hl-node/Cargo.toml
+    Checking hl-node v0.1.0 (src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.02s
+$ cargo +1.95.0 check --locked --offline --manifest-path src/exchange/Cargo.toml
+    Checking exchange v0.1.0 (src/exchange)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 53.78s
+$ cargo +1.95.0 check --locked --offline --manifest-path src/action-dispatch/Cargo.toml
+    Checking action-dispatch v0.1.0 (src/action-dispatch)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.17s
+Repository tests, separate invocations through tools.run_tests.test_command
+Testing test_bincode_fork_cross_cgu_identity_115.py
+Ran 2 tests in 58.901s
+OK
+Testing test_consensus_bincode_decode_and_staking_byte_matches_115.py
+Ran 2 tests in 9.272s
+OK
+Testing test_wave20_consolidation_115.py
+Ran 5 tests in 32.790s
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+attempted 3 failed 0 []
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 95.699s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Pre-seal $ make verify catalogue-check (excerpt)
+python3 tools/verify_packets.py
+Verified 5953 evidence-packet manifests and 40782 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

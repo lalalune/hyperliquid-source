@@ -43,7 +43,38 @@ def run(head_node, counter=0, previous=GLOBAL_VALUE):
     return owner, result, events
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: Node(True), lambda: Owner(None, True),
+               lambda: Owner(None, 0, True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    owner, _, _ = run(chain([0x6000000]))
+    owner.counter = True
+    events = []
+    try:
+        chain_dispatch(owner, events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool counter not refused")
+    assert events == []
+    node = chain([0x6000000])
+    node.head = True
+    try:
+        run(node)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool handler not refused")
+
+
 def main():
+    test_native_width_exactness()
     check("acquire callee", ACQUIRE_CALLEE == 0x60D5390)
     check("acquire offset", ACQUIRE_OFFSET == 0x700)
     check("head offset", HEAD_OFFSET == 0x318)
@@ -117,6 +148,15 @@ def main():
               and result[3][4] == 0 and result[3][5] == 0
               and result[3][2] is owner)
 
+    # 7b. The +0x1444 counter is a dword: incrementing 0xffffffff
+    # wraps to 0, and a counter value above the dword range is read
+    # at dword width before the increment.
+    owner, _result, _e = run(chain([0x6000000]), counter=0xFFFFFFFF)
+    check("counter wraps at dword width", owner.counter == 0)
+    owner, _result, _e = run(chain([0x6000000]),
+                             counter=0x100000005)
+    check("counter read at dword width", owner.counter == 6)
+
     # 8. Input guards: a null owner raises; a chain that ends
     # before a dispatch raises; a resolved handler of 0 raises
     # instead of dispatching to address 0.
@@ -135,6 +175,16 @@ def main():
         check("zero handler raises", False)
     except ValueError:
         check("zero handler raises", True)
+    # The zero-handler guard covers every dispatch step, not just
+    # the unconditional fifth: a 0 handler that differs from the
+    # previous value at steps 0..3 would tail-jump to address 0
+    # exactly as the fifth-step one would.
+    for step in range(4):
+        try:
+            run(chain([GLOBAL_VALUE] * step + [0]))
+            check("zero handler raises at step %d" % step, False)
+        except ValueError:
+            check("zero handler raises at step %d" % step, True)
     try:
         run(None)
         check("null head node raises", False)

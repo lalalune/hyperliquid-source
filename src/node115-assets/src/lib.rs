@@ -9,6 +9,7 @@
 
 pub mod meta;
 pub mod pdi;
+pub mod perp_categories;
 pub mod qtys;
 pub mod wire_qty;
 

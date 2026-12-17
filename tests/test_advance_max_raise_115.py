@@ -123,6 +123,77 @@ def main():
     check("shared descending second no-op", obj[0xD8], 51)
     count += 1
 
+    # Native width: the incoming value is the rsi qword and the
+    # current field is the qword at obj+0xd8/+0xe0, so wide or
+    # sign-represented inputs compare and store by their low qword.
+    obj = {0xD8: 5}
+    advance_past(obj, (1 << 64) + 9)
+    check("advance wide value", obj[0xD8], 10)
+    obj = {0xD8: 5}
+    advance_past(obj, 1 << 64)
+    check("advance value wraps to zero", obj[0xD8], 5)
+    obj = {0xD8: 1 << 64}
+    advance_past(obj, 5)
+    check("advance wide field reads as zero", obj[0xD8], 6)
+    obj = {0xD8: 0}
+    advance_past(obj, -1)
+    check("advance negative value is u64 max", obj[0xD8], 0)
+    obj = {0xE0: 5}
+    max_store(obj, (1 << 64) + 9)
+    check("max wide value", obj[0xE0], 9)
+    obj = {0xE0: 5}
+    max_store(obj, -1)
+    check("max negative value is u64 max", obj[0xE0], MASK64)
+    obj = {0xE0: (1 << 64) + 3}
+    max_store(obj, 5)
+    check("max wide field reads by low qword", obj[0xE0], 5)
+    count += 1
+
+    # Bool/non-integer values are still refused, leaving the field
+    # unchanged.
+    for leaf, obj, bad in (
+            (max_store, {0xE0: 0}, True),
+            (max_store, {0xE0: 0}, 1.5),
+            (advance_past, {0xD8: 0}, "9")):
+        before = dict(obj)
+        try:
+            leaf(obj, bad)
+            raise AssertionError("non-integer value did not raise: %r"
+                                 % (bad,))
+        except ValueError:
+            pass
+        check("non-integer leaves field unchanged", obj, before)
+    count += 1
+
+    # Int-subclass values/fields are refused like bool, and a
+    # refused shared-caller triple applies no store at all.
+    class SubInt(int):
+        pass
+
+    for leaf, obj, bad in (
+            (max_store, {0xE0: 0}, SubInt(9)),
+            (advance_past, {0xD8: SubInt(0)}, 9)):
+        before = dict(obj)
+        try:
+            leaf(obj, bad)
+            raise AssertionError("int subclass did not raise")
+        except ValueError:
+            pass
+        check("int subclass leaves field unchanged", obj, before)
+    for obj, vals in (
+            ({0xD8: 0, 0xE0: 0}, (10, 20, True)),
+            ({0xD8: 0, 0xE0: 0}, (10, SubInt(20), 30)),
+            ({0xD8: True, 0xE0: 0}, (10, 20, 30)),
+            ({0xE0: 0}, (10, 20, 30))):
+        before = dict(obj)
+        try:
+            shared_caller_sequence(obj, *vals)
+            raise AssertionError("bad triple did not raise")
+        except ValueError:
+            pass
+        check("refused triple applies no store", obj, before)
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],

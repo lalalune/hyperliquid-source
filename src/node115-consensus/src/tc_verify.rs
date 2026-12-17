@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::admission::{AdmissionPrimitives, DIGEST_VARIANT_TIMEOUT, TimeoutDigestPayload};
+use crate::admission::{AdmissionPrimitives, TimeoutDigestPayload};
 use crate::nested_certificate::{
     Certificate, Context, Output as DecisionOutput, StakeSetProvider, TAG_CONTINUE, Verdict,
     decide_nested,
@@ -12,7 +12,7 @@ use crate::nested_certificate::{
 };
 
 /// Native error tags emitted by `0x5960390`.
-pub const TAG_TC_BAD_SIGNATURE: u8 = 0x02;
+pub const TAG_TC_BAD_SIGNATURE: u8 = 0x09;
 pub const TAG_TC_QUORUM_FAILED: u8 = 0x08;
 pub const TAG_TC_ROUND_MISMATCH: u8 = 0x0b;
 pub const TAG_TC_MISSING_STAKE_SET: u8 = 0x28;
@@ -51,7 +51,9 @@ pub enum TcVerifyError {
     },
     /// Nested `decide_nested(&tc.high_qc)` did not produce tag `0x2e`.
     HighQcRejected(DecisionOutput<Verdict>),
-    /// Tag `0x02`: one of the timeout signatures failed variant-2 verification (`0x564b510`).
+    /// Tag `0x09`: one of the timeout signatures failed variant-2 verification (`0x5942d5d`).
+    /// The address is a local diagnostic. Native parallel cancellation can
+    /// select a different failing row when more than one is invalid.
     InvalidTimeoutSignature(Address),
 }
 
@@ -86,11 +88,12 @@ where
     S: StakeSetProvider,
     P: AdmissionPrimitives,
 {
-    let stake_set = stakes
-        .stake_set(ctx, tc.high_qc.f40)
-        .ok_or(TcVerifyError::MissingStakeSet {
-            round: tc.high_qc.f40,
-        })?;
+    let stake_set =
+        stakes
+            .stake_set(ctx, tc.high_qc.f40)
+            .ok_or(TcVerifyError::MissingStakeSet {
+                round: tc.high_qc.f40,
+            })?;
 
     let mut signers = BTreeSet::new();
     for entry in &tc.signatures {
@@ -135,7 +138,7 @@ where
             high_qc_round: entry.high_qc_round,
             signer: entry.signer,
         };
-        let digest = primitives.digest_payload(DIGEST_VARIANT_TIMEOUT, &payload.to_bytes());
+        let digest = payload.admission_digest(primitives);
         if primitives.recover(&entry.signature, &digest).as_ref() != Some(&entry.signer) {
             return Err(TcVerifyError::InvalidTimeoutSignature(entry.signer));
         }
@@ -274,9 +277,10 @@ mod tests {
             Ok(())
         );
 
-        // Forged signature fails with tag 0x02.
+        // Forged signature fails with tag 0x09.
         let mut bad_sig = valid;
         bad_sig.signatures[2].signature = sig_for(99);
+        assert_eq!(TcVerifyError::InvalidTimeoutSignature(a3).tag(), Some(9));
         assert_eq!(
             verify_timeout_certificate(&bad_sig, &ctx, &stakes, &KeyedPrimitives),
             Err(TcVerifyError::InvalidTimeoutSignature(a3))

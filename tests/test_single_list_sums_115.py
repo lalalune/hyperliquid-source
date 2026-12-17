@@ -136,6 +136,28 @@ def test_packet_records_parse_and_excerpts_exist():
         assert "endbr64" in text, name
 
 
+
+def test_bool_and_float_fields_refuse():
+    for bad in (True, 1.5):
+        try:
+            sum_a70(make_list([(bad, 0)]))
+            raise AssertionError("malformed payload did not raise")
+        except ValueError:
+            pass
+        calls = []
+        try:
+            composite(make_outer([], record_a70=bad),
+                      lambda arg: calls.append(arg) or 0)
+            raise AssertionError("malformed record did not raise")
+        except ValueError:
+            pass
+        assert calls == []
+        try:
+            composite(make_outer([]), lambda arg: bad)
+            raise AssertionError("malformed G result did not raise")
+        except ValueError:
+            pass
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

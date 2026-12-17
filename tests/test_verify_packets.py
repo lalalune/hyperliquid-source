@@ -78,6 +78,17 @@ class VerifyPacketsTests(unittest.TestCase):
             verify_packets.verify(self.root)
         self.assertIn('1 grandfathered', buffer.getvalue())
 
+    def test_broken_symlink_entry_rejected(self):
+        room = self.packet()
+        try:
+            (room / 'gone.txt').symlink_to('missing-target.txt')
+        except OSError:
+            self.skipTest('symlinks unavailable')
+        self.manifest(room, self.entry(room, 'kept.txt', b'ok')
+                      + f'{sha(b"payload")}  gone.txt\n')
+        with self.assertRaisesRegex(ValueError, 'missing file'):
+            self.run_all()
+
     def test_malformed_line_rejected(self):
         room = self.packet()
         self.manifest(room, self.entry(room, 'a.txt') + 'notadigest  a.txt\n')
@@ -129,6 +140,21 @@ class VerifyPacketsTests(unittest.TestCase):
         lower = self.packet('pkt-lower')
         (lower / 'README.md').write_bytes(b'tampered')
         self.manifest(lower, f'{sha(b"good")}  README.md\n', name='manifest.sha256')
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            self.run_all()
+
+    def test_case_differing_packet_directories_are_both_checked(self):
+        lower = self.packet('pkt-case')
+        (lower / 'README.md').write_bytes(b'tampered')
+        self.manifest(lower, f'{sha(b"good")}  README.md\n')
+        upper = self.root / 'research/work-items' / 'PKT-CASE'
+        try:
+            upper.mkdir()
+        except FileExistsError:
+            self.skipTest('case-insensitive filesystem')
+        if upper.samefile(lower):
+            self.skipTest('case-insensitive filesystem')
+        self.manifest(upper, self.entry(upper, 'README.md', b'good'))
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             self.run_all()
 

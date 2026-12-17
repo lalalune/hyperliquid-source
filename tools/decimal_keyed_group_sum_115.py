@@ -82,19 +82,30 @@ def keyed_group_sum(key_text, count, groups):
     is the 64-bit wrapping sum over the first ``count`` groups of the
     values whose key byte equals the parsed key (an empty group, a
     non-positive count, or a key above 255 contributes nothing).
+    Raises ValueError when ``count`` names more groups than the
+    model supplies, instead of silently summing only the prefix.
     """
-    if groups is None:
-        raise ValueError("groups is required")
     ok, key, rest = parse_decimal_u64(key_text)
     if not ok or rest:
+        # Parse failure returns False before the binary reads the
+        # group array (or the count), so a missing groups value is
+        # not required on this arm -- the same ordering the count
+        # guard below already follows.
         return False, None
     total = 0
+    if groups is None:
+        raise ValueError("groups is required")
     if count is None:
         raise ValueError("count is required")
+    # Read count at its native signed 32-bit width and each element
+    # key at its native byte width, as the binary does.
+    count = to_i32(count)
+    if count > len(groups):
+        raise ValueError("groups are required for count")
     if count > 0:
         for group in groups[:count]:
             for key_byte, value in group:
-                if key_byte == key:
+                if (key_byte & 0xFF) == key:
                     total = (total + value) & U64_MAX
     return True, total
 

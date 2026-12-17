@@ -1,0 +1,2558 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": 23641712,
+  "black_box_slot": 105783304,
+  "other_slot": 105778096,
+  "rejected_add": {
+    "symbol": "_ZN138_$LT$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$u20$as$u20$core..ops..arith..Add$LT$curve25519_dalek_ng..edwards..EdwardsPoint$GT$$GT$3add17h3ed242e3bf02e10aE",
+    "field": 219,
+    "slot": 105783360,
+    "differences": [
+      219
+    ]
+  },
+  "rejected_sqrt": {
+    "symbol": "_ZN19curve25519_dalek_ng5field82_$LT$impl$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$12sqrt_ratio_i17h6368837edfe1ee93E",
+    "length": 1026,
+    "sha256": "530c6bf9beb9d25b3f0624d077a41373daea680fafa3429f5395e5b9f378c3df"
+  },
+  "records": [
+    {
+      "id": "node115-w3-thinlto-vendored-crates-168be70",
+      "symbol": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.1.rcgu.o",
+      "length": 1060,
+      "offset": 0,
+      "sha256": "75e8852d9598b83fe9f6c9847fe64be223419fedc5d7441bc37b5c58266e3853",
+      "unlinked_sha256": "7a21be1377030ee8b7325a85765d615af46b8a752e6de6d498832564b2c65c0b",
+      "before_raw_equal_bytes": 940,
+      "control_mismatches": 30,
+      "fields": [
+        {
+          "offset": 868,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:139:28",
+          "destination": 104891128,
+          "control_destination": 104891136
+        },
+        {
+          "offset": 874,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 881,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:140:28",
+          "destination": 104891152,
+          "control_destination": 104891160
+        },
+        {
+          "offset": 887,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 894,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:141:28",
+          "destination": 104891176,
+          "control_destination": 104891184
+        },
+        {
+          "offset": 900,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 907,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:142:28",
+          "destination": 104891200,
+          "control_destination": 104891208
+        },
+        {
+          "offset": 913,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 920,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:143:28",
+          "destination": 104891224,
+          "control_destination": 104891232
+        },
+        {
+          "offset": 926,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 933,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:133:21",
+          "destination": 104891032,
+          "control_destination": 104891040
+        },
+        {
+          "offset": 939,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 946,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:134:21",
+          "destination": 104891056,
+          "control_destination": 104891064
+        },
+        {
+          "offset": 952,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 959,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:135:21",
+          "destination": 104891080,
+          "control_destination": 104891088
+        },
+        {
+          "offset": 965,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 972,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:136:21",
+          "destination": 104891104,
+          "control_destination": 104891112
+        },
+        {
+          "offset": 978,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 985,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:170:9",
+          "destination": 104891248,
+          "control_destination": 104891256
+        },
+        {
+          "offset": 991,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 998,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:173:9",
+          "destination": 104891272,
+          "control_destination": 104891280
+        },
+        {
+          "offset": 1004,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1011,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:176:9",
+          "destination": 104891296,
+          "control_destination": 104891304
+        },
+        {
+          "offset": 1017,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1024,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:179:9",
+          "destination": 104891320,
+          "control_destination": 104891328
+        },
+        {
+          "offset": 1030,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1037,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:200:27",
+          "destination": 104891344,
+          "control_destination": 104891352
+        },
+        {
+          "offset": 1043,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 1050,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:200:18",
+          "destination": 104891368,
+          "control_destination": 104891376
+        },
+        {
+          "offset": 1056,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-w3-thinlto-vendored-crates-168c2a0",
+      "symbol": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.1.rcgu.o",
+      "length": 399,
+      "offset": 1072,
+      "sha256": "b8d7d982dcf267da6cbd8c96b3907bdfdd6cf3d796f2d9d799e593de3d85382b",
+      "unlinked_sha256": "3ad28aac2d213690346a21527ab5b0c299f2e81658ba94ef9d280c6a6b1785fd",
+      "before_raw_equal_bytes": 319,
+      "control_mismatches": 21,
+      "fields": [
+        {
+          "offset": 272,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:92:13",
+          "destination": 104891392,
+          "control_destination": 104891400
+        },
+        {
+          "offset": 278,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 285,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:92:13",
+          "destination": 104891392,
+          "control_destination": 104891400
+        },
+        {
+          "offset": 291,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 298,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:93:13",
+          "destination": 104891416,
+          "control_destination": 104891424
+        },
+        {
+          "offset": 304,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 311,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:93:13",
+          "destination": 104891416,
+          "control_destination": 104891424
+        },
+        {
+          "offset": 317,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:94:13",
+          "destination": 104891440,
+          "control_destination": 104891448
+        },
+        {
+          "offset": 330,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 337,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:94:13",
+          "destination": 104891440,
+          "control_destination": 104891448
+        },
+        {
+          "offset": 343,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 350,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:95:13",
+          "destination": 104891464,
+          "control_destination": 104891472
+        },
+        {
+          "offset": 356,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 363,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:95:13",
+          "destination": 104891464,
+          "control_destination": 104891472
+        },
+        {
+          "offset": 369,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 376,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:96:13",
+          "destination": 104891488,
+          "control_destination": 104891496
+        },
+        {
+          "offset": 382,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 389,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:96:13",
+          "destination": 104891488,
+          "control_destination": 104891496
+        },
+        {
+          "offset": 395,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-168c430",
+      "symbol": "_ZN19curve25519_dalek_ng5field120_$LT$impl$u20$subtle_ng..ConstantTimeEq$u20$for$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$5ct_eq17h80f4653e7435e9acE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.1.rcgu.o",
+      "length": 814,
+      "offset": 1472,
+      "sha256": "984510ad1c41f640df6d981bd463f652b3df9b9ffd1d3a1ec134070f4eaec856",
+      "unlinked_sha256": "5870d86f2b0774ca4a5b7b5f5e5261fc07efe15291321d5a70be273dd1960ec5",
+      "before_raw_equal_bytes": 806,
+      "control_mismatches": 3,
+      "fields": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement518to_bytes17hde0051d05a75f5e4E",
+          "destination": 105783296,
+          "control_destination": 105783304
+        },
+        {
+          "offset": 59,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN9subtle_ng9black_box17h587da51c4a7c7305E",
+          "destination": 105783304,
+          "control_destination": 105778096
+        }
+      ]
+    },
+    {
+      "id": "node115-curve25519-sqrt-168c760",
+      "symbol": "_ZN19curve25519_dalek_ng5field82_$LT$impl$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$12sqrt_ratio_i17h85fa3a7547283a73E",
+      "member": "curve_probe.curve25519_dalek_ng-dddd56423ab09d49.curve25519_dalek_ng.30c6f95495ffb867-cgu.1.rcgu.o.rcgu.o",
+      "length": 1507,
+      "offset": 2288,
+      "sha256": "4e1558ebd499e93a1740cdfb226c249873edf888b428a49edea27e8c4870861c",
+      "unlinked_sha256": "ee220f72a4cf0bbf9648777d557b12306877606f2a25e44e77c4b1aa6c9b0eec",
+      "before_raw_equal_bytes": 1471,
+      "control_mismatches": 10,
+      "fields": [
+        {
+          "offset": 31,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17h274d29c2cf49ce46E",
+          "destination": 105783320,
+          "control_destination": 105783328
+        },
+        {
+          "offset": 60,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 197,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17h274d29c2cf49ce46E",
+          "destination": 105783320,
+          "control_destination": 105783328
+        },
+        {
+          "offset": 784,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng5field120_$LT$impl$u20$subtle_ng..ConstantTimeEq$u20$for$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$5ct_eq17h374d721b89957922E",
+          "destination": 105783288,
+          "control_destination": 105783296
+        },
+        {
+          "offset": 847,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement516negate17h06ca89f50db38bc8E",
+          "destination": 105783272,
+          "control_destination": 105783280
+        },
+        {
+          "offset": 931,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 6056bce51c6c9c641736211d7f290c9c299b9316a881cc04bf60af6ca11f4f55",
+          "destination": 4690952,
+          "control_destination": 4690960
+        },
+        {
+          "offset": 962,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng5field120_$LT$impl$u20$subtle_ng..ConstantTimeEq$u20$for$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$5ct_eq17h374d721b89957922E",
+          "destination": 105783288,
+          "control_destination": 105783296
+        },
+        {
+          "offset": 992,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN9subtle_ng9black_box17h1ea56d87054e2d16E",
+          "destination": 105783304,
+          "control_destination": 105778096
+        },
+        {
+          "offset": 1331,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement516negate17h06ca89f50db38bc8E",
+          "destination": 105783272,
+          "control_destination": 105783280
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168cd50",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17hb8c1caade721c9cbE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.1.rcgu.o",
+      "length": 970,
+      "offset": 3808,
+      "sha256": "eede26de89d01e96389de1c793890aead94ec365fc2744a75372a0efc6e4e969",
+      "unlinked_sha256": "39202921b39473172960dc3d4b8a97761945497cf4d0ac5e9f0de59f715d4354",
+      "before_raw_equal_bytes": 794,
+      "control_mismatches": 46,
+      "fields": [
+        {
+          "offset": 687,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:506:13",
+          "destination": 104891920,
+          "control_destination": 104891928
+        },
+        {
+          "offset": 693,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 700,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:480:32",
+          "destination": 104891872,
+          "control_destination": 104891880
+        },
+        {
+          "offset": 706,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 713,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:479:51",
+          "destination": 104891800,
+          "control_destination": 104891808
+        },
+        {
+          "offset": 719,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 726,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:476:32",
+          "destination": 104891632,
+          "control_destination": 104891640
+        },
+        {
+          "offset": 732,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 739,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:479:49",
+          "destination": 104891824,
+          "control_destination": 104891832
+        },
+        {
+          "offset": 745,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 752,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:478:49",
+          "destination": 104891752,
+          "control_destination": 104891760
+        },
+        {
+          "offset": 758,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 765,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:476:51",
+          "destination": 104891584,
+          "control_destination": 104891592
+        },
+        {
+          "offset": 771,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 778,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:503:13",
+          "destination": 104891896,
+          "control_destination": 104891904
+        },
+        {
+          "offset": 784,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 791,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:476:49",
+          "destination": 104891608,
+          "control_destination": 104891616
+        },
+        {
+          "offset": 797,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 804,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:477:32",
+          "destination": 104891704,
+          "control_destination": 104891712
+        },
+        {
+          "offset": 810,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 817,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:468:25",
+          "destination": 104891536,
+          "control_destination": 104891544
+        },
+        {
+          "offset": 823,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 830,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:469:25",
+          "destination": 104891560,
+          "control_destination": 104891568
+        },
+        {
+          "offset": 836,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 843,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:477:51",
+          "destination": 104891656,
+          "control_destination": 104891664
+        },
+        {
+          "offset": 849,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 856,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:479:32",
+          "destination": 104891848,
+          "control_destination": 104891856
+        },
+        {
+          "offset": 862,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 869,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:477:49",
+          "destination": 104891680,
+          "control_destination": 104891688
+        },
+        {
+          "offset": 875,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 882,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:478:51",
+          "destination": 104891728,
+          "control_destination": 104891736
+        },
+        {
+          "offset": 888,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 895,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:478:32",
+          "destination": 104891776,
+          "control_destination": 104891784
+        },
+        {
+          "offset": 901,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 908,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:532:20",
+          "destination": 104892016,
+          "control_destination": 104892024
+        },
+        {
+          "offset": 914,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 921,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:512:13",
+          "destination": 104891968,
+          "control_destination": 104891976
+        },
+        {
+          "offset": 927,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 934,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:532:27",
+          "destination": 104891992,
+          "control_destination": 104892000
+        },
+        {
+          "offset": 940,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        },
+        {
+          "offset": 947,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:540:17",
+          "destination": 104892040,
+          "control_destination": 104892048
+        },
+        {
+          "offset": 953,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 960,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:509:13",
+          "destination": 104891944,
+          "control_destination": 104891952
+        },
+        {
+          "offset": 966,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168d120",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement516negate17h4598bd3372d2a23dE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.1.rcgu.o",
+      "length": 260,
+      "offset": 4784,
+      "sha256": "8f4a480b8dc4e67d50da80ae69547fc8a512a82f76d770624969d05466620fb8",
+      "unlinked_sha256": "bc26d0443fac4aae4e549419c992f56544752a18bd0fda5e6b8fda097ecc7bd7",
+      "before_raw_equal_bytes": 220,
+      "control_mismatches": 10,
+      "fields": [
+        {
+          "offset": 198,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:257:13",
+          "destination": 104892064,
+          "control_destination": 104892072
+        },
+        {
+          "offset": 204,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 211,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:258:13",
+          "destination": 104892088,
+          "control_destination": 104892096
+        },
+        {
+          "offset": 217,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 224,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:259:13",
+          "destination": 104892112,
+          "control_destination": 104892120
+        },
+        {
+          "offset": 230,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 237,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:260:13",
+          "destination": 104892136,
+          "control_destination": 104892144
+        },
+        {
+          "offset": 243,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        },
+        {
+          "offset": 250,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:261:13",
+          "destination": 104892160,
+          "control_destination": 104892168
+        },
+        {
+          "offset": 256,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "destination": 105773128,
+          "control_destination": 105773136
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168d230",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement518to_bytes17hde0051d05a75f5e4E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.1.rcgu.o",
+      "length": 534,
+      "offset": 5056,
+      "sha256": "c3fc18d491f1e4cdc1afce4fd9788db86598f05edeb8cd9eb9affed5a4ad294b",
+      "unlinked_sha256": "c3fc18d491f1e4cdc1afce4fd9788db86598f05edeb8cd9eb9affed5a4ad294b",
+      "before_raw_equal_bytes": 534,
+      "control_mismatches": 0,
+      "fields": []
+    },
+    {
+      "id": "node115-vendor-168d450",
+      "symbol": "_ZN19curve25519_dalek_ng6scalar6Scalar20from_canonical_bytes17he656e96f15cc0ca6E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.2.rcgu.o",
+      "length": 882,
+      "offset": 5600,
+      "sha256": "f2bce29bd6a325d4f4f2030e97653f4d60f84294737239d7453cd03727d1ac39",
+      "unlinked_sha256": "c089cf944d82da2b071235c639fb98cf709f363ac6dd3f496391ea8db1dd0592",
+      "before_raw_equal_bytes": 874,
+      "control_mismatches": 3,
+      "fields": [
+        {
+          "offset": 58,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng6scalar6Scalar6reduce17h49aada9d6fafad38E",
+          "destination": 105783336,
+          "control_destination": 105783344
+        },
+        {
+          "offset": 79,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN9subtle_ng9black_box17h587da51c4a7c7305E",
+          "destination": 105783304,
+          "control_destination": 105778096
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168d7d0",
+      "symbol": "_ZN19curve25519_dalek_ng6scalar6Scalar6reduce17h49aada9d6fafad38E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.2.rcgu.o",
+      "length": 1782,
+      "offset": 6496,
+      "sha256": "817261a567053f13b56ad4b4d4b30c02094aa92f787001c27327e7cbc5e75150",
+      "unlinked_sha256": "b89fb15300c8dfe2776612b88569317f44ca3b6f9778747f7af153cbcd4c7bba",
+      "before_raw_equal_bytes": 1780,
+      "control_mismatches": 1,
+      "fields": [
+        {
+          "offset": 1757,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng6scalar77_$LT$impl$u20$curve25519_dalek_ng..backend..serial..u64..scalar..Scalar52$GT$4pack17h7baedb28b7fcb0b9E",
+          "destination": 23655424,
+          "control_destination": 23655432
+        }
+      ]
+    },
+    {
+      "id": "node115-w3-thinlto-vendored-crates-168ded0",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial10scalar_mul19vartime_double_base3mul17heb8938a38f605aefE",
+      "member": "curve_probe.curve25519_dalek_ng-dddd56423ab09d49.curve25519_dalek_ng.30c6f95495ffb867-cgu.3.rcgu.o.rcgu.o",
+      "length": 2343,
+      "offset": 8288,
+      "sha256": "2cf88939bbcdbb620f94c43aa73766016dfae7d70d5ee2c7098318c93b7d70fc",
+      "unlinked_sha256": "0ea2b7ef4e3b193143b4b86281857798ef8c0ad2e411534e29f84817904d9be0",
+      "before_raw_equal_bytes": 2235,
+      "control_mismatches": 27,
+      "fields": [
+        {
+          "offset": 710,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN218_$LT$curve25519_dalek_ng..window..NafLookupTable5$LT$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$as$u20$core..convert..From$LT$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$$GT$4from17h8af2df1192250695E",
+          "destination": 105783344,
+          "control_destination": 105783352
+        },
+        {
+          "offset": 826,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models15ProjectivePoint6double17h8c2b9c4c76836db5E",
+          "destination": 105783352,
+          "control_destination": 105783360
+        },
+        {
+          "offset": 856,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1002,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1036,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hb8d924df649c3276E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 1148,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1247,
+          "kind": 2,
+          "addend": -4,
+          "name": "7680-byte constant c067dc2994b2b279214014401d5f77cac11a96c0188acbd06ce31438a634025b",
+          "destination": 4690992,
+          "control_destination": 4691000
+        },
+        {
+          "offset": 1370,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models178_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..AffineNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17h043a1e7728a8d42eE",
+          "destination": 105783368,
+          "control_destination": 105783376
+        },
+        {
+          "offset": 1387,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1424,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1565,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1598,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Sub$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3sub17h530c713ccba1d90fE",
+          "destination": 105783376,
+          "control_destination": 105783384
+        },
+        {
+          "offset": 1696,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1804,
+          "kind": 2,
+          "addend": -4,
+          "name": "7680-byte constant c067dc2994b2b279214014401d5f77cac11a96c0188acbd06ce31438a634025b",
+          "destination": 4690992,
+          "control_destination": 4691000
+        },
+        {
+          "offset": 1935,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models178_$LT$impl$u20$core..ops..arith..Sub$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..AffineNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3sub17he31801199e0728e6E",
+          "destination": 105783384,
+          "control_destination": 105783392
+        },
+        {
+          "offset": 1952,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1991,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 2198,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb8b2b7d1fb5852fcE",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 2237,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17h274d29c2cf49ce46E",
+          "destination": 105783320,
+          "control_destination": 105783328
+        },
+        {
+          "offset": 2281,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/window.rs:127:9",
+          "destination": 104892232,
+          "control_destination": 104892240
+        },
+        {
+          "offset": 2295,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "destination": 105772576,
+          "control_destination": 105772584
+        },
+        {
+          "offset": 2302,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/window.rs:127:9",
+          "destination": 104892232,
+          "control_destination": 104892240
+        },
+        {
+          "offset": 2313,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "destination": 105772576,
+          "control_destination": 105772584
+        },
+        {
+          "offset": 2320,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/scalar_mul/vartime_double_base.rs:43:52",
+          "destination": 104892208,
+          "control_destination": 104892216
+        },
+        {
+          "offset": 2326,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+          "destination": 105775296,
+          "control_destination": 105775304
+        },
+        {
+          "offset": 2333,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/scalar_mul/vartime_double_base.rs:49:52",
+          "destination": 104892256,
+          "control_destination": 104892264
+        },
+        {
+          "offset": 2339,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+          "destination": 105775296,
+          "control_destination": 105775304
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168e800",
+      "symbol": "_ZN218_$LT$curve25519_dalek_ng..window..NafLookupTable5$LT$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$as$u20$core..convert..From$LT$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$$GT$4from17h3d1c01b89b560c2bE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.3.rcgu.o",
+      "length": 3068,
+      "offset": 10640,
+      "sha256": "debce48addba558ee9317d84a2586a29d4373308a9d19f9a255280f5a449aab8",
+      "unlinked_sha256": "28103e68d1ef890b84151612957b6935ccce4e19d5388f8c3e1301c472c0f65c",
+      "before_raw_equal_bytes": 2900,
+      "control_mismatches": 44,
+      "fields": [
+        {
+          "offset": 157,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 212,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 219,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 245,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 489,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models15ProjectivePoint6double17h033d6eeaaaf1388bE",
+          "destination": 105783352,
+          "control_destination": 105783360
+        },
+        {
+          "offset": 612,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 837,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 894,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 906,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 939,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 967,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 1196,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 1234,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 1254,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1287,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1315,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 1536,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 1580,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 1600,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1633,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 1661,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 1882,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 1926,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 1946,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 1979,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 2007,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 2228,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 2272,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 2292,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 2325,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 2353,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 2571,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 2616,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 2636,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 2669,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 2697,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+          "destination": 105783360,
+          "control_destination": 105783368
+        },
+        {
+          "offset": 2915,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 2955,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 2972,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 3000,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 3058,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 3064,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-168f400",
+      "symbol": "_ZN19curve25519_dalek_ng6scalar77_$LT$impl$u20$curve25519_dalek_ng..backend..serial..u64..scalar..Scalar52$GT$4pack17h7baedb28b7fcb0b9E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.4.rcgu.o",
+      "length": 291,
+      "offset": 13712,
+      "sha256": "83c8ea17ecd25461b7d934bf44f2169d96bc1390ebc15d109b635c9e3284dab2",
+      "unlinked_sha256": "83c8ea17ecd25461b7d934bf44f2169d96bc1390ebc15d109b635c9e3284dab2",
+      "before_raw_equal_bytes": 291,
+      "control_mismatches": 0,
+      "fields": []
+    },
+    {
+      "id": "node115-ovf-vendor-168f530",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar5214montgomery_mul17h695b30cf918d225aE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.4.rcgu.o",
+      "length": 1797,
+      "offset": 14016,
+      "sha256": "aa79777f4624b00f6fb238a236eebc3729e44b164dbb0c1cfd3a6d1d432e2bd6",
+      "unlinked_sha256": "a806b03ff095a34c806c2a64d6e77e01dbf205a093c158e37ca0e56e7a4fd01f",
+      "before_raw_equal_bytes": 1669,
+      "control_mismatches": 34,
+      "fields": [
+        {
+          "offset": 1592,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:242:14",
+          "destination": 104892448,
+          "control_destination": 104892456
+        },
+        {
+          "offset": 1598,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1605,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:203:16",
+          "destination": 104892352,
+          "control_destination": 104892360
+        },
+        {
+          "offset": 1611,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1618,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:259:33",
+          "destination": 104892544,
+          "control_destination": 104892552
+        },
+        {
+          "offset": 1624,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1631,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:262:33",
+          "destination": 104892568,
+          "control_destination": 104892576
+        },
+        {
+          "offset": 1637,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1644,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:202:16",
+          "destination": 104892328,
+          "control_destination": 104892336
+        },
+        {
+          "offset": 1650,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1657,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:204:31",
+          "destination": 104892376,
+          "control_destination": 104892384
+        },
+        {
+          "offset": 1663,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1670,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:257:33",
+          "destination": 104892496,
+          "control_destination": 104892504
+        },
+        {
+          "offset": 1676,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1683,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:258:33",
+          "destination": 104892520,
+          "control_destination": 104892528
+        },
+        {
+          "offset": 1689,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1696,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:263:33",
+          "destination": 104892592,
+          "control_destination": 104892600
+        },
+        {
+          "offset": 1702,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1709,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:201:16",
+          "destination": 104892304,
+          "control_destination": 104892312
+        },
+        {
+          "offset": 1715,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1722,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:205:46",
+          "destination": 104892400,
+          "control_destination": 104892408
+        },
+        {
+          "offset": 1728,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1735,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:256:33",
+          "destination": 104892472,
+          "control_destination": 104892480
+        },
+        {
+          "offset": 1741,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1748,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:264:33",
+          "destination": 104892616,
+          "control_destination": 104892624
+        },
+        {
+          "offset": 1754,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1761,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:265:33",
+          "destination": 104892640,
+          "control_destination": 104892648
+        },
+        {
+          "offset": 1767,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1774,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:200:16",
+          "destination": 104892280,
+          "control_destination": 104892288
+        },
+        {
+          "offset": 1780,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 1787,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:206:61",
+          "destination": 104892424,
+          "control_destination": 104892432
+        },
+        {
+          "offset": 1793,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168fc40",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar5215from_bytes_wide17hec4381adc0d8f937E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.4.rcgu.o",
+      "length": 624,
+      "offset": 15824,
+      "sha256": "d46bcf1567d82ea0846e374dae4e56c9203da1ceca55210c0de0490e37828055",
+      "unlinked_sha256": "f98fac75c887c4a3e3b2cc34d9d80d6e9be75311aefb66c7899459420e91d210",
+      "before_raw_equal_bytes": 607,
+      "control_mismatches": 5,
+      "fields": [
+        {
+          "offset": 487,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 8b66dd610871c608b418a629c06e712c2da21cebb797c9ece45ff47eedd61205",
+          "destination": 4698712,
+          "control_destination": 4698720
+        },
+        {
+          "offset": 503,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar5214montgomery_mul17h695b30cf918d225aE",
+          "destination": 23655728,
+          "control_destination": 23655736
+        },
+        {
+          "offset": 539,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 1102b2862e097d020ed2fc0cad75ecddcb99b9b5c9a5263c2cc537e6af67da7a",
+          "destination": 4698672,
+          "control_destination": 4698680
+        },
+        {
+          "offset": 557,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar5214montgomery_mul17h695b30cf918d225aE",
+          "destination": 23655728,
+          "control_destination": 23655736
+        },
+        {
+          "offset": 601,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar523add17hea6429c8db05927aE",
+          "destination": 23658160,
+          "control_destination": 23658168
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-168feb0",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar523add17hea6429c8db05927aE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.4.rcgu.o",
+      "length": 402,
+      "offset": 16448,
+      "sha256": "f18b9236eab751e82165a7f99539394cf8ba661cb1d7581f061f7bd6f185de03",
+      "unlinked_sha256": "c40aa6f1f2eb79b6d45775d82f7963abd260c4b851f0aadd7b355f40bc217fc3",
+      "before_raw_equal_bytes": 394,
+      "control_mismatches": 2,
+      "fields": [
+        {
+          "offset": 392,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/scalar.rs:163:21",
+          "destination": 104892664,
+          "control_destination": 104892672
+        },
+        {
+          "offset": 398,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1690050",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial12curve_models178_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..AffineNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17h10763619582b5911E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 569,
+      "offset": 16864,
+      "sha256": "a46e9060c1b38655a1382739094cb9192f5c9d9afe2a4bf60c9c3314f130482c",
+      "unlinked_sha256": "382a6cd268d4bcc75fcd9d4e8c8db6baa6d1ac2f341c33e78279897e34eb02f8",
+      "before_raw_equal_bytes": 545,
+      "control_mismatches": 6,
+      "fields": [
+        {
+          "offset": 155,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 162,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 354,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 531,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 559,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 565,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1690290",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial12curve_models178_$LT$impl$u20$core..ops..arith..Sub$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..AffineNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3sub17h15aa4af2dd0595ceE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 611,
+      "offset": 17440,
+      "sha256": "739e222782e127ef071729c8f554f40779fb10a5e1ab625f8d6d6a25679c8ffd",
+      "unlinked_sha256": "36485ef0d8796758a579250299f551d6ae3696670e1c22d356c9a9a7feadb550",
+      "before_raw_equal_bytes": 587,
+      "control_mismatches": 6,
+      "fields": [
+        {
+          "offset": 152,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 163,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 344,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 470,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 601,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 607,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1690500",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Add$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3add17hfa62980223d2dc04E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 603,
+      "offset": 18064,
+      "sha256": "53a1f085e7d1db811fd82e816b249733c7a517d420ff857c85a193ae9859d596",
+      "unlinked_sha256": "e7a363420eefdfbb616aaf92057f9947ae36514e57c1c38d662bbecd7f0c8fd6",
+      "before_raw_equal_bytes": 579,
+      "control_mismatches": 6,
+      "fields": [
+        {
+          "offset": 155,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 162,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 389,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 565,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 593,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 599,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1690760",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Sub$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3sub17hf597f187e0a861d2E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 667,
+      "offset": 18672,
+      "sha256": "4b930d8d6001e50dd7474fca701ded9a796b9925aae55a3d238f6c284ede8aaa",
+      "unlinked_sha256": "c792ef438c41afa4d8a9ad228ab4b25d32908d2889688cb89557f5a5a2263155",
+      "before_raw_equal_bytes": 643,
+      "control_mismatches": 7,
+      "fields": [
+        {
+          "offset": 158,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 169,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 399,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 526,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 657,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 663,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-1690a00",
+      "symbol": "_ZN19curve25519_dalek_ng7edwards12EdwardsPoint15mul_by_cofactor17h310f9530ca0fe756E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 605,
+      "offset": 19344,
+      "sha256": "bb4c831967ffdc569480925336d01dc3358de6cabeab6cfa98a2d646eb468bf2",
+      "unlinked_sha256": "9f8fbfd02c3b33efb01cc7eb949e1be9e5f5683a27d2be3e737ccc1a29a99054",
+      "before_raw_equal_bytes": 581,
+      "control_mismatches": 6,
+      "fields": [
+        {
+          "offset": 112,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models15ProjectivePoint6double17h033d6eeaaaf1388bE",
+          "destination": 105783352,
+          "control_destination": 105783360
+        },
+        {
+          "offset": 137,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 152,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 322,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models15ProjectivePoint6double17h033d6eeaaaf1388bE",
+          "destination": 105783352,
+          "control_destination": 105783360
+        },
+        {
+          "offset": 339,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 506,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models15ProjectivePoint6double17h033d6eeaaaf1388bE",
+          "destination": 105783352,
+          "control_destination": 105783360
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1690c60",
+      "symbol": "_ZN19curve25519_dalek_ng7edwards18CompressedEdwardsY10decompress17h4083d2c8a470ea73E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 712,
+      "offset": 19952,
+      "sha256": "aa0cff84736e85d7a7c2ae3d08f4811669e83853f53e69d67c207dd1ee349970",
+      "unlinked_sha256": "0035a68bd0193c9f620ebccaafd1d579ba79b7903d9dd00c2aae71d05f7d0d5e",
+      "before_raw_equal_bytes": 668,
+      "control_mismatches": 14,
+      "fields": [
+        {
+          "offset": 148,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17hb8c1caade721c9cbE",
+          "destination": 105783320,
+          "control_destination": 105783328
+        },
+        {
+          "offset": 170,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant c96d6af49253ecfceee68a826689b320ac7ca28218ebc06151f59d4afb5871ea",
+          "destination": 4698792,
+          "control_destination": 4698800
+        },
+        {
+          "offset": 194,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng5field82_$LT$impl$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$12sqrt_ratio_i17h6368837edfe1ee93E",
+          "destination": 105783312,
+          "control_destination": 105783320
+        },
+        {
+          "offset": 352,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN9subtle_ng9black_box17h587da51c4a7c7305E",
+          "destination": 105783304,
+          "control_destination": 105778096
+        },
+        {
+          "offset": 406,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement516negate17h4598bd3372d2a23dE",
+          "destination": 105783272,
+          "control_destination": 105783280
+        },
+        {
+          "offset": 565,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 666,
+          "kind": 9,
+          "addend": -4,
+          "name": "memcpy",
+          "destination": 105772296,
+          "control_destination": 105772304
+        },
+        {
+          "offset": 702,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 708,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1690f30",
+      "symbol": "_ZN138_$LT$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$u20$as$u20$core..ops..arith..Sub$LT$curve25519_dalek_ng..edwards..EdwardsPoint$GT$$GT$3sub17hf90aafb42f7662b3E",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.5.rcgu.o",
+      "length": 331,
+      "offset": 20672,
+      "sha256": "26a052f60d16e8b14233ce7143f0b2dce2441d9c8d2e5381a1a142da882f9634",
+      "unlinked_sha256": "535ef3e2c85075d9937aa4789d8cb1867ac5aa625b372fdfd0e7441d3f84ed02",
+      "before_raw_equal_bytes": 307,
+      "control_mismatches": 6,
+      "fields": [
+        {
+          "offset": 134,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 182,
+          "kind": 2,
+          "addend": -4,
+          "name": "40-byte constant 5532f15e1bfbca7f3e6c46357fb445bf6677ceb796663f5f6e7a10e89f0b446d",
+          "destination": 4698752,
+          "control_destination": 4698760
+        },
+        {
+          "offset": 189,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17hb5775970980e16b7E",
+          "destination": 105783264,
+          "control_destination": 105783272
+        },
+        {
+          "offset": 219,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial12curve_models182_$LT$impl$u20$core..ops..arith..Sub$LT$$RF$curve25519_dalek_ng..backend..serial..curve_models..ProjectiveNielsPoint$GT$$u20$for$u20$$RF$curve25519_dalek_ng..edwards..EdwardsPoint$GT$3sub17hf597f187e0a861d2E",
+          "destination": 105783376,
+          "control_destination": 105783384
+        },
+        {
+          "offset": 321,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 327,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-1691080",
+      "symbol": "_ZN19curve25519_dalek_ng7backend6serial12curve_models15ProjectivePoint6double17h033d6eeaaaf1388bE",
+      "member": "curve25519_dalek_ng-713b988d0c62bc20.curve25519_dalek_ng.9dae3a8d61d0514a-cgu.0.rcgu.o",
+      "length": 614,
+      "offset": 21008,
+      "sha256": "dde03118121eaae7ac8d788aa4d6f87946a11cbd773102cf4130035924dd80d4",
+      "unlinked_sha256": "1fd932c13b28da6207a1825103d47b11dac1ebd4d3e41ba9883c4ff9d223b385",
+      "before_raw_equal_bytes": 586,
+      "control_mismatches": 7,
+      "fields": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17hb8c1caade721c9cbE",
+          "destination": 105783320,
+          "control_destination": 105783328
+        },
+        {
+          "offset": 317,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement515pow2k17hb8c1caade721c9cbE",
+          "destination": 105783320,
+          "control_destination": 105783328
+        },
+        {
+          "offset": 444,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Sub$GT$3sub17h22169af44c19666cE",
+          "destination": 105783280,
+          "control_destination": 105783288
+        },
+        {
+          "offset": 591,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:58:13",
+          "destination": 104891512,
+          "control_destination": 104891520
+        },
+        {
+          "offset": 597,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "control_destination": 105772328
+        },
+        {
+          "offset": 604,
+          "kind": 2,
+          "addend": -4,
+          "name": "/src/backend/serial/u64/field.rs:558:13",
+          "destination": 104892184,
+          "control_destination": 104892192
+        },
+        {
+          "offset": 610,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+          "destination": 105773168,
+          "control_destination": 105773176
+        }
+      ]
+    }
+  ]
+}

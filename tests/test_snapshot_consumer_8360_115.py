@@ -159,5 +159,23 @@ class TestBuildMap(unittest.TestCase):
         self.assertEqual(got["secs_since_last_collection"], "18446744072709")
 
 
+
+class NativeWidthTest(unittest.TestCase):
+    def test_wide_zero_capacity_and_bool_refusal(self):
+        got = subject.build_map(
+            snapshot(capacity=1 << 64, counts=[1] + [0] * 13,
+                     values=[5] + [0] * 13), 2000000000)
+        self.assertEqual(got["capacity"], "0")
+        self.assertEqual(got["percent.data-block"], "inf")
+        got = subject.build_map(
+            snapshot(capacity=1 << 64, counts=[1] + [0] * 13,
+                     values=[0] * 14), 2000000000)
+        self.assertEqual(got["percent.data-block"], "-nan")
+        with self.assertRaises(ValueError):
+            subject.to_string_u64(True)
+        with self.assertRaises(ValueError):
+            subject.build_map(snapshot(capacity=True), 2000000000)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

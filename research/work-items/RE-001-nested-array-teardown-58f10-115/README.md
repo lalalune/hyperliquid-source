@@ -29,12 +29,17 @@ freed with a sized delete of exactly 0x20 through the same PLT.
 The qword at element+0x08 is never read; its role is not
 claimed.
 
-Buffer phase. Begin is reloaded from inner+0x00 and capacity
-end from inner+0x10. When begin is non-null the array buffer
-is freed with a sized delete of (capacity end - begin) bytes.
-A null begin skips this free, and the inner free below still
-runs. Note the buffer free uses the capacity end, not the loop
-end, so the freed span covers the whole allocation.
+At 0x5d58f51 the string length calculation wraps in RSI. A capacity
+of 2^64 − 1 therefore passes zero to sized delete. This is a register
+boundary test and makes no claim about a valid allocation of that size.
+
+Buffer phase. The equality branch at 0x5d58f31 skips the loop and
+uses the original begin. A completed nonempty walk reloads begin at
+0x5d58f70 even if all visited elements were null. Only a nonzero
+begin reaches the capacity end read at 0x5d58f79. The model rejects a
+nonempty range starting at null because 0x5d58f38 would read through
+that address. The two single-string tests now supply an eight-byte
+pointer array and check string disposal separately from buffer release.
 
 Exit. The routine tail-jumps to the sized-delete PLT freeing
 the inner object itself at exactly 0x18. The outer holder in

@@ -19,6 +19,21 @@ class UserStateValueTests(unittest.TestCase):
         cls.data = packet.TARGET.read_bytes()
         cls.result = packet.bind(cls.data)
 
+    def test_read_va_exact(self):
+        for make in (lambda: packet.read_va(self.data, True, 1),
+                     lambda: packet.read_va(self.data, 0x1000, 1.0),
+                     lambda: packet.read_va("image", 0x1000, 1),
+                     lambda: packet.rip_target(
+                         self.data, 0x1000, "\xe8", 5),
+                     lambda: packet.read_va(
+                         self.data, (1 << 64) + 0x1000, 1),
+                     lambda: packet.read_va(self.data, 0x1000, 1 << 64),
+                     lambda: packet.read_va(self.data, -1, 1),
+                     lambda: packet.rip_target(
+                         self.data, 0x1000, b"\xe8\x00", 1)):
+            with self.assertRaises(ValueError):
+                make()
+
     def test_fields(self):
         f = self.result['fields']
         self.assertEqual(list(f), ['u', 'p', 'D', 'l', 'S', 'r'])

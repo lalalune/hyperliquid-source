@@ -52,3 +52,30 @@ def test_node_payload_never_read_only_count_matters():
     assert destroy(holder) == [("free", 16), ("free", 16),
                                ("free", 16), ("zero", 0),
                                ("free_span", 0)]
+
+
+def test_count_read_at_qword_width():
+    # count * 8 wraps in qword arithmetic; a wide count reads low.
+    assert destroy(_holder([], 1000, 1 << 61)) == [
+        ("zero", 0), ("free_span", 0)]
+    assert destroy(_holder([], 1000, (1 << 64) + 2)) == [
+        ("zero", 16), ("free_span", 16)]
+    # A count that reads as zero pairs with a null begin.
+    assert destroy(_holder([], None, 1 << 64)) == [
+        ("zero", 0), ("free_span", 0)]
+    try:
+        destroy(_holder([], 1000, True))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count accepted")
+
+
+def test_bool_begin_refused_like_bool_count():
+    for bad in (False, True, 1.5, "x"):
+        try:
+            destroy(_holder([], bad, 2))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed begin accepted: %r" % (bad,))

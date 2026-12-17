@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strmaps_b",
+ "bin_crate": "hl_rsc3_strmaps_b_bin",
+ "harness_crates": [
+  "hl_rsc3_strmaps_b_lib",
+  "hl_rsc3_strmaps_b_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strmaps_b_bin",
+ "description": "strmaps round 3: BTreeMap::from_iter (sort, DedupSortedIter, bulk_push), iteration and drop over String -> Option<u64>, u64 -> Vec<[u64; 2]> and u32 -> (String, Vec<[u64; 2]>) maps solved from #115 bulk_push leaf layouts and DedupSortedIter drops.",
+ "build_minutes": 4
+}

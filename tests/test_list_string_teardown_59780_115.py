@@ -80,3 +80,65 @@ def test_count_scales_buffer_size():
     ops = list_string_teardown(_holder([], "heap", 6))
     assert ("memset_buffer", 48) in ops, ops
     assert ("free_buffer", 48) in ops, ops
+
+
+def _expect_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_capacities_and_count_read_at_native_qword_width():
+    ops = list_string_teardown(_holder([_heap((1 << 64) + 7)], "heap", 1 << 64))
+    assert ops[0] == (0, "free_string", 8), ops
+    assert ops[-1] == ("free_buffer", 0), ops
+    ops = list_string_teardown(_holder([_heap(-1)], "heap", -1))
+    assert ops[0] == (0, "free_string", 0), ops
+    assert ("memset_buffer", 0xFFFFFFFFFFFFFFF8) in ops, ops
+    _expect_value_error(lambda: list_string_teardown(_holder([_heap(True)], "heap", 0)))
+    _expect_value_error(lambda: list_string_teardown(_holder([], "heap", True)))
+
+
+def test_fractional_count_is_rejected():
+    _expect_value_error(lambda: list_string_teardown(_holder([], "heap", 1.5)))
+
+
+def test_unknown_buffer_kind_is_rejected():
+    _expect_value_error(lambda: list_string_teardown(_holder([], "inlnie", 1)))
+
+
+def test_bool_heap_capacity_is_rejected():
+    _expect_value_error(
+        lambda: list_string_teardown(_holder([_heap(True)], "heap", 1)))
+
+
+def test_unknown_string_field_kind_is_rejected():
+    _expect_value_error(
+        lambda: list_string_teardown(_holder([("shrot", 3)], "heap", 1)))
+
+
+def test_capacity_plus_one_wraps_in_rsi():
+    assert list_string_teardown(_holder([_heap((1 << 64) - 1)], "inline", 1))[0] == (
+        0, "free_string", 0)
+
+
+def test_count_and_pointer_reload_after_clear():
+    reads = []
+    values = iter([3, (1 << 61) + 5])
+    buffers = iter(["inline", "heap"])
+
+    class Holder(dict):
+        def __getitem__(self, field):
+            reads.append(field)
+            if field == "count":
+                return next(values)
+            if field == "buffer":
+                return next(buffers)
+            return super().__getitem__(field)
+
+    ops = list_string_teardown(Holder(nodes=[SHORT]))
+    assert reads == ["nodes", "count", "buffer", "buffer", "count"]
+    assert ops[-3:] == [("memset_buffer", 24), ("zero_slots", (0x10, 0x18)),
+                        ("free_buffer", 40)]

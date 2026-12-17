@@ -1,0 +1,144 @@
+RE-010 stake cursor, offline node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node src/exchange/src/stake_requirement.rs tools/{byte_progress,x86_115,elf_index}.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bae91141603c0ac07f91ba5d48c098bfcda48956d51fcbe9560b82f484e042e7  src/exchange/src/stake_requirement.rs
+683066cee8bbe04f656a54915bb9012b0893c57d84de953d625644bc47ed36fb  tools/byte_progress.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+Output excerpts. Paths shortened. First retry during concurrent action-dispatch edits
+error[E0583]: file not found for module `withdrawal_signing`
+error[E0599]: no method named `sign_withdrawal` found for mutable reference `&mut AccountState` in the current scope
+error: could not compile `action-dispatch` (lib) due to 2 previous errors
+$ python3 -B research/work-items/RE-010-node115-exchange-cursor/verify.py
+    Finished `release` profile [optimized] target(s) in 16.91s
+0x294ceb0 raw 245 / 270 outside relocations 242 mutations 18 default size 273
+0x543ef80 raw 243 / 267 outside relocations 239 mutations 18 default size 270
+0x543ffc0 raw 243 / 267 outside relocations 239 mutations 18 default size 270
+0x294ceb0 1943 cases, zero mismatches {1: 820, 0: 645, 2: 452, 3: 26}
+0x543ef80 1943 cases, zero mismatches {1: 820, 0: 645, 2: 452, 3: 26}
+0x543ffc0 1943 cases, zero mismatches {1: 820, 0: 645, 2: 452, 3: 26}
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 stake cursor verified
+6c5e74e909743a67618b5d4f927d9f3e794da9ad23b44862efc8dcb6aef5dd18  work/exchange115/cursor-294ceb0.input
+e0445aa6e31a4397365db69f9d66992ca369565928de938050ca72ca2e2c9968  work/exchange115/cursor-294ceb0.target
+e0445aa6e31a4397365db69f9d66992ca369565928de938050ca72ca2e2c9968  work/exchange115/cursor-294ceb0.rust
+636250cfa14ada43a40b6787fb750d1888720cecba49389c0c56c7dbc4e058ff  work/exchange115/cursor-543ef80.input
+e0445aa6e31a4397365db69f9d66992ca369565928de938050ca72ca2e2c9968  work/exchange115/cursor-543ef80.target
+e0445aa6e31a4397365db69f9d66992ca369565928de938050ca72ca2e2c9968  work/exchange115/cursor-543ef80.rust
+6c5e74e909743a67618b5d4f927d9f3e794da9ad23b44862efc8dcb6aef5dd18  work/exchange115/cursor-543ffc0.input
+e0445aa6e31a4397365db69f9d66992ca369565928de938050ca72ca2e2c9968  work/exchange115/cursor-543ffc0.target
+e0445aa6e31a4397365db69f9d66992ca369565928de938050ca72ca2e2c9968  work/exchange115/cursor-543ffc0.rust
+$ make catalogue
+ValueError: Byte evidence digest changed: research/work-items/RE-009-node115-db-shard-guards/records.json
+$ python3 -B research/work-items/RE-009-node115-db-shard-guards/verify.py work/storage115/j/release/deps
+$ (cd research/work-items/RE-009-node115-db-shard-guards && sha256sum -c MANIFEST.sha256)
+Rejected 11 instruction/data changes, a shifted GOT binding and every aligned entry mutation
+6 routers agree with 29 Rust names, prefixes, shards and 7424 writer choices
+Unmatched (VA, source, target) [('0x1695f80', 127, 142), ('0x43bd910', 127, 142), ('0x5963a10', 127, 142)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 35 qualified FDEs 2 raw equal 10470 / 11147 unmatched 3
+Cargo.lock: OK
+Cargo.toml: OK
+README.md: OK
+home.rs: OK
+rebuilt.hex: OK
+records.json: OK
+roots.rs: OK
+routes.tsv: OK
+validation.txt: OK
+verify.py: OK
+26 registered references and all associated body hashes verified
+Refreshed stale registry binding only 2052e653f38bc738dc1341bc67e83ef0ebd872f1eb1c4e1384167222854453e3 1fa18e941cd733a25040dbe9593b4cb87741416d096345f4cf0d93a90c5707ed
+$ make catalogue
+ValueError: Byte evidence digest changed: research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --release
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --all-targets -- -D warnings
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 10s
+     Running unittests src/lib.rs (work/exchange115/build/debug/deps/exchange-9278db89613663ac)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/debug/deps/bole_position-b9a62f3e448d8f91)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/debug/deps/end_block-754cbee9de7ea3a2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/debug/deps/funding-43db3873e70de08f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/debug/deps/funding_settlement-a9d933e91a720dcc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/debug/deps/integration-e431bf873f90dec4)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/debug/deps/maintenance-bde284d0af384320)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/debug/deps/nonce_admission-c989c781661755ed)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/debug/deps/outcome-2153b31063675781)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_deployer.rs (work/exchange115/build/debug/deps/outcome_deployer-3e6ea1133cbed080)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/debug/deps/reserve_record-3a445225117bcfbb)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/debug/deps/stake_clock-01f17ff5dc6ad923)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_inputs.rs (work/exchange115/build/debug/deps/stake_inputs-694a4d387ec37999)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 20s
+     Running unittests src/lib.rs (work/exchange115/build/release/deps/exchange-e54f181c08be1dad)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/release/deps/bole_position-240d239e4ef20668)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/release/deps/end_block-9f6ce612e69ec042)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/release/deps/funding-4b6a2b37736491bf)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/release/deps/funding_settlement-6aa53ee820eba3e5)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/release/deps/integration-58e81a78200c34ca)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/release/deps/maintenance-1ead69dacd3e5f07)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/release/deps/nonce_admission-3bed82a881c1677e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/release/deps/outcome-87b047f7ac03ce7c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/outcome_deployer.rs (work/exchange115/build/release/deps/outcome_deployer-5b607d650fcca67e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/release/deps/reserve_record-94b7d06fd8612437)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/release/deps/stake_clock-91afd4f84d8638da)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_inputs.rs (work/exchange115/build/release/deps/stake_inputs-ee3370408e3212e9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo clippy --fix --lib -p anyhow -- -D warnings` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 54.32s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking action-dispatch v0.1.0 (src/action-dispatch)
+    Checking node-runtime v0.1.0 (src/node-runtime)
+    Checking exchange v0.1.0 (src/exchange)
+    Checking hl-node v0.1.0 (src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 50s
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115
+----------------------------------------------------------------------
+Ran 81 tests in 42.512s
+
+OK

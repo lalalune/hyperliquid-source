@@ -1,0 +1,26 @@
+[workspace]
+members = ["e1", "e2", "e3", "e4", "e5", "e6", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_l6e_e1]
+codegen-units = 2
+
+[profile.release.package.hl_l6e_e2]
+codegen-units = 2
+
+[profile.release.package.hl_l6e_e3]
+codegen-units = 2
+
+[profile.release.package.hl_l6e_e4]
+codegen-units = 2
+
+[profile.release.package.hl_l6e_e5]
+codegen-units = 3
+
+[profile.release.package.hl_l6e_e6]
+codegen-units = 2

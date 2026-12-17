@@ -1,0 +1,85 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU nm (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e1e9956c8b691b05c667ae883ec7c00ec32ec82914ede68f213ff5e5efd772cd  src/node115-db/src/block_reader/table.rs
+offline target j
+    Finished `release` profile [optimized] target(s) in 0.01s
+72 independent endpoint pairs checked
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 14 FDEs
+0x26990d0 244 241 extent differs
+0x2697f20 224 224 (197, 'raw equal, all byte mutations rejected')
+0x231fef0 406 392 extent differs
+0x26a9b50 48 48 (40, 'raw equal, all byte mutations rejected')
+1a3cec4849579ae31d88f520454e369805626c37f46106b26cb91c6b3cbccc82  work/storage115/j/release/block-reader-prefix
+    Finished `release` profile [optimized] target(s) in 0.02s
+70 height suffixes agree with the bswap/store pair
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 14 FDEs
+77 rejected changes to key, decoder, iterator, point and task paths
+0x26990d0 key 241 241 (198, True)
+0x2697f20 prefix 227 224 extent differs
+0x231fef0 concat 392 392 (356, True)
+0x26a9b50 drop 48 48 (40, True)
+offline target k
+    Finished `release` profile [optimized] target(s) in 0.01s
+72 independent endpoint pairs checked
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 14 FDEs
+0x26990d0 244 241 extent differs
+0x2697f20 224 224 (197, 'raw equal, all byte mutations rejected')
+0x231fef0 406 392 extent differs
+0x26a9b50 48 48 (40, 'raw equal, all byte mutations rejected')
+1a3cec4849579ae31d88f520454e369805626c37f46106b26cb91c6b3cbccc82  work/storage115/k/release/block-reader-prefix
+    Finished `release` profile [optimized] target(s) in 0.01s
+70 height suffixes agree with the bswap/store pair
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 14 FDEs
+77 rejected changes to key, decoder, iterator, point and task paths
+0x26990d0 key 241 241 (198, True)
+0x2697f20 prefix 227 224 extent differs
+0x231fef0 concat 392 392 (356, True)
+0x26a9b50 drop 48 48 (40, True)
+cargo fmt --check for block-reader-prefix
+node115-db offline locked tests, debug then release
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.58s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 3.46s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Key evidence after symbol refresh
+f928d7a20995f69c8c8f9f52405572f243bb1313ceaf911e402cc7a1ce91281b  research/work-items/RE-009-node115-block-table-keys/records.json
+43f89bc35d807ede4b0e88aa1d0fcab33c4e133681e3a55bc86baa0e23eb8bbe  research/work-items/RE-009-node115-block-table-keys/rebuilt.hex
+Rejected 11 instruction/data changes, a shifted GOT binding and every aligned entry mutation
+6 routers agree with 29 Rust names, prefixes, shards and 7424 writer choices
+Unmatched (VA, source, target) [('0x43bd910', 127, 142), ('0x5963a10', 127, 142)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 36 qualified FDEs 2 raw equal 10600 / 11289 unmatched 2
+Rejected 11 instruction/data changes, a shifted GOT binding and every aligned entry mutation
+6 routers agree with 29 Rust names, prefixes, shards and 7424 writer choices
+Unmatched (VA, source, target) [('0x43bd910', 127, 142), ('0x5963a10', 127, 142)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 36 qualified FDEs 2 raw equal 10600 / 11289 unmatched 2

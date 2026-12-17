@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "transport-channels"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+net-utils = { path = "../../../src/net-utils", features = ["channels", "tcp-client"] }
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.52.3", features = ["sync"] }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 32

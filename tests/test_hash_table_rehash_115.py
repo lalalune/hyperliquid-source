@@ -39,6 +39,21 @@ def table_of(hashes, count=4, embedded=False):
                  embedded=embedded), nodes
 
 
+def test_count_and_hash_read_at_qword_width():
+    table, _ = table_of([1])
+    try:
+        rehash(table, -1)
+    except BadArrayNewLength:
+        pass
+    else:
+        raise AssertionError("expected BadArrayNewLength for -1")
+    table, nodes = table_of([-1])
+    rehash(table, 7)
+    assert table.buckets[1] is HEAD
+    assert all(s is None for i, s in enumerate(table.buckets) if i != 1)
+    assert chain(table.head) == [-1]
+
+
 def test_single_bucket_path_reverses_list():
     table, nodes = table_of([5, 9, 2])
     result = rehash(table, 1)
@@ -151,6 +166,89 @@ def test_prev_index_not_updated_on_occupied_path():
     assert chain(table.head) == [10, 17, 9]
     assert table.buckets[1] is nodes[2]
     assert table.buckets[2] is HEAD
+
+
+def test_bad_hash_raises_before_detach_or_splice():
+    table, nodes = table_of([10, 19])
+    nodes[1].hash_code = 1.5
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for float hash")
+    # Head still attached and no next field rewired: fixing the hash
+    # and retrying rehashes the whole chain.
+    assert table.head is nodes[0]
+    assert nodes[0].next is nodes[1]
+    assert table.bucket_count == 4
+    nodes[1].hash_code = 19
+    rehash(table, 8)
+    assert chain(table.head) == [19, 10]
+
+
+def test_hash_code_read_once_and_snapshotted():
+    # The hash validated before the detach must be the hash bucketed
+    # after it. A node whose hash_code changes between reads was
+    # previously bucketed by the unvalidated second value (20 ->
+    # bucket 4 below instead of 19 -> bucket 3), and a non-integer
+    # second value crashed mid-loop with the chain already rewired.
+    class ChangingHashNode(Node):
+        @property
+        def hash_code(self):
+            self.reads += 1
+            return 19 if self.reads == 1 else 20
+
+        @hash_code.setter
+        def hash_code(self, value):
+            self.reads = 0
+
+    table, nodes = table_of([10, 0])
+    changing = ChangingHashNode(0)
+    changing.next = None
+    nodes[0].next = changing
+    nodes[1] = changing
+    rehash(table, 8)
+    assert changing.reads == 1
+    assert table.head is changing
+    assert changing.next is nodes[0]
+    assert table.buckets[3] is HEAD
+    assert table.buckets[2] is changing
+    assert table.buckets[4] is None
+
+
+def test_bool_count_and_hash_rejected_before_mutation():
+    table, nodes = table_of([3])
+    for bad_count in (True, 1.0, "8"):
+        try:
+            rehash(table, bad_count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (bad_count,))
+    assert table.head is nodes[0] and table.bucket_count == 4
+    nodes[0].hash_code = True
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for bool hash")
+    assert table.head is nodes[0]
+
+
+def test_cyclic_list_raises_before_detach():
+    table, nodes = table_of([1, 2])
+    nodes[1].next = nodes[0]
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for cyclic list")
+    assert table.head is nodes[0]
+    assert nodes[0].next is nodes[1] and nodes[1].next is nodes[0]
+    assert table.bucket_count == 4
 
 
 def test_packet_checks():

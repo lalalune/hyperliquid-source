@@ -11,6 +11,9 @@ use bincode_fork::{
 use core::fmt;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
+mod greeting;
+pub use greeting::{BroadcastGroup, TcpGreeting, TcpId};
+
 pub use node115_greeting_encoder as greeting_encoder;
 pub use node115_peer_address_admission as peer_address_admission;
 
@@ -26,6 +29,23 @@ pub enum GossipRpcRequest {
     ClientBlocks { start_height: u64, end_height: u64 },
     Peers,
     Status,
+}
+
+impl GossipRpcRequest {
+    /// Per-request read budget selected at #115 0x2b6a7d2 and 0x5a6b620.
+    pub fn response_limit(&self) -> u64 {
+        match *self {
+            Self::Peers => PEERS_RESPONSE_LIMIT,
+            Self::Status => 120,
+            Self::ClientBlocks { start_height, end_height } => {
+                const MAX: u64 = 1_000_000_000;
+                match end_height.checked_sub(start_height) {
+                    None => MAX,
+                    Some(span) => span.saturating_add(1).saturating_mul(10_000_000).min(MAX),
+                }
+            }
+        }
+    }
 }
 
 static GOSSIP_REQ_VARIANTS: AllowedEnumVariants = AllowedEnumVariants::Range { min: 0, max: 2 };
@@ -159,24 +179,18 @@ impl fmt::Display for ClientBlocksError {
             Self::InvalidRange {
                 start_round,
                 end_round,
-            } => write!(f, "InvalidRange {{ start_round: {start_round}, end_round: {end_round} }}"),
-            Self::RangeTooLarge => write!(f, "RangeTooLarge"),
+            } => write!(f, "invalid client block range: {start_round}-{end_round}"),
+            Self::RangeTooLarge => write!(f, "too many client blocks requested"),
             Self::RateLimited => write!(f, "rate limited"),
             Self::NoClientBlocks => write!(f, "no client blocks to serve"),
             Self::RoundTooSmall {
                 start_round,
                 first_parent_round,
-            } => write!(
-                f,
-                "RoundTooSmall {{ start_round: {start_round}, first_parent_round: {first_parent_round} }}"
-            ),
+            } => write!(f, "client block round too small: {start_round} <= {first_parent_round}"),
             Self::RoundTooLarge {
                 end_round,
                 max_round,
-            } => write!(
-                f,
-                "RoundTooLarge {{ end_round: {end_round}, max_round: {max_round} }}"
-            ),
+            } => write!(f, "client block round too large: {end_round} > {max_round}"),
         }
     }
 }
@@ -297,8 +311,9 @@ impl Decode for PeerEntry {
     }
 }
 
-/// Exact node #115 `GossipRpcResponse` wire envelope (`0x5aac7c0..0x5aacc22` & `0x2e466b0..0x2e469a9`):
-/// - Tag 0: `ClientBlocks(Result<Vec<ByteVec>, ClientBlocksError>)`
+/// Gossip response envelope. The success payload here is the opaque loopback
+/// fixture. The #115 structured Client vector is handled by node-runtime's gossip_rpc.
+/// - Tag 0: `ClientBlocks(Result<Vec<ByteVec>, ClientBlocksError>)` for loopback
 /// - Tag 1: `Peers(Vec<PeerEntry>)`
 /// - Tag 2: `GossipStatus(Option<GossipStatus>)`
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -335,7 +350,21 @@ impl Decode for GossipRpcResponse {
             0 => Ok(Self::ClientBlocks(
                 Result::<Vec<ByteVec>, ClientBlocksError>::decode(decoder)?,
             )),
-            1 => Ok(Self::Peers(Vec::<PeerEntry>::decode(decoder)?)),
+            1 => {
+                // #115 0x232cdc5 reserves 24 bytes per row before allocation.
+                // PeerEntry is more compact, so Vec<PeerEntry>'s native
+                // size-based charge would accept a 417th row at limit 10,000.
+                const ROW: usize = 24;
+                let len = decoder.read_usize()?;
+                decoder.claim_container_read::<[u8; ROW]>(len)?;
+                let mut peers =
+                    Vec::with_capacity(len.min(bincode_fork::MAX_PREALLOCATION_SIZE / ROW));
+                for _ in 0..len {
+                    decoder.unclaim_bytes_read(ROW);
+                    peers.push(PeerEntry::decode(decoder)?);
+                }
+                Ok(Self::Peers(peers))
+            }
             2 => Ok(Self::GossipStatus(Option::<GossipStatus>::decode(decoder)?)),
             other => Err(DecodeError::UnexpectedVariant {
                 type_name: "GossipRpcResponse",

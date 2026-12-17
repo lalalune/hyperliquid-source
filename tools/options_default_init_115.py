@@ -211,6 +211,24 @@ HEAP18B_VTABLE = 0x64D37B8
 TABLE_VTABLE = 0x64D39B8
 
 
+def _exact_offset(value, name):
+    # Offsets/sizes are native field addresses: bool/float
+    # spellings never alias the exact offset.
+    if type(value) is not int or value < 0 or value >= (1 << 64):
+        raise ValueError("%s must be an exact non-negative integer" % name)
+    return value
+
+
+def _check_option_keys(opts):
+    # Option keys are field offsets: a float key such as 8.0
+    # hashes and compares equal to +0x08, so refuse any non-exact
+    # key before the init stores through it.
+    if not isinstance(opts, dict):
+        raise ValueError("options must be a dict of offset fields")
+    for key in opts:
+        _exact_offset(key, "option offset key")
+
+
 def base_init():
     """Apply the base init 0x60b3c30 to a fresh options dict."""
     return dict(BASE_FIELDS)
@@ -218,12 +236,14 @@ def base_init():
 
 def main_init(opts):
     """Apply the main init 0x60b3fb0 on top of the base fields."""
+    _check_option_keys(opts)
     opts.update(MAIN_FIELDS)
     return opts
 
 
 def apply_preset(opts):
     """Apply the preset 0x606ead0 on top of a default-init."""
+    _check_option_keys(opts)
     opts.update(PRESET_OVERRIDES)
     return opts
 
@@ -249,6 +269,8 @@ def build_table_temp():
 
 def temp_bytes(off, size):
     """Raw little-endian bytes of the temp at [off, off+size)."""
+    off = _exact_offset(off, "temp offset")
+    size = _exact_offset(size, "temp size")
     buf = bytearray(size)
     for store_off, store_size, value in TEMP_STORES:
         if isinstance(value, tuple):

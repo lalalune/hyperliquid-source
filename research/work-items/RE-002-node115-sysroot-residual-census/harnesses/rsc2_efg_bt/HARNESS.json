@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_efg_bt",
+ "bin_crate": "hl_rsc2_efg_bt_bin",
+ "harness_crates": [
+  "hl_rsc2_efg_bt_lib",
+  "hl_rsc2_efg_bt_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc2_efg_bt_bin",
+ "description": "Partition EFG: Option<std::backtrace::Backtrace> dropped on the unwinding cleanup edge of a generic error-record constructor (Box::new reaching handle_alloc_error, as anyhow's construct does), over several payload types, plus a lazily initialised thread_local with a destructor (std rtabort path through default_write_fmt::<sys::stdio::Stderr>) beside io::Result<()> drops. Default codegen units; tikv-jemallocator global allocator in the binary.",
+ "build_minutes": 2
+}

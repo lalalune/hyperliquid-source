@@ -30,5 +30,9 @@
     {"url": "https://github.com/lalalune/hyperliquid-source/pull/5584", "decision": "Merged in 791e0ffceea75d14b15d82e6bc19294a6ea2e659. The reproduced selector packet binds the selected fallback to 0x5cadd50 and the cell to 0x6500098. Runtime values remain unknown."}
   ],
   "linked_issue": {"url": "https://github.com/lalalune/hyperliquid-source/issues/3923", "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"},
-  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+  "binary_ranges": [
+    {"start": "0x160bee0", "end": "0x160bf68", "purpose": "root digest selector FDE reading cell 0x6500098"},
+    {"start": "0x6500098", "end": "0x65000b0", "purpose": ".bss root digest selector cell (24 bytes)"}
+  ]
 }

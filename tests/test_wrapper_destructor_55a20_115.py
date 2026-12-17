@@ -32,6 +32,17 @@ def _dispatched():
     return fn
 
 
+def test_slot0_is_read_at_qword_width():
+    sub = Subobject(slot0=DERIVED_DESTRUCTOR + 2**64, field_48="a", field_38="b")
+    wrapper = Wrapper(sub)
+    fn = _dispatched()
+    assert destroy(wrapper, fn) == "inlined"
+    assert fn.calls == []
+    assert wrapper.released == ["a", "b"]
+    assert sub.vptr == MIDDLE_TABLE
+    assert wrapper.base_called_with is sub
+
+
 def test_mismatch_dispatches_with_original_wrapper():
     sub = Subobject(slot0=0x5D492E0, field_48="a", field_38="b")
     wrapper = Wrapper(sub)

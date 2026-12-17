@@ -55,14 +55,36 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 MISS_LITERAL = 0x00FFFFFFFFFFFFFF
 
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    # A native byte buffer: str/list spellings never alias, and a
+    # multi-byte-format memoryview is measured in underlying bytes.
+    try:
+        return memoryview(value).tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+
 
 def ror64(value, bits):
+    value = _exact(value, "value")
+    bits = _exact(bits, "rotate count", 0xFF) & 63
+    if bits == 0:
+        return value
     return ((value >> bits) | (value << (64 - bits))) & MASK64
 
 
 def hash115(data, seed):
     """Node #115 hash 0x61c34a0: (bytes, seed) -> 32-bit hash."""
-    eax = ((len(data) * HASH_MULT) & MASK32) ^ (seed & MASK32)
+    data = _bytes_like(data, "hash input")
+    eax = ((len(data) * HASH_MULT) & MASK32) ^ _exact(
+        seed, "hash seed", MASK32)
     nwords = len(data) // 4
     for i in range(nwords):
         word = int.from_bytes(data[i * 4:(i + 1) * 4], "little")
@@ -89,12 +111,15 @@ def probe_check(words, count, rounds, hash32):
     after each passing round, round 0 always tested even when
     rounds is 0.
     """
+    count = _exact(count, "probe count", MASK32)
+    rounds = _exact(rounds, "probe rounds", MASK32)
+    hash32 = _exact(hash32, "hash", MASK32)
     base = (count * hash32) >> 32
     prod = (hash32 * MASK_CONST) & MASK64
     k = 0
     while True:
         mask = (1 << (prod & 63)) | (1 << ((prod >> 6) & 63))
-        word = words[base ^ k]
+        word = _exact(words[base ^ k], "probe word")
         if k + 1 < rounds:
             if mask & (~word & MASK64):
                 return False
@@ -106,22 +131,27 @@ def probe_check(words, count, rounds, hash32):
 
 def probe_length(range_start, range_end, holder_adj):
     """Probe slice length: (end - start - 8) - holder +0x28."""
-    return (range_end - range_start - 8) - holder_adj
+    return ((_exact(range_end, "range end")
+             - _exact(range_start, "range start") - 8)
+            - _exact(holder_adj, "holder +0x28")) & MASK64
 
 
 def key_slice_length(range_start, range_end):
     """Key slice length: end - start - 8 (trailer stripped)."""
-    return range_end - range_start - 8
+    return (_exact(range_end, "range end")
+            - _exact(range_start, "range start") - 8) & MASK64
 
 
 def pair_index(member90_ptr, table18_base):
     """Index into the 16-byte pair array from the +0x90 pointer."""
-    return (member90_ptr - table18_base) // 8
+    return ((_exact(member90_ptr, "member +0x90 pointer")
+             - _exact(table18_base, "table base")) & MASK64) // 8
 
 
 def thunk_guard(options_35, host_a60):
     """The 0x5f0b050 guard: member only when both bytes are zero."""
-    return options_35 == 0 and host_a60 == 0
+    return (_exact(options_35, "options byte", 0xFF) == 0
+            and _exact(host_a60, "host byte", 0xFF) == 0)
 
 
 def move_record(dst, src):
@@ -135,9 +165,20 @@ def move_record(dst, src):
     """
     if dst is src:
         return None
-    old_pointer = dst[1]
-    dst[0] = src[0]
-    dst[1] = src[1]
+    # The header is 6 raw bytes and the pointer a qword (or null):
+    # validate both before either record changes.
+    header = _bytes_like(src[0], "record header")
+    if len(header) != 6:
+        raise ValueError("record header must be 6 bytes")
+    pointer = None if src[1] is None else _exact(src[1],
+                                                  "record pointer")
+    # The old pointer handed back is a qword too (or null), and
+    # the header keeps the destination's buffer type.
+    old_pointer = None if dst[1] is None else _exact(
+        dst[1], "old record pointer")
+    dst[0] = bytearray(header) if isinstance(dst[0], bytearray) \
+        else header
+    dst[1] = pointer
     src[0] = b"\x00" * 6
     src[1] = None
     return old_pointer
@@ -174,6 +215,12 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
         res.return_value = 0
         res.events.append("early_gate")
         return res
+    # Entry bytes are exact-read before any event/mutation; the
+    # raw-mode byte only where this path reads it (a probe table
+    # is present), so a refused spelling leaves outputs untouched.
+    r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
+    if probe_table is not None:
+        raw_mode = _exact(raw_mode, "raw-mode byte", 0xFF)
     out82 = 0
     out81 = 0
     member_resolved = member is not None
@@ -233,7 +280,7 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
 
 def install_status(res, r9_first_byte):
     """The status-6 install: skipped when the first byte is already 2."""
-    if r9_first_byte == 2:
+    if _exact(r9_first_byte, "r9 first byte", 0xFF) == 2:
         res.events.append("status_skip_byte2")
         return
     res.status = (b"\x06\x00\x00\x00\x00\x00", None)

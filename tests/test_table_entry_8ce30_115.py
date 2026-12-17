@@ -77,6 +77,33 @@ def main():
         except ValueError:
             check(name, True)
 
+    # 6. The index is the rsi qword: 2**64 + 1 selects entry 1.
+    result = table_entry(
+        {"table_begin_0x988": shared, "table_end_0x990": ["other"]},
+        (1 << 64) + 1)
+    check("index read at qword width", result == "e1")
+
+    # Native-width entry/owner spellings: the entry load is one
+    # qword, opaque tokens pass through, qword-zero owner is null.
+    wide = [(1 << 64) + 7, "token"]
+    check("entry qword masked",
+          table_entry({"table_begin_0x988": wide,
+                       "table_end_0x990": ["other"]}, 0) == 7)
+    check("opaque entry token unchanged",
+          table_entry({"table_begin_0x988": wide,
+                       "table_end_0x990": ["other"]}, 1) == "token")
+    for bad_owner, bad_entry in ((0, None), (1 << 64, None),
+                                 (None, True)):
+        try:
+            if bad_entry is None:
+                table_entry(bad_owner, 0)
+            else:
+                table_entry({"table_begin_0x988": [bad_entry],
+                             "table_end_0x990": ["other"]}, 0)
+            check("null owner / bool entry refused", False)
+        except ValueError:
+            check("null owner / bool entry refused", True)
+
     print("%d checks pass" % len(CHECKS))
 
 

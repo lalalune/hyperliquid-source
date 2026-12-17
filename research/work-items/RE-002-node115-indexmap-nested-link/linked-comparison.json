@@ -1,0 +1,329 @@
+{
+  "baseline_sha256": "2b9b2645b6859052bb484f4dfb96f2c3a6c7ab85cdf04fe23b6c6e376cb17465",
+  "census": "9d547a0cecce39ab862f714ae5c1b4f3a8974c3b7f6fa48206091e9c6fc6540f",
+  "controls": [
+    {
+      "id": "node115-w20-vendored-deps-47171f0",
+      "rejected": [
+        {
+          "candidate": 45540672,
+          "encoded": "df7245fe",
+          "offset": 109
+        },
+        {
+          "candidate": 82789728,
+          "encoded": "ffd27d00",
+          "offset": 109
+        },
+        {
+          "candidate": 65956288,
+          "encoded": "3bf77cff",
+          "offset": 145
+        }
+      ]
+    },
+    {
+      "id": "node115-w20-vendored-deps-4717720",
+      "rejected": [
+        {
+          "candidate": 45540672,
+          "encoded": "ff6d45fe",
+          "offset": 29
+        },
+        {
+          "candidate": 82789728,
+          "encoded": "1fce7d00",
+          "offset": 29
+        },
+        {
+          "candidate": 40887696,
+          "encoded": "146efefd",
+          "offset": 88
+        },
+        {
+          "candidate": 82833728,
+          "encoded": "c4797e00",
+          "offset": 88
+        }
+      ]
+    },
+    {
+      "id": "node115-w20-vendored-deps-4717860",
+      "rejected": [
+        {
+          "candidate": 45540672,
+          "encoded": "6f6c45fe",
+          "offset": 109
+        },
+        {
+          "candidate": 82789728,
+          "encoded": "8fcc7d00",
+          "offset": 109
+        },
+        {
+          "candidate": 65956288,
+          "encoded": "cbf07cff",
+          "offset": 145
+        }
+      ]
+    }
+  ],
+  "inner": {
+    "244": {
+      "location": 65875216,
+      "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h0e606d11f5ac0bfcE",
+      "unlinked": "17adb2df801e726a774290685acde2b1e9b89dbb906c0095aae0fce301ec2ddf"
+    },
+    "328": {
+      "location": 65889440,
+      "symbol": "_ZN8indexmap3map4core5entry64_$LT$impl$u20$indexmap..map..core..IndexMapCore$LT$K$C$V$GT$$GT$5entry17h940cd3dfd0618858E",
+      "unlinked": "9d6c9a81f1b5e1f44326cdd58ffd02c4e45f5082870fee9e1f8ab2f22cb8736a"
+    },
+    "371": {
+      "location": 74543808,
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h081868321c915abaE",
+      "unlinked": "8a5f4da56d19fb842216a8ac961d373b96203896275a73f49b0759cfb0560516"
+    }
+  },
+  "lock": "de7ee2f3a0315836043f939cbf8746bbdd4efca551dbce025252959f3e7c638a",
+  "nested": {
+    "find": 65956592,
+    "find_site": 71842913,
+    "function": 71842736,
+    "hash": 74544192,
+    "hash_site": 71842844,
+    "inner_entry": 71843240,
+    "inner_hash": 71843221,
+    "scale": 71843200
+  },
+  "outer": {
+    "74543600": [
+      {
+        "base": "rax",
+        "function": 71827088,
+        "inner_get": 71830386,
+        "inner_hash": 71830362,
+        "loads": [
+          71830348
+        ],
+        "site": 71830282
+      },
+      {
+        "base": "rax",
+        "function": 71841888,
+        "inner_get": 71841988,
+        "inner_hash": 71841971,
+        "loads": [
+          71841957
+        ],
+        "site": 71841905
+      },
+      {
+        "base": "rax",
+        "function": 71842080,
+        "inner_get": 71842216,
+        "inner_hash": 71842200,
+        "loads": [
+          71842186
+        ],
+        "site": 71842133
+      }
+    ],
+    "74545248": [
+      {
+        "base": "rbx",
+        "function": 71840160,
+        "inner_get": 71840277,
+        "inner_hash": 71840261,
+        "loads": [
+          71840250
+        ],
+        "site": 71840184
+      },
+      {
+        "base": "rbx",
+        "function": 71841024,
+        "inner_get": 71841140,
+        "inner_hash": 71841124,
+        "loads": [
+          71841113
+        ],
+        "site": 71841049
+      }
+    ]
+  },
+  "previous_linked": "fd4c3d1c7a833d90a2c210da542eb31752650161ae703913ea3b986d93d2dfe4",
+  "previous_partial": "d9be31d90021c4131990e9765301fe55b24adf038681db966ce380035c11a8bb",
+  "probe": "1e18eb3bde01ca3c75bbda85a46ff16e02f22ffb9dea99183df5519a97583e3f",
+  "records": [
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 191,
+      "census_id": "node115-w20-vendored-deps-47171f0",
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 205,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 74544192,
+          "kind": 4,
+          "name": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26249d5467298789E",
+          "offset": 109,
+          "role": "hash",
+          "support": 71842736
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 65956592,
+          "kind": 4,
+          "name": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hba7a4ff719d3ee43E",
+          "offset": 145,
+          "role": "find",
+          "support": 71842736
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105462576,
+          "kind": 2,
+          "name": "anon.748160d95452d4a6a4704156efae4a67.1",
+          "offset": 189,
+          "role": "location",
+          "support": "/indexmap-2.10.0/src/map.rs:762:26"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772576,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "offset": 201,
+          "role": "GOT",
+          "support": 23596223
+        }
+      ],
+      "id": "node115-w20-vendored-deps-47171f0",
+      "length": 205,
+      "linked_sha256": "74362d24d0c71d92b39acc2099d473e7dbf14a11abeca567a14f4a07852d5cce",
+      "member": "indexmap_nested.indexmap_nested.a71bf3c6add0f85b-cgu.1.rcgu.o",
+      "offset": 0,
+      "sha256": "74362d24d0c71d92b39acc2099d473e7dbf14a11abeca567a14f4a07852d5cce",
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h6bd4cc8883ce1997E",
+      "target_body_sha256": "74362d24d0c71d92b39acc2099d473e7dbf14a11abeca567a14f4a07852d5cce",
+      "unlinked_sha256": "9e5e1e9464641e5878c369c092dcbf7e7d9d3dea4b8e480b030c5d0f859b9593"
+    },
+    {
+      "after_raw_equal_bytes": 157,
+      "before_raw_equal_bytes": 149,
+      "census_id": "node115-w20-vendored-deps-4717720",
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 157,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 74544192,
+          "kind": 4,
+          "name": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26249d5467298789E",
+          "offset": 29,
+          "role": "hash",
+          "support": 63013776
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 65954432,
+          "kind": 4,
+          "name": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h13ea55094960c366E",
+          "offset": 88,
+          "role": "find",
+          "support": 63013776
+        }
+      ],
+      "id": "node115-w20-vendored-deps-4717720",
+      "length": 157,
+      "linked_sha256": "5cbe3adf8b66a2f99800b22917743a70a2051c49c397ad5d48c4630f1d6f4e47",
+      "member": "indexmap_nested.indexmap_nested.a71bf3c6add0f85b-cgu.1.rcgu.o",
+      "offset": 205,
+      "sha256": "5cbe3adf8b66a2f99800b22917743a70a2051c49c397ad5d48c4630f1d6f4e47",
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$5entry17h2d96b53a65c0446cE",
+      "target_body_sha256": "5cbe3adf8b66a2f99800b22917743a70a2051c49c397ad5d48c4630f1d6f4e47",
+      "unlinked_sha256": "f30187db12bfc493d85640453f9887cfe64ff0a7f1d24141d0d3ae6b0e0c8046"
+    },
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 189,
+      "census_id": "node115-w20-vendored-deps-4717860",
+      "control_mismatches": 5,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 205,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 74544192,
+          "kind": 4,
+          "name": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26249d5467298789E",
+          "offset": 109,
+          "role": "hash",
+          "support": 71842736
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 65956592,
+          "kind": 4,
+          "name": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hba7a4ff719d3ee43E",
+          "offset": 145,
+          "role": "find",
+          "support": 71842736
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105462600,
+          "kind": 2,
+          "name": "anon.748160d95452d4a6a4704156efae4a67.2",
+          "offset": 189,
+          "role": "location",
+          "support": "/indexmap-2.10.0/src/map.rs:820:30"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772576,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "offset": 201,
+          "role": "GOT",
+          "support": 23596223
+        }
+      ],
+      "id": "node115-w20-vendored-deps-4717860",
+      "length": 205,
+      "linked_sha256": "ee25db553526f843501c79668ba4d187feddb5376beb8c9363030667c597dd36",
+      "member": "indexmap_nested.indexmap_nested.a71bf3c6add0f85b-cgu.1.rcgu.o",
+      "offset": 362,
+      "sha256": "ee25db553526f843501c79668ba4d187feddb5376beb8c9363030667c597dd36",
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$7get_mut17h27c9d85f0ddde608E",
+      "target_body_sha256": "ee25db553526f843501c79668ba4d187feddb5376beb8c9363030667c597dd36",
+      "unlinked_sha256": "9e5e1e9464641e5878c369c092dcbf7e7d9d3dea4b8e480b030c5d0f859b9593"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "wide": {
+    "caller": 74544928,
+    "consumer": 74546256,
+    "find": 65954432,
+    "find_site": 63015309,
+    "function": 63013776,
+    "hash": 74544192,
+    "hash_site": 63015226,
+    "scale": 74546423,
+    "site": 63015379
+  }
+}

@@ -1,0 +1,146 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline debug and release hash tests
+   Compiling node115-abci v0.1.0 (./src/node115-abci)
+   Compiling node115-checkpoint-hash v0.1.0 (./src/node115-db/checkpoint-hash)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 53.25s
+     Running unittests lib.rs (work/storage115/k/debug/deps/node115_checkpoint_hash-b7541a708cfe0937)
+
+running 4 tests
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::storage_key_and_value_byte_order ... ok
+test tests::account_fields_alias_and_default ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/cache.rs (work/storage115/k/debug/deps/cache-c54752812ab5ca72)
+
+running 6 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test select_then_save_and_preserve_failure_order ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_checkpoint_hash
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+    Blocking waiting for file lock on package cache
+   Compiling node115-abci v0.1.0 (./src/node115-abci)
+   Compiling node115-checkpoint-hash v0.1.0 (./src/node115-db/checkpoint-hash)
+    Finished `release` profile [optimized] target(s) in 52.22s
+     Running unittests lib.rs (work/storage115/k/release/deps/node115_checkpoint_hash-19619f188b5fa9f2)
+
+running 4 tests
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::storage_key_and_value_byte_order ... ok
+test tests::account_fields_alias_and_default ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cache.rs (work/storage115/k/release/deps/cache-41a4c440601d3ffc)
+
+running 6 tests
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test select_then_save_and_preserve_failure_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_hash
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-abci v0.1.0 (./src/node115-abci)
+   Compiling node115-checkpoint-hash v0.1.0 (./src/node115-db/checkpoint-hash)
+   Compiling checkpoint-hash-batches v0.1.0 (./research/work-items/RE-009-node115-checkpoint-hash-batches)
+    Finished `release` profile [optimized] target(s) in 1m 15s
+Ea 3 rows, 276 bytes, 8b7a7556862e65dafe0a0db31ccdee4e2514beac6db4d8e1159f14df608d8719
+Ec 3 rows, 121 bytes, 485d1c4462380e55cbf97bb07ac1ef4f2b7568572114ebf43561614887cfabe6
+Es 3 rows, 252 bytes, 22dc7d13ec02362c75d3c9261216b3c6a12cacfd76dc200cac6420c293afe418
+Sidecar 22078 bytes. Snapshot isolated from a later Es update.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+35 complete FDEs, 149 branch, width, counter and call changes rejected
+0x3c29090 384 384 346 []
+0x3c29210 351 351 297 []
+0x3c29370 312 312 276 []
+0x3d102b0 48 48 40 []
+0x3d9e820 406 406 371 []
+0x43bd910 142 142 130 []
+0x43bee90 198 198 190 []
+Locked offline release j, 16 then 1 code generation units
+    Finished `release` profile [optimized] target(s) in 2.83s
+Height 115 loaded Ea, Ec and Es with 92, 33 and 84 bytes. Three table handles released.
+Valid stale triple bypassed all three changed tables. Trailing space removed on writeback.
+Truncation rebuilt all three records. Failed read and write on a directory still returned a live database.
+Last owner released the native lease. Same database reopened with its neighbor key intact.
+    Finished `release` profile [optimized] target(s) in 2.74s
+Height 115 loaded Ea, Ec and Es with 92, 33 and 84 bytes. Three table handles released.
+Valid stale triple bypassed all three changed tables. Trailing space removed on writeback.
+Truncation rebuilt all three records. Failed read and write on a directory still returned a live database.
+Last owner released the native lease. Same database reopened with its neighbor key intact.
+35 complete FDEs, 149 branch, width, counter and call changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38f85e0 160 160 (124, 'raw equal, all byte changes rejected')
+0x3cf05f0 139 139 (109, 'raw equal, all byte changes rejected')
+0x3c27f30 696 736 excluded
+0x38ec870 139 153 excluded
+0x392e6b0 849 849 excluded
+0x3cf0290 139 139 (109, 'raw equal, all byte changes rejected')
+0x3c284f0 696 736 excluded
+0x38ec5b0 139 153 excluded
+0x3934540 849 849 excluded
+0x3cf2520 139 139 (109, 'raw equal, all byte changes rejected')
+0x3c28210 696 736 excluded
+0x38ecfe0 139 153 excluded
+0x392dd50 849 849 excluded
+0x392e540 214 214 (190, 'raw equal, all byte changes rejected')
+0x3d09a90 244 370 excluded
+0x38c2690 948 942 excluded
+Locked offline release k, 16 then 1 code generation units
+    Finished `release` profile [optimized] target(s) in 44.14s
+Height 115 loaded Ea, Ec and Es with 92, 33 and 84 bytes. Three table handles released.
+Valid stale triple bypassed all three changed tables. Trailing space removed on writeback.
+Truncation rebuilt all three records. Failed read and write on a directory still returned a live database.
+Last owner released the native lease. Same database reopened with its neighbor key intact.
+    Finished `release` profile [optimized] target(s) in 3.98s
+Height 115 loaded Ea, Ec and Es with 92, 33 and 84 bytes. Three table handles released.
+Valid stale triple bypassed all three changed tables. Trailing space removed on writeback.
+Truncation rebuilt all three records. Failed read and write on a directory still returned a live database.
+Last owner released the native lease. Same database reopened with its neighbor key intact.
+35 complete FDEs, 149 branch, width, counter and call changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38f85e0 160 160 (124, 'raw equal, all byte changes rejected')
+0x3cf05f0 139 139 (109, 'raw equal, all byte changes rejected')
+0x3c27f30 696 736 excluded
+0x38ec870 139 153 excluded
+0x392e6b0 849 849 excluded
+0x3cf0290 139 139 (109, 'raw equal, all byte changes rejected')
+0x3c284f0 696 736 excluded
+0x38ec5b0 139 153 excluded
+0x3934540 849 849 excluded
+0x3cf2520 139 139 (109, 'raw equal, all byte changes rejected')
+0x3c28210 696 736 excluded
+0x38ecfe0 139 153 excluded
+0x392dd50 849 849 excluded
+0x392e540 214 214 (190, 'raw equal, all byte changes rejected')
+0x3d09a90 244 370 excluded
+0x38c2690 948 942 excluded

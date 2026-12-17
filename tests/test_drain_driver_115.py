@@ -112,14 +112,155 @@ def test_drain_result_passes_through_and_refresh_empty_list():
     assert outer["nonempty"] == 0 and outer["agg"] == 99
 
 
-def test_flag_guard_raises():
-    outer = make_outer(flag=256, refcount=1, items=[])
+def test_cmpxchg_reads_the_byte_after_refresh():
+    for flag, expected in ((257, 0), (-255, 0), (258, 2), (256, 0), (-1, 255)):
+        outer = make_outer(flag=1)
+        seen = []
+
+        def update(o):
+            seen.append(o["flag"])
+            o["flag"] = flag
+
+        result = drive(outer, "coll", "pred", lambda o: None,
+                       lambda inner, coll, arg: 7, update)
+        assert seen == [1] and result == 7
+        assert outer["flag"] == expected
+
+
+def test_flag_read_at_byte_width():
+    # The flag is the byte at outer + 0x01: 256 is byte 0 (left
+    # as 0), 257 is byte 1 (cleared), 258 is byte 2 (unchanged),
+    # -1 is byte 255 (unchanged).
+    for flag, expected in ((256, 0), (257, 0), (258, 2), (-1, 255)):
+        outer = make_outer(flag=flag, refcount=1, items=[])
+        drive(outer, "coll", "pred",
+              lambda o: prepare(o, lambda o, i: {}, lambda n: None),
+              lambda inner, coll, arg: 1,
+              lambda o: refresh(o, lambda inner: 0))
+        assert outer["flag"] == expected, flag
+    outer = make_outer(flag=1.0, refcount=1, items=[])
     try:
         drive(outer, "coll", "pred", lambda o: None,
               lambda inner, coll, arg: 0, lambda o: None)
     except ValueError:
         return
-    raise AssertionError("expected ValueError for flag 256")
+    raise AssertionError("expected ValueError for a non-integer flag")
+
+
+def test_publish_before_init_and_release_after():
+    outer = make_outer(refcount=0x80000000)
+    old = outer["inner"]
+    new = {"refcount": 1, "list": []}
+
+    def init(current):
+        assert outer["inner"] is current is new
+        assert old["refcount"] == 0x80000000
+
+    assert prepare(outer, lambda o, i: new, init) is new
+    assert old["refcount"] == 0x7fffffff
+    fast = make_outer(refcount=(1 << 32) + 1)
+    assert prepare(fast, None, None) is fast["inner"]
+
+
+def test_reload_after_aggregate_and_refresh():
+    for flag, expected in ((257, 0), (258, 2), (-1, 255)):
+        outer = make_outer(flag=258, items=["old"])
+        initial = outer["inner"]
+
+        def aggregate(inner):
+            assert inner is initial and outer["flag"] == 2
+            outer["inner"] = {"refcount": 1, "list": []}
+            outer["flag"] = flag
+            return (1 << 64) + 5
+
+        result = drive(outer, None, None, lambda o: None,
+                       lambda *args: (1 << 32) + 10, lambda o: refresh(o, aggregate))
+        assert result == 10
+        assert outer["agg"] == 5 and outer["nonempty"] == 0
+        assert outer["flag"] == expected
+
+
+def test_bool_flag_and_refcount_rejected_before_any_call():
+    for flag in (True, False):
+        outer = make_outer(flag=flag, refcount=1, items=[])
+        calls = []
+        try:
+            drive(outer, "coll", "pred",
+                  lambda o: calls.append("prepare"),
+                  lambda inner, coll, arg: calls.append("drain"),
+                  lambda o: calls.append("refresh"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for a bool flag")
+        assert calls == [] and outer["flag"] is flag
+    for refcount in (True, False, 1.0):
+        outer = make_outer(flag=0, refcount=refcount, items=[])
+        old = outer["inner"]
+        calls = []
+        try:
+            prepare(outer,
+                    lambda o, i: calls.append("move") or {},
+                    lambda n: calls.append("init"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for a bad refcount")
+        assert calls == [] and outer["inner"] is old
+        assert old["refcount"] is refcount or old["refcount"] == refcount
+
+
+def test_int_subclass_flag_and_refcount_rejected():
+    class Alias(int):
+        def __new__(cls, spelled, reported):
+            obj = super().__new__(cls, spelled)
+            obj.reported = reported
+            return obj
+
+        def __and__(self, mask):
+            return self.reported & mask
+
+    # A flag spelled 0 reporting byte 1 must not be cleared as 1,
+    # and a refcount spelled 2 reporting 1 must not take the
+    # copy-on-write fast path; both are refused before any call.
+    outer = make_outer(flag=Alias(0, 1), refcount=1, items=[])
+    calls = []
+    try:
+        drive(outer, "coll", "pred",
+              lambda o: calls.append("prepare"),
+              lambda inner, coll, arg: calls.append("drain"),
+              lambda o: calls.append("refresh"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for a subclass flag")
+    assert calls == []
+    for refcount in (Alias(2, 1), Alias(1, 2)):
+        outer = make_outer(flag=0, refcount=refcount, items=[])
+        calls = []
+        try:
+            prepare(outer,
+                    lambda o, i: calls.append("move") or {},
+                    lambda n: calls.append("init"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for subclass refcount")
+        assert calls == [] and outer["inner"]["refcount"] is refcount
+    # A subclass swapped in during init is refused at the decrement
+    # read instead of aliasing the released count.
+    outer = make_outer(flag=0, refcount=2, items=[])
+    old = outer["inner"]
+
+    def init(new):
+        old["refcount"] = Alias(2, 1)
+
+    try:
+        prepare(outer, lambda o, i: {"refcount": 1, "list": []}, init)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError at decrement read")
 
 
 def test_packet_records_are_semantic_only():

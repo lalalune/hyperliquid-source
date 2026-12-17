@@ -1,0 +1,21 @@
+[package]
+name = "systemjobs"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sysinfo = "=0.29.11"
+once_cell = "=1.21.4"
+rayon-core = "=1.12.1"
+crossbeam-deque = "=0.8.5"
+crossbeam-epoch = "=0.9.20"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

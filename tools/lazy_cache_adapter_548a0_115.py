@@ -12,13 +12,27 @@ from X into the slot, builds a 0x30-byte record with 0x61bc290
 (G, X[0..31], [Y], zeroing [Y]), installs it at slot +0x60, sets the
 present byte at slot +0x68, and calls the notifier 0x61bca30
 (call-shape only: the model records the call but does not claim what
-the notifier writes into out). The cleanup routine 0x61bcda6 frees
-the fresh record (when allocated) and releases the lock before
-resuming unwinding.
+the notifier writes into out). Builder failure frees the unpublished
+allocation at 0x61bcda6. Notifier failure jumps straight to 0x61bcdb5
+and keeps the published record. Both paths release and resume.
 """
 
 RECORD_SIZE = 0x30
 KEY_SIZE = 25
+
+
+def _bytes_like(value, name):
+    # A raw byte buffer: list spellings refuse, multi-byte-format
+    # memoryviews are measured in underlying bytes, not elements.
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a byte buffer" % name)
+    return bytes(value)
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFFFFFFFFFF
 
 
 class Out:
@@ -75,20 +89,24 @@ def build_record(g, x, y, events):
     """The builder 0x61bc290: new+0 = G, new+8..0x27 = X[0..31],
     new+0x28 = [Y], then [Y] = 0. y is a one-element list modelling
     the qword at Y, so the zeroing is observable."""
+    x = _bytes_like(x, "X")
     if len(x) < 32:
         raise ValueError("X shorter than 32 bytes")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
-    record = Record(g, x[:32], y[0])
+    moved = _qword(y[0], "[Y]")
+    record = Record(g, x[:32], moved)
     y[0] = 0
     events.append(("build_record", record))
     return record
 
 
-def cache_ensure(out, slot, g, x, y, notifier, events):
+def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     """The cache routine 0x61bcde0. notifier is a callable
     (out, record) standing in for 0x61bca30; the model records its
-    call but claims nothing about what it writes into out."""
+    call but claims nothing about what it writes into out. The optional
+    allocate(size) hook models success or a throw at 0x61bce89. The
+    builder supplies the record object on success."""
     if slot is None or out is None:
         raise ValueError("null slot or out")
     events.append(("acquire",))
@@ -98,38 +116,67 @@ def cache_ensure(out, slot, g, x, y, notifier, events):
         out.write_qword(0x08, 0)
         events.append(("release",))
         return out
+    # Fresh path only: the cached arm above never reads X or Y.
+    # Validate both before the key copy or allocation so a refused
+    # spelling leaves the slot untouched.
+    x = _bytes_like(x, "X")
     if len(x) < KEY_SIZE:
         raise ValueError("X shorter than the 25-byte key")
+    if len(y) != 1:
+        raise ValueError("Y must hold exactly one qword")
+    _qword(y[0], "[Y]")
     slot.key[0:16] = x[0:16]
     slot.key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
-    record = build_record(g, x, y, events)
+    if allocate is not None:
+        try:
+            allocate(RECORD_SIZE)
+        except Exception:
+            # No pointer has been saved to the stack at this call.
+            cleanup(None, events)
+            raise
+    try:
+        record = build_record(g, x, y, events)
+    except Exception:
+        # The allocation belongs to this frame until publication.
+        _unwind(True, events)
+        raise
     slot.record = record
     slot.present = 1
-    events.append(("notifier", record))
+    # 0x61bceb9 reloads the published pointer after writing +0x68.
+    published = slot.record
+    events.append(("notifier", published))
     if notifier is not None:
-        notifier(out, record)
+        try:
+            notifier(out, published)
+        except Exception:
+            # 0x61bcebd -> 0x61bcecc -> 0x61bcdb5 skips delete.
+            cleanup(None, events)
+            raise
     events.append(("release",))
     return out
 
 
 def cleanup(record, events):
-    """The cleanup routine 0x61bcda6. With a record (exception after
-    allocation) it frees the record first, then releases the lock;
-    without one it only releases the lock. Either way unwinding
+    """The cleanup routine 0x61bcda6. An owned, unpublished
+    allocation is freed first. Pass None for release only. Either way unwinding
     resumes afterwards."""
-    if record is not None:
+    _unwind(record is not None, events)
+
+
+def _unwind(owns_allocation, events):
+    if owns_allocation:
         events.append(("free_record", RECORD_SIZE))
     events.append(("release",))
     events.append(("resume",))
 
 
-def adapter(out, holder, x, y, notifier, events):
+def adapter(out, holder, x, y, notifier, events, *, allocate=None):
     """The adapter 0x5d548a0: forward holder fields to the cache
     routine and return out unchanged."""
     if holder is None:
         raise ValueError("null holder")
     slot = holder.cache
     g = getter(holder)
-    cache_ensure(out, slot, g, x, y, notifier, events)
+    cache_ensure(out, slot, g, x, y, notifier, events, allocate=allocate)
     return out

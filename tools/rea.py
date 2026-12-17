@@ -180,9 +180,13 @@ def main(argv=None):
     node = find_node()
     env = environment(node)
     if profile is not None:
-        if 'disabled_analyzers' not in profile:
+        if not isinstance(profile, dict) or 'disabled_analyzers' not in profile:
             raise ValueError('config/rea.json profile missing disabled_analyzers')
-        env['REA_GHIDRA_DISABLED_ANALYZERS'] = ','.join(profile['disabled_analyzers'])
+        disabled = profile['disabled_analyzers']
+        if not isinstance(disabled, list) or any(
+                not isinstance(name, str) or not name or ',' in name for name in disabled):
+            raise ValueError('config/rea.json profile disabled_analyzers must be a list of analyzer names')
+        env['REA_GHIDRA_DISABLED_ANALYZERS'] = ','.join(disabled)
     if args and args[0] == 'install':
         os.chdir(ROOT)
         status = run_install(node, env)

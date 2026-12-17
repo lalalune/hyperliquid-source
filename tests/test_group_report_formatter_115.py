@@ -134,6 +134,93 @@ def test_packet_records_match_window_and_artifact():
     assert (PACKET / "formatter_0x5f6c320.objdump").exists()
 
 
+def test_flag_byte_and_count_read_at_native_width():
+    # The flag is the byte at obj+0xa90 (cmpb $0,0xa90 at 0x5f6c338)
+    # and the count is the signed 32-bit field at obj+0x10 (cmpl $1
+    # at 0x5f6c341; mov/test/jle at 0x5f6c380), so bits above those
+    # widths cannot change the outcome: 256 is flag byte 0, and a
+    # count dword with the sign bit set is negative.
+    special = dict(flag_a90=256, count=2, af8=2.5, af0=0, arr18=[7])
+    assert format_group_report(_obj(**special), [(0, 8), (8, 16)]) == \
+        ("base level 0 level multiplier 2.50 max bytes base 7 "
+         "files[1 1] max score 0.00")
+    assert format_group_report(
+        _obj(**{**special, "flag_a90": 257}), [(0, 8), (8, 16)]) == \
+        "files[1 1] max score 0.00"
+    for raw_count in (0xFFFFFFFF, 0x80000000):
+        assert format_group_report(_obj(count=raw_count), [(0, 8)]) == \
+            "files] max score 0.00"
+    # Bits above bit 31 are not part of the count: 2**32 + 1 is
+    # count 1 (no special prefix, one group), 2**32 + 2 is count 2.
+    base = dict(flag_a90=0, af8=2.5, af0=0, arr18=[7])
+    assert format_group_report(
+        _obj(**base, count=(1 << 32) + 1), [(0, 8), (8, 24)]) == \
+        "files[1] max score 0.00"
+    assert format_group_report(
+        _obj(**base, count=(1 << 32) + 2), [(0, 8), (8, 24)]) == \
+        ("base level 0 level multiplier 2.50 max bytes base 7 "
+         "files[1 2] max score 0.00")
+
+
+def test_negative_base_level_does_not_wrap_arr18():
+    # af0 is a signed 32-bit level indexing the qword array at
+    # obj+0x18: level -1 reads before the array natively, so the
+    # model must guard it instead of Python-wrapping to arr18[-1]
+    # (which printed "max bytes base 200" for arr18=[100, 200]).
+    try:
+        format_group_report(
+            _obj(flag_a90=0, count=2, af8=2.5, af0=-1,
+                 arr18=[100, 200]),
+            [(0, 8), (0, 16)])
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("negative base level was not guarded")
+
+
+def test_base_level_range_applies_only_to_the_prefix():
+    groups = [(0, 8), (0, 16)]
+    args = dict(count=2, af8=2.5, arr18=[100, 200])
+    for raw in (0xffffffff, 0x80000000, 2):
+        obj = _obj(**args, flag_a90=0, af0=raw)
+        try:
+            format_group_report(obj, groups)
+        except IndexError:
+            pass
+        else:
+            raise AssertionError(f"accepted an unavailable base level {raw:#x}")
+        obj["flag_a90"] = 1
+        assert format_group_report(obj, groups) == "files[1 2] max score 0.00"
+    obj = _obj(**args, flag_a90=0, af0=(1 << 32) + 1)
+    assert format_group_report(obj, groups).startswith(
+        "base level 1 level multiplier 2.50 max bytes base 200 ")
+
+
+
+def test_native_width_exactness():
+    # Flag/count/af0/group endpoints/compaction qwords and the
+    # double fields: bool must not alias 1. af0 is unread off the
+    # special arm.
+    assert format_group_report(_obj(af0=True), []) == \
+        "files] max score 0.00"
+    special = {"flag_a90": 0, "count": 2, "af8": 2.5,
+               "arr18": [100, 200]}
+    for over, groups in (({"flag_a90": True}, []),
+                         ({"count": True}, []),
+                         ({"af8": True}, []),
+                         ({"max_score": True}, []),
+                         ({"b38": True}, []),
+                         ({**special, "af0": True}, [(0, 8), (8, 16)]),
+                         ({"count": 1}, [(True, 8)]),
+                         ({"count": 1}, [(0, True)])):
+        try:
+            format_group_report(_obj(**over), groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused: %r" % (over,))
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

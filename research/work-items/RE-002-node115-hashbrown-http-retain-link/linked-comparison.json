@@ -1,0 +1,191 @@
+{
+  "archive": "3ebd0d9095d56529d7eddadf38029a54098c26e16466f09032d1a17c5594dc88",
+  "baseline_sha256": "364902a19f24ca9962f275da16c41d6b80a427835ac863e54f88a8524a2ebc4c",
+  "callers": {
+    "22374256": {
+      "child": 22246064,
+      "drop": 22343680,
+      "now": 97010400,
+      "parent": 23095728,
+      "retain": 22270656,
+      "site": 23096121
+    },
+    "44254320": {
+      "child": 36690128,
+      "drop": 43943216,
+      "now": 97010400,
+      "parent": 45510352,
+      "retain": 36796112,
+      "site": 45510745
+    }
+  },
+  "census": "1636da857dcf05ff78f791a97e363b3c663f939d91310440d70b77a3a9efaea6",
+  "children": {
+    "22270656": {
+      "22246064": [
+        22270749,
+        22270871
+      ],
+      "22270976": [
+        22270710,
+        22270859
+      ]
+    },
+    "22343680": {
+      "22246064": [
+        22343789,
+        22343932
+      ]
+    },
+    "36796112": {
+      "36690128": [
+        36796205,
+        36796327
+      ],
+      "36797872": [
+        36796166,
+        36796315
+      ]
+    },
+    "43943216": {
+      "36690128": [
+        43943325,
+        43943468
+      ]
+    }
+  },
+  "controls": [
+    {
+      "encoded": "5b1d4901",
+      "offset": 97,
+      "other": 43943216,
+      "start": 22374256
+    },
+    {
+      "encoded": "7d0edc00",
+      "offset": 223,
+      "other": 36796112,
+      "start": 22374256
+    },
+    {
+      "encoded": "2babb1fe",
+      "offset": 97,
+      "other": 22343680,
+      "start": 44254320
+    },
+    {
+      "encoded": "6d8db0fe",
+      "offset": 223,
+      "other": 22270656,
+      "start": 44254320
+    }
+  ],
+  "drop": "7e24b5d0a7139e9aeee815858b38b6b829db04219675b7002ed18a085b381f3e",
+  "lock": "0bf4e3419521feb0cb2399c7a93e363e398b1032b3069f8e08b9559e79d9a96a",
+  "pairs": [
+    [
+      22343680,
+      22270656,
+      22246064
+    ],
+    [
+      43943216,
+      36796112,
+      36690128
+    ]
+  ],
+  "records": [
+    {
+      "after_raw_equal_bytes": 379,
+      "before_raw_equal_bytes": 371,
+      "census_id": "node115-zforks-w3-vendored-crates-1556770",
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 379,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 22343680,
+          "kind": 4,
+          "name": "_ZN4core3ptr219drop_in_place$LT$$LP$$LP$http..uri..scheme..Scheme$C$http..uri..authority..Authority$RP$$C$alloc..vec..Vec$LT$hyper..client..pool..Idle$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$$RP$$GT$17h52969118a46d6a92E",
+          "offset": 97,
+          "role": "callee",
+          "support": "node115-w20-unattributed-a-154f000"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 22270656,
+          "kind": 4,
+          "name": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$6retain17h3b86d119549ac099E",
+          "offset": 223,
+          "role": "callee",
+          "support": "node115-w4-thinlto-rust-alloc-153d2c0"
+        }
+      ],
+      "id": "node115-zforks-w3-vendored-crates-1556770",
+      "length": 379,
+      "linked_sha256": "661056ef02332ae435b065f73592e267d2e62dbcc1fb9851727ed20abe1d591d",
+      "member": "zforks_w3_net_async-989113563444606e.zforks_w3_net_async.6bb5b48521ca68ff-cgu.10.rcgu.o",
+      "offset": 0,
+      "sha256": "661056ef02332ae435b065f73592e267d2e62dbcc1fb9851727ed20abe1d591d",
+      "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6retain17ha800bb105995247bE",
+      "target_body_sha256": "661056ef02332ae435b065f73592e267d2e62dbcc1fb9851727ed20abe1d591d",
+      "unlinked_sha256": "d26627fef134fb19167e87058b97e9a210627d0b49fb91f8406e2c3687bd4b84"
+    },
+    {
+      "after_raw_equal_bytes": 379,
+      "before_raw_equal_bytes": 371,
+      "census_id": "node115-zforks-w3-vendored-crates-2a34470",
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 379,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 43943216,
+          "kind": 4,
+          "name": "_ZN4core3ptr219drop_in_place$LT$$LP$$LP$http..uri..scheme..Scheme$C$http..uri..authority..Authority$RP$$C$alloc..vec..Vec$LT$hyper..client..pool..Idle$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$$RP$$GT$17h52969118a46d6a92E",
+          "offset": 97,
+          "role": "callee",
+          "support": "node115-w20-unattributed-a-29e8530"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 36796112,
+          "kind": 4,
+          "name": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$6retain17h3b86d119549ac099E",
+          "offset": 223,
+          "role": "callee",
+          "support": "node115-w4-thinlto-rust-alloc-23176d0"
+        }
+      ],
+      "id": "node115-zforks-w3-vendored-crates-2a34470",
+      "length": 379,
+      "linked_sha256": "5069585cbfe32f9469abbbcedc24841309edee1c6ed7eef45a28fc89e48f24ee",
+      "member": "zforks_w3_net_async-989113563444606e.zforks_w3_net_async.6bb5b48521ca68ff-cgu.10.rcgu.o",
+      "offset": 379,
+      "sha256": "5069585cbfe32f9469abbbcedc24841309edee1c6ed7eef45a28fc89e48f24ee",
+      "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6retain17ha800bb105995247bE",
+      "target_body_sha256": "5069585cbfe32f9469abbbcedc24841309edee1c6ed7eef45a28fc89e48f24ee",
+      "unlinked_sha256": "d26627fef134fb19167e87058b97e9a210627d0b49fb91f8406e2c3687bd4b84"
+    }
+  ],
+  "rejected_nested": [
+    {
+      "length": 305,
+      "name": "_ZN4core3ptr219drop_in_place$LT$$LP$$LP$http..uri..scheme..Scheme$C$http..uri..authority..Authority$RP$$C$alloc..vec..Vec$LT$hyper..client..pool..Idle$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$$RP$$GT$17h52969118a46d6a92E",
+      "source": "5f1a4cb4e656533f09c69ffd6bd6e3eda96093b85d0d461b34dc43a8aa92d81e"
+    },
+    {
+      "length": 330,
+      "name": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$6retain17h3b86d119549ac099E",
+      "source": "f466f4e793813917520c9f58877135882501f21b6fee0493743777e93a6fde8a"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vec": "efdc96a9060287d1df986f0bef1282e55713d048dcf2ece75844dd23ba684a14"
+}

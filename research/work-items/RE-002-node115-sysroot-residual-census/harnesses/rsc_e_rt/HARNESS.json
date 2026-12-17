@@ -1,0 +1,16 @@
+{
+ "name": "rsc_e_rt",
+ "bin_crate": "hl_rsc_e_rt_bin",
+ "harness_crates": [
+  "hl_rsc_e_rt_bin",
+  "hl_rsc_e_rt_lib",
+  "hl_rsc_e_rt_bw",
+  "hl_rsc_e_rt_s20",
+  "hl_rsc_e_rt_tl",
+  "hl_rsc_e_rt_tl2"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_e_rt_bin",
+ "description": "E-std-runtime: port of the original E-std-runtime probe workspace (v4) under the rsc conventions. hl_rsc_e_rt_lib (16 CGUs) instantiates drop_in_place<std::process::Command> (Command::status/output), BufWriter<File> and File io, and Vec/BTreeSet collects of btree_set::Difference over [u8;20], [u8;4] and Ipv4Addr (Vec<&[u8;4]> from Difference is the #115 match); hl_rsc_e_rt_bw is a single-module crate holding BufWriter<File> next to io::Result::expect, so drop_in_place<io::Error> is address-taken and flush_buf gets the #115 CGU context; hl_rsc_e_rt_s20, hl_rsc_e_rt_tl and hl_rsc_e_rt_tl2 are the small single-purpose crates of the original build (BTreeSet<[u8;20]> difference collect, lazily initialised thread_locals with destructors), kept so the CGU layout of the matched build is unchanged. Default codegen-units everywhere and the tikv-jemallocator global allocator in the binary, as in the original build. The binary's re-optimized std CGU also reproduces __rust_drop_panic, __rust_foreign_exception, rt::lang_start_internal, io::stdio::print_to_buffer_if_capture_used and sys::thread_local::guard::key::enable::run byte-for-byte, but census.py cannot accept them (a __rustc crate root, or TLS relocations outside CODE_KINDS).",
+ "build_minutes": 3
+}

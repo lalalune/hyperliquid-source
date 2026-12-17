@@ -86,13 +86,39 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for missing field")
 
 
-def test_out_of_range_field_rejected():
-    try:
-        leaf_a({"field8": {"field10": 2147483648, "field28": 0}})
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("expected ValueError for 32-bit overflow")
+def test_fields_read_at_dword_width():
+    # The two leaves read different dwords. Check their signed model
+    # results and the values each getter stores after cltq.
+    for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
+                          ((1 << 32) + 7, 7), (-0x80000001, 0x7fffffff)):
+        assert leaf_a({"field8": {"field10": raw, "field28": 0}}) == expected
+        assert leaf_b({"field8": {"field10": 0, "field28": raw}}) == expected
+        out_a, out_b = [None], [None]
+        assert getter_a(outer_for(raw, 0), out_a) == 1
+        assert out_a[0] == expected
+        assert getter_b(outer_for(0, raw), out_b) == 1
+        assert out_b[0] == expected
+
+
+def test_fields_read_as_exact_integers():
+    # Bool/float/str spellings refuse instead of aliasing a dword.
+    for bad in (True, 1.0, "1", None):
+        for make in (lambda: leaf_a({"field8": {"field10": bad}}),
+                     lambda: leaf_b({"field8": {"field28": bad}}),
+                     lambda: getter_a(outer_for(bad, 0), [None]),
+                     lambda: getter_b(outer_for(0, bad), [None])):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-integer field accepted: {bad!r}")
+    # Each leaf reads only its own field; the twin field stays unread.
+    assert leaf_a({"field8": {"field10": 7, "field28": True}}) == 7
+    assert leaf_b({"field8": {"field10": True, "field28": 9}}) == 9
+    # Wide spellings still wrap at dword width as before.
+    assert leaf_a({"field8": {"field10": (1 << 32) + 7}}) == 7
+    assert leaf_b({"field8": {"field28": 0xFFFFFFFF}}) == -1
 
 
 def test_packet_checks():
@@ -118,7 +144,8 @@ TESTS = [
     test_negative_and_boundary_values,
     test_twin_getters_share_base_but_differ,
     test_missing_field_guards,
-    test_out_of_range_field_rejected,
+    test_fields_read_at_dword_width,
+    test_fields_read_as_exact_integers,
     test_packet_checks,
 ]
 

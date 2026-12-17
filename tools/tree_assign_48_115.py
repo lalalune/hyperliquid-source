@@ -81,6 +81,33 @@ looping forever) or on inconsistent headers.
 """
 
 HEADER = "header"
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(name, value, mask):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & mask
+
+
+def _validate_source(root):
+    """Read every source tag (dword) / extra (qword) before assign
+    detaches the destination, so a malformed source is refused with
+    both trees untouched. The +0x38 slot is never read."""
+    seen = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        if id(node) in seen:
+            raise ValueError("cyclic source tree")
+        seen.add(id(node))
+        _exact("tag", node.tag, MASK32)
+        _exact("extra40", node.extra40, MASK64)
+        stack.append(node.child)
+        stack.append(node.next)
 
 
 class Node:
@@ -185,8 +212,8 @@ def rebuilder(src, link, pool, events, counter):
     else:
         _dispose(node, events)
         _build(node, src)
-    node.tag = src.tag
-    node.extra40 = src.extra40
+    node.tag = _exact("tag", src.tag, MASK32)
+    node.extra40 = _exact("extra40", src.extra40, MASK64)
     node.link = link
     node.next = None
     node.child = None
@@ -204,8 +231,8 @@ def rebuilder(src, link, pool, events, counter):
         else:
             _dispose(sib, events)
             _build(sib, cur)
-        sib.tag = cur.tag
-        sib.extra40 = cur.extra40
+        sib.tag = _exact("tag", cur.tag, MASK32)
+        sib.extra40 = _exact("extra40", cur.extra40, MASK64)
         sib.link = prev
         sib.next = None
         sib.child = None
@@ -221,6 +248,13 @@ def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
     if dst is src:
         return
+    # Self-assign above reads nothing. Otherwise validate the source
+    # fields (and the count, only when a root exists to install it
+    # from) before detaching the old tree.
+    count = None
+    if src.root is not None:
+        _validate_source(src.root)
+        count = _exact("count", src.count, MASK64)
     old_root = dst.root
     old_last = dst.slot20
     pool = [old_root, None]
@@ -243,5 +277,5 @@ def assign(dst, src, events):
         dst.root = rebuilt
         dst.slot18 = last10
         dst.slot20 = last18
-        dst.count = src.count
+        dst.count = count
     _teardown(pool[0], events, set())

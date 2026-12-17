@@ -1,0 +1,102 @@
+cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-009-node115-checkpoint-scan-errors/Cargo.toml
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.86
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling cc v1.13.0
+   Compiling node115-db v0.1.0 (src/node115-db)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling markers v0.1.0 (research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (research/work-items/RE-009-node115-checkpoint-scan-errors)
+    Finished `release` profile [optimized] target(s) in 1m 38s
+139c698a85d09ceb7c75de1cbb67d6ecaf8b1295ffca42ef33b241c5e0218fc0  work/storage115/j/release/checkpoint-scan
+checkpoint outer dir does not exist <home>/checkpoint
+no checkpoints to load: {}
+no checkpoints to load: {"<home>/checkpoint/18446744073709551616", "<home>/checkpoint/3x"}
+unable to load any current checkpoint from ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"] ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"]
+completed [7, 7, 7, 0]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 22 complete decodes
+1804 mutations rejected
+0x4468c20 exact 518 518 (448, True)
+0x4468e30 scan 2844 2960 extent differs
+0x3d9ea90 debug vector 205 205 (190, True)
+0x44dbc00 debug element 20 20 (17, True)
+0x3d9e9c0 debug vector 205 205 (190, True)
+0x44dbb60 debug element 23 23 (20, True)
+0x457dcf0 directory set 866 181 extent differs
+0x44e56d0 path split 497 497 (477, True)
+0x43030c0 error message 110 110 (96, True)
+0x4303220 error construction 167 167 (143, True)
+0x4230e90 message drop 84 90 extent differs
+0x3f46c90 object_drop 108 114 extent differs
+0x4302f70 object_ref 12 12 (8, True)
+0x4302ff0 object_boxed 11 11 (7, True)
+0x4303060 object_downcast 33 33 (29, True)
+0x3f46d80 object_drop_front 66 72 extent differs
+0x4302fb0 no_backtrace 3 3 (3, True)
+scan 0x4468e30 -> 0x41ca900 table 0x6482698 (3 diagnostics)
+scan 0x25d3f20 -> 0x2600610 table 0x6433888 (3 diagnostics)
+scan 0x59ffa30 -> 0x582a220 table 0x64b0ec0 (3 diagnostics)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 11 shared formatter bodies, 1266 byte mutations rejected
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test diagnostics_share_one_utf8_byte_budget_across_the_whole_message ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test diagnostics_share_one_utf8_byte_budget_across_the_whole_message ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-db/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.77s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

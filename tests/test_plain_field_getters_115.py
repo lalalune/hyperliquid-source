@@ -85,23 +85,32 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for missing field")
 
 
-def test_out_of_range_field_rejected():
-    try:
+def test_fields_read_at_native_width():
+    # Getter A's movslq reads the raw dword: 0xffffffff is -1, and
+    # 0x80000000 is the signed minimum; bits above the dword are not
+    # part of the field.
+    for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
+                          ((1 << 32) + 7, 7), (-0x80000001, 0x7fffffff)):
         outer = _outer()
-        outer["field788"]["field30"]["fieldb30"] = 2147483648
-        getter_a(outer, [None])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("expected ValueError for 32-bit overflow")
-    try:
-        outer = _outer()
-        outer["field788"]["field928"] = 1 << 64
-        getter_f(outer, [None])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("expected ValueError for 64-bit overflow")
+        outer["field788"]["field30"]["fieldb30"] = raw
+        out = [None]
+        assert getter_a(outer, out) == 1
+        assert out[0] == expected
+    # Each qword load must retain bit 32 and discard bit 64.
+    for raw, expected in (((1 << 64) + 5, 5), (-1, (1 << 64) - 1),
+                          (1 << 32, 1 << 32)):
+        for getter, path, key in ((getter_b, "field30", "field1008"),
+                                  (getter_c, "field8e8", "fieldcd0"),
+                                  (getter_d, "field8e8", "fielda70"),
+                                  (getter_e, "field8e8", "fielda78"),
+                                  (getter_f, None, "field928")):
+            outer = _outer()
+            member = outer["field788"]
+            fields = member if path is None else member[path]
+            fields[key] = raw
+            out = [None]
+            assert getter(outer, out) == 1
+            assert out[0] == expected
 
 
 def test_packet_checks():
@@ -124,6 +133,30 @@ def test_packet_checks():
         assert "ret" in text
 
 
+
+def test_bool_and_float_fields_refuse():
+    # Bool/float fields are not qword/dword spellings: they
+    # refuse instead of aliasing 1 / raising TypeError, and
+    # out is left untouched.
+    for bad in (True, 1.5):
+        outer = _outer()
+        outer["field788"]["field30"]["fieldb30"] = bad
+        out = ["untouched"]
+        try:
+            getter_a(outer, out)
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+        assert out == ["untouched"]
+        outer = _outer()
+        outer["field788"]["field928"] = bad
+        try:
+            getter_f(outer, out)
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+        assert out == ["untouched"]
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -132,7 +165,8 @@ TESTS = [
     test_getter_f_direct_member_field,
     test_getters_read_only_their_own_field,
     test_missing_field_guards,
-    test_out_of_range_field_rejected,
+    test_fields_read_at_native_width,
+    test_bool_and_float_fields_refuse,
     test_packet_checks,
 ]
 

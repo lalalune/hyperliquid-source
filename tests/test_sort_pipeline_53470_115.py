@@ -91,6 +91,32 @@ def test_flag_and_empty_guards():
     assert single.data == [(7, 0)]
 
 
+def test_native_width_flag_key_and_tiebreak():
+    # Entry 0x5d5348e is `test %dl,%dl`: only the flag's low byte
+    # gates the sort, so 0x100 sorts and 0x101 does not.
+    c = SsoList([(2, 0), (1, 0)])
+    assert sort_entry(c, 0x100, _key, _tiebreak) is True
+    assert c.data == [(1, 0), (2, 0)]
+    c = SsoList([(2, 0), (1, 0)])
+    assert sort_entry(c, 0x101, _key, _tiebreak) is False
+    assert c.data == [(2, 0), (1, 0)]
+    # Predicate 0x5d4a8a0/0x5d4a8a7 is `cmp %edx,%r12d` / `jb`:
+    # keys compare as unsigned 32-bit patterns, so -1 (0xffffffff)
+    # is greater than 1, and 2**32 reads as key 0.
+    assert less_than((-1, 0), (1, 0), _key, _tiebreak) == 0
+    assert less_than((1, 0), (-1, 0), _key, _tiebreak) == 1
+    assert less_than((2 ** 32, 0), (1, 0), _key, _tiebreak) == 1
+    # Equal 32-bit key patterns fall through to the tie-break even
+    # when the full-width values differ.
+    assert less_than((2 ** 32 + 5, 0), (5, 1), _key, _tiebreak) == 1
+    # Tie-break 0x5d4a8d2 is `shr $0x1f,%eax`: bit 31 of the
+    # 32-bit result decides, not the full-width sign.
+    assert less_than((5, 0), (5, 0), _key,
+                     lambda a, b: 2 ** 31) == 1
+    assert less_than((5, 0), (5, 0), _key,
+                     lambda a, b: -(2 ** 32)) == 0
+
+
 def test_sort_small_sizes():
     for n in (2, 3, 5, 15, 16):
         rng = random.Random(1000 + n)
@@ -208,3 +234,24 @@ def test_insertion_pass_first_element_path():
     c = SsoList(elements)
     insertion_sort(c, 0, len(elements), _key, _tiebreak)
     _check_sorted(c, _sorted(elements))
+
+
+def test_native_width_exactness():
+    c = SsoList([(1, 0), (2, 1)])
+    for make in (lambda: depth_limit(True),
+                 lambda: depth_limit(0),
+                 lambda: depth_limit(-1),
+                 lambda: depth_limit((1 << 64) + 8),
+                 lambda: c.slot(True),
+                 lambda: c.slot(-1),
+                 lambda: c.store(1.0, (9, 9)),
+                 lambda: less_than((1, 0), (2, 0),
+                                   lambda e: True, lambda a, b: 0),
+                 lambda: sort_entry(c, 1.0, _key, _tiebreak)):
+        try:
+            make()
+        except (ValueError, IndexError):
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    assert c.data == [(1, 0), (2, 1)]

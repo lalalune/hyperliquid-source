@@ -208,6 +208,31 @@ def main():
     check(itc[m.OFF_UPPER_BOUND] is None, "compaction path passes a null slice")
     check(itc.list_holder is fl, "compaction path builds via ctor List")
 
+    check(make_list([(1 << 64) + 10, 10, 20]).ensure_index() == [10, 20],
+          "seqnum index reads seqnums as qwords")
+    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 5) is True,
+          "probe snapshot above bit 63 wraps")
+    itw = m.ctor_a(make_list([10], frag_end=(1 << 64) + 0x2000,
+                             seq_base=(1 << 64) + 0x3000),
+                   (1 << 64) - 4, (1 << 64) + 100, "ub", (1 << 64) + 7)
+    check(itw.read_seq == 100 and itw.arg6 == 7,
+          "ctor seq and arg6 read as qwords")
+    check(itw[0x38] == (1 << 64) - 4 and itw[0x28] == 4,
+          "icmp and icmp+8 read as qwords")
+    check(itw[m.OFF_FRAG] == 0x2000 and itw[m.OFF_SEQ] == 0x3000,
+          "frag and seq pointers read as qwords")
+    smw = m.split_by_snapshot(make_list([10]), ICMP, [(1 << 64) + 5], "ub")
+    check(sorted(smw) == [5] and smw[5].read_seq == 5,
+          "split snapshot above bit 63 wraps")
+    check(m.block_table_new_iterator(None, True, True, "ub") is None,
+          "null list never reads icmp or seq")
+    spw = m.SharedPtr(make_list([10]), ctrl=0x7000, use_count=2)
+    try:
+        m.ctor_list(spw, ICMP, True, "ub", 0)
+        check("bool seq raises", False)
+    except ValueError:
+        check("bool seq raises before the holder copy",
+              spw.use_count == 2)
     print("%d tests passed" % CHECKS[0])
     return 0
 

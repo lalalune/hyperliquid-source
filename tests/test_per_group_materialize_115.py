@@ -177,6 +177,43 @@ class MaterializeTests(unittest.TestCase):
         self.assertNotEqual(result["slots"][0][0x30],
                             result["init_slots"][0][0x30])
 
+    def test_native_width_exactness_2300(self):
+        from array import array
+        # byte_span is a signed qword and element fields qwords:
+        # bool/float spellings refuse before out/allocator effects.
+        for bad in (True, 1.0, "8", None):
+            allocator = RecordingAllocator()
+            out = {}
+            with self.assertRaises(ValueError):
+                subject.materialize(
+                    out, {"byte_span": bad, "elements": []}, allocator)
+            self.assertEqual((out, allocator.calls), ({}, []))
+            allocator = RecordingAllocator()
+            out = {}
+            elt = make_element()
+            elt["f10"] = bad
+            with self.assertRaises(ValueError):
+                subject.materialize(
+                    out, {"byte_span": 8, "elements": [elt]}, allocator)
+            self.assertEqual((out, allocator.calls), ({}, []))
+        with self.assertRaises(ValueError):
+            subject.factory_value(True, 0)
+        # Segments are raw byte buffers measured in underlying
+        # bytes; wide fields wrap; elements past the fill count
+        # and on the overlong-span arm stay unread.
+        elt = make_element(f00=(1 << 64) + 0x11,
+                           seg1=memoryview(array("H", b"AB")),
+                           seg2=bytearray(b"C"))
+        allocator, out, result = run(
+            {"byte_span": 8, "elements": [elt, "unread"]})
+        self.assertEqual(result["slots"][0][0x00], 0x11)
+        self.assertEqual(result["concats"], [b"ABC"])
+        allocator = RecordingAllocator()
+        with self.assertRaises(subject.BadArrayNewLength):
+            subject.materialize(
+                {}, {"byte_span": -8, "elements": ["unread"]}, allocator)
+        self.assertEqual(len(allocator.calls), 1)
+
     def test_packet_records(self):
         record = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(record["task"], "RE-001")

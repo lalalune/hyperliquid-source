@@ -142,6 +142,25 @@ def test_getter_and_raiser_agree():
     expect_equal(get_field70(obj), 9)
 
 
+
+def test_bool_and_float_fields_refuse():
+    for bad in (True, 1.5):
+        for make in (lambda: get_field70({0x70: bad}),
+                     lambda: get_field18({0x18: bad}),
+                     lambda: raise_field70({0x70: 1}, bad),
+                     lambda: raise_field70({0x70: bad}, 1)):
+            try:
+                make()
+                raise AssertionError("malformed field did not raise")
+            except ValueError:
+                pass
+    obj = {0x70: 5}
+    try:
+        raise_field70(obj, True)
+    except ValueError:
+        pass
+    assert obj == {0x70: 5}
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -161,6 +180,7 @@ def main():
         ("record-fill use", test_record_fill_use),
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
+        ("bool/float fields refuse", test_bool_and_float_fields_refuse),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))

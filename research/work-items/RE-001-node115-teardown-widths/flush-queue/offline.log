@@ -1,0 +1,27 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+librocksdb-sys d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e
+Python 3.14.10
+pytest 8.4.1
+GNU objdump (GNU Binutils) 2.47
+x86_64
+Control c5974944ee97ed0d32500e312f217eda1134cc13
+=========================== short test summary info ============================
+FAILED tests/test_composite_teardown_5a350_115.py::test_unsigned_chunk_bounds_preserve_both_live_ranges
+FAILED tests/test_composite_teardown_5a350_115.py::test_terminal_slot_wrap_skips_block_deletes_only
+FAILED tests/test_composite_teardown_5a350_115.py::test_first_slot_wrap_reads_only_middle
+FAILED tests/test_composite_teardown_5a350_115.py::test_middle_walk_refuses_missing_backing_after_first_slot_wrap
+4 failed, 14 passed in 0.12s
+Revised destructor and original packet replay
+..................                                                       [100%]
+18 passed in 0.20s
+excerpt lines verified byte-for-byte: 206
+census for 0x5d5a350: 3 sites, as recorded
+model tests passed: 18
+ALL CHECKS PASSED
+46 primary FDE ranges, 20519 bytes
+51 ranges including helpers and siblings, 20971 bytes, raw equality, no masks
+Combined option, teardown and row checks
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+.......................................................................  [100%]
+215 passed in 1.64s

@@ -1,0 +1,109 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build a
+0x2c7e0b0 timed bucket hyperliquidity_ensure_orders 932/1055 raw
+0x5617780 timed bucket hyperliquidity_ensure_orders 952/1055 raw
+0x5617ba0 timed bucket hyperliquidity_ensure_orders 952/1055 raw
+0x422dbb0 timed bucket validator_l1_vote_tracker_prune_expired 912/1039 raw
+0x422cff0 timed bucket gas_auction_restart 947/1071 raw
+0x5617370 timed bucket reset_counters 937/1039 raw
+0x5617fc0 timed bucket reset_counters 937/1039 raw
+0x4780430 timed bucket profiled_rw_lock_increment 915/1039 raw
+0x26d4660 observer lookup 369/411 raw
+0x3704070 observer lookup 370/411 raw
+0x51eaff0 observer lookup 370/411 raw
+0x4770930 observer lookup 673/753 raw
+0x26dc960 observer insertion 454/510 raw
+0x370b370 observer insertion 454/510 raw
+0x51ef4f0 observer insertion 455/510 raw
+0x34ee000 observer node split 4051/4373 raw
+0x475ce80 observer node split 4049/4373 raw
+0x1c82a20 observer node split 4050/4373 raw
+0x4c86690 observer node split 4049/4373 raw
+0x34aec80 observer pair cleanup 32/40 raw
+0x475ce50 observer pair cleanup 32/40 raw
+0x1c5fe40 observer pair cleanup 32/40 raw
+0x4c351a0 observer pair cleanup 32/40 raw
+0x34ac9d0 observer cleanup 118/144 raw
+0x36dc870 observer cleanup 118/144 raw
+0x475cbf0 observer cleanup 121/144 raw
+0x4770650 observer cleanup 118/144 raw
+0x1c5dce0 observer cleanup 118/144 raw
+0x26b1800 observer cleanup 118/144 raw
+0x46dd7f0 bucket name Display 15/19 raw
+0x24a7c50 bucket name Display 15/19 raw
+0x5616320 bucket name Display 16/19 raw
+0x47735c0 bucket name Display 15/19 raw
+0x2c80fc0 observer Once shim 63/75 raw
+0x56202f0 observer Once shim 66/75 raw
+0x4230b00 observer Once shim 63/75 raw
+0x47808a0 observer Once shim 63/75 raw
+0x2c7bb90 observer Once callback 63/75 raw
+0x56139b0 observer Once callback 66/75 raw
+0x42285d0 observer Once callback 63/75 raw
+0x4780350 observer Once callback 63/75 raw
+0x14c4750 empty observer registry 23/23 raw
+0x5c842e0 monotonic clock 149/201 raw
+0x5c84210 timespec subtraction 180/198 raw
+Rejected 38 site changes, 44 opcodes and 779 redirects.
+30 new, 14 rechecked, 31522 bytes total.
+Offline build b
+0x2c7e0b0 timed bucket hyperliquidity_ensure_orders 932/1055 raw
+0x5617780 timed bucket hyperliquidity_ensure_orders 952/1055 raw
+0x5617ba0 timed bucket hyperliquidity_ensure_orders 952/1055 raw
+0x422dbb0 timed bucket validator_l1_vote_tracker_prune_expired 912/1039 raw
+0x422cff0 timed bucket gas_auction_restart 947/1071 raw
+0x5617370 timed bucket reset_counters 937/1039 raw
+0x5617fc0 timed bucket reset_counters 937/1039 raw
+0x4780430 timed bucket profiled_rw_lock_increment 915/1039 raw
+0x26d4660 observer lookup 369/411 raw
+0x3704070 observer lookup 370/411 raw
+0x51eaff0 observer lookup 370/411 raw
+0x4770930 observer lookup 673/753 raw
+0x26dc960 observer insertion 454/510 raw
+0x370b370 observer insertion 454/510 raw
+0x51ef4f0 observer insertion 455/510 raw
+0x34ee000 observer node split 4051/4373 raw
+0x475ce80 observer node split 4049/4373 raw
+0x1c82a20 observer node split 4050/4373 raw
+0x4c86690 observer node split 4049/4373 raw
+0x34aec80 observer pair cleanup 32/40 raw
+0x475ce50 observer pair cleanup 32/40 raw
+0x1c5fe40 observer pair cleanup 32/40 raw
+0x4c351a0 observer pair cleanup 32/40 raw
+0x34ac9d0 observer cleanup 118/144 raw
+0x36dc870 observer cleanup 118/144 raw
+0x475cbf0 observer cleanup 121/144 raw
+0x4770650 observer cleanup 118/144 raw
+0x1c5dce0 observer cleanup 118/144 raw
+0x26b1800 observer cleanup 118/144 raw
+0x46dd7f0 bucket name Display 15/19 raw
+0x24a7c50 bucket name Display 15/19 raw
+0x5616320 bucket name Display 16/19 raw
+0x47735c0 bucket name Display 15/19 raw
+0x2c80fc0 observer Once shim 63/75 raw
+0x56202f0 observer Once shim 66/75 raw
+0x4230b00 observer Once shim 63/75 raw
+0x47808a0 observer Once shim 63/75 raw
+0x2c7bb90 observer Once callback 63/75 raw
+0x56139b0 observer Once callback 66/75 raw
+0x42285d0 observer Once callback 63/75 raw
+0x4780350 observer Once callback 63/75 raw
+0x14c4750 empty observer registry 23/23 raw
+0x5c842e0 monotonic clock 149/201 raw
+0x5c84210 timespec subtraction 180/198 raw
+Rejected 38 site changes, 44 opcodes and 779 redirects.
+30 new, 14 rechecked, 31522 bytes total.
+     Running tests/bucket_run.rs (work/foundation-wave20-integrated/test-liner/debug/deps/bucket_run-ff06181dcac19d73)
+
+running 3 tests
+test independent_guards_share_exact_names_only ... ok
+test work_precedes_observer_lock_and_only_first_settings_apply ... ok
+test unwind_consumes_bucket_without_recording_or_acquiring ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

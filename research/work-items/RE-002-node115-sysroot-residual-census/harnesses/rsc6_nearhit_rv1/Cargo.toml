@@ -1,0 +1,20 @@
+[workspace]
+members = ["hl_nr1_a", "hl_nr1_b", "hl_nr1_c", "hl_nr1_d", "hl_nr1_bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_nr1_a]
+codegen-units = 3
+
+[profile.release.package.hl_nr1_b]
+codegen-units = 4
+
+[profile.release.package.hl_nr1_c]
+codegen-units = 6
+
+[profile.release.package.hl_nr1_d]
+codegen-units = 8

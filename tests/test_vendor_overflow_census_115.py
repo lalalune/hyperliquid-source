@@ -43,7 +43,84 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 8)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 128)
+        bound = {}
+        for name in (
+            'json-read-positions-link',
+            'tokio-semaphore-link',
+            'tokio-builder-link',
+            'tokio-scheduler-link',
+            'p256-keccak-sha2-link',
+            'k256-link',
+            'curve25519-link',
+            'revm-crypto-link',
+            'aurora-modexp-link',
+            'revm-pairing-link',
+            'zmij-source-link',
+            'rust-decimal-arithmetic-link',
+            'json-raw-parser-link',
+            'signal-registration-link',
+            'url-source-link',
+            'blake3-rust-link',
+            'bytes-block-link',
+            'tokio-runtime-link',
+            'parking-lot-link',
+            'tokio-timer-link',
+            'unicode-width-link',
+            'memchr-link',
+            'primitive-types-link',
+            'const-codecs-link',
+            'crossbeam-epoch-link',
+            'sysinfo-start-link',
+        ):
+            link = PACKET.parent / ('RE-002-node115-' + name) / 'linked-comparison.json'
+            for match in json.loads(link.read_bytes())['records']:
+                if match['id'] == 'node115-ovf-vendor-168d230':
+                    # The original census matched this body before placement.
+                    self.assertEqual(match['unlinked_sha256'], match['sha256'])
+                    continue
+                self.assertNotIn(match['id'], bound)
+                bound[match['id']] = match['sha256']
+        reader = PACKET.parent / 'RE-002-node115-serde-json-reader-link' / 'linked-comparison.json'
+        reports = json.loads(reader.read_bytes())['records']
+        direct = [m for m in reports if all(f['basis'] == 'direct' for f in m['fields'])]
+        self.assertEqual((len(direct), sum(m['length'] for m in direct)), (4, 1315))
+        for match in direct:
+            self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
+            self.assertEqual(match['control_mismatches'], len(match['fields']))
+            self.assertNotIn(match['id'], bound)
+            bound[match['id']] = match['sha256']
+        trials = {m['id'] for m in reports if m not in direct}
+        self.assertTrue(trials.isdisjoint(bound))
+        reserve = PACKET.parent / 'RE-002-node115-serde-json-reserve-link' / 'linked-comparison.json'
+        proof = json.loads(reserve.read_bytes())
+        readers = [m for m in proof['records'] if m['id'].startswith('node115-ovf-vendor-')]
+        self.assertEqual({m['id'] for m in readers}, trials)
+        self.assertEqual(len(proof['reserve']['candidates']), 35)
+        self.assertEqual(proof['reserve']['anchor'], 0x5c51d70)
+        calls = [f for m in readers for f in m['fields'] if f['role'] == 'reserve']
+        self.assertEqual(len(calls), 11)
+        self.assertEqual({f['destination'] for f in calls}, {proof['reserve']['helper']})
+        for match in readers:
+            self.assertTrue(all(f['basis'] == 'direct' for f in match['fields']))
+            self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
+            bound[match['id']] = match['sha256']
+        dispatch = PACKET.parent / 'RE-002-node115-tokio-multi-dispatch-link' / 'linked-comparison.json'
+        cleanup, = [m for m in json.loads(dispatch.read_bytes())['records'] if m['status'] == 'upgrade']
+        self.assertEqual((cleanup['id'], cleanup['start'], cleanup['length']),
+                         ('node115-ovf-vendor-2aa40e0', 0x2aa40e0, 66))
+        original, = [r['prior_candidate'] for r in rows if r['id'] == cleanup['id']]
+        self.assertEqual(original['source']['body_sha256'], cleanup['unlinked_sha256'])
+        self.assertEqual(cleanup['prior_sha256'], cleanup['unlinked_sha256'])
+        self.assertNotIn(cleanup['id'], bound)
+        bound[cleanup['id']] = cleanup['sha256']
+        placed = [r for r in rows if r['id'] in bound]
+        self.assertEqual(len(placed), 120)
+        for row in placed:
+            self.assertTrue(row['raw_equal'])
+            self.assertEqual(row['source']['body_sha256'], bound[row['id']])
+            self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
+        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 8)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertTrue(all(r.get('dependency') == 'vendored-crates' for r in rows))
         self.assertTrue(all(r['component'] == 'foundation' for r in rows))

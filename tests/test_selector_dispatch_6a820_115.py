@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from selector_dispatch_6a820_115 import (
-    FOOTER_TAG, LengthError, SelectorDispatch, user_slice)
+    LengthError, SelectorDispatch, user_slice)
 
 
 def bytewise(a, b):
@@ -99,7 +99,7 @@ def test_find_arm_built_string_is_exact():
     d = disp(1, 1, entries, (b"key", 3), (b"z", 1),
              find=lambda built: seen.append(built) or 0)
     assert d.run() == 1
-    assert seen == [b"key" + bytes([FOOTER_TAG]) + b"\xf8" + b"\xff" * 6]
+    assert seen == [b"key" + b"\x16" + b"\xff" * 7]
 
 
 def test_find_arm_index_past_count_returns_zero():
@@ -121,9 +121,29 @@ def test_find_arm_null_largest_returns_the_flag():
     entries = [(key(b"b"), key(b"d"))]
     assert disp(1, 1, entries, (b"a", 1), None,
                 find=lambda built: 0).run() == 1
-    # Any nonzero flag takes this arm and is itself returned here.
+    # A nonzero low byte selects find, which returns esi here.
     assert disp(2, 1, entries, (b"a", 1), None,
                 find=lambda built: 0).run() == 2
+
+
+def test_selector_dispatch_uses_sil():
+    entries = [(key(b"b"), key(b"d"))]
+    # 0x5f6a84f tests sil. On the find path with a null range end,
+    # 0x5f6a920 and 0x5f6a9c3 preserve and return all of esi.
+    assert disp(0x100, 1, entries, None, None).run() == 1
+    assert disp(0x101, 1, entries, None, None).run() == 0x101
+
+
+def test_sign_of_comparator_dword_on_all_arms():
+    entries = [(key(b"b"), key(b"d"))]
+    start, end = (b"a", 1), (b"z", 1)
+    negative = lambda a, b: 0xffffffff
+    assert disp(0, 1, entries, start, None, compare=negative).run() == 1
+    assert disp(0, 1, entries, None, end, compare=negative).run() == 0
+    assert disp(1, 1, entries, start, end, compare=negative).run() == 0
+    results = iter((1 << 32, 0x80000000))
+    assert disp(0, 1, entries, start, end,
+                compare=lambda a, b: next(results)).run() == 0
 
 
 def test_find_arm_single_file_compare_decides():
@@ -158,6 +178,83 @@ def test_build_length_guard():
         pass
     else:
         raise AssertionError("expected LengthError")
+
+
+def test_count_read_at_qword_width():
+    entries = [(key(b"b"), key(b"d"))]
+    # count is the qword at brief+0, so 2**64 wraps to 0: the scan arm
+    # returns 0 without consulting any entry, and the find arm's
+    # index 0 is already past the count.
+    assert disp(0, 1 << 64, [], (b"a", 1), (b"z", 1)).run() == 0
+    assert disp(1, 1 << 64, entries, (b"a", 1), None,
+                find=lambda built: 0).run() == 0
+    # 2**64 + 1 wraps to 1: one non-overlapping file, then stop.
+    assert disp(0, (1 << 64) + 1, entries, (b"x", 1), (b"z", 1)).run() == 0
+    # -1 is the maximum qword, not a negative bound: find index 0 is
+    # inside the count, so the null-largest arm returns the flag.
+    assert disp(2, -1, entries, (b"a", 1), None,
+                find=lambda built: 0).run() == 2
+
+
+def test_slice_lengths_read_at_qword_width():
+    entries = [(key(b"b"), key(b"d"))]
+    # Range slice lengths are qwords: 2**64 + 1 reads as 1 in both
+    # the scan compare and the find-arm key builder.
+    assert disp(0, 1, entries, (b"dx", (1 << 64) + 1),
+                (b"bx", (1 << 64) + 1)).run() == 1
+    seen = []
+    d = disp(1, 1, entries, (b"key", (1 << 64) + 3), (b"z", 1),
+             find=lambda built: seen.append(built) or 0)
+    assert d.run() == 1
+    assert seen == [b"key" + b"\x16" + b"\xff" * 7]
+
+
+def test_unread_slice_lengths_are_not_validated():
+    entries = [(key(b"b"), key(b"d"))]
+    # count == 0 scan returns 0 without reading either slice, so a
+    # malformed length on either side must not raise.
+    assert disp(0, 0, [], (b"a", True), (b"z", "x")).run() == 0
+    # Find arm past the count returns before reading largest.
+    assert disp(1, 1, entries, (b"a", 1), (b"z", True),
+                find=lambda built: 5).run() == 0
+    # Scan arm whose files all sit below the range never reads
+    # largest either.
+    assert disp(0, 1, entries, (b"x", 1), (b"z", "x")).run() == 0
+    # But a slice that is read still validates its length.
+    try:
+        disp(0, 1, entries, (b"a", True), (b"z", 1)).run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for read slice")
+
+
+def test_read_fields_must_be_exact_ints():
+    entries = [(key(b"b"), key(b"d"))]
+    bad = [True, 1.0, "1", None]
+    for value in bad:
+        for make in (
+                lambda v=value: disp(v, 1, entries, (b"a", 1), (b"z", 1)),
+                lambda v=value: disp(0, v, entries, (b"a", 1), (b"z", 1)),
+                lambda v=value: disp(1, v, entries, None, None),
+                # Entry key B size is read on the scan compare.
+                lambda v=value: disp(0, 1, [(key(b"b"), (b"d", v))],
+                                     (b"a", 1), (b"z", 1)),
+                lambda v=value: disp(0, 1, entries, (b"a", 1), (b"z", 1),
+                                     compare=lambda a, b, v=v: v),
+                lambda v=value: disp(1, 1, entries, (b"a", 1), (b"z", 1),
+                                     find=lambda built, v=v: v)):
+            try:
+                make().run()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("expected ValueError for %r" % (value,))
+    # Wide entry key sizes still wrap at qword width before the -8.
+    assert user_slice((b"abcd", (1 << 64) + 12)) == (b"abcd", 4)
+    # An entry past the count stays unread even when malformed.
+    assert disp(0, 1, entries + [((b"x", True), (b"y", "x"))],
+                (b"x", 1), (b"z", 1)).run() == 0
 
 
 def test_packet_records_match_model_windows():

@@ -106,10 +106,30 @@ def _require(mapping, field):
     return mapping[field]
 
 
+def _exact(value, name):
+    """Require an exact int field value; reject bool/float aliasing.
+
+    bool is an int subclass, so True/False would otherwise read as
+    1/0, and a float fails later with a TypeError from the bit ops.
+    Both are rejected up front with ValueError. Out-of-range ints
+    still wrap at native width (see the callers).
+    """
+    if type(value) is not int:
+        raise ValueError("%s must be an exact int, got %s"
+                         % (name, type(value).__name__))
+    return value
+
+
 def _bucket_index(hash_value, bucket_count):
+    # Both operands are qwords in the binary (div %rbp at
+    # 0x5d8d023, div %r9 at 0x5d8ced0), so they are read at
+    # 64-bit width before the division.
+    hash_value = _exact(hash_value, "hash_value")
+    bucket_count = _exact(bucket_count, "bucket_count")
+    bucket_count &= MASK64
     if bucket_count == 0:
         raise ValueError("bucket count is zero (binary would fault)")
-    return hash_value % bucket_count
+    return (hash_value & MASK64) % bucket_count
 
 
 def _advance_hash_node(node, bucket_index, bucket_count):
@@ -134,7 +154,13 @@ def lookup_id(map_obj, key, hash_value):
     reaching the value lookup (a miss). On a match returns the
     matched node's +0x28 dword.
     """
-    count = _require(map_obj, "count")
+    # The count is the qword at map+0x18, compared unsigned
+    # against 20 (cmpq $0x14,0x18(%rdi); ja at 0x5d8cf88), so
+    # it is read at 64-bit width: -1 takes the hash path and
+    # 2**64 + 3 reads back as 3.
+    count = _exact(_require(map_obj, "count"), "count") & MASK64
+    # The computed hash is the qword _Hash_bytes returns in rax.
+    hash_value = _exact(hash_value, "hash_value") & MASK64
     if count > SMALL_LIMIT:
         bucket_count = _require(map_obj, "bucket_count")
         buckets = _require(map_obj, "buckets")
@@ -148,9 +174,11 @@ def lookup_id(map_obj, key, hash_value):
         if node is None:
             raise ValueError("bucket header with a null first node")
         while True:
-            if node["hash"] == hash_value and len(node["key"]) == len(key):
+            # The stored hash is the qword at node+0x30
+            # (mov 0x30(%rbx),%rcx; cmp %rcx,%r14 at 0x5d8d05f).
+            if _exact(node["hash"], "hash") & MASK64 == hash_value and len(node["key"]) == len(key):
                 if len(key) == 0 or node["key"] == key:
-                    return node["id"] & MASK32
+                    return _exact(node["id"], "id") & MASK32
             node = _advance_hash_node(node, bucket_index, bucket_count)
             if node is None:
                 return None
@@ -159,20 +187,24 @@ def lookup_id(map_obj, key, hash_value):
     while node is not None:
         if len(node["key"]) == len(key):
             if len(key) == 0 or node["key"] == key:
-                return node["id"] & MASK32
+                return _exact(node["id"], "id") & MASK32
         node = node["next"]
     return None
 
 
 def value_lookup(map_obj, wanted_id):
     """Run the 0x5d8ce90 value lookup; return the value or 0."""
-    wanted_id &= MASK32
-    flag = _require(map_obj, "value_flag")
+    wanted_id = _exact(wanted_id, "wanted_id") & MASK32
+    # The flag is the qword at map+0x50 (cmpq $0x0,0x50(%rdi)
+    # at 0x5d8ce94), so 2**64 reads back as zero.
+    flag = _exact(_require(map_obj, "value_flag"), "value_flag") & MASK64
     if flag == 0:
         node = _require(map_obj, "value_head")
         while node is not None:
-            if node["id"] & MASK32 == wanted_id:
-                return node["value"]
+            if _exact(node["id"], "id") & MASK32 == wanted_id:
+                # The value is the qword at node+0x10
+                # (mov 0x10(%rcx),%rcx at 0x5d8cebd).
+                return _exact(node["value"], "value") & MASK64
             node = node["next"]
         return 0
     bucket_count = _require(map_obj, "value_bucket_count")
@@ -188,17 +220,20 @@ def value_lookup(map_obj, wanted_id):
     if node is None:
         raise ValueError("bucket header with a null first node")
     while True:
-        if node["id"] & MASK32 == wanted_id:
+        if _exact(node["id"], "id") & MASK32 == wanted_id:
             # The binary reaches the value through the
             # predecessor's +0x00 field; that field is this
             # node by construction, so its +0x10 is the value.
             if prev["next"] is None:
                 return 0
-            return node["value"]
+            return _exact(node["value"], "value") & MASK64
         nxt = node["next"]
         if nxt is None:
             return 0
-        if _bucket_index(nxt["id"], bucket_count) != bucket_index:
+        # The successor id is loaded as a dword and
+        # zero-extended before the division (mov 0x8(%r8),%edi
+        # at 0x5d8cef5; div %r9 at 0x5d8cf00).
+        if _bucket_index(_exact(nxt["id"], "id") & MASK32, bucket_count) != bucket_index:
             return 0
         prev, node = node, nxt
 

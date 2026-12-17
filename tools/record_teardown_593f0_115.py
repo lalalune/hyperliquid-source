@@ -24,13 +24,25 @@ the null begin).
 
 FIELD_OFFSETS = (0x100, 0xE0, 0x50, 0x30)
 STRIDE = 0x130
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def dispose_field(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
     if field[0] == "short":
         return "skip_short_field"
-    return ("free_field", field[1] + 1)
+    if field[0] != "heap":
+        raise ValueError("unknown field kind %r" % (field[0],))
+    capacity = _qword("capacity", field[1])
+    return ("free_field", (capacity + 1) & MASK64)
 
 
 def record_teardown(holder):
@@ -38,7 +50,8 @@ def record_teardown(holder):
     "buffer": None|size}.
     Returns the ordered op list."""
     elements = holder["elements"]
-    if holder["buffer"] is None:
+    buffer = holder["buffer"]
+    if buffer is None:
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
@@ -52,5 +65,12 @@ def record_teardown(holder):
                 ops.append((index, field_index, op[0], op[1]))
             else:
                 ops.append((index, field_index, op))
-    ops.append(("free_buffer", holder["buffer"]))
+    # The empty range branches past 0x5d5949a. Both nonempty exits
+    # reload begin before testing it and reading the final span.
+    if elements:
+        buffer = holder["buffer"]
+    if buffer is None:
+        ops.append("return_null_buffer")
+    else:
+        ops.append(("free_buffer", _qword("buffer", buffer)))
     return ops

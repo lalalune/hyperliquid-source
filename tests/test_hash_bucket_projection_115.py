@@ -119,6 +119,25 @@ def test_packet_records_match_model():
         "0x5f0cb12", "0x5f0f6bd", "0x5f0fbdf"]
 
 
+
+def test_native_width_exactness():
+    # Span/hash/base are qwords: bool must not alias 1 and a wide
+    # base spelling wraps in the returned entry address.
+    assert m.entry_address((1 << 64) + 0x1000, 0, 56) == 0x1000
+    for fn in (lambda: m.scaled_count(True),
+               lambda: m.bucket_index(True, 56),
+               lambda: m.entry_address(True, 0, 56),
+               lambda: m.project(0x1000, True, b"k", lambda k: 0),
+               lambda: m.project(0x1000, 0x1000 + 56, b"k",
+                                 lambda k: True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool qword field not refused")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

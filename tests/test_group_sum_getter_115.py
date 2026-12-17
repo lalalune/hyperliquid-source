@@ -58,6 +58,23 @@ def test_callee_receives_exact_arguments():
                      "ITEM", 0x1000 + 0x1118)]
 
 
+def test_callee_address_arguments_wrap_at_qword_width():
+    # The address arguments are lea results in qword registers:
+    # obj + 0x1040, [field10] + 0x40 and obj + 0x1118 wrap modulo
+    # 2**64 instead of reaching the callee as unbounded integers.
+    seen = []
+
+    def callee(a1, a2, a3, a4, a5):
+        seen.append((a1, a2, a3, a4, a5))
+        return 1
+
+    obj = _obj([(1, [{"field28": "ITEM"}])], [], 1,
+               addr=(1 << 64) - 0x1000,
+               field10_addr=(1 << 64) - 0x20, field8c0="F8C0")
+    assert m.group_sum(obj, callee) == 1
+    assert seen == [("F8C0", 0x40, 0x20, "ITEM", 0x118)]
+
+
 def test_zero_count_group_contributes_nothing():
     obj = _obj([(0, []), (1, [{"field28": "X"}])], [], 2)
     assert m.group_sum(obj, lambda *a: 5) == 5
@@ -112,6 +129,37 @@ def test_getter_ignores_outer():
     assert out[0] == 7
 
 
+def test_qword_width_total_count_and_sum():
+    # 0x5f6abb0 computes the total, the per-group count test and the
+    # running sum at qword width: sar/add for the total
+    # (0x5f6abd0/0x5f6abd4), cmpq/jb for the count
+    # (0x5f6ac1f/0x5f6ac64) and add %rax,%rbx for the sum
+    # (0x5f6ac61). Values are read modulo 2**64, not as unbounded
+    # Python integers.
+    big = (1 << 64) - 1
+    # Running sum wraps: big + big == 2**64 - 2, not 2**65 - 2.
+    obj = _obj([(2, [{"field28": 1}, {"field28": 2}])], [], 1)
+    assert m.group_sum(obj, lambda *a: big) == (1 << 64) - 2
+    # Total wraps to zero: span 16 sar 4 == 1, plus field70 big
+    # wraps the qword total to 0, so the callee is never called.
+    calls = []
+    obj = _obj([], [], big, vec_span=16)
+    assert m.group_sum(obj, calls.append) == 0
+    assert calls == []
+    # The span difference is a signed qword before the sar: an end
+    # 16 below the begin (mod 2**64) shifts to -1, cancelling
+    # field70 == 1 for a zero total.
+    obj = _obj([], [], 1)
+    obj["vec_begin"] = 0
+    obj["vec_end"] = (1 << 64) - 16
+    assert m.group_sum(obj, calls.append) == 0
+    assert calls == []
+    # A group count of 2**64 is the qword 0: the group contributes
+    # nothing instead of indexing past its items.
+    obj = _obj([((1 << 64), [])], [], 1)
+    assert m.group_sum(obj, lambda *a: 5) == 0
+
+
 def test_packet_checks():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -127,6 +175,27 @@ def test_packet_checks():
                  "function_0x5f6abb0.txt"):
         assert name in manifest, name
 
+
+
+def test_bool_and_float_fields_refuse():
+    for bad in (True, 1.5):
+        for make in (lambda: m.group_sum(
+                         _obj([], [], bad), lambda *a: 0),
+                     lambda: m.group_sum(
+                         _obj([(bad, [{"field28": 1}])], [], 1),
+                         lambda *a: 1),
+                     lambda: m.group_sum(
+                         _obj([(1, [{"field28": 1}])], [], 1),
+                         lambda *a: bad)):
+            try:
+                make()
+                raise AssertionError("malformed field did not raise")
+            except ValueError:
+                pass
+    # Wide-zero object pointer is the null object.
+    out = [None]
+    assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
+    assert out == [0]
 
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())

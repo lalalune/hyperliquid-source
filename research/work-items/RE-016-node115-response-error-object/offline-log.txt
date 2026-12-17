@@ -1,0 +1,70 @@
+$ python3.12 -B research/work-items/RE-016-node115-response-error-object/verify.py
+248 selected native instructions matched in 4 indexed ranges
+native escape classifications and hex alphabet matched
+
+$ python3.12 -B research/work-items/RE-016-node115-response-error-object/compare.py
+434 structured error payloads matched Python JSON byte-for-byte
+
+$ cargo test --offline --locked --manifest-path src/node115-raw-response-translation/Cargo.toml
+   Compiling node115-raw-response-translation v0.1.0 ([checkout]/src/node115-raw-response-translation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_raw_response_translation-23af1bf763403ee4)
+
+running 8 tests
+test tests::absent_and_null_are_distinct_and_message_code_preserved ... ok
+test tests::exact_whitespace_and_decode_error_precedence ... ok
+test tests::response_keeps_object_entry_order_and_recursively_quotes_text ... ok
+test tests::stop_keeps_already_written_prefix ... ok
+test tests::successful_hash_every_byte_and_end_cursor ... ok
+test tests::full_width_decimal_and_integrated_nested_data ... ok
+test tests::selected_data_exact_bytes_and_integer_oracle ... ok
+test tests::code_map_exhaustive_short_range_and_full_width ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_raw_response_translation
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo test --offline --locked --manifest-path src/node115-replica-response-json/Cargo.toml
+   Compiling node115-replica-response-json v0.1.0 ([checkout]/src/node115-replica-response-json)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+     Running unittests src/lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_replica_response_json-3ed1063078edd8a6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/entry.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/entry-4ac0330256481af5)
+
+running 2 tests
+test full_rows_emit_native_entry_fields_and_lowercase_escapes ... ok
+test selected_success_labels_remain_distinct_and_numbers_are_unsigned ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/record.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/record-65c50f98f532dfa9)
+
+running 3 tests
+test entry_error_leaves_one_prefix_and_bypasses_later_entries ... ok
+test null_response_and_empty_bundle_array_remain_explicit ... ok
+test emits_exact_native_line_order_and_separate_unsigned_coordinates ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wire.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/wire-0acbcc7059eff509)
+
+running 2 tests
+test child_failure_keeps_prefix_and_skips_later_entries ... ok
+test writes_null_hash_and_ordered_full_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_replica_response_json
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

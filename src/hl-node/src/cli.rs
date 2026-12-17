@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use global_constants::ChainName;
 use node_runtime::aux::AuxStreamConfig;
+use node115_base::address_text::parse_address20;
 use node115_cli_validators::{accepts_lowercase_bool, accepts_u64_decimal, validate_node_ip};
 use node115_startup_output::{OutputSettings, ReplicaStyle, StyleError};
 
@@ -99,6 +100,7 @@ pub enum CliAction {
     Help,
     CommandHelp(Subcommand),
     Version,
+    CommandVersion(Subcommand),
     Command(ParsedCommand),
 }
 
@@ -120,6 +122,7 @@ pub enum CliError {
     MissingOptionValue(String),
     MissingRequiredOption(&'static str),
     InvalidChain(String),
+    InvalidAddress(&'static str),
     InvalidU64 { option: &'static str, value: String },
     InvalidBool { option: &'static str, value: String },
     InvalidNodeIp(String),
@@ -138,6 +141,7 @@ impl std::fmt::Display for CliError {
             CliError::InvalidChain(c) => {
                 write!(f, "invalid --chain {c:?}; expected Local, Sandbox, Testnet, or Mainnet")
             }
+            CliError::InvalidAddress(option) => write!(f, "invalid address for --{option}"),
             CliError::InvalidU64 { option, value } => {
                 write!(f, "invalid u64 value {value:?} for --{option}")
             }
@@ -249,9 +253,10 @@ where
             return Ok(subcommand.map_or(CliAction::Help, CliAction::CommandHelp));
         }
         if tok == "--version" || tok == "-V" {
-            return Ok(CliAction::Version);
+            return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
         }
-        if tok == "--chain" {
+        // The recursive command parser owns a separate option table (0x1633e56).
+        if subcommand.is_none() && tok == "--chain" {
             idx += 1;
             let raw = items
                 .get(idx)
@@ -260,7 +265,9 @@ where
             idx += 1;
             continue;
         }
-        if let Some(raw) = tok.strip_prefix("--chain=") {
+        if subcommand.is_none()
+            && let Some(raw) = tok.strip_prefix("--chain=")
+        {
             chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.to_string()))?);
             idx += 1;
             continue;
@@ -304,7 +311,10 @@ where
             raw_name
         };
 
-        if flags_for(sub).contains(&name) && inline_val.is_none() {
+        // The long flag path at 0x1631e47 records the writer name only.
+        // Even an attached "=false" marks the writer as present.
+        let writer_switch = sub.uses_common_run_options() && name.starts_with("write-");
+        if flags_for(sub).contains(&name) && (inline_val.is_none() || writer_switch) {
             flags.insert(name.to_string());
             idx += 1;
         } else if required_options_for(sub).contains(&name)
@@ -314,8 +324,12 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
+                    // At 0x162ce1d a new long option ends the pending value.
+                    let run_value = sub.uses_common_run_options()
+                        && matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
                     items
                         .get(idx)
+                        .filter(|value| !run_value || !value.starts_with("--"))
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
                         .clone()
                 }
@@ -336,6 +350,13 @@ where
         }
     }
 
+    for option in ["validator", "signer"] {
+        if let Some(text) = values.get(option)
+            && parse_address20(text).is_err()
+        {
+            return Err(CliError::InvalidAddress(option));
+        }
+    }
     if let Some(wei) = values.get("wei")
         && !accepts_u64_decimal(wei.as_bytes())
     {
@@ -390,32 +411,8 @@ where
         None
     };
 
-    let aux_config = if sub.uses_common_run_options() {
-        let mut enabled_streams = Vec::new();
-        for (flag_name, stream_name) in [
-            ("write-trades", "node_trades"),
-            ("write-fills", "node_fills"),
-            ("write-raw-book-diffs", "node_raw_book_diffs"),
-            ("write-order-statuses", "node_order_statuses"),
-            ("write-misc-events", "misc_events"),
-            ("write-hip3-oracle-updates", "hip3_oracle_updates"),
-            (
-                "write-system-and-core-writer-actions",
-                "system_and_core_writer_actions",
-            ),
-        ] {
-            if flags.contains(flag_name) {
-                enabled_streams.push(stream_name);
-            }
-        }
-        if values.contains_key("write-user-clearinghouse-states") {
-            enabled_streams.push("dex_user_clearinghouse_states");
-        }
-        let cfg = AuxStreamConfig {
-            batch_by_block: flags.contains("batch-by-block"),
-            stream_with_block_info: flags.contains("stream-with-block-info"),
-            enabled_streams,
-        };
+    let aux_config = if let Some(settings) = &output_settings {
+        let cfg = AuxStreamConfig::from(settings);
         cfg.validate()
             .map_err(|e| CliError::AuxConfigConflict(e.to_string()))?;
         Some(cfg)

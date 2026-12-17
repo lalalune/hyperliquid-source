@@ -33,6 +33,27 @@ count. The flag argument is True when the flag byte is nonzero
 
 DESTROY_HELPER = 0x5D35070
 SENTINEL = 0x100000001
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(value, name, mask):
+    """Read a native field at its exact integer width."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _flag_byte(flag_nonzero):
+    """Read the 0x64ed290 flag byte.
+
+    The documented True/False spelling is kept; an integer
+    spelling is read as the single byte the binary tests, so
+    256 reads as zero (atomic) and 257 as nonzero (plain).
+    """
+    if isinstance(flag_nonzero, bool):
+        return flag_nonzero
+    return _exact(flag_nonzero, "flag byte", 0xFF) != 0
 
 
 def release_control(count, flag_nonzero):
@@ -43,13 +64,23 @@ def release_control(count, flag_nonzero):
     False for the atomic decrement path.
     """
     if count is None:
+        # Null control: the flag byte is never read on this arm.
         return [("skip_null",)]
+    # control+0x08 is read as a qword for the sentinel compare
+    # (mov 0x8(%rbx),%rax; cmp %r12,%rax), so mask to 64 bits
+    # before comparing or reporting the old count. A bool count
+    # must not alias 1 (the destroy-helper arm).
+    count = _exact(count, "count", MASK64)
     if count == SENTINEL:
         return [("zero_count",), ("call_vtable_slot_0x10",),
                 ("call_vtable_slot_0x18",)]
-    form = "decrement_plain" if flag_nonzero else "decrement_atomic"
+    form = ("decrement_plain" if _flag_byte(flag_nonzero)
+            else "decrement_atomic")
     ops = [(form, count)]
-    if count == 1:
+    # The decrement itself is dword-wide (mov 0x8(%rbx),%eax /
+    # lock xadd %eax, then cmp $0x1,%eax): the destroy helper
+    # fires on a low dword of 1 whatever the high dword holds.
+    if count & MASK32 == 1:
         ops.append(("call_destroy_helper", DESTROY_HELPER))
     return ops
 
@@ -62,7 +93,9 @@ def release_counted_array(count, controls, flag_nonzero):
     Returns (ops, final_count).
     """
     ops = []
-    remaining = count
+    # holder+0x00 is a qword count (mov (%rdi),%rax;
+    # sub $0x1,%rax), so read it at 64-bit width.
+    remaining = _exact(count, "holder count", MASK64)
     while remaining > 0:
         remaining -= 1
         ops.extend(release_control(controls[remaining], flag_nonzero))

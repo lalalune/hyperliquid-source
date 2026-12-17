@@ -75,6 +75,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
+from census_evidence import own_placements  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -217,6 +218,29 @@ def audit_locations(data: bytes, text: dict, rodata: dict, datarelro: dict, rel_
 def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    # The publication probe independently rebuilt one serializer in this
+    # census. Require the pinned report and both complete body hashes.
+    publication = 'research/work-items/RE-012-node115-visor-state-publication/records.json'
+    shared = set()
+    if publication in bw['evidence_sha256']:
+        raw = (ROOT / publication).read_bytes()
+        if hashlib.sha256(raw).hexdigest() == bw['evidence_sha256'][publication]:
+            shared = {(w['start'], w['end'], w['source']['body_sha256'], w['target_body_sha256'])
+                      for w in bw['windows'] if w['id'].startswith(WINDOW_PREFIX)}
+            # The publication recorded the unlinked serializer. Compare it
+            # with the preserved input of the very same complete placement.
+            for w in bw['windows']:
+                if w['id'] != WINDOW_PREFIX + '520a2f0' or not w.get('prior_candidate'):
+                    continue
+                prior = w.get('prior_candidate', {})
+                a, b, target = w['start'], w['end'], w['target_body_sha256']
+                key = (ROOT / w['evidence'], w['id'], a, b, target)
+                if (key in placements and w['source']['body_sha256'] == target
+                        and w['relocations'] is None and prior.get('id') == w['id']
+                        and (prior['start'], prior['end'], prior['target_body_sha256']) == (a, b, target)
+                        and prior['evidence'] == f'research/work-items/{HERE.name}/census.json'):
+                    shared.add((a, b, prior['source']['body_sha256'], target))
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -245,11 +269,22 @@ def load_occupied_intervals():
             e = w.get('end', w.get('end_va'))
             if s is None or e is None:
                 continue
+            # Rows carrying an instruction listing are disassembly analysis
+            # contexts (e.g. RE-009-ctx-encoder-115/contexts.json), not byte
+            # window claims; none of those packets sources a registry window.
+            if isinstance(w.get('instructions'), list):
+                continue
             if isinstance(s, str):
                 s = int(s, 16) if s.startswith('0x') else int(s)
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
+                if (p, w.get('id'), s, e, digest) in placements:
+                    continue
+                if (p == ROOT / publication and 'id' not in w
+                        and (s, e, w.get('source_body_sha256'), w.get('target_body_sha256')) in shared):
+                    continue
                 intervals.append((s, e))
     intervals.sort()
     merged = []

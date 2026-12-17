@@ -185,6 +185,118 @@ def test_zero_bucket_count_faults_on_division():
         raise AssertionError("expected a division fault on count 0")
 
 
+def test_allocation_failure_restores_pre_policy_state_then_retry_succeeds():
+    from hash_table_rehash_115 import BadAlloc, BadArrayNewLength
+
+    for count, error in ((1 << 60, BadAlloc), ((1 << 61) - 1, BadAlloc),
+                         (1 << 61, BadArrayNewLength), (-1, BadArrayNewLength)):
+        table = Table(4, field_0x28=37)
+        first = insert(table, b"first", 5)
+        second = insert(table, b"second", 9)
+        slots = table.buckets
+        before = slots.copy()
+
+        def grow(buckets, size, add):
+            assert (buckets, size, add) == (4, 2, 1)
+            assert table.field_0x28 == 37
+            table.field_0x28 = 81
+            return True, count
+
+        try:
+            find_or_insert(table, b"third", 3, grow)
+        except error:
+            pass
+        else:
+            raise AssertionError("expected allocation failure")
+        assert table.field_0x28 == 37
+        assert table.buckets is slots and table.buckets == before
+        assert table.bucket_count == 4 and table.size == 2
+        assert table.nodes_in_order() == [second, first]
+
+        count = 8
+        third = insert(table, b"third", 3, need=grow)
+        assert table.field_0x28 == 81
+        assert table.bucket_count == 8 and table.size == 3
+        for node in (first, second, third):
+            assert lookup(table, node.key, node.hash_code) is node
+
+
+def test_operator_new_failure_preserves_exception_and_restores_none():
+    from unittest.mock import patch
+    import hash_table_rehash_115
+
+    table = Table(2, field_0x28=None)
+    node = insert(table, b"a", 1)
+
+    def grow(*args):
+        table.field_0x28 = 4
+        return True, 4
+
+    failure = MemoryError("allocation failed")
+    with patch.object(hash_table_rehash_115, "_allocate_buckets",
+                      side_effect=failure) as allocate:
+        try:
+            find_or_insert(table, b"b", 2, grow)
+        except MemoryError as exc:
+            assert exc is failure
+        else:
+            raise AssertionError("expected the allocation exception")
+        allocate.assert_called_once_with(4)
+    assert table.field_0x28 is None
+    assert table.size == 1 and table.head is node and node.next is None
+    assert table.buckets == [None, HEAD]
+
+
+def test_only_rehash_allocation_failure_restores_policy_state():
+    table = Table(4, field_0x28=13)
+    first = insert(table, b"a", 1)
+
+    def policy_fails(*args):
+        table.field_0x28 = 17
+        raise MemoryError
+
+    try:
+        find_or_insert(table, b"b", 2, policy_fails)
+    except MemoryError:
+        pass
+    else:
+        raise AssertionError("expected policy exception")
+    assert table.field_0x28 == 17 and table.head is first
+
+    def zero_count(*args):
+        table.field_0x28 = 23
+        return True, 0
+
+    try:
+        find_or_insert(table, b"b", 2, zero_count)
+    except ZeroDivisionError:
+        pass
+    else:
+        raise AssertionError("expected division fault after detach")
+    assert table.field_0x28 == 23
+    assert table.head is None and table.size == 1 and table.bucket_count == 4
+
+
+def test_snapshot_and_exception_paths_in_node_115():
+    import hashlib
+    from freeze_snapshot_115 import SHA256, TARGET, read_va
+
+    data = TARGET.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == SHA256
+    for va, expected in (
+        (0x5f0e78a, "498b442428 4889442410 e857274e00"),  # save before policy
+        (0x5f0e7d8, "488d542410 4c89e7 e83bfdffff"),     # &snapshot in RDX
+        (0x5f0e541, "4989d4 48c1e83c 0f85d2000000"),     # R12 before guards
+        (0x5f0e559, "e872284e00 4c89ea 31f6 4889c7 4989c4"),
+        (0x5f0e620, "48c1eb3d 7405 e895284e00 e8a0284e00"),
+        (0x5f0e63c, "498b0424 48894528 e827284e00"),     # restore and rethrow
+        (0x414a94, "ff9b190111 39d701900201 a40205a90200 b802050000"),
+        (0x414ab0, "ffff0110 35c5010000 b40251ee0300 fa03050000"),
+    ):
+        raw = bytes.fromhex(expected)
+        assert read_va(data, va, len(raw)) == raw, hex(va)
+
+
 def test_packet_checks():
     here = os.path.dirname(__file__)
     packet = os.path.join(here, "..", "research", "work-items",
@@ -208,6 +320,38 @@ def _run_all():
         fn()
         print("ok", name)
     print("all %d tests passed" % len(fns))
+
+
+
+def test_hash_and_size_read_at_qword_width():
+    table = Table((1 << 64) + 4)
+    assert len(table.buckets) == 4
+    node = insert(table, b"alpha", (1 << 64) + 5)
+    assert node.hash_code == 5
+    again, inserted = find_or_insert(table, b"alpha", -((1 << 64) - 5),
+                                     no_rehash)
+    assert again is node and not inserted
+    # Negative hash divides as its qword: (2**64 - 1) % 3 == 0.
+    table = Table(3)
+    node = insert(table, b"x", -1)
+    assert node.hash_code == (1 << 64) - 1
+    assert table.buckets[0] is HEAD
+    # Bool hash / bool size on a miss refuse before any mutation;
+    # size stays unread on a hit and wraps on insert.
+    table = Table(4)
+    node = insert(table, b"a", 5)
+    table.size = True
+    hit, inserted = find_or_insert(table, b"a", 5, no_rehash)
+    assert hit is node and not inserted
+    try:
+        find_or_insert(table, b"b", 6, no_rehash)
+        raise AssertionError("bool size did not raise")
+    except ValueError:
+        pass
+    assert table.nodes_in_order() == [node]
+    table.size = (1 << 64) - 1
+    insert(table, b"b", 6)
+    assert table.size == 0
 
 
 if __name__ == "__main__":

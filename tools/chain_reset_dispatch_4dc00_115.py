@@ -15,10 +15,26 @@ that address in the model.
 """
 
 INLINE = "struct+0x08"
+MASK64 = (1 << 64) - 1
 
 
 class ModelError(ValueError):
     """Raised on null or malformed model inputs (stated openly)."""
+
+
+
+def _exact(value, name, mask):
+    # Read a native field exactly: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ModelError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _inline_flag(value):
+    # The SSO pointer-equality outcome: a bool or an exact byte.
+    if type(value) is bool:
+        return value
+    return _exact(value, "inline flag", 0xFF) != 0
 
 
 class ChainString:
@@ -35,9 +51,10 @@ class ChainString:
         self.inline = inline
 
     def dispose(self, trace):
-        if self.inline:
+        if _inline_flag(self.inline):
             return
-        trace.append(("delete", self.pointer, self.capacity + 1))
+        capacity = _exact(self.capacity, "string capacity", MASK64)
+        trace.append(("delete", self.pointer, (capacity + 1) & MASK64))
 
 
 class ChainNode:
@@ -86,24 +103,43 @@ def run(first_object, second_object, third_value, fourth_struct,
     forms that address from the integer ``first_object`` base);
     ``dispatch`` takes (produce +0x8d8, lookup result, third
     value, fourth struct). The trace records every modelled call
-    in order. Null inputs raise ModelError.
+    in order. None is the model's null object. The first object must
+    be an integer base. This input check is a harness precondition.
+    Integer return values on the acquired path model the bits in EAX.
     """
     if fourth_struct is None or second_object is None:
         raise ModelError("null struct or second object")
+    first_object = _exact(first_object, "first object", MASK64)
+    # Validate the chain's string capacities before lookup/dispose so
+    # a malformed spelling is refused with no callee run and no node
+    # torn down; inline strings never read their capacity slot.
+    seen = set()
+    node = fourth_struct.head
+    while node is not None:
+        if id(node) in seen:
+            raise ModelError("cycle in chain")
+        seen.add(id(node))
+        for string in (node.string40, node.string20):
+            if not _inline_flag(string.inline):
+                _exact(string.capacity, "string capacity", MASK64)
+        node = node.next_node
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
 
     node = fourth_struct.head
     while node is not None:
-        next_node = node.next_node  # read before any deletion
-        dispose(node.field18)
-        trace.append(("dispose", node.field18))
+        argument = node.field18
+        dispose(argument)
+        trace.append(("dispose", argument))
+        # 0x5d4dc45 reads the link after dispose, before either delete.
+        next_node = node.next_node
         node.string40.dispose(trace)
         node.string20.dispose(trace)
         trace.append(("delete-node", node, 0x60))
         node = next_node
 
+    fourth_struct.head = None  # the same +0x10 slot used to start the walk
     fourth_struct.field10 = 0
     fourth_struct.field18 = INLINE
     fourth_struct.field20 = INLINE
@@ -113,10 +149,12 @@ def run(first_object, second_object, third_value, fourth_struct,
     produced = produce(second_object)
     trace.append(("produce", second_object))
 
-    if lookup_result is None or lookup_result.field28 == 0:
+    if lookup_result is None:
         return 0, trace
-    acquire_arg = first_object + 0x700
-    if lookup_result.first_byte == 0:
+    if _exact(lookup_result.field28, "field28", MASK64) == 0:
+        return 0, trace
+    if _exact(lookup_result.first_byte, "first byte", 0xFF) == 0:
+        acquire_arg = (first_object + 0x700) & MASK64
         acquire(acquire_arg)
         trace.append(("acquire", acquire_arg))
         value = dispatch(produced.field8d8, lookup_result,
@@ -125,7 +163,8 @@ def run(first_object, second_object, third_value, fourth_struct,
                       third_value, fourth_struct))
         release(acquire_arg)
         trace.append(("release", acquire_arg))
-        return value, trace
+        # MOV EAX,EBX before release, then MOV EBX,EAX (AT&T order).
+        return _exact(value, "dispatch return", 0xFFFFFFFF), trace
     value = dispatch(produced.field8d8, lookup_result,
                      third_value, fourth_struct)
     trace.append(("dispatch", produced.field8d8, lookup_result,

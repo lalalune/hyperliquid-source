@@ -6,7 +6,18 @@
 //! - `0x2b2be60..0x2b2c4f1` (`block_reader.rs:29:26`)
 //! - `0x2a0acc0..0x2a0b327` (`block_reader.rs:45:114`, `BlockReader::range_query_inclusive` at `0x449de1`)
 
+pub mod block_contents;
+pub mod data_entries;
+pub mod footer;
+pub mod index_policy;
+pub mod index_value;
+pub mod range_deletions;
+pub mod stored_block;
+
 use std::collections::BTreeMap;
+
+mod table;
+pub use table::BlockTable;
 
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
 

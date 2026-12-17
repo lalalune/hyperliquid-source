@@ -1,0 +1,70 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Target directory j
+    Blocking waiting for file lock on artifact directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running tests/checkpoint_home.rs (work/storage115/j/debug/deps/checkpoint_home-d77a4eaa06d72cf1)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running tests/checkpoint_home.rs (work/storage115/j/release/deps/checkpoint_home-bd25f1c695b6eb50)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.12s
+40 directory spellings passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 7239 instructions
+0x59ff960 168 / 198 raw 36 relocation byte mutations detected
+0x5a2edc0 50 / 61 raw 12 relocation byte mutations detected
+0x44dbed0 50 / 61 raw 12 relocation byte mutations detected
+0x59dbfb0 17 / 20 raw 4 relocation byte mutations detected
+0x1696d50 19 / 23 raw 4 relocation byte mutations detected
+0x43cd590 16 / 20 raw 4 relocation byte mutations detected
+3 new windows, 383 mutations
+4adc5ec2c4603dae0cd1376e220cdd9b8c0f214f52137c0597e154afe72696d9  work/storage115/j/release/checkpoint-display
+Target directory k
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.59s
+     Running tests/checkpoint_home.rs (work/storage115/k/debug/deps/checkpoint_home-d77a4eaa06d72cf1)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `release` profile [optimized] target(s) in 2.85s
+     Running tests/checkpoint_home.rs (work/storage115/k/release/deps/checkpoint_home-bd25f1c695b6eb50)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.02s
+40 directory spellings passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 7239 instructions
+0x59ff960 168 / 198 raw 36 relocation byte mutations detected
+0x5a2edc0 50 / 61 raw 12 relocation byte mutations detected
+0x44dbed0 50 / 61 raw 12 relocation byte mutations detected
+0x59dbfb0 17 / 20 raw 4 relocation byte mutations detected
+0x1696d50 19 / 23 raw 4 relocation byte mutations detected
+0x43cd590 16 / 20 raw 4 relocation byte mutations detected
+3 new windows, 383 mutations
+4adc5ec2c4603dae0cd1376e220cdd9b8c0f214f52137c0597e154afe72696d9  work/storage115/k/release/checkpoint-display

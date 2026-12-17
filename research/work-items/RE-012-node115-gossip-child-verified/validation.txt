@@ -1,0 +1,240 @@
+RE-012-node115-gossip-child-verified
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f7a79336827216c68f7d22f1b39776d59fdebf1a488c068b5140a8db2a3f5739  src/node-runtime/src/connections.rs
+63cc1e3f447f9d926d0cee2f228334f3c93439babb176b56ea9d95c6de497f92  src/node-runtime/src/gossip_rpc.rs
+b5bb40333ff1924abb08a23cf88e4689250c199002471dec259f341548e89b77  src/node-runtime/src/gossip_rpc/child.rs
+e990e8ea104db2b99b861b764de317a632ed1fde4ee63074279510d36f7494a5  src/node-runtime/src/gossip_rpc/child/verification.rs
+dfcf330781a03ec0db1deb75b3855c7c2ed7e18f475e93f8a0b9e88cb95d8591  src/node-runtime/tests/gossip_verification.rs
+5f8f54768a4501a5545e7968b3159c03f1315b9833e8ae0abe38df29fe4c877f  src/node-runtime/Cargo.lock
+cc0580ede3e650770b737af55309a0ab8b4980ca93835e03273905fb0e3c7473  src/node-runtime/Cargo.toml
+d9e4e1a709114272c78929bd86ef695750e55be9854ab4b43e3759cd995edd14  src/hl-node/Cargo.lock
+5acf940dbc4e2ab20d944626812108a7a7df6e98e5dfbb9cddd2f1217af4c2aa  src/node115-base/src/daily_liner.rs
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+fea6f5e4127f8a1750bc2a077c9a5f6eb421f3b45af9845fa98d8b1a1c49ccce  research/work-items/RE-012-node115-gossip-child-status/child.py
+988a141a702c1814a88bac1fdeb6cb3f48a8bef78c973484fcc095ad4838f64c  research/work-items/RE-012-node115-gossip-child-verified/../RE-012-node115-visor-state-publication/publication.py
+894221af855e2a38e676d1d97ad1b294ebf43752ddd273a95ba0984b3b1e51bd  research/work-items/RE-012-node115-gossip-child-verified/../RE-012-node115-visor-state-publication/check_files.py
+f85aef04ab5930e046b42d6db0dcd993f81b2fcc4751ae97846206a73b3e0d41  research/work-items/RE-012-node115-gossip-child-verified/../RE-012-node115-cli-result-boundaries/verify.py
+683066cee8bbe04f656a54915bb9012b0893c57d84de953d625644bc47ed36fb  tools/byte_progress.py
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU ld (GNU Binutils) 2.47
+make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+make verify (before child verification)
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5950 evidence-packet manifests and 40754 entries (0 grandfathered rows reference no committed file).
+DEPS_DIR=work/runtime-gossip-115/build45/release CARGO_BUILD_JOBS=3 TMPDIR=/dev/shm bash research/work-items/RE-012-node115-gossip-child-verified/build.sh work/runtime-gossip-115/build{68,69} (separately)
+    Finished `release` profile [optimized] target(s) in 1m 22s
+5d6f47e6a8c751e2767482062508a53576f0e1725cd1c5da257278eeb90b8bcf  work/runtime-gossip-115/build68/child-1/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+b1387ad941bfd22f6b1a60fe77372f9c74bc16508615749b4b8346355d7931c4  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+19e10dc7765521aab44f98b4bfef4fee32729aadbf095d26acf77b595b302a0e  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+ac9cefa57d9a52845262bdd83f35b3c45683ae49fc19bedb0b181e12bb464f23  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.2.rcgu.o
+d114e0fa05e81bc2cdb28027ac336fe5a6ac02fc788069a1f098b25b9a806e9f  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.3.rcgu.o
+c09e7bb002ec0cffc77d4284e1f925d7a399575d670e97edb6ce7f9a30a80b1b  work/runtime-gossip-115/build68/verified
+    Finished `release` profile [optimized] target(s) in 1m 38s
+5d6f47e6a8c751e2767482062508a53576f0e1725cd1c5da257278eeb90b8bcf  work/runtime-gossip-115/build69/child-1/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+b1387ad941bfd22f6b1a60fe77372f9c74bc16508615749b4b8346355d7931c4  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+19e10dc7765521aab44f98b4bfef4fee32729aadbf095d26acf77b595b302a0e  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+ac9cefa57d9a52845262bdd83f35b3c45683ae49fc19bedb0b181e12bb464f23  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.2.rcgu.o
+d114e0fa05e81bc2cdb28027ac336fe5a6ac02fc788069a1f098b25b9a806e9f  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.3.rcgu.o
+c51385e8ff3d88401a38f693ec7caff078c52ba37b4422e7ab072edfbcdcb799  work/runtime-gossip-115/build69/verified
+python3 -B research/work-items/RE-012-node115-gossip-child-verified/verify.py work/runtime-gossip-115/build{68,69}
+{"boundaries": 200, "bytes": 3209, "cases": 1392, "client_difference": {".note.gnu.build-id": 20, ".strtab": 112}, "controls": 27, "entered": 41, "entries": 57330, "field_bytes": 176, "input_sha256": "bc15df10b8e25a8cff4e9a60d5a9f0da97f2ab29d4d8bf11a3f151e73d367cf5", "log_bytes": 39294, "output_sha256": "5e3b4855a851592ec2ea6836ca9fe9a2d7ba390a010dbaf33e8351cb9efc5c83", "report_count": 464, "sites": 3316, "steps": 13166889, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "windows": 2, "wire_bytes": 404402}
+RUSTDOC=$(rustup which --toolchain 1.95.0 rustdoc) cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ten_second_ticks_wait_for_the_verifier_and_stop_on_error ... ok
+test two_streams_have_one_row_and_independent_checks ... ok
+test disconnect_during_first_report_does_not_recreate_the_key ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint --test gossip_batch
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+make -k verify test catalogue-check (full run across concurrent changes, started before this change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+Checks after child verification implementation
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make -k verify catalogue-check
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/tcp/incoming.rs
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Other packet mismatches
+research/work-items/RE-012-node115-incoming/MANIFEST.sha256 src/net-utils/src/tcp/incoming.rs d574e9297e7d45fd15cebed15af86d1c1bc400f58ba85cada0393bb5134fed99 7d4570334b8fb622d16d27ef82e35334b9d9201add7632bd80530457735c1517
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.084s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 1.950s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_gossip_peer_status_report.py -v
+Ran 4 tests in 11.134s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_gossip_cache_static.py -v
+Ran 4 tests in 1.043s
+OK
+python3 -B -m unittest discover -s tests -p test_gossip_rpc_connections_local_state_115.py -v
+Ran 5 tests in 0.082s
+OK
+python3 -B -m unittest discover -s tests -p test_gossip_rpc_request_115.py -v
+Ran 10 tests in 5.735s
+OK
+python3 -B -m unittest discover -s tests -p test_transport_peer_count_115.py -v
+Ran 20 tests in 5.667s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_peer_115.py -v
+Ran 11 tests in 2.985s
+OK
+python3 -B -m unittest discover -s tests -p test_lu_unfold_state_115.py -v
+Ran 11 tests in 1.238s
+OK
+python3 -B -m unittest discover -s tests -p test_foundation_l1_map_byte_matches_115.py -v
+Ran 2 tests in 9.885s
+OK
+python3 -B -m unittest discover -s tests -p test_transport_runtime_logic_wave2_byte_matches_115.py -v
+Ran 2 tests in 11.186s
+OK
+python3 -B -m unittest discover -s tests -p test_transport_runtime_logic_wave3_byte_matches_115.py -v
+Ran 2 tests in 3.446s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 3 tests in 5.793s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+Ran 14 tests in 31.531s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+ValueError: Packet file digest mismatch: ../../../src/net-utils/src/tcp/incoming.rs
+Ran 12 tests in 28.216s
+FAILED (errors=1)
+make -k verify catalogue-check (before updating this log)
+    ~~~~~~~~^^^^^^
+  File "<repo>/tools/byte_progress.py", line 170, in evidence
+    require(path in pinned and digest(data) == pinned[path], 'Byte evidence digest changed: ' + path)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-restart/records.json
+make: *** [Makefile:32: catalogue-check] Error 1

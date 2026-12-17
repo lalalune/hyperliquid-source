@@ -1,0 +1,14 @@
+[package]
+name="ptguard"
+version="0.0.0"
+edition="2021"
+publish=false
+
+[dependencies]
+primitive-types={version="=0.12.2",features=["rustc-hex"]}
+tikv-jemallocator="=0.6.0"
+
+[profile.release]
+opt-level=3
+overflow-checks=true
+lto="thin"

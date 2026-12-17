@@ -1,0 +1,205 @@
+"""RE-010. Paired order operation construction at 0x22e9e93 on #115."""
+import argparse
+from collections import Counter
+from dataclasses import dataclass,replace
+import importlib.util
+import json
+from pathlib import Path
+import random
+import struct
+import subprocess
+import sys
+
+HERE=Path(__file__).resolve().parent
+SOURCE=HERE.parent/"RE-010-node115-exchange-spot-paired-scan"/"verify.py"
+spec=importlib.util.spec_from_file_location("co",SOURCE)
+co=importlib.util.module_from_spec(spec)
+sys.modules[spec.name]=co
+spec.loader.exec_module(co)
+p,x,ROOT,WORK,OUT=co.p,co.x,co.ROOT,co.WORK,co.WORK/"spot-paired-plan"
+require,digest,blob,put=co.require,co.digest,co.blob,co.put
+TARGET="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+require(TARGET==co.TARGET,"node #115")
+STATE,MAX,LIMIT,MAIN,VARIANTS=co.STATE,co.MAX,co.LIMIT,co.MAIN,co.VARIANTS
+UNIT=co.UNIT
+OPS={MAIN:0x2c22790,0x5af3990:0x55556a0,0x5af2180:0x55581e0}
+SLOTS={**co.SLOTS,0x64e4ed8:0x3c4b1a0}
+bu=co.av
+
+
+@dataclass(frozen=True)
+class Fixture(co.Fixture):
+    other_decimals:int=8
+    reduce:int=0
+    quote:int=0
+
+    def line(self):
+        return " ".join(map(str,[self.other_decimals,self.reduce,self.quote,self.client,self.user_zero,
+                                 self.restricted,self.paused,super().line()]))
+
+
+class End(Exception):
+    pass
+
+
+class Replay(co.Replay):
+    def __init__(self,image,patches=None):
+        super().__init__(image,patches)
+        self.real.add(0x3c4b1a0)
+        self.memory.statics.update(SLOTS)
+        self.calls.update({0x229a580:self.alloc,0x5ab74d0:self.alloc})
+
+    def setup(self,f):
+        super().setup(f)
+        other=(3,1)[f.asset]
+        self.memory.write(bu.META+0x158*other+0x49,1,f.other_decimals)
+        self.memory.write(bu.ROWS+0x31,1,f.reduce)
+        for k in (0,1):
+            put(self.memory,bu.PAIRS+32*k+8,f.quote)
+        if f.quote and self.memory.read(bu.PAIRS+32*f.asset,8)!=f.quote:
+            addr=co.COINS+(8 if f.layout&1 else 32)
+            if self.memory.read(addr,8)==0:
+                put(self.memory,addr,f.quote)
+
+    def report(self,c):
+        if c.regs[x.RDI]==4:
+            return bu.Replay.diagnostic(self,c)
+        return super().report(c)
+
+    def alloc(self,c):
+        n=c.regs[x.RDI]
+        if n==0xe8:
+            return super().alloc(c)
+        require(n in (16,32,0x98),f"operation allocation {n}")
+        c.regs[x.RAX]=self.ptr
+        self.ptr+=n
+
+    def step(self,row):
+        r,m=self.regs,self.memory
+        if row.va==self.entry:
+            self.setup(self.f)
+        if row.va==OPS[self.entry]:
+            require(r[x.RSI]==STATE and m.bytes_at(r[x.RDX],20)==self.user,"state/user")
+            require(m.bytes_at(r[x.RCX],96)==m.bytes_at(bu.EXTRA,96),"spot extras")
+            at,primary=r[x.R8],r[x.R9]
+            def order(ptr):
+                return [*[m.read(ptr+i,8) for i in (0,8)],m.read(ptr+16,1),m.read(ptr+25,1),
+                        m.read(ptr+32,8),m.read(ptr+40,8),m.read(ptr+48,1),m.read(ptr+49,1),
+                        m.bytes_at(ptr+51,16).hex() if m.read(ptr+50,1) else "-"]
+            def vector(ptr):
+                base,n=[m.read(ptr+i,8) for i in (8,16)]
+                require(n<=16,"operation vector")
+                return [n,*[m.read(base+k*8,8) for k in range(2*n)]]
+            tag=m.read(at,8)
+            active=[tag,*order(primary),m.read(at+0x90,8),*vector(at+0x78)]
+            if tag==1:
+                active.extend([*order(at)[1:],*vector(at+0x48),m.read(at+0x60,8),m.read(at+0x68,8),m.read(at+0x70,1)])
+            else:
+                require(tag in (2,3),"operation tag")
+            self.active=active
+            raise End
+        return x.Machine.step(self,row)
+
+    def probe(self,f,entry=MAIN):
+        self.real.update(OPS.values())
+        try:
+            bu.Replay.probe(self,f,entry)
+        except End:
+            pass
+        else:
+            status=self.memory.read(bu.RESULT,2)
+            require(status==0x155,f"conversion {status}")
+            self.active=[status]
+        return " ".join(map(str,[*self.active,self.reports,self.memory.read(STATE+0x2a8,1),self.present(),*self.diag]))
+
+
+def cases():
+    for f in list(co.cases())[:38]:
+        yield Fixture(**vars(f))
+    yield Fixture(ask=1,price=30_000_000,quote=2,client=0,reduce=1)
+    yield Fixture(other_decimals=2,decimals=5,asset=1,quote=2)
+    yield Fixture(missing=4,user_zero=1,paused=1)
+    yield Fixture(missing=3,restricted=1)
+    yield Fixture(missing=3,restricted=0)
+    for lots in (92_233_720_368,92_233_720_369):
+        for side in (0,1):
+            level=(UNIT-1,lots-1,1)
+            yield Fixture(ask=side,lots=lots,total=MAX,price=1,
+                          first=level if side else (),second=() if side else level)
+    yield Fixture(decimals=19,other_decimals=1)
+    yield Fixture(decimals=1,other_decimals=19)
+    yield Fixture(price=UNIT)
+    yield Fixture(tif=3,price=UNIT,asset=1,quote=2)
+    yield Fixture(tif=2,price=UNIT,asset=1,quote=2)
+    rng=random.Random(0x22e9e93)
+    pick=rng.choice
+    for row in list(co.cases())[38:]:
+        f=Fixture(**vars(row))
+        yield replace(f,quote=pick([0,2]),reduce=rng.getrandbits(1),other_decimals=pick([0,2,8,9,18,19]),
+             client=rng.getrandbits(1),paused=rng.getrandbits(1),user_zero=rng.getrandbits(1),
+             restricted=rng.getrandbits(1),price=pick([f.price]*5+[UNIT+1]))
+    for _ in range(300):
+        ask=rng.getrandbits(1)
+        yield Fixture(ask=ask,tif=pick([1,2,3]),price=pick([1,1000,20_000_000]) if ask else pick([90_000_000,UNIT,MAX]),
+             asset=rng.getrandbits(1),first=(30_000_000,1,2,50_000_000,7,8),
+             second=(62_000_000,5,6,59_000_000,1,1),decimals=pick([1,4,6,8]),other_decimals=pick([1,7,8]),
+             client=rng.getrandbits(1),reduce=rng.getrandbits(1),quote=pick([0,2]),own=rng.randrange(65536),
+             lots=rng.randrange(1,60),total=pick([MAX,900_000_000,2_000_000_000]),layout=rng.randrange(4))
+
+
+
+def target(image):
+    OUT.mkdir(exist_ok=True,parents=True)
+    tasks=list(cases())
+    inputs="".join(f.line()+"\n" for f in tasks).encode()
+    (OUT/"spot.inputs").write_bytes(inputs)
+    replay=Replay(image)
+    expected=[]
+    variants={}
+    for i,f in enumerate(tasks):
+        try:
+            expected.append(replay.probe(f))
+        except Exception:
+            print(i,f,[hex(k) for k in list(replay.cache)[-6:]])
+            raise
+    raw="".join(row+"\n" for row in expected).encode()
+    for entry in VARIANTS:
+        rows=expected if entry==MAIN else [replay.probe(f,entry) for f in tasks]
+        projected="".join(row+"\n" for row in rows).encode()
+        (OUT/f"spot-{entry:x}.target").write_bytes(projected)
+        variants[hex(entry)]=digest(projected)
+        for i,row in enumerate(rows):
+            require(row==expected[i],f"{entry:#x} {i}: {row} vs {expected[i]}")
+    (OUT/"spot.target").write_bytes(raw)
+    functions={}
+    for addr in sorted((replay.real & replay.cache.keys())|set(VARIANTS)):
+        start,end=image.exact_fde(addr)
+        functions[hex(addr)]=dict(end=hex(end),sha256=digest(blob(image,start,end-start)))
+    counts=Counter(row.split()[0] for row in expected)
+    print(hex(MAIN),len(tasks),"decisions",counts,flush=True)
+    return dict(sha256=TARGET,inputs=digest(inputs),functions=functions,steps=replay.steps,
+                cases=len(tasks),variants=variants,decisions=counts,outputs=digest(raw)),{"spot":expected}
+
+
+def compare(expected):
+    lib = WORK/"build/release"
+    subprocess.run(["cargo", "+1.95.0", "build", "--locked", "--offline", "--release", "-j3",
+                    "--manifest-path", "src/exchange/Cargo.toml", "--target-dir", lib.parent],
+                   cwd=ROOT, check=True)
+    binary = OUT/"compare"
+    subprocess.run(["rustc", "+1.95.0", "--edition=2021", "-O", "--extern",
+                    f"exchange={lib}/libexchange.rlib", "-L", f"dependency={lib}/deps",
+                    HERE/"compare.rs", "-o", binary], check=True)
+    return {name: run(binary,name,rows) for name,rows in expected.items()}
+
+
+def run(binary,name,expected):
+    actual = subprocess.check_output([binary,name],input=(OUT/f"{name}.inputs").read_bytes())
+    (OUT/f"{name}.rust").write_bytes(actual)
+    for i, (a, b) in enumerate(zip(actual.decode().splitlines(), expected, strict=True)):
+        require(a == b, f"case {i}: Rust {a}, target {b}")
+    return digest(actual)
+
+
+
+

@@ -1,0 +1,36 @@
+Offline RE-001 and RE-002, Foundation #3906
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU ar (GNU Binutils) 2.47
+python3 -B research/work-items/RE-001-node115-reserve-growth/rebuild.py work/grow-id/replay
+0x5c827a0 26___rust_alloc_error_handler 19 bytes, 223 placements tested
+0x141e251 5alloc18handle_alloc_error 19 bytes, 223 placements tested
+0x141e280 7raw_vec17capacity_overflow 29 bytes, 1 placements tested
+0x141e264 7raw_vec12handle_error 21 bytes, 1 placements tested
+0x5c9fd70 4unix14abort_internal 10 bytes, 92 placements tested
+0x5c9b050 7process5abort 9 bytes, 347 placements tested
+0x5c81140 5alloc8rust_oom0B5_ 44 bytes, 1 placements tested
+0x5c78370 26___rust_end_short_backtraceNCNvNtB6_5alloc8rust_oom0zEB6_ 9 bytes, 347 placements tested
+0x5c9af00 5alloc8rust_oom 26 bytes, 1 placements tested
+140/186 raw equal before, 186/186 after, 9 controls
+Reserve to finish_grow and both failure edges verified
+Both archives and the complete comparison report reproduced
+b11852885ff177b21f666066c88f031c6d7dbdab6106d65b55cb8a91a470b6d2  work/grow-id/replay/linked.bin
+06e3c116952ea9fc21731aeca9f90ad5ade292341824165e4d6c4fe036473556  work/grow-id/replay/unlinked.bin
+python3 -B research/work-items/RE-001-buffer-grow-963a10-115/verify.py
+instruction bytes checked in main.txt: 41
+ALL CHECKS PASSED
+python3 -B research/work-items/RE-001-alloc-boundary-63650-115/verify.py
+ALL CHECKS PASSED
+python3 -B tests/test_alloc_boundary_63650_115.py
+25 checks pass
+python3 -B -m pytest -q tests/test_buffer_grow_963a10_115.py
+.......................                                                  [100%]
+23 passed in 0.21s

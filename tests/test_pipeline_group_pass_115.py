@@ -135,6 +135,43 @@ def test_packet_records_match_model_windows():
         "0x5da9bad", "0x5f80365"]
 
 
+def test_wide_count_reads_as_signed_dword():
+    obj = fresh(2 ** 32 + 3, 1)
+    calls = obj.run()
+    assert obj.count == 3
+    assert obj.f30 == 3
+    assert [c[0] for c in calls] == [0, 1, 2]
+    assert obj.inline[0] == MARK
+    assert obj.inline[1] == ZERO and obj.inline[2] == ZERO
+    assert obj.inline[3] == MARK
+
+
+def test_negative_wide_count_reads_as_signed_dword():
+    obj = fresh(-2 ** 32 + 3, 3)
+    calls = obj.run()
+    assert obj.count == 3
+    assert len(calls) == 3
+
+
+def test_count_dword_all_ones_still_raises():
+    try:
+        fresh(2 ** 32 - 1, 0).run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("signed dword -1 count accepted")
+
+
+def test_bool_count_and_cursor_raise():
+    for bad in (fresh(True, 0), fresh(3, True)):
+        try:
+            bad.run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool count/cursor accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

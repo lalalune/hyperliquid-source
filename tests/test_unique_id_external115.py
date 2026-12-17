@@ -213,6 +213,27 @@ def test_bodies_match_census():
                                                end - 0x1000]
 
 
+def test_native_width_exactness():
+    for make in (lambda: m.bijective_hash2x64(True, 0, 0),
+                 lambda: m.bijective_hash2x64_model(0, 1.0, 0),
+                 lambda: m.to_external(0, 0, 0, 1.0),
+                 lambda: m.to_external(True, 0, 0, False),
+                 lambda: m.encode_unique_id_bytes(0, 0, True, True),
+                 lambda: m.decode_unique_id_bytes([0] * 16, False),
+                 lambda: m.decode_unique_id_bytes(b"\x00" * 16, "yes")):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    # w2 unread on the flag-clear arm; wide words/flag wrap.
+    assert m.to_external(1, 2, True, False)[2] is True
+    assert m.encode_unique_id_bytes((1 << 64) + 1, 2, True, 0x100) == \
+        m.encode_unique_id_bytes(1, 2, 0, False)
+    assert m.decode_unique_id_bytes(b"\x01" + b"\x00" * 15, 0x100)[0]
+
+
 def test_caller_sites_in_binary():
     binary = BINARY.read_bytes()
     # (call site, target) from callers.tsv; each site must hold E8

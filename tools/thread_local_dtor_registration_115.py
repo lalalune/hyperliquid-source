@@ -64,6 +64,25 @@ GOT_GROW_ONE = 0x64EC878
 GOT_KEY_DTOR_FN = 0x64FEDB0
 KEY_VAR = 0x64FEDA8
 DANGLING_PTR = 8  # Vec::new() dangling pointer for 8-aligned entries
+
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _count(value, name):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % name)
+    return value
+
+
+def _signed(value, name, bits=64):
+    value = _exact(value, name, (1 << bits) - 1)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
 GLOBAL_EPOCH_COUNTER = 0x6500050
 
 REGISTER_DTOR = 0x5CA0D20
@@ -132,7 +151,7 @@ class RunnerPanic(Exception):
 
 def grow_capacity(old_cap):
     """New capacity from the grow helper 0x5c8b980: max(4, 2 * old)."""
-    return max(4, 2 * old_cap)
+    return max(4, (2 * _exact(old_cap, "capacity")) & ((1 << 64) - 1))
 
 
 class KeyState:
@@ -146,16 +165,19 @@ class KeyState:
     def enable(self):
         """Create the key once (CAS-install); setspecific(key, 1) every time.
         Returns True when this call created the key."""
+        key = _exact(self.key, "pthread key", 0xFFFFFFFF)
+        calls = _count(self.setspecific_calls, "setspecific calls")
         created = False
-        if self.key == 0:
+        if key == 0:
             self.key = 1  # pthread_key_create; any non-zero key value
             created = True
-        self.setspecific_calls += 1
+        self.setspecific_calls = calls + 1
         return created
 
     def race_loser(self):
         """The losing side of the creation race deletes its spare key."""
-        self.spare_keys_deleted += 1
+        self.spare_keys_deleted = _count(
+            self.spare_keys_deleted, "spare keys deleted") + 1
 
 
 class DtorRegistry:
@@ -178,14 +200,32 @@ class DtorRegistry:
         """register_dtor 0x5ca0d20. With the libc impl present, dispatches
         to it and returns the (dtor, t, dso_handle) it would be called
         with; otherwise runs the pthread-key fallback."""
+        if type(impl_present) is not bool:
+            impl_present = _exact(impl_present, "impl flag", 0xFF) != 0
         if impl_present:
             return ("fast-path", dtor, t, DSO_HANDLE_SLOT)
-        if self.guard != 0:
-            raise RegistrationPanic(f"guard is {self.guard}, registration refused")
+        # The guard panic is the native first failure: it fires
+        # before capacity/count/key exactness is read. Then every
+        # field the slow path touches -- capacity, the entry
+        # count (entries must be the exact list the count slot
+        # mirrors, never past capacity), and the pthread key --
+        # validates before guard is poisoned to -1.
+        guard = _signed(self.guard, "guard")
+        if guard != 0:
+            raise RegistrationPanic(f"guard is {guard}, registration refused")
+        capacity = _exact(self.capacity, "capacity")
+        if type(self.entries) is not list:
+            raise ValueError("entries must be the exact entry list")
+        count = _count(len(self.entries), "count")
+        if count > capacity:
+            raise ValueError("count past capacity")
+        _exact(self.key.key, "pthread key", 0xFFFFFFFF)
+        _count(self.key.setspecific_calls, "setspecific calls")
+        _count(self.key.spare_keys_deleted, "spare keys deleted")
         self.guard = -1
         self.key.enable()
-        if self.count == self.capacity:
-            self.capacity = grow_capacity(self.capacity)
+        if count == capacity:
+            self.capacity = grow_capacity(capacity)
             self.freed = False
         self.entries.append((t, dtor))
         self.guard = 0
@@ -194,8 +234,17 @@ class DtorRegistry:
     def run_dtors(self):
         """dtor_runner 0x5ca53f0: drain LIFO, free the array, reset the
         slots. Returns the list of (dtor, t) calls in the order made."""
-        if self.guard != 0:
-            raise RunnerPanic(f"guard is {self.guard} at runner entry")
+        guard = _signed(self.guard, "guard")
+        if guard != 0:
+            raise RunnerPanic(f"guard is {guard} at runner entry")
+        # Every entry validates before the first pop, so a
+        # malformed entry cannot half-drain the registry.
+        if type(self.entries) is not list:
+            raise ValueError("entries must be the exact entry list")
+        for entry in self.entries:
+            if type(entry) is not tuple or len(entry) != 2 \
+                    or not callable(entry[1]):
+                raise ValueError("entry must be a (t, dtor) pair")
         calls = []
         while self.entries:
             t, dtor = self.entries.pop()
@@ -204,7 +253,7 @@ class DtorRegistry:
         self.freed = True
         self.capacity = 0
         self.vec_ptr = DANGLING_PTR
-        self.guard += 1
+        self.guard = _signed(guard + 1, "guard")
         return calls
 
 
@@ -216,7 +265,7 @@ class GuardObject:
     def __init__(self, epoch):
         self.refcount = 1  # +0x00
         self.second = 1  # +0x08
-        self.epoch = epoch  # +0x10, from the global counter 0x6500050
+        self.epoch = _exact(epoch, "epoch")  # +0x10, global counter
         self.string_first_byte = 0  # +0x18
         self.callback = None  # +0x20
         self.extra = 0  # +0x28
@@ -226,21 +275,25 @@ class GuardObject:
     def alloc(cls, epoch_counter):
         """guard_alloc 0x5c9d1f0: malloc(0x30), epoch from the global
         counter, key::enable, guard+0x10 stored at %fs:-0x428."""
-        epoch_counter[0] += 1
+        epoch_counter[0] = (_exact(epoch_counter[0], "epoch counter")
+                            + 1) & ((1 << 64) - 1)
         return cls(epoch_counter[0])
 
     def use(self):
         """guard_use 0x5ca44a0: lock incq (*guard)."""
-        self.refcount += 1
+        self.refcount = (_exact(self.refcount, "refcount") + 1) \
+            & ((1 << 64) - 1)
 
     def free(self):
         """guard_free 0x5c98b40: clear the string's first byte, invoke the
         callback at +0x20 if non-null, lock decq guard+0x08."""
+        second = _exact(self.second, "second count")
+        _byte = _exact(self.string_first_byte, "string first byte", 0xFF)
         self.string_first_byte = 0
         if self.callback is not None:
             self.callback_calls.append(self.callback)
             self.callback()
-        self.second -= 1
+        self.second = (second - 1) & ((1 << 64) - 1)
 
 
 class TlsObject:
@@ -249,10 +302,10 @@ class TlsObject:
     object. Field offsets are the ones the destructor bodies use."""
 
     def __init__(self, state_offset, discriminant=0, refcount=1):
-        self.state_offset = state_offset
+        self.state_offset = _signed(state_offset, "state offset")
         self.state = 0  # the state byte, 0 = live, 1 = registered, 2 = dropped
-        self.discriminant = discriminant  # the qword at +0x08
-        self.refcount = refcount  # the Arc-like count the dtor decrements
+        self.discriminant = _exact(discriminant, "discriminant")
+        self.refcount = _exact(refcount, "refcount")
         self.dropped_via = None
         self.dropped = False
 
@@ -264,19 +317,25 @@ class TlsObject:
         then by the discriminant at +0x08 (2 = already dropped, return;
         0 -> drop_a, 1 -> drop_b) decrement the refcount at +0x10 and
         call the drop helper when it hits 0."""
+        discriminant = _exact(self.discriminant, "discriminant")
+        if discriminant not in (0, 1, 2):
+            raise ValueError("discriminant must be 0, 1 or 2")
+        refcount = _exact(self.refcount, "refcount")
         self.mark_dropped()
-        if self.discriminant == 2:
+        if discriminant == 2:
             return None
-        self.refcount -= 1
+        self.refcount = (refcount - 1) & ((1 << 64) - 1)
         if self.refcount == 0:
             self.dropped = True
-            self.dropped_via = drop_a if self.discriminant == 0 else drop_b
+            self.dropped_via = drop_a if discriminant == 0 else drop_b
             return self.dropped_via
         return None
 
     def slice_drop(self, count, elem_size=0x38):
         """The +0x20 slice-drop shape: mark +0x20 = 2, drop count
         elements of elem_size bytes starting at +0x10."""
+        count = _exact(count, "slice count")
+        elem_size = _exact(elem_size, "element size")
         self.mark_dropped()
         self.dropped = True
         self.dropped_via = ("slice", count, elem_size)
@@ -286,10 +345,12 @@ class TlsObject:
         """The +0x08 inner-counter shape: old state must be 1, else
         panic; decrement the inner counter at +0x820 and invoke the
         callback at +0x818 when it hits 0."""
-        if self.state != 1:
-            raise RegistrationPanic(f"inner-counter dtor with state {self.state}, want 1")
+        state = _exact(self.state, "state byte", 0xFF)
+        counter = _exact(inner_counter[0], "inner counter")
+        if state != 1:
+            raise RegistrationPanic(f"inner-counter dtor with state {state}, want 1")
         self.mark_dropped()
-        inner_counter[0] -= 1
+        inner_counter[0] = (counter - 1) & ((1 << 64) - 1)
         if inner_counter[0] == 0 and callback is not None:
             callback()
             return True

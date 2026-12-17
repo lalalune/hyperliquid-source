@@ -94,9 +94,150 @@
  },
  "cleanup_callee": {
   "argument": "the value slot pointer held in r15 (env +0x10 on the value arms)",
+  "body": "On tag 3 at slot +0x78, decrement the qword behind slot +0x10, invoke the flag-selected destructor on zero, then release slot +0x18. Other tags return immediately.",
   "call_site": "0x5a2f647 (a cleanup pad)",
   "callee": "0x5a55e70",
   "fde": "0x5a55e70..0x5a55ee2"
+ },
+ "exceptions": {
+  "0x5a2f550": {
+   "fde": "0x13a1d3c",
+   "lsda": "0x3e3e50",
+   "raw": "ff9b31012b4b08f101007d17cb0100980105df01009d01350000d20105d90101d7011d0000f401088b0201fc011500007f000000",
+   "rows": [
+    {
+     "action": 0,
+     "end": "0x5a2f5a3",
+     "landing": "0x5a2f641",
+     "raw": "4b08f10100",
+     "sites": [
+      "0x5a2f59e"
+     ],
+     "start": "0x5a2f59b"
+    },
+    {
+     "action": 0,
+     "end": "0x5a2f5e4",
+     "landing": "0x5a2f61b",
+     "raw": "7d17cb0100",
+     "sites": [
+      "0x5a2f5cd",
+      "0x5a2f5de"
+     ],
+     "start": "0x5a2f5cd"
+    },
+    {
+     "action": 0,
+     "end": "0x5a2f5ed",
+     "landing": "0x5a2f62f",
+     "raw": "980105df0100",
+     "sites": [
+      "0x5a2f5e8"
+     ],
+     "start": "0x5a2f5e8"
+    },
+    {
+     "action": 0,
+     "end": "0x5a2f622",
+     "landing": null,
+     "raw": "9d01350000",
+     "sites": [
+      "0x5a2f608",
+      "0x5a2f615"
+     ],
+     "start": "0x5a2f5ed"
+    },
+    {
+     "action": 1,
+     "end": "0x5a2f627",
+     "landing": "0x5a2f629",
+     "raw": "d20105d90101",
+     "sites": [
+      "0x5a2f622"
+     ],
+     "start": "0x5a2f622"
+    },
+    {
+     "action": 0,
+     "end": "0x5a2f644",
+     "landing": null,
+     "raw": "d7011d0000",
+     "sites": [
+      "0x5a2f629",
+      "0x5a2f63c"
+     ],
+     "start": "0x5a2f627"
+    },
+    {
+     "action": 1,
+     "end": "0x5a2f64c",
+     "landing": "0x5a2f65b",
+     "raw": "f401088b0201",
+     "sites": [
+      "0x5a2f647"
+     ],
+     "start": "0x5a2f644"
+    },
+    {
+     "action": 0,
+     "end": "0x5a2f661",
+     "landing": null,
+     "raw": "fc01150000",
+     "sites": [
+      "0x5a2f656",
+      "0x5a2f65b"
+     ],
+     "start": "0x5a2f64c"
+    }
+   ]
+  },
+  "0x5a55e70": {
+   "fde": "0x13a887c",
+   "lsda": "0x3e774c",
+   "raw": "ff9b150110231f5500421d00005f056c01640e00007f0000",
+   "rows": [
+    {
+     "action": 0,
+     "end": "0x5a55eb2",
+     "landing": "0x5a55ec5",
+     "raw": "231f5500",
+     "sites": [
+      "0x5a55e93",
+      "0x5a55eac"
+     ],
+     "start": "0x5a55e93"
+    },
+    {
+     "action": 0,
+     "end": "0x5a55ecf",
+     "landing": null,
+     "raw": "421d0000",
+     "sites": [],
+     "start": "0x5a55eb2"
+    },
+    {
+     "action": 1,
+     "end": "0x5a55ed4",
+     "landing": "0x5a55edc",
+     "raw": "5f056c01",
+     "sites": [
+      "0x5a55ecf"
+     ],
+     "start": "0x5a55ecf"
+    },
+    {
+     "action": 0,
+     "end": "0x5a55ee2",
+     "landing": null,
+     "raw": "640e0000",
+     "sites": [
+      "0x5a55ed7",
+      "0x5a55edc"
+     ],
+     "start": "0x5a55ed4"
+    }
+   ]
+  }
  },
  "fields": {
   "arc": "env +0x20 (pointer to a counter cell)",
@@ -173,16 +314,15 @@
  "not_claimed": [
   "what the environment object, its value, or its owner denotes in the source",
   "the helper's arithmetic (0x5a2f760): only its call contract, its entry read of the tag byte and its three tag-byte store sites are pinned",
-  "the release routine's internals (0x5a52490) and the cleanup callee's internals (0x5a55e70): shipped as excerpts, cited by contract",
-  "which cleanup pad serves which call site: the pads are described in address order; the FDE call-site (LSDA) table is not decoded in this packet",
+  "the internals of the shared release at 0x5a52490 and the two reference-count destructors",
   "the meaning of the forwarded second argument and of the global cell's relocated value 0x4326c1",
-  "behaviour for a state byte above 3, a null environment, a null counted-field pointer on the release arm, or a counter that underflows",
+  "behaviour for a state byte above 3, a null environment, or a null counted-field pointer on the release arm",
   "the sibling gate 0x5a52790, which the same ten caller FDEs also call: a separate routine, not part of this packet"
  ],
  "pads": [
   {
    "body": "keep the exception in r14, release field +0x28 via 0x5a52490, continue at 0x5a2f64c",
-   "range": "0x5a2f61b..0x5a2f627"
+   "range": "0x5a2f61b..0x5a2f629"
   },
   {
    "body": "call the cleanup-panic routine via GOT slot 0x64df4c0 (noreturn)",
@@ -231,8 +371,8 @@
  },
  "states": {
   "0": "copy value +0x0 to +0x8; if the value compares equal to 0.0 under ucomisd (ordered), store state 1 and return 0; otherwise (nonzero or NaN) store the value at +0x10, clear the tag, and enter the helper arm",
-  "1": "call the completion resume guard with the global cell; the guard does not return; the cleanup pad releases field +0x28, stores state 2 and resumes the unwind",
-  "2": "call the panicking resume guard first, then the same cleanup and resume as state 1",
+  "1": "call the completion resume guard with the global cell. No local landing pad or state store.",
+  "2": "call the panicking resume guard with the global cell. No local landing pad or state store.",
   "3": "enter the helper arm directly: no copy, no tag clear",
   "helper_arm": "call the helper with env +0x10 and the forwarded second argument; true stores state 3 and returns 1; false releases the counted field and field +0x28 only when the tag byte is 3 after the helper returns, then stores state 1 and returns 0"
  },

@@ -1,0 +1,57 @@
+043140db1f03cf49f10d462436a5f385ad28abb3
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-010-node115-single-key-handlers/verify.py --deps work/re010-identity/htarget/release/deps
+ 7 dex_value  0x2c0da60 -> 0x283b2e0  raw 1179/1245, non-relocation 1177/1177
+13 dex_value  0x2c07730 -> 0x273f660  raw 1179/1245, non-relocation 1177/1177
+42 dex_value  0x2c0df40 -> 0x283cf80  raw 1179/1245, non-relocation 1177/1177
+44 dex_value  0x2c0ab50 -> 0x283c6b0  raw 1179/1245, non-relocation 1177/1177
+48 dex_value  0x2c1e440 -> 0x246cd10  raw 1181/1245, non-relocation 1177/1177
+51 dex_value  0x2c1b7d0 -> 0x23989e0  raw 1181/1245, non-relocation 1177/1177
+10 dex_ref    0x2c18c40 -> 0x262aa00  raw 1149/1213, non-relocation 1145/1145
+32 dex_ref    0x2c057b0 -> 0x23994a0  raw 1147/1213, non-relocation 1145/1145
+59 dex_ref    0x2c139b0 -> 0x239d920  raw 1149/1213, non-relocation 1145/1145
+79 outcome    0x2c19f20 -> 0x283b5b0  raw 1166/1230, non-relocation 1162/1162
+88 outcome    0x2c108a0 -> 0x2668210  raw 1166/1230, non-relocation 1162/1162
+11 matched bodies {'bytes': 13569, 'raw_equal_bytes': 12855, 'non_relocation_bytes': 12821, 'relocation_bytes': 748}
+$ python3 research/work-items/RE-010-node115-single-key-handlers/verify.py --deps work/re010-dispatch/probe-1/release/deps
+ 7 dex_value  0x2c0da60 -> 0x283b2e0  raw 1179/1245, non-relocation 1177/1177
+13 dex_value  0x2c07730 -> 0x273f660  raw 1179/1245, non-relocation 1177/1177
+42 dex_value  0x2c0df40 -> 0x283cf80  raw 1179/1245, non-relocation 1177/1177
+44 dex_value  0x2c0ab50 -> 0x283c6b0  raw 1179/1245, non-relocation 1177/1177
+48 dex_value  0x2c1e440 -> 0x246cd10  raw 1181/1245, non-relocation 1177/1177
+51 dex_value  0x2c1b7d0 -> 0x23989e0  raw 1181/1245, non-relocation 1177/1177
+10 dex_ref    0x2c18c40 -> 0x262aa00  raw 1149/1213, non-relocation 1145/1145
+32 dex_ref    0x2c057b0 -> 0x23994a0  raw 1147/1213, non-relocation 1145/1145
+59 dex_ref    0x2c139b0 -> 0x239d920  raw 1149/1213, non-relocation 1145/1145
+79 outcome    0x2c19f20 -> 0x283b5b0  raw 1166/1230, non-relocation 1162/1162
+88 outcome    0x2c108a0 -> 0x2668210  raw 1166/1230, non-relocation 1162/1162
+11 matched bodies {'bytes': 13569, 'raw_equal_bytes': 12855, 'non_relocation_bytes': 12821, 'relocation_bytes': 748}
+$ python3 -m unittest -v tests.test_action_dispatch_single_key_115
+test_call_and_frame_corruption (tests.test_action_dispatch_single_key_115.SingleKeyHandlers.test_call_and_frame_corruption) ... ok
+test_registered_bodies_and_bindings (tests.test_action_dispatch_single_key_115.SingleKeyHandlers.test_registered_bodies_and_bindings) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.278s
+
+OK
+ 7 dex_value  0x2c0da60 -> 0x283b2e0  raw 1179/1245, non-relocation 1177/1177
+13 dex_value  0x2c07730 -> 0x273f660  raw 1179/1245, non-relocation 1177/1177
+42 dex_value  0x2c0df40 -> 0x283cf80  raw 1179/1245, non-relocation 1177/1177
+44 dex_value  0x2c0ab50 -> 0x283c6b0  raw 1179/1245, non-relocation 1177/1177
+48 dex_value  0x2c1e440 -> 0x246cd10  raw 1181/1245, non-relocation 1177/1177
+51 dex_value  0x2c1b7d0 -> 0x23989e0  raw 1181/1245, non-relocation 1177/1177
+10 dex_ref    0x2c18c40 -> 0x262aa00  raw 1149/1213, non-relocation 1145/1145
+32 dex_ref    0x2c057b0 -> 0x23994a0  raw 1147/1213, non-relocation 1145/1145
+59 dex_ref    0x2c139b0 -> 0x239d920  raw 1149/1213, non-relocation 1145/1145
+79 outcome    0x2c19f20 -> 0x283b5b0  raw 1166/1230, non-relocation 1162/1162
+88 outcome    0x2c108a0 -> 0x2668210  raw 1166/1230, non-relocation 1162/1162
+11 matched bodies {'bytes': 13569, 'raw_equal_bytes': 12855, 'non_relocation_bytes': 12821, 'relocation_bytes': 748}

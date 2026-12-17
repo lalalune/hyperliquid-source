@@ -44,6 +44,11 @@ def _decode_uleb128(data):
 
 
 def test_uleb128_width_boundaries():
+    # The leaf receives a dword in ESI even though the slice length
+    # stored beside the pointer is a qword.
+    assert uleb128(1 << 32) == b"\x00"
+    assert uleb128(-1) == b"\xff\xff\xff\xff\x0f"
+    assert uleb128((1 << 32) + 128) == b"\x80\x01"
     assert uleb128(0x7F) == b"\x7f"
     assert uleb128(0x80) == b"\x80\x01"
     assert uleb128(0x3FFF) == b"\xff\x7f"
@@ -257,6 +262,69 @@ def test_end_to_end_first_mismatch_handler():
 def test_zero_out_record_shape():
     assert zero_out_record() == {"u32": 0, "u16": 0, "qword": 0}
     assert caller_out_copy(zero_out_record()) == (0, 0)
+
+
+def test_negative_pair_length_rejected():
+    # A present pair's length is a qword and cannot be negative.
+    # Before the guard, length=-1 counted as present (nonzero),
+    # passed the exceeds-data check and reached uleb128(-1),
+    # whose shift loop never terminates on a negative value.
+    for pairs in (((b"AB", -1),), ((b"A", 1), (b"BC", -1)),
+                  ((b"A", 1), None, (b"BC", -2))):
+        try:
+            build_message(0, *pairs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("negative pair length accepted")
+
+
+
+def test_native_width_exactness():
+    from array import array
+    # A float tag 5.0 used to match TAG_MASK[5] by equality; bool /
+    # float limit, flag and counter spellings refuse, with the
+    # throttle counter untouched on refusal.
+    for make in (lambda: gate(_obj(), 5.0),
+                 lambda: gate(_obj(limit8=True), 5),
+                 lambda: gate(_obj(flags18=1.0), 5),
+                 lambda: gate(_obj(limit10=True), 5),
+                 lambda: uleb128(True),
+                 lambda: build_message(True, (b"AB", 2)),
+                 lambda: build_message(0, (b"AB", True)),
+                 lambda: build_message(0, ([65, 66], 2)),
+                 lambda: frame(True, 5, b"m"),
+                 lambda: frame(0, 5.0, b"m"),
+                 lambda: frame(0, 5, [109]),
+                 lambda: caller_out_copy({"u32": True, "u16": 0})):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed spelling accepted")
+    obj = _obj(limit10=3)
+    obj.counter30 = True
+    try:
+        gate(obj, 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool counter accepted")
+    assert obj.counter30 is True
+    # Wide values wrap at native width; memoryview pair data and
+    # message bytes are measured in underlying bytes.
+    assert gate(_obj(flags18=0, limit10=1), 0x100 + 5) is True
+    words = array("H")
+    words.frombytes(b"ABCD")
+    msg = build_message((1 << 32) + 7, (memoryview(words), 4))
+    assert msg[8:12] == struct.pack("<I", 7) and msg.endswith(b"ABCD")
+    framed = frame((1 << 64) + 3, 0x100 + 5, memoryview(words))
+    assert framed[:8] == struct.pack("<Q", 3) and framed[8] == 5
+    assert framed.endswith(b"ABCD")
+    # An absent pair's data stays unread.
+    assert build_message(0, (b"A", 1), ([1, 2], 0)) == \
+        build_message(0, (b"A", 1))
 
 
 if __name__ == "__main__":

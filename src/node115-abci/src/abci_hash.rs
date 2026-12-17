@@ -6,6 +6,9 @@
 //! - `RE-017-abci-root-tree-115`: 59-slot root capture, MessagePack array/u64/0xd9-hex encoding
 //! - `RE-009-node115-root-digest-selector` / `RE-009-node115-root-digest-cell-writer`
 
+pub mod compact_exchange;
+pub mod qword_ring;
+
 pub use node115_abci_blake3::{
     Blake3Hasher, IV as BLAKE3_IV, blake3_hash, compute_leaf_root, compute_preimage_root,
 };
@@ -26,6 +29,9 @@ pub enum ReductionNode {
     Nested(Vec<ReductionRow>),
 }
 
+/// The #115 row drops at 0x2312020 and 0x5b26420 read the node tag at
+/// +8 and advance by 48 bytes. Keep the index before the child.
+#[repr(C)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReductionRow {
     pub index: u64,
@@ -97,14 +103,63 @@ fn push_u64(out: &mut Vec<u8>, value: u64) {
     }
 }
 
-fn push_leaf_hex(out: &mut Vec<u8>, digest: &[u8; 32]) {
-    // MessagePack str8 (0xd9), length 66 (0x42): "0x" + 64 lowercase hex chars.
-    out.push(0xd9);
-    out.push(0x42);
+fn push_digest_hex(out: &mut Vec<u8>, digest: &[u8; 32]) {
     out.extend_from_slice(b"0x");
     for &b in digest {
         out.push(HEX_LOWER[(b >> 4) as usize]);
         out.push(HEX_LOWER[(b & 0x0f) as usize]);
+    }
+}
+
+fn push_leaf_hex(out: &mut Vec<u8>, digest: &[u8; 32]) {
+    out.extend_from_slice(&[0xd9, 0x42]); // MessagePack str8, length 66.
+    push_digest_hex(out, digest);
+}
+
+/// Raw ABCI hash sink record at 0x548dbcb..0x548dbf9. The digest and
+/// capture belong to the same height. The writer never substitutes the
+/// linked L1 hash or the quorum reference for this digest.
+pub struct AbciHashRecord<'a> {
+    pub height: u64,
+    pub digest: [u8; 32],
+    pub tree: &'a ReductionNode,
+}
+
+impl AbciHashRecord<'_> {
+    /// One compact JSON line, in the field order at 0x537d5e0.
+    pub fn json_line(&self) -> String {
+        use std::io::Write;
+
+        fn quoted_digest(out: &mut Vec<u8>, digest: &[u8; 32]) {
+            out.push(b'"');
+            push_digest_hex(out, digest);
+            out.push(b'"');
+        }
+        fn push_tree(out: &mut Vec<u8>, tree: &ReductionNode) {
+            match tree {
+                ReductionNode::Leaf(digest) => quoted_digest(out, digest),
+                ReductionNode::Nested(rows) => {
+                    out.push(b'[');
+                    for (position, row) in rows.iter().enumerate() {
+                        if position != 0 {
+                            out.push(b',');
+                        }
+                        write!(out, "[{},", row.index).unwrap();
+                        push_tree(out, &row.value);
+                        out.push(b']');
+                    }
+                    out.push(b']');
+                }
+            }
+        }
+
+        let mut line = Vec::new();
+        write!(line, r#"{{"height":{},"abci_digest":"#, self.height).unwrap();
+        quoted_digest(&mut line, &self.digest);
+        line.extend_from_slice(br#","exchange_abci_hash":"#);
+        push_tree(&mut line, self.tree);
+        line.extend_from_slice(b"}\n");
+        String::from_utf8(line).expect("ABCI hash lines contain only ASCII")
     }
 }
 

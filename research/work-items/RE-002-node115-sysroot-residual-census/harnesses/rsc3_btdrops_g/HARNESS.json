@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_btdrops_g",
+ "bin_crate": "hl_rsc3_btdrops_g_bin",
+ "harness_crates": [
+  "hl_rsc3_btdrops_g_lib",
+  "hl_rsc3_btdrops_g_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_btdrops_g_bin",
+ "description": "btdrops probe: VecDeque<T>::insert/insert_mut and drop glue for T a std tuple of a tagged-enum prefix and BTreeMap-or-Vec capacity-niche enums, one inner map type per T, IntoIter::next referenced so dying_next stays out of line; default codegen-units.",
+ "build_minutes": 3
+}

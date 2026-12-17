@@ -1,0 +1,33 @@
+RE-008, node #115. Independent offline Rust builds and static ELF comparison
+$ git rev-parse HEAD
+043140db1f03cf49f10d462436a5f385ad28abb3
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B -c "import capstone, sys; print(sys.version, capstone.__version__)"
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-blob-reader/replay_blob.py
+    Finished `release` profile [optimized] target(s) in 0.92s
+
+running 3 tests
+test cases::every_prefix_and_budget ... 24448 attachment prefix/limit cases
+ok
+test cases::payload_bypasses_byte_callback ... ok
+test cases::raw_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5824b60 raw 236/249, 4 RELAs, full layout equal
+PASS two caller edges, registered children, GOT, memcpy and corruption controls
+Nested only. Local u64 still 226/229 bytes.
+$ sha256sum research/work-items/RE-008-node115-consensus-blob-reader/bodies.bin research/work-items/RE-008-node115-consensus-blob-reader/records.json
+42049adfda8b485bf72ab9fb25d829e68555572c20f5103c698617a97f238086  research/work-items/RE-008-node115-consensus-blob-reader/bodies.bin
+c1eeaf446695bacc0dbb99c44e573ce5fa6e7cb2f50f704fb7dfd740c00efef5  research/work-items/RE-008-node115-consensus-blob-reader/records.json

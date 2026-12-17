@@ -342,3 +342,49 @@ def test_bucket_spread():
 def test_convert_threshold_clamped_to_three():
     rep = _rep(convert_threshold=1)
     assert rep.convert_threshold == 3
+
+
+def test_native_width_exactness():
+    for make in (lambda: hash64("abc"),
+                 lambda: hash64([1, 2]),
+                 lambda: encode_varint32(True),
+                 lambda: decode_varint32(b"\x01", start=-1),
+                 lambda: decode_varint32(b"\x01", limit=True),
+                 lambda: hex_encode(b"\xab", uppercase=1.0),
+                 lambda: Record("key"),
+                 lambda: HashLinkListRep(bucket_count=True),
+                 lambda: HashLinkListRep(bucket_count=0),
+                 lambda: CountNode(None, count=1.0)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    assert hex_encode(b"\xab", uppercase=0x100) == b"\xab"
+    assert encode_varint32((1 << 32) + 1) == encode_varint32(1)
+    # Transform length range, stored-field re-reads, signed wrap.
+    for bad_len in (99,):
+        rep = HashLinkListRep(
+            4, terminal=lambda pair, n=bad_len: (b"abc", n))
+        try:
+            rep.insert(Record(b"abc"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad transformed length accepted")
+    rep = HashLinkListRep(4, terminal=identity_transform)
+    rep.bucket_count = True
+    try:
+        rep.insert(Record(b"abc"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool stored bucket_count accepted")
+    assert HashLinkListRep(4, log_threshold=1 << 100).log_threshold == 0
+    # Negative tlen (short key past canonical hops) hashes the
+    # empty prefix, not all-but-the-last byte.
+    rep = HashLinkListRep(4, terminal=lambda pair: (b"1234567", -1))
+    bucket, prefix = rep._bucket_index(b"1234567")
+    assert prefix == b""
+    assert bucket == ((4 * hash64(b"")) >> 64) & MASK

@@ -1,0 +1,1138 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate_sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+  "core_sha256": "ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2",
+  "std_census_sha256": "08f67f5d5e55e50093f766f87a4ff858e8e9e589841c0fb3ed06578a7feccc5c",
+  "censuses": {
+    "vendor-overflow-census": [
+      "2efba3065019b95e3dcea353d1312c2bd3daaea58cd527f6ee199dcd6f0cbd50",
+      "node115-ovf-vendor-",
+      [
+        235,
+        236
+      ]
+    ],
+    "thinlto-wave3-census": [
+      "b9807f834400a7801500bced0129b341b8973e7feb388a674678b7d5e28f0f63",
+      "node115-w3-thinlto-vendored-crates-",
+      [
+        421
+      ]
+    ],
+    "rust-tls-runtime-census": [
+      "ccda589f038e871131cd0f7f37080eefa53fd8a476fd876477ec6aea4c50b1d9",
+      "node115-rust-tls-rt-vendored-crates-",
+      [
+        299
+      ]
+    ]
+  },
+  "single_unit_decimal_sizes": [
+    697,
+    728
+  ],
+  "code_bytes": 3226,
+  "code_sha256": "41eab7fbae05c1b6cd8729625af204eca4421b31206614d3568f8af5c0a183a2",
+  "text_layout": {
+    "start": 97575072,
+    "end": 97578336,
+    "bytes": 3264,
+    "padding": 38,
+    "sha256": "2539124a013c9443d9fe3245a215b7cf723cf1c7da3f5d66559e0baf88b1de58"
+  },
+  "constants": {
+    "start": 9767680,
+    "bytes": 17152,
+    "sha256": "1eee6b36c8fe2e172970e29da93b9d06824b4d5bce4aef4da5daeae86bd57b9f"
+  },
+  "source_placement_fields": [
+    "offset",
+    "ELF relocation type",
+    "symbol or section",
+    "destination VA",
+    "addend"
+  ],
+  "helpers": {
+    "panic_fmt": 23596672,
+    "panic_fmt_got": 105772728,
+    "helpers": [
+      {
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+        "literal": 4647645,
+        "got": 105772320,
+        "target": 23600544,
+        "sha256": "e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54"
+      },
+      {
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+        "literal": 4647673,
+        "got": 105773168,
+        "target": 23600576,
+        "sha256": "488afecb60b49b1c2deb8ae50f0b3b7aa71773ba4cdf26c6d9a5ab92f97e89a1"
+      },
+      {
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+        "literal": 4647706,
+        "got": 105775296,
+        "target": 23600608,
+        "sha256": "c72af79af1957b0e1ed85866a1f025f0cc52c30548eefbd2f259c564f85613d6"
+      },
+      {
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow",
+        "literal": 4647737,
+        "got": 105773120,
+        "target": 23600640,
+        "sha256": "0d914cc41f27f8041200ff5f9abb9433dcabdb9e27c4bf58c012ac0a3c06e87b"
+      },
+      {
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+        "literal": 4647772,
+        "got": 105777184,
+        "target": 23600672,
+        "sha256": "150d9516c092003a3ca82738654400802f844e63951d3375fa2b0a5c0f9977c5"
+      },
+      {
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+        "literal": 4647808,
+        "got": 105773128,
+        "target": 23600704,
+        "sha256": "8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b"
+      }
+    ]
+  },
+  "locations": {
+    "first": 105676608,
+    "end": 105677208,
+    "entries": [
+      {
+        "section": 19,
+        "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/bit.rs",
+        "line": 517,
+        "column": 1,
+        "candidates": [
+          105640184,
+          105676608
+        ]
+      },
+      {
+        "section": 21,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 483,
+        "column": 17,
+        "candidates": [
+          105676632
+        ]
+      },
+      {
+        "section": 23,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 488,
+        "column": 53,
+        "candidates": [
+          105676656
+        ]
+      },
+      {
+        "section": 25,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1387,
+        "column": 36,
+        "candidates": [
+          105676680
+        ]
+      },
+      {
+        "section": 27,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1387,
+        "column": 24,
+        "candidates": [
+          105676704
+        ]
+      },
+      {
+        "section": 29,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1435,
+        "column": 9,
+        "candidates": [
+          105676728
+        ]
+      },
+      {
+        "section": 31,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1436,
+        "column": 68,
+        "candidates": [
+          105676752
+        ]
+      },
+      {
+        "section": 33,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1437,
+        "column": 30,
+        "candidates": [
+          105676776
+        ]
+      },
+      {
+        "section": 35,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1437,
+        "column": 44,
+        "candidates": [
+          105676800
+        ]
+      },
+      {
+        "section": 37,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1482,
+        "column": 61,
+        "candidates": [
+          105676824
+        ]
+      },
+      {
+        "section": 39,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1488,
+        "column": 33,
+        "candidates": [
+          105676848
+        ]
+      },
+      {
+        "section": 41,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1488,
+        "column": 20,
+        "candidates": [
+          105676872
+        ]
+      },
+      {
+        "section": 44,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1297,
+        "column": 21,
+        "candidates": [
+          105676896
+        ]
+      },
+      {
+        "section": 52,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1549,
+        "column": 13,
+        "candidates": [
+          105676920
+        ]
+      },
+      {
+        "section": 54,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1552,
+        "column": 13,
+        "candidates": [
+          105676944
+        ]
+      },
+      {
+        "section": 56,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1553,
+        "column": 13,
+        "candidates": [
+          105676968
+        ]
+      },
+      {
+        "section": 58,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1573,
+        "column": 23,
+        "candidates": [
+          105676992
+        ]
+      },
+      {
+        "section": 60,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1575,
+        "column": 19,
+        "candidates": [
+          105677016
+        ]
+      },
+      {
+        "section": 62,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1612,
+        "column": 20,
+        "candidates": [
+          105677040
+        ]
+      },
+      {
+        "section": 64,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1614,
+        "column": 18,
+        "candidates": [
+          105677064
+        ]
+      },
+      {
+        "section": 66,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1661,
+        "column": 32,
+        "candidates": [
+          105677088
+        ]
+      },
+      {
+        "section": 68,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1627,
+        "column": 60,
+        "candidates": [
+          105677112
+        ]
+      },
+      {
+        "section": 70,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1121,
+        "column": 41,
+        "candidates": [
+          105677136
+        ]
+      },
+      {
+        "section": 72,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1121,
+        "column": 15,
+        "candidates": [
+          105677160
+        ]
+      },
+      {
+        "section": 74,
+        "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+        "line": 1120,
+        "column": 25,
+        "candidates": [
+          105677184
+        ]
+      }
+    ]
+  },
+  "alternate_address": 105640184,
+  "alternate_failures": [
+    {
+      "start": 97577088,
+      "sha256": "0a837f22f06fac145d93d0a9a7dac110315c1291172da200ce8ac24f176d0b2a",
+      "mismatches": [
+        502,
+        503
+      ]
+    },
+    {
+      "start": 97577696,
+      "sha256": "f7b6798ff8f18cc8c89fdfb83a4ee0b6a4357d8215d7cc1868c0c4b3737bb82d",
+      "mismatches": [
+        514,
+        515
+      ]
+    }
+  ],
+  "fixups": {
+    "2": 44,
+    "4": 4,
+    "9": 51
+  },
+  "records": [
+    {
+      "id": "node115-rust-tls-rt-vendored-crates-5d0e0a0",
+      "start": 97575072,
+      "end": 97576122,
+      "offset": 0,
+      "fde": 16679732,
+      "sha256": "4cd4a43ba80445f776697a6a3d3636334a344169886dac71251c163845bff761",
+      "unlinked_sha256": "f396bf9edaa2660dd737379f32b911d82f05952e4fd95f22927fa0e23a5a1bf2",
+      "before_raw_equal_bytes": 939,
+      "builds": [
+        {
+          "unit": "libzmij.zmij.50dbfe3291f3bc10-cgu.0.rcgu.o",
+          "symbol": "_ZN45_$LT$f32$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h007b6495b868bf9bE",
+          "section_index": 3,
+          "fields": [
+            [
+              42,
+              2,
+              ".rodata._ZN4zmij11STATIC_DATA17hd5c06302609913efE",
+              9767680,
+              -4
+            ],
+            [
+              81,
+              4,
+              ".text._ZN4zmij10to_decimal17ha6660cbdda40558bE",
+              97577088,
+              -4
+            ],
+            [
+              180,
+              2,
+              ".rodata._ZN4zmij11STATIC_DATA17hd5c06302609913efE",
+              9767680,
+              -4
+            ],
+            [
+              484,
+              9,
+              "memmove",
+              105772392,
+              -4
+            ],
+            [
+              586,
+              4,
+              ".text._ZN4zmij10to_decimal17ha6660cbdda40558bE",
+              97577088,
+              -4
+            ],
+            [
+              717,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.25",
+              105676992,
+              -4
+            ],
+            [
+              723,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              739,
+              9,
+              "memmove",
+              105772392,
+              -4
+            ],
+            [
+              774,
+              9,
+              "memset",
+              105772880,
+              -4
+            ],
+            [
+              833,
+              9,
+              "memmove",
+              105772392,
+              -4
+            ],
+            [
+              850,
+              9,
+              "memset",
+              105772880,
+              -4
+            ],
+            [
+              884,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.23",
+              105676944,
+              -4
+            ],
+            [
+              890,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              897,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.24",
+              105676968,
+              -4
+            ],
+            [
+              903,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              910,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.31",
+              105677136,
+              -4
+            ],
+            [
+              916,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              923,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.32",
+              105677160,
+              -4
+            ],
+            [
+              929,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              936,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.33",
+              105677184,
+              -4
+            ],
+            [
+              942,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              949,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.16",
+              105676896,
+              -4
+            ],
+            [
+              955,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              962,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.27",
+              105677040,
+              -4
+            ],
+            [
+              968,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              975,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.28",
+              105677064,
+              -4
+            ],
+            [
+              981,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              988,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.26",
+              105677016,
+              -4
+            ],
+            [
+              994,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              1001,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.29",
+              105677088,
+              -4
+            ],
+            [
+              1007,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              1014,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.22",
+              105676920,
+              -4
+            ],
+            [
+              1020,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              1027,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.22",
+              105676920,
+              -4
+            ],
+            [
+              1033,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              1040,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.30",
+              105677112,
+              -4
+            ],
+            [
+              1046,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ]
+          ],
+          "control_offset": 42,
+          "control_sha256": "a935930625a6de769e29d9175610b6cb29ff391cab13ce6483a95c69f71f2a9f"
+        }
+      ]
+    },
+    {
+      "id": "node115-w3-thinlto-vendored-crates-5d0e4c0",
+      "start": 97576128,
+      "end": 97577073,
+      "offset": 1050,
+      "fde": 16679800,
+      "sha256": "951ebcd81157f0ab072399ae1466195274825b8b9b9013212909a3be7df843ec",
+      "unlinked_sha256": "9557ae00770e20774bff93dfdbd14e8edd3258f5c5cd10371cbefa5c912edd97",
+      "before_raw_equal_bytes": 868,
+      "builds": [
+        {
+          "unit": "libzmij.zmij.50dbfe3291f3bc10-cgu.0.rcgu.o",
+          "symbol": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17hd9e4866849e35cbdE",
+          "section_index": 5,
+          "fields": [
+            [
+              64,
+              2,
+              ".rodata._ZN4zmij11STATIC_DATA17hd5c06302609913efE",
+              9767680,
+              -4
+            ],
+            [
+              105,
+              4,
+              ".text._ZN4zmij10to_decimal17h35ef91dc0014b879E",
+              97577696,
+              -4
+            ],
+            [
+              439,
+              9,
+              "memmove",
+              105772392,
+              -4
+            ],
+            [
+              552,
+              4,
+              ".text._ZN4zmij10to_decimal17h35ef91dc0014b879E",
+              97577696,
+              -4
+            ],
+            [
+              631,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.24",
+              105676968,
+              -4
+            ],
+            [
+              637,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              690,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.25",
+              105676992,
+              -4
+            ],
+            [
+              696,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              712,
+              9,
+              "memmove",
+              105772392,
+              -4
+            ],
+            [
+              747,
+              9,
+              "memset",
+              105772880,
+              -4
+            ],
+            [
+              806,
+              9,
+              "memmove",
+              105772392,
+              -4
+            ],
+            [
+              823,
+              9,
+              "memset",
+              105772880,
+              -4
+            ],
+            [
+              857,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.23",
+              105676944,
+              -4
+            ],
+            [
+              863,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              870,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.27",
+              105677040,
+              -4
+            ],
+            [
+              876,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              883,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.28",
+              105677064,
+              -4
+            ],
+            [
+              889,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              896,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.29",
+              105677088,
+              -4
+            ],
+            [
+              902,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              909,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.22",
+              105676920,
+              -4
+            ],
+            [
+              915,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              922,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.22",
+              105676920,
+              -4
+            ],
+            [
+              928,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              935,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.30",
+              105677112,
+              -4
+            ],
+            [
+              941,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ]
+          ],
+          "control_offset": 64,
+          "control_sha256": "ed99fbb73a7f450ab0fce96252da183c7d255c83bb2b811c5021705ddceba5a8"
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-5d0e880",
+      "start": 97577088,
+      "end": 97577691,
+      "offset": 1995,
+      "fde": 16679868,
+      "sha256": "f5957945f3e2ae2ee1e7360db1d3c76d4188c3c0dd7a69d20a94882cd553c491",
+      "unlinked_sha256": "a3dabcca4b7626d55928289ffd950352a970a3b4f4b15252cb842bf2f8460680",
+      "before_raw_equal_bytes": 549,
+      "builds": [
+        {
+          "unit": "libzmij.zmij.50dbfe3291f3bc10-cgu.0.rcgu.o",
+          "symbol": "_ZN4zmij10to_decimal17ha6660cbdda40558bE",
+          "section_index": 10,
+          "fields": [
+            [
+              489,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.9",
+              105676728,
+              -4
+            ],
+            [
+              495,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              502,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.1",
+              105676608,
+              -4
+            ],
+            [
+              508,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow",
+              105773120,
+              -4
+            ],
+            [
+              515,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.10",
+              105676752,
+              -4
+            ],
+            [
+              521,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+              105775296,
+              -4
+            ],
+            [
+              528,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.6",
+              105676680,
+              -4
+            ],
+            [
+              534,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              541,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.4",
+              105676632,
+              -4
+            ],
+            [
+              547,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              554,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.7",
+              105676704,
+              -4
+            ],
+            [
+              560,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+              105777184,
+              -4
+            ],
+            [
+              567,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.5",
+              105676656,
+              -4
+            ],
+            [
+              573,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              580,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.11",
+              105676776,
+              -4
+            ],
+            [
+              586,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              593,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.12",
+              105676800,
+              -4
+            ],
+            [
+              599,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow",
+              105773120,
+              -4
+            ]
+          ],
+          "control_offset": 489,
+          "control_sha256": "3979f79fb3250bc85972ad0d23a79aaa20acee22bc07aa821fed3816cae74588"
+        }
+      ]
+    },
+    {
+      "id": "node115-ovf-vendor-5d0eae0",
+      "start": 97577696,
+      "end": 97578324,
+      "offset": 2598,
+      "fde": 16679912,
+      "sha256": "98f7a9a85a179c66e36ff82bcdfa5cef120ac4697b8c82a7e7e4e0427404a4df",
+      "unlinked_sha256": "7a2b6d756fb7507b8f06eed529ca643227590a9d66ba866e28970b030c633b41",
+      "before_raw_equal_bytes": 574,
+      "builds": [
+        {
+          "unit": "libzmij.zmij.50dbfe3291f3bc10-cgu.0.rcgu.o",
+          "symbol": "_ZN4zmij10to_decimal17h35ef91dc0014b879E",
+          "section_index": 8,
+          "fields": [
+            [
+              514,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.1",
+              105676608,
+              -4
+            ],
+            [
+              520,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow",
+              105773120,
+              -4
+            ],
+            [
+              527,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.13",
+              105676824,
+              -4
+            ],
+            [
+              533,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+              105775296,
+              -4
+            ],
+            [
+              540,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.4",
+              105676632,
+              -4
+            ],
+            [
+              546,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              553,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.6",
+              105676680,
+              -4
+            ],
+            [
+              559,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              566,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.5",
+              105676656,
+              -4
+            ],
+            [
+              572,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+              105773168,
+              -4
+            ],
+            [
+              579,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.7",
+              105676704,
+              -4
+            ],
+            [
+              585,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+              105777184,
+              -4
+            ],
+            [
+              592,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.14",
+              105676848,
+              -4
+            ],
+            [
+              598,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              605,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.15",
+              105676872,
+              -4
+            ],
+            [
+              611,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+              105777184,
+              -4
+            ],
+            [
+              618,
+              2,
+              ".data.rel.ro..Lanon.c8fb4e9aee2f0356137ca97c02f5b5e1.15",
+              105676872,
+              -4
+            ],
+            [
+              624,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ]
+          ],
+          "control_offset": 514,
+          "control_sha256": "80ef2cdd0af505fada417a8181cda2314f8dbf4f15fba1fb35c1c5862f764a79"
+        }
+      ]
+    }
+  ]
+}

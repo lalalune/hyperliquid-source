@@ -11,7 +11,7 @@ log the sequence-number failure?
 
 The routine `0x5d55670` takes one argument, a holder `H` in `rdi`,
 and returns nothing. Its observable behaviour is, in order: resolve
-a producer from a four-node chain, call it, free its heap side
+a producer by visiting up to five nodes, call it, free its heap side
 result, resolve a value, and under a lock pair call the insert
 routine `0x5f391b0` — logging a failure message when that call's low
 return byte is zero. It is a complete behaviour end to end, not a
@@ -21,21 +21,26 @@ locked insert, and conditional log are all pinned.
 ### The chain walk and the producer call
 
 `H+0x540` is the head of a chain whose links live at `+0x20` per
-node. Each node carries a slot value at `+0xc0`. The walk compares
+node. Each slot is at `[[node]+0xc0]`. The walk compares
 each node's slot to a running expected value, starting from the
 qword at `0x64ed3e8` — whose `R_X86_64_RELATIVE` relocation addend
 is `0x5d4b100`, the same expected slot value the node-link routine
 of #2661 compares its first node against — and then taking the
 previous node's slot after each match:
 
-1. Node 0's slot against the global (`0x5d4b100` after relocation).
-   On mismatch, call node 0's slot (site `0x5d557e0`).
-2. Node 1's slot against node 0's slot. On mismatch, call node 1's
-   slot (site `0x5d55798`).
-3. Node 2's slot against node 1's slot. On mismatch, call node 2's
-   slot (site `0x5d557e0`).
-4. If nodes 0..2 all match in sequence, call node 3's slot
-   unconditionally (site `0x5d5570e`).
+| Node | Compare with | Mismatch destination | Call site |
+| --- | --- | --- | --- |
+| 0 | Relocated global | `0x5d557e0` | `0x5d557ea` |
+| 1 | Node 0 slot | `0x5d55798` | `0x5d557a2` |
+| 2 | Node 1 slot | `0x5d557e0` | `0x5d557ea` |
+| 3 | Node 2 slot | `0x5d55798` | `0x5d557a2` |
+| 4 | Unconditional | Fallthrough | `0x5d5570e` |
+
+The earlier four-node bound missed the compare at `0x5d556f4`.
+Equality at the following branch reaches another link load at
+`0x5d556fd`. That fifth node is used even if its slot equals the
+global. An earlier mismatch skips every remaining link. The
+model reads each visited slot once, keeping the selected node.
 
 The chosen slot is called as a virtual function with three
 arguments: `rdi` = an out pair on the stack at `+0x10`, `rsi` =
@@ -103,6 +108,14 @@ exception object in `rbx`. The main routine's frame is `0x38`
 bytes with a canary at stack `+0x28`, checked before every return
 and in the landing pad.
 
+The main FDE at `0x13d9e24` points to the exception table at
+`0x4084f0`. The only row with a landing pad covers exactly the
+consumer call `[0x5d55766, 0x5d5576b)`. Its pad offset `0x19a`
+leads to `0x5d5580a`. The producer and resolver calls are in
+rows without a pad. The cold FDE at `0x13d9e64` points to
+`0x408504`, with one no-pad row for the unwind resume call.
+The verifier follows both FDEs and decodes both tables.
+
 ## Consumers
 
 The main routine has exactly 1 tail jump (the wrapper's jump at
@@ -129,7 +142,7 @@ vtable guess, because no stored reference to it was found.
 - How the entry wrapper `0x5d55820` is itself reached: no direct
   caller and no stored reference was found.
 - Behaviour on null chain links or dangling pointers (the model
-  raises on a chain that ends before node 3, stated openly).
+  raises only when the walk needs a missing node).
 
 ## Relation to neighbouring packets
 

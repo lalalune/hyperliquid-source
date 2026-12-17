@@ -10,6 +10,11 @@ rather than executing their internals.
 MAGIC = 0x28F5C28F5C28F5C3
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 class OutOfRange(Exception):
     """The routine's out_of_range throw."""
@@ -31,8 +36,12 @@ def scan_list(nodes, root):
     cur = start
     while True:
         node = nodes[cur]
-        if node["flag"] == 0:
-            v = node["a"] if node["a"] < node["b"] else node["b"]
+        # Flag is the single byte at +0x3d; the pair at
+        # +0x658/+0x660 are qwords (unsigned minimum).
+        if _exact(node["flag"], "flag") & 0xFF == 0:
+            a = _exact(node["a"], "a") & MASK64
+            b = _exact(node["b"], "b") & MASK64
+            v = a if a < b else b
             if v != 0:
                 mn = v if mn is None or v < mn else mn
                 mx = v if mx is None or v > mx else mx
@@ -51,7 +60,7 @@ def quotient(min_value):
     result = (rdx:rax >> 64) >> 2. Ordinary values give
     floor((mn + 99) / 100); the wrap corner gives 0.
     """
-    rbx = (min_value + 0x63) & MASK64
+    rbx = ((_exact(min_value, "min value") & MASK64) + 0x63) & MASK64
     rdx = rbx >> 2
     return ((MAGIC * rdx) >> 64) >> 2
 
@@ -59,7 +68,7 @@ def quotient(min_value):
 def _check(node, nodes, sentinel):
     if node == sentinel:
         raise OutOfRange("walk backed up to the sentinel")
-    if nodes[node]["kind"] > 3:
+    if _exact(nodes[node]["kind"], "kind") & 0xFF > 3:
         raise OutOfRange("end node kind above 3")
     return ("found", node)
 
@@ -78,7 +87,7 @@ def walk_chain(nodes, head, sentinel):
     rdx = sentinel
     while True:
         # Outer loop head (0x5d524a8).
-        kind = nodes[rcx]["kind"]
+        kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
         rsi = nodes[rcx]["nxt"]
         rax = nodes[rcx]["down"]
         if kind > 2:
@@ -93,7 +102,7 @@ def walk_chain(nodes, head, sentinel):
         rcx = rax
         # Inner loop (0x5d524b6).
         while True:
-            kind = nodes[rcx]["kind"]
+            kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
             rsi = nodes[rcx]["nxt"]
             rax = nodes[rcx]["down"]
             if kind <= 2:

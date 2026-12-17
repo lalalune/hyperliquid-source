@@ -20,8 +20,8 @@ literally from the disassembly (see the work-item README for the
 site-by-site trace):
 
   * Compare the current node key against the search key as strings:
-    memcmp over the shorter length, then the signed length
-    difference, saturated to the int32 range (a difference at or
+    memcmp over the shorter length, then compare the wrapped
+    qword difference as signed (a difference at or
     above 2**31 counts as positive; at or below -2**31 - 1 counts
     as negative).
   * Node key < search key: step to the right child (+0x18).
@@ -45,22 +45,59 @@ goes there.
 INT32_MAX = 0x7FFFFFFF
 INT32_MIN = -0x80000000
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    return bytes(value)
+
+
 
 def string_compare(left, left_len, right, right_len):
     """Saturated string comparison, as the routine computes it.
 
-    Compares the first min(left_len, right_len) bytes; on a prefix
-    tie returns the signed length difference, saturated to int32:
-    a difference >= 2**31 is positive, a difference <= -2**31 - 1
-    is negative. The byte arguments are the stored strings; the
-    length arguments are the stored lengths.
+    Compare the first min(left_len, right_len) bytes. On a tie,
+    interpret the low qword of the length difference as signed.
+    Keep an int32 result when representable and return its sign
+    otherwise. The length arguments are stored qwords. Raise ValueError
+    for a negative stored length, or when the supplied bytes tie
+    but the comparison would need bytes past a supplied buffer.
     """
+    left = _bytes_like(left, "left key")
+    right = _bytes_like(right, "right key")
+    left_len = _exact(left_len, "left length")
+    right_len = _exact(right_len, "right length")
+    if left_len < 0 or right_len < 0:
+        raise ValueError("negative stored length")
+    # Stored lengths are qwords at +0x28 / in the key record.
+    left_len &= (1 << 64) - 1
+    right_len &= (1 << 64) - 1
     n = min(left_len, right_len)
     head = left[:n]
     other = right[:n]
-    if head != other:
-        return -1 if head < other else 1
-    diff = left_len - right_len
+    # The stored lengths may exceed the supplied buffers (the
+    # saturation cases pin that), but only while the outcome is
+    # already decided: a difference inside the supplied overlap,
+    # or a min length the buffers cover. When the supplied bytes
+    # tie and the memcmp would read past a buffer, the deciding
+    # byte was not supplied; refuse instead of letting Python's
+    # slice truncation invent it as a shorter string.
+    overlap = min(len(head), len(other))
+    if head[:overlap] != other[:overlap]:
+        return -1 if head[:overlap] < other[:overlap] else 1
+    if len(head) < n or len(other) < n:
+        raise ValueError(
+            "comparison needs bytes beyond the supplied buffer")
+    # Both subtractions (0x5d4eca4 and 0x5d4ecfa) feed fresh
+    # signed comparisons of the wrapped register value.
+    diff = (left_len - right_len) & ((1 << 64) - 1)
+    if diff >= 1 << 63:
+        diff -= 1 << 64
     if diff >= 0x80000000:
         return 1
     if diff <= -0x80000001:
@@ -72,7 +109,7 @@ class Node:
     """One tree node: key bytes plus left/right child ids."""
 
     def __init__(self, key, left=None, right=None):
-        self.key = bytes(key)
+        self.key = _bytes_like(key, "node key")
         self.left = left
         self.right = right
 
@@ -85,18 +122,21 @@ class Tree:
     """
 
     def __init__(self, header, root=None):
-        self.header = header
-        self.sentinel = header + 0x08
-        self.root = root
+        # Header/node ids are qword addresses; the sentinel is
+        # header + 0x08 with wrapping addition.
+        self.header = _exact(header, "header") & ((1 << 64) - 1)
+        self.sentinel = (self.header + 0x08) & ((1 << 64) - 1)
+        self.root = None if root is None else \
+            _exact(root, "root") & ((1 << 64) - 1)
         self.nodes = {}
 
     def add(self, node_id, node):
-        self.nodes[node_id] = node
+        self.nodes[_exact(node_id, "node id") & ((1 << 64) - 1)] = node
 
 
 def tree_find(tree, key):
     """Return the node id whose key equals key, else the sentinel."""
-    key = bytes(key)
+    key = _bytes_like(key, "search key")
     sentinel = tree.sentinel
     candidate = sentinel
     node_id = tree.root
@@ -107,6 +147,7 @@ def tree_find(tree, key):
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
+        node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)

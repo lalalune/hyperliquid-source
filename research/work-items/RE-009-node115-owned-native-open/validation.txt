@@ -1,0 +1,70 @@
+Native archives reused in both offline runs
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/libsnappy.a
+bash research/work-items/RE-009-node115-owned-native-open/check.sh with the shared offline Cargo target
+    Finished `release` profile [optimized] target(s) in 0.03s
+database 80, owned result 88, outer Arc handle 8
+Exchange default only, failed second open released its clone, last handle closed and reopened
+Rpc default only, failed second open released its clone, last handle closed and reopened
+EvmState default only, failed second open released its clone, last handle closed and reopened
+absent owner before group guard, no files on rejected homes
+non-directory preserved, unexpected named family rejected and preserved
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+116 instruction changes and 16 slot redirects rejected
+0x4524660 1143 1147 None False
+0x57c6530 1148 2948 None False
+0x3d5ed10 5661 5661 5170 False
+0x1697b60 409 409 333 True
+0x4534ac0 161 161 133 True
+0x45346c0 44 44 36 True
+0x57e2fe0 161 161 139 True
+0x57e2c00 44 44 38 True
+0x457d4d0 291 291 251 True
+0x3d92480 161 161 133 True
+0x5c40c00 255 255 247 True
+0x16955d0 255 255 239 True
+0x169ae80 161 161 133 True
+0x1697ab0 172 172 152 True
+0x5c41470 46 46 40 True
+0x5c414a0 46 46 40 True
+0x452bc00 31 31 27 True
+0x57d6b90 31 31 28 True
+0x3d81c20 31 31 27 True
+0x5c40d00 938 938 914 True
+0x1694ab0 938 938 906 True
+0x169a880 31 31 27 True
+24 complete FDEs decoded
+Second Cargo target k, synthetic tree under /dev/shm
+   Compiling owned-native v0.1.0 (./research/work-items/RE-009-node115-owned-native-open)
+    Finished `release` profile [optimized] target(s) in 5.87s
+database 80, owned result 88, outer Arc handle 8
+Exchange default only, failed second open released its clone, last handle closed and reopened
+Rpc default only, failed second open released its clone, last handle closed and reopened
+EvmState default only, failed second open released its clone, last handle closed and reopened
+absent owner before group guard, no files on rejected homes
+non-directory preserved, unexpected named family rejected and preserved
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+116 instruction changes and 16 slot redirects rejected
+0x4524660 1143 1147 None False
+0x57c6530 1148 2948 None False
+0x3d5ed10 5661 5661 5170 False
+0x1697b60 409 409 333 True
+0x4534ac0 161 161 133 True
+0x45346c0 44 44 36 True
+0x57e2fe0 161 161 139 True
+0x57e2c00 44 44 38 True
+0x457d4d0 291 291 251 True
+0x3d92480 161 161 133 True
+0x5c40c00 255 255 247 True
+0x16955d0 255 255 239 True
+0x169ae80 161 161 133 True
+0x1697ab0 172 172 152 True
+0x5c41470 46 46 40 True
+0x5c414a0 46 46 40 True
+0x452bc00 31 31 27 True
+0x57d6b90 31 31 28 True
+0x3d81c20 31 31 27 True
+0x5c40d00 938 938 914 True
+0x1694ab0 938 938 906 True
+0x169a880 31 31 27 True
+24 complete FDEs decoded

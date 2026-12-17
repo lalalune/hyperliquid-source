@@ -1,0 +1,98 @@
+[workspace]
+members = ["n4s2c5", "n4s2c6", "n4s2c7", "n4s4c5", "n4s4c6", "n4s4c7", "n4s6c5", "n4s6c6", "n4s6c7", "n4s8c5", "n4s8c6", "n4s8c7", "n4s12c5", "n4s12c6", "n4s12c7", "n7s2c5", "n7s2c6", "n7s2c7", "n7s4c5", "n7s4c6", "n7s4c7", "n7s6c5", "n7s6c6", "n7s6c7", "n7s8c5", "n7s8c6", "n7s8c7", "n7s12c5", "n7s12c6", "n7s12c7", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_n6n4s2c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n4s2c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n4s2c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n4s4c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n4s4c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n4s4c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n4s6c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n4s6c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n4s6c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n4s8c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n4s8c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n4s8c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n4s12c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n4s12c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n4s12c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n7s2c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n7s2c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n7s2c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n7s4c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n7s4c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n7s4c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n7s6c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n7s6c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n7s6c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n7s8c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n7s8c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n7s8c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6n7s12c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6n7s12c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6n7s12c7_lib]
+codegen-units = 7

@@ -74,6 +74,73 @@ def test_64_bit_wrap():
     assert distinct_sum(head) == 1
 
 
+def test_count_read_as_signed_32_bit():
+    # The count is the signed 32-bit field at node + 0x50
+    # (mov 0x50(%r14),%edx; test %edx,%edx; jle at 0x5f91092):
+    # 0x80000000 is negative there, so the node is skipped, and
+    # 2**32 + 1 reads back as 1, so only the first group counts.
+    head = {"chain": [node(0x80000000, [[(1, 100)]])]}
+    assert distinct_sum(head) == 0
+    head = {"chain": [node(2 ** 32 + 1, [[(1, 7)], [(2, 100)]])]}
+    assert distinct_sum(head) == 7
+    head = {"chain": [node(-2 ** 32 + 1, [[(1, 7)]])]}
+    assert distinct_sum(head) == 7
+
+
+def test_key_read_as_unsigned_64_bit():
+    # The key is the qword at element + 0x08, compared at full
+    # 64-bit width (cmp 0x8(%rax),%rcx at 0x5f910f4): keys that
+    # differ only above bit 63, or by sign representation, are
+    # the same key, so the second occurrence contributes nothing.
+    head = {"chain": [node(1, [[(7, 10), (7 + 2 ** 64, 99)]])]}
+    assert distinct_sum(head) == 10
+    head = {"chain": [node(1, [[(-1, 10), ((1 << 64) - 1, 99)]])]}
+    assert distinct_sum(head) == 10
+
+
+def test_count_beyond_modelled_groups_guard():
+    # The native loop reads the first count groups; supplying fewer
+    # must not silently return the prefix sum.
+    for chain in (
+        [node(2, [[(1, 10)]])],
+        [node(1, [[(1, 10)]]), node(3, [[(2, 5)]])],
+    ):
+        try:
+            distinct_sum({"chain": chain})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError")
+    # Controls: a non-positive count still skips its node, and the
+    # guard reads count at signed 32-bit width (2**32 + 1 is one
+    # group, so one supplied group is enough).
+    assert distinct_sum({"chain": [node(0, [])]}) == 0
+    assert distinct_sum({"chain": [node(2 ** 32 + 1, [[(1, 7)]])]}) == 7
+    assert distinct_sum(
+        {"chain": [node(2, [[(1, 10)], [(1, 99), (2, 5)]])]}) == 15
+
+
+def test_non_integer_count_key_value_rejected():
+    for bad in (True, 1.0, "1"):
+        for head in ({"chain": [node(bad, [[(1, 7)]])]},
+                     {"chain": [node(1, [[(bad, 7)]])]},
+                     {"chain": [node(1, [[(1, bad)]])]}):
+            try:
+                distinct_sum(head)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-integer field accepted: %r" % (bad,))
+
+
+def test_duplicate_value_unread_and_wrapping_preserved():
+    # A duplicate key contributes nothing; its value is never added,
+    # so a malformed duplicate value stays unread.
+    assert distinct_sum({"chain": [node(1, [[(1, 7), (1, "x")]])]}) == 7
+    assert distinct_sum({"chain": [node(1, [[(2 ** 64 + 1, 2 ** 64 + 5),
+                                              (1, 99), (2, -1)]])]}) == 4
+
+
 def test_stub_forwards_distinct_sum():
     member = {"field28": {"chain": [node(1, [[(4, 3), (4, 9)]])]}}
     assert forwarding_stub(member) == 3

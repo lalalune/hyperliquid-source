@@ -1,0 +1,12 @@
+{
+ "name": "rsc_d_dq4",
+ "bin_crate": "hl_rsc_d_dq4_bin",
+ "harness_crates": [
+  "hl_rsc_d_dq4_lib",
+  "hl_rsc_d_dq4_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_d_dq4_bin",
+ "description": "<VecDeque<T> as Clone>::clone as the only use of each element type, so with_capacity and SpecExtend<Cloned<vec_deque::Iter<T>>> have a single caller and are inlined into clone. Element types: generated std tuples (String / Vec<u8|u32|u64> / &'static str / Option<_> with scalar fields, both field orders) and the rsc_d_dq layout stand-ins. Reproduces the vec_deque Iter::fold/try_fold and write_iter closure bodies of String-carrying elements in that inlining context.",
+ "build_minutes": 3
+}

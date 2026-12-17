@@ -62,3 +62,7 @@ namespace lookup/caller effects, original source types and node behavior remain
 open. New code/docs MIT; existing project oracle reused under its root license;
 original captured evidence retains its existing rights. Exact repository
 checks and failures are recorded in validation.md.
+
+2026-12-11 provenance refresh: merged changes to shared tools evm_amount_scale.py (4309f5dbd) invalidated the pinned tool digests, so `rust-validation.json` was regenerated with the packet's own checker and direct Linux rustc 1.94.1 (Capstone 5.0.7). Only tool digests, compiler host/executable digest and timing changed; counts, mismatches (0), native records, own code/object digests and controls are unchanged. Only 64-bit CMOVs execute in this run, so the 4309f5dbd CMOV change does not affect it.
+
+2026-12-11 CMOV semantics fix: tools/evm_amount_scale.py again applies the Intel SDM CMOVcc rule (a not-taken 32-bit CMOV still clears DEST[63:32]; a memory source is loaded whatever the condition), which 4309f5dbd had dropped. `rust-validation.json` was regenerated with the packet's own checker and direct Linux rustc 1.94.1 (Capstone 5.0.7). Only the shared-engine digest changed. Counts, mismatches (0), native records, own code/object digests, raw-comparison digests and controls are unchanged, and the regenerated capstone listings are byte-identical to the retained ones. An instrumented census of this run executed six CMOV sites, 64-bit only, so the fix cannot affect it.

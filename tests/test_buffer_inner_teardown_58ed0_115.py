@@ -54,3 +54,50 @@ def test_holder_itself_never_freed():
         {"buffer_begin": 0x1000, "buffer_cap_end": 0x1040})
     assert all(op[0] in ("free_buffer", "free_inner") for op in ops)
     assert not any(op[0] == "free_holder" for op in ops)
+
+
+def test_invalid_buffer_ranges_rejected():
+    for begin, cap in ((True, 0x10), (0x1000, True),
+                       (4096.5, 0x1100)):
+        try:
+            buffer_inner_teardown(
+                {"buffer_begin": begin, "buffer_cap_end": cap})
+        except ValueError:
+            continue
+        raise AssertionError("accepted invalid buffer range")
+
+
+def test_null_qword_skips_capacity_and_begin_is_loaded_once():
+    reads = []
+
+    class Inner(dict):
+        def __getitem__(self, key):
+            reads.append(key)
+            return super().__getitem__(key)
+
+    assert buffer_inner_teardown(0) == []
+    assert buffer_inner_teardown(Inner(buffer_begin=0)) == [("free_inner", 24)]
+    assert reads == ["buffer_begin"]
+    reads.clear()
+    inner = Inner(buffer_begin=1, buffer_cap_end=(1 << 64) - 1)
+    assert buffer_inner_teardown(inner) == [
+        ("free_buffer", (1 << 64) - 2), ("free_inner", 24)]
+    assert reads == ["buffer_begin", "buffer_cap_end"]
+
+
+def test_pointers_read_at_qword_width():
+    # Wide begin/cap_end read as low qwords; the subtraction wraps.
+    assert buffer_inner_teardown(
+        {"buffer_begin": (1 << 64) + 0x1000,
+         "buffer_cap_end": (1 << 64) + 0x1100}) == [
+        ("free_buffer", 0x100), ("free_inner", 24)]
+    assert buffer_inner_teardown(
+        {"buffer_begin": 0x1100, "buffer_cap_end": 0x1000}) == [
+        ("free_buffer", (1 << 64) - 0x100), ("free_inner", 24)]
+    assert buffer_inner_teardown(
+        {"buffer_begin": -1, "buffer_cap_end": 0x10}) == [
+        ("free_buffer", 0x11), ("free_inner", 24)]
+    # A begin that reads as null skips the capacity load entirely.
+    assert buffer_inner_teardown(1 << 64) == []
+    assert buffer_inner_teardown(
+        {"buffer_begin": 1 << 64}) == [("free_inner", 24)]

@@ -74,6 +74,19 @@ def test_guarded_sentinel_arm_needs_no_field():
     assert guarded_field_getter({"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
 
 
+def test_guarded_sentinel_compare_is_qword_wide():
+    # Native cmp %rdx,%rax is a 64-bit compare: a ptr/sentinel pair that
+    # differs only above bit 63 (or by sign representation) is the
+    # sentinel arm, so field30 must not be read at all.
+    assert guarded_field_getter(
+        {"ptr": 0x2000 + (1 << 64), "sentinel": 0x2000}) == (1, 0)
+    assert guarded_field_getter(
+        {"ptr": -1, "sentinel": M64, "field30": 99}) == (1, 0)
+    assert guarded_field_getter(
+        {"ptr": 0x3000 + (1 << 64), "sentinel": 0x2000,
+         "field30": 99}) == (1, 99)
+
+
 def test_guarded_non_sentinel_reads_field30():
     assert guarded_field_getter(
         {"ptr": 0x3000, "sentinel": 0x2000, "field30": 99}) == (1, 99)
@@ -109,6 +122,26 @@ def test_packet_windows():
         assert records["windows"][label]["address"] == address
         assert (PACKET / records["windows"][label]["excerpt"]).exists()
 
+
+
+def test_bool_and_float_fields_refuse():
+    for bad in (True, 1.5):
+        for make in (lambda: count_getter(
+                         {"sub30": {"begin": 0, "end": bad}}),
+                     lambda: signed_field_getter({"f1438": bad}),
+                     lambda: field_770_getter({"f770": bad}),
+                     lambda: guarded_field_getter(
+                         {"ptr": bad, "sentinel": 0x2000,
+                          "field30": 1})):
+            try:
+                make()
+                raise AssertionError("malformed field did not raise")
+            except ValueError:
+                pass
+    # Sentinel arm still never reads field30, even malformed.
+    assert guarded_field_getter(
+        {"ptr": 0x2000, "sentinel": 0x2000,
+         "field30": True}) == (1, 0)
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 

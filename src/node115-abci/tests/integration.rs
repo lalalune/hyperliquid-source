@@ -219,21 +219,12 @@ fn engine_offline_replay_freeze_guard_and_checkpoint_maintenance() {
     assert_eq!(rep2.quorum_sink_lines.len(), 1);
     assert_eq!(engine.quorum_sink_log.len(), 1);
 
-    // EVM checkpoint prune (keep=100) and daily tar command (`TAR_COMPLETE` skip)
+    // EVM checkpoint prune (keep=100).
     let heights: Vec<u64> = (1..=105).collect();
     assert_eq!(
         select_checkpoints_to_prune(heights, PRUNE_KEEP_EVM_CHECKPOINTS),
         vec![1, 2, 3, 4, 5]
     );
-    let tar_dir = dir.join("tar_out");
-    fs::create_dir_all(&tar_dir).unwrap();
-    let cmd = build_daily_evm_tar_command(&dir, "10000", &tar_dir.join("10000.tar"), &tar_dir);
-    assert!(cmd.is_some());
-    fs::write(tar_dir.join(TAR_COMPLETE_MARKER), b"").unwrap();
-    assert!(
-        build_daily_evm_tar_command(&dir, "10000", &tar_dir.join("10000.tar"), &tar_dir).is_none()
-    );
-
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -997,4 +988,134 @@ fn first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard(
     );
     assert_eq!(report.engine_report.height, 10_000);
     assert_eq!(report.engine_report.round, 501);
+}
+
+#[test]
+fn invalid_vote_rejects_block_before_state_or_vote_mutation() {
+    use node115_abci::checkpoint_replay_fixture::BlockAdmissionError;
+    let dir = unique_tmp("invalid-vote-preflight");
+    fs::create_dir_all(dir.join("9999")).unwrap();
+    fs::write(dir.join("9999/CHECKPOINT_COMPLETE"), b"").unwrap();
+    let restored = restore_checkpoint(&dir, 9999, 9999, 500, 4).unwrap();
+    let mut engine = AbciEngine::new(AbciState::new(restored, 0, None));
+    let (support, registry, ctx) = sample_support_and_registry();
+    let valid = ExternalDigestVote { action_tag: ACTION_TAG_ABCI_DIGEST_VOTE, height: 100,
+        digest: [1; 32], voter_32: Some(([0x11; 32], true)), voter_20: None };
+    let invalid = ExternalDigestVote { action_tag: 0, ..valid.clone() };
+    let block = EngineBlock { prev_round: 500, new_round: 501, expected_loader_seq: 5,
+        expected_copied_round: 500, external_votes: vec![valid, invalid],
+        timer_eligible_heights: vec![], synthetic_local_root: None };
+    let result = engine.apply_block(&block, &support, &registry, ctx, |_, _| 0);
+    assert!(matches!(result, Err(BlockAdmissionError::InvalidActionTag { tag: 0 })));
+    assert_eq!(engine.state.height(), 9999);
+    assert_eq!(engine.state.round(), 500);
+    assert!(engine.tracker.snapshot.is_empty());
+    let events = std::cell::RefCell::new(Vec::new());
+    let input = node115_abci::engine::ApplyBlockPipelineInput {
+        block: &block, state_time: (10, 20), block_parent_time: (10, 20),
+        header_actions: 1, payload_actions: 1,
+        feature_version: node115_abci::state::REQUIRED_FEATURE_VERSION, prune_watermark: None,
+    };
+    let result = engine.apply_block_pipeline(&input, &support, &registry, ctx,
+        |_| events.borrow_mut().push("begin"), |_| events.borrow_mut().push("action"),
+        |_| events.borrow_mut().push("end"), |_, _| 0);
+    assert!(matches!(result, Err(node115_abci::engine::ApplyBlockPipelineError::Admission(BlockAdmissionError::InvalidActionTag { tag: 0 }))));
+    assert!(events.borrow().is_empty(), "rejected inputs must not call execution hooks");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn daily_evm_archive_checks_final_tar_and_excludes_nested_markers() {
+    use std::ffi::OsStr;
+
+    let dir = unique_tmp("daily-tar");
+    let home = dir.join("db");
+    let checkpoint = home.join("checkpoint");
+    let member = checkpoint.join("42");
+    let temporary = dir.join("staged.tar");
+    let final_tar = dir.join("published.tar");
+    fs::create_dir_all(&member).unwrap();
+    fs::write(member.join(TAR_COMPLETE_MARKER), b"marker").unwrap();
+
+    let heights = [42, 7, 42, u64::MAX];
+    let plan = |heights: &[u64]| build_daily_evm_tar_command(&home, heights, &temporary, &final_tar);
+    assert!(plan(&[]).is_none());
+
+    // A directory at the destination is not a finished archive.
+    fs::create_dir(&final_tar).unwrap();
+    let cmd = plan(&heights).expect("a nested marker is not an archive-completion signal");
+    assert_eq!(cmd.get_program(), "tar");
+    assert_eq!(
+        cmd.get_args().collect::<Vec<_>>(),
+        [
+            OsStr::new("--exclude=**/TAR_COMPLETE"),
+            OsStr::new("-C"),
+            checkpoint.as_os_str(),
+            OsStr::new("-cf"),
+            temporary.as_os_str(),
+            OsStr::new("42"),
+            OsStr::new("7"),
+            OsStr::new("42"),
+            OsStr::new("18446744073709551615"),
+        ],
+    );
+    assert!(!temporary.exists());
+    fs::remove_dir(&final_tar).unwrap();
+    fs::write(&final_tar, b"existing archive").unwrap();
+    assert!(plan(&heights).is_none());
+    assert_eq!(fs::read(final_tar).unwrap(), b"existing archive");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn checkpoint_metadata_rejects_non_integer_height_and_round() {
+    use node115_abci::lt_hash::LtHashes;
+    use node115_abci::state::{AbciCheckpointBundle, CheckpointBundleError};
+
+    let dir = unique_tmp("ckpt-invalid-json-number");
+    let bundle = AbciCheckpointBundle { height: 7, round: 1, hardfork_version: 115,
+        hardfork_height: None, lt_hashes: LtHashes::new() };
+    bundle.save_to_checkpoint_dir(&dir).unwrap();
+    let meta = dir.join("abci_state_meta.json");
+    for (value, field) in [
+        ("{\"height\":7.5,\"round\":1,\"hardfork_version\":115,\"hardfork_height\":null}", "height"),
+        ("{\"height\":7,\"round\":1e2,\"hardfork_version\":115,\"hardfork_height\":null}", "round"),
+        ("{\"height\":7,\"round\":1,\"hardfork_version\":115,\"hardfork_height\":nulltrue}", "hardfork_height"),
+    ] {
+        fs::write(&meta, value).unwrap();
+        assert!(matches!(AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115),
+            Err(CheckpointBundleError::CorruptPayload(name)) if name == field));
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn failed_checkpoint_overwrite_does_not_leave_completed_mixed_bundle() {
+    use node115_abci::lt_hash::LtHashes;
+    use node115_abci::state::{AbciCheckpointBundle, CheckpointBundleError};
+
+    let dir = unique_tmp("ckpt-failed-overwrite-marker");
+    let old = AbciCheckpointBundle { height: 10, round: 1, hardfork_version: 115,
+        hardfork_height: None, lt_hashes: LtHashes::new() };
+    old.save_to_checkpoint_dir(&dir).unwrap();
+    fs::create_dir(dir.join("lt_hashes.tmp")).unwrap();
+    let newer = AbciCheckpointBundle { height: 11, round: 2, ..old.clone() };
+    assert!(newer.save_to_checkpoint_dir(&dir).is_err());
+    let result = AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115);
+    assert!(matches!(result, Err(CheckpointBundleError::MissingCompleteMarker)));
+    fs::remove_dir(dir.join("lt_hashes.tmp")).unwrap();
+    newer.save_to_checkpoint_dir(&dir).unwrap();
+    assert_eq!(AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115).unwrap(), newer);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn daily_evm_archive_is_not_gated_by_a_sibling_marker() {
+    let dir = unique_tmp("daily-tar-sibling");
+    let temporary = dir.join("staged.tar");
+    let final_tar = dir.join("published.tar");
+    fs::create_dir_all(dir.join("checkpoint/7")).unwrap();
+    fs::write(dir.join(TAR_COMPLETE_MARKER), b"marker").unwrap();
+    assert!(build_daily_evm_tar_command(&dir, &[7], &temporary, &final_tar).is_some());
+    fs::remove_dir_all(dir).unwrap();
 }

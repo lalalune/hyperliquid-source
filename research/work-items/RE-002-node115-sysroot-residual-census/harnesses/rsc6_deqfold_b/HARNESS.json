@@ -1,0 +1,13 @@
+{
+ "name": "rsc6_deqfold_b",
+ "bin_crate": "hl_dfb_bin",
+ "harness_crates": [
+  "hl_dfbb1",
+  "hl_dfbb2",
+  "hl_dfb_bin"
+ ],
+ "codegen_units": "2 for hl_dfbb1, 2 for hl_dfbb2, default (16) for hl_dfb_bin",
+ "global_allocator": "hl_dfb_bin",
+ "description": "Package deqfold round 6 (b): byte-array-keyed VecDeque element types found by a copy-signature solver and a natural-type sweep, in the lone clone fn-pointer context that keeps Cloned<vec_deque::Iter>::try_fold (Take half) out of line. b1 (codegen-units 2): lone <VecDeque<T> as Clone>::clone fn pointers; b2 (codegen-units 2): VecDeque<T>::extend(iter().cloned()); T = ([u8; 20], [u64; 3]), ([u8; 20], [u64; 4]), ([u8; 20], [u32; 5]), ([u8; 20], [u8; 12]), ([u8; 4], [u64; 4]), ([u8; 32], [u32; 8]), ([u8; 20], [u64; 6]).",
+ "build_minutes": 2
+}

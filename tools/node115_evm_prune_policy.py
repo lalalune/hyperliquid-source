@@ -299,9 +299,10 @@ def parameters(im):
 
 
 def name_suppressed(tag, params):
-    if type(tag) is not int or not 0 <= tag <= 255:
+    if type(tag) is not int:
         raise ValueError('name byte outside u8')
-    return ((tag + params['name_bias']) & 255) <= params['name_last']
+    # movzx eax,byte [rbx+0x48]: only the low byte participates.
+    return (((tag & 255) + params['name_bias']) & 255) <= params['name_last']
 
 
 def parse_component(raw):
@@ -325,8 +326,9 @@ def parse_component(raw):
 
 def selection_count(length, keep):
     """Count copied records when all encountered record tags are ordinary."""
-    if type(length) is not int or type(keep) is not int or not (0 <= length <= U64_MAX and 0 <= keep <= U64_MAX):
+    if type(length) is not int or type(keep) is not int:
         raise ValueError('length or keep outside u64')
+    length, keep = length & U64_MAX, keep & U64_MAX
     if keep == 0:
         return length
     skipped_before_one = min(keep - 1, length)
@@ -336,15 +338,17 @@ def selection_count(length, keep):
 
 
 def archive_selected(marker, height, lower, upper, max_height):
-    if type(marker) is not bool or any(type(v) is not int or not 0 <= v <= U64_MAX for v in (height, lower, upper, max_height)):
+    if type(marker) is not bool or any(type(v) is not int for v in (height, lower, upper, max_height)):
         raise ValueError('invalid archive selection inputs')
+    height, lower, upper, max_height = (v & U64_MAX for v in (height, lower, upper, max_height))
     return marker or (lower <= height < upper and height <= max_height)
 
 
 def merge_choice(left, right, backwards=False):
     """Choice at the two selected unsigned 64-bit merge instructions."""
-    if type(backwards) is not bool or any(type(v) is not int or not 0 <= v <= U64_MAX for v in (left,right)):
+    if type(backwards) is not bool or any(type(v) is not int for v in (left,right)):
         raise ValueError('invalid merge comparison')
+    left, right = left & U64_MAX, right & U64_MAX
     if backwards:
         return 'left' if left < right else 'right'
     return 'right' if left < right else 'left'

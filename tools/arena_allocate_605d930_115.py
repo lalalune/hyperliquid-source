@@ -43,12 +43,18 @@ SLOW_WINDOW = 0x605D6C0
 VTABLE_SLOT = 0x64D1FC8
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
 class Arena:
     """The two arena fields the window touches, as unsigned u64."""
 
     def __init__(self, end=0, remaining=0):
-        self.end = end & MASK64
-        self.remaining = remaining & MASK64
+        self.end = _exact_qword(end, "end")
+        self.remaining = _exact_qword(remaining, "remaining")
 
 
 def arena_allocate(arena, size, slow):
@@ -60,9 +66,16 @@ def arena_allocate(arena, size, slow):
     On the fast path the arena is updated in place and the new
     end field is returned.
     """
-    size &= MASK64
-    if arena.remaining >= size:
-        arena.remaining = (arena.remaining - size) & MASK64
-        arena.end = (arena.end - size) & MASK64
+    size = _exact_qword(size, "size")
+    # Both fields are qword storage (mov 0x8d0(%rdi),%rax at
+    # 0x605d934, cmp %rsi,%rax / jb at 0x605d93b; mov
+    # 0x8c0(%rdi),%rdx at 0x605d940), so mask on read: a value
+    # stored after construction reads back mod 2**64, and the
+    # slow path writes neither field.
+    remaining = _exact_qword(arena.remaining, "remaining")
+    end = _exact_qword(arena.end, "end")
+    if remaining >= size:
+        arena.remaining = (remaining - size) & MASK64
+        arena.end = (end - size) & MASK64
         return arena.end
     return slow(size, 0)

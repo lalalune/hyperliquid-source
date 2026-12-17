@@ -1,0 +1,20 @@
+{
+ "name": "rsc6_enumvec_c",
+ "bin_crate": "hl_ev6c_bin",
+ "harness_crates": [
+  "hl_ev6c_c1",
+  "hl_ev6c_c2",
+  "hl_ev6c_c3",
+  "hl_ev6c_c4",
+  "hl_ev6c_c6",
+  "hl_ev6c_c8",
+  "hl_ev6c_c16",
+  "hl_ev6c_c2n",
+  "hl_ev6c_c4n",
+  "hl_ev6c_bin"
+ ],
+ "codegen_units": "1 for hl_ev6c_c1; 2 for hl_ev6c_c2; 3 for hl_ev6c_c3; 4 for hl_ev6c_c4; 6 for hl_ev6c_c6; 8 for hl_ev6c_c8; 16 for hl_ev6c_c16; 2 for hl_ev6c_c2n; 4 for hl_ev6c_c4n",
+ "global_allocator": "hl_ev6c_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). vector-or-set and vector-or-map values (Result<VecDeque<E>, BTreeSet<E>> and Result<VecDeque<((), E)>, BTreeMap<(), E>>) over element pairs Ea/Eb/Ec with the layouts of the registered btree IntoIter drops 0x393eea0/0x393a980/0x3939710: VecDeque insert paths of (R, u64) and (u64, (R, u64)), with the set/map IntoIter drop and the inner BTreeMap drops as context, plus VecDeque<E> drop (omitted in crates *n); per-crate codegen-units 1/2/3/4/6/8/16.",
+ "build_minutes": 1
+}

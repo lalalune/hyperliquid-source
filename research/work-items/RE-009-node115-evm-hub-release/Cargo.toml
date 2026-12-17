@@ -1,0 +1,24 @@
+[package]
+name = "evm-hub-release"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[dependencies]
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+tikv-jemallocator = "=0.6.0"
+
+[[bin]]
+name = "evm-hub-release"
+path = "probe.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[lib]
+path = "lease.rs"

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_rv1",
+ "bin_crate": "hl_dqr1_bin",
+ "harness_crates": [
+  "hl_dqr1_lib",
+  "hl_dqr1_bin"
+ ],
+ "codegen_units": "2 for hl_dqr1_lib, default otherwise",
+ "global_allocator": "hl_dqr1_bin",
+ "description": "dequemap reviewer probe rv1: 104-byte VecDeque elements whose insert_mut/insert unwind path drops one capacity-niche Result<VecDeque<([i64; 4], V)>, BTreeMap<[i64; 4], V>> field (V a pair of Result<VecDeque<E>, BTreeMap<K2, V2>>), aimed at +0x20 or +0x48 by eight Copy-field spellings (rustc reorders one of them, a1 = ([u64; 4], Ra, [u64; 5]), to put the Result at +0); element and VecDeque<E> drops, plus one glue fn per V with the Result, VecDeque<([i64; 4], V)>, btree IntoIter and V drops and inner-map IntoIter context; codegen-units 2 for the lib.",
+ "build_minutes": 2
+}

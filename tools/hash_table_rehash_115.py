@@ -44,13 +44,15 @@ operator-new call through the install, per the decoded LSDA at
 0x414a94): any exception there runs __cxa_begin_catch, copies *r12
 into this+0x28, and rethrows. r12 is the new array once allocation
 succeeded, and the original third argument when allocation itself
-throws — that argument is dead on the normal path (overwritten by
-the new-array pointer right after a successful allocation), so its
-meaning is recorded as unknown in the packet and is NOT modelled
-here; the model propagates allocation failures as exceptions.
+throws. The caller at 0x5f0e7e0 passes a pointer to the value of
+this+0x28 saved before _M_need_rehash. We model the two size throws
+and operator new failure. No later throwing operation is assumed.
 """
 
 HEAD = object()
+_NO_SNAPSHOT = object()
+
+MASK64 = (1 << 64) - 1
 
 
 class BadAlloc(Exception):
@@ -90,32 +92,75 @@ class Table:
         self.field_0x28 = field_0x28
 
 
-def rehash(table, new_count):
-    """Rehash `table` to `new_count` buckets, following 0x5f0e520."""
+def _allocate_buckets(count):
+    if count >= (1 << 61):
+        raise BadArrayNewLength(count)
+    if count >= (1 << 60):
+        raise BadAlloc(count)
+    return [None] * count
+
+
+def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
+    """Rebuild the table, restoring the caller's snapshot on allocation failure.
+
+    Two-argument callers supply no policy change to undo. An explicitly
+    supplied None, like any opaque policy value, is a valid snapshot.
+    """
+    if not isinstance(new_count, int) or isinstance(new_count, bool):
+        raise ValueError(
+            "bucket count %r is not an integer qword" % (new_count,))
+    new_count &= MASK64
     if new_count == 1:
         new_buckets = [None]
         embedded_new = True
-    elif new_count >= (1 << 60):
-        if new_count >= (1 << 61):
-            raise BadArrayNewLength(new_count)
-        raise BadAlloc(new_count)
     else:
-        new_buckets = [None] * new_count
+        try:
+            new_buckets = _allocate_buckets(new_count)
+        except (BadAlloc, BadArrayNewLength, MemoryError):
+            # At 0x5f0e63c R12 still points to the caller's saved qword.
+            if saved_field_0x28 is not _NO_SNAPSHOT:
+                table.field_0x28 = saved_field_0x28
+            raise
         embedded_new = False
 
-    # Detach the old list (this+0x10 = 0) and walk it in order.
+    # Collect and validate the old list before detaching it: a
+    # non-integer hash code is otherwise discovered mid-loop, after
+    # earlier nodes have been spliced and their next fields rewired
+    # (losing the rest of the chain), and a cyclic list never
+    # terminates the collection walk. Both are model-side guards,
+    # like the distinct-key walk's cycle check; the binary faults or
+    # loops on such state. Valid lists detach and reinsert exactly
+    # as before, including the count-0 div fault after the detach.
     nodes = []
+    seen = set()
     cur = table.head
     while cur is not None:
-        nodes.append(cur)
+        if id(cur) in seen:
+            raise ValueError("node list does not terminate")
+        seen.add(id(cur))
+        # Read the hash code exactly once and snapshot it: the value
+        # validated here must be the value bucketed below. A node
+        # whose hash_code attribute changes between reads (e.g. a
+        # property) would otherwise be bucketed by an unvalidated
+        # second value -- or crash mid-loop, after the detach and
+        # earlier splices have already rewired the chain this
+        # pre-validation exists to protect.
+        hash_code = cur.hash_code
+        if not isinstance(hash_code, int) or \
+                isinstance(hash_code, bool):
+            raise ValueError(
+                "hash code %r is not an integer qword" % (hash_code,))
+        nodes.append((cur, hash_code & MASK64))
         cur = cur.next
+
+    # Detach the old list (this+0x10 = 0) and walk it in order.
     table.head = None
 
     prev_started = 0
-    for node in nodes:
+    for node, hash_qword in nodes:
         if new_count == 0:
             raise ZeroDivisionError("hash %% 0: div faults in-window")
-        bkt = node.hash_code % new_count
+        bkt = hash_qword % new_count
         before = new_buckets[bkt]
         if before is not None:
             if before is HEAD:

@@ -4,7 +4,7 @@ Target-grounded expectations: the empty-descriptor return, the
 single-run search when run B is empty, the head-comparison
 routing when the logical sequence wraps, the exact match and
 insertion indices of both segment searches (including the
-loop's duplicate behaviour), and the input guards. Run from
+loop's duplicate behaviour), and native qword-width reads. Run from
 the repository root:
 
     python3 tests/test_two_run_search_57f8bb0_115.py
@@ -119,14 +119,24 @@ def run_tests():
                     % (trial, flag, index, pos))
         CHECKS.append("sweep %d" % trial)
 
-    # Guards.
-    for bad in (-1, 1 << 64):
-        try:
-            two_run_search(bad, 0, 0, [], 0)
-        except ValueError:
-            CHECKS.append("guard %r" % bad)
-        else:
-            raise AssertionError("guard did not raise for %r" % bad)
+    # Native qword width: descriptor words, record keys and the
+    # search key read modulo 2**64.
+    keys = build(8, 6, [10, 20, 30, 40, 50])
+    wide_keys = [value + (1 << 64) for value in keys]
+    check("wide descriptor/key/record words",
+          two_run_search((1 << 64) + 8, (1 << 64) + 6, (1 << 64) + 5,
+                         wide_keys, (1 << 64) + 40), (0, 3))
+    check("f3 of exactly 2**64 is empty",
+          two_run_search(8, 6, 1 << 64, keys, 40), (1, 0))
+    check("raw -1 key is u64 max",
+          two_run_search(8, 6, 5, keys, -1), (1, 5))
+    check("negative descriptor wraps to width",
+          two_run_search(-((1 << 64) - 8), 6, 5, keys, 40), (0, 3))
+
+    # Unread record keys are not validated: the empty arm reads no
+    # record, so a bool/non-integer key there must not raise.
+    check("empty arm ignores unread record keys",
+          two_run_search(8, 6, 1 << 64, [True, 1.5, "x"], 40), (1, 0))
 
     print("%d checks pass" % len(CHECKS))
 

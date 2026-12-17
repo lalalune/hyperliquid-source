@@ -1,0 +1,33 @@
+$ python3.12 -B research/work-items/RE-015-node115-direct-outcome-set/verify.py
+299 selected native instructions matched in 18 indexed ranges
+fifteen ELF field labels matched
+
+$ python3.12 -B research/work-items/RE-015-node115-direct-outcome-set/reference.py
+two complete ordered sets and six independent array headers reproduced
+
+$ cargo test --locked --offline --manifest-path src/node115-outcome-record-msgpack/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_outcome_record_msgpack-37edb08440d49abb)
+
+running 4 tests
+test tests::compact_mode_emits_array_header_and_five_values_in_order ... ok
+test tests::named_mode_emits_map_keys_in_target_order ... ok
+test tests::unsigned_integer_and_string_width_boundaries ... ok
+test tests::family_52f_uses_nonzero_rule_for_name_key ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/direct_set.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/direct_set-056a49199a3775be)
+
+running 3 tests
+test reports_the_existing_string_limit_even_in_a_later_row ... ok
+test matches_complete_nested_sets_in_both_layouts_and_all_copies ... ok
+test switches_outer_header_width_without_dropping_a_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests node115_outcome_record_msgpack
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

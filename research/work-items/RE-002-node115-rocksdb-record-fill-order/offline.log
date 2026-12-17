@@ -1,0 +1,36 @@
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5f95b80 12557 node115-vendor-5f95b80 cd6a0343204c955ca174a2ed8f0c84a689b8f0f65fc9304d01626cd0f9d5f703 _ZN7rocksdb10VersionSet21ProcessManifestWritesERSt5dequeINS0_14ManifestWriterESaIS2_EEPNS_17InstrumentedMutexEPNS_11FSDirectoryEbPKNS_19ColumnFamilyOptionsE
+0x5f6eb50 70 node115-vendor-5f6eb50 d47f3aae4ce55d6fbb055f723ea7840994e830d87a1c750557757aca8aa9362b _ZN7rocksdb10VersionSet19LogAndApplyCFHelperEPNS_11VersionEditEPm
+0x5d8d0c0 8 node115-rocksdb-link-5d8d0c0 8420897ff4869db4eb4edd34cb883c92b63b4a7854d940cc0dd9cc016e620f93 _ZN7rocksdb15ColumnFamilySet18GetMaxColumnFamilyEv
+0x5f95d03 calls 0x5f6eb50 wrong binding rejected
+0x5f6eb88 calls 0x5d8d0c0 wrong binding rejected
+ 5f6eb50:	f3 0f 1e fa          	endbr64
+ 5f6eb54:	48 8b 87 d8 00 00 00 	mov    rax,QWORD PTR [rdi+0xd8]
+ 5f6eb5b:	48 89 46 58          	mov    QWORD PTR [rsi+0x58],rax
+ 5f6eb5f:	c6 46 7c 01          	mov    BYTE PTR [rsi+0x7c],0x1
+ 5f6eb63:	48 8b 02             	mov    rax,QWORD PTR [rdx]
+ 5f6eb66:	80 be 34 01 00 00 00 	cmp    BYTE PTR [rsi+0x134],0x0
+ 5f6eb6d:	c6 46 7f 01          	mov    BYTE PTR [rsi+0x7f],0x1
+ 5f6eb71:	48 89 46 70          	mov    QWORD PTR [rsi+0x70],rax
+ 5f6eb75:	75 09                	jne    5f6eb80
+ 5f6eb77:	c3                   	ret
+ 5f6eb78:	0f 1f 84 00 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 5f6eb80:	53                   	push   rbx
+ 5f6eb81:	48 8b 7f 40          	mov    rdi,QWORD PTR [rdi+0x40]
+ 5f6eb85:	48 89 f3             	mov    rbx,rsi
+ 5f6eb88:	e8 33 e5 e1 ff       	call   5d8d0c0
+ 5f6eb8d:	c6 43 7d 01          	mov    BYTE PTR [rbx+0x7d],0x1
+ 5f6eb91:	89 43 60             	mov    DWORD PTR [rbx+0x60],eax
+ 5f6eb94:	5b                   	pop    rbx
+ 5f6eb95:	c3                   	ret
+ 5d8d0c0:	f3 0f 1e fa          	endbr64
+ 5d8d0c4:	8b 47 70             	mov    eax,DWORD PTR [rdi+0x70]
+ 5d8d0c7:	c3                   	ret
+base 99a7c10dad8d8c26e4473fffea37cc854baed51d
+9 model checks passed
+new test on base
+ValueError: src field 0xd8 must be an exact integer
+corrected model
+10 model checks passed

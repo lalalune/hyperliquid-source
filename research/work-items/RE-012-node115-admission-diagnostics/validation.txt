@@ -1,0 +1,402 @@
+RE-012-node115-admission-diagnostics, 2026-12-12, Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline log excerpts. Vendor warnings, machine-specific paths and test output outside the selected cases omitted.
+
+--- Debug and release tests ---
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/ip_semaphore.rs src/net-utils/src/ip_semaphore/lock_tests.rs src/node115-base/src/lib.rs src/node115-base/src/limited_display.rs
++ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tokio-permits --lib ip_semaphore::lock_tests -- --nocapture --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.15s
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::post_unlock_draw_requires_both_flags_and_discards_the_decision ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... [error] recursive lock @@ [self: LockId { inner: Id(gossip_rpc_ip_semaphore, 3, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(gossip_rpc_ip_semaphore, 3, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 69 } }, LockLocation { id: Id(gossip_rpc_ip_semaphore, 3, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 }), call_location: CodeLocation { fln: "src/ip_semaphore.rs", line: 37 } }]] n_occurrences=1
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... [error] lock ordering violations @@ [lock_ordering_violations: [LockOrderingViolation { reverse_edge: (Id(outer, 5, CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 38 }), Id(gossip_rpc_ip_semaphore, 4, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 })), reverse_witness: LockOrderWitness { a_lock_code_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 40 }, b_lock_code_location: CodeLocation { fln: "src/ip_semaphore.rs", line: 37 } }, lock_a: LockLocation { id: Id(gossip_rpc_ip_semaphore, 4, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 51 } }, lock_b: LockLocation { id: Id(outer, 5, CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 38 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 52 } } }]] n_occurrences=1
+test ip_semaphore::lock_tests::warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag ... [error] unexpected rayon thread index @@ [self: LockId { inner: Id(gossip_rpc_ip_semaphore, 6, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(gossip_rpc_ip_semaphore, 6, CodeLocation { fln: "src/ip_semaphore.rs", line: 88 }), call_location: CodeLocation { fln: "src/ip_semaphore/lock_tests.rs", line: 110 } }]] n_occurrences=1
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.02s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.87s
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.76s
+test ip_semaphore::lock_tests::post_unlock_draw_requires_both_flags_and_discards_the_decision ... ok
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::lock_tests::warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag ... ok
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+    Finished `release` profile [optimized] target(s) in 36.04s
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::post_unlock_draw_requires_both_flags_and_discards_the_decision ... ok
+test ip_semaphore::lock_tests::warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag ... ok
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --lib -- limited_display lock_id occurrences
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.76s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --test lock_tracking
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.77s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--- Release comparison a ---
+CARGO_TARGET_DIR=work/transport115/a RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-ip-admission/Cargo.toml --offline --locked --release --bin ip-admission -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 9.62s
+--- Release comparison admit-b ---
+CARGO_TARGET_DIR=work/transport115/admit-b RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-ip-admission/Cargo.toml --offline --locked --release --bin ip-admission -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 15.36s
+--- Final comparison ---
+python3 -B research/work-items/RE-012-node115-admission-diagnostics/check.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2775, 'raw_equal_bytes': 2481, 'relocation_bytes': 304, 'non_relocation_bytes': 2471, 'equal_non_relocation_bytes': 2471, 'windows': 15, 'raw_equal_windows': 1, 'relocation_qualified_windows': 15} {'unmasked': 2471, 'redirected': 58}
+Sampler outside catalogue 405 raw, 405 outside operands
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 902 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476c260 851 682 extent mismatch
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+0x5bb99c0 29 29 26
+python3 -B research/work-items/RE-012-node115-admission-diagnostics/check.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2775, 'raw_equal_bytes': 2481, 'relocation_bytes': 304, 'non_relocation_bytes': 2471, 'equal_non_relocation_bytes': 2471, 'windows': 15, 'raw_equal_windows': 1, 'relocation_qualified_windows': 15} {'unmasked': 2471, 'redirected': 58}
+Sampler outside catalogue 405 raw, 405 outside operands
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 902 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476c260 851 682 extent mismatch
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+0x5bb99c0 29 29 26
+--- Plain usize negative probe ---
+    Finished `release` profile [optimized] target(s) in 6.02s
+0000000000000000 0000000000000487 t _ZN9ip_sample6sample17hbd9e0b9fd1a59506E
+--- Intermediate lock build before sampling ---
+python3 -B research/work-items/RE-012-node115-admission-diagnostics/check.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2746, 'raw_equal_bytes': 2455, 'relocation_bytes': 300, 'non_relocation_bytes': 2446, 'equal_non_relocation_bytes': 2446, 'windows': 14, 'raw_equal_windows': 1, 'relocation_qualified_windows': 14} {'unmasked': 2446, 'redirected': 57}
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 897 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1267 extent mismatch
+0x476c260 851 1018 extent mismatch
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+python3 -B research/work-items/RE-012-node115-admission-diagnostics/check.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2746, 'raw_equal_bytes': 2455, 'relocation_bytes': 300, 'non_relocation_bytes': 2446, 'equal_non_relocation_bytes': 2446, 'windows': 14, 'raw_equal_windows': 1, 'relocation_qualified_windows': 14} {'unmasked': 2446, 'redirected': 57}
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 897 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1267 extent mismatch
+0x476c260 851 1018 extent mismatch
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+--- Earlier admission inputs ---
+    Finished `release` profile [optimized] target(s) in 43.21s
+Changes from the original admission object [('0x47849c0', 1973, 1952), ('0x154ce40', 742, 353)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 calls, 2670 byte mutations
+0x154ce40 416 353 extent mismatch
+0x47849c0 825 1952 extent mismatch
+0x15ed960 545 545 (521, [])
+0x162a9a0 354 354 (306, [])
+0x16290d0 556 556 (508, [])
+    Finished `release` profile [optimized] target(s) in 6.03s
+Changes from the original admission object [('0x47849c0', 1973, 1952)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 earlier gate, including the original 742-byte mismatch, reproduced
+--- Active rate-config ---
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-rate-config/Cargo.toml --bin rate-config
+    Finished `release` profile [optimized] target(s) in 10.82s
++ python3 -B research/work-items/RE-012-node115-rate-config/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 344 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 198 extent mismatch
+0x4773b90 862 711 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 91 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 829 fused guard
+0x477dea0 1016 381 reification shim
+--- Active receive-select ---
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-receive-select/Cargo.toml --bin stream -- -Ccodegen-units=6
+    Finished `release` profile [optimized] target(s) in 10.06s
++ python3 -B research/work-items/RE-012-node115-receive-select/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 24 calls, 950 native mutations
+0x2ced6b0 613 613 (504, 503, [])
+0x2ce0de0 348 348 (311, 301, [])
+0x5cdf410 71 71 (59, 55, [])
+0x5cdf270 37 37 (26, 21, [])
+0x5cf2ff0 86 86 (72, 71, [])
+0x2cf08b0 650 290 extent mismatch
+0x5cf32b0 83 63 extent mismatch
+0x5cf3b90 162 156 extent mismatch
+0x2ccf230 403 438 extent mismatch
+0x5cdfa40 10 211 extent mismatch
+--- Active client-deadlines ---
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-client-deadlines/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 31.34s
++ python3 -B research/work-items/RE-012-node115-client-deadlines/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 503 mutations
+0x5a5b2e0 198 198 (181, 178, [])
+0x5a485d0 115 115 (100, 99, [])
+0x5a47e40 73 73 (62, 61, [])
+0x5a419f0 136 136 (111, 100, [])
+0x5a423a0 96 96 (80, 72, [])
+0x5a4f0e0 43 43 (37, 35, [])
+0x5cf1ce0 43 43 (37, 35, [])
+0x5a41f10 174 174 (153, 142, [])
+0x5ab3b90 2038 2038 (1790, 1742, [])
+0x5ab2680 2009 1602 extent mismatch
+0x5ab2e60 3053 1389 extent mismatch
+0x5a52490 136 210 extent mismatch
+0x5aa9050 58 66 extent mismatch
+0x5ce94c0 247 229 extent mismatch
+0x5a47f20 202 97 extent mismatch
+0x5a44d30 174 124 extent mismatch
+--- Earlier lock replay failure ---
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml
++ python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/clean2
+    require(reference(compute, 55) == reference(acquire, 42) == access[1], 'access formatter')
+ValueError: not enough values to unpack (expected 1, got 0)
+--- Lock replays after checking both sets of references ---
+python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 1194 extent mismatch
+0x4780430 1039 1056 extent mismatch
+python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/clean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 1194 extent mismatch
+0x4780430 1039 1056 extent mismatch
+python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 1194 extent mismatch
+0x4780430 1039 1056 extent mismatch
+--- Focused Python tests ---
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 10.104s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+Ran 14 tests in 148.910s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 69.347s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 13.711s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 35.751s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 83.814s
+OK
+status=0
+--- make doctor ---
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+--- Earlier make verify failures during concurrent edits ---
+verify_packets: Packet file digest mismatch: lib.rs
+verify_packets: Packet file digest mismatch: Cargo.lock
+--- make -k verify catalogue-check reproduce ---
+python3 tools/artifacts.py verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5835 evidence-packet manifests and 39695 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+--- make -k test catalogue-check across the changing worktree ---
+Isolated unittest discovery: 1793 files attempted; 79 failed.
+make: *** [Makefile:16: test] Error 1
+Catalogue and progress tables match pinned inputs.
+test_collections_monomorph_census_115.py
+test_hl_node_workspace_115.py
+test_node115_consensus_crate_map.py
+test_node115_hotstuff_vote_and_qc.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_2f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_300.py
+test_node115_lockwait_caller_1site_resolver_fixed_338.py
+test_node115_lockwait_caller_1site_resolver_fixed_340.py
+test_node115_lockwait_caller_1site_resolver_fixed_378.py
+test_node115_lockwait_caller_1site_resolver_fixed_380.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_noloader.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q28.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q30.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q38.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q40.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q48.py
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q50x18.py
+test_node115_lockwait_caller_1site_resolver_noloader_duff.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_1walk_extract_1site.py
+test_node115_lu_bintableinit_caller_1walk_extract_trylock_1site.py
+test_node115_lu_bintableinit_caller_2scan_fieldset_1site.py
+test_node115_lu_bintableinit_caller_2walk_constwrite_1site.py
+test_node115_lu_bintableinit_caller_2walk_fieldwrite_1site.py
+test_node115_lu_bintableinit_caller_2walk_fieldwrite_ecxgate_1site.py
+test_node115_lu_bintableinit_caller_4bsr_sizeclass_1site.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_1site.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_insert_18rsp_2sites.py
+test_node115_lu_bintableinit_caller_leaf_update_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_pageinstall_1site.py
+test_node115_lu_bintableinit_caller_pageinstall_earlyret_1site.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_rsp_locksub_4sites.py
+test_node115_lu_miss_caller_2site_ctypescan.py
+test_node115_lu_miss_caller_2site_trylock.py
+test_revm_alloy_wave18_census_115.py
+test_rmp_serde_any_inner_census_115.py
+test_rmp_serde_json_monomorph_census_115.py
+test_rmp_serde_opaque_containers_census_115.py
+test_rmp_serde_std_visitors_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_ser_encode_wave14_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py

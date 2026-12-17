@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strmaps_a",
+ "bin_crate": "hl_rsc3_strmaps_a_bin",
+ "harness_crates": [
+  "hl_rsc3_strmaps_a_lib",
+  "hl_rsc3_strmaps_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strmaps_a_bin",
+ "description": "strmaps round 3: BTreeSet/BTreeMap insert, replace, entry, remove and drop over a 152-byte key ((String x 6, u64), ([String; 6], u64)) and [u8; 20] -> (String, String, [u64; 5]); VecDeque insert/insert_mut over 112-byte pairs; nested BTreeMap<[u8; 20], BTreeMap/BTreeSet> drops and IntoIter; layouts solved from #115 leaf layouts and drop glue.",
+ "build_minutes": 4
+}

@@ -1,0 +1,55 @@
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 40s
+c27c76c6e657de7eb299d721f92db0c6d093994b89f4f014788572e2ddc053c9  work/runtime-gossip-115/snapshot-fresh/first/link.state.state.62b40814e99eb720-cgu.0.rcgu.o.rcgu.o
+0000000000000000 0000000000000145 t _ZN5state7compute17hd0a490119108e67fE
+c27c76c6e657de7eb299d721f92db0c6d093994b89f4f014788572e2ddc053c9  work/runtime-gossip-115/snapshot-fresh/second/link.state.state.62b40814e99eb720-cgu.0.rcgu.o.rcgu.o
+0000000000000000 0000000000000145 t _ZN5state7compute17hd0a490119108e67fE
+
+running 2 tests
+test hit_clones_directory_retains_word_and_shares_greeting ... ok
+test missing_cache_owns_a_fresh_unit_each_time ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 29, 'edges': 80, 'instructions': 1130, 'slots': 7, 'jumps': 6}
+{'bytes': 325, 'raw_equal_bytes': 281, 'relocation_bytes': 44, 'non_relocation_bytes': 281, 'equal_non_relocation_bytes': 281, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [71, 72, 73, 74, 102, 103, 104, 105, 156, 157, 158, 159, 179, 180, 181, 182, 247, 248, 249, 250, 263, 264, 265, 266, 286, 287, 288, 289, 294, 295, 296, 297, 307, 308, 309, 310, 315, 316, 317, 318, 321, 322, 323, 324], 'non_relocation_difference_offsets': []} {'non_operand': 281, 'changed_binding': 44} 24 jump controls
+two integrated builds 267 extent mismatch, no credit
+node-runtime
+     Running tests/gossip_listener_replies.rs (work/runtime-gossip-115/target/debug/deps/gossip_listener_replies-50e65faf91ca12b2)
+
+running 10 tests
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+72 passed, 0 failed
+hl-node
+     Running tests/e2e_node_runtime.rs (work/runtime-gossip-115/target/debug/deps/e2e_node_runtime-dfe9843dc5378d11)
+
+running 10 tests
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+18 passed, 0 failed

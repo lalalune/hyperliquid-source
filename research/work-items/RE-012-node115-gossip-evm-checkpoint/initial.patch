@@ -1,0 +1,11 @@
+--- a/src/node-runtime/src/connections/checkpoint.rs
++++ b/src/node-runtime/src/connections/checkpoint.rs
+@@ -40,4 +39,0 @@
+-    fn checkpoint_base(&self) -> String {
+-        format!("{self}/checkpoint")
+-    }
+-
+@@ -47 +43,2 @@
+-        format!("{}/{height}", self.checkpoint_base())
++        let base = format!("{self}/checkpoint");
++        format!("{base}/{height}")

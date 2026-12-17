@@ -10,6 +10,22 @@ pub struct Date {
 }
 
 impl Date {
+    fn month_lengths(year: i32) -> [u16; 12] {
+        let february = if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) {
+            29
+        } else {
+            28
+        };
+        [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    }
+
+    /// Recover the year and one-based ordinal supplied to the constructor.
+    pub fn year_ordinal(self) -> (i32, u16) {
+        let months = Self::month_lengths(self.year);
+        let before: u16 = months[..usize::from(self.month - 1)].iter().sum();
+        (self.year, before + u16::from(self.day))
+    }
+
     /// Safe logical fields, not an original packed-date ABI. Rejecting an
     /// invalid field set is wrapper behavior; the native formatter relies on
     /// its input's invariants and has different raw-invalid-field paths.
@@ -17,12 +33,7 @@ impl Date {
         if !(-262143..=262142).contains(&year) || ordinal == 0 {
             return None;
         }
-        let february = if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) {
-            29
-        } else {
-            28
-        };
-        let months = [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let months = Self::month_lengths(year);
         let mut left = ordinal;
         for (i, length) in months.into_iter().enumerate() {
             if left <= length {
@@ -45,6 +56,11 @@ pub struct Time {
 }
 
 impl Time {
+    /// Preserve leap seconds in the original nanosecond word.
+    pub fn seconds_nanos(self) -> (u32, u32) {
+        (self.seconds, self.nanos)
+    }
+
     /// The accepted safe domain is a 24-hour day plus conventional leap-second
     /// encoding at second59. Complete native time-constructor validation is
     /// not claimed. Rendering is compared only for this accepted domain.

@@ -53,6 +53,20 @@ class TestStatsHistorySize(unittest.TestCase):
         history = hist([Entry(False, 10)], [], [])
         self.assertEqual(stats_history_size(history), 3 * (56 + 50))
 
+    def test_qword_arithmetic_wraps(self):
+        # Capacity is read as a qword (mov 0x30(%rdi),%rax) and the
+        # lea/add accumulator plus the final imul all wrap mod 2**64.
+        # Contribution 2**64-56 on top of the 56 base wraps the sum
+        # (and the one-slice product) to 0.
+        history = hist([Entry(False, 2**64 - 96)])
+        self.assertEqual(stats_history_size(history), 0)
+        # A capacity of exactly 2**64 reads back as a zero qword.
+        history = hist([Entry(False, 2**64)])
+        self.assertEqual(stats_history_size(history), 56 + 40)
+        # Oldest sum 2**63 times two slices wraps the imul to 0.
+        history = hist([Entry(False, 2**63 - 96)], [])
+        self.assertEqual(stats_history_size(history), 0)
+
     def test_negative_capacity_rejected(self):
         with self.assertRaises(ValueError):
             Entry(False, -1)
@@ -99,6 +113,27 @@ class TestStatsHistorySize(unittest.TestCase):
         trim_history(history, 111)
         self.assertEqual(len(history.slices), 1)
 
+
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_capacity_refused_at_construction_and_reread(self):
+        with self.assertRaises(ValueError):
+            Entry(False, True)
+        entry = Entry(False, 100)
+        entry.capacity = True
+        with self.assertRaises(ValueError):
+            stats_history_size(hist([entry]))
+
+    def test_sso_capacity_stays_unread(self):
+        entry = Entry(True)
+        entry.capacity = True
+        self.assertEqual(stats_history_size(hist([entry])), 56 + 55)
+
+    def test_bool_limit_refused_before_trim(self):
+        history = hist([Entry(True)])
+        with self.assertRaises(ValueError):
+            trim_history(history, True)
+        self.assertEqual(len(history.slices), 1)
 
 if __name__ == "__main__":
     unittest.main()

@@ -132,6 +132,27 @@ def test_flag_is_zero_vs_nonzero_only():
               slot[0].fields[0x08] == 0)
 
 
+def test_flag_read_as_one_byte():
+    # The flag is the byte at +0x4c9: only its low byte is read,
+    # so 0x100 is a zero flag and 0x1ff a nonzero one.
+    for flag, kinds, vtable in (
+            (0x100, ["alloc", "insert_a", "notify"], VTABLE_FLAG_ZERO),
+            (0x1FF, ["alloc", "insert_b", "notify"],
+             VTABLE_FLAG_NONZERO)):
+        hooks = RecordingHooks()
+        slot = [None]
+        slot_replace(object(), Key(flag), "a", "b", slot, hooks)
+        check("flag read as one byte: path for %#x" % flag,
+              [e[0] for e in hooks.events] == kinds)
+        check("flag read as one byte: vtable for %#x" % flag,
+              slot[0].fields[0x00] == vtable)
+    hooks = RecordingHooks()
+    slot = [None]
+    slot_replace(object(), Key(0x100), "a", "b", slot, hooks)
+    check("0x100 flag leaves +0x08 untouched",
+          0x08 not in slot[0].fields)
+
+
 def test_guards():
     hooks = RecordingHooks()
     try:
@@ -147,13 +168,52 @@ def test_guards():
           result is owner)
 
 
+def test_native_width_exactness():
+    # a/b are qword stores: wide spellings wrap in the node
+    # fields and in the insert call arguments.
+    hooks = RecordingHooks()
+    slot = [0]  # qword-zero old node: no release
+    slot_replace("owner", Key(1), (1 << 64) + 5, (1 << 64) + 6,
+                 slot, hooks)
+    node = slot[0]
+    check("a/b stored as qwords",
+          node.fields[0x10] == 5 and node.fields[0x18] == 6)
+    check("insert args masked",
+          ("insert_b", node, 5, 6) in hooks.events)
+    check("zero old node not released",
+          not any(e[0] == "release" for e in hooks.events))
+    # Bool flag/a refuse before any allocation.
+    for key, a in ((Key(True), 1), (Key(1), True)):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", key, a, 2, [None], hooks)
+            check("bool operand refused", False)
+        except ValueError:
+            check("bool operand refused", hooks.events == [])
+    # Malformed slot shapes refuse before allocating.
+    for bad_slot in (5, []):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", Key(1), 1, 2, bad_slot, hooks)
+            check("malformed slot refused", False)
+        except ValueError:
+            check("malformed slot refused", hooks.events == [])
+    # A qword-zero slot pointer takes the report path.
+    hooks = RecordingHooks()
+    check("zero slot reports",
+          slot_replace("owner", Key(1), 1, 2, 0, hooks) == "owner"
+          and hooks.events[0][0] == "report")
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
     test_flag_zero_path_empty_slot()
     test_flag_nonzero_path_with_old_node()
     test_flag_is_zero_vs_nonzero_only()
+    test_flag_read_as_one_byte()
     test_guards()
+    test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
 
 

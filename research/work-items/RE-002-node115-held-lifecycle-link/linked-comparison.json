@@ -1,0 +1,553 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "anchors": {
+    "tls": -4432,
+    "enable": 97127968,
+    "grow": 105826424,
+    "stderr": 97178976,
+    "drop": 96940528,
+    "abort": 105775848,
+    "malloc": 105772160,
+    "dealloc": 105772192,
+    "memcpy": 105772296,
+    "unwind": 104794704,
+    "bcmp": 105773560,
+    "atexit": 105826736,
+    "dso": 105899080,
+    "capacity": 105772184,
+    "borrow": 105779344,
+    "access": 105777576,
+    "label": 9741068,
+    "fatal": 9739930
+  },
+  "witnesses": {
+    "adapter_functions": {
+      "24": 97148016,
+      "32": 97178000
+    },
+    "writer_candidates": {
+      "97176096": 105655856,
+      "97178976": 105656000
+    }
+  },
+  "locations": {
+    "22885120": {
+      "snapshot_loc": 104863040,
+      "access_loc": 104862272
+    },
+    "74883728": {
+      "snapshot_loc": 105473112,
+      "access_loc": 105473088
+    },
+    "22888432": {
+      "base_loc": 104863160,
+      "std_loc": 104862272
+    }
+  },
+  "records": [
+    {
+      "id": "node115-held-lifecycle-15d3300",
+      "symbol": "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h54850091fc3cf838E",
+      "start": 22885120,
+      "end": 22885363,
+      "offset": 0,
+      "sha256": "4376015740f043ccb2a50bda668d18cbd218825edccc32e658107a0b2046c670",
+      "unlinked_sha256": "c99140cc5488cd1a98dc9a99067d2878d80ddeac823f620172ad5821abc14f22",
+      "before_raw_equal_bytes": 211,
+      "fields": [
+        {
+          "offset": 88,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "capacity",
+          "address": 105772184,
+          "value": 82886972
+        },
+        {
+          "offset": 112,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "malloc",
+          "address": 105772160,
+          "value": 82886924
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "memcpy",
+          "address": 105772296,
+          "value": 82887028
+        },
+        {
+          "offset": 199,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "snapshot_loc",
+          "address": 104863040,
+          "value": 81977717
+        },
+        {
+          "offset": 205,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "borrow",
+          "address": 105779344,
+          "value": 82894015
+        },
+        {
+          "offset": 212,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "access_loc",
+          "address": 104862272,
+          "value": 81976936
+        },
+        {
+          "offset": 218,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "access",
+          "address": 105777576,
+          "value": 82892234
+        },
+        {
+          "offset": 239,
+          "kind": 4,
+          "addend": -4,
+          "width": 4,
+          "role": "unwind",
+          "address": 104794704,
+          "value": 81909341
+        }
+      ],
+      "shifted_mismatches": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "node115-held-lifecycle-476a290",
+      "symbol": "_ZN3std6thread5local17LocalKey$LT$T$GT$4with17h54850091fc3cf838E",
+      "start": 74883728,
+      "end": 74883971,
+      "offset": 243,
+      "sha256": "bcdc4ffd3eace7406ef161c65054bce5fbc4239a74f84673fe469db4680a70f5",
+      "unlinked_sha256": "c99140cc5488cd1a98dc9a99067d2878d80ddeac823f620172ad5821abc14f22",
+      "before_raw_equal_bytes": 211,
+      "fields": [
+        {
+          "offset": 88,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "capacity",
+          "address": 105772184,
+          "value": 30888364
+        },
+        {
+          "offset": 112,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "malloc",
+          "address": 105772160,
+          "value": 30888316
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "memcpy",
+          "address": 105772296,
+          "value": 30888420
+        },
+        {
+          "offset": 199,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "snapshot_loc",
+          "address": 105473112,
+          "value": 30589181
+        },
+        {
+          "offset": 205,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "borrow",
+          "address": 105779344,
+          "value": 30895407
+        },
+        {
+          "offset": 212,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "access_loc",
+          "address": 105473088,
+          "value": 30589144
+        },
+        {
+          "offset": 218,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "access",
+          "address": 105777576,
+          "value": 30893626
+        },
+        {
+          "offset": 239,
+          "kind": 4,
+          "addend": -4,
+          "width": 4,
+          "role": "unwind",
+          "address": 104794704,
+          "value": 29910733
+        }
+      ],
+      "shifted_mismatches": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "node115-held-lifecycle-15b6ca0",
+      "symbol": "_ZN3std3sys12thread_local6native5eager7destroy17hcbaf13cc3a1c2d4bE.llvm.12480992924769053552",
+      "start": 22768800,
+      "end": 22768830,
+      "offset": 486,
+      "sha256": "0282bfb5e5c491888ae8068e5087d737fb0cb5e521ab414fe199c00f13297803",
+      "unlinked_sha256": "94492f6767481ac5858ff677788185b63aee9b9b776e14a388ed148a0fe0e8cb",
+      "before_raw_equal_bytes": 26,
+      "fields": [
+        {
+          "offset": 25,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "dealloc",
+          "address": 105772192,
+          "value": 83003363
+        }
+      ],
+      "shifted_mismatches": [
+        1
+      ]
+    },
+    {
+      "id": "node115-held-lifecycle-5ca9930",
+      "symbol": "_RNvXs_NtNtCsjrHSEGnQ3l9_3std6thread5localNtB4_11AccessErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+      "start": 97163568,
+      "end": 97163593,
+      "offset": 516,
+      "sha256": "ebb118638ffa6aa72ceb124ec458d700d913fbd8648a7fd779cecb64be486f79",
+      "unlinked_sha256": "4a17761d85c344199531116fbb0a972e4ebc67536c2fa15964be02e9535d9beb",
+      "before_raw_equal_bytes": 21,
+      "fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "label",
+          "address": 9741068,
+          "value": -87422518
+        }
+      ],
+      "shifted_mismatches": [
+        1
+      ]
+    },
+    {
+      "id": "node115-held-lifecycle-5ca0d20",
+      "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+      "start": 97127712,
+      "end": 97127967,
+      "offset": 541,
+      "sha256": "b41b5cc834002de4b875118dffe3ede7cd50f595dd8e5103a0f08a9cedae254e",
+      "unlinked_sha256": "0f8c01e7489d374dcd253554d737c94857a2708244ee8f54cb5fe26c83049241",
+      "before_raw_equal_bytes": 190,
+      "fields": [
+        {
+          "offset": 24,
+          "kind": 9,
+          "addend": -5,
+          "width": 4,
+          "role": "atexit",
+          "address": 105826736,
+          "value": 8698995
+        },
+        {
+          "offset": 34,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "dso",
+          "address": 105899080,
+          "value": 8771330
+        },
+        {
+          "offset": 58,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "atexit",
+          "address": 105826736,
+          "value": 8698962
+        },
+        {
+          "offset": 67,
+          "kind": 23,
+          "addend": 0,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4432
+        },
+        {
+          "offset": 88,
+          "kind": 23,
+          "addend": 0,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4432
+        },
+        {
+          "offset": 97,
+          "kind": 4,
+          "addend": -4,
+          "width": 4,
+          "role": "enable",
+          "address": 97127968,
+          "value": 155
+        },
+        {
+          "offset": 106,
+          "kind": 23,
+          "addend": 24,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4408
+        },
+        {
+          "offset": 115,
+          "kind": 23,
+          "addend": 8,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4424
+        },
+        {
+          "offset": 125,
+          "kind": 23,
+          "addend": 0,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4432
+        },
+        {
+          "offset": 135,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "grow",
+          "address": 105826424,
+          "value": 8698573
+        },
+        {
+          "offset": 144,
+          "kind": 23,
+          "addend": 16,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4416
+        },
+        {
+          "offset": 172,
+          "kind": 23,
+          "addend": 24,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4408
+        },
+        {
+          "offset": 181,
+          "kind": 23,
+          "addend": 0,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4432
+        },
+        {
+          "offset": 201,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "fatal",
+          "address": 9739930,
+          "value": -87387987
+        },
+        {
+          "offset": 215,
+          "kind": 4,
+          "addend": -4,
+          "width": 4,
+          "role": "stderr",
+          "address": 97178976,
+          "value": 51045
+        },
+        {
+          "offset": 228,
+          "kind": 4,
+          "addend": -4,
+          "width": 4,
+          "role": "drop",
+          "address": 96940528,
+          "value": -187416
+        },
+        {
+          "offset": 234,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "abort",
+          "address": 105775848,
+          "value": 8647898
+        },
+        {
+          "offset": 243,
+          "kind": 23,
+          "addend": 0,
+          "width": 4,
+          "role": "tls",
+          "address": -4432,
+          "value": -4432
+        },
+        {
+          "offset": 251,
+          "kind": 4,
+          "addend": -4,
+          "width": 4,
+          "role": "unwind",
+          "address": 104794704,
+          "value": 7666737
+        }
+      ],
+      "shifted_mismatches": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "node115-held-identity-15d3ff0",
+      "symbol": "_ZN8identity4held11contains_in17hf8b2c8cebe81d169E",
+      "start": 22888432,
+      "end": 22888676,
+      "offset": 796,
+      "sha256": "9764e91db9e6ae771113f33477fc18904fb88590cb872083bd44b917ef2079d0",
+      "unlinked_sha256": "e99d2c9a1c37143fa4225e5df4629b920150a3f54282fa4e2465ab707de27758",
+      "before_raw_equal_bytes": 224,
+      "fields": [
+        {
+          "offset": 173,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "bcmp",
+          "address": 105773560,
+          "value": 82884951
+        },
+        {
+          "offset": 221,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "base_loc",
+          "address": 104863160,
+          "value": 81974503
+        },
+        {
+          "offset": 227,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "borrow",
+          "address": 105779344,
+          "value": 82890681
+        },
+        {
+          "offset": 234,
+          "kind": 2,
+          "addend": -4,
+          "width": 4,
+          "role": "std_loc",
+          "address": 104862272,
+          "value": 81973602
+        },
+        {
+          "offset": 240,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "role": "access",
+          "address": 105777576,
+          "value": 82888900
+        }
+      ],
+      "shifted_mismatches": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

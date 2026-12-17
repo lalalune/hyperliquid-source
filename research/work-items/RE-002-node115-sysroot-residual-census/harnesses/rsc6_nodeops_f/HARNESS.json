@@ -1,0 +1,13 @@
+{
+ "name": "rsc6_nodeops_f",
+ "bin_crate": "hl_n6f_bin",
+ "harness_crates": [
+  "hl_n6f4_lib",
+  "hl_n6f_lib",
+  "hl_n6f_bin"
+ ],
+ "codegen_units": "4 for hl_n6f4_lib, default for hl_n6f_lib; bin default",
+ "global_allocator": "hl_n6f_bin",
+ "description": "nodeops round 6: BTreeMap::from_iter (stable sort_by key closure) and BTreeSet::from_iter (stable sort with T::lt) sort contexts, one library crate at codegen-units 4 (c4) and one at the default (lib), over BTreeMap<K, V> for (K2, [u64; 5] / [u64; 4] / [u64; 7] / u64), (bool, [u64; 6]), (K16, [u64; 3]), (u64, String), (u64, Vec<u64>), ((i32, u32, u32, u64), ()), (Option<u64>, Duration), (Option<u64>, (u64, char)), (Duration, u64), ((u64, u32), u64), (u64, (String, [u64; 5])), (Option<bool>, [u64; 3]), ((i32, u32, u32), [u64; 6]), (&(i32, u32, u32), bool), ((IpAddr, u16), u64) and BTreeSet<T> for ((i32, u32, u32), u64) and (i32, u32, u32, u64). K2 {A(bool), B(u64, u8)} and K16 (fifteen unit variants and a last variant holding an eight-variant enum: niche-encoded tag) are derive-only standins. The (bool, [u64; 6]) and (K16, [u64; 3]) quicksorts match with all of their sort siblings.",
+ "build_minutes": 1
+}

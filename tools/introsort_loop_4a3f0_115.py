@@ -41,10 +41,11 @@ median's two companion candidates). The model indexes directly, so
 a partition called without the median step on an unguarded array
 may raise IndexError instead of reading out of range.
 
-A pair is a (first, second) tuple of unsigned ints in [0, 2**64).
-Ranges are element-aligned with begin at most end. The model raises
-ValueError on out-of-range qwords as a model-only guard, not a
-binary claim (the binary compares raw qwords with no check). The
+A pair is a (first, second) tuple of qwords, read at native
+width: bits above bit 63 never participate (the binary compares
+raw qwords with no check), while bool/non-integer elements are
+still refused. Ranges are element-aligned with begin at most
+end. The
 libstdc++ names (introsort loop, adjust heap) are inference from
 the structure; the pinned facts are the disassembly behavior and
 the call sites.
@@ -55,9 +56,12 @@ SMALL_RANGE_BYTES = 0x100
 
 
 def _check(pairs):
+    out = []
     for first, second in pairs:
-        if not (0 <= first <= MASK and 0 <= second <= MASK):
+        if type(first) is not int or type(second) is not int:
             raise ValueError("qword out of range")
+        out.append((first & MASK, second & MASK))
+    return out
 
 
 def median_to_first(pairs, lo, hi):
@@ -245,7 +249,6 @@ def introsort_loop(pairs, depth):
     leaves every element within a small partition whose elements
     are already ordered relative to the other partitions).
     """
-    out = list(pairs)
-    _check(out)
+    out = _check(pairs)
     _loop(out, 0, len(out), depth)
     return out

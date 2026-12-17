@@ -27,6 +27,16 @@ class ProfileDisabledAnalyzersConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing disabled_analyzers'):
             self._run_with_profile({})
 
+    def test_string_disabled_analyzers_fails_closed(self):
+        with patch.object(Path, 'is_file', return_value=False):
+            with self.assertRaisesRegex(ValueError, 'must be a list of analyzer names'):
+                self._run_with_profile({'disabled_analyzers': 'AnalyzerA'})
+
+    def test_non_string_disabled_analyzer_fails_closed(self):
+        with patch.object(Path, 'is_file', return_value=False):
+            with self.assertRaisesRegex(ValueError, 'must be a list of analyzer names'):
+                self._run_with_profile({'disabled_analyzers': [123]})
+
     def test_unknown_profile_still_fails_closed(self):
         with self.assertRaisesRegex(ValueError, 'Unknown REA profile'):
             rea.main(['--profile', 'nope', '--help'])

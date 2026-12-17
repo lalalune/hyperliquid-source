@@ -1,0 +1,24 @@
+[package]
+name = "storage-guards"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[lib]
+path = "home.rs"
+
+[[bin]]
+name = "storage-guards"
+path = "roots.rs"
+
+[dependencies]
+global-constants = { path = "../../../src/global-constants" }
+node115-db = { path = "../../../src/node115-db" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

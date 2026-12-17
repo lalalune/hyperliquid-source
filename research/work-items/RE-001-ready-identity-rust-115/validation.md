@@ -14,3 +14,5 @@ Direct-rustc flags and source/model/compiler/object hashes remain in the record.
 Source/test/comparator/proof bytes are frozen before the full sweep; only
 validation prose and manifest are finalized afterward. No captured execution,
 byte-identity credit or component-gate advancement.
+
+2026-12-11 CMOV semantics fix: tools/evm_amount_scale.py again applies the Intel SDM CMOVcc rule (a not-taken 32-bit CMOV still clears DEST[63:32]; a memory source is loaded whatever the condition), which 4309f5dbd had dropped. `rust-validation.json` was regenerated with the packet's own checker and direct Linux rustc 1.94.1 (Capstone 5.0.7). Only the shared-engine digest changed. Counts, mismatches (0), native records, own code/object digests, raw-comparison digests and controls are unchanged, and the regenerated capstone listings are byte-identical to the retained ones. An instrumented census of this run executed no CMOV through the shared engine.

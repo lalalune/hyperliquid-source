@@ -11,6 +11,7 @@ Prints a check count and "checks pass" on success.
 """
 
 import random
+from array import array
 import sys
 from pathlib import Path
 
@@ -55,7 +56,29 @@ def expect_decode(data, ok, offset, size, consumed):
               "decode %s status" % bytes(data).hex())
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: encode_varint64(True),
+               lambda: encode_varint64(1.0),
+               lambda: block_handle_encode(0, True),
+               lambda: get_varint64([1, 2]),
+               lambda: get_varint64(b"\x01", True),
+               lambda: block_handle_decode([0, 0])):
+        try:
+            fn()
+        except (ValueError, TypeError):
+            pass
+        else:
+            raise AssertionError("non-exact varint field not refused")
+    assert get_varint64(bytearray(b"\xac\x02")) == (300, 2)
+    # A multi-byte-format memoryview reads as its underlying bytes.
+    assert get_varint64(memoryview(array("H", [0x02AC]))) == (300, 2)
+    wide = block_handle_decode(memoryview(array("H", [0x02AC, 0x0005])))
+    assert wide["ok"] and wide["offset"] == 300 and wide["size"] == 5
+
+
 def main():
+    test_native_width_exactness()
     # Encoder vectors (varint64: LEB128, low groups first).
     expect_encode(0, "00")
     expect_encode(1, "01")
@@ -109,6 +132,14 @@ def main():
     check(get_varint64(b"\x05", 0, 1) == (5, 1), "leaf one byte")
     check(get_varint64(b"\x85", 0, 1) is None, "leaf cut at limit")
     check(get_varint64(b"\x85\x01", 0, 2) == (133, 2), "leaf two byte")
+    check(get_varint64(b"\x00\x05\x00", 1, 2) == (5, 2),
+          "leaf modelled subrange")
+    check(get_varint64(b"\x01", -1, 1) is None,
+          "leaf negative pos is not a tail read")
+    check(get_varint64(b"\x80", 0, 5) is None,
+          "leaf limit past buffer fails")
+    check(get_varint64(b"\x01", 1, 0) is None,
+          "leaf reversed slice fails")
     check(get_varint64(b"\x80" * 9 + b"\x02", 0, 10) == (0, 10),
           "leaf 10th byte bit0 clear")
     check(get_varint64(b"\x80" * 9 + b"\x03", 0, 10) == (1 << 63, 10),

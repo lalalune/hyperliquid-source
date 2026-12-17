@@ -1,0 +1,273 @@
+{
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins/src/lib.rs",
+    "--edition=2024",
+    "--target=x86_64-unknown-linux-gnu",
+    "--crate-name=compiler_builtins",
+    "--crate-type=rlib",
+    "--cfg",
+    "feature=\"compiler-builtins\"",
+    "--cfg",
+    "arch_enabled",
+    "--cfg",
+    "intrinsics_enabled",
+    "--cfg",
+    "f16_enabled",
+    "--cfg",
+    "f128_enabled",
+    "--cfg",
+    "feature=\"mem\"",
+    "--cfg",
+    "optimizations_enabled",
+    "--cfg",
+    "feature=\"unstable-intrinsics\"",
+    "--cfg",
+    "feature=\"mem-unaligned\"",
+    "-Copt-level=3",
+    "-Cdebuginfo=2",
+    "-Ccodegen-units=256",
+    "-Zunstable-options",
+    "-Cforce-frame-pointers=non-leaf",
+    "--cap-lints",
+    "allow",
+    "--emit=link",
+    "--remap-path-prefix",
+    "<scratch>=/fallback-build",
+    "-o",
+    "libbuiltins.rlib"
+  ],
+  "entries": [
+    {
+      "bytes": 17,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o",
+      "placed_sha256": "9a889d39bcdc08351bc226c4473a4aa8ba523647c30c0a8a1489ffa753632881",
+      "source_relocations": [
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 7,
+          "placement": "0x64ffe00",
+          "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma4FUNC.llvm.15054066965244564208"
+        }
+      ],
+      "source_sha256": "11fdf673aeb3b4967a70a398fafd79fad23faf8c2a47f9aa37a0e9604679ed67",
+      "start": "0x63f0210",
+      "symbol": "_RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma"
+    },
+    {
+      "bytes": 6,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "placed_sha256": "6024a328ec48d61d350869c5c15a3ff91d7fe7e02affebb924e7aa351586d283",
+      "source_relocations": [],
+      "source_sha256": "6024a328ec48d61d350869c5c15a3ff91d7fe7e02affebb924e7aa351586d283",
+      "start": "0x63f0680",
+      "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma"
+    },
+    {
+      "bytes": 7,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "placed_sha256": "e5d5c3082e4d0d354151727c5e275af66edd0bcfeb715149e18c512803cf70a8",
+      "source_relocations": [],
+      "source_sha256": "e5d5c3082e4d0d354151727c5e275af66edd0bcfeb715149e18c512803cf70a8",
+      "start": "0x63f0690",
+      "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4"
+    },
+    {
+      "bytes": 113,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "placed_sha256": "37a455b1b66f05c2eb0015291a588a28b65e30bea1a76d14bebe7453f01e57e1",
+      "source_relocations": [
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 2,
+          "placement": "0x6728920",
+          "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect16get_cpu_features5CACHE.llvm.1943644683063677674"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 15,
+          "placement": "0x63f0230",
+          "symbol": ".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 22,
+          "placement": "0x63f0690",
+          "symbol": ".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 35,
+          "placement": "0x63f0680",
+          "symbol": ".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 46,
+          "placement": "0x64ffe00",
+          "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma4FUNC.llvm.15054066965244564208"
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 76,
+          "placement": "0x63f0730",
+          "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 102,
+          "placement": "0x6728920",
+          "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect16get_cpu_features5CACHE.llvm.1943644683063677674"
+        }
+      ],
+      "source_sha256": "7f118f4c1b42fdd21b1e1c2f5fcd1a6d663b035df83a9caf6977a51677468d40",
+      "start": "0x63f06a0",
+      "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer"
+    },
+    {
+      "bytes": 13,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+      "placed_sha256": "f347a1395ba474e85f6c71330ca7f30e1d067cc6af42548744b6310ae2dbf0be",
+      "source_relocations": [],
+      "source_sha256": "f347a1395ba474e85f6c71330ca7f30e1d067cc6af42548744b6310ae2dbf0be",
+      "start": "0x63f0720",
+      "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674"
+    },
+    {
+      "bytes": 425,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+      "placed_sha256": "8f847fa817f9241263ac6ad7ababe6dc10566791925db1aa1fe8c983421ffdf1",
+      "source_relocations": [
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 266,
+          "placement": "0x63f0720",
+          "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674"
+        }
+      ],
+      "source_sha256": "362ab003483238a4647557ee67771326b1f4167637f242553402007282453124",
+      "start": "0x63f0730",
+      "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features"
+    },
+    {
+      "bytes": 1097,
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "placed_sha256": "ae0cab7ee1c4961b1f732a5ec1e26857cd41dd1aa9057bd701db62f371ae8b01",
+      "source_relocations": [
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 32,
+          "source_symbol": ".LCPI0_0",
+          "target_va": "0x459360"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 98,
+          "source_symbol": ".LCPI0_0",
+          "target_va": "0x459360"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 179,
+          "source_symbol": ".LCPI0_0",
+          "target_va": "0x459360"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 716,
+          "source_symbol": ".LCPI0_2",
+          "target_va": "0x4595a8"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 769,
+          "source_symbol": ".LCPI0_0",
+          "target_va": "0x459360"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 851,
+          "source_symbol": ".LCPI0_1",
+          "target_va": "0x4598e8"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 874,
+          "source_symbol": ".LCPI0_1",
+          "target_va": "0x4598e8"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 928,
+          "source_symbol": ".LCPI0_1",
+          "target_va": "0x4598e8"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 944,
+          "source_symbol": ".LCPI0_1",
+          "target_va": "0x4598e8"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 1036,
+          "source_symbol": ".LCPI0_3",
+          "target_va": "0x459808"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 1060,
+          "source_symbol": ".LCPI0_4",
+          "target_va": "0x4559c0"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 1068,
+          "source_symbol": ".LCPI0_5",
+          "target_va": "0x450e70"
+        }
+      ],
+      "source_sha256": "4039abc55abf23dc830fd61cbccddafaeccbb4d60b73cd7f60162cd1946a260d",
+      "start": "0x63f0230",
+      "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback"
+    }
+  ],
+  "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+  },
+  "source_cache": {
+    "bytes": 4,
+    "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+    "name": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect16get_cpu_features5CACHE.llvm.1943644683063677674"
+  },
+  "source_slot": {
+    "initializer": ".text._RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer",
+    "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+    "name": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma4FUNC.llvm.15054066965244564208"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "total_placed_equal_bytes": 1678,
+  "unique_compiler_invocations": 1
+}

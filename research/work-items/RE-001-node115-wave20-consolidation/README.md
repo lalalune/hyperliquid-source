@@ -76,3 +76,33 @@ make catalogue-check
 
 - Dependency windows over harness-local stand-in types establish compiled-byte identity for the generic instantiation only. They do not establish the original node type names.
 - No component gains a full code/data identity gate. Whole-ELF identity remains unmet.
+
+## Replaying linked allocation, drop and formatting functions
+
+The [RE-002 source link](../RE-002-node115-wave20-alloc-drop-link/README.md),
+the [panic-path replay](../RE-002-node115-wave20-alloc-panic-link/README.md),
+the [digit table comparison](../RE-002-node115-wave20-num-fmt-link/README.md)
+and the [sysroot placements](../RE-002-node115-wave20-mono-link/README.md)
+reproduced 2,417 previously unplaced functions, covering 752,395 bytes. The
+original verifier failed at `registered == merged` after those placements
+because it required the unlinked object fields as the final source.
+Reapplying the original merge would also have discarded the linked results.
+The verifier now reproduces the original priority plan and records unchanged,
+then applies the independently linked archives before the final registry
+comparison. Each affected row retains the original source, evidence and
+relocation pointers. The original and linked hashes, dependency, size, target
+digest, archive bounds and wrong-binding result must agree. No ID, extent,
+skip decision or first-party attribution changes.
+
+The same equality check requires replaying the
+[deque and vector](../RE-002-node115-wave20-deque-link/) and
+[enum drop](../RE-002-node115-wave20-enum-link/) placements.
+Their 113 additional callers bring the total to 2,530 functions and
+768,943 bytes. The 36 failed enum predictions, all search-only cases
+and the helper specialization differences remain in the two packets.
+Only the independently placed callers contribute to the count.
+
+[Location order](../RE-002-node115-location-order-link/) predicts
+the unwrap references in 12 additional Wave 20 functions (8,893 bytes).
+The other 54 records in that archive belong to earlier censuses.
+There are now 2,542 placed Wave 20 callers covering 777,836 bytes.

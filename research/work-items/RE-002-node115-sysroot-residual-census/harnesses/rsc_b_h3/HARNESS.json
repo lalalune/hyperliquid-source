@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_h3",
+ "bin_crate": "hl_rsc_b_h3_bin",
+ "harness_crates": [
+  "hl_rsc_b_h3_lib",
+  "hl_rsc_b_h3_bin"
+ ],
+ "codegen_units": "1 for hl_rsc_b_h3_lib",
+ "global_allocator": "hl_rsc_b_h3_bin",
+ "description": "Same sources as rsc_b_h1, with codegen-units = 1 for the library: single-CGU inlining context reproduces the inlining/outlining decisions of the #115 instantiations that differ under the default partitioning.",
+ "build_minutes": 6
+}

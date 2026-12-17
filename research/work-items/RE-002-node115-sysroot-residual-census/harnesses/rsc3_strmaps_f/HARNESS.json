@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strmaps_f",
+ "bin_crate": "hl_rsc3_strmaps_f_bin",
+ "harness_crates": [
+  "hl_rsc3_strmaps_f_lib",
+  "hl_rsc3_strmaps_f_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strmaps_f_bin",
+ "description": "strmaps round 3: BTreeMap<[u8; 20], u128> drop, BTreeMap<u64, BTreeSet<[u8; 20]>>::pop_first/pop_last, BTreeMap<u64, Option<(Vec<T24>, u64)>> and BTreeMap<String, (String, u8)> clone, and BTreeMap<u64, Vec<(u64, u64)>>::from_iter, over layouts solved from #115 leaf layouts and clone loops.",
+ "build_minutes": 4
+}

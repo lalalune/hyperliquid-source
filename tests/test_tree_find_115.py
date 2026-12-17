@@ -63,7 +63,43 @@ def check(name, got, want):
     assert got == want, "%s: got %#x want %#x" % (name, got, want)
 
 
+def native_width_exactness():
+    # Stored lengths are qwords and header/root/node ids are qword
+    # addresses: bool/float spellings must not alias 1, and a list
+    # of ints is not a key buffer. Bytearray keys read identically.
+    for fn in (lambda: string_compare(b"a", True, b"a", 1),
+               lambda: string_compare(b"a", 1, b"a", 1.0),
+               lambda: string_compare([97], 1, b"a", 1),
+               lambda: Node([97]),
+               lambda: Tree(header=True),
+               lambda: Tree(header=0x1000, root=True),
+               lambda: Tree(header=0x1000).add(True, Node(b"a"))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/list native field not refused")
+    tree = build([b"a", b"b"])
+    assert tree_find(tree, bytearray(b"b")) == node_id_for(tree, b"b")
+    try:
+        tree_find(tree, [98])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list search key not refused")
+    tree.nodes[tree.root].left = True
+    tree.nodes[tree.root].right = True
+    try:
+        tree_find(tree, b"zz")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool child id not refused")
+
+
 def main():
+    native_width_exactness()
     count = 0
     # Empty tree: root null returns the sentinel at once.
     tree = Tree(header=0x2000)
@@ -145,6 +181,54 @@ def main():
     assert string_compare(b"b", 3, b"a", 3) == 1
     assert string_compare(b"a", 3, b"b", 3) == -1
     count += 4
+
+    # Missing deciding bytes: stored lengths past the supplied
+    # buffers tie on the supplied prefix, so the memcmp outcome
+    # depends on bytes nobody supplied. Refuse, either side, and
+    # refuse negative stored lengths. A difference inside the
+    # supplied prefix (above) and stored lengths shorter than the
+    # buffer still decide normally.
+    for args in [(b"a", 5, b"a\x00\x00\x00\x00", 5),
+                 (b"a\x00\x00\x00\x00", 5, b"a", 5),
+                 (b"a", -1, b"b", 1)]:
+        try:
+            string_compare(*args)
+            raise AssertionError("missing bytes did not raise %r" % (args,))
+        except ValueError:
+            count += 1
+    assert string_compare(b"abc", 2, b"abd", 2) == 0
+    count += 1
+
+    # The signed bounds checks follow a qword subtraction. A zero
+    # common length avoids any need for a synthetic backing buffer.
+    word = 1 << 64
+    for left, right, expected in (
+            (word - 1, 0, -1), (0, word - 1, 1),
+            (word - 2, 0, -2), (0, word - 2, 2),
+            (word - (1 << 31), 0, -0x80000000),
+            (word - (1 << 31) - 1, 0, -1),
+            (0, word - 0x7fffffff, 0x7fffffff),
+            (0, word - (1 << 31), 1),
+            ((1 << 63) - 1, 0, 1), (1 << 63, 0, -1),
+            (0, 1 << 63, -1), (0, (1 << 63) + 1, 1),
+            (word * 2 - 1, word, -1)):
+        assert string_compare(b"", left, b"", right) == expected
+        count += 1
+    # A real byte tie also reaches the wrapped subtraction. A
+    # differing byte resolves the comparison before subtraction.
+    assert string_compare(b"a", 1, b"a", word - 2) == 3
+    assert string_compare(b"a", 1, b"b", word - 2) == -1
+    count += 2
+
+    # Stored lengths and addresses are qwords.
+    assert string_compare(b"abc", (1 << 64) + 3, b"abc",
+                          (1 << 64) + 3) == 0
+    count += 1
+    tree = build([b"apple", b"banana"], header=(1 << 64) + 0x1000)
+    assert tree.sentinel == 0x1008
+    assert tree_find(tree, b"banana") != tree.sentinel
+    assert tree_find(tree, b"cherry") == tree.sentinel
+    count += 3
 
     print("%d checks pass" % count)
 

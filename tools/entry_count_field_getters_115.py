@@ -31,17 +31,23 @@ MASK = (1 << 64) - 1
 SIGN64 = 1 << 63
 
 
+def _exact(value, name="field"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _wrap64(value):
-    return value & MASK
+    return _exact(value) & MASK
 
 
 def _signed64(value):
-    value &= MASK
+    value = _exact(value) & MASK
     return value - (1 << 64) if value & SIGN64 else value
 
 
 def _sign_extend32(value):
-    value &= 0xFFFFFFFF
+    value = _exact(value) & 0xFFFFFFFF
     return value - (1 << 32) if value & 0x80000000 else value
 
 
@@ -54,7 +60,7 @@ def count_getter(member788):
     exactly as sar does.
     """
     sub = member788["sub30"]
-    diff = _signed64(sub["end"] - sub["begin"])
+    diff = _signed64(_wrap64(sub["end"]) - _wrap64(sub["begin"]))
     return 1, diff >> 4
 
 
@@ -80,7 +86,9 @@ def guarded_field_getter(obj):
     read on the non-sentinel arm, so the sentinel arm passes with
     field30 absent, exactly as the native code skips the dereference.
     """
-    if obj["ptr"] == obj["sentinel"]:
+    # Native cmp %rdx,%rax compares the full qwords, so both sides are
+    # read at 64-bit width like every other field in this run.
+    if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
     return 1, _wrap64(obj["field30"])
 

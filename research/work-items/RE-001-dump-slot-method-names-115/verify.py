@@ -21,7 +21,7 @@ Checks (prints ALL CHECKS PASSED only when every one holds):
      forward, empty-string construction).
   9. model constants match the packet (spot check).
  10. the model tests run: python3 -m unittest
-     tests.test_dump_slot_method_names_115 -> OK, 35 tests.
+     tests.test_dump_slot_method_names_115 -> OK, 39 tests.
 """
 
 import hashlib
@@ -47,6 +47,13 @@ TEXT_FILE_OFF_DELTA = 0x1000  # .text file offset = vaddr - 0x1000
 FIXED_SAMPLES = [
     ((0x60B1EA0, 0x60B1F93), 0x60B1EC9, "call   *0x70(%rax)"),
     ((0x5FCD400, 0x5FCD419), 0x5FCD404, "cmp    0x11(%rdi),%sil"),
+    ((0x5FCEDA0, 0x5FCEE93), 0x5FCEE45, "cmp    %bpl,%al"),
+    ((0x5FCEDA0, 0x5FCEE93), 0x5FCEE48, "ja     5fcee63"),
+    ((0x5FCEDA0, 0x5FCEE93), 0x5FCEE4D, "cmp    $0x5,%bpl"),
+    ((0x5FCEDA0, 0x5FCEE93), 0x5FCEE51, "je     5fcee80"),
+    ((0x5FCEDA0, 0x5FCEE93), 0x5FCEE56, "movzbl %bpl,%esi"),
+    ((0x5FCC410, 0x5FCC473), 0x5FCC42C, "cmpb   $0x0,0x10(%rsi)"),
+    ((0x5FCC410, 0x5FCC473), 0x5FCC430, "jne    5fcc458"),
     ((0x60B50C0, 0x60B79A6), 0x60B6246, "cmp    0x436ad3(%rip),%rax"),
     ((0x6057000, 0x60571B4), 0x6057022, "cmpq   $0x0,0xb8(%rdi)"),
     ((0x6057000, 0x60571B4), 0x60570F8, "call   *0x20(%rax)"),
@@ -245,7 +252,7 @@ def main():
     out = res.stdout + res.stderr
     m = re.search(r"Ran (\d+) tests", out)
     n = int(m.group(1)) if m else -1
-    check("model tests", res.returncode == 0 and "OK" in out and n == 35,
+    check("model tests", res.returncode == 0 and "OK" in out and n == 39,
           f"Ran {n} tests")
 
     if FAILURES:

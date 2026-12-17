@@ -113,6 +113,18 @@ def main():
     except ValueError:
         check("sibling cycle raises", True)
 
+    # Native-width pointer spellings: qword-zero head/child/
+    # nested/next are null pointers and destroy nothing extra.
+    check("zero head", destroy(0) == [] and destroy(1 << 64) == [])
+    check("wide-zero child/nested/next",
+          destroy(Node58("z", child=1 << 64, next=0, nested=1 << 64))
+          == [("delete", "z", 0x58)])
+    try:
+        destroy(Node58("b", nested=True))
+        check("bool nested pointer refused", False)
+    except ValueError:
+        check("bool nested pointer refused", True)
+
     print("%d checks pass" % len(CHECKS))
 
 

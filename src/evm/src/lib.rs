@@ -4,6 +4,7 @@
 //! Target: Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
+pub mod archive;
 pub mod gas;
 pub mod lt_hash;
 pub mod precompiles;

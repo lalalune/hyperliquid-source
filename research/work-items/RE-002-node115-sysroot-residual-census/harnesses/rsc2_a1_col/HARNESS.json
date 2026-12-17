@@ -1,0 +1,13 @@
+{
+ "name": "rsc2_a1_col",
+ "bin_crate": "hl_rsc2_a1_col_bin",
+ "harness_crates": [
+  "hl_rsc2_a1_col_lib",
+  "hl_rsc2_a1_col_lib2",
+  "hl_rsc2_a1_col_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a1_col_lib and hl_rsc2_a1_col_lib2",
+ "global_allocator": "hl_rsc2_a1_col_bin",
+ "description": "Partition A1 collect layouts: BTreeMap<K, V>::from_iter / BTreeSet<K>::from_iter (stable sort, DedupSortedIter, bulk_push), iteration and drop through real generic code with fn-pointer key/value generators, for ((u64, bool), String), ([u8; 16], u64), ([u8; 20], [u8; 36]), ([u8; 20], (bool, bool)), ([u32; 3], Vec<u8>), (String, (String, Option<String>)) and (u8, u64) / (bool, u64) / Option<u64> sets. hl_rsc2_a1_col_lib: collect profile; hl_rsc2_a1_col_lib2: collect + first_entry().remove() / pop_first profile.",
+ "build_minutes": 2
+}

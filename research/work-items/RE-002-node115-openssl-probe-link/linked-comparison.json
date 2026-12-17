@@ -1,0 +1,3559 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_sha256": "109edad0cab970589937dc7f3b3384dd306269816920e0270199c1e5605c2489",
+  "base_registry_sha256": "155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1",
+  "connector_sha256": "976e8337d511cbb829dc856b78e6076df52d5c303aca47842e6af639873a6bfb",
+  "timer_sha256": "fbccd20257ae79f60182d38f521671737ace055c51d07ec1897f6044995f9588",
+  "bindings_sha256": "e323b8882258c6c5cbb6dd5661f8c5165c4568cc20898860b25998fba32b9951",
+  "lock_sha256": "b33f75116956bfcedc5089890cbe8298f4b49401cd17f36d8f739a229d0269e2",
+  "control_lock_sha256": "962ae8e82c8c313b63616f65de87bc7538f0f76ea549bd2fc412971869198110",
+  "libstd_sha256": "2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95",
+  "std_object_sha256": "ed7c4fbd4b8f6874e87861bbd8c887d53a71384bad51eb78e2e0bc157ff9e87b",
+  "archives": {
+    "openssl-0.10.73": "8505734d46c8ab1e19a1dce3aef597ad87dcb4c37e7188231769bd6bd51cebf8",
+    "openssl-sys-0.9.109": "90096e2e47630d78b7d1c20952dc621f957103f8bc2c8359ec81290d75238571",
+    "once_cell-1.21.4": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+    "openssl-probe-0.1.5": "ff011a302c396a5197692431fc1948019154afc178baf7d8e37367442a4601cf",
+    "openssl-probe-0.1.6": "d05e27ee213611ffe7d6348b942e8f942b37114c00cc03cec254295a4a17852e"
+  },
+  "alternatives": [
+    [
+      97112032,
+      105906296,
+      105906304,
+      "dea392cca1d85f5074e43b22e1912e7aeda58ceff0fa04164bcf9f3218cc2c1f"
+    ],
+    [
+      97122176,
+      105906312,
+      105906313,
+      "e5b4158b72cc5ab1db27ab5fcb30edd02f39c5f28caa6e98f91cedcaed734fb2"
+    ],
+    [
+      97127424,
+      105906314,
+      105906313,
+      "de3c0cdbcd01e277205586e068736e1e1ce4433dc3eb2967878f023e15ff9286"
+    ],
+    [
+      96120560,
+      4559488,
+      4543912,
+      "49a0e6cfa79e803fcbf49496bec3a83a10b8413c76483143bee3f6606becce96"
+    ],
+    [
+      96120560,
+      4559488,
+      4546544,
+      "a46ff9394ca6b7e3aea1e02a2025b9d3b956d28a661f1ad0509395769d54da34"
+    ],
+    [
+      96120560,
+      4559488,
+      4546552,
+      "c2eafd3f4dd94eb34943eb4ff6c2ac428518ece2a895c57dbc8ba6b0f6cb5fac"
+    ],
+    [
+      96120560,
+      4559488,
+      4554016,
+      "5ba20e7e26ebdcee7ff8596ba8164f73316303771fdeac7e68cde88b25c8fa53"
+    ],
+    [
+      96132848,
+      96132512,
+      96145552,
+      "c8ca204da53cde9fb3b4423e3f50ce68978e193537866acaa6ae1e124d32073c"
+    ]
+  ],
+  "directories": {
+    "va": 105631904,
+    "sha256": "6c1a76095a90c996f58dbdc17566174d41dba9371944a13b1ca23953de5503e0",
+    "entries": [
+      [
+        0,
+        21,
+        0,
+        4559640,
+        "/var/ssl"
+      ],
+      [
+        16,
+        22,
+        0,
+        9698138,
+        "/usr/share/ssl"
+      ],
+      [
+        32,
+        23,
+        0,
+        9698152,
+        "/usr/local/ssl"
+      ],
+      [
+        48,
+        24,
+        0,
+        9698166,
+        "/usr/local/openssl"
+      ],
+      [
+        64,
+        25,
+        0,
+        9698184,
+        "/usr/local/etc/openssl"
+      ],
+      [
+        80,
+        26,
+        0,
+        4540432,
+        "/usr/local/share"
+      ],
+      [
+        96,
+        27,
+        0,
+        9698206,
+        "/usr/lib/ssl"
+      ],
+      [
+        112,
+        21,
+        8,
+        4560944,
+        "/usr/ssl"
+      ],
+      [
+        128,
+        28,
+        0,
+        9698218,
+        "/etc/openssl"
+      ],
+      [
+        144,
+        29,
+        0,
+        9698230,
+        "/etc/pki/ca-trust/extracted/pem"
+      ],
+      [
+        160,
+        30,
+        0,
+        9698261,
+        "/etc/pki/tls"
+      ],
+      [
+        176,
+        21,
+        16,
+        4560280,
+        "/etc/ssl"
+      ],
+      [
+        192,
+        31,
+        0,
+        9698273,
+        "/etc/certs"
+      ],
+      [
+        208,
+        32,
+        0,
+        9698283,
+        "/opt/etc/ssl"
+      ],
+      [
+        224,
+        33,
+        0,
+        9698295,
+        "/data/data/com.termux/files/usr/etc/tls"
+      ],
+      [
+        240,
+        34,
+        0,
+        9698334,
+        "/boot/system/data/ssl"
+      ]
+    ]
+  },
+  "probe_016_control": {
+    "directories": 14,
+    "sha256": "630192c2b54c759d4a83b2dcc8ea0499820f6fd973833fdc83dd6dda3d963aa8",
+    "differences": [
+      {
+        "section": 3,
+        "source_sha256": "533d3c22f44a2e93365629359a8bcd300b60116297e36ae4e8e5c32567d37996",
+        "bytes": 277,
+        "target_sha256": "08cb647e4405bd19de7346739c25b5d1a79d0ca79d37151ec9cccc5d1d67ca01",
+        "target_bytes": 369,
+        "nonfield_differences": [
+          13,
+          14,
+          16,
+          18,
+          19,
+          20,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          87,
+          88,
+          89,
+          90,
+          91,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          110,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          242,
+          243,
+          244,
+          245,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          263,
+          264,
+          271,
+          272
+        ]
+      },
+      {
+        "section": 8,
+        "source_sha256": "d791f0ca87a8b5c5c1d4ba251480c08b38bf493e4a5ab32566dda426d6e7d4be",
+        "bytes": 2081,
+        "target_sha256": "7ca9b003f4a822a2144fb893e4e38748c514478e622950bf5b97d099fcee5673",
+        "target_bytes": 2081,
+        "nonfield_differences": [
+          522,
+          523,
+          1465,
+          1466
+        ]
+      }
+    ]
+  },
+  "merge": {
+    "bounds": [
+      4558552,
+      4560944
+    ],
+    "entries": [
+      [
+        "ssl_once_cell-0",
+        10,
+        0,
+        "0100000000000000",
+        [
+          4543912,
+          4546544,
+          4546552,
+          4554016,
+          4559488
+        ],
+        4559488
+      ],
+      [
+        "cert-probe",
+        21,
+        24,
+        "636572742e70656d",
+        [
+          4559160
+        ],
+        4559160
+      ]
+    ]
+  },
+  "nul": [
+    9735987,
+    105656248,
+    "101443294b1b24f906f35222ac4bacb68505617329b7836f83eb97f8ebb8aafc"
+  ],
+  "formatter": {
+    "vtable": 105631280,
+    "helper": 96132512,
+    "punctuation": [
+      [
+        209,
+        4646843,
+        "2c20"
+      ],
+      [
+        215,
+        4646855,
+        "0a"
+      ],
+      [
+        222,
+        4646990,
+        "5d"
+      ],
+      [
+        249,
+        4647644,
+        "5b"
+      ]
+    ],
+    "larger_cgu_build_bytes": 180,
+    "other_sha256": "9d879d0e359f35c4e0c3a6e3d9f888e78f9771dfa7f129f84430bf717a8f7521"
+  },
+  "bss": {
+    "anchor": "node115-std-5c9d130",
+    "lock": 105906304,
+    "layout": [
+      [
+        3471,
+        1390,
+        105906296,
+        8,
+        8,
+        ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys4exit18unique_thread_exit17EXITING_THREAD_ID"
+      ],
+      [
+        3472,
+        1391,
+        105906304,
+        8,
+        4,
+        ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK"
+      ],
+      [
+        3474,
+        1392,
+        105906312,
+        1,
+        1,
+        ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx17STATX_SAVED_STATE.0"
+      ],
+      [
+        3478,
+        1396,
+        105906313,
+        1,
+        1,
+        ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys6random5linux9getrandom13URANDOM_READY.0"
+      ],
+      [
+        3483,
+        1401,
+        105906314,
+        1,
+        1,
+        ".bss._RNvNvNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf17debug_path_exists17DEBUG_PATH_EXISTS.0"
+      ]
+    ],
+    "bounds": [
+      105906064,
+      105906320
+    ],
+    "trials": [
+      [
+        105906064,
+        "69bf62967a9c84ee0751f5d691e7f3119c6498cc5715ebd5423a46f40e9bc050",
+        false
+      ],
+      [
+        105906068,
+        "07cae3b33a5f38595e83f55967f74c62d83c3f19bf0c6592609c1ef3298dce77",
+        false
+      ],
+      [
+        105906072,
+        "45458cc4bc3d63613606967e1a6934d21601ce3c28dd91ac7e4341f4ffb12bb2",
+        false
+      ],
+      [
+        105906076,
+        "7d381cbc287ae1aef1eff83c2600014ae08948f81c874cb975a2faf183ee221d",
+        false
+      ],
+      [
+        105906080,
+        "a3a5c3f51a794a1978581caf2391b00ca32fe8de7dc2b88288947cb19bc9dcfd",
+        false
+      ],
+      [
+        105906084,
+        "841bb91894ba05f950f6c3d36827a1a07a92c3b4dd587075a9275ec6a8db5b17",
+        false
+      ],
+      [
+        105906088,
+        "10c6d9a76da204702106ada15c2c7e0688cd45f029cdfa96c409326b52d7bab4",
+        false
+      ],
+      [
+        105906092,
+        "1cc5de312c89b7863b95dd1668ec821e94c4ee8d49989b5d4c3dc4040a0b1c34",
+        false
+      ],
+      [
+        105906096,
+        "a44dfc5e7aa3d64976389421e3bb697e5660a1de75d304f4ae25eeee2589229f",
+        false
+      ],
+      [
+        105906100,
+        "e79a433c6f7edd29c7048668e5b651da500a11b587fcbeacb270d69176ae3396",
+        false
+      ],
+      [
+        105906104,
+        "f8f882428128b798959a9b458c331f6be1506cd85f13e345246cedf4410859a8",
+        false
+      ],
+      [
+        105906108,
+        "3f4abac7efd2f7b1f6c1511bfa994dfb3dad3287ec522ed6dd52254bdbf7e103",
+        false
+      ],
+      [
+        105906112,
+        "3b4e27ad2d55812f6e200e6fe69ec83bc94c041050962236f6e3b45c1b5c011f",
+        false
+      ],
+      [
+        105906116,
+        "d420ba110cc8733aaece6213813d9909aaaa1654fd14914f308318307d8cf984",
+        false
+      ],
+      [
+        105906120,
+        "f79a122e16b41755d20639b0bae53202b88fb271cd06721e5ac925e273d27e46",
+        false
+      ],
+      [
+        105906124,
+        "0a0a9a026a825d4b0c504269d85d097dd6e881cfd427161084d2f778324e5a0b",
+        false
+      ],
+      [
+        105906128,
+        "26b7efbac09c7b94f96461ffd95969b353e271e5e81fdc0d5ecd74d14abecff1",
+        false
+      ],
+      [
+        105906132,
+        "eb50c4b68f88c797d53c7b40087c5b68d9e36685d2ec7e2da3861935698ad1b2",
+        false
+      ],
+      [
+        105906136,
+        "2a79072108947a58d966bd30dbd13bb22d1905e2eea1506e0a3102f9750e07a0",
+        false
+      ],
+      [
+        105906140,
+        "e35b8dd8a6e9bd46dc7a9e07d5e185ada61f6bc1ffc03790558ded70fc81465a",
+        false
+      ],
+      [
+        105906144,
+        "79a62ede2c3325df09bafea322a227eabeb4e453e111eb9a891f1f8f62790a99",
+        false
+      ],
+      [
+        105906148,
+        "b29e1af15808455b8b96411e1836d8c34643c62208377d278a9952da25892d3d",
+        false
+      ],
+      [
+        105906152,
+        "843966d7f4d9cf809ae4dad7b820d046d2ef251e736d3b4902e4647f38e2decd",
+        false
+      ],
+      [
+        105906156,
+        "5aa7378e357742a5783934d4d529f284c007c4d3502b2708a690cfddce3aaae7",
+        false
+      ],
+      [
+        105906160,
+        "feceb4dc01ca8edbc4497175f857201738cade1858cd41ec3cca0afcf45e05d9",
+        false
+      ],
+      [
+        105906164,
+        "221d2c148e55c0ee055f94b4a0a515ae69bc41d8f4f8f587521e43bc453e38e1",
+        false
+      ],
+      [
+        105906168,
+        "96f2e11597d3e7be50b8726206df7351083a3eecac922df93ddefb0dad12e97a",
+        false
+      ],
+      [
+        105906172,
+        "666888e9c2914977000c42ef2e1ec6ac62a8f9911007d321abf93368ff1e1ef1",
+        false
+      ],
+      [
+        105906176,
+        "1696ba3542d2545c526d4c614f06b25b600d282b6d2808a6f82b0eb2eeff9075",
+        false
+      ],
+      [
+        105906180,
+        "81d8ab3278c57057b6e76ec22dda37be82664ef75cc36b4a8e2cc0f97a2f5851",
+        false
+      ],
+      [
+        105906184,
+        "d68581f8f0130ead59b74c3fbb32547e2b8f5a262d8b311f08cf4cf895ca817a",
+        false
+      ],
+      [
+        105906188,
+        "0d4c67994d15f1efa47b0bbb7bf07304084bab26c7835e6add189f952286aef0",
+        false
+      ],
+      [
+        105906192,
+        "eb50a24ec3fdaca241ab9a478af38164c0862bf848d0be90fc2d51ec7c039146",
+        false
+      ],
+      [
+        105906196,
+        "79b7958b7ef0c6a81da4ee84ea09a76b20e53febb865146fdbd0254fea33b5cd",
+        false
+      ],
+      [
+        105906200,
+        "f649dca5e88457896a072afed9b2f7eb805978f5d29e7b85d2ce143ba49a5227",
+        false
+      ],
+      [
+        105906204,
+        "764bcc335b80f486878fa16c09e87461a28aa91f95ea45dd4b1613ce071272fc",
+        false
+      ],
+      [
+        105906208,
+        "ccc90b78e1812ae4ca573f6ad47cc7fc3db963f23bfd93e8a554274131e8fb33",
+        false
+      ],
+      [
+        105906212,
+        "84f3f5c71944890166263bf1474beb31ccf6f7dcd759ef8ace0b1b728444cdaf",
+        false
+      ],
+      [
+        105906216,
+        "26489c7aa1681ffad4c3c5cdbbd93824eacc4bbdfcf8e53818fe2d022f5e34f7",
+        false
+      ],
+      [
+        105906220,
+        "0ee90476d7754ed05df3067a6b7985ad80cba23bb14228b088e2ac641ccde944",
+        false
+      ],
+      [
+        105906224,
+        "c851bcc53f9d958afb08cdc418147f51368a08982e321582adb6590c2a7befcc",
+        false
+      ],
+      [
+        105906228,
+        "6b551bee00a24b1d0addd49280f565db35bbdbe3ae44cbbd60793972e979fbb2",
+        false
+      ],
+      [
+        105906232,
+        "6d3299b1a228fb3ee8e23f8b06558a01f4fa80aa72e93f4e6f61efc996ae029a",
+        false
+      ],
+      [
+        105906236,
+        "26ae94577a776eca1b102b73c66a152ae886d632d42729ee71273cb15319dd56",
+        false
+      ],
+      [
+        105906240,
+        "32563464a7f3a0b4fd81812a6607e20b12ca250518d351b0b15d44ac04c5223b",
+        false
+      ],
+      [
+        105906244,
+        "dd294172ea4446585cfa35e0ff16136b31bc055af5679251ed6097555b5cfc59",
+        false
+      ],
+      [
+        105906248,
+        "fe51b47a60e37a29980880ea1b91234c38b7afcf6b3f8d1068174e1bb0f94b0b",
+        false
+      ],
+      [
+        105906252,
+        "a85d7aa15dd2d7e75a6eb1d5a32caf2b928f548413920670b77cb2b9788cc818",
+        false
+      ],
+      [
+        105906256,
+        "0745106c69e0fba2beba7b8f6efacf3619bd756c6a93a7d5cee5591ae3de729d",
+        false
+      ],
+      [
+        105906260,
+        "19b36d10d683d1bb372153a0c614934a21f3d3c4b73ea90a868a247774cdf6d7",
+        false
+      ],
+      [
+        105906264,
+        "86515b818222936339f0c216815fff58f84e8c14749157f9979164d2eaf08cd7",
+        false
+      ],
+      [
+        105906268,
+        "612471681242bd57f5182157a7ad03f6acafd5ead1c808cb57e06f12e36aa83d",
+        false
+      ],
+      [
+        105906272,
+        "3353bab0296fd625a38c82fe6acc6c938f0993bfb4b44452d0bbc79e8c016256",
+        false
+      ],
+      [
+        105906276,
+        "4bf8bda502f2ea04ba168734091b1cea404f15fa167fa97e1e49b65c1570127d",
+        false
+      ],
+      [
+        105906280,
+        "116851c809b0cbe6892f44253a1d79b8f4183772944221a999c869f3b01ae4a5",
+        false
+      ],
+      [
+        105906284,
+        "7f7de203bddebfeba06f5ed8dd44780f23e223252695bef78a3432f232f72a88",
+        false
+      ],
+      [
+        105906288,
+        "6e330ef71e199ea01c9a9020f41a461bdac9cfae5ff023cc8f46502996a818b1",
+        false
+      ],
+      [
+        105906292,
+        "10509171c4f64709cdbf22a162abb4af4cd8dc243f5b440a012b0c662ed9c022",
+        false
+      ],
+      [
+        105906296,
+        "5638c577d0595c2952743db99f014ca9d14e8564b1f6bb4efd919c5e279f1bd3",
+        false
+      ],
+      [
+        105906300,
+        "a0faf66191b0f94e3af4db1773d9a0c4d13f19823b8246f81d9345c7577d3e66",
+        false
+      ],
+      [
+        105906304,
+        "f7060321da1653ac3b44e42df0b27613a2bc9c456be1da959f661a23e273bc27",
+        true
+      ],
+      [
+        105906308,
+        "b0d4468b6230a501c59e68a9cf5d22027c0d0aede530909c106d3c79746b7e2c",
+        false
+      ],
+      [
+        105906312,
+        "e281500c77110c9594982ae991e31fa854bf936e32dee6db1e3222323db3c7ba",
+        false
+      ],
+      [
+        105906316,
+        "9615e59e98106c080962c67a721303ff1ce92075e88d3530cf9b9f033aad5df0",
+        false
+      ]
+    ]
+  },
+  "assertion": {
+    "uses": [
+      [
+        97400432,
+        105773592
+      ]
+    ],
+    "slot": 105773592,
+    "helper": 23575478
+  },
+  "jump_table": {
+    "address": 9697080,
+    "fields": [
+      [
+        0,
+        96120800,
+        83
+      ],
+      [
+        4,
+        96120800,
+        201
+      ],
+      [
+        8,
+        96120800,
+        420
+      ],
+      [
+        12,
+        96120800,
+        444
+      ]
+    ],
+    "controls": [
+      [
+        0,
+        "a9957e70923f2396980f0b91f0ec0efdc68218a1c5a15f1dde5dc910fdb856e0"
+      ],
+      [
+        4,
+        "314eb51cc6413bb29ab526632f7e20294c63cba661960e4fb12aa75a2e52c1b1"
+      ],
+      [
+        8,
+        "66087f956276b2c73b83d56927968466db995c2d44c19ae27776e2e0d3387cf9"
+      ],
+      [
+        12,
+        "726e5a274ba048521530c49d23e9238ddff33dbd06372b3f8c58218fff20aecf"
+      ]
+    ],
+    "sha256": "f164449c3fb1da934899fd45114fc34415e638900a5829c5469695fd0d880a74"
+  },
+  "tls": {
+    "current": 3416,
+    "before": "66488d3d00000000666648e800000000",
+    "relaxed": "64488b042500000000488d80d8fbffff",
+    "alternate": "64488b042500000000488d80e0fbffff",
+    "control_sha256": "66691ecaf919bd5977b3ada8783757a64f104b2037c8ee7fe8253a48c3483b23"
+  },
+  "locations": [
+    [
+      "cert-probe",
+      48,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/env.rs",
+      361,
+      9,
+      4469795,
+      105632160,
+      [
+        105632160
+      ]
+    ],
+    [
+      "ssl_once_cell-0",
+      12,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/once_cell/src/imp_std.rs",
+      161,
+      54,
+      4418948,
+      105631200,
+      [
+        105631200
+      ]
+    ],
+    [
+      "ssl_once_cell-0",
+      14,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/once_cell/src/imp_std.rs",
+      155,
+      9,
+      4418948,
+      105631224,
+      [
+        105631224
+      ]
+    ]
+  ],
+  "literals": [
+    [
+      4469795,
+      70,
+      "5eb6cf68779c9f67ae167f1a4e5a54d80593de0fc495c9ddc8fd71d42c908580"
+    ],
+    [
+      9698355,
+      160,
+      "fceead4ff7a654aa0fc89f8254ca7982687ff9119f5e7b4ab5c70ec06940e8ce"
+    ],
+    [
+      4558552,
+      8,
+      "327477d3fe36cf29ff295fd7fec94aa0bd2ba3e4c04d8d0661248ea028b6a630"
+    ],
+    [
+      9735987,
+      42,
+      "9d775e57a2638342073bf4d58cc61841916adb94f736f12188d25d2c655751e2"
+    ],
+    [
+      9735987,
+      42,
+      "9d775e57a2638342073bf4d58cc61841916adb94f736f12188d25d2c655751e2"
+    ],
+    [
+      4646840,
+      16,
+      "4936f79f209637f44a8d68a9f4410ab605d3473ef684ef3612fd5ae608df29cb"
+    ],
+    [
+      4418948,
+      62,
+      "aa517383a780129e446a40bb14b15227d207b86eaa2e2cc29a18a173a132522c"
+    ],
+    [
+      4418948,
+      62,
+      "aa517383a780129e446a40bb14b15227d207b86eaa2e2cc29a18a173a132522c"
+    ],
+    [
+      9739279,
+      38,
+      "252c020fac78c9eca27ae687779d55cd496294dd2284fed8d149fcec13154e29"
+    ],
+    [
+      9698113,
+      13,
+      "201b412654657eb8a71bf26b72398e164c734b7b36236b4fecbbf153939244f5"
+    ],
+    [
+      9698126,
+      12,
+      "a7ffad5927e697a13c4c85931c0f5302757accce9ceab3d98ce1dab400388a27"
+    ],
+    [
+      4462202,
+      52,
+      "6324c7d05aef4251355e1afcee9ed1e266fb109465c345783fcef03d50bed7d6"
+    ],
+    [
+      9739279,
+      38,
+      "252c020fac78c9eca27ae687779d55cd496294dd2284fed8d149fcec13154e29"
+    ],
+    [
+      4546288,
+      16,
+      "cbe28ce0c9d89e2684d0247069390eb1e147e1ebc6926ce88c47f3352b863860"
+    ],
+    [
+      4444884,
+      22,
+      "ca501412dffebfbb5bffc61b139e71f9dceee9377b9908ce8f9671736c474fec"
+    ]
+  ],
+  "helpers": {
+    "cert-std:351": {
+      "choices": [
+        97010608
+      ],
+      "chosen": 97010608,
+      "symbol": ".text.unlikely._RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended"
+    },
+    "core-0:69": {
+      "choices": [
+        23596203
+      ],
+      "chosen": 23596203,
+      "symbol": ".text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    "std-0:574": {
+      "choices": [
+        97094464
+      ],
+      "chosen": 97094464,
+      "symbol": ".text._RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_"
+    },
+    "ssl_std-0:603": {
+      "choices": [
+        97146400
+      ],
+      "chosen": 97146400,
+      "symbol": ".text.unlikely._RNvXNtNtCsjrHSEGnQ3l9_3std6thread9functionsNtB2_10PanicGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop"
+    },
+    "core-0:67": {
+      "choices": [
+        23596176
+      ],
+      "chosen": 23596176,
+      "symbol": ".text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind"
+    },
+    "cert-std:132": {
+      "choices": [
+        96947088
+      ],
+      "chosen": 96947088,
+      "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_"
+    },
+    "core-0:63": {
+      "choices": [
+        23596048
+      ],
+      "chosen": 23596048,
+      "symbol": ".text.unlikely._RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    "cert-std:541": {
+      "choices": [
+        97122976
+      ],
+      "chosen": 97122976,
+      "symbol": ".text._RNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6setenv"
+    },
+    "core-0:21": {
+      "choices": [
+        23584816
+      ],
+      "chosen": 23584816,
+      "symbol": ".text._RNvMs3_NtNtCsgEmfK2I1SDS_4core3ffi5c_strNtB5_4CStr19from_bytes_with_nul"
+    },
+    "std-0:155": {
+      "choices": [
+        96947088
+      ],
+      "chosen": 96947088,
+      "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_"
+    },
+    "std-0:346": {
+      "choices": [
+        96999760
+      ],
+      "chosen": 96999760,
+      "symbol": ".text._RNCNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6getenv0B9_"
+    },
+    "cert-std:374": {
+      "choices": [
+        97031168
+      ],
+      "chosen": 97031168,
+      "symbol": ".text._RNvMs16_NtCsjrHSEGnQ3l9_3std4pathNtB6_4Path5__join"
+    },
+    "std-0:814": {
+      "choices": [
+        97158320
+      ],
+      "chosen": 97158320,
+      "symbol": ".text._RNvXs7_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt"
+    },
+    "core-0:84": {
+      "choices": [
+        23596672
+      ],
+      "chosen": 23596672,
+      "symbol": ".text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    "core-0:131": {
+      "choices": [
+        23621200
+      ],
+      "chosen": 23621200,
+      "symbol": ".text._RNvXs0_NtNtCsgEmfK2I1SDS_4core3str5lossyNtB5_5DebugNtNtB9_3fmt5Debug3fmt"
+    },
+    "core-0:37": {
+      "choices": [
+        23589840
+      ],
+      "chosen": 23589840,
+      "symbol": ".text._RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter25debug_tuple_field2_finish"
+    },
+    "core-0:31": {
+      "choices": [
+        23587280
+      ],
+      "chosen": 23587280,
+      "symbol": ".text._RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral"
+    },
+    "_rjem_malloc": {
+      "choices": [
+        104159280
+      ],
+      "chosen": 104159280,
+      "dest": 105772160
+    },
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error": {
+      "choices": [
+        21094993,
+        97003424
+      ],
+      "chosen": 21094993,
+      "dest": 105772176
+    },
+    "core-0:158": {
+      "choices": [
+        23628800
+      ],
+      "chosen": 23628800,
+      "symbol": ".text._RNvXs9_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3implNtB9_7Display3fmt"
+    },
+    "ssl_core-0:9": {
+      "choices": [
+        23579824
+      ],
+      "chosen": 23579824,
+      "symbol": ".text._RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr"
+    },
+    "ssl_core-0:10": {
+      "choices": [
+        23580816
+      ],
+      "chosen": 23580816,
+      "symbol": ".text._RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv6_addr"
+    },
+    "core-0:52": {
+      "choices": [
+        23594240
+      ],
+      "chosen": 23594240,
+      "symbol": ".text._RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+    },
+    "core-0:177": {
+      "choices": [
+        23631696
+      ],
+      "chosen": 23631696,
+      "symbol": ".text._RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt"
+    },
+    "core-0:43": {
+      "choices": [
+        23591536
+      ],
+      "chosen": 23591536,
+      "symbol": ".text._RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad"
+    }
+  },
+  "swaps": [
+    [
+      96963792,
+      105772792,
+      105772824,
+      "6408a90f1995d4deb7c58a477cf32b9bc4c480584149945342f44d3662759d4a"
+    ],
+    [
+      96122096,
+      105772792,
+      105772824,
+      "d30bb654f09c607de161b32ce045b56b248111c35b01062afaca0f13cf0df89b"
+    ],
+    [
+      96122560,
+      105905936,
+      105905928,
+      "7b74881dc87c4fa3f1fb98059d580fec70d50e8337f6d92759f5fe80673f04db"
+    ],
+    [
+      96122864,
+      105772792,
+      105772824,
+      "488704f5859e0a5282b3ae89fa257f1c4d389a7f233dd565a7dc7aa42dc7e52a"
+    ],
+    [
+      96123952,
+      9697168,
+      9697315,
+      "7fe5203e327c283677dd0226b5b0d888bb09550ab7768f506053892e9e673e7c"
+    ],
+    [
+      96124352,
+      9697168,
+      9697315,
+      "961b3dfd5ce8d6b6c5300d89a2edb997e53b27cdd638b0dd0fa4f17765497bea"
+    ],
+    [
+      96125744,
+      105631576,
+      105631672,
+      "5ba8dd7342273d61b27d29cffe12333ce9507e2b041c5fb083f98917d2a44f9d"
+    ],
+    [
+      96126832,
+      9698100,
+      9697391,
+      "09a6a1f1d8711f62004fa80048f5d45008d52540fd4208a00c626a32d937373d"
+    ],
+    [
+      96126832,
+      96126816,
+      96132496,
+      "cf449ac8af647fb8f0c638363c604feed04d9054b2a14fdecfd40015aebac757"
+    ],
+    [
+      96131776,
+      9698100,
+      9697391,
+      "d3afd29c78d28eced1cff01ef7dea917d6a3981eaaa7edbf2744d205c64edc5b"
+    ],
+    [
+      96131776,
+      96126816,
+      96132496,
+      "0fba64ff0cd10b4ff28a34d9b25e4ad486a56062271fef31f398ec185ec1b3a0"
+    ]
+  ],
+  "records": [
+    {
+      "start": 96120560,
+      "fde": 16606896,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "ssl_once_cell-0",
+          "section_index": 3,
+          "symbol": "_ZN63_$LT$once_cell..imp..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+          "fields": [
+            [
+              54,
+              9,
+              "syscall",
+              105776824,
+              -4
+            ],
+            [
+              66,
+              9,
+              "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_",
+              105774680,
+              -4
+            ],
+            [
+              200,
+              2,
+              ".data.rel.ro..Lanon.2",
+              105631200,
+              -4
+            ],
+            [
+              206,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              105773104,
+              -4
+            ],
+            [
+              213,
+              2,
+              ".Lanon.0",
+              4559488,
+              -4
+            ],
+            [
+              220,
+              2,
+              ".data.rel.ro..Lanon.3",
+              105631224,
+              -4
+            ],
+            [
+              233,
+              9,
+              "_RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedjjEB4_",
+              105773592,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              54,
+              "48dc171fe530cb5c84cc932b5639df2975b0f8da015530beb9141e4575e2f1c6"
+            ],
+            [
+              66,
+              "c0e4b8c538b8f43c9fde73166316cf3d71b3c3b072b7dcdd85cc4a505cc890cd"
+            ],
+            [
+              200,
+              "a7e6689ff7b689bf9a5bde6c901fcd49599f7997f47a43ab10328cc7fd7ce89a"
+            ],
+            [
+              206,
+              "f0990e3e5639158e30fef9b911ee9d2832933660c2e8834ff40beca7d5067473"
+            ],
+            [
+              213,
+              "e2d52397225eba453af6f33104a0c50f3135e84d6b347cb546b89734c9c6e894"
+            ],
+            [
+              220,
+              "a2a3fb9fb01b2cdda92c2ca1b5fd286c8f6cd388e44b8c88ae023c91ab804c23"
+            ],
+            [
+              233,
+              "3f5ca7ead30d437a991e52e0748fe5febf282ed607366cdb1bcd69f1d1b8ccf8"
+            ]
+          ],
+          "control_offset": 54,
+          "control_sha256": "48dc171fe530cb5c84cc932b5639df2975b0f8da015530beb9141e4575e2f1c6"
+        }
+      ],
+      "unlinked_sha256": "c147177af4682b94e312c46f5aaec6b3ac7354cbfe23a339a6ad55fc6260bdd0",
+      "sha256": "986b7b153a8a0b019cd053053f085f33f6d121a0624b32d34b91f8ce6616b2a0",
+      "before_raw_equal_bytes": 215,
+      "id": "node115-thinlto-5baaef0",
+      "length": 237,
+      "prior_sha256": "c147177af4682b94e312c46f5aaec6b3ac7354cbfe23a339a6ad55fc6260bdd0",
+      "status": "upgrade",
+      "offset": 0
+    },
+    {
+      "start": 96120800,
+      "fde": 20732344,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "ssl_once_cell-0",
+          "section_index": 5,
+          "symbol": "_ZN9once_cell3imp18initialize_or_wait",
+          "fields": [
+            [
+              65,
+              2,
+              ".rodata._ZN9once_cell3imp18initialize_or_wait",
+              9697080,
+              -4
+            ],
+            [
+              160,
+              9,
+              "_ZN63_$LT$once_cell..imp..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+              105824264,
+              -4
+            ],
+            [
+              179,
+              9,
+              "_ZN63_$LT$once_cell..imp..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+              105824264,
+              -4
+            ],
+            [
+              187,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              193,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ],
+            [
+              317,
+              9,
+              "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_",
+              105774680,
+              -4
+            ],
+            [
+              327,
+              4,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std6thread7current12init_current",
+              97112560,
+              -4
+            ],
+            [
+              382,
+              9,
+              "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_",
+              105774680,
+              -4
+            ],
+            [
+              399,
+              2,
+              ".rodata._ZN9once_cell3imp18initialize_or_wait",
+              9697080,
+              -4
+            ],
+            [
+              440,
+              9,
+              "syscall",
+              105776824,
+              -4
+            ],
+            [
+              447,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ],
+            [
+              531,
+              9,
+              "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_",
+              105774680,
+              -4
+            ],
+            [
+              541,
+              4,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std6thread7current12init_current",
+              97112560,
+              -4
+            ],
+            [
+              680,
+              9,
+              "_RNvXNtNtCsjrHSEGnQ3l9_3std6thread9functionsNtB2_10PanicGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+              105824272,
+              -4
+            ],
+            [
+              688,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              65,
+              "51c3588dce801f355879210ee74a9f6ea7e719fbfe8a2dbe02d37b2868075479"
+            ],
+            [
+              160,
+              "9a11e82a6c78e5045118c0d2633f22f3f4962ffce6db691541f6c57b5dd87fbf"
+            ],
+            [
+              179,
+              "38b10727e6767af16141581d0dbbe662d7994ee7a9b5438e09f8e2f10e6a830f"
+            ],
+            [
+              187,
+              "95590cb12ab64b42fd0860d564b86dc5167d7a30570126f1e54fe7ba80beda81"
+            ],
+            [
+              193,
+              "2a349239b7e5fc2bfb7c61a7e1c68d4bf9475f67cb33200ec90dd7071cf38681"
+            ],
+            [
+              317,
+              "d2a6d0f66e110d4312509c7299705f81ff49a17a5b22e7efda37f4e3237ea856"
+            ],
+            [
+              327,
+              "98864a1010450fcba6e9a8eead7ebb677553b0cc4a03cb1d6312b7947dcfcfe3"
+            ],
+            [
+              382,
+              "ab3f63f5eda39ad931c0cdd2c0f24feefc5e4e3f432b823137ec01fbdfe1c69d"
+            ],
+            [
+              399,
+              "ca47d3affaae52e4c17b18be42243b307465af155a1ff40097ae6e67b99f61e9"
+            ],
+            [
+              440,
+              "b0e06db27fb4d926599c39fdc467d12c947ca0e0ac9779e4d7bd4d7837a2ed30"
+            ],
+            [
+              447,
+              "f4572724aada964edbc09f69c9fe8095764943a1d58e5850301bcc48d66a8196"
+            ],
+            [
+              531,
+              "03e99dee6560be5af3ae15a58277f15b9bdb2ae6e258fa792eebbdd933db1e51"
+            ],
+            [
+              541,
+              "ddfba1a8a7a797c6053f257776f962a487b41056522bc2d2e51b950fde6b3fc0"
+            ],
+            [
+              680,
+              "15c57011ab9e230a631f19d226cda8253adffb3aeb72b6de8792d8b2c1559e28"
+            ],
+            [
+              688,
+              "32db9b245349a299be4db91d5608d3deff6e8da365fcadd0525faad5b64d588a"
+            ]
+          ],
+          "control_offset": 65,
+          "control_sha256": "51c3588dce801f355879210ee74a9f6ea7e719fbfe8a2dbe02d37b2868075479",
+          "tls_relaxation": true,
+          "tls_fields": [
+            [
+              34,
+              19,
+              "CURRENT",
+              -4
+            ],
+            [
+              42,
+              4,
+              "__tls_get_addr",
+              -4
+            ]
+          ]
+        }
+      ],
+      "unlinked_sha256": "85dddca3f07bb1ac01ff46d028ec3dda7032e0f84163b0f1df541f9cce663751",
+      "sha256": "44cfc7487e35cde680f60891fb2073eb7c2e70c4bed5c51e036bb4c52b5935cd",
+      "before_raw_equal_bytes": 633,
+      "id": "node115-rust-tls-rt-vendored-crates-5baafe0",
+      "length": 692,
+      "prior_sha256": "85dddca3f07bb1ac01ff46d028ec3dda7032e0f84163b0f1df541f9cce663751",
+      "status": "upgrade",
+      "offset": 237
+    },
+    {
+      "start": 96132848,
+      "fde": 16608560,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "openssl-1cgu",
+          "section_index": 15,
+          "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+          "fields": [
+            [
+              42,
+              2,
+              "anon.151",
+              4647644,
+              -4
+            ],
+            [
+              98,
+              4,
+              ".text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+              96132512,
+              -4
+            ],
+            [
+              116,
+              2,
+              "anon.43",
+              4646855,
+              -4
+            ],
+            [
+              186,
+              2,
+              "anon.102",
+              104888568,
+              -4
+            ],
+            [
+              206,
+              4,
+              ".text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+              96132512,
+              -4
+            ],
+            [
+              240,
+              2,
+              "anon.65",
+              4646990,
+              -4
+            ],
+            [
+              280,
+              2,
+              "anon.40",
+              4646850,
+              -4
+            ],
+            [
+              312,
+              2,
+              "anon.102",
+              104888568,
+              -4
+            ],
+            [
+              378,
+              2,
+              "anon.37",
+              4646843,
+              -4
+            ],
+            [
+              398,
+              4,
+              ".text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+              96132512,
+              -4
+            ],
+            [
+              470,
+              4,
+              ".text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+              96132512,
+              -4
+            ],
+            [
+              500,
+              2,
+              "anon.40",
+              4646850,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              42,
+              "f70a1c691e7949c3a26b38064451e69053dcb6376351804a6e2e1df8a348163d"
+            ],
+            [
+              98,
+              "ef9043fb8fa09dfdb7861a9e72daf8c89bd6bfb305d016b3c812a2433ec3d484"
+            ],
+            [
+              116,
+              "17eefdfc881911d20d746dbdc8060f3428f4e5caaa1a0308c07a8b22cec02463"
+            ],
+            [
+              186,
+              "525643e36acedcb58a04a585e167317a9df0064b22372e5e18273226ff4d9b51"
+            ],
+            [
+              206,
+              "bd3a3238dced7c64ef90fb91458834fd145d60908b4f9520c76f8a231ea66dd7"
+            ],
+            [
+              240,
+              "22a4e71fbe5f94faba9c7fe4473eab3c76175821d99ab2d6b6132dcae535be21"
+            ],
+            [
+              280,
+              "8826e915f431e6cd510b651d396dea98799eefe50d8e801356ef3f1731efd2c4"
+            ],
+            [
+              312,
+              "635f84ebd6b3eb8b6eae883eb5a0c5dd1c7fb17f0009d991e48c62c1d45f830a"
+            ],
+            [
+              378,
+              "42c02d56b9d7b2fccc43f6742ffdea3fc2720d1eda1361cc1f4f4d057137176f"
+            ],
+            [
+              398,
+              "a763a1130f45dc4f3121442d885dbb15cf4b22d105ce0ff3f2490b18c546ea7a"
+            ],
+            [
+              470,
+              "044e5e1939135bdef19fbae062752aac1ac7453ea75e4c53d57189cfa3eace9f"
+            ],
+            [
+              500,
+              "d7df57ed8f5406f9e9b30d1f2ddb95148d83f343ca773786722f614763bcf51d"
+            ]
+          ],
+          "control_offset": 42,
+          "control_sha256": "f70a1c691e7949c3a26b38064451e69053dcb6376351804a6e2e1df8a348163d"
+        }
+      ],
+      "unlinked_sha256": "9724ccd853d7201c0a5a51e8c235a8c3b6b6b29b40da773aec796d1fbb977787",
+      "sha256": "bc0f419c0d3586906df7461489d6678d2ec4d8096af6162d28b216bd1a329a1b",
+      "before_raw_equal_bytes": 468,
+      "id": "node115-openssl-probe-5badef0",
+      "end": 96133362,
+      "status": "new",
+      "offset": 929
+    },
+    {
+      "start": 96133408,
+      "fde": 20732984,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "cert-probe",
+          "section_index": 3,
+          "symbol": "_ZN13openssl_probe26try_init_ssl_cert_env_vars",
+          "fields": [
+            [
+              24,
+              9,
+              "_ZN13openssl_probe5probe",
+              105824472,
+              -4
+            ],
+            [
+              77,
+              2,
+              ".rodata..Lanon.0",
+              9698113,
+              -4
+            ],
+            [
+              116,
+              9,
+              "_RNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6setenv",
+              105824480,
+              -4
+            ],
+            [
+              147,
+              2,
+              ".rodata..Lanon.1",
+              9698126,
+              -4
+            ],
+            [
+              188,
+              9,
+              "_RNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6setenv",
+              105824480,
+              -4
+            ],
+            [
+              215,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              243,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              276,
+              4,
+              ".text.unlikely._ZN3std3env7set_var28_$u7b$$u7b$closure$u7d$$u7d$",
+              96135888,
+              -4
+            ],
+            [
+              315,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              329,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              357,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              365,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              24,
+              "a0be30377cb84a38ad906cbddf2731419f986601d46d4cfa14ab4702d586d5e2"
+            ],
+            [
+              77,
+              "db4169cdcf9007c47d0e8fa443a6a1a727baca296d72e0488e21bc54076e5bd7"
+            ],
+            [
+              116,
+              "aa8ef7126ba5319e7751255e05784edb17d8dd3df24bb541c67d48c0a34d97df"
+            ],
+            [
+              147,
+              "51f1482aba0b6c80aabf4e2074aa8581ddb5c7f37475c0d9504fe8581e7850fa"
+            ],
+            [
+              188,
+              "625b7e2140b1209bd07c611a7bb16552a1db5c20f71eb0c9894b18e2c96ed18e"
+            ],
+            [
+              215,
+              "ad3713c54f14390edc88360ba1087c03a1f16e8c5e812ef5cd30985b0e979a80"
+            ],
+            [
+              243,
+              "7ceba01890854a93d02ae646f9959c5041b919e08f6a408686f57b6a15da6e86"
+            ],
+            [
+              276,
+              "1ad5d91ac5c091b2f8d98f662c24b28afd6fe75dcf81ded47377d962bee8507b"
+            ],
+            [
+              315,
+              "89d26faee8cd6594b005d3df221ef2e92037525416b18580e4a1770e2ec23fc8"
+            ],
+            [
+              329,
+              "0179959baf0346be63aa2ba413900ace91ec7aee2cb225e7faa3063bb98c97bc"
+            ],
+            [
+              357,
+              "0e6cdabd2e28023f7fd2d91c19f85c0ee74804de8617584e008585230aa98910"
+            ],
+            [
+              365,
+              "2a317126d8b4eab5eac61937ab65265857a5b673c85905bba0bd364913f31c97"
+            ]
+          ],
+          "control_offset": 24,
+          "control_sha256": "a0be30377cb84a38ad906cbddf2731419f986601d46d4cfa14ab4702d586d5e2"
+        }
+      ],
+      "unlinked_sha256": "93b142a8d0694a6473beebe73504ec51b9bf4bf171a1fbf960e46502e795339b",
+      "sha256": "08cb647e4405bd19de7346739c25b5d1a79d0ca79d37151ec9cccc5d1d67ca01",
+      "before_raw_equal_bytes": 333,
+      "id": "node115-openssl-probe-5bae120",
+      "end": 96133777,
+      "status": "new",
+      "offset": 1443
+    },
+    {
+      "start": 96133792,
+      "fde": 20733068,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "cert-probe",
+          "section_index": 6,
+          "symbol": "_ZN13openssl_probe5probe",
+          "fields": [
+            [
+              97,
+              9,
+              "_RNvMs3_NtNtCsgEmfK2I1SDS_4core3ffi5c_strNtB5_4CStr19from_bytes_with_nul",
+              105777712,
+              -4
+            ],
+            [
+              119,
+              2,
+              "anon.73",
+              105656248,
+              -4
+            ],
+            [
+              138,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              158,
+              4,
+              "_RNCNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6getenv0B9_",
+              96999760,
+              -4
+            ],
+            [
+              182,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              222,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+              105777456,
+              -4
+            ],
+            [
+              245,
+              4,
+              ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              96136048,
+              -4
+            ],
+            [
+              266,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              323,
+              9,
+              "_RNvMs3_NtNtCsgEmfK2I1SDS_4core3ffi5c_strNtB5_4CStr19from_bytes_with_nul",
+              105777712,
+              -4
+            ],
+            [
+              358,
+              2,
+              "anon.73",
+              105656248,
+              -4
+            ],
+            [
+              392,
+              4,
+              "_RNCNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6getenv0B9_",
+              96999760,
+              -4
+            ],
+            [
+              420,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              484,
+              2,
+              ".data.rel.ro..Lanon.18",
+              105631904,
+              -4
+            ],
+            [
+              511,
+              2,
+              ".data.rel.ro..Lanon.18",
+              105631904,
+              -4
+            ],
+            [
+              558,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+              105777456,
+              -4
+            ],
+            [
+              594,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              691,
+              2,
+              ".Lanon.19",
+              4559160,
+              -4
+            ],
+            [
+              718,
+              2,
+              ".rodata..Lanon.20",
+              9698355,
+              -4
+            ],
+            [
+              745,
+              2,
+              ".rodata..Lanon.21",
+              9698364,
+              -4
+            ],
+            [
+              772,
+              2,
+              ".rodata..Lanon.22",
+              9698377,
+              -4
+            ],
+            [
+              799,
+              2,
+              ".rodata..Lanon.23",
+              9698387,
+              -4
+            ],
+            [
+              826,
+              2,
+              ".rodata..Lanon.24",
+              9698406,
+              -4
+            ],
+            [
+              853,
+              2,
+              ".rodata..Lanon.25",
+              9698431,
+              -4
+            ],
+            [
+              880,
+              2,
+              ".rodata..Lanon.26",
+              9698452,
+              -4
+            ],
+            [
+              907,
+              2,
+              ".rodata..Lanon.27",
+              9698471,
+              -4
+            ],
+            [
+              934,
+              2,
+              ".rodata..Lanon.28",
+              9698493,
+              -4
+            ],
+            [
+              1071,
+              9,
+              "_RNvMs16_NtCsjrHSEGnQ3l9_3std4pathNtB6_4Path5__join",
+              105778008,
+              -4
+            ],
+            [
+              1108,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+              105777456,
+              -4
+            ],
+            [
+              1135,
+              4,
+              ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              96136048,
+              -4
+            ],
+            [
+              1156,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              1271,
+              2,
+              ".rodata..Lanon.29",
+              9698510,
+              -4
+            ],
+            [
+              1277,
+              9,
+              "_RNvMs16_NtCsjrHSEGnQ3l9_3std4pathNtB6_4Path5__join",
+              105778008,
+              -4
+            ],
+            [
+              1304,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+              105777456,
+              -4
+            ],
+            [
+              1327,
+              4,
+              ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              96136048,
+              -4
+            ],
+            [
+              1350,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              1621,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+              105777456,
+              -4
+            ],
+            [
+              1644,
+              4,
+              ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              96136048,
+              -4
+            ],
+            [
+              1669,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              1711,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              1825,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              1833,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              1907,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              2009,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              2019,
+              4,
+              ".text._ZN4core3ptr47drop_in_place$LT$openssl_probe..ProbeResult$GT$",
+              96136256,
+              -4
+            ],
+            [
+              2027,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              2069,
+              4,
+              ".text._ZN4core3ptr47drop_in_place$LT$openssl_probe..ProbeResult$GT$",
+              96136256,
+              -4
+            ],
+            [
+              2077,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              97,
+              "e184bf2c97dcfc76065ef0fbe213747d2c9e6f584638bedebd272ce1b4c97069"
+            ],
+            [
+              119,
+              "3c2ef9f5314f7f37b8978a7d94f8da7be2244045e8ee1aebc3a99345ed9932ec"
+            ],
+            [
+              138,
+              "747b172d2f90f22fd63dcd7e69d532f4053111aa3817fc0962c73ba5d71078bb"
+            ],
+            [
+              158,
+              "3b5b5a50ae769a7bbc28753105c3906a81747459aa6b60561ef8fbcbd4d86bd5"
+            ],
+            [
+              182,
+              "b5ca148c7ae6b4e93ad804fd5f5cec8d688c734c8181e7352a19d49f19bd80c6"
+            ],
+            [
+              222,
+              "402598dcac8766b86330b1e2c64f2238f69f7b9078ff9ae3d5e666abc8e6ba2b"
+            ],
+            [
+              245,
+              "3af892e9959d2d61be54a6bcad8d1d0e6921e8a4ee4acf29fe596bc9c94f0b56"
+            ],
+            [
+              266,
+              "7dd9cbc0b2eafeb1a9eded2408524ea1d3b29acbe48d47dc902f66f47f245417"
+            ],
+            [
+              323,
+              "2b7fa449eae2ccfabb04c975f34f3557227512e856db264e4c78117d96f427e0"
+            ],
+            [
+              358,
+              "23b04c3e9ab6ffb2e2f6b7458ba59b9a8bcfe4c6eb30ff9221cbda1eecab39c8"
+            ],
+            [
+              392,
+              "0b1a5fe9c3461d269767cf8caddfc6de332462cfe5ebc48ccd60bd0dbe597bff"
+            ],
+            [
+              420,
+              "949c607e8108365a2cb882b951acdf02d6026fa83caead18271247a8d8ef9bc0"
+            ],
+            [
+              484,
+              "e16f9ee51611cfe119c377ff2477c52fd25dfd92996e489b917e5f2fa9fd3955"
+            ],
+            [
+              511,
+              "08e4bdac2628ec33b55da9695f5cd26c7898d4cc4db8d2787b419cc114ddda64"
+            ],
+            [
+              558,
+              "9ee86f0d38903ac6b5b7442cdb5f6155a23ff842ed308f005da99e6175d93bb9"
+            ],
+            [
+              594,
+              "55d04a1ac58d898c49f038f6e97f9a486b2ee10f1cb7c8046ed6f68495722050"
+            ],
+            [
+              691,
+              "afc2c89ae67d5d63ac808072083245be3b038cf195197b0009e0efc37e8d6f3c"
+            ],
+            [
+              718,
+              "4e9810a9bcaffb0b5d3407e34c76180a699018227fe04a7c11b2e2281890942d"
+            ],
+            [
+              745,
+              "ab9bd1714f34cfb7756ddab1d307dfe0512fc11c3ff74590a64b37d324520ae6"
+            ],
+            [
+              772,
+              "399e2a1bb12fffea2281fb13c17a01ee6fe830486c27e2d80d9bca5250b2f700"
+            ],
+            [
+              799,
+              "e3e4a77728cda01296362a9233e04bbc9a34794f71ef3642438810218006858b"
+            ],
+            [
+              826,
+              "45f374bb33f5baa3132232de91656d88581734cae7a9410dc1e7b6aac3aa1db5"
+            ],
+            [
+              853,
+              "704234ece5d88a07ae4ff639e9942913f1063879ee79009d4da66d7652001461"
+            ],
+            [
+              880,
+              "f472ed0ade9dec2656953c9e8f270b99931b1655b4f2e7d9d75b7c4e19b1a6dd"
+            ],
+            [
+              907,
+              "08d9b02296e4fb29d7327e1bf13556f5d9239d490dd2fef5ac97cacd9368fc84"
+            ],
+            [
+              934,
+              "08f830c80e15ac38e602c78387224d91084f2262dd071475fba23f23416fec3b"
+            ],
+            [
+              1071,
+              "385f59b109853d2f4e841e26a3c2afb5df23dd524bc60aaee65915310ff0e4fd"
+            ],
+            [
+              1108,
+              "52d80257f45fff92fe864d5bde3cd2b4080c59baf980adc3ac10f9c8044d51e0"
+            ],
+            [
+              1135,
+              "5dcaaff48f82dce0cd6987189ac324017befaaea7bc8447061c8ee7713241405"
+            ],
+            [
+              1156,
+              "5c5d99f5d566af8f19ea1bd724bd93deef1fb280625e6a662b3681581bd6906a"
+            ],
+            [
+              1271,
+              "aeb6ebfd1a6db44f7929afb3a9abb2302b4c9b562a8e9de6eed7cb3e0cb39001"
+            ],
+            [
+              1277,
+              "2a972a4d1681a4c65f5d37ba108f59f6405dd61a869ac890fba433098e0b9d81"
+            ],
+            [
+              1304,
+              "18cd8999087f1c22861c9231ee89159c99d4cb23ea9b71015311c3cb42964115"
+            ],
+            [
+              1327,
+              "3095af9401c97194ab09f48ff06c9b335c5f8f99680df6207abf5f52e49dd2d4"
+            ],
+            [
+              1350,
+              "53522d2ac3ece839afa00db1d182a673b235a51cd4ff8ccf67e8557934235446"
+            ],
+            [
+              1621,
+              "d9404cfdea54654d72629eccd4db332dad4647f7ce54144cd2d03e426e191319"
+            ],
+            [
+              1644,
+              "08a4cb0c67310cc9629c594cfb1719e15b098c53f34712d3b7be65cbf1000cfa"
+            ],
+            [
+              1669,
+              "a5af5162e19c6a3235835e2608d0456cfca046443fb431adfcee0ec11c49c5d7"
+            ],
+            [
+              1711,
+              "2f2fff92ad740aa4f2fbd3477d4778a5660ab195e0beca44ac18c7866d506bf1"
+            ],
+            [
+              1825,
+              "69ab6608d7331614533153035ba5b24718d04ec9b93a4d3d4892eb521cc0e4ad"
+            ],
+            [
+              1833,
+              "70e1cb2314aedecc0615da39cf5749ae5cf1fc69caa174d423740e082bf2ba1f"
+            ],
+            [
+              1907,
+              "d93af8e1584f1259b3ecc046bed5c7d55dac5d4a7a7844bd6cc2ef5135cd7957"
+            ],
+            [
+              2009,
+              "7344a0cbbb327063937f61a090e1af0b2768ad19c790dd8dbd8a031e996d83db"
+            ],
+            [
+              2019,
+              "f46a4fc0ef9e0ae83a9e60fb8711be2c7831032e93edf72bc4c9cbbd78f96464"
+            ],
+            [
+              2027,
+              "a3809b490a741329f44f5fb8f5ca51eb0a4bb66b53d6168ce53c2bbb533855a8"
+            ],
+            [
+              2069,
+              "0485cf1d9ba04c3dc74182bfe8aee1cb3e3ac1d0705b2ae82c00aebcf5fa9e53"
+            ],
+            [
+              2077,
+              "58d500cfc8cb8e9719e1870d543fe73b50995b2e0216e70d612725c8503852a0"
+            ]
+          ],
+          "control_offset": 97,
+          "control_sha256": "e184bf2c97dcfc76065ef0fbe213747d2c9e6f584638bedebd272ce1b4c97069"
+        }
+      ],
+      "unlinked_sha256": "80045005abce85886a3e08c7fead5336738632a089c3db8e704da1d551c4ef16",
+      "sha256": "7ca9b003f4a822a2144fb893e4e38748c514478e622950bf5b97d099fcee5673",
+      "before_raw_equal_bytes": 1935,
+      "id": "node115-openssl-probe-5bae2a0",
+      "end": 96135873,
+      "status": "new",
+      "offset": 1812
+    },
+    {
+      "start": 96135888,
+      "fde": 20733152,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-probe",
+          "section_index": 9,
+          "symbol": "_ZN3std3env7set_var28_$u7b$$u7b$closure$u7d$$u7d$",
+          "fields": [
+            [
+              18,
+              2,
+              ".text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+              96136016,
+              -4
+            ],
+            [
+              50,
+              9,
+              "_RNvXs7_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+              105772208,
+              -4
+            ],
+            [
+              62,
+              2,
+              ".Lanon.30",
+              4462202,
+              -4
+            ],
+            [
+              69,
+              2,
+              ".data.rel.ro..Lanon.32",
+              105632160,
+              -4
+            ],
+            [
+              80,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              105772728,
+              -4
+            ],
+            [
+              95,
+              4,
+              ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              96136048,
+              -4
+            ],
+            [
+              103,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              109,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              18,
+              "295ac8de38df11b601442d460d36297bf054ce1141a63f9d8dd12c666e8e326d"
+            ],
+            [
+              50,
+              "75db249c0547d77dd650e92f3d1c0a5bcf5fbfa0f7e93fae46fd4ba6ed2cd23f"
+            ],
+            [
+              62,
+              "de502cac0c910b1381f950ead3a6026e0ace7869e3290cab165729e361e8ca01"
+            ],
+            [
+              69,
+              "ddbe13addec035c8ed36203c1af83d2f81ee8021737952d41100b3470cb02013"
+            ],
+            [
+              80,
+              "e50a3653fddcefa8e75df81c2445ee59083db66336982ac3121cff0273b614ed"
+            ],
+            [
+              95,
+              "193ce5d0eb24ef5a380886eefb2f96507597e51e3ab9e9ac18dffb9f8aee42a6"
+            ],
+            [
+              103,
+              "cfc93de6d1bfcda9b559701ae934e29119cb74ca38d65d8ff19d5ee2b699d488"
+            ],
+            [
+              109,
+              "7877d1f81a4b61f271c68ce6f9fbeedc8c5cd235103519231a1398f2bf6360ff"
+            ]
+          ],
+          "control_offset": 18,
+          "control_sha256": "295ac8de38df11b601442d460d36297bf054ce1141a63f9d8dd12c666e8e326d"
+        }
+      ],
+      "unlinked_sha256": "684d950f15827a79d5d81be1156b56eb346440769b163b24853e46a961239230",
+      "sha256": "bd1728a637408d47ed28d92d736087f2bf4ff70722268b373f79b215468a311c",
+      "before_raw_equal_bytes": 92,
+      "id": "node115-rust-tls-rt-rust-std-5baead0",
+      "length": 113,
+      "prior_sha256": "684d950f15827a79d5d81be1156b56eb346440769b163b24853e46a961239230",
+      "status": "upgrade",
+      "offset": 3893
+    },
+    {
+      "start": 96136016,
+      "fde": 16608660,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "cert-probe",
+          "section_index": 12,
+          "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt",
+          "fields": [
+            [
+              19,
+              9,
+              "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3str5lossyNtB5_5DebugNtNtB9_3fmt5Debug3fmt",
+              105783128,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              19,
+              "ce126023ff379af48738aeb611915e12d7b38a70b1e90d1048e0a82239d4c60f"
+            ]
+          ],
+          "control_offset": 19,
+          "control_sha256": "ce126023ff379af48738aeb611915e12d7b38a70b1e90d1048e0a82239d4c60f"
+        }
+      ],
+      "unlinked_sha256": "9fa9a6aa73f194411548d4ebd6fe38d541a4445f11e2fb1ded85cf0e534f4170",
+      "sha256": "54b95e9bc8441e9d86b4420eca3e7537e395fd47336118164a73a68060653d17",
+      "before_raw_equal_bytes": 25,
+      "id": "node115-openssl-probe-5baeb50",
+      "end": 96136044,
+      "status": "new",
+      "offset": 4006
+    },
+    {
+      "start": 96136256,
+      "fde": 16608684,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "cert-probe",
+          "section_index": 17,
+          "symbol": "_ZN4core3ptr47drop_in_place$LT$openssl_probe..ProbeResult$GT$",
+          "fields": [
+            [
+              20,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              42,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              20,
+              "85f6a75838ef089c15db5eef0d27a225ace61a20e08ec941a262fd7e1dfcc756"
+            ],
+            [
+              42,
+              "bad1b3529fe80ee3a42b0a8c971a0c0f82e1008e6eb2d8e3ad3a8e5c7615bc13"
+            ]
+          ],
+          "control_offset": 20,
+          "control_sha256": "85f6a75838ef089c15db5eef0d27a225ace61a20e08ec941a262fd7e1dfcc756"
+        }
+      ],
+      "unlinked_sha256": "38640da08403b63a18b2352154d571302030ded4abd62a5d1934cdf0642ba14c",
+      "sha256": "528958e4f7df489b5dd23fbc8f24c8b4861df0263ade78ba4f412eb978daba34",
+      "before_raw_equal_bytes": 42,
+      "id": "node115-openssl-probe-5baec40",
+      "end": 96136304,
+      "status": "new",
+      "offset": 4034
+    },
+    {
+      "start": 96963792,
+      "fde": 20759440,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-std",
+          "section_index": 210,
+          "symbol": "_RINvNtNtNtCsjrHSEGnQ3l9_3std3sys7helpers14small_c_string24run_with_cstr_allocatingNtNtNtB6_2fs4unix8FileAttrEB8_",
+          "fields": [
+            [
+              27,
+              9,
+              "_RNvXs_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB9_7CString3newRShNtB4_11SpecNewImpl13spec_new_impl",
+              105772824,
+              -4
+            ],
+            [
+              88,
+              2,
+              "anon.73",
+              105656248,
+              -4
+            ],
+            [
+              127,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              166,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              174,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              27,
+              "00a25677aa384c2d48254ffce182c81083019fa8251d69abdedf07dbfe239e26"
+            ],
+            [
+              88,
+              "4665c790085c39931cedb945335230ebf73702d414efa93d3835f9bec1f021a0"
+            ],
+            [
+              127,
+              "2cf50b17f6b7ecfce3e862992ede881ea18f12fc9f2cbe1af5077cb5bfa00370"
+            ],
+            [
+              166,
+              "da57ada5585a4c302ada691e3c119104f95a6b9d14c11a53227a3db14aaf69a5"
+            ],
+            [
+              174,
+              "a71f1c1b9bef83ff46c4b023a77084504481074081f9aef7ec2b2e084aaf1710"
+            ]
+          ],
+          "control_offset": 27,
+          "control_sha256": "00a25677aa384c2d48254ffce182c81083019fa8251d69abdedf07dbfe239e26"
+        }
+      ],
+      "unlinked_sha256": "7992e4d666aa7e3357e2980b5e4638384cbb515a86a2e6daf6ac642760f07f17",
+      "sha256": "eafd3168d9609165ff1015f6d52132aa83c640d57a2f40498121a216de984477",
+      "before_raw_equal_bytes": 163,
+      "id": "node115-thinlto-5c78cd0",
+      "length": 178,
+      "prior_sha256": "7992e4d666aa7e3357e2980b5e4638384cbb515a86a2e6daf6ac642760f07f17",
+      "status": "upgrade",
+      "offset": 4082
+    },
+    {
+      "start": 97110032,
+      "fde": 16655888,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-std",
+          "section_index": 523,
+          "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata",
+          "fields": [
+            [
+              50,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              313,
+              4,
+              "_RNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx",
+              97122176,
+              -4
+            ],
+            [
+              400,
+              9,
+              "stat64",
+              105826680,
+              -4
+            ],
+            [
+              427,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              443,
+              2,
+              "anon.73",
+              105656248,
+              -4
+            ],
+            [
+              492,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              500,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ],
+            [
+              519,
+              2,
+              "_RNvYNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix4statINtNtNtCsgEmfK2I1SDS_4core3ops8function2FnTRNtNtNtBQ_3ffi5c_str4CStrEE4callBa_",
+              97179248,
+              -4
+            ],
+            [
+              530,
+              4,
+              "_RINvNtNtNtCsjrHSEGnQ3l9_3std3sys7helpers14small_c_string24run_with_cstr_allocatingNtNtNtB6_2fs4unix8FileAttrEB8_",
+              96963792,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              50,
+              "e932aca7ed378e378d117719bd92283dff827f1267aed4646c14f3627e79482c"
+            ],
+            [
+              313,
+              "321184599ea92a6a6815c94e58824a3abe0379270311e2a80f9f54c4f622b4de"
+            ],
+            [
+              400,
+              "4e4b6d07528d0432337ae82af6af5d07b90ccf216cc6d506b4d262705c460bd0"
+            ],
+            [
+              427,
+              "52d48efc0dd4f1a6b96e18cd95bc5d8eb2527861aa0d077ec0c2b7534fea0b24"
+            ],
+            [
+              443,
+              "3bee96bec3ffe47234dc5db38638f85a800ab9663a2762eb96be2baa7ab87192"
+            ],
+            [
+              492,
+              "7645446fbcb8c81f47cbe71fbcd79b26dce6f607052cf6be2025f86555a69726"
+            ],
+            [
+              500,
+              "651751b4e61cefe84ea00321f2d042ae9d844b6debc292f8d7461cf1c80af7ba"
+            ],
+            [
+              519,
+              "6c88de455c2362653473e5d93f178ed6eb3fb2b9bfb87829b8a67fce0e4f0701"
+            ],
+            [
+              530,
+              "bc2acecd60138ca2f5818bce84e07ff86524be9ea4efe1d0c4c392f32011e153"
+            ]
+          ],
+          "control_offset": 50,
+          "control_sha256": "e932aca7ed378e378d117719bd92283dff827f1267aed4646c14f3627e79482c"
+        }
+      ],
+      "unlinked_sha256": "fc8a018798681299f3a0b2789651e58d84cec00c9e27bece7fc4f0eb39b77e3b",
+      "sha256": "6ce20119c3543cdfeae06be3764719ec70f24c7d0ef15dc381c455f2c39f47cd",
+      "before_raw_equal_bytes": 509,
+      "id": "node115-thinlto-5c9c810",
+      "length": 536,
+      "prior_sha256": "fc8a018798681299f3a0b2789651e58d84cec00c9e27bece7fc4f0eb39b77e3b",
+      "status": "upgrade",
+      "offset": 4260
+    },
+    {
+      "start": 97112032,
+      "fde": 16655976,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "libstd",
+          "section_index": 1414,
+          "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std3sys4exit18unique_thread_exit",
+          "fields": [
+            [
+              8,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ],
+            [
+              22,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys4exit18unique_thread_exit17EXITING_THREAD_ID",
+              105906296,
+              -4
+            ],
+            [
+              43,
+              9,
+              "pause",
+              105826560,
+              -4
+            ],
+            [
+              55,
+              2,
+              ".rodata..Lanon.421",
+              9739279,
+              -4
+            ],
+            [
+              66,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind",
+              105783064,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              8,
+              "385ea40f4e841faddc57aa1d8371e0d807c9352ce6a34f106511c29f412ceec9"
+            ],
+            [
+              22,
+              "e63f1939939da181e2a0693ce44eb6d4c232741c6e872eafdfb52e882f48c006"
+            ],
+            [
+              43,
+              "679b41e756dedab44e1b87544a8796248985a73118c2217af4253ebd14463237"
+            ],
+            [
+              55,
+              "8d3bd7b9f8d3cff9e3431b5d8edaba1901fef90784c422be933bdb721a82f0b9"
+            ],
+            [
+              66,
+              "796e9a87ae398078cf6934a6f6e8bb3f9614e659177cbe7d652cacdf95b0f556"
+            ]
+          ],
+          "control_offset": 8,
+          "control_sha256": "385ea40f4e841faddc57aa1d8371e0d807c9352ce6a34f106511c29f412ceec9"
+        }
+      ],
+      "unlinked_sha256": "7d347e97a2dbebdd418d1264f77ba68c016a823dd32ba0a16629d772cb26ae8e",
+      "sha256": "ceab2ed44a1771ff219fa26b5c69a3a1646b077f6410d03b728b6010398b9e47",
+      "before_raw_equal_bytes": 54,
+      "id": "node115-std-5c9cfe0",
+      "length": 70,
+      "prior_sha256": "7d347e97a2dbebdd418d1264f77ba68c016a823dd32ba0a16629d772cb26ae8e",
+      "status": "upgrade",
+      "offset": 4796
+    },
+    {
+      "start": 97122176,
+      "fde": 20763420,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-std",
+          "section_index": 538,
+          "symbol": "_RNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx",
+          "fields": [
+            [
+              23,
+              2,
+              ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx17STATX_SAVED_STATE.0",
+              105906312,
+              -4
+            ],
+            [
+              148,
+              9,
+              "statx",
+              105826720,
+              -5
+            ],
+            [
+              180,
+              9,
+              "statx",
+              105826720,
+              -4
+            ],
+            [
+              200,
+              2,
+              ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx17STATX_SAVED_STATE.0",
+              105906312,
+              -5
+            ],
+            [
+              552,
+              9,
+              "syscall",
+              105776824,
+              -4
+            ],
+            [
+              567,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ],
+            [
+              592,
+              2,
+              ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx17STATX_SAVED_STATE.0",
+              105906312,
+              -4
+            ],
+            [
+              619,
+              9,
+              "statx",
+              105826720,
+              -5
+            ],
+            [
+              642,
+              9,
+              "statx",
+              105826720,
+              -4
+            ],
+            [
+              677,
+              9,
+              "syscall",
+              105776824,
+              -4
+            ],
+            [
+              709,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              721,
+              2,
+              ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx17STATX_SAVED_STATE.0",
+              105906312,
+              -5
+            ],
+            [
+              730,
+              2,
+              ".bss._RNvNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx17STATX_SAVED_STATE.0",
+              105906312,
+              -5
+            ],
+            [
+              747,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              773,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              781,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              787,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              23,
+              "e63d051ec0300650c8ecf55a8ed6a9b89d1073aa7d97a0d6b7d5a80ff0d90a1c"
+            ],
+            [
+              148,
+              "d2d23701b4fce08d2b66e623fd5790c355787c5dfa2947e0bcf724dd7186734e"
+            ],
+            [
+              180,
+              "0f08da746918c511458750ebf0dc59d8eee3aef0764feafb1123fdde7c7805bb"
+            ],
+            [
+              200,
+              "0c3c98c71fe8c09546a0ec3239bd8971c84dd07e598fab0998a8465a92ca3ee9"
+            ],
+            [
+              552,
+              "b60cb363e3ceb108de67c6d0059db3ea7e8f6ba6d4c4666349df4bc894ae8a2d"
+            ],
+            [
+              567,
+              "8f7958965b80990b37285c7aece216293d6729b03bdcc8ae09fe65f34f3df147"
+            ],
+            [
+              592,
+              "362177101e6654846b1b2c7f0a713507b4681d13a622d70b48e7c835e2764403"
+            ],
+            [
+              619,
+              "ff1036abe23375be1d7091635ee818f4d8bdc8f635f9f461beecf547b592dd73"
+            ],
+            [
+              642,
+              "ff055ecfe6fadc72f859e73f4d1c3869aeb82c9edb1b2d3eea4ad1f0b7b85ba0"
+            ],
+            [
+              677,
+              "8e8471b34fae28840fcd9f778baa2185497e4766b9440fe63fe6fd77bc87e904"
+            ],
+            [
+              709,
+              "75b62358be5cebfbabd38f7dfda78108f93fb41a4f7b81bff31f92bfc1626129"
+            ],
+            [
+              721,
+              "8dd259978cdf0bf23bfdb3f7f431c00d221bfecc30b788e2b13364f378c23dbe"
+            ],
+            [
+              730,
+              "50495d4bbe6f46b324025bec5c7ce2b338e7392bab3c56c38cf59854be55e9a6"
+            ],
+            [
+              747,
+              "c196c03d47b4cd7b1d22f30a6fc682ce782987ad1c531256773aebae94c43dd0"
+            ],
+            [
+              773,
+              "e66a8b3289b47c83ac4fa1315066c68c32cb6118d5be9345a8381c74e111afeb"
+            ],
+            [
+              781,
+              "e1514a3eef7efda260f38a3ff16495c8e78827634ab98820a9cd2ca3224162b0"
+            ],
+            [
+              787,
+              "95599660122f7bb8f46ea1ddd1255cf8d4b0f3fec19e46f479bfc75318128e09"
+            ]
+          ],
+          "control_offset": 23,
+          "control_sha256": "e63d051ec0300650c8ecf55a8ed6a9b89d1073aa7d97a0d6b7d5a80ff0d90a1c"
+        }
+      ],
+      "unlinked_sha256": "18b6a9973fa8154a510dc8e0f307941ad1415ff32d7ddb31cad3ae4957ab1691",
+      "sha256": "38c0f7879fc3b0724f85b10db5654c2046b5aa06d6bf4a442104fe51195cfc2f",
+      "before_raw_equal_bytes": 737,
+      "id": "node115-std-5c9f780",
+      "length": 791,
+      "prior_sha256": "18b6a9973fa8154a510dc8e0f307941ad1415ff32d7ddb31cad3ae4957ab1691",
+      "status": "upgrade",
+      "offset": 4866
+    },
+    {
+      "start": 97127424,
+      "fde": 16656416,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-std",
+          "section_index": 553,
+          "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf17debug_path_exists",
+          "fields": [
+            [
+              3,
+              2,
+              ".bss._RNvNvNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf17debug_path_exists17DEBUG_PATH_EXISTS.0",
+              105906314,
+              -4
+            ],
+            [
+              91,
+              4,
+              "_RNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx",
+              97122176,
+              -4
+            ],
+            [
+              175,
+              9,
+              "stat64",
+              105826680,
+              -4
+            ],
+            [
+              233,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ],
+            [
+              260,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEBM_",
+              96947088,
+              -4
+            ],
+            [
+              268,
+              2,
+              ".bss._RNvNvNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf17debug_path_exists17DEBUG_PATH_EXISTS.0",
+              105906314,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              3,
+              "c8d08746e74bb06e452ae7b0fb1ebcecf80b141cce624f0f7889edeb221cced3"
+            ],
+            [
+              91,
+              "21534f4a82843ef6239a3c7c83cb92a0f695c176125ebc64ea4f98d4ebf7e90c"
+            ],
+            [
+              175,
+              "751f78c2a4e042827f70694d5a1b1a1612e629782f0fa204cc5f49bfc25614d2"
+            ],
+            [
+              233,
+              "fd44af1af88004264c91e5b0f3ba022f63b46ebc1b7561df3b814d1942a74a6a"
+            ],
+            [
+              260,
+              "d7bef6611f040599f30d64efce74046461efd301e594cc0f42d48c7fc24a68ed"
+            ],
+            [
+              268,
+              "c161f16ae565d47e70a242178d8890f7940fa5f1dd266713378407f716412799"
+            ]
+          ],
+          "control_offset": 3,
+          "control_sha256": "c8d08746e74bb06e452ae7b0fb1ebcecf80b141cce624f0f7889edeb221cced3"
+        }
+      ],
+      "unlinked_sha256": "11d226036fafcd8a00b856074ee8d5ae5fdfa0940e9e60a0449ca871f5bdd9ac",
+      "sha256": "34a76db51f10d6490a9af54145b87ed3f2516ed76fd108d4e096f13965892982",
+      "before_raw_equal_bytes": 266,
+      "id": "node115-thinlto-5ca0c00",
+      "length": 286,
+      "prior_sha256": "11d226036fafcd8a00b856074ee8d5ae5fdfa0940e9e60a0449ca871f5bdd9ac",
+      "status": "upgrade",
+      "offset": 5657
+    }
+  ],
+  "previously_covered": [
+    {
+      "start": 96136048,
+      "fde": 20733184,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "cert-probe",
+          "section_index": 14,
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+          "fields": [
+            [
+              104,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              131,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              178,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              194,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              202,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              104,
+              "9beebae1c38e3c095db07398fc553fc506a37628fb33e5ef1c3af0f4d0ed782d"
+            ],
+            [
+              131,
+              "a8594c6663027e449a532a450073519641f47013ace2829956bb5cd667e1c301"
+            ],
+            [
+              178,
+              "e06af9712ee96d9961094b4075217a5a2484464faf7acf9e92eb3f6faa6ebe02"
+            ],
+            [
+              194,
+              "c386ffbdfee11e597317ab985c967981cf3c68e556cab9815f328f554ab6e095"
+            ],
+            [
+              202,
+              "d1bda76328b70b3ae78dcbd309a0246566045c3291a731e6ee882ef99b060029"
+            ]
+          ],
+          "control_offset": 104,
+          "control_sha256": "9beebae1c38e3c095db07398fc553fc506a37628fb33e5ef1c3af0f4d0ed782d"
+        }
+      ],
+      "unlinked_sha256": "6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f",
+      "sha256": "731126c0f78bae3dbda0ff0d65b0f627188d543e3c239422ba78060b9431e9b1",
+      "before_raw_equal_bytes": 191,
+      "id": "node115-w20-unattributed-b-5baeb70",
+      "length": 206,
+      "prior_sha256": "731126c0f78bae3dbda0ff0d65b0f627188d543e3c239422ba78060b9431e9b1"
+    },
+    {
+      "start": 97112368,
+      "fde": 16656088,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-std",
+          "section_index": 527,
+          "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock",
+          "fields": [
+            [
+              15,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK",
+              105906304,
+              -4
+            ],
+            [
+              24,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+              105774736,
+              -4
+            ],
+            [
+              44,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK",
+              105906304,
+              0
+            ],
+            [
+              51,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK",
+              105906304,
+              -4
+            ],
+            [
+              60,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK",
+              105906304,
+              -4
+            ],
+            [
+              66,
+              9,
+              "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended",
+              105776808,
+              -4
+            ],
+            [
+              74,
+              9,
+              "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17is_zero_slow_path",
+              105776816,
+              -4
+            ],
+            [
+              86,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK",
+              105906304,
+              0
+            ],
+            [
+              93,
+              2,
+              ".bss._RNvNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace4lock4LOCK",
+              105906304,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              15,
+              "1db353e1925831f8b1a507abb9e39e31fa90d75c047d1325a6ac35c5f53b79e4"
+            ],
+            [
+              24,
+              "7839294efa459a211eddc074d0bdcbc1233fd9a1a46dbdd970c228526be2293b"
+            ],
+            [
+              44,
+              "94ab7241f0a76373f864f2e82d1861f16a31bd32550cf563e423ce8aa2032ce3"
+            ],
+            [
+              51,
+              "bcb340ee73035c84ed64288fcf5440de4d6e74b780b970095b9869617e2b9b9a"
+            ],
+            [
+              60,
+              "ddce8e9fad73e3496ab1cd94ad3779e7dbeecddf9d56e805f2dab1d3fdd53af8"
+            ],
+            [
+              66,
+              "76229e5ae7bd71df5158ab9650d56455ca74b9cfeaddbe9b27103206faadab7e"
+            ],
+            [
+              74,
+              "4415dce6ed2916ff1d61f41e58118101c046c3b701265460da4bfc8411363c60"
+            ],
+            [
+              86,
+              "ba2307f8c9be810113af6c92e0356dbf9bbbb4315957e22e2fb4ef8d65c24b66"
+            ],
+            [
+              93,
+              "1f5b93eb0749317876fc06f48ff74e7c682bac3801d288906e7a6b69f7c79f8f"
+            ]
+          ],
+          "control_offset": 15,
+          "control_sha256": "1db353e1925831f8b1a507abb9e39e31fa90d75c047d1325a6ac35c5f53b79e4"
+        }
+      ],
+      "unlinked_sha256": "2f2e414459e9cf5e29faf45e5335225261253ae5a9eed242b635984173278916",
+      "sha256": "f7060321da1653ac3b44e42df0b27613a2bc9c456be1da959f661a23e273bc27",
+      "before_raw_equal_bytes": 72,
+      "id": "node115-std-5c9d130",
+      "length": 99,
+      "prior_sha256": "f7060321da1653ac3b44e42df0b27613a2bc9c456be1da959f661a23e273bc27"
+    },
+    {
+      "start": 97179248,
+      "fde": 16660356,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "cert-std",
+          "section_index": 721,
+          "symbol": "_RNvYNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix4statINtNtNtCsgEmfK2I1SDS_4core3ops8function2FnTRNtNtNtBQ_3ffi5c_str4CStrEE4callBa_",
+          "fields": [
+            [
+              35,
+              4,
+              "_RNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix9try_statx",
+              97122176,
+              -4
+            ],
+            [
+              111,
+              9,
+              "stat64",
+              105826680,
+              -4
+            ],
+            [
+              138,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              168,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              176,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              35,
+              "be0e85155f0de5ae1753dad37c814a11a15c513d7cc0b844b490b1b5b343a3de"
+            ],
+            [
+              111,
+              "4b7802c99861881adf90938ff7efb016831c6175fee91556e1e77bc5b5453636"
+            ],
+            [
+              138,
+              "fce8237d6bfe090761b0229d6e5ffdb0cca3bd1e0f1552b6aa2af16ea90e7890"
+            ],
+            [
+              168,
+              "31d5ecc78178af0e295bbd6e82f22a9140582f12c2e7077c4d793a9011d47e5a"
+            ],
+            [
+              176,
+              "b65efa15b0b96d5c51ed08b1e162b119b0a8a3d8f9741891a8e618813ca225da"
+            ]
+          ],
+          "control_offset": 35,
+          "control_sha256": "be0e85155f0de5ae1753dad37c814a11a15c513d7cc0b844b490b1b5b343a3de"
+        }
+      ],
+      "unlinked_sha256": "0651f71b454ce768f101746c961d5b458a9991c53ed25e041ef73f52b0f27d13",
+      "sha256": "b377ae4b36b58d566dfbfcc4d79e7cdf079ea5e1fdf9ef8432f03d0158772616",
+      "before_raw_equal_bytes": 200,
+      "id": "node115-std-5cad670",
+      "length": 216,
+      "prior_sha256": "b377ae4b36b58d566dfbfcc4d79e7cdf079ea5e1fdf9ef8432f03d0158772616"
+    }
+  ],
+  "runs": [
+    {
+      "first": 96120560,
+      "stop": 96127120,
+      "methods": 24,
+      "offset": 0,
+      "bytes": 6560,
+      "padding": 198,
+      "sha256": "a4da97f04600f13bf1f9a0ac0edd9ea773c1e05bdf8486e785981d4e5622169f"
+    },
+    {
+      "first": 96131424,
+      "stop": 96136400,
+      "methods": 17,
+      "offset": 6560,
+      "bytes": 4976,
+      "padding": 138,
+      "sha256": "0c601c84fad6d5ee50e90d00e0e0b49b2a1fd47056dba9170cec349606eb1320"
+    }
+  ],
+  "code_bytes": 5943,
+  "code_sha256": "460c02a2cf3b8f13433bbbed40c243910969c55d1ba856a1e16debed1c8a4ed3",
+  "text_sha256": "d6e11fe13720340c6191d6ee8f48ebe1ba9a78a121e17e32b65cfba18adb1efe"
+}

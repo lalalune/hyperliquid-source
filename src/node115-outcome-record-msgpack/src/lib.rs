@@ -37,6 +37,64 @@ pub fn encode_record(
     struct_flag: u8,
     side_flag: u8,
 ) -> Result<Vec<u8>, EncodeError> {
+    let mut output = Vec::new();
+    append_record(&mut output, record, family, struct_flag, side_flag)?;
+    Ok(output)
+}
+
+/// Ordinary record layouts selected by the direct set writer at serializer +0xb.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RecordLayout {
+    Compact,
+    Named,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DirectSetError {
+    CountExceedsDirectPath,
+    Record(EncodeError),
+}
+
+/// Encode the direct outcome set from rows already in the native iterator's order.
+/// The caller supplies the iterator output rather than a physical tree descriptor.
+/// The existing record encoder's supported string range applies to every row.
+pub fn encode_direct_set(
+    rows: &[OutcomeRecord<'_>],
+    family: CopyFamily,
+    layout: RecordLayout,
+    side_flag: u8,
+) -> Result<Vec<u8>, DirectSetError> {
+    let count = u32::try_from(rows.len()).map_err(|_| DirectSetError::CountExceedsDirectPath)?;
+    let mut output = Vec::new();
+    match count {
+        0..=15 => output.push(0x90 | count as u8),
+        16..=65_535 => {
+            output.push(0xdc);
+            output.extend_from_slice(&(count as u16).to_be_bytes());
+        }
+        _ => {
+            output.push(0xdd);
+            output.extend_from_slice(&count.to_be_bytes());
+        }
+    }
+    let struct_flag = match layout {
+        RecordLayout::Compact => 0,
+        RecordLayout::Named => 1,
+    };
+    for &row in rows {
+        append_record(&mut output, row, family, struct_flag, side_flag)
+            .map_err(DirectSetError::Record)?;
+    }
+    Ok(output)
+}
+
+fn append_record(
+    output: &mut Vec<u8>,
+    record: OutcomeRecord<'_>,
+    family: CopyFamily,
+    struct_flag: u8,
+    side_flag: u8,
+) -> Result<(), EncodeError> {
     let strings = [
         record.settle_fraction,
         record.details,
@@ -50,45 +108,44 @@ pub fn encode_record(
     }
 
     let named = struct_flag == 1;
-    let mut output = Vec::new();
     output.push((struct_flag ^ 1).wrapping_shl(4) | 0x85);
 
     if named {
-        write_str(&mut output, "outcome");
+        write_str(output, "outcome");
     }
-    write_uint(&mut output, record.outcome);
+    write_uint(output, record.outcome);
 
     if named {
-        write_str(&mut output, "settleFraction");
+        write_str(output, "settleFraction");
     }
-    write_str(&mut output, record.settle_fraction);
+    write_str(output, record.settle_fraction);
 
     if named {
-        write_str(&mut output, "details");
+        write_str(output, "details");
     }
-    write_str(&mut output, record.details);
+    write_str(output, record.details);
 
     let name_key = match family {
         CopyFamily::Family226 | CopyFamily::Family419 => named,
         CopyFamily::Family52f => struct_flag != 0,
     };
     if name_key {
-        write_str(&mut output, "nameAndDescription");
+        write_str(output, "nameAndDescription");
     }
     output.push(0x92);
-    write_str(&mut output, record.name);
-    write_str(&mut output, record.description);
+    write_str(output, record.name);
+    write_str(output, record.description);
 
     if named {
-        write_str(&mut output, "sideNames");
+        write_str(output, "sideNames");
     }
     // The native helper and generic array-header paths both emit 0x92 here.
     let _uses_header_writer = side_flag == 2;
     output.push(0x92);
-    write_str(&mut output, record.side_one);
-    write_str(&mut output, record.side_two);
+    write_str(output, record.side_one);
+    write_str(output, record.side_two);
 
-    Ok(output)
+    Ok(())
 }
 
 fn write_uint(output: &mut Vec<u8>, value: u64) {

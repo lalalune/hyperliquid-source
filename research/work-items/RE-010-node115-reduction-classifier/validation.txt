@@ -1,0 +1,39 @@
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+0x36c30f0 36 of 37 instructions
+0x41d5cb0 23 of 23 instructions
+0x42320d0 15 of 235 instructions
+358 traces, 92 table entries, raw 88 / 91 unmasked 87
+test_call_and_field_corruption (tests.test_action_dispatch_reduction_115.Reduction.test_call_and_field_corruption) ... ok
+test_length_error_and_row_corruption (tests.test_action_dispatch_reduction_115.Reduction.test_length_error_and_row_corruption) ... ok
+test_predicate_routes (tests.test_action_dispatch_reduction_115.Reduction.test_predicate_routes) ... ok
+test_table_order_is_binding (tests.test_action_dispatch_reduction_115.Reduction.test_table_order_is_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.457s
+
+OK
+0x36c30f0 36 of 37 instructions
+0x41d5cb0 23 of 23 instructions
+0x42320d0 15 of 235 instructions
+358 traces, 92 table entries, raw 88 / 91 unmasked 87
+cargo +1.95.0 test --release --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test reduction
+warning: `secp256k1` (lib) generated 7 warnings
+   Compiling action-dispatch v0.1.0 (./src/action-dispatch)
+    Finished `release` profile [optimized] target(s) in 2m 02s
+     Running tests/reduction.rs (target/release/deps/reduction-2bfb42b5fbdcdc86)
+
+running 2 tests
+test empty_and_mixed_flags_survive_nested_signatures ... ok
+test only_batch_modify_discards_the_length_error_before_testing_any_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

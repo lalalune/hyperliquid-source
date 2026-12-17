@@ -660,6 +660,31 @@ def differential_cases():
     return count
 
 
+def test_native_width_exactness():
+    mem = Mem(ARENA, 0x1000)
+    mem.setq(ARENA + 0x10, 100)
+    for make in (lambda: Mem(True, 8),
+                 lambda: Mem(ARENA, 1.0),
+                 lambda: mem.setq(ARENA, True),
+                 lambda: mem.setbyte(ARENA, 1.0),
+                 lambda: mem.setdword(ARENA, "1"),
+                 lambda: free_mem_with_cache(mem, [], THIS, True),
+                 lambda: free_mem_with_cache(mem, [], True, 1),
+                 lambda: maybe_end_write_stall(mem, [], THIS, 1.0)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    assert mem.q(ARENA + 0x10) == 100
+    # Wide stored values wrap at native width.
+    mem.setbyte(ARENA, 0x100)
+    assert mem.byte(ARENA) == 0
+    mem.setdword(ARENA, (1 << 32) + 5)
+    assert mem.dword(ARENA) == 5
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

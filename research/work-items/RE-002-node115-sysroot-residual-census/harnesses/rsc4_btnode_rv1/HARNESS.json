@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btnode_rv1",
+ "bin_crate": "hl_rsc4_btnode_rv1_bin",
+ "harness_crates": [
+  "hl_rsc4_btnode_rv1_lib",
+  "hl_rsc4_btnode_rv1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc4_btnode_rv1_bin",
+ "description": "btnode round-4 reviewer probe: BTreeMap remove/pop/range contexts for layouts the solver did not try (tail-() tuple keys (u32, u64, ()) and (Reverse<u32>, u64, ()) that put the u32 after the u64, NonZeroU32 keys and NonZeroU32-headed 12-byte values) and reduced remove-only / remove+retain / remove+pop / remove+remove_entry contexts, each on a distinct nested 1-tuple key so the monomorphizations stay separate; fn-pointer instantiation only.",
+ "build_minutes": 1
+}

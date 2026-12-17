@@ -2,9 +2,13 @@
 //! Integrated node #115 `abci` library matching `l1/src/abci/{abci_hash,engine,hash_signature_tracker,state}.rs`.
 
 pub mod abci_hash;
+pub mod actions;
+pub mod checkpoint_compression;
 pub mod engine;
 pub mod hash_signature_tracker;
 pub mod lt_hash;
+mod lt_hash_sidecar;
+pub mod shared_presence;
 pub mod state;
 
 pub use node115_abci_blake3 as blake3;

@@ -142,6 +142,35 @@ def test_guards():
         check("null block delete raises", True)
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: Target(True), lambda: Target(1.0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/float use count not refused")
+    target = Target(7)
+    target.use_count = True
+    out = [None]
+    try:
+        make_control_block(out, target)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool use count not refused")
+    assert out == [None]
+    block = Block(target)
+    try:
+        reset_control_block(block)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool use count not refused on reset")
+    assert block.vptr is None
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -151,6 +180,7 @@ def main():
     test_reset_wraps()
     test_call_sites()
     test_guards()
+    test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
 
 

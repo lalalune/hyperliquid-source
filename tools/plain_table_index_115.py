@@ -83,6 +83,7 @@ def hex_encode(data, flag):
 def varint_len(value):
     """Unsigned LEB128 length: 1 byte to 0x7f, 2 to 0x3fff, 3 to
     0x1fffff, 4 to 0xfffffff, else 5."""
+    value &= MASK32
     if value <= 0x7F:
         return 1
     if value <= 0x3FFF:
@@ -96,6 +97,7 @@ def varint_len(value):
 
 def varint_encode(value):
     """Unsigned LEB128 encoding, as written by 0x61bd410."""
+    value &= MASK32
     out = bytearray()
     while True:
         byte = value & 0x7F

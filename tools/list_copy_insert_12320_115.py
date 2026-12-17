@@ -79,6 +79,14 @@ base, i.e. its header, so inserts land at the tail.
 
 NODE = 0x18
 PAYLOAD_OFFSET = 0x10
+MASK64 = (1 << 64) - 1
+
+
+def _exact_qword(value, label):
+    if type(value) is not int:
+        raise ListCopyInsertError(
+            "%s must be an exact integer" % label)
+    return value & MASK64
 
 
 class ListCopyInsertError(Exception):
@@ -124,7 +132,11 @@ class ListCopyInsert:
     def _qword(self, addr):
         value = 0
         for i in range(8):
-            value |= self.mem.get(addr + i, 0) << (8 * i)
+            byte = self.mem.get(addr + i, 0)
+            if type(byte) is not int or not 0 <= byte <= 0xFF:
+                raise ListCopyInsertError(
+                    "memory byte at %#x is not a byte" % (addr + i))
+            value |= byte << (8 * i)
         return value
 
     def _store_qword(self, addr, value):
@@ -146,32 +158,37 @@ class ListCopyInsert:
         """
         # Entry compare: an empty range returns before any
         # write, including to the destination size.
+        first = _exact_qword(first, "first")
+        last = _exact_qword(last, "last")
         if first == last:
             return
+        dest = _exact_qword(dest, "dest")
+        position = _exact_qword(position, "position")
         temp = []          # temp list nodes, in link order
         copied = 0
-        try:
-            cur = first
-            while True:
+        cur = first
+        while True:
+            try:
                 node = self.alloc(NODE)
-                # The body's only own store to the new node:
-                # the payload qword, copied from the source.
-                self._store_qword(node + PAYLOAD_OFFSET,
-                                  self._qword(cur + PAYLOAD_OFFSET))
-                self.hook(node, ("temp", 0))
-                temp.append(node)
-                copied += 1
-                cur = self._qword(cur)
-                if cur == last:
-                    break
-        except Exception:
-            # Landing pad + shared cleanup: raw-delete every
-            # temp-list node (chain order), no unhook, and
-            # re-raise. The destination is untouched: no
-            # transfer has run and the size add has not run.
-            for node in temp:
-                self.free(node, NODE)
-            raise
+            except Exception:
+                # Landing pad + shared cleanup: raw-delete every
+                # temp-list node (chain order), no unhook, and
+                # re-raise. The destination is untouched: no
+                # transfer has run and the size add has not run.
+                for built in temp:
+                    self.free(built, NODE)
+                raise
+            node = _exact_qword(node, "allocated node")
+            # The body's only own store to the new node:
+            # the payload qword, copied from the source.
+            self._store_qword(node + PAYLOAD_OFFSET,
+                              self._qword(cur + PAYLOAD_OFFSET))
+            self.hook(node, ("temp", 0))
+            temp.append(node)
+            copied += 1
+            cur = self._qword(cur)
+            if cur == last:
+                break
         # One bulk splice of the whole temp chain before the
         # position node, then -- and only then -- the size add.
         self.transfer(position, ("temp", 0), ("temp", copied))

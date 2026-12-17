@@ -204,4 +204,73 @@ try:
 except ValueError:
     pass
 
+# Native-width exactness: flag/scalar bytes, dword and qword
+# scalars refuse bool/float spellings and wrap wide ones; a
+# refused override/copy mutates nothing.
+cfg = m.ConfigOptions.default()
+for make in (lambda: cfg.set_flag(True, 1),
+             lambda: cfg.set_flag(0, 1.0),
+             lambda: cfg.apply_override("+0x28", True),
+             lambda: cfg.apply_override("+0x2c", "x"),
+             lambda: cfg.apply_override("+0x30", 1.0),
+             lambda: cfg.apply_override("+0x08", b";"),
+             lambda: m.persist_scalar30(True),
+             lambda: m.site_config(123)):
+    try:
+        make()
+    except ValueError:
+        check(True, "non-exact spelling refused")
+    else:
+        check(False, "non-exact spelling refused")
+check(cfg.flags() == (0, 1, 1, 1, 0) and cfg.scalar30 == 0x80000,
+      "refused overrides mutate nothing")
+cfg.apply_override("+0x2c", 0x100)
+check(cfg.scalar2c == 0, "scalar2c wraps at byte width")
+cfg.apply_override("+0x30", (1 << 64) + 5)
+check(cfg.scalar30 == 5, "scalar30 wraps at qword width")
+cfg.scalar28 = True
+before = cfg.registry.cb.use_count
+try:
+    cfg.copy()
+except ValueError:
+    check(cfg.registry.cb.use_count == before,
+          "refused copy does not bump use count")
+else:
+    check(False, "bool scalar28 copy refused")
+
+# Null control block: selector unread, even a malformed one.
+sp = m.SharedPtr(None, None)
+trace = []
+sp.release(trace, selector_zero="x")
+check(trace == ["release: null control block, return"],
+      "null-cb release leaves selector unread")
+# Non-string offset refuses with ValueError, mutating nothing.
+try:
+    cfg.apply_override(0x28, 1)
+except ValueError:
+    check(True, "non-string offset refused")
+else:
+    check(False, "non-string offset refused")
+# Malformed env / registry ptr refuse copy before the bump.
+cfg2 = m.ConfigOptions.default()
+cfg2.scalar28 = 0
+cfg2.env = True
+before = cfg2.registry.cb.use_count
+try:
+    cfg2.copy()
+except ValueError:
+    check(cfg2.registry.cb.use_count == before,
+          "bool env copy refused, no bump")
+else:
+    check(False, "bool env copy refused")
+cfg2.env = m.Env.Default()
+cfg2.registry.ptr = 1.0
+try:
+    cfg2.copy()
+except ValueError:
+    check(cfg2.registry.cb.use_count == before,
+          "float registry ptr copy refused, no bump")
+else:
+    check(False, "float registry ptr copy refused")
+
 print("%d tests passed" % N)

@@ -15,8 +15,9 @@ slots 0..31 live inline (base + 0x108); slots 32 and up live in a
 heap table whose stored pointer (base + 0x110) points at the slot
 for element 32, so slot i > 31 sits at heap - 0x100 + i * 8.
 
-Elements carry an int32 key read through the virtual slot +0x30
-and a tie-break read through the virtual slot +0x10 (taken only
+Elements carry a 32-bit key read through the virtual slot +0x30
+(compared unsigned: `cmp %edx,%r12d` / `jb` at 0x5d4a8a0) and a
+tie-break read through the virtual slot +0x10 (taken only
 when the keys are equal and the object's vtable slot +0xd0 matches
 the expected function at 0x5d48410, the value the RELATIVE
 relocation at 0x64ecfb0 installs at load time; on a mismatch the
@@ -29,9 +30,28 @@ THRESHOLD = 16
 INLINE_CAPACITY = 32
 
 
+def _exact(value, name, mask=0xFFFFFFFF):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _index(value, length):
+    # A slot index: exact, and never a from-the-end spelling.
+    if type(value) is not int or value < 0 or value >= length:
+        raise IndexError("slot index out of range: %r" % (value,))
+    return value
+
+
 def depth_limit(count):
     """2 * floor(log2(count)), exactly as the sort entry computes
     it: bsr(count), then doubled. count 0 never reaches this."""
+    if type(count) is not int or count < 0 or count >= (1 << 64):
+        raise ValueError("depth_limit count must be an exact count")
+    if count == 0:
+        raise ValueError("depth_limit count must be nonzero")
     return 2 * (count.bit_length() - 1)
 
 
@@ -46,25 +66,32 @@ class SsoList:
         return len(self.data)
 
     def address_kind(self, i):
+        if type(i) is not int or i < 0:
+            raise IndexError("slot index out of range: %r" % (i,))
         return "inline" if i <= INLINE_CAPACITY - 1 else "heap"
 
     def slot(self, i):
-        return self.data[i]
+        return self.data[_index(i, len(self.data))]
 
     def store(self, i, value):
-        self.data[i] = value
+        self.data[_index(i, len(self.data))] = value
+
+
+def _u32(value):
+    return _exact(value, "key/tiebreak dword")
 
 
 def less_than(a, b, key, tiebreak):
     """The 0x5d4a830 predicate: 1 exactly when key(a) < key(b),
-    0 when key(a) > key(b); on equal keys the sign of
-    tiebreak(a, b) decides (1 when negative, else 0)."""
-    ka, kb = key(a), key(b)
+    0 when key(a) > key(b), comparing the keys as unsigned 32-bit
+    patterns (`cmp %edx,%r12d` / `jb`); on equal key patterns bit
+    31 of the 32-bit tiebreak(a, b) decides (`shr $0x1f,%eax`)."""
+    ka, kb = _u32(key(a)), _u32(key(b))
     if ka < kb:
         return 1
     if ka > kb:
         return 0
-    return 1 if tiebreak(a, b) < 0 else 0
+    return (_u32(tiebreak(a, b)) >> 31) & 1
 
 
 def swap_elements(container, i, j):
@@ -226,14 +253,17 @@ def insertion_sort(container, lo, hi, key, tiebreak):
 
 
 def sort_entry(container, flag, key, tiebreak):
-    """The 0x5d53470 entry: a nonzero flag byte or an empty range
+    """The 0x5d53470 entry: a nonzero flag byte (`test %dl,%dl`
+    at 0x5d5348e, so only the low byte counts) or an empty range
     sorts nothing; otherwise the introsort loop runs with depth
     2 * floor(log2(n)), then the insertion-sort tail finishes the
     range (one pass when n <= 16, else a 16-element pass plus a
     linear insert per remaining element). Returns True when the
     sort ran."""
     count = len(container)
-    if flag:
+    if type(flag) is bool:
+        flag = int(flag)
+    if _exact(flag, "flag byte", 0xFF):
         return False
     if count == 0:
         return False

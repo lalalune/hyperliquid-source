@@ -226,6 +226,34 @@ def test_packet_excerpt_is_whole_function():
     assert "endbr64" in excerpt
 
 
+
+def test_live_counts_and_tail_at_qword_width():
+    obj = make_object()
+    obj["array_0x80"] = {"elements": [
+        {"field": string_field("heap", (1 << 64) + 4)},
+        {"field": string_field("past-live", True)}],
+        "live": (1 << 64) + 1}
+    obj["field_0xf8"] = (1 << 64) + 0xAAAA
+    log, _ = run(obj)
+    assert ("heap", 5) in log["deletes"]
+    assert obj["field_0x100"] == 0xAAAA
+    assert obj["array_0x80"]["live"] == 0
+    # Embedded capacity stays unread; bool live refuses untouched.
+    obj = make_object()
+    obj["array_0x80"] = {"elements": [
+        {"field": string_field(EMBEDDED, True)}], "live": 1}
+    run(obj)
+    obj = make_object()
+    obj["array_0xc8"] = {"elements": [], "live": True}
+    before = obj["dword_0x00"]
+    try:
+        run(obj)
+        raise AssertionError("bool live did not raise")
+    except ValueError:
+        pass
+    assert obj["dword_0x00"] == before
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]

@@ -63,6 +63,12 @@ that contract range.
 """
 
 MASK = (1 << 64) - 1
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    return bytes(value)
+
 PRIME32_1 = 0x9E3779B1
 PRIME64_1 = 0x9E3779B185EBCA87
 PRIME_MIX = 0x165667B19E3779F9
@@ -128,6 +134,7 @@ def _merge(acc, start):
 
 def final_acc(data):
     """The accumulator array after all stripes, before the merge."""
+    data = _bytes_like(data, "data")
     n = len(data)
     acc = INIT[:]
     nb = n >> 10
@@ -145,4 +152,5 @@ def final_acc(data):
 
 def hash_seedless(data):
     """Hash `data` (contract: len >= 241) with the body at 0x61c2890."""
+    data = _bytes_like(data, "data")
     return _merge(final_acc(data), (len(data) * PRIME64_1) & MASK)

@@ -8,10 +8,10 @@ use std::net::Ipv4Addr;
 /// Observed reachability check failure message at `.rodata 0x605d88`.
 pub const UNREACHABLE_PEERS_MSG: &str = "Unreachable peers were found. Do not run validator with current IP until all peers have added it to their firewalls.";
 
-/// Observed visor time-lock paths at `.rodata 0x93ad97..0x93adf5`.
+/// Observed visor time-lock paths at `.rodata 0x93ad97..0x93ae2a`.
 pub const VISOR_TIME_LOCK_DIR: &str = "visor_time_lock";
 pub const PUBLISHER_VISOR_TIME_LOCK_DIR: &str = "publisher_visor_time_lock";
-pub const VISOR_STAGING_NOT_READY: &str = "visor_staging_NOT_READY";
+pub const VISOR_STAGING_NOT_READY: &str = "visor_staging_NOT_READY_FOR_USE";
 
 /// Asymmetric difference between ABCI validator IPs and active firewall allowlist,
 /// matching `.rodata 0x439ec6` (`abci_minus_firewall`, `firewall_minus_abci`).

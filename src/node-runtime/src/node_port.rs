@@ -45,6 +45,15 @@ impl NodePort {
         }
     }
 
+    /// The listener polls at 0x2a64168, 0x2b905d8 and 0x5a5e3ef use
+    /// the IPv4 wildcard for every port, including the two LZ4 bypasses.
+    pub const fn listen_address(self) -> std::net::SocketAddr {
+        std::net::SocketAddr::V4(std::net::SocketAddrV4::new(
+            std::net::Ipv4Addr::UNSPECIFIED,
+            self.port(),
+        ))
+    }
+
     pub const fn from_port(port: u16) -> Option<Self> {
         match port {
             4001 => Some(Self::Gossip),
@@ -61,5 +70,21 @@ impl NodePort {
     /// Ports `3998` and `3999` bypass LZ4 compression in `node115-tcp-compression-plan`.
     pub const fn is_local_uncompressed(self) -> bool {
         matches!(self, Self::EvmKvs | Self::AbciStream)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wildcard_listeners_follow_both_node115_port_tables() {
+        let ports = [4001, 4002, 4003, 4004, 4005, 3998, 3999];
+        for (index, port) in NodePort::ALL.into_iter().enumerate() {
+            assert_eq!(port as usize, index);
+            let address = port.listen_address();
+            assert_eq!(address.ip(), std::net::Ipv4Addr::UNSPECIFIED);
+            assert_eq!(address.port(), ports[index]);
+        }
     }
 }

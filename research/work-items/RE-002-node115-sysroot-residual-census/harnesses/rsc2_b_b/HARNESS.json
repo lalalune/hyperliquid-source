@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_b_b",
+ "bin_crate": "hl_rsc2_b_b_bin",
+ "harness_crates": [
+  "hl_rsc2_b_b_lib",
+  "hl_rsc2_b_b_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc2_b_b_bin",
+ "description": "Partition B round 2: BTreeMap/BTreeSet Iterator::eq/cmp/partial_cmp over map Iter/Keys/Values and set Iter, BTreeMap/BTreeSet PartialEq/Ord/PartialOrd, BTreeMap::from_iter(Vec) (bulk_push), BTreeMap::clone, remove::<K>/range and BTreeMap drop glue over a menu of std key/value types (integers, char, bool, String, Vec<u8>, byte/integer arrays, tuples) sized from the LeafNode layouts solved from residual #115 FDEs; default codegen-units. Also clone of BTreeSet/BTreeMap and (map,u64) tuples, and VecDeque/Vec/Result<VecDeque<T>,M>/Result<M,VecDeque<T>> clones with T a (tag, map) tuple, for the VecDeque-or-map clone FDEs.",
+ "build_minutes": 3
+}

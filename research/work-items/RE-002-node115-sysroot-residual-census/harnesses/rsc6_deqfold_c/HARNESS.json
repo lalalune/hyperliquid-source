@@ -1,0 +1,12 @@
+{
+ "name": "rsc6_deqfold_c",
+ "bin_crate": "hl_dfc_bin",
+ "harness_crates": [
+  "hl_dfcc1",
+  "hl_dfc_bin"
+ ],
+ "codegen_units": "2 for hl_dfcc1, default (16) for hl_dfc_bin",
+ "global_allocator": "hl_dfc_bin",
+ "description": "Package deqfold round 6 (c): [u8; 20]-keyed nested VecDeque element types found by a natural-type sweep, in the lone clone fn-pointer context. c1 (codegen-units 2): lone <VecDeque<T> as Clone>::clone fn pointers for T = ([u8; 20], ([u8; 16], [u8; 12])) and ([u8; 20], ([u8; 20], bool)), keeping Cloned<vec_deque::Iter>::try_fold (Take half) and Cloned::fold (Enumerate half) out of line.",
+ "build_minutes": 2
+}

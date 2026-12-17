@@ -1,0 +1,100 @@
+Static lock-scope reconstruction. Linux x86-64 node #115.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4366a903d8840fdab82aff0536f0db66df1f04825fc25c79ed8ea3ef7b44df50  src/node115-base/src/lock_id.rs
+34504af3397d907a9f8f160fedc2133d5d6ed3b6d15049a3493c786686c2c6ba  research/work-items/RE-001-node115-foundation-lock-scopes/driver.rs
+faf362fe5a8bb881af1edc241a57f7a7dc17b8b80e3efd95ea67420ec80063bb  research/work-items/RE-001-node115-foundation-lock-scopes/records.json
+83b370a932db2552f289df237955ff8cb73028fb34eb4f51dcc73e857d85878e  research/work-items/RE-001-node115-foundation-lock-scopes/rebuilt.hex
+501ba1f3b268e61a3487461018485b858ad19c9a0345588bd7c3bbbb3267e2c4  work/3906-base-identity/merged.json
+Original generic build and original scope verifier
+ValueError: scope variants
+variant-copy
+Counter({2543: 2, 2602: 1, 2579: 1, 2652: 1, 2559: 1, 2567: 1, 2545: 1, 2526: 1, 2539: 1, 2583: 1, 2585: 1})
+variant-isolated
+Counter({2543: 2, 2602: 1, 2579: 1, 2652: 1, 2559: 1, 2567: 1, 2545: 1, 2526: 1, 2539: 1, 2583: 1, 2585: 1})
+variant-rows
+Counter({2359: 2, 2509: 1, 2412: 1, 2493: 1, 2401: 1, 2408: 1, 2361: 1, 2341: 1, 2355: 1, 2416: 1, 2418: 1})
+variant-sliced
+Counter({2534: 2, 2589: 1, 2576: 1, 2636: 1, 2516: 1, 2537: 1, 2536: 1, 2518: 1, 2530: 1, 2580: 1, 2582: 1})
+Exploratory guards. Size, symbol suffix, compiler bytes and first rejection where sizes agree.
+work/3906-base-identity/variant-u8
+2478 h1fe6dd9a67012262E b42480000000807e20007461894c
+reverse 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+positive 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+match 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+cast 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+guard 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+unlikely 2539 h1fe6dd9a67012262E 742410807e2001757089cd498b00
+bit 2478 h1fe6dd9a67012262E b42480000000807e20007461894c
+cold 2539 h1fe6dd9a67012262E 742410807e2001757089cd498b00
+neq 2478 h1fe6dd9a67012262E b42480000000807e20007461894c
+select 2478 h1fe6dd9a67012262E b42480000000807e20007461894c
+option 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+vec8 2493 hadc7bab0d3f071f7E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+optionstr 2485 hc7e7db736418ad06E 742410807e20017563898c248c00
+checked 2478 h1fe6dd9a67012262E b42480000000807e20007461894c
+vec64 2497 hed810b80b58e175fE 742410807e20017563898c248c00
+owned32 2493 he226a94e4d02d007E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+toggle 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+boolguard 2493 h1fe6dd9a67012262E 742410807e20017563898c248c00 0x29b1360 2168 [31, 32] 2
+Build A. Reused locked dependencies from the original generic build.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+generic [2526, 2539, 2543, 2543, 2545, 2559, 2567, 2579, 2583, 2585, 2602, 2652]
+concrete [2341, 2355, 2359, 2359, 2361, 2401, 2408, 2412, 2416, 2418, 2493, 2509]
+reserved 0x29b30c0 bindings 37 plans frozen 57
+retained {'raw_before': 119665, 'raw_after': 137857, 'bytes': 138191, 'complete': 1, 'assigned': 4277, 'remaining': 112} kinds {22: 456, 2: 1368, 9: 1881, 4: 572}
+unregistered owned captures 12 differ at +31 and +32 outside remaining calls
+414843ee739e55d884389dcf9dca4c381a6d8e17384a2d85433c3c58c733dc87 compiler.json
+818f9a1500cf22a27edb2ce18b70e7bf30ea4f2569266b764e544c88c984b3c9 previous.json
+8e45e7d4fd788699a18c6925f65505e10cd7e4668de5950d877261128cdb6729 comparison.json
+dae3763fd815d1a66171e0e2cc6adff64081b25782efeb0d2ce8fb2223d91d19 placed.bin
+79172ba0052cc4d9a1aac527eae5ab0d279f41e7a9e60853b696718ae3382a70 rejected.bin
+Build B. Fresh locked dependencies.
+   Compiling libc v0.2.191
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling parking_lot_core v0.9.12
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling parking_lot v0.12.3
+   Compiling rustc-hash v2.1.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rate-probe v0.1.0 (research/work-items/RE-001-node115-foundation-occurrences)
+    Finished `release` profile [optimized] target(s) in 2m 27s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.12.1
+   Compiling pool v0.1.0 (research/work-items/RE-001-node115-foundation-pool)
+    Finished `release` profile [optimized] target(s) in 37.71s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+generic [2526, 2539, 2543, 2543, 2545, 2559, 2567, 2579, 2583, 2585, 2602, 2652]
+concrete [2341, 2355, 2359, 2359, 2361, 2401, 2408, 2412, 2416, 2418, 2493, 2509]
+reserved 0x29b30c0 bindings 37 plans frozen 57
+retained {'raw_before': 119665, 'raw_after': 137857, 'bytes': 138191, 'complete': 1, 'assigned': 4277, 'remaining': 112} kinds {22: 456, 2: 1368, 9: 1881, 4: 572}
+unregistered owned captures 12 differ at +31 and +32 outside remaining calls
+414843ee739e55d884389dcf9dca4c381a6d8e17384a2d85433c3c58c733dc87 compiler.json
+818f9a1500cf22a27edb2ce18b70e7bf30ea4f2569266b764e544c88c984b3c9 previous.json
+8e45e7d4fd788699a18c6925f65505e10cd7e4668de5950d877261128cdb6729 comparison.json
+dae3763fd815d1a66171e0e2cc6adff64081b25782efeb0d2ce8fb2223d91d19 placed.bin
+79172ba0052cc4d9a1aac527eae5ab0d279f41e7a9e60853b696718ae3382a70 rejected.bin
+Registry restoration and independent test
+base 91785356 501ba1f3b268e61a3487461018485b858ad19c9a0345588bd7c3bbbb3267e2c4
+new 91795676 72980adb5251de07ffafab471be84dad254fb54b64d4ce345924ea9ecbe9c3f4
+..                                                                       [100%]
+2 passed in 3.00s

@@ -1,4 +1,5 @@
 """Tests for RE-002-node115-collections-monomorph-census."""
+import hashlib
 import importlib.util
 import json
 import sys
@@ -45,6 +46,61 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertEqual(self.doc['component'], 'foundation')
         self.assertEqual(set(self.doc['by_dependency_bytes']), {'rust-alloc', 'rust-core'})
         self.assertEqual(self.doc['rejected_non_sysroot_location'], 0)
+
+    def test_reserve_helper_references_cannot_hide_conflicting_claims(self):
+        helper = next(w for w in self.doc['windows'] if w['start'] == 0x5963a10)
+        owner = dict(helper, source={'body_sha256': helper['source_body_sha256']})
+        repeat = dict(source_size=142, comparison={'relocation_qualified': True},
+                      source_body_sha256=helper['source_body_sha256'],
+                      target_body_sha256=helper['target_body_sha256'])
+        failed = dict(repeat, source_size=127, comparison=None)
+        check = self.mod.repeats_owned_comparison
+        self.assertTrue(check(repeat, owner))
+        alternate = repeat.copy()
+        alternate['source_length'] = alternate.pop('source_size')
+        self.assertTrue(check(alternate, owner))
+        self.assertFalse(check(dict(alternate, source_size=127), owner))
+        self.assertFalse(check(dict(alternate, source_length=127), owner))
+        self.assertFalse(check(dict(alternate, source_body_sha256='0' * 64), owner))
+        self.assertTrue(check(failed, owner))
+        self.assertFalse(check(repeat, None))  # no exact registered bounds
+        self.assertFalse(check(dict(repeat, id='second-claim'), owner))
+        self.assertFalse(check(dict(repeat, source_body_sha256='0' * 64), owner))
+        self.assertFalse(check(dict(failed, target_body_sha256='0' * 64), owner))
+        self.assertFalse(check(dict(repeat, source_size=127), owner))
+
+    def test_owner_snapshots_linked_bodies_and_static_traces_require_identity(self):
+        target = self.mod.TARGET_SHA256
+        check = self.mod.repeats_owned_evidence
+        raw = hashlib.sha256(b'abc').hexdigest()
+        owner = dict(id='only', start=8, end=11, target_body_sha256=raw,
+                     source={'body_sha256': 'f' * 64})
+        self.assertTrue(check([owner], owner.copy(), owner))
+        self.assertFalse(check([owner], dict(owner, id='other'), owner))
+        linked = dict(id='only', target_body_sha256=raw, unlinked_sha256='f' * 64)
+        packet = dict(target_sha256=target)
+        self.assertTrue(check(packet, linked, owner))
+        for changes in [dict(id='other'), dict(unlinked_sha256=raw), dict(target_body_sha256='0'*64)]:
+            self.assertFalse(check(packet, dict(linked, **changes), owner))
+        trace = dict(sha256=raw, instructions=[{'bytes': '61'}, {'bytes': '6263'}])
+        self.assertTrue(check(dict(targetSha256=target), trace, owner))
+        for change in [dict(id='only'), dict(source='abc'), dict(instructions=[{'bytes': '61'}])]:
+            self.assertFalse(check(dict(targetSha256=target), dict(trace, **change), owner))
+        self.assertFalse(check(dict(targetSha256='0' * 64), trace, owner))
+
+    def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
+        check = self.mod.raw_length_mismatch
+        packet = dict(target=self.mod.TARGET_SHA256, masks=[])
+        owner = dict(start=8, end=11, target_body_sha256=hashlib.sha256(b'abc').hexdigest())
+        row = dict(raw='616263', source='6162', target_length=3, source_length=2,
+                   source_sha256=hashlib.sha256(b'ab').hexdigest())
+        self.assertTrue(check(packet, row, owner))
+        self.assertFalse(check(dict(packet, target='0' * 64), row, owner))
+        self.assertFalse(check(packet, row, None))
+        for change in (dict(raw='616264'), dict(source='6163'), dict(source='zz'),
+                       dict(id='claimed'), dict(comparison={}), dict(source_length=3),
+                       dict(source='616263', source_length=3, source_sha256=owner['target_body_sha256'])):
+            self.assertFalse(check(packet, dict(row, **change), owner))
 
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'

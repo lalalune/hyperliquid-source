@@ -67,43 +67,67 @@ def _s32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact(name, value):
+    # Raw qword/dword/byte fields: bool must not alias 1/0, and
+    # float/string/None must be refused, not crash in the mask.
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def need_sum(first, second, base):
     """One need sum: ((first - second) >> 4 arithmetic) + base, wrapping.
 
     The native block does mov first, sub second, so the difference is
     first minus second, not the reverse.
     """
+    _exact("first", first)
+    _exact("second", second)
+    _exact("base", base)
     diff = _s64(first - second)
     return ((diff >> 4) + base) & MASK64
 
 
 def level_gate(obj):
     """The 0x5f6b720 gate: 0 when flag set, else count - 2 (s32 wrap)."""
-    if obj["flag"] != 0:
+    if _exact("flag", obj["flag"]) & 0xFF != 0:
         return 0
-    return _s32(obj["count"] - 2)
+    return _s32(_exact("count", obj["count"]) - 2)
 
 
 def predicate(obj):
     """The whole 0x5dbd6d0 predicate; returns 1 or 0."""
     try:
         needs = obj["needs"]
-        scores = obj["scores"]
     except KeyError as exc:
         raise ValueError("missing object field: %s" % exc.args[0])
     if len(needs) != 5:
         raise ValueError("needs must hold exactly five ranges")
     for first, second, base in needs:
         if need_sum(first, second, base) != 0:
+            # The native predicate returns here without ever reading
+            # the score array at obj+0xf38 (or the gate fields), so a
+            # model object without "scores" must still answer 1.
             return 1
     index = 0
     while True:
-        bound = level_gate(obj)
+        try:
+            bound = level_gate(obj)
+        except KeyError as exc:
+            raise ValueError("missing object field: %s" % exc.args[0])
         if bound < _s32(index & MASK32):
             return 0
+        # The signed branch at 0x5dbd794 returns to the base load
+        # at 0x5dbd770 for every admitted index.
+        try:
+            scores = obj["scores"]
+        except KeyError as exc:
+            raise ValueError("missing object field: %s" % exc.args[0])
         if index >= len(scores):
             raise ValueError("score scan ran past the scores list")
         score = scores[index]
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
+            raise ValueError("score must be a number")
         index += 1
         if score >= SCORE_THRESHOLD:
             return 1

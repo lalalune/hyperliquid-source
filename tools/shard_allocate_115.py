@@ -74,14 +74,25 @@ table is not decoded in this packet.
 
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 def round_up8(size):
     """Rounded size exactly as the window computes it (64-bit)."""
+    size = _exact(size, "size")
     return ((((size - 1) & MASK64) | 7) + 1) & MASK64
 
 
 def entry_route(field40, rounded, quantum):
     """'tls' or 'global' from the entry gate, stated literally."""
+    field40 = _exact(field40, "field +0x40")
+    rounded = _exact(rounded, "rounded size")
+    quantum = _exact(quantum, "quantum")
     if (field40 >> 2) >= rounded and quantum == 0:
         return "tls"
     return "global"
@@ -89,7 +100,9 @@ def entry_route(field40, rounded, quantum):
 
 def shard_index(cpuid, shift):
     """Shard index: cpuid masked to the low (shift & 63) bits."""
-    s = shift & 63
+    # The shift count is the byte at this +0x50, read as CL.
+    s = _exact(shift, "shift byte", 0xFF) & 63
+    cpuid = _exact(cpuid, "cpuid")
     if s == 0:
         return 0
     return cpuid & ((1 << s) - 1)
@@ -97,18 +110,25 @@ def shard_index(cpuid, shift):
 
 def grow_size(field40, snapshot_remaining):
     """Grow size g from field +0x40 (F) and snapshot remaining (S)."""
+    field40 = _exact(field40, "field +0x40")
+    snapshot_remaining = _exact(snapshot_remaining,
+                                "snapshot remaining")
     if snapshot_remaining < (field40 >> 1):
         return field40
-    if snapshot_remaining < 2 * field40:
+    if snapshot_remaining < ((2 * field40) & MASK64):
         return snapshot_remaining
-    return 2 * field40
+    return (2 * field40) & MASK64
 
 
 def bump_allocate(cursor, remaining, size):
     """Shard bump: None when short, else (result, cursor, remaining)."""
+    cursor = _exact(cursor, "cursor")
+    remaining = _exact(remaining, "remaining")
+    size = _exact(size, "size")
     if remaining < size:
         return None
-    return (cursor, (cursor + size) & MASK64, remaining - size)
+    return (cursor, (cursor + size) & MASK64,
+            (remaining - size) & MASK64)
 
 
 def fallback_decision(lock_slot_null, global_flag_set):
@@ -174,8 +194,18 @@ class ShardAllocator:
 
     def allocate_global(self, rounded, quantum, logger):
         """Global-lock path: allocate, snapshot, unlock, return."""
+        rounded = _exact(rounded, "rounded size")
+        quantum = _exact(quantum, "quantum")
         self.global_locked = True
-        result = self.arena_allocate(0x60, rounded, quantum, logger)
+        try:
+            # Same callee, same qword result as the shard refill:
+            # exact-read before recording a completed allocation.
+            result = _exact(
+                self.arena_allocate(0x60, rounded, quantum, logger),
+                "allocated block")
+        except Exception:
+            self.global_locked = False
+            raise
         self.calls.append(("arena", 0x60, rounded, quantum, logger))
         self._refresh_snapshots()
         self.global_locked = False
@@ -190,20 +220,40 @@ class ShardAllocator:
         """
         if not shard.locked:
             raise ValueError("shard lock must be held on entry")
+        size = _exact(size, "size")
         bumped = shard.bump(size)
         if bumped is not None:
             return bumped
+        # Snapshot/gate fields are qwords, read only on the refill
+        # arm: read into locals before the lock, write back only
+        # on success, so a raising allocator leaves them as spelled.
+        snap_remaining = _exact(self.snap_remaining,
+                                "snapshot remaining")
+        gate_a = _exact(self.gate_a, "gate field +0x888")
+        gate_b = _exact(self.gate_b, "gate field +0x8a8")
         self.global_locked = True
-        if self.snap_remaining >= size and self.gate_a == self.gate_b:
-            result = self.arena_allocate(0x60, size, 0, logger)
-            self.calls.append(("arena", 0x60, size, 0, logger))
-            self.post_direct(self)
-            self.calls.append(("post_direct",))
+        try:
+            if snap_remaining >= size and gate_a == gate_b:
+                result = _exact(
+                    self.arena_allocate(0x60, size, 0, logger),
+                    "allocated block")
+                self.calls.append(("arena", 0x60, size, 0, logger))
+                self.snap_remaining = snap_remaining
+                self.gate_a = gate_a
+                self.gate_b = gate_b
+                self.post_direct(self)
+                self.calls.append(("post_direct",))
+                self.global_locked = False
+                shard.locked = False
+                return result
+            grow = grow_size(self.field40, snap_remaining)
+            block = _exact(self.arena_allocate(0x60, grow, 0, 0),
+                           "allocated block")
+        except Exception:
             self.global_locked = False
-            shard.locked = False
-            return result
-        grow = grow_size(self.field40, self.snap_remaining)
-        block = self.arena_allocate(0x60, grow, 0, 0)
+            raise
+        self.gate_a = gate_a
+        self.gate_b = gate_b
         self.calls.append(("arena", 0x60, grow, 0, 0))
         shard.cursor = block
         shard.remaining = grow

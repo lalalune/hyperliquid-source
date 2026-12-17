@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_glue2_a",
+ "bin_crate": "hl_rsc4_glue2_a_bin",
+ "harness_crates": [
+  "hl_rsc4_glue2_a_lib",
+  "hl_rsc4_glue2_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc4_glue2_a_bin",
+ "description": "glue2 probe: BTreeMap<u64, V> and VecDeque<(u64, V)> for a 200-byte V (Option<u64> tag first, Vec<u64> at +0x30, Option<Vec<[u8; 32]>> at +0x58) and a 216-byte two-variant Result over it; default codegen-units.",
+ "build_minutes": 1
+}

@@ -95,6 +95,9 @@ def test_level_gate():
     assert level_gate({"flag": 1, "count": 100}) == 0
     assert level_gate({"flag": 0, "count": 5}) == 3
     assert level_gate({"flag": 0, "count": 1}) == -1
+    # flag is a byte: 0x100 is byte value 0, 0x101 is byte value 1.
+    assert level_gate({"flag": 0x100, "count": 5}) == 3
+    assert level_gate({"flag": 0x101, "count": 5}) == 0
     # 32-bit wrap: count = -2**31, minus 2 wraps to 2**31 - 2 (positive).
     assert level_gate({"flag": 0, "count": -(1 << 31)}) == 2147483646
     # count = 2**31 - 1 is out of the signed 32-bit range in the model,
@@ -120,6 +123,79 @@ def test_score_scan_past_end_is_a_guard_error():
         pass
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_nonzero_need_never_reads_scores():
+    # The predicate returns 1 on the first nonzero need sum without
+    # touching the score array, so an object with no "scores" (and no
+    # gate fields) still answers instead of raising the guard error.
+    assert predicate({"needs": [(16, 0, 0)] + [(0, 0, 0)] * 4}) == 1
+
+
+def test_negative_bound_never_reads_scores():
+    # All needs zero and bound -1 (count 1): the scan reads no score,
+    # so a missing "scores" field is not an error on this path either.
+    assert predicate({"needs": ZERO_NEEDS, "flag": 0, "count": 1}) == 0
+
+
+def test_gate_precedes_each_score_base_load():
+    reads = []
+
+    class Traced(dict):
+        def __getitem__(self, key):
+            reads.append(key)
+            if key == "scores":
+                return [0.0, 0.0] if reads.count(key) == 1 else [0.0, 1.0]
+            return super().__getitem__(key)
+
+    assert predicate(Traced(needs=ZERO_NEEDS, flag=0, count=3)) == 1
+    assert reads == ["needs", "flag", "count", "scores", "flag", "count", "scores"]
+    reads.clear()
+    assert predicate(Traced(needs=ZERO_NEEDS, flag=1)) == 0
+    assert reads == ["needs", "flag", "scores", "flag"]
+
+
+def test_missing_score_after_admitted_index_raises():
+    try:
+        predicate({"needs": ZERO_NEEDS, "flag": 0, "count": 2})
+    except ValueError as exc:
+        assert "scores" in str(exc)
+    else:
+        raise AssertionError("expected missing score array guard")
+
+
+def test_fields_must_be_exact_integers():
+    # Need qwords, the flag byte and the count dword are raw integer
+    # fields: bool must not alias 1/0, and float/string/None must be
+    # refused with ValueError, not crash in a mask or alias a value.
+    bads = (True, False, 1.0, "1", None)
+    for bad in bads:
+        for args in ((bad, 0, 0), (0, bad, 0), (0, 0, bad)):
+            try:
+                need_sum(*args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact need field accepted: %r" % (args,))
+        for gate_obj in ({"flag": bad, "count": 5}, {"flag": 0, "count": bad}):
+            try:
+                level_gate(gate_obj)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact gate field accepted: %r" % (gate_obj,))
+    for bad in (True, False, "1", None):
+        try:
+            predicate(obj(flag=1, scores=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-numeric score accepted: %r" % (bad,))
+    # Wide/negative exact integers still wrap at native width, a set
+    # flag still never reads count, and int scores still compare.
+    assert need_sum((1 << 64) + 16, 0, 0) == 1
+    assert level_gate({"flag": 0x101}) == 0
+    assert predicate(obj(flag=1, scores=[1])) == 1
 
 
 def test_packet_files_present():

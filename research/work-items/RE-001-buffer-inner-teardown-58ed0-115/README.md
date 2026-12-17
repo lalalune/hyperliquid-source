@@ -92,3 +92,14 @@ It checks the binary digest against provenance/artifacts.json, the
 packet manifest, byte-for-byte regeneration of the excerpts, every
 main.txt line against the raw binary, the caller census, the empty
 relocation census, the semantic-only records, and the model tests.
+
+## RE-001 follow-up for #3906 — conditional capacity read
+
+The test at 0x5d58ed8 skips both deletes for a zero inner pointer.
+The load at 0x5d58edd reads the buffer begin once. The test at
+0x5d58ee0 bypasses the capacity load at 0x5d58ee5 when the begin
+pointer is zero. This path still reaches the 24-byte inner delete
+at 0x5d58efa. The access trace verifies both cases with a missing
+capacity field on the null path. Invalid ranges on the non-null path
+are rejected by the model. The binary subtracts qwords without that
+guard.

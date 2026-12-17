@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_enumglue_d",
+ "bin_crate": "hl_eg5d_bin",
+ "harness_crates": [
+  "hl_eg5d_lib",
+  "hl_eg5d_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_eg5d_bin",
+ "description": "enumglue round 5 (d): BTreeMap<NonZeroU64 | i64, V> contexts sharing one V (insert, VacantEntry::insert_entry/insert, remove, from_iter, VecDeque::insert_mut, V and (K, V) drops) for V = (Result<VecDeque<([u64; 4], V72)>, BTreeMap<[u64; 4], V72>>, [u64; 2]), V72 = (Result<VecDeque<(u64, [u32; 5])>, BTreeMap<u64, [u32; 5]>>, [u64; 5]); inner map drop/IntoIter::next/next_back address-taken; default CGU",
+ "build_minutes": 2
+}

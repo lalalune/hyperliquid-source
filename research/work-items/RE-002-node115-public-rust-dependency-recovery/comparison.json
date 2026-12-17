@@ -1,0 +1,474 @@
+{
+  "builds": [
+    {
+      "archives": {
+        "libc-0.2.149": "a08173bc88b7955d1b3145aa561539096c421ac8debde8cbc3612ec635fee29b",
+        "socket2-0.4.10": "9f7916fc008ca5542385b89a3d3ce689953c143e9304a9bf8beec1de48994c0d"
+      },
+      "comparisons": [
+        {
+          "bytes": 227,
+          "controls": {
+            "changed_opcode_rejected": true,
+            "incorrect_placement_rejected": true,
+            "truncated_body_rejected": true,
+            "wrong_import_rejected": true
+          },
+          "end": "0x5c68603",
+          "linked_equal_bytes": 227,
+          "linked_sha256": "9cf52b0424eaeec1e6757af4979753818ee0171e7e3d639ac08a7b5df0057b18",
+          "raw_equal_bytes": 215,
+          "start": "0x5c68520",
+          "target_sha256": "9cf52b0424eaeec1e6757af4979753818ee0171e7e3d639ac08a7b5df0057b18"
+        },
+        {
+          "bytes": 227,
+          "controls": {
+            "changed_opcode_rejected": true,
+            "incorrect_placement_rejected": true,
+            "truncated_body_rejected": true,
+            "wrong_import_rejected": true
+          },
+          "end": "0x5c686f3",
+          "linked_equal_bytes": 227,
+          "linked_sha256": "a4a4b51ea5f4bd093ebcfd1c57ee2b7bab3b73d9f15969ef021c1630146c8fc2",
+          "raw_equal_bytes": 215,
+          "start": "0x5c68610",
+          "target_sha256": "a4a4b51ea5f4bd093ebcfd1c57ee2b7bab3b73d9f15969ef021c1630146c8fc2"
+        }
+      ],
+      "compile_commands": [
+        [
+          "rustc",
+          "+1.95.0",
+          "libc-0.2.149/src/lib.rs",
+          "--crate-name=libc",
+          "--crate-type=rlib",
+          "--edition=2015",
+          "--cfg",
+          "feature=\"default\"",
+          "--cfg",
+          "feature=\"std\"",
+          "--cfg",
+          "freebsd11",
+          "--cfg",
+          "libc_priv_mod_use",
+          "--cfg",
+          "libc_union",
+          "--cfg",
+          "libc_const_size_of",
+          "--cfg",
+          "libc_align",
+          "--cfg",
+          "libc_int128",
+          "--cfg",
+          "libc_core_cvoid",
+          "--cfg",
+          "libc_packedN",
+          "--cfg",
+          "libc_cfg_target_vendor",
+          "--cfg",
+          "libc_non_exhaustive",
+          "--cfg",
+          "libc_long_array",
+          "--cfg",
+          "libc_ptr_addr_of",
+          "--cfg",
+          "libc_underscore_const_names",
+          "--cfg",
+          "libc_const_extern_fn",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-Copt-level=3",
+          "-Ccodegen-units=1",
+          "-Cpanic=unwind",
+          "-Cdebug-assertions=no",
+          "-Coverflow-checks=no",
+          "-Cdebuginfo=0",
+          "--cap-lints",
+          "allow",
+          "--remap-path-prefix",
+          "<scratch>=/socket2-rebuild",
+          "-o",
+          "liblibc.rlib"
+        ],
+        [
+          "rustc",
+          "+1.95.0",
+          "socket2-0.4.10/src/lib.rs",
+          "--crate-name=socket2",
+          "--crate-type=rlib",
+          "--edition=2018",
+          "--cfg",
+          "feature=\"all\"",
+          "--extern",
+          "libc=liblibc.rlib",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-Copt-level=3",
+          "-Ccodegen-units=1",
+          "-Cpanic=unwind",
+          "-Cdebug-assertions=no",
+          "-Coverflow-checks=no",
+          "-Cdebuginfo=0",
+          "--cap-lints",
+          "allow",
+          "--remap-path-prefix",
+          "<scratch>=/socket2-rebuild",
+          "-Clink-dead-code=yes",
+          "--emit=obj",
+          "-o",
+          "socket2.o"
+        ]
+      ],
+      "libc": "0.2.149",
+      "object_sha256": "7a70b19a8433252de76b669371e50cd45a8025d20e2a35c04d23256d6b14c0a7",
+      "socket2": "0.4.10",
+      "source_body_hex": "4156534883ec184989f689fb817e1000ca9a3b7439498b4608483dffffff7fb9ffffff7f480f42c8894c240c488d4c240c89dfbe06000000ba0400000041b804000000ff150000000083f8ff747d41817e2000ca9a3b7439498b4618483dffffff7fb9ffffff7f480f42c8894c2410488d4c241089dfbe06000000ba0500000041b804000000ff150000000083f8ff743a41833e01752a418b460489442414488d4c241489dfbe06000000ba0600000041b804000000ff150000000083f8ff740a31c04883c4185b415ec3ff15000000008b0048c1e0204883c8024883c4185b415ec3",
+      "source_body_sha256": "8bc129c16da996def2bac9e31fde44063b10568bab16e802a6a6bf2f313bf218",
+      "source_fde": {
+        "extent": 227,
+        "offset": 6340,
+        "raw_hex": "30000000c818000000000000e300000000420e10410e18440e3083038e0202c00e18410e10420e08410e30540e18410e10420e08",
+        "relocation": {
+          "addend": 0,
+          "kind": 2,
+          "offset": 6348,
+          "owner": 861,
+          "symbol": {
+            "info": 3,
+            "name": "",
+            "other": 0,
+            "section": 350,
+            "size": 0,
+            "value": 0
+          }
+        }
+      },
+      "source_relocations": [
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 69,
+          "owner": 350,
+          "symbol": {
+            "info": 16,
+            "name": "setsockopt",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 136,
+          "owner": 350,
+          "symbol": {
+            "info": 16,
+            "name": "setsockopt",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 184,
+          "owner": 350,
+          "symbol": {
+            "info": 16,
+            "name": "setsockopt",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 205,
+          "owner": 350,
+          "symbol": {
+            "info": 16,
+            "name": "__errno_location",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        }
+      ],
+      "source_symbol": {
+        "info": 18,
+        "name": "_ZN7socket23sys17set_tcp_keepalive17h5356afce0a56a078E",
+        "other": 2,
+        "section": 350,
+        "size": 227,
+        "value": 0
+      },
+      "target_imports": {
+        "__errno_location": {
+          "addend": 0,
+          "file_offset": 1456872,
+          "kind": 6,
+          "raw_hex": "c8ff4d060000000006000000140000000000000000000000",
+          "slot": "0x64dffc8",
+          "symbol_index": 20
+        },
+        "setsockopt": {
+          "addend": 0,
+          "file_offset": 1457592,
+          "kind": 6,
+          "raw_hex": "10144e060000000006000000320000000000000000000000",
+          "slot": "0x64e1410",
+          "symbol_index": 50
+        }
+      }
+    },
+    {
+      "archives": {
+        "libc-0.2.150": "89d92a4743f9a61002fae18374ed11e7973f530cb3a3255fb354818118b2203c",
+        "socket2-0.5.7": "ce305eb0b4296696835b71df73eb912e0f1ffd2556a501fcede6e0c50349191c"
+      },
+      "comparisons": [
+        {
+          "bytes": 227,
+          "controls": {
+            "changed_opcode_rejected": true,
+            "incorrect_placement_rejected": true,
+            "truncated_body_rejected": true,
+            "wrong_import_rejected": true
+          },
+          "end": "0x5c68603",
+          "linked_equal_bytes": 227,
+          "linked_sha256": "9cf52b0424eaeec1e6757af4979753818ee0171e7e3d639ac08a7b5df0057b18",
+          "raw_equal_bytes": 215,
+          "start": "0x5c68520",
+          "target_sha256": "9cf52b0424eaeec1e6757af4979753818ee0171e7e3d639ac08a7b5df0057b18"
+        },
+        {
+          "bytes": 227,
+          "controls": {
+            "changed_opcode_rejected": true,
+            "incorrect_placement_rejected": true,
+            "truncated_body_rejected": true,
+            "wrong_import_rejected": true
+          },
+          "end": "0x5c686f3",
+          "linked_equal_bytes": 227,
+          "linked_sha256": "a4a4b51ea5f4bd093ebcfd1c57ee2b7bab3b73d9f15969ef021c1630146c8fc2",
+          "raw_equal_bytes": 215,
+          "start": "0x5c68610",
+          "target_sha256": "a4a4b51ea5f4bd093ebcfd1c57ee2b7bab3b73d9f15969ef021c1630146c8fc2"
+        }
+      ],
+      "compile_commands": [
+        [
+          "rustc",
+          "+1.95.0",
+          "libc-0.2.150/src/lib.rs",
+          "--crate-name=libc",
+          "--crate-type=rlib",
+          "--edition=2015",
+          "--cfg",
+          "feature=\"default\"",
+          "--cfg",
+          "feature=\"std\"",
+          "--cfg",
+          "freebsd11",
+          "--cfg",
+          "libc_priv_mod_use",
+          "--cfg",
+          "libc_union",
+          "--cfg",
+          "libc_const_size_of",
+          "--cfg",
+          "libc_align",
+          "--cfg",
+          "libc_int128",
+          "--cfg",
+          "libc_core_cvoid",
+          "--cfg",
+          "libc_packedN",
+          "--cfg",
+          "libc_cfg_target_vendor",
+          "--cfg",
+          "libc_non_exhaustive",
+          "--cfg",
+          "libc_long_array",
+          "--cfg",
+          "libc_ptr_addr_of",
+          "--cfg",
+          "libc_underscore_const_names",
+          "--cfg",
+          "libc_const_extern_fn",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-Copt-level=3",
+          "-Ccodegen-units=1",
+          "-Cpanic=unwind",
+          "-Cdebug-assertions=no",
+          "-Coverflow-checks=no",
+          "-Cdebuginfo=0",
+          "--cap-lints",
+          "allow",
+          "--remap-path-prefix",
+          "<scratch>=/socket2-rebuild",
+          "-o",
+          "liblibc.rlib"
+        ],
+        [
+          "rustc",
+          "+1.95.0",
+          "socket2-0.5.7/src/lib.rs",
+          "--crate-name=socket2",
+          "--crate-type=rlib",
+          "--edition=2018",
+          "--cfg",
+          "feature=\"all\"",
+          "--extern",
+          "libc=liblibc.rlib",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-Copt-level=3",
+          "-Ccodegen-units=1",
+          "-Cpanic=unwind",
+          "-Cdebug-assertions=no",
+          "-Coverflow-checks=no",
+          "-Cdebuginfo=0",
+          "--cap-lints",
+          "allow",
+          "--remap-path-prefix",
+          "<scratch>=/socket2-rebuild",
+          "-Clink-dead-code=yes",
+          "--emit=obj",
+          "-o",
+          "socket2.o"
+        ]
+      ],
+      "libc": "0.2.150",
+      "object_sha256": "aa616acc6967cac0bb2f06cd99556bb1f7411a55acfa1d2e81f40a492ddd4396",
+      "socket2": "0.5.7",
+      "source_body_hex": "4156534883ec184989f689fb817e1000ca9a3b7439498b4608483dffffff7fb9ffffff7f480f42c8894c240c488d4c240c89dfbe06000000ba0400000041b804000000ff150000000083f8ff747d41817e2000ca9a3b7439498b4618483dffffff7fb9ffffff7f480f42c8894c2410488d4c241089dfbe06000000ba0500000041b804000000ff150000000083f8ff743a41833e01752a418b460489442414488d4c241489dfbe06000000ba0600000041b804000000ff150000000083f8ff740a31c04883c4185b415ec3ff15000000008b0048c1e0204883c8024883c4185b415ec3",
+      "source_body_sha256": "8bc129c16da996def2bac9e31fde44063b10568bab16e802a6a6bf2f313bf218",
+      "source_fde": {
+        "extent": 227,
+        "offset": 6864,
+        "raw_hex": "30000000d41a000000000000e300000000420e10410e18440e3083038e0202c00e18410e10420e08410e30540e18410e10420e08",
+        "relocation": {
+          "addend": 0,
+          "kind": 2,
+          "offset": 6872,
+          "owner": 1016,
+          "symbol": {
+            "info": 3,
+            "name": "",
+            "other": 0,
+            "section": 385,
+            "size": 0,
+            "value": 0
+          }
+        }
+      },
+      "source_relocations": [
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 69,
+          "owner": 385,
+          "symbol": {
+            "info": 16,
+            "name": "setsockopt",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 136,
+          "owner": 385,
+          "symbol": {
+            "info": 16,
+            "name": "setsockopt",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 184,
+          "owner": 385,
+          "symbol": {
+            "info": 16,
+            "name": "setsockopt",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 205,
+          "owner": 385,
+          "symbol": {
+            "info": 16,
+            "name": "__errno_location",
+            "other": 0,
+            "section": 0,
+            "size": 0,
+            "value": 0
+          }
+        }
+      ],
+      "source_symbol": {
+        "info": 18,
+        "name": "_ZN7socket23sys17set_tcp_keepalive17h5356afce0a56a078E",
+        "other": 2,
+        "section": 385,
+        "size": 227,
+        "value": 0
+      },
+      "target_imports": {
+        "__errno_location": {
+          "addend": 0,
+          "file_offset": 1456872,
+          "kind": 6,
+          "raw_hex": "c8ff4d060000000006000000140000000000000000000000",
+          "slot": "0x64dffc8",
+          "symbol_index": 20
+        },
+        "setsockopt": {
+          "addend": 0,
+          "file_offset": 1457592,
+          "kind": 6,
+          "raw_hex": "10144e060000000006000000320000000000000000000000",
+          "slot": "0x64e1410",
+          "symbol_index": 50
+        }
+      }
+    }
+  ],
+  "rustc": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

@@ -44,10 +44,10 @@ and returns the Status object:
    are (third+0x20, third+0x28 - 8 wrapping) and (third+0x40,
    third+0x48 - 8 wrapping). The selector's dispatch callee is not
    modelled, so the selector stays an oracle in the model.
-3. Wrapper result zero: build an error Status with code 4 and the
+3. If the low byte of the wrapper result is zero, build an error Status with code 4 and the
    bottommost-level message (67 bytes at 0x966bf0) and return. The
    third argument's +0x390 field is not written on this path.
-4. Otherwise re-read the count (assumed stable, see below). Count
+4. Otherwise reload the struct and read its count. Count
    <= 1: store count - 1 (first read) at third+0x390, zero the
    written Status bytes, return an OK Status.
 5. Otherwise scan the 24-byte records at link+0xad8, indices
@@ -146,10 +146,9 @@ installed on this VM).
 
 ## Assumptions and limits, stated explicitly
 
-* The count is assumed stable across the gate's two reads.
-* The caller supplies at least count - 1 records; shorter arrays and
-  null element pointers are rejected by the model (native code would
-  read out of bounds / fault).
+* The scan uses the second count and the original link. Missing records
+  and null element pointers are rejected when reached. Earlier status
+  returns can bypass those reads.
 * The selector's dispatch callee is not claimed; the selector is an
   oracle callable in the model.
 * Status bytes 6-7 are not claimed.
@@ -158,3 +157,22 @@ installed on this VM).
   the LFS-pointer artifacts are unrelated to this change and are not
   re-claimed here; the packet binds to the materialized
   work/hl-node-115.bin instead.
+
+## RE-001 follow-up for #3906 — selector and scan boundaries
+
+The jump at 0x5ebd14f bypasses the wrapper loads for index zero. At
+0x5ebd19b the wrapper flips bit zero of EAX. Its caller at 0x5ebd208
+tests AL. For example a selector result of 0x101 gives wrapper result
+0x100 and takes the bottommost-level error path.
+
+At 0x5ebd210 the gate reloads the pointer at source +0x40 and then
+the count at +0x650. The signed branch at 0x5ebd21d and the bound
+calculation at 0x5ebd22a use that second count. R14 retains the link
+from 0x5ebd1f8 for the array load at 0x5ebd223. The success store
+at 0x5ebd2cf still uses the original R12D index. The comparison at
+0x5ebd254 reads a qword and can return before a later record is read.
+
+The [tests](../../../tests/test_ingest_behind_check_115.py) change the
+struct inside the selector to distinguish these reads. This is an
+access-order control. No mutation by the captured selector is claimed.
+The original isolated records retain the earlier stable-count assumption.

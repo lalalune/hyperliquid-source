@@ -49,9 +49,12 @@ class TestSum(unittest.TestCase):
         self.assertEqual(
             sum_second_fields([el(0, 1 << 63), el(0, 1 << 63)]), 0)
 
-    def test_out_of_range_rejected(self):
-        with self.assertRaises(ValueError):
-            sum_second_fields([el(0, 1 << 64)])
+    def test_second_field_read_at_qword_width(self):
+        # The second field is the qword at element +0x08: bits
+        # above bit 63 never participate.
+        self.assertEqual(sum_second_fields([el(0, (1 << 64) + 5)]), 5)
+        self.assertEqual(sum_second_fields([el(0, -1)]), (1 << 64) - 1)
+        self.assertTrue(evaluate_range([el(0, (1 << 64) + 0x8000)]))
 
 
 class TestThreshold(unittest.TestCase):
@@ -129,9 +132,54 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(flag_after, 1)
         self.assertFalse(result)
 
+    def test_flag_read_as_one_byte(self):
+        # 256 is the byte 0: no reversal. 257 is the byte 1.
+        elems, flag_after, _ = check(
+            Holder([el(1, 0x8000), el(2, 0x8000)], flag=256))
+        self.assertEqual(elems, [el(1, 0x8000), el(2, 0x8000)])
+        self.assertEqual(flag_after, 0)
+        elems, flag_after, _ = check(
+            Holder([el(1, 0x8000), el(2, 0x8000)], flag=257))
+        self.assertEqual(elems, [el(2, 0x8000), el(1, 0x8000)])
+        self.assertEqual(flag_after, 0)
+
+    def test_null_pair_preserves_nonzero_flag_byte(self):
+        _elems, flag_after, _ = check(
+            Holder(None, flag=2), global_pair=[el(0, 0x8000)])
+        self.assertEqual(flag_after, 2)
+
+    def test_flag_and_second_fields_are_exact_integers(self):
+        # The flag is one byte and each second field is one qword:
+        # a bool must not alias the byte/qword 1, and a float must
+        # be refused with ValueError, not crash with TypeError.
+        for bad_flag in (True, False, 1.0, "1"):
+            with self.assertRaises(ValueError):
+                Holder([], flag=bad_flag)
+        for bad_second in (True, 32768.0, "32768"):
+            with self.assertRaises(ValueError):
+                sum_second_fields([el(0, bad_second)])
+            with self.assertRaises(ValueError):
+                check(Holder([el(0, bad_second)], flag=0))
+        # The first qword is never read, so it stays unvalidated.
+        self.assertEqual(sum_second_fields([el("unread", 5)]), 5)
+        # Genuine integers keep their native-width reading.
+        self.assertEqual(Holder([], flag=257).flag, 1)
+        self.assertEqual(sum_second_fields([el(0, (1 << 64) + 5)]), 5)
+
+    def test_consumer_branch_refuses_non_integer_result(self):
+        # check() returns a Python bool, so bool stays accepted;
+        # a float/str result is refused instead of crashing.
+        self.assertEqual(consumer_branch(True), "allocate")
+        for bad_result in (1.0, "1", None):
+            with self.assertRaises(ValueError):
+                consumer_branch(bad_result)
+
     def test_consumer_branch(self):
         self.assertEqual(consumer_branch(True), "allocate")
         self.assertEqual(consumer_branch(False), "walk")
+        # The consumer tests the returned byte: 256 is byte 0.
+        self.assertEqual(consumer_branch(256), "walk")
+        self.assertEqual(consumer_branch(257), "allocate")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,13 @@ PLT_DELETE = 0x63F0D80
 PLT_MEMMOVE = 0x63F0A70
 
 INLINE_CAPACITY = 8
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 class LengthError_(ValueError):
@@ -68,7 +75,8 @@ class Source:
         self.base = base
 
     def count(self):
-        return self.base + len(self.heap)
+        # Base count is the qword at +0x148; the sum wraps at width.
+        return (_qword("base", self.base) + len(self.heap)) & MASK64
 
     def element(self, i):
         if i < INLINE_CAPACITY:
@@ -116,6 +124,7 @@ def map_growth_slots(map_size):
     plus two, with the routine's overflow throws when the count
     passes 0xfffffffffffffff.
     """
+    map_size = _qword("map_size", map_size)
     if map_size == 0:
         return 3
     new_slots = 2 * (map_size + 1)
@@ -202,14 +211,23 @@ def drain(owner_guard_target, dq, source):
     records one ("guard", ...) entry per call: one at entry plus one
     per drained element.
     """
-    trace = [("guard", owner_guard_target)]
+    guard = _qword("owner_guard_target", owner_guard_target)
     count = source.count()
+    # Validate (and mask) exactly the elements the drain will store
+    # before any guard/store: inline slots past the count and heap
+    # elements the count never reaches stay unread.
+    values = [_qword("element", source.element(i))
+              for i in range(count)] if count <= INLINE_CAPACITY \
+        + len(source.heap) else None
+    if values is None:
+        raise ValueError("source count exceeds the modelled range")
+    trace = [("guard", guard)]
     if count == 0:
         return trace
-    for i in range(count):
-        trace.append(("guard", owner_guard_target))
-        _append_one(trace, dq, source.element(i))
-    if source.base != 0:
+    for value in values:
+        trace.append(("guard", guard))
+        _append_one(trace, dq, value)
+    if _qword("base", source.base) != 0:
         trace.append(("zero_base",))
         source.base = 0
     if source.heap:

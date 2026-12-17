@@ -75,6 +75,8 @@ REFCOUNT_POINTER_OFFSET = 0x08
 CALLBACK_TABLE_OFFSET = 0x30
 CALLBACK_DATA_OFFSET = 0x38
 RELEASED_STATE = 2
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 FIRST_CALLEE_SLOT = 0x64DFE40
 FIRST_CALLEE = 0x5CEAFD0
@@ -107,6 +109,13 @@ PAD_FOR_FIRST_CALLEE = 0x5A524EF
 PAD_FOR_DESTRUCTOR = 0x5A524EA
 PAD_FOR_CLEANUP = 0x5A52512
 
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
 
 class CleanupPanic(Exception):
     """A second exception escaped a cleanup pad: the binary calls
@@ -132,7 +141,7 @@ class Cell:
 
     @property
     def selector_byte(self):
-        return self.state & 0xFF
+        return _exact(self.state, 32, "state") & 0xFF
 
 
 def _pair_release(cell, events, fails):
@@ -142,7 +151,7 @@ def _pair_release(cell, events, fails):
     0x5a4f0e0, and both cleanup pads."""
     if cell.refcount is None:
         raise ValueError("null +0x08 refcount pointer")
-    cell.refcount -= 1
+    cell.refcount = (_exact(cell.refcount, 64, "refcount") - 1) & MASK64
     events.append(("dec", cell.refcount))
     if cell.refcount == 0:
         if cell.selector_byte != 0:
@@ -157,11 +166,12 @@ def _pair_release(cell, events, fails):
 def _callback(cell, events, fails, tail):
     """The +0x30/+0x38 step: absent table means no call at all.
     On the main path it is a tail jump; in cleanup pads a call."""
-    if cell.callback_table == 0:
+    table = _exact(cell.callback_table, 64, "callback_table")
+    if table == 0:
         return False
     events.append(("callback-tail" if tail else "callback-call",
-                   cell.callback_table + CALLBACK_ENTRY_OFFSET,
-                   cell.callback_data))
+                   (table + CALLBACK_ENTRY_OFFSET) & MASK64,
+                   _exact(cell.callback_data, 64, "callback_data")))
     if "callback" in fails:
         raise RuntimeError("callback raised")
     return True
@@ -182,9 +192,16 @@ def release(cell, events, fail=None):
         fails = {fail}
     else:
         fails = set(fail or [])
-    if cell.state == RELEASED_STATE:
+    # State is the +0x00 dword. The released arm touches nothing
+    # else; on the live arm validate refcount/callback fields
+    # before the first callee event or any decrement.
+    if _exact(cell.state, 32, "state") == RELEASED_STATE:
         events.append(("noop",))
         return "noop"
+    if cell.refcount is not None:
+        _exact(cell.refcount, 64, "refcount")
+    if _exact(cell.callback_table, 64, "callback_table") != 0:
+        _exact(cell.callback_data, 64, "callback_data")
     try:
         events.append(("first-callee", FIRST_CALLEE, "cell"))
         if "first" in fails:
@@ -218,3 +235,4 @@ def release(cell, events, fail=None):
     if _callback(cell, events, fails, tail=True):
         return "tail-called"
     return "returned"
+

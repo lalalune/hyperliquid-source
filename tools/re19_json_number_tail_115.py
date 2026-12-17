@@ -1267,7 +1267,55 @@ def finish_sign(x, positive, o):
     return 0, fbits(x)
 
 
-def tail_model(data, idx, acc, dl, env, o=DEFAULT):
+def exponent_handoff(data, acc, scale, dl, env, o, trace, state, resolve):
+    """The caller maps exponent success to f64 and its error to the outer tag 3."""
+    idx = state["idx"]
+    trace.append(("exp", acc, scale, dl & 0xFF, idx))
+    if not resolve:
+        tag, value = stub_result(1, acc, scale, dl & 0xFF, idx)
+        return (0 if tag == 0 else 3), value, idx, trace
+
+    def failure(code):
+        trace.append(("peek", code, state["idx"]))
+        return 3, error_word(2, code, state["idx"]), state["idx"], trace
+
+    # The caller already classified the marker. The callee consumes it.
+    cursor = idx + 1
+    minus = data[cursor:cursor + 1] == b"-"
+    if minus or data[cursor:cursor + 1] == b"+":
+        cursor += 1
+    first_digit = cursor
+    state["idx"] = cursor
+    if cursor == len(data):
+        return failure(5)
+    magnitude = 0
+    while cursor < len(data):
+        digit = data[cursor] - 48
+        if not 0 <= digit <= 9:
+            if cursor == first_digit:
+                state["idx"] += 1
+                return failure(13)
+            break
+        cursor += 1
+        if magnitude > (0x7fffffff - digit) // 10:
+            # The digit that crossed i32::MAX was already consumed. A positive,
+            # nonzero overflow returns immediately; zero/underflow drains digits.
+            if acc and not minus:
+                state["idx"] = cursor
+                return failure(14)
+            while cursor < len(data) and 48 <= data[cursor] <= 57:
+                cursor += 1
+            state["idx"] = cursor
+            tag, bits = finish_sign(0.0, bool(dl & 0xff), o)
+            return tag, bits, cursor, trace
+        magnitude = magnitude * 10 + digit
+    state["idx"] = cursor
+    exponent = max(-0x80000000, min(0x7fffffff, scale + (-magnitude if minus else magnitude)))
+    tag, value = finish_model(acc, exponent, bool(dl & 0xff), env, o, trace, state)
+    return tag, value, cursor, trace
+
+
+def tail_model(data, idx, acc, dl, env, o=DEFAULT, *, resolve_exponent=False):
     """Returns (tag, payload, final index, trace) for one call of 0x3ef20f0."""
     positive = (dl & 0xFF) != 0
     if o["pos_ignored"]:
@@ -1277,14 +1325,9 @@ def tail_model(data, idx, acc, dl, env, o=DEFAULT):
     state = {"idx": idx}
     byte = data[idx] if idx < n else None
     if byte is not None and idx >= 0 and (byte == 0x2E):
-        return fraction_model(data, idx, acc, dl, positive, env, o, trace, state)
+        return fraction_model(data, idx, acc, dl, positive, env, o, trace, state, resolve_exponent)
     if byte is not None and ((byte == 0x45 and not o["e_lower_only"]) or byte == 0x65):
-        scale = 0
-        tag, value = stub_result(1, acc, scale, dl & 0xFF, idx)
-        trace.append(("exp", acc, scale, dl & 0xFF, idx))
-        if tag == 0:
-            return 0, value, state["idx"], trace
-        return 3, value, state["idx"], trace
+        return exponent_handoff(data, acc, 0, dl, env, o, trace, state, resolve_exponent)
     if positive:
         return 1, acc, state["idx"], trace
     if o["neg_zero_int"] and acc == 0:
@@ -1296,7 +1339,7 @@ def tail_model(data, idx, acc, dl, env, o=DEFAULT):
     return 0, bits, state["idx"], trace
 
 
-def fraction_model(data, idx, acc, dl, positive, env, o, trace, state):
+def fraction_model(data, idx, acc, dl, positive, env, o, trace, state, resolve_exponent=False):
     n = len(data)
     state["idx"] = idx + 1
     if idx + 1 >= n and not o["dot_eof_at_len"]:
@@ -1332,9 +1375,7 @@ def fraction_model(data, idx, acc, dl, positive, env, o, trace, state):
         return 3, error_word(1, o["empty_code"], state["idx"]), state["idx"], trace
     if (ch | 0x20) == 0x65:
         scale = 0 if o["exp_scale_zero"] else -k
-        tag, value = stub_result(1, acc, scale, dl & 0xFF, state["idx"])
-        trace.append(("exp", acc, scale, dl & 0xFF, state["idx"]))
-        return (0 if tag == 0 else 3), value, state["idx"], trace
+        return exponent_handoff(data, acc, scale, dl, env, o, trace, state, resolve_exponent)
     tag, payload = finish_model(acc, -k, positive, env, o, trace, state)
     return tag, payload, state["idx"], trace
 

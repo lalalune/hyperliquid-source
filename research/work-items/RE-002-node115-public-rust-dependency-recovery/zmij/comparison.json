@@ -1,0 +1,98 @@
+{
+  "archive_sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+  "bytes": 17152,
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "zmij-1.0.23/src/lib.rs",
+    "--crate-name",
+    "zmij",
+    "--crate-type=rlib",
+    "--edition=2021",
+    "--target=x86_64-unknown-linux-gnu",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "--emit=obj",
+    "-o",
+    "zmij.o"
+  ],
+  "controls": {
+    "last_byte_change_rejected": true,
+    "one_byte_shift_rejected": true,
+    "one_byte_truncation_rejected": true
+  },
+  "crate": "zmij 1.0.23",
+  "equal_raw": 17152,
+  "formatters": [
+    {
+      "end": "0x5d0e4ba",
+      "equal_raw": 939,
+      "equal_unmasked": 902,
+      "kind": "f32",
+      "relocation_bytes": 148,
+      "source_body_sha256": "f396bf9edaa2660dd737379f32b911d82f05952e4fd95f22927fa0e23a5a1bf2",
+      "source_symbol": "_ZN45_$LT$f32$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h007b6495b868bf9bE",
+      "start": "0x5d0e0a0",
+      "table_refs": [
+        {
+          "addend": -4,
+          "instruction_hex": "4c8d35322ac4fa",
+          "relocation": "R_X86_64_PC32",
+          "source_offset": 42,
+          "target_data_va": "0x950b00",
+          "target_instruction_va": "0x5d0e0c7"
+        },
+        {
+          "addend": -4,
+          "instruction_hex": "4c8d0da829c4fa",
+          "relocation": "R_X86_64_PC32",
+          "source_offset": 180,
+          "target_data_va": "0x950b00",
+          "target_instruction_va": "0x5d0e151"
+        }
+      ],
+      "target_body_sha256": "4cd4a43ba80445f776697a6a3d3636334a344169886dac71251c163845bff761"
+    },
+    {
+      "end": "0x5d0e871",
+      "equal_raw": 868,
+      "equal_unmasked": 841,
+      "kind": "f64",
+      "relocation_bytes": 104,
+      "source_body_sha256": "9557ae00770e20774bff93dfdbd14e8edd3258f5c5cd10371cbefa5c912edd97",
+      "source_symbol": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17hd9e4866849e35cbdE",
+      "start": "0x5d0e4c0",
+      "table_refs": [
+        {
+          "addend": -4,
+          "instruction_hex": "4c8d35fc25c4fa",
+          "relocation": "R_X86_64_PC32",
+          "source_offset": 64,
+          "target_data_va": "0x950b00",
+          "target_instruction_va": "0x5d0e4fd"
+        }
+      ],
+      "target_body_sha256": "951ebcd81157f0ab072399ae1466195274825b8b9b9013212909a3be7df843ec"
+    }
+  ],
+  "full_target_occurrences": 1,
+  "license": "MIT",
+  "rustc": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "source_data_relocations": 0,
+  "source_data_symbol": "_ZN4zmij11STATIC_DATA17hd5c06302609913efE",
+  "source_section": ".rodata._ZN4zmij11STATIC_DATA17hd5c06302609913efE",
+  "source_sha256": "1eee6b36c8fe2e172970e29da93b9d06824b4d5bce4aef4da5daeae86bd57b9f",
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_data_end": "0x954e00",
+  "target_data_start": "0x950b00",
+  "target_sha256": "1eee6b36c8fe2e172970e29da93b9d06824b4d5bce4aef4da5daeae86bd57b9f"
+}

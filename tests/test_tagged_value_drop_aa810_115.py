@@ -2,7 +2,7 @@
 (tools/tagged_value_drop_aa810_115.py, routine 0x57aa810, RE-001)."""
 import unittest
 
-from tools.tagged_value_drop_aa810_115 import Value, drop
+from tools.tagged_value_drop_aa810_115 import CleanupPanic, Value, drop
 
 BUF = 0x900000
 CHILD = 0x800000
@@ -106,6 +106,71 @@ class TestPairVectorDefault(unittest.TestCase):
         self.assertEqual(drop(Value(21, a=0, b=BUF, c=0), EMPTY_HEAP), [])
         self.assertEqual(drop(Value(21, a=3, b=BUF, c=0), EMPTY_HEAP),
                          [("dealloc", BUF, 3 << 6)])
+
+
+class TestUnwindCleanup(unittest.TestCase):
+    def raising_emit(self, seen, fail_at):
+        def emit(effect):
+            seen.append(effect)
+            if effect == fail_at:
+                raise RuntimeError("drop raised")
+        return emit
+
+    def test_vector_raise_drops_remainder_then_buffer(self):
+        seen = []
+        emit = self.raising_emit(seen, ("twin", BUF + 0x20))
+        with self.assertRaises(RuntimeError):
+            drop(Value(20, a=4, b=BUF, c=3), EMPTY_HEAP, emit)
+        self.assertEqual(
+            seen,
+            [("twin", BUF), ("twin", BUF + 0x20),
+             ("twin", BUF + 0x40), ("dealloc", BUF, 4 << 5)])
+
+    def test_pair_first_half_raise_drops_second_and_later(self):
+        seen = []
+        emit = self.raising_emit(seen, ("twin", BUF))
+        with self.assertRaises(RuntimeError):
+            drop(Value(21, a=2, b=BUF, c=2), EMPTY_HEAP, emit)
+        self.assertEqual(
+            seen,
+            [("twin", BUF), ("twin", BUF + 0x20),
+             ("twin", BUF + 0x40), ("twin", BUF + 0x60),
+             ("dealloc", BUF, 2 << 6)])
+
+    def test_pair_second_half_raise_skips_current_pair(self):
+        seen = []
+        emit = self.raising_emit(seen, ("twin", BUF + 0x20))
+        with self.assertRaises(RuntimeError):
+            drop(Value(21, a=2, b=BUF, c=2), EMPTY_HEAP, emit)
+        self.assertEqual(
+            seen,
+            [("twin", BUF), ("twin", BUF + 0x20),
+             ("twin", BUF + 0x40), ("twin", BUF + 0x60),
+             ("dealloc", BUF, 2 << 6)])
+
+    def test_box_raise_frees_box_after_child_cleanup(self):
+        seen = []
+        emit = self.raising_emit(seen, ("twin", BUF))
+        child = Value(20, a=2, b=BUF, c=2)
+        with self.assertRaises(RuntimeError):
+            drop(Value(17, a=CHILD), heap_of({CHILD: child}), emit)
+        self.assertEqual(
+            seen,
+            [("self", CHILD), ("twin", BUF),
+             ("twin", BUF + 0x20), ("dealloc", BUF, 2 << 5),
+             ("dealloc", CHILD, 0x20)])
+
+    def test_cleanup_raise_is_cleanup_panic(self):
+        seen = []
+
+        def emit(effect):
+            seen.append(effect)
+            if effect[0] == "twin":
+                raise RuntimeError("drop raised")
+
+        with self.assertRaises(CleanupPanic):
+            drop(Value(20, a=4, b=BUF, c=3), EMPTY_HEAP, emit)
+        self.assertEqual(seen, [("twin", BUF), ("twin", BUF + 0x20)])
 
 
 if __name__ == "__main__":

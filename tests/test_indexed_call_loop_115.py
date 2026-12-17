@@ -100,6 +100,38 @@ class LoopTests(unittest.TestCase):
             {"count": 9}, "a", "b", "c", 0, callee)
         self.assertEqual(calls, [0])
 
+    def test_exact_integer_fields(self):
+        # count is the signed 32-bit field at +0x54 and flag is the
+        # movzbl low byte read at entry: bool must not alias 1 and
+        # float/str must refuse with ValueError, not crash TypeError
+        # inside the masks. The flag is read before the count check,
+        # so it refuses even when count makes no call; a count the
+        # callee mutates to a bool refuses on the re-read.
+        for count, flag in [(True, 0), (1.0, 0), ("3", 0), (None, 0),
+                            (1, True), (1, 1.0), (1, "x"), (0, True)]:
+            calls = []
+            with self.assertRaises(ValueError):
+                subject.indexed_call_loop(
+                    {"count": count}, "a", "b", "c", flag,
+                    recorder(calls))
+            self.assertEqual(calls, [])
+        calls = []
+
+        def callee(obj, a, b, c, flag, index):
+            calls.append(index)
+            obj["count"] = True
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 3}, "a", "b", "c", 0, callee)
+        self.assertEqual(calls, [0])
+        # Wide/negative exact integers still wrap at native width.
+        calls = []
+        subject.indexed_call_loop(
+            {"count": (1 << 32) + 2}, "a", "b", "c", -1,
+            recorder(calls))
+        self.assertEqual(calls, [("a", "b", "c", 0xFF, 0),
+                                 ("a", "b", "c", 0xFF, 1)])
+
     def test_missing_count_raises(self):
         with self.assertRaises(ValueError):
             subject.indexed_call_loop(

@@ -105,7 +105,13 @@ class BindTests(unittest.TestCase):
         self.assertEqual([(x['va'], x['opcode']) for x in result], [(base+1, '0xe8'), (base+10, '0xe9')])
 
     def test_model_rejects_bad_inputs(self):
-        for count, source in ((-1, bytes(8)), (1<<64, bytes(8)), (0, b'123')):
+        # Native qword width: -1 is u64 max, 2**64+2 reads as 2.
+        r = bind.model(-1, b'', 42)
+        self.assertEqual(r, {'al': 45, 'rax': ((1<<64)-1 & ~255)|45,
+                             'count': (1<<64)-1, 'cursor': 42,
+                             'slot': None})
+        self.assertEqual(bind.model((1<<64)+2, bytes(8))['count'], 3)
+        for count, source in ((True, bytes(8)), (0, b'123')):
             with self.assertRaises(ValueError): bind.model(count, source)
 
 if __name__ == '__main__': unittest.main()

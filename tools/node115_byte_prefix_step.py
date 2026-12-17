@@ -129,8 +129,9 @@ def model(byte):
     """Return the definite output writes (offset -> byte or descriptor VA)."""
     if byte is None:
         return {0: 0, 8: DESCRIPTOR}  # +1/+2 are incoming register bytes
-    if not isinstance(byte, int) or not 0 <= byte <= 255:
+    if type(byte) is not int:
         raise ValueError('expected a byte or None')
+    byte &= 0xFF  # the input is read at native byte width
     if byte == 0xc0:
         return {0: 9}
     if byte < 0x80:

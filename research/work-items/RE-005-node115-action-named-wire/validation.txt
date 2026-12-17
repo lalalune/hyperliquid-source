@@ -1,0 +1,225 @@
++ python3 --version
+Python 3.14.10
++ python3 -B research/work-items/RE-005-node115-action-named-wire/probes.py
+RE-005-node115-action-named-wire a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 244 named bodies, 488 digest calls
+92 serializer arms, 2 x 92 recovery routes, 288 L1 or outer preimages
+Vote FDE 0x28ebdf0 0x28eef51 table 0x5fc954 114
+Vote FDE 0x28e7450 0x28e9911 table 0x5fc5c4 114
+Vote FDE 0x28e3f50 0x28e4b84 table 0x5fc454 18
+PASS 133 native vote words, 114 names, 18 DD names, 266 preimages and recovery calls
+
+Initial negative results, nonrepresentative native words
+20 VoteGlobalAction ERR EvidenceError undecodable opcode 0xfd at 0x28f06fd
+97 ERR EvidenceError high byte register at 0x28e83c9
+
+Rust checks filtered to commands, tool versions, results and warning totals
++ rustc --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ cargo --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 --version
+Python 3.14.10
++ cargo test --offline --locked --manifest-path src/action-wire/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 04s
+     Running unittests src/lib.rs (work/action-wire-115/isolated/debug/deps/action_wire-8d8d195d01b27c00)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delay.rs (work/action-wire-115/isolated/debug/deps/delay-fcfc23a66da20cfa)
+running 6 tests
+test all_delay_tables_match_their_linked_destinations ... ok
+test caller_floors_success_only_then_scales_both_paths ... ok
+test order_stride_and_iterator_advance ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/digest_vectors.rs (work/action-wire-115/isolated/debug/deps/digest_vectors-8c303876f30f62d9)
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+     Running tests/errors.rs (work/action-wire-115/isolated/debug/deps/errors-d36c1de23e8f4c26)
+running 4 tests
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test all_arms_and_template_bytes ... ok
+test default_display_through_both_writer_callbacks ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/integration.rs (work/action-wire-115/isolated/debug/deps/integration-7b3f086ec1488fba)
+running 6 tests
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115 ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/replay.rs (work/action-wire-115/isolated/debug/deps/replay-534510af1e3bbc10)
+running 2 tests
+test expiry_follows_nonce_admission_in_both_callers ... ok
+test all_weight_arms_and_overflow_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/signing.rs (work/action-wire-115/isolated/debug/deps/signing-c1b965454679751f)
+running 11 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test send_multi_sig_and_agent_domains ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test evm_data_length_boundaries ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+   Doc-tests action_wire
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
++ cargo clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.21s
++ cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 16s
+     Running unittests src/lib.rs (work/action-wire-115/isolated/debug/deps/action_dispatch-5d863f308c94747d)
+running 1 test
+test rewards::scale::tests::entry_zero_bypasses_metadata_and_value_zero_uses_it ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/claim_settlement.rs (work/action-wire-115/isolated/debug/deps/claim_settlement-893a502c7a82ab5b)
+running 4 tests
+test credit_saturates_total_and_counter_and_preserves_entry_on_overflow ... ok
+test writer_completes_before_ledger_and_skips_small_rows ... ok
+test ordinary_cap_is_after_the_strict_wide_quotient_guard ... ok
+test entry_price_fallback_differs_from_account_valuation ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_admission.rs (work/action-wire-115/isolated/debug/deps/handler_admission-e2bfc560f162661b)
+running 20 tests
+test canonical_market_round_trip ... ok
+test agents_and_fee_reassessment_forward_transformed_inputs ... ok
+test deployment_subtable_and_class_conflict ... ok
+test both_approval_forms_reach_one_writer_and_zero_bypasses_summary ... ok
+test frozen_then_approval_then_class_and_first_assignment ... ok
+test overrides_stop_after_two_hops_even_on_cycles ... ok
+test percentage_fallback_integrality_and_signed_bounds ... ok
+test effective_user_checks_and_original_user_effects ... ok
+test names_and_referrals_share_state_across_actions ... ok
+test local_guards_at_exact_thresholds ... ok
+test probe_checks_candidates_before_empty_and_rejects_corruption ... ok
+test reward_writer_credits_original_once ... ok
+test send_asset_lookup_and_error_order ... ok
+test spot_user_dusting_toggles_guard_the_original_address ... ok
+test every_selector_and_classifier_table_entry ... ok
+test validator_status_is_keyed_by_original_in_the_central_switch ... ok
+test special_address_iterator_and_half_open_endpoints ... ok
+test vector_layouts_and_nested_reduction ... ok
+test typed_classifier_agrees_with_nested_and_row_predicates ... ok
+test address_hash_matches_all_recorded_hash20_vectors ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/action-wire-115/isolated/debug/deps/integration-7b0c963ca9e35776)
+running 5 tests
+test route_action_honors_flag_50_gate_and_timer_sentinel ... ok
+test handler_micro_crates_compose_under_action_dispatch ... ok
+test prior_key_wrapper_enforces_override_alias_btree_and_dual_checks ... ok
+test router_table_matches_0x2bda7c0_92_arms_and_flag_50_mask ... ok
+test timed_router_guards_and_action_tag_classifier_match_node115 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/key_selector.rs (work/action-wire-115/isolated/debug/deps/key_selector-c825b86eecda00ba)
+running 2 tests
+test all_selectors_and_nested_inputs ... ok
+test projected_rows_and_unsigned_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/selector_limits.rs (work/action-wire-115/isolated/debug/deps/selector_limits-c454c6c375f3a38f)
+running 3 tests
+test transfer_checks_all_utf8_byte_lengths_in_address_order ... ok
+test valid_transfer_propagates_the_resolver_error_without_reordering_names ... ok
+test batch_limit_keeps_the_input_header_and_checks_before_collecting ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests action_dispatch
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --offline --locked --manifest-path src/exchange/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.63s
+     Running unittests src/lib.rs (work/action-wire-115/isolated/debug/deps/exchange-d02d4b01a04a68cc)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/action-wire-115/isolated/debug/deps/end_block-7b8e6a397cc6e66e)
+running 3 tests
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/action-wire-115/isolated/debug/deps/funding-1565b704f447d95c)
+running 5 tests
+test clocks_and_unsigned_bucket_boundaries ... ok
+test only_normally_returning_rows_reset ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/action-wire-115/isolated/debug/deps/funding_settlement-b8a8d628ee3bfd24)
+running 5 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/action-wire-115/isolated/debug/deps/integration-7d391564e072c951)
+running 6 tests
+test bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115 ... ok
+test bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115 ... ok
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test stake_requirement_table_cooldown_and_gates_match_node115_0x2c59480 ... ok
+test exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle ... ok
+test token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/action-wire-115/isolated/debug/deps/maintenance-5d9872623a6d8834)
+running 3 tests
+test invokes_all_present_wrappers_even_when_disabled ... ok
+test oracle_checks_both_activation_paths_before_reading_row_zero ... ok
+test oracle_delay_applies_to_argument_time_at_nanosecond_precision ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/action-wire-115/isolated/debug/deps/nonce_admission-4fbf9722d208ee9a)
+running 3 tests
+test counters_saturate_independently_at_both_inc_cmove_pairs ... ok
+test lookup_precedes_rejection_and_only_success_advances_both_counters ... ok
+test two_addresses_select_window_and_ring_independently ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/action-wire-115/isolated/debug/deps/outcome-6fb73038defd6ba8)
+running 2 tests
+test absent_and_zero_addresses_still_signal_rejection ... ok
+test diagnostics_precede_insertion_and_repeat_for_duplicates ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/action-wire-115/isolated/debug/deps/reserve_record-a32c6ef04c808fbb)
+running 3 tests
+test exact_word_equality_bypasses_math_but_same_millisecond_does_not ... ok
+test different_raw_clock_with_zero_elapsed_time_still_stamps ... ok
+test exactly_a_julian_year_updates_both_indices_and_reports_both_saturations ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/action-wire-115/isolated/debug/deps/stake_clock-3f8a21acabc5edec)
+running 2 tests
+test a_nanosecond_past_the_deadline_releases_both_kinds_of_stake ... ok
+test calendar_carry_and_static_maximum_are_distinct ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests exchange
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test action_signing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.35s
+     Running tests/action_signing.rs (work/action-wire-115/isolated/debug/deps/action_signing-4547a9d0042130be)
+running 1 test
+test recovery_uses_the_action_digest_and_native_scalar_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
++ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime e2e_phase5_full_closure_runtime_integration -- --exact
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.18s
+     Running tests/e2e_node_runtime.rs (work/action-wire-115/isolated/debug/deps/e2e_node_runtime-f46c5ad43ecad05d)
+running 1 test
+test e2e_phase5_full_closure_runtime_integration ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s

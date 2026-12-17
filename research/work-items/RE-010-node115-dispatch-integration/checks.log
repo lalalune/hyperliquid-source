@@ -1,0 +1,915 @@
+RE-010-node115-dispatch-integration
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+make verify catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6125 evidence-packet manifests and 41890 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+python3 -B -m unittest tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_abci_closure_115 -v
+test_btree_ancestor_repair_and_cleanup_calls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_ancestor_repair_and_cleanup_calls) ... ok
+test_btree_removal_layouts_and_disjoint_references (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_removal_layouts_and_disjoint_references) ... ok
+test_btree_strides_and_separate_drop_witness (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_strides_and_separate_drop_witness) ... ok
+test_btree_tracking_layouts_and_caller_collisions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_tracking_layouts_and_caller_collisions) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_map_entry_pairs_and_collection_helpers (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_entry_pairs_and_collection_helpers) ... ok
+test_map_recursive_insert_placements_and_search_exclusions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_recursive_insert_placements_and_search_exclusions) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_nested_map_drops_and_rejected_iterator_predictions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_nested_map_drops_and_rejected_iterator_predictions) ... ok
+test_occupied_replacement_cleanup_and_bindings (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_occupied_replacement_cleanup_and_bindings) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_rejected_map_drops_with_alternate_iterator_layouts (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_rejected_map_drops_with_alternate_iterator_layouts) ... ok
+test_visitor_literal_addresses_and_negative_controls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_visitor_literal_addresses_and_negative_controls) ... ok
+test_all_scope_is_node115_with_no_unearned_gates (tests.test_node115_catalogue.CatalogueTests.test_all_scope_is_node115_with_no_unearned_gates) ... ok
+test_census_relaxed_match_uses_the_comparator_rule (tests.test_node115_catalogue.CatalogueTests.test_census_relaxed_match_uses_the_comparator_rule) ... ok
+test_census_relocation_pointer_must_name_the_window_record (tests.test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+test_completed_gate_requires_evidence (tests.test_node115_catalogue.CatalogueTests.test_completed_gate_requires_evidence) ... ok
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite (tests.test_node115_catalogue.CatalogueTests.test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite) ... ok
+test_index_coverage_counts_coincident_starts_independently_of_the_end (tests.test_node115_catalogue.CatalogueTests.test_index_coverage_counts_coincident_starts_independently_of_the_end) ... ok
+test_multi_copy_windows_are_native_and_fully_explained (tests.test_node115_catalogue.CatalogueTests.test_multi_copy_windows_are_native_and_fully_explained) ... ok
+test_old_target_cannot_enter_generated_scope (tests.test_node115_catalogue.CatalogueTests.test_old_target_cannot_enter_generated_scope) ... ok
+test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes (tests.test_node115_catalogue.CatalogueTests.test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes) ... ok
+test_relocation_field_rejections_cannot_widen_credit (tests.test_node115_catalogue.CatalogueTests.test_relocation_field_rejections_cannot_widen_credit) ... ok
+test_rustc_195_std_windows_are_relocation_qualified_dependencies (tests.test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies) ... ok
+test_vendored_crate_windows_are_own_crate_dependencies (tests.test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies) ... ok
+test_work_item_manifests_count_both_spellings_once_per_packet (tests.test_node115_catalogue.CatalogueTests.test_work_item_manifests_count_both_spellings_once_per_packet) ... ok
+test_wrong_owner_target_and_changed_evidence_rejected (tests.test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected) ... ok
+test_manifest_sha256 (tests.test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 154.699s
+
+OK
+
+PYTHONDONTWRITEBYTECODE=1 make -k verify test catalogue-check
+Action test excerpt only, files 62 through 105. Full run incomplete.
+[62/1834] test_action_dispatch_asset_and_vault_115.py
+test_corrupted_selector_copies_and_call_sites (test_action_dispatch_asset_and_vault_115.AssetAndVaultHandlers.test_corrupted_selector_copies_and_call_sites) ... ok
+test_full_comparisons (test_action_dispatch_asset_and_vault_115.AssetAndVaultHandlers.test_full_comparisons) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.677s
+
+OK
+37 isolated_margin 0x2c13e70 -> 0x25c0200  raw 939/1369, non-relocation 935/1309
+38 top_up     0x2c09400 -> 0x285e890  raw 970/1401, non-relocation 968/1341
+39 leverage   0x2c11af0 -> 0x25bfd90  raw 939/1369, non-relocation 935/1309
+89 trailing_stop 0x2c0bfa0 -> 0x285d440  raw 970/1401, non-relocation 968/1341
+43 vault_modify 0x2c1a3f0 -> 0x2bde430  raw 1277/1341, non-relocation 1273/1273
+90 outcome_deploy 0x2c15b40 -> 0x283c2d0  raw 1164/1233, non-relocation 1160/1165
+6 compared bodies {'bytes': 8114, 'raw_equal_bytes': 6259, 'non_relocation_bytes': 7738, 'relocation_bytes': 376}
+
+[63/1834] test_action_dispatch_batch_handlers_115.py
+test_all_linked_operands_and_distinct_collectors (test_action_dispatch_batch_handlers_115.BatchHandlers.test_all_linked_operands_and_distinct_collectors) ... ok
+test_both_groups_and_excluded_nonce_addresses (test_action_dispatch_batch_handlers_115.BatchHandlers.test_both_groups_and_excluded_nonce_addresses) ... ok
+test_conditional_edge_is_not_masked (test_action_dispatch_batch_handlers_115.BatchHandlers.test_conditional_edge_is_not_masked) ... ok
+test_counter_mode_kind_conversions_and_steps (test_action_dispatch_batch_handlers_115.BatchHandlers.test_counter_mode_kind_conversions_and_steps) ... ok
+test_two_qualified_and_one_branch_difference (test_action_dispatch_batch_handlers_115.BatchHandlers.test_two_qualified_and_one_branch_difference) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.459s
+
+OK
+batch_modify                  0x2c12050 -> 0x2cf02c0  raw 1459/1595, non-relocation 1454/1531
+cancel                        0x2c0ede0 -> 0x2c2c470  raw 1326/1387, non-relocation 1323/1323
+cancel_by_cloid               0x2c1fd40 -> 0x2c2f7d0  raw 1322/1380, non-relocation 1316/1316
+2 qualified bodies {'bytes': 2767, 'raw_equal_bytes': 2648, 'non_relocation_bytes': 2639, 'relocation_bytes': 128}
+
+[64/1834] test_action_dispatch_callsite_graph_115.py
+test_corrupted_call_displacement_rejected (test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_corrupted_call_displacement_rejected) ... ok
+test_regeneration_is_byte_stable (test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_regeneration_is_byte_stable) ... ok
+test_router_caller_fde_boundary_is_recorded (test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_router_caller_fde_boundary_is_recorded) ... ok
+test_target_bound_direct_call_crosswalk (test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_target_bound_direct_call_crosswalk) ... ok
+test_wrong_target_digest_rejected (test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_wrong_target_digest_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 19.918s
+
+OK
+
+[65/1834] test_action_dispatch_closure_115.py
+test_manifest_sha256_and_no_pycache (test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.519s
+
+OK
+
+[66/1834] test_action_dispatch_empty_key_115.py
+test_argument_width_mode_and_fee_constant (test_action_dispatch_empty_key_115.EmptyKeyHandlers.test_argument_width_mode_and_fee_constant) ... ok
+test_every_reference_is_bound (test_action_dispatch_empty_key_115.EmptyKeyHandlers.test_every_reference_is_bound) ... ok
+test_exact_boundaries_and_bindings (test_action_dispatch_empty_key_115.EmptyKeyHandlers.test_exact_boundaries_and_bindings) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.286s
+
+OK
+ 5 claim_rewards   0x2c03ed0 -> 0x2bfb830  raw 1097/1151, non-relocation 1095/1095
+17 cvalidator      0x2c0f350 -> 0x2c77640  raw 1149/1202, non-relocation 1146/1146
+28 spot_user       0x2c12c10 -> 0x2ceb570  raw 1058/1109, non-relocation 1053/1053
+64 reassess_fees   0x2c116b0 -> 0x2bed270  raw 1023/1079, non-relocation 1019/1019
+72 agent_enable    0x2c1e920 -> 0x2c767d0  raw 1131/1182, non-relocation 1126/1126
+78 agent_set       0x2c15660 -> 0x2c767d0  raw 1183/1234, non-relocation 1178/1178
+72 inner_enable    0x2668e80 -> 0x2c767d0  raw 146/149, non-relocation 145/145
+78 inner_set       0x2399970 -> 0x2c767d0  raw 144/147, non-relocation 143/143
+8 matched bodies {'bytes': 7253, 'raw_equal_bytes': 6931, 'non_relocation_bytes': 6905, 'relocation_bytes': 348}
+
+[67/1834] test_action_dispatch_evm_handlers_115.py
+test_complete_extents_and_unmatched_branches (test_action_dispatch_evm_handlers_115.EvmHandlers.test_complete_extents_and_unmatched_branches) ... ok
+test_control_flow_and_frame_differences_are_checked (test_action_dispatch_evm_handlers_115.EvmHandlers.test_control_flow_and_frame_differences_are_checked) ... ok
+test_each_linked_operand (test_action_dispatch_evm_handlers_115.EvmHandlers.test_each_linked_operand) ... ok
+test_local_guards_cannot_be_masked (test_action_dispatch_evm_handlers_115.EvmHandlers.test_local_guards_cannot_be_masked) ... ok
+test_timed_cannot_reuse_direct_binding (test_action_dispatch_evm_handlers_115.EvmHandlers.test_timed_cannot_reuse_direct_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.405s
+
+OK
+central_schedule_cancel                        0x2c06530 raw 836/881, non-relocation 833/833
+direct_schedule_cancel                         0x283c900 raw 168/171, non-relocation 167/167
+central_system_bole                            0x2c0ba40 raw 1306/1372, non-relocation 1303/1316
+direct_system_bole                             0x29491d0 raw 268/284, non-relocation 267/280
+central_deployer_send_to_evm_for_frozen_user   0x2c19a40 raw 1186/1237, non-relocation 1181/1181
+direct_deployer_send_to_evm_for_frozen_user    0x285f290 raw 137/140, non-relocation 136/136
+central_evm_user_modify                        0x2c1d590 raw 1150/1211, non-relocation 1145/1151
+direct_evm_user_modify                         0x283c890 raw 97/104, non-relocation 96/96
+central_finalize_evm_contract                  0x2c068b0 raw 1197/1250, non-relocation 1194/1194
+direct_finalize_evm_contract                   0x285e210 raw 174/177, non-relocation 173/173
+timed_schedule_cancel                          0x532fd80 raw 168/171, non-relocation 167/167
+timed_system_bole                              0x543a8a0 raw 268/284, non-relocation 267/280
+timed_deployer_send_to_evm_for_frozen_user     0x534bb70 raw 137/140, non-relocation 136/136
+timed_evm_user_modify                          0x532fbf0 raw 96/104, non-relocation 96/96
+timed_finalize_evm_contract                    0x50a5c20 raw 174/177, non-relocation 173/173
+11 qualified bodies {'bytes': 4552, 'raw_equal_bytes': 4370, 'non_relocation_bytes': 4352, 'relocation_bytes': 200}
+
+[68/1834] test_action_dispatch_fallible_handlers_115.py
+test_all_entries_and_evm_guard (test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_all_entries_and_evm_guard) ... ok
+test_deposit_projection_and_reduction_flags (test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_deposit_projection_and_reduction_flags) ... ok
+test_distinct_sinks_and_shared_deposit (test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_distinct_sinks_and_shared_deposit) ... ok
+test_masked_operands_are_checked_independently (test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_masked_operands_are_checked_independently) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.918s
+
+OK
+order                         0x2c168e0 -> 0x2e41890  raw 1426/1481, non-relocation 1421/1421
+twap_order                    0x2c1f370 -> 0x29414e0  raw 1377/1433, non-relocation 1373/1373
+update_isolated_margin        0x2c13e70 -> 0x25c0200  raw 1313/1369, non-relocation 1309/1309
+top_up_strict_isolated_margin 0x2c09400 -> 0x285e890  raw 1343/1401, non-relocation 1341/1341
+update_user_leverage          0x2c11af0 -> 0x25bfd90  raw 1313/1369, non-relocation 1309/1309
+multi_sig                     0x2c12690 -> 0x2bdbaa0  raw 1341/1401, non-relocation 1337/1337
+cdeposit                      0x2c17820 -> 0x2c6bbf0  raw 1378/1433, non-relocation 1373/1373
+hip3_deploy                   0x2c1c680 -> 0x29467e0  raw 1297/1353, non-relocation 1293/1293
+send_to_evm_with_data         0x2c04350 -> 0x2399250  raw 1295/1353, non-relocation 1293/1293
+trailing_stop_order           0x2c0bfa0 -> 0x285d440  raw 1343/1401, non-relocation 1341/1341
+cdeposit2                     0x2c0f810 -> 0x2c6bbf0  raw 1376/1433, non-relocation 1373/1373
+evm_guard                     0x2399250 -> 0x2c33880  raw 126/129, non-relocation 125/125
+12 qualified bodies {'bytes': 15556, 'raw_equal_bytes': 14928, 'non_relocation_bytes': 14888, 'relocation_bytes': 668}
+
+[69/1834] test_action_dispatch_hip3_liquidator_transfer_115.py
+test_every_linked_field (test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_every_linked_field) ... ok
+test_native_pairs_and_negative_rebuilds (test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_native_pairs_and_negative_rebuilds) ... ok
+test_predicate_and_quotient_boundaries (test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_predicate_and_quotient_boundaries) ... ok
+test_predicate_corruption (test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_predicate_corruption) ... ok
+test_timed_calls_are_distinct (test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_timed_calls_are_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.970s
+
+OK
+central_hip3_liquidator_transfer 0x2c0cb20 1542 1636 extent mismatch, no credit
+direct_hip3_liquidator_transfer 0x285e370 282 267 extent mismatch, no credit
+process_hip3_liquidator_transfer 0x2c675a0 557 550 extent mismatch, no credit
+timed_hip3_liquidator_transfer 0x5349b70 282 267 extent mismatch, no credit
+timed_process_hip3_liquidator_transfer 0x55e7a80 557 550 extent mismatch, no credit
+
+[70/1834] test_action_dispatch_key_selector_115.py
+test_rebuild_and_negative_result (test_action_dispatch_key_selector_115.KeySelector.test_rebuild_and_negative_result) ... ok
+test_reject_changed_arguments_inside_and_outside_schedule (test_action_dispatch_key_selector_115.KeySelector.test_reject_changed_arguments_inside_and_outside_schedule) ... ok
+test_reject_wrong_table_or_rerouted_calls (test_action_dispatch_key_selector_115.KeySelector.test_reject_wrong_table_or_rerouted_calls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.010s
+
+OK
+0x2bdb5b0..0x2bdb911  92 offsets agree, 29 calls, 28 distinct destinations
+691/865 raw, 689/745 non-relocation bytes, unmatched
+
+[71/1834] test_action_dispatch_logic_byte_matches_115.py
+test_manifest_and_packet_hygiene (test_action_dispatch_logic_byte_matches_115.TestActionDispatchLogicByteMatches115.test_manifest_and_packet_hygiene) ... ok
+test_records_attribution_and_licenses (test_action_dispatch_logic_byte_matches_115.TestActionDispatchLogicByteMatches115.test_records_attribution_and_licenses) ... ok
+test_verify_self_test_passes (test_action_dispatch_logic_byte_matches_115.TestActionDispatchLogicByteMatches115.test_verify_self_test_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 24.758s
+
+OK
+
+[72/1834] test_action_dispatch_margin_handlers_115.py
+test_changed_limit_class_and_leverage_field (test_action_dispatch_margin_handlers_115.MarginHandlers.test_changed_limit_class_and_leverage_field) ... ok
+test_complete_direct_and_timed_bodies (test_action_dispatch_margin_handlers_115.MarginHandlers.test_complete_direct_and_timed_bodies) ... ok
+test_every_linked_operand (test_action_dispatch_margin_handlers_115.MarginHandlers.test_every_linked_operand) ... ok
+test_paired_bodies_have_separate_exchange_symbols (test_action_dispatch_margin_handlers_115.MarginHandlers.test_paired_bodies_have_separate_exchange_symbols) ... ok
+test_top_up_arguments_error_legs_and_limit (test_action_dispatch_margin_handlers_115.MarginHandlers.test_top_up_arguments_error_legs_and_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.111s
+
+OK
+0x285e890 10 paths checked across 143 instructions
+0x51533e0 10 paths checked across 143 instructions
+direct_update_isolated_margin                  0x25c0200 raw 344/351, non-relocation 343/343
+direct_top_up_strict_isolated_margin 0x285e890 669 668 extent mismatch, no credit
+direct_update_user_leverage                    0x25bfd90 raw 315/322, non-relocation 314/314
+timed_update_isolated_margin                   0x514dac0 raw 344/351, non-relocation 343/343
+timed_top_up_strict_isolated_margin 0x51533e0 669 668 extent mismatch, no credit
+timed_update_user_leverage                     0x514bb70 raw 315/322, non-relocation 314/314
+4 qualified bodies {'bytes': 1346, 'raw_equal_bytes': 1318, 'non_relocation_bytes': 1314, 'relocation_bytes': 32}
+
+[73/1834] test_action_dispatch_order_batch_handler_115.py
+test_all_routes (test_action_dispatch_order_batch_handler_115.OrderBatchHandler.test_all_routes) ... ok
+test_range_tests_and_bid_selection (test_action_dispatch_order_batch_handler_115.OrderBatchHandler.test_range_tests_and_bid_selection) ... ok
+test_store_lengths_and_share_stride (test_action_dispatch_order_batch_handler_115.OrderBatchHandler.test_store_lengths_and_share_stride) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.524s
+
+OK
+14 FDEs, 382 sites, 2 staging traces, 144 preparation routes
+
+[74/1834] test_action_dispatch_reduction_115.py
+test_call_and_field_corruption (test_action_dispatch_reduction_115.Reduction.test_call_and_field_corruption) ... ok
+test_length_error_and_row_corruption (test_action_dispatch_reduction_115.Reduction.test_length_error_and_row_corruption) ... ok
+test_predicate_routes (test_action_dispatch_reduction_115.Reduction.test_predicate_routes) ... ok
+test_table_order_is_binding (test_action_dispatch_reduction_115.Reduction.test_table_order_is_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.442s
+
+OK
+0x36c30f0 36 of 37 instructions
+0x41d5cb0 23 of 23 instructions
+0x42320d0 15 of 235 instructions
+358 traces, 92 table entries, raw 88 / 91 unmasked 87
+
+[75/1834] test_action_dispatch_selector_limits_115.py
+test_all_comparisons_and_masked_call_controls (test_action_dispatch_selector_limits_115.SelectorLimits.test_all_comparisons_and_masked_call_controls) ... ok
+test_rebuild (test_action_dispatch_selector_limits_115.SelectorLimits.test_rebuild) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.070s
+
+OK
+ 2 batch    0x2cf0440..0x2cf049a -> 0x2784740  raw 86/90, non-relocation 86/86
+ 3 cancel   0x2608ee0..0x2608f36 -> 0x27852b0  raw 83/86, non-relocation 82/82
+ 4 cloid    0x250f370..0x250f3c7 -> 0x2785a10  raw 84/87, non-relocation 83/83
+69 transfer 0x246d020..0x246d09a -> 0x2c36940  raw 119/122, non-relocation 118/118
+81 transfer 0x2392180..0x23921fa -> 0x2c36940  raw 119/122, non-relocation 118/118
+
+[76/1834] test_action_dispatch_shared_admission_115.py
+test_all_router_handlers_are_pinned (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_all_router_handlers_are_pinned) ... ok
+test_call_displacement_mutation_is_rejected (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_call_displacement_mutation_is_rejected) ... ok
+test_digest_damage_is_rejected (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_digest_damage_is_rejected) ... ok
+test_existing_model_maps_to_ten_router_entries (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_existing_model_maps_to_ten_router_entries) ... ok
+test_literal_markers_keep_exceptions_visible (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_literal_markers_keep_exceptions_visible) ... ok
+test_missing_handler_is_rejected (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_missing_handler_is_rejected) ... ok
+test_result_marker_mutation_is_rejected (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_result_marker_mutation_is_rejected) ... ok
+test_router_index_mutation_is_rejected (test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_router_index_mutation_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 6.310s
+
+OK
+
+[77/1834] test_action_dispatch_shared_exits_115.py
+test_branch_destinations (test_action_dispatch_shared_exits_115.SharedExits.test_branch_destinations) ... ok
+test_call_and_data_targets (test_action_dispatch_shared_exits_115.SharedExits.test_call_and_data_targets) ... ok
+test_complete_wrappers_and_previous_differences (test_action_dispatch_shared_exits_115.SharedExits.test_complete_wrappers_and_previous_differences) ... ok
+test_mask_and_body_drift (test_action_dispatch_shared_exits_115.SharedExits.test_mask_and_body_drift) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.676s
+
+OK
+2 0x2c12050 77 changed, raw 1536 / 1595 outside fields 1531 fields 16
+90 0x2c15b40 5 changed, raw 1169 / 1233 outside fields 1165 fields 17
+65 0x2c1d590 6 changed, raw 1156 / 1211 outside fields 1151 fields 15
+
+[78/1834] test_action_dispatch_signer_and_transfer_handlers_115.py
+test_all_wrappers_and_transfer_graph (test_action_dispatch_signer_and_transfer_handlers_115.SignerAndTransferHandlers.test_all_wrappers_and_transfer_graph) ... ok
+test_class_branches_and_error_cannot_change_in_unequal_body (test_action_dispatch_signer_and_transfer_handlers_115.SignerAndTransferHandlers.test_class_branches_and_error_cannot_change_in_unequal_body) ... ok
+test_every_linked_operand (test_action_dispatch_signer_and_transfer_handlers_115.SignerAndTransferHandlers.test_every_linked_operand) ... ok
+test_limits_cannot_be_relocated (test_action_dispatch_signer_and_transfer_handlers_115.SignerAndTransferHandlers.test_limits_cannot_be_relocated) ... ok
+test_timed_calls_have_distinct_bindings_except_for_fee_parser (test_action_dispatch_signer_and_transfer_handlers_115.SignerAndTransferHandlers.test_timed_calls_have_distinct_bindings_except_for_fee_parser) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.644s
+
+OK
+central_sub_account_spot_transfer              0x2c186f0 raw 1289/1349, non-relocation 1285/1285
+direct_sub_account_spot_transfer 0x285e5c0 283 280 81 paired instructions, no credit
+central_convert_to_multi_sig_user              0x2c08f00 raw 1217/1274, non-relocation 1214/1214
+direct_convert_to_multi_sig_user               0x239ac10 raw 269/276, non-relocation 268/268
+central_approve_builder_fee                    0x2c0b030 raw 1335/1392, non-relocation 1332/1332
+direct_approve_builder_fee                     0x2398cc0 raw 297/304, non-relocation 296/296
+central_system_approve_builder_fee             0x2c13070 raw 1217/1268, non-relocation 1212/1212
+direct_system_approve_builder_fee              0x239daa0 raw 167/170, non-relocation 166/166
+timed_convert_to_multi_sig_user                0x58c2ba0 raw 268/276, non-relocation 268/268
+timed_approve_builder_fee                      0x58c1410 raw 297/304, non-relocation 296/296
+timed_system_approve_builder_fee               0x534b540 raw 167/170, non-relocation 166/166
+10 qualified bodies {'bytes': 6783, 'raw_equal_bytes': 6523, 'non_relocation_bytes': 6503, 'relocation_bytes': 280}
+
+[79/1834] test_action_dispatch_single_key_115.py
+test_call_and_frame_corruption (test_action_dispatch_single_key_115.SingleKeyHandlers.test_call_and_frame_corruption) ... ok
+test_registered_bodies_and_bindings (test_action_dispatch_single_key_115.SingleKeyHandlers.test_registered_bodies_and_bindings) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.573s
+
+OK
+ 7 dex_value  0x2c0da60 -> 0x283b2e0  raw 1179/1245, non-relocation 1177/1177
+13 dex_value  0x2c07730 -> 0x273f660  raw 1179/1245, non-relocation 1177/1177
+42 dex_value  0x2c0df40 -> 0x283cf80  raw 1179/1245, non-relocation 1177/1177
+44 dex_value  0x2c0ab50 -> 0x283c6b0  raw 1179/1245, non-relocation 1177/1177
+48 dex_value  0x2c1e440 -> 0x246cd10  raw 1181/1245, non-relocation 1177/1177
+51 dex_value  0x2c1b7d0 -> 0x23989e0  raw 1181/1245, non-relocation 1177/1177
+10 dex_ref    0x2c18c40 -> 0x262aa00  raw 1149/1213, non-relocation 1145/1145
+32 dex_ref    0x2c057b0 -> 0x23994a0  raw 1147/1213, non-relocation 1145/1145
+59 dex_ref    0x2c139b0 -> 0x239d920  raw 1149/1213, non-relocation 1145/1145
+79 outcome    0x2c19f20 -> 0x283b5b0  raw 1166/1230, non-relocation 1162/1162
+88 outcome    0x2c108a0 -> 0x2668210  raw 1166/1230, non-relocation 1162/1162
+11 matched bodies {'bytes': 13569, 'raw_equal_bytes': 12855, 'non_relocation_bytes': 12821, 'relocation_bytes': 748}
+
+[80/1834] test_action_dispatch_single_order_handlers_115.py
+test_central_reduction_mode_order_and_id (test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_central_reduction_mode_order_and_id) ... ok
+test_complete_direct_and_timed_bodies (test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_complete_direct_and_timed_bodies) ... ok
+test_complete_result_copies_and_limits_cannot_be_masked (test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_complete_result_copies_and_limits_cannot_be_masked) ... ok
+test_every_linked_operand (test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_every_linked_operand) ... ok
+test_shared_market_resolver_and_separate_core_symbols (test_action_dispatch_single_order_handlers_115.SingleOrderHandlers.test_shared_market_resolver_and_separate_core_symbols) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.608s
+
+OK
+central_modify 0x2c09ff0 1566 1568 186 prefix instructions, no credit
+direct_modify                                  0x2939d00 raw 215/218, non-relocation 214/214
+central_twap_cancel 0x2c0a610 1338 1335 146 prefix instructions, no credit
+direct_twap_cancel                             0x2a2fb70 raw 395/402, non-relocation 394/394
+timed_modify                                   0x52087b0 raw 215/218, non-relocation 214/214
+timed_twap_cancel                              0x543aae0 raw 395/402, non-relocation 394/394
+4 qualified bodies {'bytes': 1240, 'raw_equal_bytes': 1220, 'non_relocation_bytes': 1216, 'relocation_bytes': 24}
+
+[81/1834] test_action_dispatch_special_addresses_115.py
+test_class_loads_calls_and_tail_jump (test_action_dispatch_special_addresses_115.SpecialAddresses.test_class_loads_calls_and_tail_jump) ... ok
+test_complete_coverage_and_extent (test_action_dispatch_special_addresses_115.SpecialAddresses.test_complete_coverage_and_extent) ... ok
+test_key_table_and_every_literal (test_action_dispatch_special_addresses_115.SpecialAddresses.test_key_table_and_every_literal) ... ok
+test_wrong_final_family_table_entry (test_action_dispatch_special_addresses_115.SpecialAddresses.test_wrong_final_family_table_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.868s
+
+OK
+special_keys 0x4200a50 raw 705 / 825 non-relocation 705 fields 30
+special_address 0x4200710 raw 644 / 690 non-relocation 642 fields 12
+special_range 248 versus 249 bytes. 42 paired range traces
+
+[82/1834] test_action_dispatch_spot_classes_115.py
+test_both_full_functions_and_calls (test_action_dispatch_spot_classes_115.SpotClasses.test_both_full_functions_and_calls) ... ok
+test_linked_operands_and_object_addends (test_action_dispatch_spot_classes_115.SpotClasses.test_linked_operands_and_object_addends) ... ok
+test_row_stride_set_precedence_and_record_key (test_action_dispatch_spot_classes_115.SpotClasses.test_row_stride_set_precedence_and_record_key) ... ok
+test_wrong_slot_arm_or_class_branch (test_action_dispatch_spot_classes_115.SpotClasses.test_wrong_slot_arm_or_class_branch) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.417s
+
+OK
+class_token 0x3c07600 from 0x2c207ab via 0x64e4ec8 raw 388/416, non-relocation 384/384
+class_pair 0x3c49e70 from 0x2c20816 via 0x64e7a08 raw 426/462, non-relocation 422/422
+
+[83/1834] test_action_dispatch_switches_115.py
+test_mid_instruction_arm_rejected (test_action_dispatch_switches_115.DispatchSwitches.test_mid_instruction_arm_rejected) ... ok
+test_rebuild_and_trace_all_tables (test_action_dispatch_switches_115.DispatchSwitches.test_rebuild_and_trace_all_tables) ... 
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ok
+test_spot_user_low_byte_is_significant (test_action_dispatch_switches_115.DispatchSwitches.test_spot_user_low_byte_is_significant) ... ok
+test_target_identity (test_action_dispatch_switches_115.DispatchSwitches.test_target_identity) ... ok
+test_wrong_masked_call_still_fails_operand_check (test_action_dispatch_switches_115.DispatchSwitches.test_wrong_masked_call_still_fails_operand_check) ... ok
+test_wrong_opcode_fails_even_with_all_relocations (test_action_dispatch_switches_115.DispatchSwitches.test_wrong_opcode_fails_even_with_all_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.673s
+
+OK
+central target 2661 source 2661 arms 92 relocations 100
+direct target 4293 source 4173 arms 92 relocations 98
+timed target 4297 source 4177 arms 92 relocations 98
+
+[84/1834] test_action_dispatch_trailing_stop_115.py
+test_formatter_calls_and_data (test_action_dispatch_trailing_stop_115.TrailingStop.test_formatter_calls_and_data) ... ok
+test_reject_changes_in_each_handler (test_action_dispatch_trailing_stop_115.TrailingStop.test_reject_changes_in_each_handler) ... ok
+test_relocated_price_copies (test_action_dispatch_trailing_stop_115.TrailingStop.test_relocated_price_copies) ... ok
+test_trace_pairs_and_guard_order (test_action_dispatch_trailing_stop_115.TrailingStop.test_trace_pairs_and_guard_order) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.560s
+
+OK
+0x285d440 573 of 654 instructions reached
+0x514a080 493 of 565 instructions reached
+0x274b760 65 of 65 instructions reached
+0x28b5a70 155 of 174 instructions reached
+0x518e370 155 of 174 instructions reached
+0x520d6d0 129 of 157 instructions reached
+0x57c70c0 65 of 65 instructions reached
+88 paired probes, 40 of 86 public cases forwarded
+0x1506710 raw 260 / 292 non-relocation 260 / 260
+
+[85/1834] test_action_dispatch_transfer_handlers_115.py
+test_each_linked_operand (test_action_dispatch_transfer_handlers_115.TransferHandlers.test_each_linked_operand) ... ok
+test_every_table_edge_and_pc_relative_addend (test_action_dispatch_transfer_handlers_115.TransferHandlers.test_every_table_edge_and_pc_relative_addend) ... ok
+test_six_paths_and_five_library_instantiations (test_action_dispatch_transfer_handlers_115.TransferHandlers.test_six_paths_and_five_library_instantiations) ... ok
+test_token_discriminant_and_allocation_size (test_action_dispatch_transfer_handlers_115.TransferHandlers.test_token_discriminant_and_allocation_size) ... ok
+test_transfer_specific_guards_and_amount_modes (test_action_dispatch_transfer_handlers_115.TransferHandlers.test_transfer_specific_guards_and_amount_modes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.540s
+
+OK
+set      0x451e890 raw 259/287, non-relocation 259/259
+vector   0x3dd26a0 raw 467/486, non-relocation 466/466
+build    0x38fff00 raw 215/235, non-relocation 215/215
+insert   0x43632b0 raw 567/583, non-relocation 567/567
+push     0x3585cf0 raw 1809/1921, non-relocation 1809/1809
+236 instruction checks and 6 paths
+5 qualified dependency bodies {'bytes': 3512, 'raw_equal_bytes': 3317, 'non_relocation_bytes': 3316, 'relocation_bytes': 196}
+
+[86/1834] test_action_dispatch_twap_order_handler_115.py
+test_displacement_is_not_a_wildcard (test_action_dispatch_twap_order_handler_115.TwapOrderHandler.test_displacement_is_not_a_wildcard) ... ok
+test_mutated_guard_immediates (test_action_dispatch_twap_order_handler_115.TwapOrderHandler.test_mutated_guard_immediates) ... ok
+test_replay_and_status_counts (test_action_dispatch_twap_order_handler_115.TwapOrderHandler.test_replay_and_status_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.557s
+
+OK
+315 instruction sites, 6 native pairs including selected ranges, 264 prefix traces
+
+[87/1834] test_action_dispatch_user_abstraction_115.py
+test_account_error_mode_and_flag_bytes (test_action_dispatch_user_abstraction_115.UserAbstraction.test_account_error_mode_and_flag_bytes) ... ok
+test_all_linked_operands (test_action_dispatch_user_abstraction_115.UserAbstraction.test_all_linked_operands) ... ok
+test_cannot_reuse_a_direct_binding_in_the_timed_handlers (test_action_dispatch_user_abstraction_115.UserAbstraction.test_cannot_reuse_a_direct_binding_in_the_timed_handlers) ... ok
+test_whole_functions_and_both_sets_of_handlers (test_action_dispatch_user_abstraction_115.UserAbstraction.test_whole_functions_and_both_sets_of_handlers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.506s
+
+OK
+sub_account_owner                   0x2c00d20 raw 352/368, non-relocation 352/352
+central_user_dex_abstraction        0x2c1bcb0 raw 1355/1410, non-relocation 1350/1350
+direct_user_dex_abstraction         0x2399630 raw 409/415, non-relocation 407/407
+central_user_portfolio_margin       0x2c048a0 raw 1354/1411, non-relocation 1351/1351
+direct_user_portfolio_margin        0x2399a10 raw 408/414, non-relocation 406/406
+central_user_set_abstraction        0x2c0e420 raw 1347/1404, non-relocation 1344/1344
+direct_user_set_abstraction         0x23997d0 raw 402/408, non-relocation 400/400
+timed_sub_account_owner             0x54edf00 raw 354/368, non-relocation 352/352
+timed_user_dex_abstraction          0x58c1e20 raw 407/415, non-relocation 407/407
+timed_user_portfolio_margin         0x58c2160 raw 406/414, non-relocation 406/406
+timed_user_set_abstraction          0x5344f90 raw 402/408, non-relocation 400/400
+11 qualified bodies {'bytes': 7435, 'raw_equal_bytes': 7196, 'non_relocation_bytes': 7175, 'relocation_bytes': 260}
+
+[88/1834] test_action_logic_byte_matches_115.py
+test_manifest_and_packet_hygiene (test_action_logic_byte_matches_115.TestActionLogicByteMatches115.test_manifest_and_packet_hygiene) ... ok
+test_records_attribution_and_licenses (test_action_logic_byte_matches_115.TestActionLogicByteMatches115.test_records_attribution_and_licenses) ... ok
+test_verify_self_test_passes (test_action_logic_byte_matches_115.TestActionLogicByteMatches115.test_verify_self_test_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 11.479s
+
+OK
+
+[89/1834] test_action_prior_key_wrapper_115.py
+test_byte_damage_and_bad_inputs_are_caught (test_action_prior_key_wrapper_115.BinaryTest.test_byte_damage_and_bad_inputs_are_caught) ... ok
+test_clone_bodies_equal_outside_displacements (test_action_prior_key_wrapper_115.BinaryTest.test_clone_bodies_equal_outside_displacements) ... ok
+test_clones_have_ten_distinct_sinks (test_action_prior_key_wrapper_115.BinaryTest.test_clones_have_ten_distinct_sinks) ... ok
+test_digest_rejects_damage (test_action_prior_key_wrapper_115.BinaryTest.test_digest_rejects_damage) ... ok
+test_emulator_matches_model_on_every_clone (test_action_prior_key_wrapper_115.BinaryTest.test_emulator_matches_model_on_every_clone) ... ok
+test_every_outcome_is_reached (test_action_prior_key_wrapper_115.BinaryTest.test_every_outcome_is_reached) ... ok
+test_generation_is_deterministic (test_action_prior_key_wrapper_115.BinaryTest.test_generation_is_deterministic) ... ok
+test_model_mutants_are_caught (test_action_prior_key_wrapper_115.BinaryTest.test_model_mutants_are_caught) ... ok
+test_cltq_sign_extends (test_action_prior_key_wrapper_115.InterpreterTest.test_cltq_sign_extends) ... ok
+test_fetch_outside_text_fails (test_action_prior_key_wrapper_115.InterpreterTest.test_fetch_outside_text_fails) ... ok
+test_lea_scaled_index (test_action_prior_key_wrapper_115.InterpreterTest.test_lea_scaled_index) ... ok
+test_setg_after_signed_compare (test_action_prior_key_wrapper_115.InterpreterTest.test_setg_after_signed_compare) ... ok
+test_sub_borrow_and_jb (test_action_prior_key_wrapper_115.InterpreterTest.test_sub_borrow_and_jb) ... ok
+test_unknown_opcode_fails_closed (test_action_prior_key_wrapper_115.InterpreterTest.test_unknown_opcode_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.341s
+
+OK
+
+[90/1834] test_action_router_115.py
+test_arm_bytes_match_table (test_action_router_115.ActionRouterTests.test_arm_bytes_match_table) ... ok
+test_arm_decoder_rejects_bad_input (test_action_router_115.ActionRouterTests.test_arm_decoder_rejects_bad_input) ... ok
+test_byte_damage_is_detected (test_action_router_115.ActionRouterTests.test_byte_damage_is_detected) ... ok
+test_emulator_rejects_unknown_call_target (test_action_router_115.ActionRouterTests.test_emulator_rejects_unknown_call_target) ... ok
+test_every_arm_matches_model (test_action_router_115.ActionRouterTests.test_every_arm_matches_model) ... ok
+test_flag_gate_only_for_trading_indices (test_action_router_115.ActionRouterTests.test_flag_gate_only_for_trading_indices) ... ok
+test_flag_true_times_gated_arms (test_action_router_115.ActionRouterTests.test_flag_true_times_gated_arms) ... ok
+test_model_mutants_are_all_detected (test_action_router_115.ActionRouterTests.test_model_mutants_are_all_detected) ... ok
+test_out_of_domain_inputs_rejected (test_action_router_115.ActionRouterTests.test_out_of_domain_inputs_rejected) ... ok
+test_record_receives_end_then_start (test_action_router_115.ActionRouterTests.test_record_receives_end_then_start) ... ok
+test_regeneration_matches_measure (test_action_router_115.ActionRouterTests.test_regeneration_matches_measure) ... ok
+test_result_is_copied_and_callee_saved_registers_restored (test_action_router_115.ActionRouterTests.test_result_is_copied_and_callee_saved_registers_restored) ... ok
+test_table_slot_count_and_handlers_are_distinct (test_action_router_115.ActionRouterTests.test_table_slot_count_and_handlers_are_distinct) ... ok
+test_tags_below_base_take_the_niche_arm (test_action_router_115.ActionRouterTests.test_tags_below_base_take_the_niche_arm) ... ok
+test_wrong_digest_refuses (test_action_router_115.ActionRouterTests.test_wrong_digest_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 14.053s
+
+OK
+cases 10396 controls 49 detected 49
+
+[91/1834] test_action_tag_serialize_115.py
+test_build_passes_all_checks (test_action_tag_serialize_115.ActionTagSerializeTest.test_build_passes_all_checks) ... ok
+test_byte_mutants_are_detected (test_action_tag_serialize_115.ActionTagSerializeTest.test_byte_mutants_are_detected) ... ok
+test_every_copy_has_92_arms_and_full_byte_cover (test_action_tag_serialize_115.ActionTagSerializeTest.test_every_copy_has_92_arms_and_full_byte_cover) ... ok
+test_first_entry_after_table_is_not_an_arm (test_action_tag_serialize_115.ActionTagSerializeTest.test_first_entry_after_table_is_not_an_arm) ... ok
+test_generated_files_match_packet (test_action_tag_serialize_115.ActionTagSerializeTest.test_generated_files_match_packet) ... ok
+test_instruction_listing_covers_listed_extents (test_action_tag_serialize_115.ActionTagSerializeTest.test_instruction_listing_covers_listed_extents) ... ok
+test_manifest_matches_packet (test_action_tag_serialize_115.ActionTagSerializeTest.test_manifest_matches_packet) ... ok
+test_out_of_extent_and_wrong_start (test_action_tag_serialize_115.ActionTagSerializeTest.test_out_of_extent_and_wrong_start) ... ok
+test_selected_tags (test_action_tag_serialize_115.ActionTagSerializeTest.test_selected_tags) ... ok
+test_spec_mutants_are_detected (test_action_tag_serialize_115.ActionTagSerializeTest.test_spec_mutants_are_detected) ... ok
+test_unknown_bytes_fail_closed (test_action_tag_serialize_115.ActionTagSerializeTest.test_unknown_bytes_fail_closed) ... ok
+test_wrong_binary_digest_is_rejected (test_action_tag_serialize_115.ActionTagSerializeTest.test_wrong_binary_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.302s
+
+OK
+
+[92/1834] test_action_tag_tables_115.py
+test_classifier_matches_bytes (test_action_tag_tables_115.BehaviourTests.test_classifier_matches_bytes) ... ok
+test_default_index_for_low_tags (test_action_tag_tables_115.BehaviourTests.test_default_index_for_low_tags) ... ok
+test_empty_result_word (test_action_tag_tables_115.BehaviourTests.test_empty_result_word) ... ok
+test_every_arm_is_exercised (test_action_tag_tables_115.BehaviourTests.test_every_arm_is_exercised) ... ok
+test_selector_matches_bytes (test_action_tag_tables_115.BehaviourTests.test_selector_matches_bytes) ... ok
+test_regeneration_is_deterministic (test_action_tag_tables_115.EvidenceTests.test_regeneration_is_deterministic) ... ok
+test_all_controls_detected (test_action_tag_tables_115.NegativeTests.test_all_controls_detected) ... ok
+test_byte_corruption_detected (test_action_tag_tables_115.NegativeTests.test_byte_corruption_detected) ... ok
+test_out_of_table_tag_refused (test_action_tag_tables_115.NegativeTests.test_out_of_table_tag_refused) ... ok
+test_unsupported_opcode_faults (test_action_tag_tables_115.NegativeTests.test_unsupported_opcode_faults) ... ok
+test_wrong_arm_detected (test_action_tag_tables_115.NegativeTests.test_wrong_arm_detected) ... ok
+test_wrong_digest_refused (test_action_tag_tables_115.NegativeTests.test_wrong_digest_refused) ... ok
+test_arm_tables_match_jump_tables (test_action_tag_tables_115.TableTests.test_arm_tables_match_jump_tables) ... ok
+test_distinct_targets (test_action_tag_tables_115.TableTests.test_distinct_targets) ... ok
+test_tables_are_inside_functions (test_action_tag_tables_115.TableTests.test_tables_are_inside_functions) ... ok
+test_tag_index (test_action_tag_tables_115.TableTests.test_tag_index) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.916s
+
+OK
+
+[93/1834] test_action_timed_router_115.py
+test_byte_damage_is_detected (test_action_timed_router_115.TimedRouterTests.test_byte_damage_is_detected) ... ok
+test_every_arm_agrees_with_the_model (test_action_timed_router_115.TimedRouterTests.test_every_arm_agrees_with_the_model) ... ok
+test_gate_and_timer_paths_are_all_reached (test_action_timed_router_115.TimedRouterTests.test_gate_and_timer_paths_are_all_reached) ... ok
+test_generator_is_deterministic (test_action_timed_router_115.TimedRouterTests.test_generator_is_deterministic) ... ok
+test_helpers (test_action_timed_router_115.TimedRouterTests.test_helpers) ... ok
+test_input_digest (test_action_timed_router_115.TimedRouterTests.test_input_digest) ... ok
+test_model_mutants_are_detected (test_action_timed_router_115.TimedRouterTests.test_model_mutants_are_detected) ... ok
+test_nested_arm_recurses_into_the_router (test_action_timed_router_115.TimedRouterTests.test_nested_arm_recurses_into_the_router) ... ok
+test_out_of_range_table_entry_is_not_an_arm (test_action_timed_router_115.TimedRouterTests.test_out_of_range_table_entry_is_not_an_arm) ... ok
+test_overflow_limit_is_unsigned_inclusive (test_action_timed_router_115.TimedRouterTests.test_overflow_limit_is_unsigned_inclusive) ... ok
+test_router_extent_is_the_indexed_fde (test_action_timed_router_115.TimedRouterTests.test_router_extent_is_the_indexed_fde) ... ok
+test_shape_census (test_action_timed_router_115.TimedRouterTests.test_shape_census) ... ok
+test_table_has_92_arms_and_ends_inside_an_instruction (test_action_timed_router_115.TimedRouterTests.test_table_has_92_arms_and_ends_inside_an_instruction) ... ok
+test_tags_below_base_take_arm_20 (test_action_timed_router_115.TimedRouterTests.test_tags_below_base_take_arm_20) ... ok
+test_wrong_digest_is_rejected (test_action_timed_router_115.TimedRouterTests.test_wrong_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.333s
+
+OK
+
+[94/1834] test_action_wire_closure_115.py
+test_manifest_sha256_and_no_pycache (test_action_wire_closure_115.TestActionWireClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (test_action_wire_closure_115.TestActionWireClosure115.test_verify_self_test_and_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.229s
+
+OK
+
+[95/1834] test_action_wire_d1_address_encoding_115.py
+test_enum_variant_literal_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_enum_variant_literal_corruption_rejects) ... ok
+test_method_callback_output_handoff_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_method_callback_output_handoff_corruption_rejects) ... ok
+test_method_variant_pointer_adjustment_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_method_variant_pointer_adjustment_corruption_rejects) ... ok
+test_records_reproduce (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_records_reproduce) ... ok
+test_serializer_field_call_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_serializer_field_call_corruption_rejects) ... ok
+test_serializer_variant_call_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_serializer_variant_call_corruption_rejects) ... ok
+test_serializer_variant_pointer_adjustment_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_serializer_variant_pointer_adjustment_corruption_rejects) ... ok
+test_typed_data_callback_reuse_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_typed_data_callback_reuse_corruption_rejects) ... ok
+test_typed_data_hash_handoff_corruption_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_typed_data_hash_handoff_corruption_rejects) ... ok
+test_wrong_target_identity_rejects (test_action_wire_d1_address_encoding_115.D1AddressEncodingTests.test_wrong_target_identity_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.566s
+
+OK
+
+[96/1834] test_action_wire_d1_method_context_115.py
+test_direct_handoff_corruption_rejects (test_action_wire_d1_method_context_115.D1MethodContextTests.test_direct_handoff_corruption_rejects) ... ok
+test_fde_boundary_corruption_rejects (test_action_wire_d1_method_context_115.D1MethodContextTests.test_fde_boundary_corruption_rejects) ... ok
+test_nested_callback_instruction_corruption_rejects (test_action_wire_d1_method_context_115.D1MethodContextTests.test_nested_callback_instruction_corruption_rejects) ... ok
+test_records_reproduce (test_action_wire_d1_method_context_115.D1MethodContextTests.test_records_reproduce) ... ok
+test_relocation_target_corruption_rejects (test_action_wire_d1_method_context_115.D1MethodContextTests.test_relocation_target_corruption_rejects) ... ok
+test_wrong_target_identity_rejects_before_analysis (test_action_wire_d1_method_context_115.D1MethodContextTests.test_wrong_target_identity_rejects_before_analysis) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.999s
+
+OK
+
+[97/1834] test_action_wire_error_display_115.py
+test_all_controls_detected (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_all_controls_detected) ... ok
+test_arm_kinds (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_arm_kinds) ... ok
+test_body_extent (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_body_extent) ... ok
+test_corrupt_table_byte_is_caught (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_corrupt_table_byte_is_caught) ... ok
+test_digest_gate (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_digest_gate) ... ok
+test_display_segments_shape (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_display_segments_shape) ... ok
+test_display_text_matches_evidence (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_display_text_matches_evidence) ... ok
+test_emulator_rejects_store_outside_stack (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_emulator_rejects_store_outside_stack) ... ok
+test_emulator_rejects_unknown_opcode (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_emulator_rejects_unknown_opcode) ... ok
+test_entry_references (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_entry_references) ... ok
+test_every_tag_agrees (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_every_tag_agrees) ... ok
+test_known_arms (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_known_arms) ... ok
+test_long_literal_form (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_long_literal_form) ... ok
+test_measure_matches_summary (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_measure_matches_summary) ... ok
+test_packet_files_match_regeneration (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_packet_files_match_regeneration) ... ok
+test_single_interpreter (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_single_interpreter) ... ok
+test_table_targets_inside_body (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_table_targets_inside_body) ... ok
+test_tag_outside_table_is_undefined (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_tag_outside_table_is_undefined) ... ok
+test_template_grammar (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_template_grammar) ... ok
+test_unjail_arm_constant (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_unjail_arm_constant) ... ok
+test_wrong_model_is_caught (test_action_wire_error_display_115.ActionWireErrorDisplay115.test_wrong_model_is_caught) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 18.948s
+
+OK
+
+[98/1834] test_action_wire_gov_vote_codec_115.py
+test_bytes_visitor_reports_lossy_text_and_frees_it (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_bytes_visitor_reports_lossy_text_and_frees_it) ... ok
+test_category_tag_outside_table_is_undefined (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_category_tag_outside_table_is_undefined) ... ok
+test_checked_dispatch_head_is_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_checked_dispatch_head_is_rejected) ... ok
+test_digest (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_digest) ... ok
+test_dispatch_rows_read_from_bytes (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_dispatch_rows_read_from_bytes) ... ok
+test_every_negative_control_is_caught (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_every_negative_control_is_caught) ... ok
+test_known_category_visitor_outputs (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_known_category_visitor_outputs) ... ok
+test_known_serializer_outputs (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_known_serializer_outputs) ... ok
+test_known_vote_visitor_outputs (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_known_vote_visitor_outputs) ... ok
+test_main_writes_reproducible_output (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_main_writes_reproducible_output) ... ok
+test_manifest (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_manifest) ... ok
+test_mutated_category_name_is_detected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_mutated_category_name_is_detected) ... ok
+test_mutated_chain_compare_is_detected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_mutated_chain_compare_is_detected) ... ok
+test_mutated_jump_table_is_detected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_mutated_jump_table_is_detected) ... ok
+test_mutated_name_byte_is_detected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_mutated_name_byte_is_detected) ... ok
+test_mutated_reserve_bound_is_detected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_mutated_reserve_bound_is_detected) ... ok
+test_name_pools_read_from_relocations (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_name_pools_read_from_relocations) ... ok
+test_out_of_range_address_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_out_of_range_address_rejected) ... ok
+test_packet_files_are_byte_identical (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_packet_files_are_byte_identical) ... ok
+test_reconstruction_matches_every_case (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_reconstruction_matches_every_case) ... ok
+test_store_outside_scratch_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_store_outside_scratch_rejected) ... ok
+test_unmodelled_call_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_unmodelled_call_rejected) ... ok
+test_unsupported_bytes_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_unsupported_bytes_rejected) ... ok
+test_wrong_digest_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_wrong_digest_rejected) ... ok
+test_wrong_pool_argument_rejected (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_wrong_pool_argument_rejected) ... ok
+test_wrong_reconstructions_disagree (test_action_wire_gov_vote_codec_115.GovVoteCodec115.test_wrong_reconstructions_disagree) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 25.876s
+
+OK
+serializer 2188/2188, visitor 58536/58536, negatives caught: True
+
+[99/1834] test_action_wire_nonce_admission_115.py
+test_callees_agree_with_model (test_action_wire_nonce_admission_115.NonceAdmission115.test_callees_agree_with_model) ... ok
+test_clock_clamps_at_zero (test_action_wire_nonce_admission_115.NonceAdmission115.test_clock_clamps_at_zero) ... ok
+test_clock_matches_calendar (test_action_wire_nonce_admission_115.NonceAdmission115.test_clock_matches_calendar) ... ok
+test_digest_gate (test_action_wire_nonce_admission_115.NonceAdmission115.test_digest_gate) ... ok
+test_display_texts (test_action_wire_nonce_admission_115.NonceAdmission115.test_display_texts) ... ok
+test_front_counters_saturate (test_action_wire_nonce_admission_115.NonceAdmission115.test_front_counters_saturate) ... ok
+test_front_end_layout_rejects_other_code (test_action_wire_nonce_admission_115.NonceAdmission115.test_front_end_layout_rejects_other_code) ... ok
+test_front_end_layouts_come_from_the_bytes (test_action_wire_nonce_admission_115.NonceAdmission115.test_front_end_layouts_come_from_the_bytes) ... ok
+test_front_ends_agree_with_model (test_action_wire_nonce_admission_115.NonceAdmission115.test_front_ends_agree_with_model) ... ok
+test_front_mutants_are_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_front_mutants_are_detected) ... ok
+test_full_ring_floor_and_eviction (test_action_wire_nonce_admission_115.NonceAdmission115.test_full_ring_floor_and_eviction) ... ok
+test_full_ring_insert_grows_capacity (test_action_wire_nonce_admission_115.NonceAdmission115.test_full_ring_insert_grows_capacity) ... ok
+test_function_extents (test_action_wire_nonce_admission_115.NonceAdmission115.test_function_extents) ... ok
+test_grow_arm_agrees_with_machine (test_action_wire_nonce_admission_115.NonceAdmission115.test_grow_arm_agrees_with_machine) ... ok
+test_grow_byte_corruption_is_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_grow_byte_corruption_is_detected) ... ok
+test_grow_fixup_runs_for_full_rings (test_action_wire_nonce_admission_115.NonceAdmission115.test_grow_fixup_runs_for_full_rings) ... ok
+test_grow_mutants_are_detected_by_the_model (test_action_wire_nonce_admission_115.NonceAdmission115.test_grow_mutants_are_detected_by_the_model) ... ok
+test_lookup_agrees_with_model (test_action_wire_nonce_admission_115.NonceAdmission115.test_lookup_agrees_with_model) ... ok
+test_lookup_byte_corruption_is_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_lookup_byte_corruption_is_detected) ... ok
+test_lookup_mutants_are_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_lookup_mutants_are_detected) ... ok
+test_machine_agrees_with_model (test_action_wire_nonce_admission_115.NonceAdmission115.test_machine_agrees_with_model) ... ok
+test_negative_byte_corruptions_are_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_negative_byte_corruptions_are_detected) ... ok
+test_negative_model_mutants_are_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_negative_model_mutants_are_detected) ... ok
+test_reserve_capacity_rules (test_action_wire_nonce_admission_115.NonceAdmission115.test_reserve_capacity_rules) ... ok
+test_rule_order_and_bounds (test_action_wire_nonce_admission_115.NonceAdmission115.test_rule_order_and_bounds) ... ok
+test_siphash_matches_machine (test_action_wire_nonce_admission_115.NonceAdmission115.test_siphash_matches_machine) ... ok
+test_small_proof_run (test_action_wire_nonce_admission_115.NonceAdmission115.test_small_proof_run) ... ok
+test_special_address_sets_come_from_the_bytes (test_action_wire_nonce_admission_115.NonceAdmission115.test_special_address_sets_come_from_the_bytes) ... ok
+test_table_mirror_and_slot_rules (test_action_wire_nonce_admission_115.NonceAdmission115.test_table_mirror_and_slot_rules) ... ok
+test_tree_builder_splits_large_key_sets (test_action_wire_nonce_admission_115.NonceAdmission115.test_tree_builder_splits_large_key_sets) ... ok
+test_wrapper_agrees_with_machine (test_action_wire_nonce_admission_115.NonceAdmission115.test_wrapper_agrees_with_machine) ... ok
+test_wrapper_flag_and_insertion (test_action_wire_nonce_admission_115.NonceAdmission115.test_wrapper_flag_and_insertion) ... ok
+test_wrapper_mutants_are_detected (test_action_wire_nonce_admission_115.NonceAdmission115.test_wrapper_mutants_are_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 47.716s
+
+OK
+
+[100/1834] test_action_wire_signing_digest_115.py
+test_category_and_abstraction_labels (test_action_wire_signing_digest_115.OtherFamiliesTests.test_category_and_abstraction_labels) ... ok
+test_dyn_callback_actions_stay_unresolved (test_action_wire_signing_digest_115.OtherFamiliesTests.test_dyn_callback_actions_stay_unresolved) ... ok
+test_event_split_and_cover (test_action_wire_signing_digest_115.OtherFamiliesTests.test_event_split_and_cover) ... ok
+test_gov_vote_selector_and_bytes32 (test_action_wire_signing_digest_115.OtherFamiliesTests.test_gov_vote_selector_and_bytes32) ... ok
+test_libc_slots_are_named (test_action_wire_signing_digest_115.OtherFamiliesTests.test_libc_slots_are_named) ... ok
+test_multi_sig_family_has_signer_addresses (test_action_wire_signing_digest_115.OtherFamiliesTests.test_multi_sig_family_has_signer_addresses) ... ok
+test_resolved_actions_sample (test_action_wire_signing_digest_115.OtherFamiliesTests.test_resolved_actions_sample) ... ok
+test_send_asset_eight_and_ten_fields (test_action_wire_signing_digest_115.OtherFamiliesTests.test_send_asset_eight_and_ten_fields) ... ok
+test_synthetic_usdsend_vector (test_action_wire_signing_digest_115.OtherFamiliesTests.test_synthetic_usdsend_vector)
+A hand-built UsdSend record: Testnet, a fixed destination, amount 1.25, time 1700000000, chain id 1337. ... ok
+test_byte_edit_table (test_action_wire_signing_digest_115.SigningDigestTests.test_byte_edit_table) ... ok
+test_case_generation_is_deterministic (test_action_wire_signing_digest_115.SigningDigestTests.test_case_generation_is_deterministic) ... ok
+test_corrupted_code_byte_detected (test_action_wire_signing_digest_115.SigningDigestTests.test_corrupted_code_byte_detected) ... ok
+test_entry_outside_function_halts (test_action_wire_signing_digest_115.SigningDigestTests.test_entry_outside_function_halts) ... ok
+test_keccak_vectors (test_action_wire_signing_digest_115.SigningDigestTests.test_keccak_vectors) ... ok
+test_labels (test_action_wire_signing_digest_115.SigningDigestTests.test_labels) ... ok
+test_parse_encode_type (test_action_wire_signing_digest_115.SigningDigestTests.test_parse_encode_type) ... ok
+test_real_sponge_equals_model (test_action_wire_signing_digest_115.SigningDigestTests.test_real_sponge_equals_model) ... ok
+test_reference_mutants_detected (test_action_wire_signing_digest_115.SigningDigestTests.test_reference_mutants_detected) ... ok
+test_selector_labels_come_from_the_wrapper (test_action_wire_signing_digest_115.SigningDigestTests.test_selector_labels_come_from_the_wrapper) ... ok
+test_triples (test_action_wire_signing_digest_115.SigningDigestTests.test_triples) ... ok
+test_usdsend_layout (test_action_wire_signing_digest_115.SigningDigestTests.test_usdsend_layout) ... ok
+test_usdsend_reference_matches_bytes (test_action_wire_signing_digest_115.SigningDigestTests.test_usdsend_reference_matches_bytes) ... ok
+test_wrong_digest_refused (test_action_wire_signing_digest_115.SigningDigestTests.test_wrong_digest_refused) ... ok
+test_wrong_inputs_detected (test_action_wire_signing_digest_115.SigningDigestTests.test_wrong_inputs_detected) ... ok
+test_wrong_layout_is_found (test_action_wire_signing_digest_115.SigningDigestTests.test_wrong_layout_is_found) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 7.304s
+
+OK
+
+[101/1834] test_action_wire_typed_data_115.py
+test_all_cases_match (test_action_wire_typed_data_115.ArtifactTests.test_all_cases_match) ... ok
+test_all_negatives_detected (test_action_wire_typed_data_115.ArtifactTests.test_all_negatives_detected) ... ok
+test_committed_files_are_regenerated_exactly (test_action_wire_typed_data_115.ArtifactTests.test_committed_files_are_regenerated_exactly) ... ok
+test_manifest_covers_every_file (test_action_wire_typed_data_115.ArtifactTests.test_manifest_covers_every_file) ... ok
+test_bool_mutant_on_bool_struct (test_action_wire_typed_data_115.ControlTests.test_bool_mutant_on_bool_struct) ... ok
+test_byte_corruption_is_caught (test_action_wire_typed_data_115.ControlTests.test_byte_corruption_is_caught) ... ok
+test_clean_model_agrees (test_action_wire_typed_data_115.ControlTests.test_clean_model_agrees) ... ok
+test_every_mutant_is_caught_on_usd_send (test_action_wire_typed_data_115.ControlTests.test_every_mutant_is_caught_on_usd_send) ... ok
+test_out_of_range_start_is_caught (test_action_wire_typed_data_115.ControlTests.test_out_of_range_start_is_caught) ... ok
+test_alloc_failure_stops_before_constructor (test_action_wire_typed_data_115.FunctionTests.test_alloc_failure_stops_before_constructor) ... ok
+test_function_count_and_slots (test_action_wire_typed_data_115.FunctionTests.test_function_count_and_slots) ... ok
+test_literal_scan_matches_run (test_action_wire_typed_data_115.FunctionTests.test_literal_scan_matches_run) ... ok
+test_multisig_envelope_spec (test_action_wire_typed_data_115.FunctionTests.test_multisig_envelope_spec) ... ok
+test_second_alloc_failure_is_not_reached (test_action_wire_typed_data_115.FunctionTests.test_second_alloc_failure_is_not_reached) ... ok
+test_stack_garbage_does_not_change_result (test_action_wire_typed_data_115.FunctionTests.test_stack_garbage_does_not_change_result) ... ok
+test_type_word_table (test_action_wire_typed_data_115.FunctionTests.test_type_word_table) ... ok
+test_unknown_opcode_is_unsupported (test_action_wire_typed_data_115.FunctionTests.test_unknown_opcode_is_unsupported) ... ok
+test_usd_send_spec (test_action_wire_typed_data_115.FunctionTests.test_usd_send_spec) ... ok
+test_nobits_sections_are_not_mapped (test_action_wire_typed_data_115.ImageTests.test_nobits_sections_are_not_mapped) ... ok
+test_patch_changes_read (test_action_wire_typed_data_115.ImageTests.test_patch_changes_read) ... ok
+test_read_outside_image_fails (test_action_wire_typed_data_115.ImageTests.test_read_outside_image_fails) ... ok
+test_wrong_digest_is_rejected (test_action_wire_typed_data_115.ImageTests.test_wrong_digest_is_rejected) ... ok
+test_known_vectors (test_action_wire_typed_data_115.KeccakTests.test_known_vectors) ... ok
+test_multi_block_input (test_action_wire_typed_data_115.KeccakTests.test_multi_block_input) ... ok
+test_transfer_event_topic (test_action_wire_typed_data_115.KeccakTests.test_transfer_event_topic) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 26.220s
+
+OK
+
+[102/1834] test_action_wire_usd_send_digest_115.py
+test_keccak_known_vectors (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_keccak_known_vectors) ... ok
+test_synthetic_vector_is_stable_and_mutation_sensitive (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_synthetic_vector_is_stable_and_mutation_sensitive) ... ok
+test_target_static_chain (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_target_static_chain) ... ok
+test_wrong_indirect_call_slot_is_rejected (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_wrong_indirect_call_slot_is_rejected) ... ok
+test_wrong_prefix_is_rejected (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_wrong_prefix_is_rejected) ... ok
+test_wrong_relocation_target_is_rejected (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_wrong_relocation_target_is_rejected) ... ok
+test_wrong_target_digest_is_rejected (test_action_wire_usd_send_digest_115.UsdSendDigestEvidenceTests.test_wrong_target_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 11.818s
+
+OK
+
+[103/1834] test_action_wire_variant_dispatch_crosswalk_115.py
+test_all_variants_join_to_unique_dispatch_arms (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_all_variants_join_to_unique_dispatch_arms) ... ok
+test_below_base_vote_global_rule_uses_default_index (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_below_base_vote_global_rule_uses_default_index) ... ok
+test_changed_table_entry_is_rejected (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_changed_table_entry_is_rejected) ... ok
+test_manifest_reproducible (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_manifest_reproducible) ... ok
+test_special_tag_rule_moved_to_other_variant_is_rejected (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_special_tag_rule_moved_to_other_variant_is_rejected) ... ok
+test_tag_index_mutation_is_rejected (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_tag_index_mutation_is_rejected) ... ok
+test_wrong_binary_digest_is_rejected (test_action_wire_variant_dispatch_crosswalk_115.ActionWireVariantDispatchCrosswalkTests.test_wrong_binary_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 17.072s
+
+OK
+
+[104/1834] test_action_wire_variant_methods_115.py
+test_inventory_is_digest_bound_and_complete (test_action_wire_variant_methods_115.VariantMethods115Tests.test_inventory_is_digest_bound_and_complete) ... ok
+test_wrong_digest_is_rejected (test_action_wire_variant_methods_115.VariantMethods115Tests.test_wrong_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.780s
+
+OK
+
+[105/1834] test_action_wire_vote_weight_writer_115.py
+test_corrupted_code_byte_caught (test_action_wire_vote_weight_writer_115.Controls.test_corrupted_code_byte_caught) ... ok
+test_corrupted_reserve_byte_caught (test_action_wire_vote_weight_writer_115.Controls.test_corrupted_reserve_byte_caught) ... ok
+test_patched_image_is_local (test_action_wire_vote_weight_writer_115.Controls.test_patched_image_is_local) ... ok
+test_unmodelled_instruction_rejected (test_action_wire_vote_weight_writer_115.Controls.test_unmodelled_instruction_rejected) ... ok
+test_wrong_endianness_caught (test_action_wire_vote_weight_writer_115.Controls.test_wrong_endianness_caught) ... ok
+test_wrong_header_caught (test_action_wire_vote_weight_writer_115.Controls.test_wrong_header_caught) ... ok
+test_wrong_threshold_caught (test_action_wire_vote_weight_writer_115.Controls.test_wrong_threshold_caught) ... ok
+test_allocation_failure_aborts (test_action_wire_vote_weight_writer_115.Interpreter.test_allocation_failure_aborts) ... ok
+test_record_all_families (test_action_wire_vote_weight_writer_115.Interpreter.test_record_all_families) ... ok
+test_record_writer_error_passthrough (test_action_wire_vote_weight_writer_115.Interpreter.test_record_writer_error_passthrough) ... ok
+test_reserve_overflow_and_zero_element (test_action_wire_vote_weight_writer_115.Interpreter.test_reserve_overflow_and_zero_element) ... ok
+test_three_copies_agree (test_action_wire_vote_weight_writer_115.Interpreter.test_three_copies_agree) ... ok
+test_writer_all_families (test_action_wire_vote_weight_writer_115.Interpreter.test_writer_all_families) ... ok
+test_binary_digest (test_action_wire_vote_weight_writer_115.Machinery.test_binary_digest) ... ok
+test_bodies_are_fde_extents (test_action_wire_vote_weight_writer_115.Machinery.test_bodies_are_fde_extents) ... ok
+test_decoder_new_forms (test_action_wire_vote_weight_writer_115.Machinery.test_decoder_new_forms) ... ok
+test_every_body_decodes_to_its_fde_end (test_action_wire_vote_weight_writer_115.Machinery.test_every_body_decodes_to_its_fde_end) ... ok
+test_reject_unknown_start (test_action_wire_vote_weight_writer_115.Machinery.test_reject_unknown_start) ... ok
+test_reject_wrong_digest (test_action_wire_vote_weight_writer_115.Machinery.test_reject_wrong_digest) ... ok
+test_all_cases_match_and_all_controls_caught (test_action_wire_vote_weight_writer_115.Packet.test_all_cases_match_and_all_controls_caught) ... ok
+test_committed_packet_matches_if_present (test_action_wire_vote_weight_writer_115.Packet.test_committed_packet_matches_if_present) ... ok
+test_every_negative_control_differs (test_action_wire_vote_weight_writer_115.Packet.test_every_negative_control_differs) ... ok
+test_main_writes_every_file (test_action_wire_vote_weight_writer_115.Packet.test_main_writes_every_file) ... ok
+test_measure_matches_summary (test_action_wire_vote_weight_writer_115.Packet.test_measure_matches_summary) ... ok
+test_render_is_deterministic_and_ascii (test_action_wire_vote_weight_writer_115.Packet.test_render_is_deterministic_and_ascii) ... ok
+test_grow_rules (test_action_wire_vote_weight_writer_115.Reconstruction.test_grow_rules) ... ok
+test_out_of_range_inputs (test_action_wire_vote_weight_writer_115.Reconstruction.test_out_of_range_inputs) ... ok
+test_record_forms (test_action_wire_vote_weight_writer_115.Reconstruction.test_record_forms) ... ok
+test_reserve_edges (test_action_wire_vote_weight_writer_115.Reconstruction.test_reserve_edges) ... ok
+test_status_branch (test_action_wire_vote_weight_writer_115.Reconstruction.test_status_branch) ... ok
+test_uint_forms (test_action_wire_vote_weight_writer_115.Reconstruction.test_uint_forms) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 40.480s
+
+OK
+cases 47844/47844, negatives 54/54, instructions executed 1638/1638

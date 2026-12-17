@@ -40,6 +40,13 @@ not recoverable from the static file, so the model accepts its integer
 value only.
 """
 
+if __package__:
+    from . import find_family_merge_115 as parsers, serializer_115
+else:
+    import find_family_merge_115 as parsers
+    import serializer_115
+
+
 MUTABLE_MAP_ADDRESS = 0x6506DC0
 DBOPTIONS_MAP_ADDRESS = 0x6506D80
 ARTIFACT_SHA256 = (
@@ -165,12 +172,41 @@ ENUM_MAPS = {
                   "ERROR_LEVEL": 3, "FATAL_LEVEL": 4, "HEADER_LEVEL": 5},
 }
 
-# Types with a built-in scalar parse in the 0x9786b4 jump table.
-_SCALAR_TYPES = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10}
+# Integer and bool branches of 0x60bedc0, indexed by the signed
+# relative offsets at 0x9786b4. Kinds 1 and 2 differ before the store.
+INTEGER_PARSERS = {
+    0: parsers.bool_parse,
+    1: parsers.stoi_parse,
+    2: parsers.i32_via_stoll_parse,
+    3: parsers.stoll_parse,
+    4: parsers.u32_parse,
+    5: parsers.u8_parse,
+    6: parsers.u32_parse,
+    7: parsers.stoull_parse,
+    8: parsers.stoull_alias_parse,
+}
 # Types routed to the nested-struct parse at 0x60bf1e0.
 _STRUCT_TYPES = {21, 22}
 # Types with a custom parse std::function and no built-in case.
 _CUSTOM_TYPES = {20, 26}
+
+
+def parse_integer(kind, value):
+    """Parse before assigning the field, including any suffix and range check."""
+    if type(value) is not str:
+        raise ValueError("expected option text")
+    try:
+        parsed = INTEGER_PARSERS[kind](value)
+    except parsers.ParseError as exc:
+        raise ValueError(f"bad type {kind} value: {value!r}") from exc
+    return bool(parsed) if kind == 0 else parsed
+
+
+def emit_integer(kind, value):
+    """0x60ba600 reads the stored byte, dword or qword for this kind."""
+    if kind == 0 and type(value) is bool:
+        value = int(value)
+    return serializer_115.serialize(kind, value)[1]
 
 
 def entries(map_name):
@@ -206,24 +242,8 @@ def offset_zero_entries():
 
 
 def _parse_scalar(type_, value):
-    if type_ == 0:  # bool
-        if value in ("true", "True", "1"):
-            return True
-        if value in ("false", "False", "0"):
-            return False
-        raise ValueError(f"not a bool: {value!r}")
-    if type_ in (1, 2, 4, 6):  # 4-byte int/uint
-        v = int(value, 0)
-        if type_ in (2, 4, 6) and not 0 <= v <= 0xFFFFFFFF:
-            raise ValueError(f"out of uint32 range: {value!r}")
-        if type_ == 1 and not -0x80000000 <= v <= 0x7FFFFFFF:
-            raise ValueError(f"out of int32 range: {value!r}")
-        return v
-    if type_ in (3, 7, 8):  # 8-byte int/uint
-        v = int(value, 0)
-        if not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
-            raise ValueError(f"out of uint64 range: {value!r}")
-        return v
+    if type_ in INTEGER_PARSERS:
+        return parse_integer(type_, value)
     if type_ == 9:  # string
         return value
     if type_ == 10:  # double
@@ -297,8 +317,8 @@ def serialize(options, name):
     value = options[map_name].get(offset)
     if value is None:
         return None
-    if type_ == 0:
-        return "true" if value else "false"
+    if type_ in INTEGER_PARSERS:
+        return emit_integer(type_, value)
     if type_ == 9:
         return value
     if type_ == 10:
@@ -306,6 +326,4 @@ def serialize(options, name):
     if type_ == 18:
         names = {v: k for k, v in ENUM_MAPS[enum_map].items()}
         return names.get(value, str(value))
-    if type_ in _STRUCT_TYPES or type_ in _CUSTOM_TYPES or type_ == 13:
-        return str(value)
     return str(value)

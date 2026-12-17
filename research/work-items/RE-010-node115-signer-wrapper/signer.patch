@@ -1,0 +1,37 @@
+--- a/main.rs
++++ b/main.rs
+@@ -571,17 +571,24 @@
+ pub fn e2b_jail(ex: &mut Exchange, user: &User, act: &Act) -> ActionResultWrap {
+     admit!(ex, user, AuxSet::new());
+     let mode = ex.mode;
+-    let sender = *user;
++    let sender = &user.0.clone();
+     let state = &mut ex._pad1[0xd88 - 0xb9b];
+-    let copy = *user;
+-    if !boundary::member(state, mode, &copy.0) {
+-        return ActionResultWrap::Err(ActionError::Disabled);
+-    }
+-    let now = ex.now;
+-    match boundary::jail(state, mode, &now, &&sender.0, &act.0) {
+-        Ok(()) => ActionResultWrap::OkUnit,
+-        Err(e) => ActionResultWrap::Err(e),
+-    }
++    let reply = 'signer: {
++        if !({
++            let copy = *user;
++            boundary::member(state, mode, &copy.0)
++        }) {
++            break 'signer ActionResultWrap::Err(ActionError::Disabled);
++        }
++        match {
++            let now = ex.now;
++            boundary::jail(state, mode, &now, sender, &act.0)
++        } {
++            Ok(()) => ActionResultWrap::OkUnit,
++            Err(e) => ActionResultWrap::Err(e),
++        }
++    };
++    reply
+ }
+ 
+ #[repr(C)]

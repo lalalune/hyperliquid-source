@@ -111,7 +111,7 @@ def test_thunk_guard():
 
 def test_miss_literal_and_status():
     res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
-                 {"words": [0], "count": 1, "rounds": 0}, True, 6,
+                 {"words": [0], "count": 1, "rounds": 0}, 1, 6,
                  False, None, lambda p, n, s: 0x12345678,
                  lambda: (1, 0), 0)
     check("miss stores literal qword",
@@ -137,7 +137,7 @@ def test_miss_status_skip_byte2():
 def test_driver_and_epilogue():
     res = m.scan(True, {"member": 1}, 0, 16, 0, [5], ["old"],
                  ["p0", "p1", "pair"], 100, 116, 9,
-                 {"words": [m.MASK64], "count": 1, "rounds": 0}, True,
+                 {"words": [m.MASK64], "count": 1, "rounds": 0}, 1,
                  0, False, None, lambda p, n, s: 0x12345678,
                  lambda: (7, 0), 1)
     check("driver path returns out82",
@@ -171,12 +171,106 @@ def test_probe_length():
 
 
 def test_move_record():
-    dst = [b"\x01\x02\x03\x04\x05\x06", "oldptr"]
+    dst = [b"\x01\x02\x03\x04\x05\x06", 0x01D0]
     src = [b"\x06\x00\x00\x00\x00\x00", None]
     old = m.move_record(dst, src)
     check("move installs record and zeroes source",
           dst == [b"\x06\x00\x00\x00\x00\x00", None]
-          and src == [b"\x00" * 6, None] and old == "oldptr")
+          and src == [b"\x00" * 6, None] and old == 0x01D0)
+
+
+
+def test_thunk_guard_reads_bytes():
+    check("thunk guard 0x100 reads as byte 0",
+          m.thunk_guard(0x100, -0x100) is True)
+    check("thunk guard 0x101 reads as byte 1",
+          m.thunk_guard(0x101, 0) is False
+          and m.thunk_guard(0, 0x101) is False)
+
+
+def test_miss_status_r9_byte_width():
+    res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
+                 {"words": [0], "count": 1, "rounds": 0}, 1, 0x106,
+                 False, None, lambda p, n, s: 0x12345678,
+                 lambda: (1, 0), 0)
+    check("miss with r9 byte 6 (0x106) installs status 6",
+          res.status == (b"\x06\x00\x00\x00\x00\x00", None))
+
+
+def test_status_skip_r9_byte_width():
+    res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
+                 None, True, 0x102,
+                 False, None, lambda p, n, s: 0x12345678,
+                 lambda: (0, 1), 0)
+    check("status skipped when r9 byte is 2 (0x102)",
+          res.status is None and "status_skip_byte2" in res.events)
+
+
+def test_raw_mode_byte_width():
+    # host +0x30 byte 0 (0x100) takes the virtual variant: a false
+    # predicate calls the driver instead of hashing directly.
+    res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
+                 {"words": [0], "count": 1, "rounds": 0}, 0x100, 0,
+                 False, None, lambda p, n, s: 0x12345678,
+                 lambda: (5, 0), 0)
+    check("raw-mode byte 0 (0x100) takes virtual variant to driver",
+          res.return_value == 5 and "driver_called" in res.events
+          and res.out_sentinel is None)
+
+def test_native_width_exactness():
+    for make in (lambda: m.ror64(True, 12),
+                 lambda: m.hash115("hello", m.SEED),
+                 lambda: m.hash115(b"hello", True),
+                 lambda: m.probe_check([0], True, 0, 1),
+                 lambda: m.probe_check([True], 1, 0, 1),
+                 lambda: m.probe_length(True, 200, 40),
+                 lambda: m.pair_index(116.0, 100),
+                 lambda: m.thunk_guard(True, 0),
+                 lambda: m.install_status(m.LookupResult(), True)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float/str spelling")
+    dst = [b"oldhdr", 0x1111]
+    src = [b"12345", 0x2222]
+    try:
+        m.move_record(dst, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted short header")
+    check("refused move changes nothing",
+          dst == [b"oldhdr", 0x1111] and src == [b"12345", 0x2222])
+    # Bool r9 refuses before the transform arm mutates outputs.
+    out_max, out_string = [5], ["old"]
+    try:
+        m.scan(True, {"member": 1}, 0, 16, 0, out_max, out_string,
+               ["p0", "p1", "pair"], 100, 116, 9, None, True, True,
+               False, None, lambda p, n, s: 0, lambda: (1, 0), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool r9 accepted")
+    check("bool r9 leaves outputs untouched",
+          out_max == [5] and out_string == ["old"])
+    # Old pointer exact-read; bytearray header type preserved.
+    dst = [bytearray(b"oldhdr"), (1 << 64) | 0x1111]
+    src = [b"\x06\x00\x00\x00\x00\x00", 0x2222]
+    check("wide old pointer wraps", m.move_record(dst, src) == 0x1111)
+    check("header type preserved",
+          type(dst[0]) is bytearray and bytes(dst[0]) == src[0][:0] + b"\x06\x00\x00\x00\x00\x00")
+    dst = [b"oldhdr", True]
+    src = [b"\x06\x00\x00\x00\x00\x00", 0x2222]
+    try:
+        m.move_record(dst, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool old pointer accepted")
+    check("bool old pointer refusal changes nothing",
+          dst == [b"oldhdr", True] and src[1] == 0x2222)
 
 
 TESTS = [v for k, v in sorted(globals().items())

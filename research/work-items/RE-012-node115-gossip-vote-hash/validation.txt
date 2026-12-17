@@ -1,0 +1,191 @@
+RE-012-node115-gossip-vote-hash
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b414c2a3ef66acfc6b6612064b166e121008fe78e78235b7bd3f3b68d1c5b311  src/node-runtime/Cargo.lock
+304478e8291f18ee434886a7abe684f9af9e89702fea20e2a56c11c03edd4887  src/node-runtime/src/connections/startup.rs
+c4afd159496b1d41815df9ad5560b19a56b028f5331cbb60b5134bd9e57f8f26  src/hl-node/tests/gossip_checkpoint.rs
+ba3aa0c5af1aceda357751bc2856efc2ad1c277fd82656104c2a9d83320ac21d  src/node115-abci-blake3/src/lib.rs
+6fc5cff31df6a4011db7a67004f27fcf71921d3bebfe730ffb863c5284e66702  src/action-dispatch/Cargo.lock
+7f5061f49f01cc9a64f01c81ace36e020f6de1a09411e9ff18356ffc19b9d1c3  src/action-dispatch/src/digest_vote.rs
+2a415bbd7044b4735871d0e0f8b2e041ba6f9d72de818ffeb5dc384bde1c94c0  src/action-dispatch/tests/handler_admission.rs
+40a299a108aec0133a4dcb13ada2e772674e068dafaaefd23a633e2381e666be  src/l1-shared/src/utils.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU ld (GNU Binutils) 2.47
+python3 -B research/work-items/RE-012-node115-gossip-vote-hash/vote.py
+RE-009-node115-abci-blake3-root verified: 8/8 BLAKE3 IV words, 5 FDEs, 15 anchors, 8 reloc slots, 5 finalize JT arms, 5/5 negative controls rejected.
+19 complete FDEs, 10 linked slots
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 23, 'slots': 8, 'relative_stores': 18, 'controls': 16, 'instructions': 216}
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 29.66s
+c01d5e47a3e93c9641a5e05e8c68a3ec477cbe38bcb468ac3acaf81f7b768eb7  work/runtime-gossip-115/build13/release/libnode_runtime.rlib
+6564ea1640d6692296202df2795f318a3ab814635973f3f1e6cbe2fe1a7e8f69  work/runtime-gossip-115/vote13/admission.txt
+d71469963676937ec13e441c05b6a5ea746289b679856edefdd3b4e100756764  work/runtime-gossip-115/vote13/boundaries.txt
+a0e56e7afd145be2e34a0f38408636a1856a1c3cbcee45d483acfbd9ded15b8f  work/runtime-gossip-115/vote13/join.txt
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 31.02s
+b236955bb607cf960845f9227d10dc05d689ea313fc23879cf2d5259aed4b678  work/runtime-gossip-115/build14/release/libnode_runtime.rlib
+6564ea1640d6692296202df2795f318a3ab814635973f3f1e6cbe2fe1a7e8f69  work/runtime-gossip-115/vote14/admission.txt
+d71469963676937ec13e441c05b6a5ea746289b679856edefdd3b4e100756764  work/runtime-gossip-115/vote14/boundaries.txt
+a0e56e7afd145be2e34a0f38408636a1856a1c3cbcee45d483acfbd9ded15b8f  work/runtime-gossip-115/vote14/join.txt
+bash research/work-items/RE-012-node115-gossip-vote-hash/link.sh work/runtime-gossip-115
+5140 vote tuples, 5140 changed heights, 5140 omitted heights
+   880 work/runtime-gossip-115/vote13/admission.txt
+   824 work/runtime-gossip-115/vote13/join.txt
+  1704 total
+13 equal preimages, 13 distinct digests, 13 distinct public recovery addresses
+8 tracker candidates, 16 additional public recovery addresses at both parities
+5140 vote tuples, 5140 changed heights, 5140 omitted heights
+   880 work/runtime-gossip-115/vote14/admission.txt
+   824 work/runtime-gossip-115/vote14/join.txt
+  1704 total
+13 equal preimages, 13 distinct digests, 13 distinct public recovery addresses
+8 tracker candidates, 16 additional public recovery addresses at both parities
+First handler test after vote hash change, before correcting second fixture
+---- digest_membership_and_privileged_boundary_are_distinct stdout ----
+
+thread 'digest_membership_and_privileged_boundary_are_distinct' (551420) panicked at tests/handler_admission.rs:2389:13:
+assertion `left == right` failed
+  left: Err(Rejected(302))
+ right: Err(InvalidChain(0))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- digest_selection_requires_a_crossing_and_keeps_the_two_trackers_independent stdout ----
+
+thread 'digest_selection_requires_a_crossing_and_keeps_the_two_trackers_independent' (551422) panicked at tests/handler_admission.rs:2445:5:
+assertion `left == right` failed
+  left: Err(Rejected(302))
+ right: Ok(DigestVote { selected: false })
+
+---- digest_pruning_uses_the_selected_height_without_regressing_the_watermark stdout ----
+
+thread 'digest_pruning_uses_the_selected_height_without_regressing_the_watermark' (551421) panicked at tests/handler_admission.rs:2534:13:
+assertion `left == right` failed
+  left: Err(Rejected(302))
+ right: Ok(DigestVote { selected: true })
+
+
+failures:
+    digest_membership_and_privileged_boundary_are_distinct
+    digest_pruning_uses_the_selected_height_without_regressing_the_watermark
+    digest_selection_requires_a_crossing_and_keeps_the_two_trackers_independent
+
+test result: FAILED. 35 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+error: test failed, to rerun pass `--test handler_admission`
+cargo +1.95.0 check --offline --manifest-path src/action-dispatch/Cargo.toml --lib
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.94s
+cargo +1.95.0 check --offline --manifest-path src/hl-node/Cargo.toml --lib
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.13s
+cargo +1.95.0 check --offline --manifest-path src/exchange/Cargo.toml --lib
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.05s
+cargo +1.95.0 test --locked --offline --manifest-path src/action-dispatch/Cargo.toml
+test digest_vote::tests::active_weight_changes_do_not_retroactively_select_a_candidate ... ok
+test digest_vote::tests::address_at_capacity_can_join_the_candidate_just_created_by_the_epoch_key ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test digest_pruning_uses_the_selected_height_without_regressing_the_watermark ... ok
+test digest_selection_requires_a_crossing_and_keeps_the_two_trackers_independent ... ok
+test both_digest_votes_bind_the_original_sender_before_the_height_guard ... ok
+test digest_membership_and_privileged_boundary_are_distinct ... ok
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci-blake3/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/l1-shared/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make catalogue-check
+  File "<repo>/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-calendar-parse/records.json
+make: *** [Makefile:32: catalogue-check] Error 1
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_abci_blake3_root_115.py -v
+Ran 3 tests in 1.146s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.220s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 11.055s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-calendar-parse/records.json
+Ran 3 tests in 1.951s
+FAILED (errors=1)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-calendar-parse/records.json
+Ran 14 tests in 16.397s
+FAILED (failures=2, errors=3)
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 3 tests in 10.490s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+Ran 14 tests in 69.718s
+OK

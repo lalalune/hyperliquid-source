@@ -1,0 +1,41 @@
+node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 indexed FDEs, 16 byte anchors, 10 RIP-relative edges, 2 relative slots
+64/128/192/256-bit values select alternate lower hex, zero minimum width
+26/26 local mutations rejected
+2815/2815 quoted hex values matched Python big integers
+before (recording stub): "wei": ,
+after (compiled Rust): "wei": "0x100000000000000000000000000000000",
+alternate hex template matched; plain hex, decimal and padded controls differ
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (CARGO_TARGET_DIR/debug/deps/evm-e01d398a7b435e96)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/archive_wei_json.rs (CARGO_TARGET_DIR/debug/deps/archive_wei_json-cd37643dc981e9d3)
+
+running 2 tests
+test writes_quoted_lower_hex_at_every_limb_boundary ... ok
+test retains_internal_zeroes_at_the_archive_value_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (CARGO_TARGET_DIR/debug/deps/integration-aa491684f4c0c057)
+
+running 7 tests
+test mode13_gas_boundary_overflow_and_create_word_rounding ... ok
+test dual_block_gas_limits_system_contracts_and_core_writer_frame ... ok
+test mode13_intrinsic_gas_matches_re021_preflight_vector ... ok
+test precompiles_lt_hash_full_lanes_and_core_writer_encoder_boundaries ... ok
+test read_precompiles_21_addresses_and_gas_formula ... ok
+test scaled_precompiles_and_activation_predicate ... ok
+test lt_hash_1024_big_endian_u16_lanes_and_joined_micro_crates ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

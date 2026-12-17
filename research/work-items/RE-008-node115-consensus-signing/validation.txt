@@ -1,0 +1,238 @@
+RE-008-node115-consensus-signing · local Linux x86_64
+Base 043140db1f03cf49f10d462436a5f385ad28abb3 plus the working tree hashed by sources.sha256
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cc (GCC) 16.2.1 20260810
+GNU objdump (GNU Binutils) 2.47
+Python 3.14.10
+Commands run in the repository root. Output excerpts omit build paths and repeated upstream warnings.
+$ make doctor
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ python3 -B research/work-items/RE-008-node115-consensus-signing/verify.py
+write_peer 0x5b5b360 175 175 159 qualified
+write_status 0x5b561e0 311 311 287 qualified
+count_status 0x5b56070 363 363 335 qualified
+count_snapshot 0x5b5c1c0 259 259 237 qualified
+write_ring 0x5827e70 385 385 118 unmatched
+write_tree 0x51ff790 763 781 - unmatched
+write_set 0x542d2c0 703 721 - unmatched
+write_signature 0x59681d0 304 354 - unmatched
+business 27 extents 95957 bytes, registered bounds ['0x4d3e1a0', '0x5a71e20']
+Location 54 extents 213310 bytes, registered bounds ['0x4d3e1a0', '0x5a71e20']
+Verified a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds, 24 checked relocation operands, 8 mutation controls
+$ bash research/work-items/RE-008-node115-consensus-signing/regression.sh
+base
+020700000000000000fa000000000000000000010000000000fa000000000000001111111111111111111111111111111111111111
+020700000000000000fa000000000000000000010000000000fa000000000000001111111111111111111111111111111111111111
+tc_error=0x02
+revised
+02111111111111111111111111111111111111111107fafc00000100fa
+02111111111111111111111111111111111111111107fafc00000100fa
+tc_error=0x09
+$ export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)" CARGO_HOME="$PWD/work/re008-signing/empty" CARGO_BUILD_JOBS=4
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+warning: secp256k1-sys@0.10.0: depend/secp256k1/src/modules/schnorrsig/main_impl.h:48:46: warning: initializer-string for array of 'unsigned char' truncates NUL terminator but destination lacks 'nonstring' attribute (14 chars into 13 available) [-Wunterminated-string-initialization]
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.89s
+running 22 tests
+test admission::tests::block_certificate_round_selection_matches_rule1 ... ok
+test commit::tests::quorum_u128_enforces_strict_two_thirds_without_u64_overflow ... ok
+test admission::tests::signed_block_admission_enforces_stakes_signer_and_rules ... ok
+test admission::tests::signed_timeout_admission_enforces_pair_round_order_and_nested_qc ... ok
+test commit::tests::two_chain_commit_and_register_guards_match_node115_rules ... ok
+test heartbeat::tests::heartbeat_tracker_window_180s_and_ema_snapshot ... ok
+test round_progression::tests::advance_round_rejects_stale_and_saturates_at_u64_max ... ok
+test proposer::tests::missing_history_and_empty_schedule_return_native_tags ... ok
+test block_rules::tests::block_rules_enforces_proposer_tx_cap_100_dedup_and_extra_qc_bounds ... ok
+test proposer::tests::proposer_selection_excludes_jailed_and_wraps_by_schedule_len ... ok
+test round_progression::tests::amplify_timeout_matches_saturating_mul3_and_u64_max_boundary ... ok
+test round_progression::tests::jailed_history_lookup_warns_without_rejecting_and_rejects_empty ... ok
+test round_progression::tests::jailed_query_round_matches_fast_window_and_saturation ... ok
+test round_progression::tests::tc_builder_empty_returns_none_and_ties_prefer_last_element ... ok
+test round_progression::tests::timeout_amplification_then_quorum_advances_round_and_enables_leader_timer ... ok
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test tc_verify::tests::tc_verify_checks_empty_round_invariant_quorum_nested_qc_and_sigs ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test voting::tests::process_qc_detects_equivocation_and_advances_round ... ok
+test wire_codec::tests::vote_timeout_and_peer_serializers_match_0x5823db0_layout ... ok
+test voting::tests::try_vote_enforces_5mb_cap_timeout_excl_3_5s_drift_and_50ms_pacing ... ok
+test wire_codec::tests::zigzag_and_try_propose_guards_work_end_to_end ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test hotstuff2_propose_vote_quorum_two_chain_commit_and_heartbeat_loop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test stake_lookup_uses_the_selected_certificate_before_hashing ... ok
+test tc_selects_before_normalization_and_keeps_whole_last_duplicate ... ok
+test admission_digests_are_bound_to_the_same_inputs_as_the_rules ... ok
+test quorum_uses_both_thresholds_and_rechecks_each_retained_round ... ok
+test five_dispatch_arms_and_all_snapshot_options ... ok
+test admitted_timeout_advances_and_supplies_a_verifiable_block_parent ... ok
+test published_secp256k1_recovery_vector_and_rejections ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml
+warning: secp256k1-sys@0.10.0: depend/secp256k1/src/modules/schnorrsig/main_impl.h:48:46: warning: initializer-string for array of 'unsigned char' truncates NUL terminator but destination lacks 'nonstring' attribute (14 chars into 13 available) [-Wunterminated-string-initialization]
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 2.90s
+running 22 tests
+test round_progression::tests::advance_round_rejects_stale_and_saturates_at_u64_max ... ok
+test round_progression::tests::tc_builder_empty_returns_none_and_ties_prefer_last_element ... ok
+test admission::tests::signed_timeout_admission_enforces_pair_round_order_and_nested_qc ... ok
+test heartbeat::tests::heartbeat_tracker_window_180s_and_ema_snapshot ... ok
+test voting::tests::try_vote_enforces_5mb_cap_timeout_excl_3_5s_drift_and_50ms_pacing ... ok
+test proposer::tests::proposer_selection_excludes_jailed_and_wraps_by_schedule_len ... ok
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test wire_codec::tests::zigzag_and_try_propose_guards_work_end_to_end ... ok
+test wire_codec::tests::vote_timeout_and_peer_serializers_match_0x5823db0_layout ... ok
+test commit::tests::two_chain_commit_and_register_guards_match_node115_rules ... ok
+test voting::tests::process_qc_detects_equivocation_and_advances_round ... ok
+test round_progression::tests::amplify_timeout_matches_saturating_mul3_and_u64_max_boundary ... ok
+test admission::tests::signed_block_admission_enforces_stakes_signer_and_rules ... ok
+test admission::tests::block_certificate_round_selection_matches_rule1 ... ok
+test block_rules::tests::block_rules_enforces_proposer_tx_cap_100_dedup_and_extra_qc_bounds ... ok
+test round_progression::tests::jailed_query_round_matches_fast_window_and_saturation ... ok
+test round_progression::tests::jailed_history_lookup_warns_without_rejecting_and_rejects_empty ... ok
+test commit::tests::quorum_u128_enforces_strict_two_thirds_without_u64_overflow ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test round_progression::tests::timeout_amplification_then_quorum_advances_round_and_enables_leader_timer ... ok
+test proposer::tests::missing_history_and_empty_schedule_return_native_tags ... ok
+test tc_verify::tests::tc_verify_checks_empty_round_invariant_quorum_nested_qc_and_sigs ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test hotstuff2_propose_vote_quorum_two_chain_commit_and_heartbeat_loop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test admission_digests_are_bound_to_the_same_inputs_as_the_rules ... ok
+test stake_lookup_uses_the_selected_certificate_before_hashing ... ok
+test admitted_timeout_advances_and_supplies_a_verifiable_block_parent ... ok
+test quorum_uses_both_thresholds_and_rechecks_each_retained_round ... ok
+test five_dispatch_arms_and_all_snapshot_options ... ok
+test tc_selects_before_normalization_and_keeps_whole_last_duplicate ... ok
+test published_secp256k1_recovery_vector_and_rejections ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-consensus/Cargo.toml --all-targets -- -D warnings
+warning: secp256k1-sys@0.10.0: depend/secp256k1/src/modules/schnorrsig/main_impl.h:48:46: warning: initializer-string for array of 'unsigned char' truncates NUL terminator but destination lacks 'nonstring' attribute (14 chars into 13 available) [-Wunterminated-string-initialization]
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.24s
+exit=0
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+warning: secp256k1-sys@0.10.0: depend/secp256k1/src/modules/schnorrsig/main_impl.h:48:46: warning: initializer-string for array of 'unsigned char' truncates NUL terminator but destination lacks 'nonstring' attribute (14 chars into 13 available) [-Wunterminated-string-initialization]
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.51s
+exit=0
+$ python3 -B -m unittest tests.test_consensus_closure_115 tests.test_node115_consensus_crate_map tests.test_hl_node_workspace_115 tests.test_node115_hotstuff_commit_and_quorum tests.test_node115_hotstuff_vote_and_qc tests.test_node115_block_rules_and_tc_verify tests.test_node115_round_progression tests.test_tc_parallel_abort115 tests.test_consensus_signer_front_115 tests.test_node115_consensus_timeout_flow tests.test_consensus_bincode_encode_byte_matches_115
+................................usage: python3 -m unittest [-h] --out OUT
+python3 -m unittest: error: the following arguments are required: --out
+....................................................................................
+----------------------------------------------------------------------
+Ran 116 tests in 39.372s
+
+OK
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ python3 -B -m unittest tests.test_first_party_byte_census_115 tests.test_node115_catalogue
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 66.565s
+
+OK
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: verify.py
+make: *** [Makefile:14: verify] Error 1
+Manifest scan at failure (packet, file, expected and actual SHA-256)
+research/work-items/RE-009-node115-db-shard-guards/MANIFEST.sha256 verify.py 9d0ad7ee788c63e3a723f87e31e29ded00cf748749c15b6cecc3739070753de8 7084f4a4489595d5385ca9b50cb734788d13db9a1a11126ddd8e7a9c3ab38bed
+research/work-items/RE-009-node115-db-shard-guards/MANIFEST.sha256 records.json d7b26f8548d3f7492d954b2f2e0d494ecc7f3c3d0ef9f98461851107353a962e ea68e6ca1faa081c4caab174117308a7cfda2296a0697c3e192bdcd9e93da9cd
+mismatches 2
+$ make test
+python3 tools/run_tests.py
+
+[169/1793] test_bucket_second_caller_static.py
+In progress at capture. No suite pass claimed.
+
+Exploratory concrete signature writer results (source bytes, target bytes, no aligned comparison)
+let v=*self.recovery; enc.writer.buf.reserve(1); enc.writer.buf.push(v);
+write_signature 0x59681d0 369 354 None [] 10
+let v=*self.recovery; enc.writer.buf.extend_from_slice(&[v]);
+write_signature 0x59681d0 301 354 None [] 9
+let v=*self.recovery; enc.writer.buf.extend(std::iter::once(v));
+write_signature 0x59681d0 286 354 None [] 9
+let v=*self.recovery; enc.writer.buf.extend([v]);
+write_signature 0x59681d0 314 354 None [] 9
+let v=*self.recovery; enc.writer.buf.extend(&[v]);
+write_signature 0x59681d0 301 354 None [] 9
+let v=*self.recovery; enc.writer.buf.write_all(&[v]).unwrap();
+write_signature 0x59681d0 301 354 None [] 9
+Final retries after concurrent packet edits
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5692 evidence-packet manifests and 38402 entries (0 grandfathered rows reference no committed file).
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

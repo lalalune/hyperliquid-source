@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btbulk_a",
+ "bin_crate": "hl_rsc4_btbulk_a_bin",
+ "harness_crates": [
+  "hl_rsc4_btbulk_a_lib",
+  "hl_rsc4_btbulk_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc4_btbulk_a_bin",
+ "description": "btbulk round 4: BTreeMap::from_iter collect (DedupSortedIter + bulk_push) for 19 std-only K/V pairs ([u8;20]/[u8;8]/NonZero/&u64/&str/&[u8;20] keys, incl. [u8;8] -> (u64, String) and NonZero<u32> -> Option<Ordering>), plus the internal out-of-line Clone of Reverse<Result<VecDeque<(K,V)>, BTreeMap<K,V>>> reached from a cold branch (153-byte shape) for (NonZero<u64>|String|[u8;32], bool|char|usize); default codegen-units.",
+ "build_minutes": 1
+}

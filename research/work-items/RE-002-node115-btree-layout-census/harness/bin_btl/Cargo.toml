@@ -1,0 +1,9 @@
+[package]
+name = "hl_btl_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_btl_lib = { path = "../lib_btl" }
+tikv-jemallocator = "=0.6.0"

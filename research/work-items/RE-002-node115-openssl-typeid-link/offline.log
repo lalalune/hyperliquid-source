@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+3.14.8 (main, Oct  3 2026, 01:04:31) [Clang 22.1.3 ] 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Existing post-ThinLTO input
+3d8f110e9ed09d0897d782e59a876f32d0894dbdeed683a9601b4de162e8cc2d linked-code.bin
+997e08a95b11e6c00026199a509d9ced541c37e49d9d17eb9dbd03878a88260f linked-text.bin
+c58ab131460504b3c4bbde3cd8ee18589c86aadd99941bd07d971629258d9d58 linked-comparison.json
+Separate locked build
+   Compiling native-tls v0.2.14
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling log v0.4.28
+   Compiling openssl-probe v0.1.6
+   Compiling tikv-jemallocator v0.6.0
+   Compiling tlsprobe v0.0.0
+    Finished `release` profile [optimized] target(s) in 2m 23s
+Prior OpenSSL replay
+a23283260ab1bec0edc5bc16481d90c367bb3d0589b632a223e978afb30a303c linked-code.bin
+dcea5957415f10334abd35c05acaae2997b899024ff09cb57775c6b535f5b8a2 linked-text.bin
+d843d356f34722946d38ada27f53e9eb8a234a5e6ff3574f762c79621fb73a7b linked-comparison.json
+Disjoint TypeId replay
+3d8f110e9ed09d0897d782e59a876f32d0894dbdeed683a9601b4de162e8cc2d linked-code.bin
+997e08a95b11e6c00026199a509d9ced541c37e49d9d17eb9dbd03878a88260f linked-text.bin
+c58ab131460504b3c4bbde3cd8ee18589c86aadd99941bd07d971629258d9d58 linked-comparison.json

@@ -71,3 +71,55 @@ def test_holder_end_to_end():
                    ("call_destroy_helper", DESTROY_HELPER),
                    ("decrement_atomic", 2),
                    ("reset_end_to_begin",)]
+
+
+def test_counts_read_at_native_width():
+    sentinel_ops = [("zero_count",), ("call_vtable_slot_0x10",),
+                    ("call_vtable_slot_0x18",)]
+    # control+0x08 is a qword for the sentinel compare
+    # (cmp %r12,%rax at 0x5d5aa3e / 0x5d5aac1).
+    assert release_control(0x100000001 + (1 << 64), True) == sentinel_ops
+    assert release_control(0x100000001 - (1 << 64), False) == sentinel_ops
+    # The decrement and destroy check read only the low dword
+    # (mov 0x8(%rbx),%eax; cmp $0x1,%eax at 0x5d5aa00..0x5d5aa0c,
+    # lock xadd %eax at 0x5d5aa58): a low dword of 1 destroys
+    # whatever the high dword holds, except the sentinel itself.
+    assert release_control((2 << 32) | 1, True) == [
+        ("decrement_plain", (2 << 32) | 1),
+        ("call_destroy_helper", DESTROY_HELPER)]
+    assert release_control((2 << 32) | 1, False) == [
+        ("decrement_atomic", (2 << 32) | 1),
+        ("call_destroy_helper", DESTROY_HELPER)]
+    assert release_control(1 + (1 << 64), True) == [
+        ("decrement_plain", 1),
+        ("call_destroy_helper", DESTROY_HELPER)]
+    assert release_control(2 + (1 << 64), True) == [
+        ("decrement_plain", 2)]
+    assert release_control(1 << 32, True) == [
+        ("decrement_plain", 1 << 32)]
+    # holder+0x00 is a qword count (mov (%rdi),%rax at 0x5d5a9ef,
+    # sub $0x1,%rax at 0x5d5aa17).
+    assert release_counted_array(1 << 64, [], True) == ([], 0)
+    assert release_counted_array(-(1 << 64), [], True) == ([], 0)
+    ops, final = release_counted_array((1 << 64) + 2, [5, 1], True)
+    assert final == 0
+    assert ops == [("decrement_plain", 1),
+                   ("call_destroy_helper", DESTROY_HELPER),
+                   ("decrement_plain", 5)]
+
+def test_flag_byte_and_count_exactness():
+    # The flag is one byte: 256 reads zero (atomic), 257 nonzero.
+    assert release_control(5, 256) == [("decrement_atomic", 5)]
+    assert release_control(5, 257) == [("decrement_plain", 5)]
+    # Null control leaves the flag unread.
+    assert release_control(None, "unread") == [("skip_null",)]
+    # Bool counts must not alias 1 / a one-element array.
+    for fn in (lambda: release_control(True, True),
+               lambda: release_counted_array(True, [5], True),
+               lambda: release_control(5, 1.5)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact field not refused")

@@ -1,0 +1,27 @@
+Linux x86-64 node #115 static replay
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+Rebuild with --registry <725a13736:research/byte-windows.json> --rsc <existing build root> --deps <collections release/deps>
+Compiler verification 439 objects 3221 complete sections
+e2faf617473b7ba23ee5339b7050ef7941ccf11a9c6e48ac0aae4b1a12d95810 bindings.json
+191d0ef33c66952d1e426e69d1ee39b82cef310195e5be96d28341aac3df669e linked-code.bin
+c365a41b8c3b00783de54e1d5591dd29561bd99829fd6242ec25267245b6cd0d linked-comparison.json
+01821179c786c0b4ce72533943d62618a0c64f7d621a6ef80de67b89bd9710bc external-symbols.json
+6929b75d0d692499688fabee95c68307bfd2863053812d0117818d0db3498d0e previous.json
+{'after': 1165507, 'before': 1133406, 'bytes': 1185047, 'exact': 121, 'exact_bytes': 63585, 'functions': 1070, 'placed': 8187, 'unresolved': 5215}
+Fresh locked offline builds, same flags as sysroot-residual-census/build.sh
+Harness  objects  functions  identical-external-fields  identical-object-hashes  identical-member-records
+rsc_c_qp1 3 128 True 3 3
+rsc3_dynbox_b 9 108 True 9 9
+rsc4_btbulk_a 6 115 True 6 6
+python3 -B -m pytest --tb=short -q tests/test_sysroot_{import_placements,residual_census}_115.py
+............                                                             [100%]
+12 passed in 4.92s

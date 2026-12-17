@@ -1,5 +1,8 @@
 //! Selected funding read-then-reset handoff from node #115.
 //! Rows are a logical projection; native allocation/tree shapes are premises.
+mod producer;
+pub use producer::{CollectedPremium, SampleInterval};
+
 use node115_funding_rate::{Config, rate};
 use std::collections::BTreeMap;
 

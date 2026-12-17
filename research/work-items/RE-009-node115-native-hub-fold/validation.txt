@@ -1,0 +1,119 @@
+RUSTFLAGS='-C save-temps' TMPDIR=/dev/shm ROCKSDB_STATIC=1 SNAPPY_STATIC=1
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  libsnappy.a
+db9789a5a61781a1943d06c9fa53f3ea1b0bb81d9f86bd85e5da3f7128ba3c93  src/node115-db/rocksdb-checkpoint/lib.rs
+4012e3fc83e067cddeaeba69d1361291c13de94367c60a829bb8bd6cc3e9c388  src/node115-db/rocksdb-checkpoint/hub.rs
+8fcf4470c212a1cc24d77f7a6d27d65fe9c8d91666f9a535a56acc3e4a718cb0  src/node115-db/rocksdb-checkpoint/owned.rs
+59908e5a59ba170f401a63631529009416f553b68c1aaab652928cda7833777b  src/node115-db/src/owned_db_home/directory.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+bash research/work-items/RE-009-node115-native-hub-fold/check.sh work/storage115/j
+    Finished `release` profile [optimized] target(s) in 0.21s
+local-hub-fold
+[EvmState] retained one lease per handle, last release and zero-cache reopen passed
+[Exchange, Rpc] retained one lease per handle, last release and zero-cache reopen passed
+Second open failed after Exchange creation. Both leases and the native lock were released. Parent failure released EVM.
+native-hub-fold
+[EvmState] retained one lease per handle, last release and zero-cache reopen passed
+[Exchange, Rpc] retained one lease per handle, last release and zero-cache reopen passed
+Second open failed after Exchange creation. Both leases and the native lock were released. Parent failure released EVM.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+local-hub-fold 0x38b3ad0 hub 582 1212 different size
+local-hub-fold 0x37befd0 fold 335 335 309
+local-hub-fold 0x4524660 open 1145 1147 different size
+local-hub-fold 0x38fbf60 ArcInner 350 351 different size
+local-hub-fold 0x4e33ef0 hub 602 949 different size
+local-hub-fold 0x5165970 core collection 369 370 different size
+local-hub-fold 0x543e5b0 fold 451 451 428
+local-hub-fold 0x57c6530 open 1150 2948 different size
+local-hub-fold 0x563bed0 ArcInner 350 351 different size
+native-hub-fold 0x38b3ad0 hub 582 1212 different size
+native-hub-fold 0x37befd0 fold 336 335 different size
+native-hub-fold 0x4524660 open 1143 1147 different size
+native-hub-fold 0x38fbf60 ArcInner 351 351 283
+native-hub-fold 0x3d92480 options 161 161 133
+native-hub-fold 0x3d81c20 optional block options 31 31 27
+native-hub-fold 0x38fe120 options vector 172 172 150
+native-hub-fold 0x38f8cd0 families 255 965 different size
+native-hub-fold 0x4e33ef0 hub 602 949 different size
+native-hub-fold 0x5165970 core collection 369 370 different size
+native-hub-fold 0x543e5b0 fold 452 451 different size
+native-hub-fold 0x57c6530 open 1148 2948 different size
+native-hub-fold 0x563bed0 ArcInner 351 351 296
+native-hub-fold 0x5b21a70 options 161 161 139
+native-hub-fold 0x5b09f60 optional block options 31 31 28
+native-hub-fold 0x5640d20 options vector 172 172 154
+native-hub-fold 0x52474b0 families 255 255 239
+82 redirects passed masking and failed destination checks
+20 complete FDEs, 128 changed instructions or entries rejected
+949ae0026a6929ce0fb76ef5875e5ea3582daa8c420b890ff237eeadbc0756c7  ./work/storage115/j/release/local-hub-fold
+125650f821a43cf90b30df7d5393a6f37ab741861b76d892d8b451df7ec7a064  ./work/storage115/j/release/native-hub-fold
+bash research/work-items/RE-009-node115-native-hub-fold/check.sh work/storage115/k
+    Finished `release` profile [optimized] target(s) in 0.04s
+local-hub-fold
+[EvmState] retained one lease per handle, last release and zero-cache reopen passed
+[Exchange, Rpc] retained one lease per handle, last release and zero-cache reopen passed
+Second open failed after Exchange creation. Both leases and the native lock were released. Parent failure released EVM.
+native-hub-fold
+[EvmState] retained one lease per handle, last release and zero-cache reopen passed
+[Exchange, Rpc] retained one lease per handle, last release and zero-cache reopen passed
+Second open failed after Exchange creation. Both leases and the native lock were released. Parent failure released EVM.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+local-hub-fold 0x38b3ad0 hub 582 1212 different size
+local-hub-fold 0x37befd0 fold 335 335 309
+local-hub-fold 0x4524660 open 1145 1147 different size
+local-hub-fold 0x38fbf60 ArcInner 350 351 different size
+local-hub-fold 0x4e33ef0 hub 602 949 different size
+local-hub-fold 0x5165970 core collection 369 370 different size
+local-hub-fold 0x543e5b0 fold 451 451 428
+local-hub-fold 0x57c6530 open 1150 2948 different size
+local-hub-fold 0x563bed0 ArcInner 350 351 different size
+native-hub-fold 0x38b3ad0 hub 582 1212 different size
+native-hub-fold 0x37befd0 fold 336 335 different size
+native-hub-fold 0x4524660 open 1143 1147 different size
+native-hub-fold 0x38fbf60 ArcInner 351 351 283
+native-hub-fold 0x3d92480 options 161 161 133
+native-hub-fold 0x3d81c20 optional block options 31 31 27
+native-hub-fold 0x38fe120 options vector 172 172 150
+native-hub-fold 0x38f8cd0 families 255 965 different size
+native-hub-fold 0x4e33ef0 hub 602 949 different size
+native-hub-fold 0x5165970 core collection 369 370 different size
+native-hub-fold 0x543e5b0 fold 452 451 different size
+native-hub-fold 0x57c6530 open 1148 2948 different size
+native-hub-fold 0x563bed0 ArcInner 351 351 296
+native-hub-fold 0x5b21a70 options 161 161 139
+native-hub-fold 0x5b09f60 optional block options 31 31 28
+native-hub-fold 0x5640d20 options vector 172 172 154
+native-hub-fold 0x52474b0 families 255 255 239
+82 redirects passed masking and failed destination checks
+20 complete FDEs, 128 changed instructions or entries rejected
+949ae0026a6929ce0fb76ef5875e5ea3582daa8c420b890ff237eeadbc0756c7  ./work/storage115/k/release/local-hub-fold
+125650f821a43cf90b30df7d5393a6f37ab741861b76d892d8b451df7ec7a064  ./work/storage115/k/release/native-hub-fold
+Comparison file SHA-256 before and after rebinding symbol names
+u d61cd397e4d466f2a84e01d4900a97d52605ba97a9d89361bcdffd834e83bd2e 28931e72f63a73b7864a270ac3bc52e93d7ee7ed78fd72f67ea378ba3c02c642
+ad bb3d8d8db893fc53a90454ac508782a2712ccf204cb3ca86b9ff71f23ec1d5de 07cce2e8382f73c265c8553ab54f4bbe4455ed15b8ab5198dfc172f2fd30cd36
+ai 2523f665e9711f5190f2e4d1a8d5e01178d94c45a89f885f2edcaaf48b8ab2cf 1b5d9c13598335c9f273215124efeeba7250818dcd0259b9b4eb3576e4f9b355
+after21-j-RE-009-node115-db-hub-ownership.log
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 verified constructors and release paths
+after21-j-RE-009-node115-owned-evm-restore.log
+0x37be6f0 20 20 16
+after21-j-RE-009-node115-owned-native-open.log
+24 complete FDEs decoded
+after21-j-RE-009-node115-rocksdb-checkpoint-properties.log
+31 complete FDE decodes verified
+after21-k-RE-009-node115-db-hub-ownership.log
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 verified constructors and release paths
+after21-k-RE-009-node115-owned-evm-restore.log
+0x37be6f0 20 20 16
+after21-k-RE-009-node115-owned-native-open.log
+24 complete FDEs decoded
+after21-k-RE-009-node115-rocksdb-checkpoint-properties.log
+31 complete FDE decodes verified

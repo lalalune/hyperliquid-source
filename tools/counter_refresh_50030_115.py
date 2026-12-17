@@ -23,12 +23,31 @@ KNOWN_PRODUCER = 0x5D4D490
 KNOWN_HANDLER = 0x5D48960
 
 
+def _exact(value, name):
+    # Native byte/qword reads: refuse bool and int subclasses alike,
+    # so a subclass cannot alias a selector flag, a vtable-slot
+    # identity, or a stored qword through its own __and__/__eq__.
+    if type(value) is not int:
+        raise ValueError("%s must be an integer" % name)
+    return value
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK
+
+
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
-    if slot_c8 != KNOWN_HANDLER:
+    if _qword(slot_c8, "slot_c8") != KNOWN_HANDLER:
+        # Direct-call arm: the waiter byte is never read.
         ops.append(("handler", "direct_call"))
         return counter, "handler_call", ops
-    if waiter_byte <= 2:
+    # waiter_byte is the byte at waiter + 0x20, read only here.
+    if _byte(waiter_byte, "waiter_byte") <= 2:
         return counter, "return", ops
     ops.append(("handler", "tail_dispatch"))
     return counter, "tail_dispatch", ops
@@ -39,25 +58,39 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
     """Run the 0x5d50030 behaviour; return (counter, exit, ops)."""
     ops = []
     if counter is None:
+        flag21 = _byte(flag21, "flag21")
         # Null-counter path: phase A skipped; slot 0x98 still called
         # when flag21 is set, but its adjusted result is unconsumed.
         if flag21 == 0:
             return None, "return", ops
-        ops.append(("producer_null_path",
-                    (producer_value - sub38) & MASK, "computed_unconsumed"))
+        # 0x5d50121 saves the handler before the direct call through
+        # +0x98 at 0x5d5012b. This arm never tests the producer identity.
+        slot_c8 = _qword(slot_c8, "slot_c8")
+        _qword(slot98, "slot98")
+        adjusted = (_exact(producer_value, "producer_value")
+                    - _exact(sub38, "sub38")) & MASK
+        ops.append(("producer_null_path", adjusted, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
-    if slot98 == KNOWN_PRODUCER:
+    flag20 = _byte(flag20, "flag20")
+    if _qword(slot98, "slot98") == KNOWN_PRODUCER:
         ops.append(("producer", "delegate"))
     else:
         ops.append(("producer", "direct"))
+    result = _exact(producer_value, "producer_value")
     if flag20 == 0:
-        counter = (counter + producer_value - sub38) & MASK
-    else:
-        counter = (producer_value - sub38) & MASK
-    if flag22 != 0:
-        counter = (counter - sub28) & MASK
+        flag21 = _byte(flag21, "flag21")
+        result += _exact(counter, "counter")
+    counter = (result - _exact(sub38, "sub38")) & MASK
+    flag22 = _byte(flag22, "flag22")
+    if flag20 != 0:
+        flag21 = _byte(flag21, "flag21")
+    # The stores at 0x5d50089 and 0x5d50101 both precede the optional
+    # second store at 0x5d50092, including when sub28 is zero.
     ops.append(("store", counter))
+    if flag22:
+        counter = (counter - _exact(sub28, "sub28")) & MASK
+        ops.append(("store", counter))
     if flag21 == 0:
         return counter, "return", ops
     return _phase_b(counter, ops, slot_c8, waiter_byte)

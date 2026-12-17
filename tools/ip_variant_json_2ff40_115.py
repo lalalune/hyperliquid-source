@@ -48,6 +48,14 @@ appends through ctx[0], mirroring the real signature.
 """
 
 KEY = b"Ip"
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a capacity/length field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 KEY_ADDRESS = 0x93A200
 
 OPEN_BRACE = 0x7B  # '{'
@@ -66,6 +74,7 @@ class Buffer:
     """
 
     def __init__(self, capacity=0, initial=b""):
+        capacity = _qword("capacity", capacity)
         if capacity < len(initial):
             raise ValueError("capacity below initial length")
         self.capacity = capacity
@@ -84,6 +93,8 @@ class Buffer:
         arguments are the pinned constants.
         """
         self.grow_calls.append((edx, ecx, r8d))
+        self.length = _qword("length", self.length)
+        self.capacity = _qword("capacity", self.capacity)
         need = self.length + 1
         if self.capacity < need:
             self.data.extend(b"\x00" * (need - self.capacity))
@@ -98,6 +109,8 @@ class Buffer:
         """
         chunk = bytes(chunk)
         self.append_log.append(chunk)
+        self.length = _qword("length", self.length)
+        self.capacity = _qword("capacity", self.capacity)
         end = self.length + len(chunk)
         if end > self.capacity:
             self.data.extend(b"\x00" * (end - self.capacity))
@@ -106,7 +119,7 @@ class Buffer:
         self.length = end
 
     def bytes(self):
-        return bytes(self.data[: self.length])
+        return bytes(self.data[: _qword("length", self.length)])
 
 
 def _append_inline(buf, byte):
@@ -114,10 +127,12 @@ def _append_inline(buf, byte):
     grow (with the constant arguments) exactly when the buffer is
     full, then write at data[length] without re-testing capacity.
     """
+    buf.length = _qword("length", buf.length)
+    buf.capacity = _qword("capacity", buf.capacity)
     if buf.length == buf.capacity:
         buf.grow(1, 1, 1)
     buf.data[buf.length] = byte
-    buf.length += 1
+    buf.length = (buf.length + 1) & MASK64
 
 
 def write_ip_variant(value, ctx, payload_writer):

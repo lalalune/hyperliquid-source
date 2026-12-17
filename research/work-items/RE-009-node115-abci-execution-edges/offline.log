@@ -1,0 +1,248 @@
+RE-009 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Working tree base 043140db1f03cf49f10d462436a5f385ad28abb3
+$ make doctor (readiness excerpt)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+$ make verify (initial excerpt)
+Verified 6660 evidence-packet manifests and 48368 entries (0 grandfathered rows reference no committed file).
+$ python3 -B research/work-items/RE-009-node115-abci-execution-edges/edges.py --out work/abci-23/fresh --reuse --write
+
+node #115a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+16 open callers (71218 bytes), 2 intermediate lookups, 44 selected call sites
+0x2a8df90 restore_publisher_live_1 81 raw equal 69 outside RELA 69 bound 3
+0x2c7cba0 restore_publisher_live_2 81 raw equal 69 outside RELA 69 bound 3
+0x2aaf8d0 restore_drop_live_1 153 raw equal 141 outside RELA 141 bound 3
+0x2c95b10 restore_drop_live_2 153 raw equal 141 outside RELA 141 bound 3
+0x4468b70 archive_marker 167 raw equal 128 outside RELA 127 bound 10
+0x3915cf0 archive_format_err 58 raw equal 48 outside RELA 46 bound 3
+0x43030c0 archive_error_owned 110 raw equal 96 outside RELA 94 bound 4
+0x4303130 archive_error_static 51 raw equal 46 outside RELA 43 bound 2
+0x5951260 visor_error_drop 8 raw equal 8 outside RELA 8 bound 0
+0x5942b40 replay_visor_state_write 186 raw equal 156 outside RELA 150 bound 9
+0x5a4f110 replay_root_drop 48 raw equal 42 outside RELA 40 bound 2
+0x2e02160 live_root_drop 59 raw equal 51 outside RELA 51 bound 2
+0x37c8560 signer_tree_iter_next 540 raw equal 524 outside RELA 524 bound 4
+0x150bfd0 apply_depth_key 17 raw equal 11 outside RELA 10 bound 1
+0x150d9b0 apply_depth_exit 24 raw equal 18 outside RELA 17 bound 1
+Rejected altered code and altered destinations, including both TLS displacements.
+compiled.json 7e8493f86cdf4bc885cf69ec3c54971acf8287f0a3482012170816b691d7b83b
+bodies.bin 848196d54185f6f1f7ff235623ccf86058fc785bc813d410ea0073871a6f9169
+$ python3 -B research/work-items/RE-009-node115-abci-execution-edges/edges.py --out work/abci-23/rebuilt
+Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 17.69s
+node #115a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+16 open callers (71218 bytes), 2 intermediate lookups, 44 selected call sites
+0x2a8df90 restore_publisher_live_1 81 raw equal 69 outside RELA 69 bound 3
+0x2c7cba0 restore_publisher_live_2 81 raw equal 69 outside RELA 69 bound 3
+0x2aaf8d0 restore_drop_live_1 153 raw equal 141 outside RELA 141 bound 3
+0x2c95b10 restore_drop_live_2 153 raw equal 141 outside RELA 141 bound 3
+0x4468b70 archive_marker 167 raw equal 128 outside RELA 127 bound 10
+0x3915cf0 archive_format_err 58 raw equal 48 outside RELA 46 bound 3
+0x43030c0 archive_error_owned 110 raw equal 96 outside RELA 94 bound 4
+0x4303130 archive_error_static 51 raw equal 46 outside RELA 43 bound 2
+0x5951260 visor_error_drop 8 raw equal 8 outside RELA 8 bound 0
+0x5942b40 replay_visor_state_write 186 raw equal 156 outside RELA 150 bound 9
+0x5a4f110 replay_root_drop 48 raw equal 42 outside RELA 40 bound 2
+0x2e02160 live_root_drop 59 raw equal 51 outside RELA 51 bound 2
+0x37c8560 signer_tree_iter_next 540 raw equal 524 outside RELA 524 bound 4
+0x150bfd0 apply_depth_key 17 raw equal 11 outside RELA 10 bound 1
+0x150d9b0 apply_depth_exit 24 raw equal 18 outside RELA 17 bound 1
+Rejected altered code and altered destinations, including both TLS displacements.
+compiled.json 7e8493f86cdf4bc885cf69ec3c54971acf8287f0a3482012170816b691d7b83b
+bodies.bin 848196d54185f6f1f7ff235623ccf86058fc785bc813d410ea0073871a6f9169
+$ python3 -B research/work-items/RE-009-node115-abci-execution-edges/signers.py --out work/abci-23/fresh --reuse --write
+
+node #115a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected changed signer comparison.
+0x3c3d240 573 573 different instructions 25cd3ff8520672935c535c3e637aad3829070ebfa3929f53e9c7ec1d7b79d184
+0x3c3a3f0 770 770 different instructions ca86929f35d38cf2e86ae95056fec6e3cdadd62040736b7062747369bb6ddd81
+0x37c8560 524 540 extent mismatch f691d0e8ea955ba7b540fb483e0a68a75e3e17f1759729bb180938e874ac4a45
+0x27606d0 1262 1260 extent mismatch c09f0cec3218f47601c260448e29c7735e1dd2424f6f61a9b7a78dc2e638ab5a
+0x2760bc0 1262 1260 extent mismatch 7be22006c9858d3c378e14fd75a6788cdcddbe3cbcc7c4a2584c5cf8b9d726f3
+0x5afa7f0 1491 1491 different instructions 14a827e1f729f3ef9b964d15a1a11fef1b3a5891b63d96aa330373f92b1461f0
+0x5afadd0 1491 1491 different instructions 47b9d4292242c4b2a94c13123820c04d3ab13f9e9efbe2bc198aa9a7ed1d3580
+signers.json 617349db94b22c386442a9048ca1ac17df4a042dbc982674e5271765e3b47ee3
+lookups.bin 79dd8aff182725ac8bad7c4ccf4fbb810b4a4a2b11b02309d0c09d4f40cc163d
+$ python3 -B research/work-items/RE-009-node115-abci-execution-edges/signers.py --out work/abci-23/rebuilt
+
+node #115a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected changed signer comparison.
+0x3c3d240 573 573 different instructions 25cd3ff8520672935c535c3e637aad3829070ebfa3929f53e9c7ec1d7b79d184
+0x3c3a3f0 770 770 different instructions ca86929f35d38cf2e86ae95056fec6e3cdadd62040736b7062747369bb6ddd81
+0x37c8560 524 540 extent mismatch f691d0e8ea955ba7b540fb483e0a68a75e3e17f1759729bb180938e874ac4a45
+0x27606d0 1262 1260 extent mismatch c09f0cec3218f47601c260448e29c7735e1dd2424f6f61a9b7a78dc2e638ab5a
+0x2760bc0 1262 1260 extent mismatch 7be22006c9858d3c378e14fd75a6788cdcddbe3cbcc7c4a2584c5cf8b9d726f3
+0x5afa7f0 1491 1491 different instructions 14a827e1f729f3ef9b964d15a1a11fef1b3a5891b63d96aa330373f92b1461f0
+0x5afadd0 1491 1491 different instructions 47b9d4292242c4b2a94c13123820c04d3ab13f9e9efbe2bc198aa9a7ed1d3580
+signers.json 617349db94b22c386442a9048ca1ac17df4a042dbc982674e5271765e3b47ee3
+lookups.bin 79dd8aff182725ac8bad7c4ccf4fbb810b4a4a2b11b02309d0c09d4f40cc163d
+$ python3 -B research/work-items/RE-009-node115-abci-execution-edges/edges.py --out work/abci-23/rebuilt --reuse (final range checks)
+Rejected altered code and altered destinations, including both TLS displacements.
+compiled.json 7e8493f86cdf4bc885cf69ec3c54971acf8287f0a3482012170816b691d7b83b
+bodies.bin 848196d54185f6f1f7ff235623ccf86058fc785bc813d410ea0073871a6f9169
+Registry additions (overlapping entries left unchanged)
+Before [(5398, 2010422), (63910, 24636545), (145, 42100)]
+Added node115-fp-abci-restore-publisher-live-1-2a8df90 81
+Added node115-fp-abci-restore-publisher-live-2-2c7cba0 81
+Added node115-abci-restore-drop-live-1-2aaf8d0 153
+Added node115-abci-restore-drop-live-2-2c95b10 153
+Added node115-fp-abci-archive-marker-4468b70 167
+Added node115-abci-archive-format-err-3915cf0 58
+Existing node115-anyhow-storage-scan-43030c0
+Existing node115-vendored-crates-storage-savep-4303130
+Existing node115-foundation-cache-path-5951260
+Added node115-fp-abci-replay-visor-state-write-5942b40 186
+Added node115-abci-replay-root-drop-5a4f110 48
+Added node115-abci-live-root-drop-2e02160 59
+Added node115-abci-signer-tree-iter-next-37c8560 540
+Added node115-abci-apply-depth-key-150bfd0 17
+Added node115-fp-abci-apply-depth-exit-150d9b0 24
+After [(5403, 2010961), (63917, 24637573), (150, 42639)]
+Updated pinned totals test_first_party_byte_census_115.py
+Updated pinned totals test_node115_catalogue.py
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ PYTHONPATH=tests python3 -B -m unittest -v test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party test_first_party_byte_census_115 test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_local_exec_tls_displacements_in_generated_name (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_local_exec_tls_displacements_in_generated_name) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_panic_cleanup_tls_pair_in_supervised_thread (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_panic_cleanup_tls_pair_in_supervised_thread) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 16.237s
+
+OK
+$ make -k verify catalogue-check reproduce
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6670 evidence-packet manifests and 48498 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ CARGO_NET_OFFLINE=true PYTHONDONTWRITEBYTECODE=1 timeout --signal=INT --kill-after=45s 600s make test (last file excerpt)
+[53/1876] test_abci_step_observer_logdir_115.py
+test_census (test_abci_step_observer_logdir_115.AbciStepObserverLogdirTests.test_census) ... ok
+test_committed_packet_matches (test_abci_step_observer_logdir_115.AbciStepObserverLogdirTests.test_committed_packet_matches) ... ok
+test_data_template_rejected (test_abci_step_observer_logdir_115.AbciStepObserverLogdirTests.test_data_template_rejected) ... ok
+test_hourly_byte_rejected (test_abci_step_observer_logdir_115.AbciStepObserverLogdirTests.test_hourly_byte_rejected) ... ok
+test_observer_copy_length_rejected (test_abci_step_observer_logdir_115.AbciStepObserverLogdirTests.test_observer_copy_length_rejected) ... ok
+
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130
+timeout exit 124
+Scoped Rust log excerpts. Cargo offline, rustc and rustdoc 1.95.0.
+rustdoc 1.95.0 (59807616e 2026-04-14)
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 58s
+test engine::archive_marker::tests::marker_errors_do_not_skip_later_members_or_normalize_the_path ... ok
+test engine::block_depth::tests::each_operation_saturates_independently ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test panic_releases_only_the_entered_scope ... ok
+test nested_blocks_share_depth_only_on_the_same_thread ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 55.22s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.91s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --locked --offline --release --manifest-path src/node115-abci/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 48.48s
+test engine::archive_marker::tests::marker_errors_do_not_skip_later_members_or_normalize_the_path ... ok
+test engine::block_depth::tests::each_operation_saturates_independently ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test panic_releases_only_the_entered_scope ... ok
+test nested_blocks_share_depth_only_on_the_same_thread ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.69s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo clippy --locked --offline --no-deps --all-targets --manifest-path src/node115-abci/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.27s
+$ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check research/work-items/RE-009-node115-abci-execution-edges/*.rs src/node115-abci/src/engine/{archive_marker,block_depth}.rs src/node115-abci/tests/block_depth.rs
+c22f4fbdd804f73c0ee0609ca5725b4b218a3c6ca1c462590a1b240b4c22b19e src/node115-abci/src/engine/block_depth.rs
+7af90aa401d8f8849f9d956e85b16bb5bcbf88c36aa21bb06c4c44b4f8fc1f90 src/node115-abci/src/engine/archive_marker.rs
+c1e787a1037cb0c0f707e2a864e3a872fddb3f9a726789c2d47033376fa13558 src/node115-abci/tests/block_depth.rs

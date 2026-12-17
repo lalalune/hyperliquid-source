@@ -53,6 +53,13 @@ BASE_PER_SLICE = 0x38
 SSO_ENTRY = 0x37
 HEAP_FIXED = 0x28
 SSO_CAPACITY = 15
+MASK64 = (1 << 64) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 class Entry:
@@ -61,7 +68,7 @@ class Entry:
     def __init__(self, sso, capacity=0):
         self.sso = bool(sso)
         if not self.sso:
-            if not isinstance(capacity, int) or capacity < 0:
+            if type(capacity) is not int or capacity < 0:
                 raise ValueError("heap capacity must be a non-negative int")
             self.capacity = capacity
         else:
@@ -72,7 +79,14 @@ class Entry:
     def contribution(self):
         if self.sso:
             return SSO_ENTRY
-        return self.capacity + HEAP_FIXED
+        # mov 0x30(%rdi),%rax / lea 0x28(%rbx,%rax,1),%rbx at
+        # 0x5d52612/0x5d52616: the capacity is a qword and the
+        # accumulator addition wraps mod 2**64.
+        # Re-read exact: a capacity mutated after construction
+        # must not alias 1 through a bool/float spelling. The SSO
+        # arm above never reads capacity at all.
+        return ((_exact(self.capacity, "capacity") + HEAP_FIXED)
+                & MASK64)
 
 
 class Slice:
@@ -99,7 +113,9 @@ def oldest_slice_sum(history):
         return BASE_PER_SLICE
     total = BASE_PER_SLICE
     for entry in history.slices[0].entries:
-        total += entry.contribution()
+        # add $0x37,%rbx (0x5d5263d) and the heap lea above both
+        # accumulate in the qword %rbx, wrapping mod 2**64.
+        total = (total + entry.contribution()) & MASK64
     return total
 
 
@@ -108,7 +124,9 @@ def stats_history_size(history):
     count = history.slice_count
     if count == 0:
         return EMPTY_RESULT
-    return count * oldest_slice_sum(history)
+    # mov %rbp,%rax / imul %rbx,%rax at 0x5d52628/0x5d5262b:
+    # the slice-count product is a qword and wraps mod 2**64.
+    return ((count & MASK64) * oldest_slice_sum(history)) & MASK64
 
 
 def pre_gc_log_line(history):
@@ -127,6 +145,8 @@ def trim_history(history, limit):
     """Mirror the consumer: Pre-GC log, erase oldest slices while
     the estimate exceeds limit and slices remain, Post-GC log.
     Returns the two log lines; history is mutated in place."""
+    # The limit is a qword bound: validate before logging/erasing.
+    limit = _exact(limit, "limit")
     lines = [pre_gc_log_line(history)]
     while history.slices and stats_history_size(history) > limit:
         history.slices.pop(0)

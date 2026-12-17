@@ -79,6 +79,81 @@ class RecordCopyTest(unittest.TestCase):
         new_id = clone_string("abc", tracker)
         self.assertEqual(tracker["strings"][new_id], "abc")
 
+    def test_clone_id_fresh_with_noncontiguous_tracker(self):
+        # Seeded tracker whose only id is alloc1: len() == 1, so a
+        # len-derived id would alias the source allocation itself.
+        tracker = {"strings": {"alloc1": "hello"}, "freed": set()}
+        src = {"field32": 1, "field16": 2, "pad": "P", "text": "alloc1"}
+        dest = {"field32": 0, "field16": 0, "pad": "P", "text": None}
+        copy_record(dest, src, tracker)
+        self.assertNotEqual(dest["text"], "alloc1")
+        self.assertEqual(tracker["strings"]["alloc1"], "hello")
+        self.assertEqual(tracker["strings"][dest["text"]], "hello")
+        self.assertEqual(len(tracker["strings"]), 2)
+
+    def test_copy_reads_fields_at_native_width(self):
+        # The u32 at +0x00 moves through %eax and the u16 at +0x04
+        # through %ax, so bits above the field width are dropped.
+        tracker = new_tracker()
+        src = {"field32": 0x100000005, "field16": 0x10001,
+               "pad": "AB", "text": None}
+        dest = {"field32": 0, "field16": 0, "pad": "ZZ", "text": None}
+        copy_record(dest, src, tracker)
+        self.assertEqual(dest["field32"], 5)
+        self.assertEqual(dest["field16"], 1)
+        self.assertEqual(dest["pad"], "ZZ")  # +0x06..+0x07 untouched
+
+        src = {"field32": -1, "field16": -1, "pad": "AB", "text": None}
+        dest = {"field32": 0, "field16": 0, "pad": "ZZ", "text": None}
+        copy_record(dest, src, tracker)
+        self.assertEqual(dest["field32"], 0xFFFFFFFF)
+        self.assertEqual(dest["field16"], 0xFFFF)
+
+    def test_scalar_fields_must_be_exact_integers(self):
+        # bool/non-integer fields must not alias the u32/u16 native
+        # operands, and rejection leaves the destination (including
+        # its old string pointer) completely untouched.
+        for field in ("field32", "field16"):
+            for bad in (True, 1.0, "1"):
+                tracker = new_tracker()
+                old_id = alloc(tracker, "old")
+                src = {"field32": 5, "field16": 6,
+                       "pad": "AB", "text": None}
+                src[field] = bad
+                dest = {"field32": 7, "field16": 9,
+                        "pad": "ZZ", "text": old_id}
+                with self.assertRaises(ValueError):
+                    copy_record(dest, src, tracker)
+                self.assertEqual(dest, {"field32": 7, "field16": 9,
+                                        "pad": "ZZ", "text": old_id})
+                self.assertEqual(tracker["strings"], {old_id: "old"})
+
+    def test_bad_source_text_leaves_destination_untouched(self):
+        for strings, src_text in (({}, "alloc9"),
+                                  ({"alloc0": 123}, "alloc0"),
+                                  ({"alloc0": "new"}, ["alloc0"])):
+            tracker = {"strings": dict(strings), "freed": set()}
+            old_id = alloc(tracker, "old")
+            src = {"field32": 5, "field16": 6,
+                   "pad": "AB", "text": src_text}
+            dest = {"field32": 7, "field16": 9,
+                    "pad": "ZZ", "text": old_id}
+            with self.assertRaises(ValueError):
+                copy_record(dest, src, tracker)
+            self.assertEqual(dest, {"field32": 7, "field16": 9,
+                                    "pad": "ZZ", "text": old_id})
+            self.assertEqual(tracker["freed"], set())
+
+    def test_self_copy_drops_text_without_clone(self):
+        tracker = new_tracker()
+        src_id = alloc(tracker, "hello")
+        record = {"field32": 5, "field16": 6,
+                  "pad": "AB", "text": src_id}
+        out = copy_record(record, record, tracker)
+        self.assertIsNone(record["text"])
+        self.assertEqual(out, {"dropped_old": src_id, "freed": []})
+        self.assertEqual(tracker["strings"], {src_id: "hello"})
+
     def test_null_guards(self):
         tracker = new_tracker()
         src = {"field32": 0, "field16": 0, "pad": "P", "text": None}

@@ -138,12 +138,43 @@ INT64_MIN = -(1 << 63)
 INT64_MAX = (1 << 63) - 1
 
 
+def _c_string(text):
+    """The part of `text` a C ``%s`` conversion reads: up to the NUL.
+
+    The formatter passes the label as a char* to __snprintf_chk, so a
+    label containing an embedded NUL ends there; the bytes after it are
+    not part of the string the binary formats, and must not lengthen
+    the row either. (The header formatter model already reads its
+    name/label/display strings this way.)
+    """
+    if type(text) is not str:
+        raise ValueError("label must be a string")
+    return text.split("\x00", 1)[0]
+
+
+def _double(value, name="value"):
+    # A native double field: bool never aliases 1.0.
+    if type(value) not in (int, float):
+        raise ValueError("%s must be a number" % name)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is out of double range" % name)
+
+
+def _exact(value, name, mask=(1 << 64) - 1):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def cvttsd2si(value):
     """Truncate a double to a signed 64-bit long, as cvttsd2si does.
 
     NaN, infinities and out-of-range values yield INT64_MIN (the
     instruction's indefinite value).
     """
+    value = _double(value)
     if math.isnan(value) or math.isinf(value):
         return INT64_MIN
     if value >= 2.0 ** 63 or value < -2.0 ** 63:
@@ -156,6 +187,7 @@ def cvttsd2si32(value):
     32-bit register does (the form the formatter uses for keys 1, 2
     and 16).  NaN, infinities and out-of-range values yield INT32_MIN.
     """
+    value = _double(value)
     if math.isnan(value) or math.isinf(value):
         return -(1 << 31)
     if value >= 2.0 ** 31 or value < -2.0 ** 31:
@@ -165,8 +197,12 @@ def cvttsd2si32(value):
 
 def trunc_div(n, d):
     """Truncating signed division, as the magic-multiply sequences do."""
-    q = abs(n) // d
-    return q if n >= 0 else -q
+    if type(n) is not int or type(d) is not int:
+        raise ValueError("division operands must be exact integers")
+    if d == 0:
+        raise ValueError("division by zero")
+    q = abs(n) // abs(d)
+    return -q if (n < 0) != (d < 0) else q
 
 
 def int_format(n):
@@ -176,6 +212,10 @@ def int_format(n):
     absolute value stays INT64_MIN (negative), which is <= 9999 signed,
     so it takes the plain "%li" path.
     """
+    # The formatter argument is a signed 64-bit long.
+    n = _exact(n, "integer value")
+    if n >= (1 << 63):
+        n -= 1 << 64
     a = n if n >= 0 else (-n if n != INT64_MIN else INT64_MIN)
     if a <= 9999:
         return "%d" % n
@@ -199,6 +239,7 @@ def u64_of_double(value):
     (INT64_MIN -> 2**63) and value >= 2**64 (the subtract path yields
     0 after the bit flip).
     """
+    value = _double(value)
     if math.isnan(value):
         return 1 << 63
     if value >= 2.0 ** 63:
@@ -215,7 +256,7 @@ def human_size(u):
     multiplied by 1/1024 until below 1024.0; the TB arm has no further
     check, so an enormous value still prints with TB.
     """
-    value = float(u)
+    value = float(_exact(u, "byte count"))
     for unit in ("KB", "MB", "GB"):
         value *= 1.0 / 1024.0
         if value < 1024.0:
@@ -231,6 +272,21 @@ def format_double(value, width, prec):
     C does; only NaN needs care: C prints "-nan" when the sign bit is
     set and "nan" otherwise, while Python prints "nan" for both.
     """
+    value = _double(value)
+    # printf width/precision are signed ints: sign-extend the
+    # dword, so -1 width left-justifies and negative precision is
+    # treated as omitted (6 for %f), instead of requesting a
+    # ~4-billion-wide field. Absurd magnitudes refuse outright.
+    width = _exact(width, "width", 0xFFFFFFFF)
+    prec = _exact(prec, "precision", 0xFFFFFFFF)
+    if width >= (1 << 31):
+        width -= 1 << 32
+    if prec >= (1 << 31):
+        prec -= 1 << 32
+    if prec < 0:
+        prec = 6
+    if abs(width) > MAXLEN or prec > MAXLEN:
+        raise ValueError("width/precision out of range")
     if math.isnan(value):
         negative = struct.pack("<d", value)[7] & 0x80
         body = "-nan" if negative else "nan"
@@ -238,23 +294,25 @@ def format_double(value, width, prec):
     return "%*.*f" % (width, prec, value)
 
 
-def format_row(label, metrics):
+def format_row_bytes(label, metrics):
     """Format one data row for the given label and metric map.
 
     metrics maps keys 1..21 to doubles (the map<int, double> the
     formatter reads).  A missing key raises KeyError, matching the
-    binary's __throw_out_of_range("map::at").  The return is the row
-    string as the formatter's __snprintf_chk call writes it, including
-    the 2000-byte budget (a row longer than 1999 characters is cut).
+    binary's __throw_out_of_range("map::at"). The formatter measures
+    both field widths and the 1999-byte payload limit in bytes.
     """
     def at(key):
-        if key not in metrics:
-            raise KeyError("map::at: missing metric key %d" % key)
-        return metrics[key]
+        # map<int, double> keys are exact ints: a bool/float key
+        # in the dict never aliases the int key being read.
+        for stored, value in metrics.items():
+            if type(stored) is int and stored == key:
+                return _double(value, "metric %d" % key)
+        raise KeyError("map::at: missing metric key %d" % key)
 
     # Values in format order: label, ints 1-2, size string 3,
     # doubles 4..15, int 16, double 17, int strings 18-19, doubles 20-21.
-    values = [label,
+    values = [_c_string(label),
               cvttsd2si32(at(1)), cvttsd2si32(at(2)),
               human_size(u64_of_double(at(3)))]
     for key, _w, _p in DOUBLE_COLUMNS[:12]:
@@ -271,20 +329,22 @@ def format_row(label, metrics):
     vi = 0
     for conv, lit in parts:
         if lit:
-            out.append(lit)
+            out.append(lit.encode("ascii"))
             continue
         spec = "%" + conv
         value = values[vi]
         vi += 1
         if conv.endswith("f"):
             width, prec = conv[:-1].split(".")
-            out.append(format_double(value, int(width), int(prec)))
+            out.append(format_double(value, int(width), int(prec)).encode("ascii"))
+        elif conv.endswith("s"):
+            out.append(spec.encode("ascii") % value.encode("utf-8"))
         else:
-            out.append(spec % value)
+            out.append(spec.encode("ascii") % value)
     assert vi == len(values), (vi, len(values))
-    return "".join(out)[:MAXLEN - 1]
+    return b"".join(out)[:MAXLEN - 1]
 
 
-def format_row_bytes(label, metrics):
-    """format_row as UTF-8 bytes, as written into the caller's buffer."""
-    return format_row(label, metrics).encode("utf-8")
+def format_row(label, metrics):
+    """Text view. Use surrogateescape to preserve a split final UTF-8 sequence."""
+    return format_row_bytes(label, metrics).decode("utf-8", "surrogateescape")

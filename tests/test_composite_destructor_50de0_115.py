@@ -143,8 +143,8 @@ def main():
 
     # Input guards: bad kinds, negative counts, wrong types,
     # and walks past a provided chunk all raise.
-    expect_raises(lambda: Element("bad", ("heap", "p", -1)),
-                  "negative heap capacity rejected")
+    expect_raises(lambda: Element("bad", ("heap", "p", True)),
+                  "bool heap capacity rejected")
     expect_raises(lambda: Element("bad", ("other", "p", None)),
                   "unknown string kind rejected")
     expect_raises(lambda: Element("bad", ("heap", "p", 1),
@@ -152,8 +152,8 @@ def main():
                   "non-integer slot rejected")
     expect_raises(lambda: CompositeObject("bad", ptr_first=[42]),
                   "non-string pointer token rejected")
-    expect_raises(lambda: CompositeObject("bad", elem_first_count=-1),
-                  "negative first count rejected")
+    expect_raises(lambda: CompositeObject("bad", elem_first_count=True),
+                  "bool first count rejected")
     expect_raises(lambda: destroy_composite(CompositeObject(
         "bad", elem_first=[Element("x", ("inline", "s", None))],
         elem_first_count=1, elem_second=[
@@ -165,6 +165,102 @@ def main():
         "pointer walk past second chunk rejected")
     expect_raises(lambda: destroy_composite("not-an-object"),
                   "non-object input rejected")
+
+    # Native width: counts, capacities and the sentinel slot are
+    # qwords, so wide spellings wrap instead of rejecting.
+    elem = Element("w", ("heap", "pw", (1 << 64) + 7),
+                   [("o1", (1 << 64) + SENTINEL_SLOT)])
+    events = destroy_composite(CompositeObject(
+        "wide", elem_first=[elem],
+        elem_first_count=(1 << 64) + 1,
+        ptr_first=["r0"], ptr_first_count=(1 << 64) + 1))
+    check(("delete_string", "pw", 8) in events,
+          "wide capacity frees 8")
+    check(not [e for e in events if e[0] == "virtual_call"],
+          "wide sentinel slot skipped")
+    check(("destroy", "r0") in events, "wide ptr count reads as 1")
+    elem = Element("n", ("heap", "pn", -1))
+    events = destroy_composite(CompositeObject(
+        "neg", elem_first=[elem], elem_first_count=1))
+    check(("delete_string", "pn", 0) in events,
+          "capacity -1 frees 0")
+
+    # Phase 3 symmetric branch: wide/negative second-chunk
+    # capacities wrap the same way as phase 2.
+    second = [Element("w2", ("heap", "pw2", (1 << 64) + 9)),
+              Element("n2", ("heap", "pn2", -1))]
+    events = destroy_composite(CompositeObject(
+        "wide2", elem_first=[Element("g", ("inline", "pg", None))] * 8,
+        elem_first_count=8, elem_second=second))
+    check(("delete_string", "pw2", 10) in events,
+          "wide second-chunk capacity frees 10")
+    check(("delete_string", "pn2", 0) in events,
+          "second-chunk capacity -1 frees 0")
+    # Negative counts mask to huge qwords and fail fast on the
+    # walk bounds check instead of looping or reading as empty.
+    expect_raises(lambda: destroy_composite(CompositeObject(
+        "negcount", elem_first_count=-1)),
+        "negative elem count masks huge and raises")
+    expect_raises(lambda: destroy_composite(CompositeObject(
+        "negptr", ptr_first_count=-1)),
+        "negative ptr count masks huge and raises")
+
+    # 0x5d50f72 branches on the wrapped sum before reading any pointer.
+    check(destroy_composite(CompositeObject(
+        "wrap", ptr_first_count=(1 << 64) - 1, ptr_second=["unread"])) == [
+        ("reset_elem_count", 0), ("reset_elem_end",),
+        ("clear_ptr_count", 0), ("reset_ptr_end",),
+    ], "zero qword sum skips the pointer walk and preserves resets")
+
+
+    # Exact shapes: aliases/subclasses/junk names are refused, and
+    # a generator of entries is not silently dropped to no calls.
+    class StrSub(str):
+        pass
+
+    class IntSub(int):
+        pass
+
+    expect_raises(lambda: Element(
+        "g", ("inline", "s", None), (e for e in [("o", 0x5d49000)])),
+        "generator entries refused, not dropped")
+    expect_raises(lambda: Element(
+        "d", ("inline", "s", None), {("o", 0x5d49000): 1}),
+        "dict entries alias refused")
+    expect_raises(lambda: CompositeObject("d", ptr_first={"q": 1}),
+                  "dict pointer chunk alias refused")
+    expect_raises(lambda: CompositeObject(
+        "g", ptr_first=(q for q in ["q"])),
+        "generator pointer chunk refused")
+    expect_raises(lambda: Element("i", ("heap", "p", IntSub(4))),
+                  "int-subclass capacity refused")
+    expect_raises(lambda: Element(
+        "i", ("inline", "s", None), [("o", IntSub(0x5d49000))]),
+        "int-subclass slot refused")
+    expect_raises(lambda: CompositeObject(
+        "i", elem_first_count=IntSub(0)),
+        "int-subclass count refused")
+    expect_raises(lambda: CompositeObject("s", ptr_first=[StrSub("q")]),
+                  "str-subclass pointer token refused")
+    expect_raises(lambda: Element(42, ("inline", "s", None)),
+                  "junk element name refused")
+    expect_raises(lambda: CompositeObject(""),
+                  "empty object name refused")
+    mutated = CompositeObject("m", ptr_first=["q"], ptr_first_count=2)
+    mutated.ptr_first = "ab"
+    expect_raises(lambda: destroy_composite(mutated),
+                  "mutated string pointer chunk refused")
+    mutated = CompositeObject(
+        "m", elem_first=[Element("e", ("heap", "p", 4))],
+        elem_first_count=1)
+    mutated.elem_first[0].string = ["heap", "p", 4]
+    expect_raises(lambda: destroy_composite(mutated),
+                  "mutated list string triple refused")
+    # A slot the walk never reads is not re-validated here.
+    unread = CompositeObject("u", ptr_first=["q"], ptr_first_count=1)
+    unread.ptr_first.append(42)
+    check(("destroy", "q") in destroy_composite(unread),
+          "unread pointer slot junk stays unread")
 
     print("%d checks pass" % CHECKS[0])
 

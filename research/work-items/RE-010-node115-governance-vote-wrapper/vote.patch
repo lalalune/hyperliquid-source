@@ -1,0 +1,36 @@
+--- main.rs
++++ main.rs
+@@ -535,17 +535,22 @@
+ pub fn e2b_gov(ex: &mut Exchange, user: &User, act: &Gov) -> ActionResultWrap {
+     admit!(ex, user, AuxSet::new());
+     let voter = *user;
+-    if ex.mode == 3 {
+-        return ActionResultWrap::Err(ActionError::WrongMode);
+-    }
+-    let state = &mut ex._pad1[0xd88 - 0xb9b];
+-    let key = act.key;
+-    let choice = act.choice;
+-    let now = ex.now;
+-    match boundary::vote(state, &voter.0, &key, choice, &now) {
+-        Ok(()) => ActionResultWrap::OkUnit,
+-        Err(e) => ActionResultWrap::Err(e),
+-    }
++    let reply = 'vote: {
++        if ex.mode == 3 {
++            break 'vote ActionResultWrap::Err(ActionError::WrongMode);
++        }
++        match {
++            let state = &mut ex._pad1[0xd88 - 0xb9b];
++            let key = act.key;
++            let choice = act.choice;
++            let now = ex.now;
++            boundary::vote(state, &voter.0, &key, choice, &now)
++        } {
++            Ok(()) => ActionResultWrap::OkUnit,
++            Err(e) => ActionResultWrap::Err(e),
++        }
++    };
++    reply
+ }
+ 
+ fn main() {

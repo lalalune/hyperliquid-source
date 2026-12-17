@@ -7,6 +7,8 @@ use node115_nested_certificate_decision::verifier::StakeSetProvider;
 use node115_nested_certificate_decision::{Certificate, Context, Output, Verdict, decide_nested};
 use node115_varint_buffer_writer::write_u64;
 
+mod packed_time;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Timestamp {
     pub seconds: i64,

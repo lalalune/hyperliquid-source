@@ -144,14 +144,22 @@ def test_huge_keys():
     assert _list_keys(st)[0] == (1 << 63)  # newest empty-bucket head
 
 
-def test_key_out_of_range_raises():
+def test_key_read_at_native_qword_width():
+    # The key is the holder's first qword: a wide key inserts its
+    # low qword, and the low qword then finds the same node.
     st = new_table(1.0)
-    for bad in (-1, 1 << 64):
-        try:
-            insert(st, bad)
-        except ValueError:
-            continue
-        raise AssertionError("expected ValueError for %r" % (bad,))
+    node, inserted = insert(st, (1 << 64) + 5)
+    assert inserted is True
+    assert _list_keys(st) == [5]
+    again, inserted = insert(st, 5)
+    assert (again, inserted) == (node, False)
+    node, inserted = insert(st, -1)
+    assert inserted is True
+    again, inserted = insert(st, (1 << 64) - 1)
+    assert (again, inserted) == (node, False)
+    node, inserted = insert(st, 1 << 64)
+    assert inserted is True
+    assert 0 in _list_keys(st)
 
 
 def test_packet_records_match_model():
@@ -173,7 +181,96 @@ def test_packet_excerpts_present():
     assert "5f90b86:" in cleanup and "63f0d80" in cleanup
 
 
+def test_stored_qword_and_next_node_preserve_duplicate():
+    st = new_table()
+    first, _ = insert(st, 5)
+    second, _ = insert(st, 5 + st["bucket_count"])
+    st["nodes"][first]["key"] += 1 << 64
+    before = copy.deepcopy(st)
+    assert insert(st, 5) == (first, False)
+    assert st == before
+    st["nodes"][second]["key"] -= 1 << 64
+    assert insert(st, 5 + st["bucket_count"]) == (second, False)
+
+
+def test_stored_key_during_bucket_start_and_rehash():
+    st = new_table()
+    first, _ = insert(st, 3)
+    st["nodes"][first]["key"] -= 1 << 64
+    node, _ = insert(st, 4)
+    assert st["buckets"][3] == node
+    for key in range(5, 19):
+        insert(st, key)
+    assert st["bucket_count"] > 13
+    assert insert(st, 3) == (first, False)
+
+
+def test_linear_comparison_reads_low_qword():
+    st = new_table()
+    first, _ = insert(st, (1 << 64) - 1)
+    st["nodes"][first]["key"] = -1
+    st["element_count"] = 0
+    assert insert(st, -1) == (first, False)
+
+
+
+def test_native_width_exactness():
+    state = new_table()
+    for make in (lambda: new_table(True),
+                 lambda: need_rehash(state, True, 0, 1),
+                 lambda: need_rehash(state, 1, 0.0, 1),
+                 lambda: insert({**new_table(), "element_count": True}, 7)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    assert state["next_resize"] == 0
+    # Bool key, non-finite/non-positive factor and a bool factor
+    # stored in the table all refuse before any allocation.
+    for bad_factor in (0.0, -1.0, float("nan"), float("inf")):
+        try:
+            new_table(bad_factor)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad max_load_factor accepted")
+    state = new_table()
+    before = (state["alloc_next"], dict(state["nodes"]),
+              state["element_count"])
+    for make in (lambda: insert(state, True),
+                 lambda: insert({**new_table(),
+                                 "max_load_factor": True}, 7)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool key/factor accepted")
+    assert (state["alloc_next"], state["nodes"],
+            state["element_count"]) == before
+    # size_t total wraps: (2**64-1) + 2 == 1 <= next_resize.
+    state = new_table()
+    state["next_resize"] = 5
+    assert need_rehash(state, 1, (1 << 64) - 1, 2) == (False, 0)
+    # bucket_count 0 refuses labelled, not ZeroDivisionError.
+    try:
+        insert({**new_table(), "bucket_count": 0, "element_count": 1}, 7)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bucket_count 0 accepted")
+    # alloc_next wraps at qword width instead of growing past it.
+    state = new_table()
+    state["alloc_next"] = (1 << 64) - 8
+    insert(state, 7)
+    assert state["alloc_next"] < (1 << 64)
+
 TESTS = [
+    test_stored_qword_and_next_node_preserve_duplicate,
+    test_stored_key_during_bucket_start_and_rehash,
+    test_linear_comparison_reads_low_qword,
     test_first_insert_grows_and_links_as_head,
     test_duplicate_returns_existing_node_and_changes_nothing,
     test_growth_at_fourteenth_element,
@@ -183,9 +280,10 @@ TESTS = [
     test_zero_count_linear_scan,
     test_mlf_half_growth_shape,
     test_huge_keys,
-    test_key_out_of_range_raises,
+    test_key_read_at_native_qword_width,
     test_packet_records_match_model,
     test_packet_excerpts_present,
+    test_native_width_exactness,
 ]
 
 

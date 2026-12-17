@@ -36,6 +36,15 @@ cleared. Reading holder+0x30 as an inline-storage base is an
 inference; the pinned fact is the comparison itself and the exact
 free size.
 
+The size at 0x5d597b7 is the low qword of capacity plus one. Both
+buffer sizes also wrap at 64 bits. At 0x5d597d2 and 0x5d597d7 the
+code loads count then begin. After memset it reloads begin then
+count at 0x5d597ee and 0x5d597f3. The second pair controls the
+inline check and the tail delete. The two zero stores write +0x18
+then +0x10. The model groups them as one operation listing both
+offsets. The test varies the second pair to distinguish these reads
+without assuming a normal memset changes the holder.
+
 Consumers (executable-LOAD-segment exhaustive E8/E9 scan with objdump
 confirmation, reproduced by the packet's census.py and re-run inside
 verify.py): exactly 1 direct call + 0 tail jumps across 1 caller FDE

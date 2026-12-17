@@ -1,0 +1,654 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "mode": "finite",
+  "linked_sha256": "75441cde78cb98afa086c0b6582643980419e44e194b69cd816bbbc4c9d02ec6",
+  "bytes": 7322,
+  "raw_equal_before": 7018,
+  "baseline_misses": [
+    {
+      "id": "node115-rust-vendor-w7-rust-alloc-1ce9d70",
+      "bindings": [
+        30138960
+      ],
+      "sha256": "13809e09b04f368b667a320a1f7b714d8e75c7a711e019c736b138786c0d0191",
+      "mismatches": [
+        1541,
+        1542
+      ]
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-alloc-3565b30",
+      "bindings": [
+        55717168
+      ],
+      "sha256": "4e9a79dc608465aa28ec821abb40cf4b9ae07ba42d69bf96ca7bc8012b90fc7e",
+      "mismatches": [
+        1407,
+        1408
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-rust-vendor-w7-rust-alloc-1cd5b10",
+      "source_symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h74cca06baed85938E",
+      "dependency": "rust-alloc",
+      "method": "9bulk_push",
+      "source_sha256": "248b4da31c253999153d08a717e881ecd1a48cf52ca04b0a213912605501e3b1",
+      "fields": [
+        [
+          799,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          883,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          935,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          1394,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1541,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E"
+        ],
+        [
+          1595,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1604,
+          2,
+          -4,
+          "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003"
+        ],
+        [
+          1611,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:367:9"
+        ],
+        [
+          1622,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1638,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1647,
+          2,
+          -4,
+          "63360f7ba5f2ce4ac71a876ef8e90723b80cc9ead18036d37e76865de0f286cc"
+        ],
+        [
+          1654,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:698:9"
+        ],
+        [
+          1665,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1683,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1692,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:240:77"
+        ],
+        [
+          1698,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          1716,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1756,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1764,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "cluster": 29773712,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E": "29773712/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E": 30138960
+      },
+      "trials": [
+        [
+          [
+            30128704
+          ],
+          "72ee0c7b5b97b5cba2f877939afdffcf7c55a10d8c2184f250c70a4364f24db3"
+        ],
+        [
+          [
+            30138960
+          ],
+          "e31d1df0fa3744553bf0902412f8225a73a66b0e793b4f250c2d740bd13e0e91"
+        ]
+      ],
+      "offset": 0,
+      "length": 1770,
+      "sha256": "e31d1df0fa3744553bf0902412f8225a73a66b0e793b4f250c2d740bd13e0e91",
+      "before_raw_equal_bytes": 1694,
+      "wrong_binding": 30128704,
+      "wrong_binding_mismatches": 2,
+      "wrong_data": [
+        "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003",
+        4571066
+      ],
+      "wrong_data_mismatches": 3
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-alloc-1ce9d70",
+      "source_symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h74cca06baed85938E",
+      "dependency": "rust-alloc",
+      "method": "9bulk_push",
+      "source_sha256": "248b4da31c253999153d08a717e881ecd1a48cf52ca04b0a213912605501e3b1",
+      "fields": [
+        [
+          799,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          883,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          935,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          1394,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1541,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E"
+        ],
+        [
+          1595,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1604,
+          2,
+          -4,
+          "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003"
+        ],
+        [
+          1611,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:367:9"
+        ],
+        [
+          1622,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1638,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1647,
+          2,
+          -4,
+          "63360f7ba5f2ce4ac71a876ef8e90723b80cc9ead18036d37e76865de0f286cc"
+        ],
+        [
+          1654,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:698:9"
+        ],
+        [
+          1665,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1683,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1692,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:240:77"
+        ],
+        [
+          1698,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          1716,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1756,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1764,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "cluster": 29773712,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E": "29773712/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h1354092d20d74789E": 30128704
+      },
+      "trials": [
+        [
+          [
+            30128704
+          ],
+          "1d1fabf4cc283d5934e7204bda7b0195bd0a8cb228f784706751c0ef0ddbb0e7"
+        ],
+        [
+          [
+            30138960
+          ],
+          "13809e09b04f368b667a320a1f7b714d8e75c7a711e019c736b138786c0d0191"
+        ]
+      ],
+      "offset": 1770,
+      "length": 1770,
+      "sha256": "1d1fabf4cc283d5934e7204bda7b0195bd0a8cb228f784706751c0ef0ddbb0e7",
+      "before_raw_equal_bytes": 1694,
+      "wrong_binding": 30138960,
+      "wrong_binding_mismatches": 2,
+      "wrong_data": [
+        "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003",
+        4571066
+      ],
+      "wrong_data_mismatches": 3
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-alloc-1cecb80",
+      "source_symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17hcc45b8f22aa5636aE",
+      "dependency": "rust-alloc",
+      "method": "9bulk_push",
+      "source_sha256": "164d8bf0f364d48c36f39f4c0f49b3c6c32d5423bcb21c5629868ee52b8e9714",
+      "fields": [
+        [
+          1136,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          1223,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          1287,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          1768,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1919,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0cb14cb3d143319eE"
+        ],
+        [
+          1973,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1982,
+          2,
+          -4,
+          "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003"
+        ],
+        [
+          1989,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:367:9"
+        ],
+        [
+          2000,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          2016,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          2025,
+          2,
+          -4,
+          "63360f7ba5f2ce4ac71a876ef8e90723b80cc9ead18036d37e76865de0f286cc"
+        ],
+        [
+          2032,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:698:9"
+        ],
+        [
+          2043,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          2061,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          2070,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:240:77"
+        ],
+        [
+          2076,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          2094,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          2136,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          2144,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "cluster": 29773712,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0cb14cb3d143319eE": "29773712/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0cb14cb3d143319eE"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0cb14cb3d143319eE": 30139792
+      },
+      "trials": [
+        [
+          [
+            30135280
+          ],
+          "cbfcb4fadea04629bf436309adcd6661b866da5e0207668affc3e7f0b89fdbe6"
+        ],
+        [
+          [
+            30139792
+          ],
+          "2f55d9496cd0b6d45a49125345537d32530f2a932d7c659b35893035e3f3c38c"
+        ]
+      ],
+      "offset": 3540,
+      "length": 2150,
+      "sha256": "2f55d9496cd0b6d45a49125345537d32530f2a932d7c659b35893035e3f3c38c",
+      "before_raw_equal_bytes": 2074,
+      "wrong_binding": 30135280,
+      "wrong_binding_mismatches": 2,
+      "wrong_data": [
+        "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003",
+        4571066
+      ],
+      "wrong_data_mismatches": 3
+    },
+    {
+      "id": "node115-rust-vendor-w7-rust-alloc-3565b30",
+      "source_symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h1d93d2246aa2361cE",
+      "dependency": "rust-alloc",
+      "method": "9bulk_push",
+      "source_sha256": "46489d68b18e79a1f9886d60cd37efac13cd7de1afe884e2a808728aa284f3c3",
+      "fields": [
+        [
+          671,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          748,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          807,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          1264,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1407,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17hd722e90a70399654E"
+        ],
+        [
+          1461,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1470,
+          2,
+          -4,
+          "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003"
+        ],
+        [
+          1477,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:367:9"
+        ],
+        [
+          1488,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1504,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1513,
+          2,
+          -4,
+          "63360f7ba5f2ce4ac71a876ef8e90723b80cc9ead18036d37e76865de0f286cc"
+        ],
+        [
+          1520,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:698:9"
+        ],
+        [
+          1531,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1549,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        ],
+        [
+          1558,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:240:77"
+        ],
+        [
+          1564,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          1582,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1618,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1626,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "cluster": 55250640,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17hd722e90a70399654E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17hd722e90a70399654E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17hd722e90a70399654E": 55714704
+      },
+      "trials": [
+        [
+          [
+            55714704
+          ],
+          "524fa18741c9ca6fa68e107ea95f771c5e429363bdd661f14d420cdf5d0482e2"
+        ],
+        [
+          [
+            55717168
+          ],
+          "4e9a79dc608465aa28ec821abb40cf4b9ae07ba42d69bf96ca7bc8012b90fc7e"
+        ]
+      ],
+      "offset": 5690,
+      "length": 1632,
+      "sha256": "524fa18741c9ca6fa68e107ea95f771c5e429363bdd661f14d420cdf5d0482e2",
+      "before_raw_equal_bytes": 1556,
+      "wrong_binding": 55717168,
+      "wrong_binding_mismatches": 2,
+      "wrong_data": [
+        "d2960602236d71e858f970312db2f0f7edc5f7c76bdc8c1f2fe03d50c92f1003",
+        4571066
+      ],
+      "wrong_data_mismatches": 4
+    }
+  ],
+  "witness_report_sha256": "d555099a6af024a87f6be84e7e792d4f2e68219ab9bea1866e9915cee5bb1694"
+}

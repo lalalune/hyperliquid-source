@@ -25,9 +25,11 @@ holds at that point.
 
 NOT modelled: what the callee computes from (query, index),
 what the object, the array, or the default slot denote, or
-behaviour on dangling pointers. A null object raises, matching
-the binary's unconditional reads of +0xd08/+0xd10 on the
-miss paths; a null array pointer on the array path raises,
+behaviour on dangling pointers. A null object raises only
+on the miss paths, matching the binary's unconditional
+reads of +0xd08/+0xd10 there; on a callee hit the object
+is never read, so a null object still returns the callee
+result; a null array pointer on the array path raises,
 matching the binary's unconditional dereference of that
 pointer plus the index. An out-of-range index is not given a
 binary behaviour here: the binary reads past the array
@@ -37,6 +39,18 @@ unchecked, and the model raises instead.
 CALLEE = 0x5D8CE30
 ARRAY_FIELD_OFFSET = 0xD10
 DEFAULT_FIELD_OFFSET = 0xD08
+MASK64 = (1 << 64) - 1
+
+
+def _ptr(value, name):
+    # Pointer slots/returns are qwords: a wide-zero integer
+    # spelling is null; opaque tokens pass through unchanged.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
 
 
 def fallback_lookup(obj, query, index, callee):
@@ -54,15 +68,26 @@ def fallback_lookup(obj, query, index, callee):
     Returns the resolved pointer (or None on the default path
     when the default slot is null).
     """
-    if obj is None:
-        raise ValueError("null object pointer")
-    result = callee(query, index)
+    if isinstance(index, bool) or not isinstance(index, int):
+        raise ValueError("index must be an integer")
+    # The index arrives in rdx: the callee and the array both see
+    # its low qword.
+    index &= MASK64
+    if type(query) is int:
+        query &= MASK64
+    elif isinstance(query, bool):
+        raise ValueError("query is not a pointer value: %r" % (query,))
+    result = _ptr(callee(query, index), "callee result")
     if result is not None:
         return result
-    array = obj["array_0xd10"]
+    if obj is None:
+        raise ValueError("null object pointer")
+    array = _ptr(obj["array_0xd10"], "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
-    entry = array[index]
+    # A masked -1 is the maximum qword: out of range, raising
+    # IndexError from the list rather than wrapping to the end.
+    entry = _ptr(array[index], "array entry")
     if entry is not None:
         return entry
-    return obj["default_0xd08"]
+    return _ptr(obj["default_0xd08"], "default")

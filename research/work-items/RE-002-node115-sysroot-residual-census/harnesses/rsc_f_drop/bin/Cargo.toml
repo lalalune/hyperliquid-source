@@ -1,0 +1,14 @@
+[package]
+name = "hl_rsc_f_drop_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_rsc_f_drop_lib = { path = "../lib" }
+hl_rsc_f_drop_c1 = { path = "../c1" }
+hl_rsc_f_drop_c2 = { path = "../c2" }
+hl_rsc_f_drop_c3 = { path = "../c3" }
+hl_rsc_f_drop_c4 = { path = "../c4" }
+hl_rsc_f_drop_c8 = { path = "../c8" }
+tikv-jemallocator = "=0.6.0"

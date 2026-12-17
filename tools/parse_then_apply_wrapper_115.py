@@ -29,6 +29,12 @@ NOT_FOUND_OPTION = "Could not find option"
 VERIFICATION_SKIP = 4
 
 
+def _byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
 class Status:
     """A 16-byte RocksDB Status: code + message (ownership transfers)."""
 
@@ -106,7 +112,8 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
         if overflow is not None:
             overflow[key] = value
             continue
-        if options_base_first_byte != 0:
+        if _byte(options_base_first_byte,
+                 "options base first byte") != 0:
             continue
         return Status(NOT_FOUND, UNRECOGNIZED + key), applied, overflow
     return Status(OK), applied, overflow

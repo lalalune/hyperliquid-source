@@ -68,45 +68,5 @@ impl SingletonSet {
     }
 }
 
-/// Exponential moving average tracker enforcing node #115 `base/src/ema_tracker.rs:58`
-/// (`0x5a30130..0x5a305da`, `"assertion failed: self.denom > 0."`).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct EmaTracker {
-    numer: f64,
-    denom: f64,
-    decay: f64,
-}
-
-impl EmaTracker {
-    pub fn new(decay: f64) -> Self {
-        assert!(decay.is_finite() && (0.0..=1.0).contains(&decay));
-        Self {
-            numer: 0.0,
-            denom: 0.0,
-            decay,
-        }
-    }
-
-    pub fn update(&mut self, sample: f64, weight: f64) {
-        assert!(sample.is_finite() && weight.is_finite() && weight > 0.0);
-        self.numer = self.numer * self.decay + sample * weight;
-        self.denom = self.denom * self.decay + weight;
-    }
-
-    pub fn try_value(&self) -> Option<f64> {
-        if self.denom > 0.0 {
-            Some(self.numer / self.denom)
-        } else {
-            None
-        }
-    }
-
-    pub fn value(&self) -> f64 {
-        assert!(self.denom > 0.0, "assertion failed: self.denom > 0.");
-        self.numer / self.denom
-    }
-
-    pub fn denom(&self) -> f64 {
-        self.denom
-    }
-}
+mod ema;
+pub use ema::{EmaTracker, TimedEma};

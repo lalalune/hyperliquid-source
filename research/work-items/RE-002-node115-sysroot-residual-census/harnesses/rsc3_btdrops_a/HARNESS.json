@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_btdrops_a",
+ "bin_crate": "hl_rsc3_btdrops_a_bin",
+ "harness_crates": [
+  "hl_rsc3_btdrops_a_lib",
+  "hl_rsc3_btdrops_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_btdrops_a_bin",
+ "description": "btdrops probe: drop glue of BTreeMaps/IntoIters whose values hold a Vec-capacity-niche enum of a Vec or nested BTreeMap, Option<BTreeMap>, BTreeMap<[u8;32],String>, and remove/pop_first instances, layouts solved from residual #115 FDEs; default codegen units.",
+ "build_minutes": 5
+}

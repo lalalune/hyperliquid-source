@@ -140,6 +140,36 @@ def main():
     check("round trip frees copy heap strings",
           ("string", "A'", "A", 17) in freed)
 
+    # Native-width exactness: bool/float tag spellings refuse at
+    # construction and when mutated before a copy; string fields
+    # are raw byte buffers measured in bytes, not elements.
+    from array import array
+    for bad in (True, 1.0):
+        try:
+            Node("Z", tag=bad)
+            check("tag spelling refused", False)
+        except ValueError:
+            check("tag spelling refused", True)
+    src = Node("Z", tag=7)
+    src.tag = True
+    try:
+        copy_tree(src, "R")
+        check("mutated tag refused", False)
+    except ValueError:
+        check("mutated tag refused", True)
+    try:
+        Node("Z", s20=[1, 2, 3])
+        check("list string refused", False)
+    except ValueError:
+        check("list string refused", True)
+    words = array("H")
+    words.frombytes(b"0123456789abcdef")
+    made, _order = copy_tree(Node("Z", s20=memoryview(words)), "R")
+    check("memoryview string measured in bytes",
+          made.s20 == b"0123456789abcdef")
+    check("memoryview heap string frees capacity + 1",
+          ("string", "Z'", "A", 17) in teardown(made))
+
     print("%d checks pass" % len(CHECKS))
 
 

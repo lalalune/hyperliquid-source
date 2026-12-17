@@ -346,8 +346,9 @@ def signed_table_target(data, secs, table, index, lo, hi):
 
 def match_single_variant_name(data, secs, name_byte, fde_start, fde_end):
     """Read the selected one-byte matcher table and its result instruction."""
-    if type(name_byte) is not int or not 0 <= name_byte <= 255:
+    if type(name_byte) is not int:
         raise ValueError('Expected one byte')
+    name_byte &= 255  # single name byte; high bits never participate
     exact(data, secs, 0x287e463, b'\x48\x83\xfa\x01')
     bias = struct.unpack('<b', instr(data, secs, 0x287e470, b'\x83\xc1', 3)[2:])[0]
     maximum = instr(data, secs, 0x287e473, b'\x83\xf9', 3)[2]
@@ -390,15 +391,18 @@ def validate_functions(data, secs):
 
 
 def checked_u64(value):
-    if type(value) is not int or not 0 <= value <= MAX_U64:
+    # Read a raw field at native qword width: bits above bit 63 never
+    # participate, so 2**64+5 is 5 and a raw -1 is u64 max. Bool and
+    # non-integer inputs are still refused.
+    if type(value) is not int:
         raise ValueError('Expected unsigned 64-bit integer')
-    return value
+    return value & MAX_U64
 
 
 def selected_arm_model(length, flag, value, limit):
     """A synthetic decision model of the observed three admission branches."""
     length, flag, value = map(checked_u64, (length, flag, value))
-    checked_u64(limit)
+    limit = checked_u64(limit)
     if length > 100:
         return ('length', 0x158, None)
     if flag == 0:
@@ -427,8 +431,8 @@ def selected_core_model(mode, length, user_found, total, profile, code_owner):
     """Model normal logical branches; allocation/representation effects excluded."""
     if mode not in (0, 1) or type(mode) is not int:
         raise ValueError('Invalid core mode')
-    checked_u64(length)
-    checked_u64(total)
+    length = checked_u64(length)
+    total = checked_u64(total)
     if type(user_found) is not bool or type(profile) is not bool:
         raise ValueError('Expected boolean lookup results')
     if code_owner not in ('absent', 'same', 'other'):
@@ -450,7 +454,7 @@ def saturated_sum(words):
     result = 0
     overflows = 0
     for word in words:
-        checked_u64(word)
+        word = checked_u64(word)
         if result + word > MAX_U64:
             result = MAX_U64
             overflows += 1
@@ -523,7 +527,7 @@ def instruction_arm(data, secs, length, flag, value):
 
 def registration_wrapper_gate(data, secs, length):
     """Interpret the wrapper's length guard and the two fixed call arguments."""
-    checked_u64(length)
+    length = checked_u64(length)
     raw = instr(data, secs, 0x285c73f, bytes.fromhex('4983f8'), 4)
     first_rejected = raw[3]
     if branch_at(data, secs, 0x285c743, bytes.fromhex('72')) != 0x285c751:
@@ -538,7 +542,7 @@ def registration_wrapper_gate(data, secs, length):
 
 def parent_input_gate(data, secs, tag):
     """Interpret the low-range parent input switch, ending at its route split."""
-    checked_u64(tag)
+    tag = checked_u64(tag)
     exact(data, secs, 0x2bf0220, bytes.fromhex('488b0e'))
     bias = instr(data, secs, 0x2bf0223, bytes.fromhex('4883e9'), 4)[3]
     exact(data, secs, 0x2bf0227, bytes.fromhex('b84d000000480f43c1'))
@@ -558,10 +562,12 @@ def parent_input_gate(data, secs, tag):
 
 def parent_admission(data, secs, status, prior_flag):
     """Interpret admission status and flag after the selected callee returns."""
-    if type(status) is not int or not 0 <= status <= 0xffff:
+    if type(status) is not int:
         raise ValueError('Expected a 16-bit synthetic status')
-    if type(prior_flag) is not int or not 0 <= prior_flag <= 255:
+    if type(prior_flag) is not int:
         raise ValueError('Expected a synthetic byte flag')
+    status &= 0xffff  # cmp word [rsp+0x1f0],imm16
+    prior_flag &= 255  # test bl,bl on the flag byte
     raw = instr(data, secs, 0x2bf01cf, bytes.fromhex('6681bc24f0010000'), 10)
     success = struct.unpack_from('<H', raw, 8)[0]
     if branch_at(data, secs, 0x2bf01d9, bytes.fromhex('75')) != 0x2bf0200:
@@ -579,10 +585,10 @@ def parent_admission(data, secs, status, prior_flag):
 
 def vote_selected_gate(data, secs, flag, predicate, copied_tag):
     """Interpret three selected vote-result conditions, not the surrounding loop."""
-    for value in (flag, predicate):
-        if type(value) is not int or not 0 <= value <= 255:
-            raise ValueError('Expected a synthetic byte value')
-    checked_u64(copied_tag)
+    if any(type(value) is not int for value in (flag, predicate)):
+        raise ValueError('Expected a synthetic byte value')
+    flag, predicate = flag & 255, predicate & 255  # test bpl,bpl / test al,al
+    copied_tag = checked_u64(copied_tag)
     exact(data, secs, 0x28b150a, bytes.fromhex('4084ed'))
     if branch_at(data, secs, 0x28b150d, bytes.fromhex('0f85')) != 0x28b03e0:
         raise ValueError('Unexpected vote-flag branch')
@@ -602,9 +608,9 @@ def vote_selected_gate(data, secs, flag, predicate, copied_tag):
 
 def predicate_short_circuit(data, secs, first, second):
     """Evaluate the caller-visible byte given two stubbed predicate returns."""
-    for value in (first, second):
-        if type(value) is not int or not 0 <= value <= 255:
-            raise ValueError('Expected synthetic byte predicate results')
+    if any(type(value) is not int for value in (first, second)):
+        raise ValueError('Expected synthetic byte predicate results')
+    first, second = first & 255, second & 255  # byte predicate results in al
     exact(data, secs, 0x28a9c60, bytes.fromhex('89c5'))
     exact(data, secs, 0x28a9c6c, bytes.fromhex('4084ed'))
     if branch_at(data, secs, 0x28a9c6f, bytes.fromhex('74')) != 0x28a9ca8:
@@ -624,7 +630,7 @@ def mode1_core_with_lookup_stubs(data, secs, length, profile_found, code_owner):
     stubs. The selected status and branch operands are still read from the
     authenticated instructions. This is not a whole-function emulator.
     """
-    checked_u64(length)
+    length = checked_u64(length)
     if type(profile_found) is not bool or code_owner not in ('absent', 'same', 'other'):
         raise ValueError('Invalid synthetic lookup result')
     exact(data, secs, 0x3c193f2, bytes.fromhex('80bc243002000000'))
@@ -664,8 +670,8 @@ def mode1_core_with_lookup_stubs(data, secs, length, profile_found, code_owner):
 
 def entry_compacts(data, secs, role, first_word, count):
     """Evaluate the selected representation guard of either entry helper."""
-    checked_u64(first_word)
-    checked_u64(count)
+    first_word = checked_u64(first_word)
+    count = checked_u64(count)
     sites = {'profile': (0x3ccb794, 0x3ccb79d, 0x3ccb7a9, 0x3ccb8ad),
              'code': (0x3cc9cb3, 0x3cc9cbc, 0x3cc9cc8, 0x3cc9e56)}
     if role not in sites:

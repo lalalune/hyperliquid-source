@@ -1,0 +1,11 @@
+[package]
+name = "hl_egrv3_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_egrv3a_lib = { path = "../la" }
+hl_egrv3b_lib = { path = "../lb" }
+hl_egrv3c_lib = { path = "../lc" }
+tikv-jemallocator = "=0.6.0"

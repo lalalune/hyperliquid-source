@@ -75,6 +75,34 @@ def main():
     # silently model.
     expect_raises("missing field", flag_variant, {}, 0)
     count += 1
+    # Bool/float inputs are still rejected; integer inputs are
+    # read at native width (field/leaf/ebx/virtual dword, flag
+    # qword in rsi with only its low byte tested).
+    for name, func, args in (
+            ("bool field", flag_variant, ({0x10: True}, 0)),
+            ("float field", flag_variant, ({0x10: 10.0}, 0)),
+            ("bool flag", flag_variant, ({0x10: 10}, True)),
+            ("float flag", flag_variant, ({0x10: 10}, 0.0)),
+            ("bool leaf", site_disposition, (True, 1, 1)),
+            ("bool virtual", site_disposition, (9, 9, True)),
+            ("float virtual", site_disposition, (9, 9, 1.0))):
+        expect_raises(name, func, *args)
+        count += 1
+    check("wide field and flag read at native width",
+          flag_variant({0x10: (1 << 32) + 10}, 1 << 64), 9)
+    count += 1
+    check("negative field is all-ones dword",
+          flag_variant({0x10: -1}, -256), 0xFFFFFFFE)
+    count += 1
+    check("wide ebx and virtual read at dword width",
+          site_disposition(9, (1 << 32) + 9, 1 << 32), "away")
+    count += 1
+    check("under-signed virtual wraps to positive dword",
+          site_disposition(9, 9, -(1 << 31) - 1), "continue")
+    count += 1
+    # Widest valid register values still model exactly.
+    check("max flag low byte", flag_variant({0x10: 10}, (1 << 64) - 1), 8)
+    count += 1
     # Site disposition, end to end: leaf result through the
     # caller comparison and the virtual-call gate.
     check("site mismatch away",
@@ -89,8 +117,51 @@ def main():
     check("site match virtual positive continues",
           site_disposition(flag_variant({0x10: 10}, 0), 9, 1), "continue")
     count += 1
+    # The virtual result is a signed 32-bit pattern: raw eax patterns
+    # with the sign bit set are negative, not large positives.
+    check("site match virtual sign-bit pattern away",
+          site_disposition(flag_variant({0x10: 10}, 0), 9,
+                           0x80000000), "away")
+    count += 1
+    check("site match virtual all-ones pattern away",
+          site_disposition(flag_variant({0x10: 10}, 0), 9,
+                           0xFFFFFFFF), "away")
+    count += 1
+    check("site match virtual max positive pattern continues",
+          site_disposition(flag_variant({0x10: 10}, 0), 9,
+                           0x7FFFFFFF), "continue")
+    count += 1
     check("site nonzero-flag match continues",
           site_disposition(flag_variant({0x10: 10}, 5), 8, 42), "continue")
+    count += 1
+    # Int subclasses are not exact native words: a subclass
+    # __and__ could flip the flag low byte (0x100 zero-low-byte
+    # zero reading as nonzero), the leaf/ebx match, or the virtual
+    # sign gate, so every field actually read refuses subclasses.
+    class _Sub(int):
+        pass
+
+    class _Flip(int):
+        def __and__(self, other):
+            return int.__and__(int(self) + 1, other)
+
+    for name, func, args in (
+            ("subclass field", flag_variant, ({0x10: _Sub(10)}, 0)),
+            ("flip field", flag_variant, ({0x10: _Flip(10)}, 0)),
+            ("subclass flag", flag_variant, ({0x10: 10}, _Sub(0))),
+            ("flip flag 0x100", flag_variant, ({0x10: 10}, _Flip(0x100))),
+            ("subclass leaf", site_disposition, (_Sub(9), 9, 1)),
+            ("flip leaf", site_disposition, (_Flip(8), 9, 1)),
+            ("subclass ebx", site_disposition, (9, _Sub(9), 1)),
+            ("flip ebx", site_disposition, (9, _Flip(8), 1)),
+            ("subclass virtual", site_disposition, (9, 9, _Sub(1))),
+            ("flip virtual", site_disposition, (9, 9, _Flip(0)))):
+        expect_raises(name, func, *args)
+        count += 1
+    # The virtual result stays unread on a leaf mismatch, subclass
+    # spelling included.
+    check("subclass virtual unread on mismatch",
+          site_disposition(9, 8, _Flip(0)), "away")
     count += 1
     # Packet checks: digest-bound semantic records, single site.
     records = json.loads((PACKET / "records.json").read_text())

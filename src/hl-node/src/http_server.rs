@@ -1,5 +1,9 @@
-//! Pure-std localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
-//! and `/evm` EVM JSON-RPC (`evm-rpc`), with zero external dependencies.
+//! Localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
+//! and `/evm` EVM JSON-RPC (`evm-rpc`).
+
+mod fee_history;
+#[cfg(test)]
+mod fee_history_rpc_tests;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
@@ -17,6 +21,7 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::{InfoRequestKind, parse_info_request_kind};
+use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{INFO_HTTP_PATH, RequestAccess, check_request_access};
 use node115_abci::abci_hash::blake3_hash;
 
@@ -296,11 +301,14 @@ fn handle_info_request(
             eng.chain_display(),
             eng.latest_height(),
         ),
-        InfoRequestKind::SpotMeta => format!(
-            "{{\"type\":\"spotMeta\",\"chain\":\"{}\",\"height\":{},\"tokens\":[],\"universe\":[]}}",
-            eng.chain_display(),
-            eng.latest_height(),
-        ),
+        InfoRequestKind::SpotMeta => {
+            // Market metadata is absent from the locally reconstructed engine.
+            let mut body = Vec::new();
+            SpotMetadata::default()
+                .write_json(&mut body)
+                .expect("writing spot metadata to memory");
+            String::from_utf8(body).expect("spot metadata writer emits UTF-8")
+        }
         InfoRequestKind::ClearinghouseState | InfoRequestKind::SpotClearinghouseState => format!(
             "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"abciStateRoot\":\"{}\",\"marginSummary\":{{\"accountValue\":\"0.0\",\"totalMarginUsed\":\"0.0\"}},\"assetPositions\":[]}}",
             eng.chain_display(),
@@ -421,7 +429,10 @@ fn dispatch_evm_call(
         "web3_clientVersion" => format!("\"hyperliquid evm {}\"", eng.chain_display()),
         "eth_blockNumber" => format!("\"0x{:x}\"", eng.latest_height()),
         "eth_syncing" => "false".to_string(),
-        "eth_gasPrice" | "eth_bigBlockGasPrice" => "\"0x3b9aca00\"".to_string(),
+        "eth_gasPrice" | "eth_bigBlockGasPrice" => {
+            // The local engine currently has no imported EVM parent header on either lane.
+            format!(r#""0x{:x}""#, evm_rpc::gas_price::MIN_GAS_PRICE_WEI)
+        }
         "eth_usingBigBlocks" => {
             if eng.using_big_blocks() {
                 "true".to_string()
@@ -436,19 +447,25 @@ fn dispatch_evm_call(
             eng.abci_state_root_hex(),
             eng.evm_block_gas_limit(),
         ),
-        "eth_feeHistory" => {
-            let selector = parse_number_text("latest").expect("latest selector");
-            let history = match compute_fee_history_range(5, selector, eng.latest_height()) {
-                Ok(Some(range)) => FeeHistoryResult {
-                    oldest_block: range.oldest_block,
-                    base_fee_per_gas: vec![1_000_000_000],
-                    gas_used_ratio: vec![0.0],
-                    ..Default::default()
-                },
-                Ok(None) | Err(_) => FeeHistoryResult::default(),
-            };
-            history.to_string()
-        }
+        "eth_feeHistory" => match fee_history::admit(json_field(body, b"params"), || eng.latest_height()) {
+            Err(error) => return (200, "OK", error.response(id_json)),
+            Ok(fee_history::Admission::Empty) => FeeHistoryResult::default().to_string(),
+            Ok(fee_history::Admission::RequiresHistory) => {
+                // The existing local history fixture represents only its fixed latest window.
+                // Serving other historical rows needs a real EVM history reader.
+                let selector = parse_number_text("latest").expect("latest selector");
+                let history = match compute_fee_history_range(5, selector, eng.latest_height()) {
+                    Ok(Some(range)) => FeeHistoryResult {
+                        oldest_block: range.oldest_block,
+                        base_fee_per_gas: vec![1_000_000_000],
+                        gas_used_ratio: vec![0.0],
+                        ..Default::default()
+                    },
+                    Ok(None) | Err(_) => FeeHistoryResult::default(),
+                };
+                history.to_string()
+            }
+        },
         "eth_getLogs" => {
             if !validate_log_filter_limits(0, [0, 0, 0, 0]) {
                 return (
@@ -663,4 +680,60 @@ fn http_request(
         status_code,
         body: resp_body.to_string(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gas_price_without_an_evm_header_uses_the_rpc_floor() {
+        let dir = std::env::temp_dir().join(format!("hl-rpc-gas-floor-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
+        let mut router = MethodRouter::new();
+        for method in ["eth_gasPrice", "eth_bigBlockGasPrice"] {
+            router.register(method, method).unwrap();
+        }
+        let state = ServerState {
+            engine: Arc::new(RwLock::new(engine)),
+            evm_router: router,
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            serve_info: false,
+            serve_evm_rpc: true,
+        };
+        let replies = ["eth_gasPrice", "eth_bigBlockGasPrice"].map(|method| {
+            let body = format!(r#"{{"jsonrpc":"2.0","id":7,"method":"{method}","params":[]}}"#);
+            handle_evm_rpc(body.as_bytes(), &state)
+        });
+        drop(state);
+        std::fs::remove_dir_all(dir).unwrap();
+        for reply in replies {
+            assert_eq!(reply.0, 200);
+            assert_eq!(reply.2, r#"{"jsonrpc":"2.0","id":7,"result":"0x5f5e100"}"#);
+        }
+    }
+}
+
+#[cfg(test)]
+mod spot_meta_tests {
+    use super::*;
+
+    #[test]
+    fn spot_meta_without_imported_market_data_returns_the_wire_object() {
+        let dir = std::env::temp_dir().join(format!("hl-spot-meta-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let (status, _, body) = handle_info_request(
+            br#"{"type":"spotMeta"}"#,
+            IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+            &engine,
+        );
+        drop(engine);
+        std::fs::remove_dir_all(dir).unwrap();
+        assert_eq!(status, 200);
+        assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
+    }
 }

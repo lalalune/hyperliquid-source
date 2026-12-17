@@ -1,0 +1,83 @@
+[workspace]
+members = ["m5s0c4", "m5s0c5", "m5s0c6", "m5s0c7", "m5s0c8", "m5s4c4", "m5s4c5", "m5s4c6", "m5s4c7", "m5s4c8", "m5s12c4", "m5s12c5", "m5s12c6", "m5s12c7", "m5s12c8", "mas0c5", "mas0c6", "mas0c7", "mas0c8", "mas4c5", "mas4c6", "mas4c7", "mas4c8", "mas12c7", "mas12c8", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_n6m5s0c4_lib]
+codegen-units = 4
+
+[profile.release.package.hl_n6m5s0c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6m5s0c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6m5s0c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6m5s0c8_lib]
+codegen-units = 8
+
+[profile.release.package.hl_n6m5s4c4_lib]
+codegen-units = 4
+
+[profile.release.package.hl_n6m5s4c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6m5s4c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6m5s4c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6m5s4c8_lib]
+codegen-units = 8
+
+[profile.release.package.hl_n6m5s12c4_lib]
+codegen-units = 4
+
+[profile.release.package.hl_n6m5s12c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6m5s12c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6m5s12c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6m5s12c8_lib]
+codegen-units = 8
+
+[profile.release.package.hl_n6mas0c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6mas0c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6mas0c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6mas0c8_lib]
+codegen-units = 8
+
+[profile.release.package.hl_n6mas4c5_lib]
+codegen-units = 5
+
+[profile.release.package.hl_n6mas4c6_lib]
+codegen-units = 6
+
+[profile.release.package.hl_n6mas4c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6mas4c8_lib]
+codegen-units = 8
+
+[profile.release.package.hl_n6mas12c7_lib]
+codegen-units = 7
+
+[profile.release.package.hl_n6mas12c8_lib]
+codegen-units = 8

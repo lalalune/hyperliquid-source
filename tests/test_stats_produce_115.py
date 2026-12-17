@@ -125,6 +125,54 @@ def main():
     check("delete-virtual", histogram_delete_check(0x5D89570), "virtual")
     check("delete-other", histogram_delete_check(0x0), "virtual")
 
+    # --- native-width exactness ---
+    for make in (lambda: ticker_sum([{1: True}], 0, 1),
+                 lambda: ticker_sum([{1: 1}], True, 1),
+                 lambda: ticker_sum([{1: 1}], 0, True),
+                 lambda: ticker_line("x", 1.0),
+                 lambda: histogram_data(True, 0, 0, 0, 0, 0, 0, 0, 0),
+                 lambda: histogram_data(0, 0, 0, 0, 0, 0, True, 0, 0),
+                 lambda: histogram_delete_check(True)):
+        try:
+            make()
+            check("exactness-refusal", False, True)
+        except ValueError:
+            check("exactness-refusal", True, True)
+    dst = {"ptr": "old", "control": "old"}
+    ctrl = {"use_count": True}
+    try:
+        shared_ptr_copy(dst, {"ptr": 1, "control": ctrl})
+        check("use-count-refusal", False, True)
+    except ValueError:
+        check("use-count-refusal", dst, {"ptr": "old", "control": "old"})
+    check("use-count-dword-wrap",
+          shared_ptr_copy({}, {"ptr": 1,
+                               "control": {"use_count": 0xFFFFFFFF}}), 0)
+    dst = {}
+    try:
+        stats_copy_site(dst, {0x2A0: 0, 0x2A8: 0, 0x2B0: True,
+                              0x2B8: 0, 0x2C0: None})
+        check("copy-site-refusal", False, True)
+    except ValueError:
+        check("copy-site-refusal", dst, {})
+
+    # Dict keys are native slots too: bool/float keys must not
+    # alias the exact ticker / offset key.
+    for make in (lambda: ticker_sum([{True: 7}], 0, 1),
+                 lambda: ticker_sum([{1.0: 7}], 0, 1)):
+        try:
+            make()
+            check("ticker-key-refusal", False, True)
+        except ValueError:
+            check("ticker-key-refusal", True, True)
+    dst = {}
+    try:
+        stats_copy_site(dst, {672.0: 0, 680.0: 0, 688.0: 0,
+                              696.0: 0, 704.0: None})
+        check("offset-key-refusal", False, True)
+    except ValueError:
+        check("offset-key-refusal", dst, {})
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 

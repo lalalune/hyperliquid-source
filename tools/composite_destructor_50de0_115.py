@@ -73,6 +73,33 @@ POINTER_DELETE_SIZE = 0x290
 ELEMENT_SIZE = 0x30
 FIRST_CHUNK_SLOTS = 8
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _exact_name(name, label):
+    if type(name) is not str or not name:
+        raise DestructorError("%s name must be a non-empty string" % label)
+    return name
+
+
+def _snapshot_chunk(value, label):
+    """Snapshot an exact list/tuple chunk; aliases are not chunks.
+
+    A dict would alias to its keys, a generator would be consumed
+    (and, for entries, silently dropped by a second list() call),
+    and a set has no chunk order, so none of them is accepted.
+    """
+    if type(value) is not list and type(value) is not tuple:
+        raise DestructorError("%s must be an exact list or tuple" % label)
+    return list(value)
+
 
 class DestructorError(ValueError):
     """Raised for inputs the binary could not walk as given."""
@@ -80,46 +107,50 @@ class DestructorError(ValueError):
 
 def _check_string(string, label):
     """Validate one (kind, pointer, capacity) string triple."""
-    if not isinstance(string, tuple) or len(string) != 3:
+    if type(string) is not tuple or len(string) != 3:
         raise DestructorError("%s must be a (kind, pointer, capacity) triple"
                               % label)
     kind, pointer, capacity = string
-    if kind not in ("heap", "inline"):
+    if type(kind) is not str or kind not in ("heap", "inline"):
         raise DestructorError("%s kind must be 'heap' or 'inline'" % label)
-    if not isinstance(pointer, str) or not pointer:
+    if type(pointer) is not str or not pointer:
         raise DestructorError("%s pointer token must be a non-empty string"
                               % label)
     if kind == "heap":
-        if not isinstance(capacity, int) or capacity < 0:
+        if type(capacity) is not int:
             raise DestructorError(
-                "%s heap capacity must be a non-negative integer" % label)
+                "%s heap capacity must be an exact integer" % label)
     elif capacity is not None:
         raise DestructorError("%s inline string carries no capacity" % label)
 
 
 def _check_entries(entries, label):
-    """Validate one element's 0x10-stride entry list."""
-    if not isinstance(entries, list):
-        raise DestructorError("%s entries must be a list" % label)
+    """Validate one element's 0x10-stride entry list; return a snapshot."""
+    if type(entries) is not list and type(entries) is not tuple:
+        raise DestructorError("%s entries must be an exact list or tuple"
+                              % label)
+    snapshot = []
     for entry in entries:
-        if not isinstance(entry, tuple) or len(entry) != 2:
+        if type(entry) is not tuple or len(entry) != 2:
             raise DestructorError("%s entry must be (object, slot)" % label)
         obj, slot = entry
-        if not isinstance(obj, str) or not obj:
+        if type(obj) is not str or not obj:
             raise DestructorError("%s object token must be a string" % label)
-        if not isinstance(slot, int):
-            raise DestructorError("%s slot must be an integer" % label)
+        if type(slot) is not int:
+            raise DestructorError("%s slot must be an exact integer" % label)
+        snapshot.append((obj, slot))
+    return snapshot
 
 
 class Element:
     """One 0x30-byte element: a string plus a 0x10-stride list."""
 
     def __init__(self, name, string, entries=()):
+        _exact_name(name, "element")
         _check_string(string, name)
-        _check_entries(list(entries), name)
         self.name = name
         self.string = string
-        self.entries = list(entries)
+        self.entries = _check_entries(entries, name)
 
 
 class CompositeObject:
@@ -137,53 +168,50 @@ class CompositeObject:
     def __init__(self, name, elem_first=(), elem_second=(),
                  elem_first_count=None, ptr_first=(), ptr_second=(),
                  ptr_first_count=None):
-        self.name = name
-        self.elem_first = list(elem_first)
-        self.elem_second = list(elem_second)
-        self.ptr_first = list(ptr_first)
-        self.ptr_second = list(ptr_second)
+        self.name = _exact_name(name, "object")
+        self.elem_first = _snapshot_chunk(elem_first, "elem_first")
+        self.elem_second = _snapshot_chunk(elem_second, "elem_second")
+        self.ptr_first = _snapshot_chunk(ptr_first, "ptr_first")
+        self.ptr_second = _snapshot_chunk(ptr_second, "ptr_second")
         if elem_first_count is None:
             elem_first_count = len(self.elem_first)
         if ptr_first_count is None:
             ptr_first_count = len(self.ptr_first)
         for value, label in ((elem_first_count, "elem_first_count"),
                              (ptr_first_count, "ptr_first_count")):
-            if not isinstance(value, int) or value < 0:
+            if type(value) is not int:
                 raise DestructorError(
-                    "%s must be a non-negative integer" % label)
+                    "%s must be an exact integer" % label)
         self.elem_first_count = elem_first_count
         self.ptr_first_count = ptr_first_count
         for token in self.ptr_first + self.ptr_second:
-            if token is not None and (not isinstance(token, str)
+            if token is not None and (type(token) is not str
                                       or not token):
                 raise DestructorError(
                     "pointer token must be a string or None")
         for element in self.elem_first + self.elem_second:
-            if not isinstance(element, Element):
+            if type(element) is not Element:
                 raise DestructorError("element vector holds Elements")
 
-
-def _walk(first, second, first_count, label):
-    """Yield the walked items in the binary's literal order.
+def _plan_walk(first, second, first_count, label):
+    """Plan the walked items in the binary's literal order.
 
     Item i comes from ``first`` when i <= 7, else from ``second``
     at index i - 8; the walk length is len(second) + first_count.
     Inputs that would read past a provided chunk raise, since
-    the binary would read out of bounds there.
+    the binary would read out of bounds there. Bounds are checked
+    arithmetically before any item is read, so a huge masked
+    count fails fast instead of looping.
     """
-    total = len(second) + first_count
-    for i in range(total):
-        if i <= 7:
-            if i >= len(first):
-                raise DestructorError(
-                    "%s walk index %d past first chunk" % (label, i))
-            yield first[i]
-        else:
-            j = i - FIRST_CHUNK_SLOTS
-            if j >= len(second):
-                raise DestructorError(
-                    "%s walk index %d past second chunk" % (label, i))
-            yield second[j]
+    total = (len(second) + first_count) & MASK64
+    if total and min(total, FIRST_CHUNK_SLOTS) > len(first):
+        raise DestructorError(
+            "%s walk past first chunk" % label)
+    if total > FIRST_CHUNK_SLOTS and total - FIRST_CHUNK_SLOTS > len(second):
+        raise DestructorError(
+            "%s walk past second chunk" % label)
+    return tuple(first[i] if i <= 7 else second[i - FIRST_CHUNK_SLOTS]
+                 for i in range(total))
 
 
 def destroy_composite(obj):
@@ -196,37 +224,75 @@ def destroy_composite(obj):
     ("reset_elem_count", 0), ("reset_elem_end",),
     ("clear_ptr_count", 0) and ("reset_ptr_end",) for the
     container-state resets. The inputs are left unchanged.
+
+    Every field is read once into a snapshot and every shape the
+    walk will read is validated before the first event is
+    emitted, so a malformed later phase cannot leave earlier
+    phases half-reported. Slots the walk never reads are not
+    validated here (the constructors already checked them).
     """
-    if not isinstance(obj, CompositeObject):
+    if type(obj) is not CompositeObject:
         raise TypeError("destroy_composite takes a CompositeObject")
-    events = []
-    # Phase 1: virtual-call walk, forwards, both chunks.
-    for element in _walk(obj.elem_first, obj.elem_second,
-                         obj.elem_first_count, "element vector"):
-        for entry_obj, slot in element.entries:
-            if slot != SENTINEL_SLOT:
-                events.append(("virtual_call", element.name, entry_obj))
-    # Phase 2: first-chunk strings, backwards, count drained.
-    for index in range(obj.elem_first_count - 1, -1, -1):
-        if index >= len(obj.elem_first):
+    _exact_name(obj.name, "object")
+    elem_first, elem_second = obj.elem_first, obj.elem_second
+    ptr_first, ptr_second = obj.ptr_first, obj.ptr_second
+    for chunk, label in ((elem_first, "elem_first"),
+                         (elem_second, "elem_second"),
+                         (ptr_first, "ptr_first"),
+                         (ptr_second, "ptr_second")):
+        if type(chunk) is not list:
+            raise DestructorError("%s must be an exact list" % label)
+    elem_first_count = _qword("elem_first_count", obj.elem_first_count)
+    ptr_first_count = _qword("ptr_first_count", obj.ptr_first_count)
+    elem_walk = _plan_walk(elem_first, elem_second,
+                           elem_first_count, "element vector")
+    ptr_walk = _plan_walk(ptr_first, ptr_second,
+                          ptr_first_count, "pointer vector")
+    if elem_first_count > len(elem_first):
+        raise DestructorError(
+            "phase 2 count past first chunk")
+    # Validate exactly what each phase reads, before any event.
+    calls = []
+    for element in elem_walk:
+        if type(element) is not Element:
+            raise DestructorError("element vector holds Elements")
+        name = _exact_name(element.name, "element")
+        for entry_obj, slot in _check_entries(element.entries, name):
+            if _qword("slot", slot) != SENTINEL_SLOT:
+                calls.append(("virtual_call", name, entry_obj))
+    phase2 = []
+    for index in range(elem_first_count - 1, -1, -1):
+        element = elem_first[index]
+        if type(element) is not Element:
+            raise DestructorError("element vector holds Elements")
+        name = _exact_name(element.name, "element")
+        string = element.string
+        _check_string(string, name)
+        kind, pointer, capacity = string
+        if kind == "heap":
+            phase2.append(("delete_string", pointer,
+                           (_qword("capacity", capacity) + 1) & MASK64))
+    phase3 = []
+    for element in elem_second:
+        if type(element) is not Element:
+            raise DestructorError("element vector holds Elements")
+        name = _exact_name(element.name, "element")
+        string = element.string
+        _check_string(string, name)
+        kind, pointer, capacity = string
+        if kind == "heap":
+            phase3.append(("delete_string", pointer,
+                           (_qword("capacity", capacity) + 1) & MASK64))
+    phase4 = []
+    for pointer in ptr_walk:
+        if pointer is not None and (type(pointer) is not str
+                                    or not pointer):
             raise DestructorError(
-                "phase 2 index %d past first chunk" % index)
-        kind, pointer, capacity = obj.elem_first[index].string
-        if kind == "heap":
-            events.append(("delete_string", pointer, capacity + 1))
-    events.append(("reset_elem_count", 0))
-    # Phase 3: second-chunk strings, forwards, end reset.
-    for element in obj.elem_second:
-        kind, pointer, capacity = element.string
-        if kind == "heap":
-            events.append(("delete_string", pointer, capacity + 1))
-    events.append(("reset_elem_end",))
-    # Phase 4: pointer teardown, forwards, both chunks.
-    for pointer in _walk(obj.ptr_first, obj.ptr_second,
-                         obj.ptr_first_count, "pointer vector"):
+                "pointer token must be a string or None")
         if pointer is not None:
-            events.append(("destroy", pointer))
-            events.append(("delete_pointer", pointer, POINTER_DELETE_SIZE))
-    events.append(("clear_ptr_count", 0))
-    events.append(("reset_ptr_end",))
-    return events
+            phase4.append(("destroy", pointer))
+            phase4.append(("delete_pointer", pointer,
+                           POINTER_DELETE_SIZE))
+    return (calls + phase2 + [("reset_elem_count", 0)]
+            + phase3 + [("reset_elem_end",)]
+            + phase4 + [("clear_ptr_count", 0), ("reset_ptr_end",)])

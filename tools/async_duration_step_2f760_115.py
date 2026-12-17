@@ -13,9 +13,9 @@ Behaviour, following the binary instruction by instruction:
 * Tag 0: convert the f64 at +0x00 to (secs, nanos) with the exact
   integer algorithm transcribed in convert_f64_seconds (the same
   algorithm whose panic location record names
-  library/core/src/time.rs line 962 column 23; negative inputs and
-  NaN take the error-kind-0 panic, inputs at or above 2**64 and
-  +inf take the error-kind-1 panic, -0.0 converts to (0, 0)). Then
+  library/core/src/time.rs line 962 column 23; negative inputs take
+  the error-kind-0 panic, NaNs and inputs at or above 2**64
+  take the error-kind-1 panic, -0.0 converts to (0, 0)). Then
   call the constructor at 0x5cf2150 with (out, secs, nanos,
   &location base/src/lu.rs:75:5), copy the 0x70-byte value into
   +0x08..+0x78, and continue at the predicate step.
@@ -43,15 +43,13 @@ Callee bodies (0x5cf2150, 0x5cf2d30, 0x5ce86d0, 0x5ce8da0,
 0x5a52490, 0x5a423a0, 0x1680cab) are not modelled; the step model
 records their invocations, in order, as effect tuples so tests can
 pin the sequence. The model raises on inputs the binary cannot
-express (non-integer or out-of-range bit patterns, tags outside
+express (non-integer bit patterns, tag bytes outside
 0..3 for the step entry); those guards are model safety
-properties, not binary claims. Landing-pad to call-site assignment
-is not modelled: the LSDA is not decoded, so only the pads'
-literal effects (tag poisoned to 2, plus the two drop calls) are
-recorded, in unwind_poisons_tag and the module notes above.
+properties, not binary claims. The decoded LSDA assigns a separate
+cleanup to predicate and destructor failures. Both guard calls are
+outside the protected ranges.
 """
 
-import math
 import struct
 
 _MASK64 = (1 << 64) - 1
@@ -76,7 +74,7 @@ GUARD_MESSAGES = {
 
 class ConversionPanic(Exception):
     """The conversion arm's non-returning panic; kind is the
-    error-kind byte (0 = negative/NaN arm, 1 = too-big arm) whose
+    error-kind byte (0 = negative, 1 = too large or NaN) whose
     Display text is CONVERSION_MESSAGES[kind]."""
 
     def __init__(self, kind):
@@ -97,8 +95,9 @@ class GuardPanic(Exception):
 def _check_bits(bits):
     if isinstance(bits, bool) or not isinstance(bits, int):
         raise TypeError("bits must be an int")
-    if bits < 0 or bits > _MASK64:
-        raise ValueError("bits is not a 64-bit pattern")
+    # The f64 at +0x00 is one qword: read its bit pattern at
+    # native 64-bit width.
+    return bits & _MASK64
 
 
 def convert_f64_seconds(bits):
@@ -106,11 +105,11 @@ def convert_f64_seconds(bits):
     (secs, nanos) pair, transcribing the binary's integer
     algorithm band by band. Raises ConversionPanic for the two
     panic arms."""
-    _check_bits(bits)
+    bits = _check_bits(bits)
     value = struct.unpack("<d", struct.pack("<Q", bits))[0]
-    # ucomisd with 0.0: the ja is taken when 0.0 > value or the
-    # comparison is unordered (NaN). -0.0 does not take it.
-    if math.isnan(value) or 0.0 > value:
+    # UCOMISD sets CF and ZF on unordered input. JA requires both
+    # clear, so a NaN reaches the exponent test with its original bits.
+    if 0.0 > value:
         raise ConversionPanic(0)
     exponent = (bits >> 52) & 0x7FF
     if exponent < 0x3E0:
@@ -118,7 +117,7 @@ def convert_f64_seconds(bits):
         return (0, 0)
     mantissa = (bits & 0xFFFFFFFFFFFFF) + 0xFFFFFFFFFFFFF + 1
     if exponent >= 0x43F:
-        # value >= 2**64, including +inf
+        # value >= 2**64, +inf or NaN
         raise ConversionPanic(1)
     if exponent >= 0x433:
         # 2**52 <= value < 2**64: already an integer
@@ -172,56 +171,80 @@ def convert_f64_seconds(bits):
     return (secs, nanos)
 
 
+def _byte(value, field):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{field} must be an integer byte")
+    return value & 0xFF
+
+
+def _tag(value):
+    tag = _byte(value, "tag")
+    if tag > 3:
+        raise ValueError("tag outside the modelled 0..3 range")
+    return tag
+
+
+class CleanupPanic(Exception):
+    """A second failure during cleanup reaches 0x1680cab."""
+
+
 class StepObject:
-    """The modelled object: tag byte, the f64 input bits, and the
-    constructed value's flag byte (the byte at obj+0x08 once a
-    value exists)."""
+    """Tag at +0x78, f64 at +0x00 and destructor selector at +0x08."""
 
     def __init__(self, tag, f64_bits=0, value_flag=0):
-        if tag not in (0, 1, 2, 3):
-            raise ValueError("tag outside the modelled 0..3 range")
-        _check_bits(f64_bits)
-        if value_flag not in (0, 1):
-            raise ValueError("value_flag must be 0 or 1")
-        self.tag = tag
-        self.f64_bits = f64_bits
-        self.value_flag = value_flag
+        self.tag = _tag(tag)
+        self.f64_bits = _check_bits(f64_bits)
+        self.value_flag = _byte(value_flag, "value flag")
 
 
 def step(obj, predicate_result, counter_reaches_zero=True,
-         constructed_flag=0):
-    """Run one step of the routine over ``obj``.
+         constructed_flag=0, *, on_call=None):
+    """Run one step, returning the predicate result and ordered effects.
 
-    ``predicate_result`` is the boolean the predicate callee
-    returns; ``counter_reaches_zero`` says whether the lock decq
-    on the false path reaches zero; ``constructed_flag`` is the
-    flag byte of the value the constructor builds on the tag-0
-    arm. Returns (returned, effects): returned is True/False for
-    the predicate's byte, effects is the ordered list of callee
-    effect tuples. Raises ConversionPanic or GuardPanic for the
-    non-returning arms; on a raise the object's tag is unchanged.
+    The supplied predicate and counter outcomes stand in for the external
+    calls and atomic decrement. The optional on_call callback receives
+    each call tuple and may raise to exercise its landing pad.
     """
-    if constructed_flag not in (0, 1):
-        raise ValueError("constructed_flag must be 0 or 1")
-    if obj.tag == 1:
-        raise GuardPanic(1)
-    if obj.tag == 2:
-        raise GuardPanic(2)
+    tag = _tag(obj.tag)
+    if tag in (1, 2):
+        raise GuardPanic(tag)
     effects = []
-    if obj.tag == 0:
-        secs, nanos = convert_f64_seconds(obj.f64_bits)
-        effects.append(("construct", CONSTRUCTOR, secs, nanos))
-        obj.value_flag = constructed_flag
-    effects.append(("predicate", PREDICATE))
+
+    def call(event, cleanup=None):
+        effects.append(event)
+        if on_call is None:
+            return
+        try:
+            on_call(event)
+        except Exception:
+            if cleanup is not None:
+                try:
+                    on_call(cleanup)
+                except Exception as second:
+                    # The action-1 pads enter the non-returning helper
+                    # before either unwind tag store.
+                    raise CleanupPanic(0x1680CAB) from second
+            unwind_poisons_tag(obj)
+            raise
+
+    if tag == 0:
+        try:
+            secs, nanos = convert_f64_seconds(obj.f64_bits)
+        except ConversionPanic:
+            unwind_poisons_tag(obj)
+            raise
+        call(("construct", CONSTRUCTOR, secs, nanos))
+        obj.value_flag = _byte(constructed_flag, "constructed flag")
+    call(("predicate", PREDICATE), ("drop", 0x5A423A0))
     if predicate_result:
         obj.tag = 3
         return (True, effects)
+    selector = _byte(obj.value_flag, "value flag")
     effects.append(("decq",))
     if counter_reaches_zero:
-        destructor = (DESTRUCTOR_FOR_FLAG_ZERO if obj.value_flag == 0
-                      else DESTRUCTOR_FOR_FLAG_NONZERO)
-        effects.append(("destroy", destructor))
-    effects.append(("release", RELEASE))
+        destructor = DESTRUCTOR_FOR_FLAG_NONZERO if selector else DESTRUCTOR_FOR_FLAG_ZERO
+        call(("destroy", destructor), ("release", RELEASE))
+    call(("release", RELEASE))
     obj.tag = 1
     return (False, effects)
 

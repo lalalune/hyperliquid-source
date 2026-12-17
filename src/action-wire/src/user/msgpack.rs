@@ -1,0 +1,456 @@
+//! Signed-action bodies for the inline and borrowed rmp serializers.
+//! All counts are fixmap/fixarray counts in these 20 variants (4..=12).
+use super::{AbstractionKind, Field, MultiSigPayload, UserSignedAction};
+pub use crate::signed_action_four_field::ContainerMode;
+use crate::{eip712, recover, rmp_signable, ActionContext};
+
+/// The serializer's human-readable flag is independent of struct-map mode.
+/// 0x226b6e6 selects the representation of the EVM data newtype.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DataMode {
+    Binary,
+    Hex,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LengthOverflow;
+
+impl UserSignedAction<'_> {
+    /// Encode the tagged action body. No signature or multisig prefix is
+    /// part of this body. Reject lengths that do not fit a MessagePack u32.
+    pub fn encode(
+        &self,
+        mode: ContainerMode,
+        data_mode: DataMode,
+    ) -> Result<Vec<u8>, LengthOverflow> {
+        let fields = self.action.fields();
+        let count = 3 + fields.len() as u8;
+        let header = match mode {
+            ContainerMode::Map => 0x80 | count,
+            ContainerMode::Array => 0x90 | count,
+        };
+        let mut out = Writer {
+            bytes: vec![header],
+            mode,
+        };
+        out.key("type")?;
+        out.string(self.action.variant().wire_name)?;
+        out.key("signatureChainId")?;
+        out.u256(self.signature_chain_id_le)?;
+        out.key("hyperliquidChain")?;
+        out.string(self.chain.label())?;
+        for (name, field) in fields {
+            out.key(name)?;
+            out.value(field, data_mode)?;
+        }
+        Ok(out.bytes)
+    }
+}
+
+impl super::EvmRawTx<'_> {
+    /// The data newtype at 0x226b6b0 uses the human-readable flag. Use
+    /// a map and binary mode for the L1 signing body.
+    pub fn encode(&self, mode: ContainerMode, data: DataMode) -> Result<Vec<u8>, LengthOverflow> {
+        let mut out = Writer {
+            bytes: vec![if mode == ContainerMode::Map {
+                0x82
+            } else {
+                0x92
+            }],
+            mode,
+        };
+        out.key("type")?;
+        out.string("evmRawTx")?;
+        out.key("data")?;
+        out.value(Field::Bytes(self.data), data)?;
+        Ok(out.bytes)
+    }
+}
+
+pub(super) fn prefixed_hex(bytes: &[u8]) -> Result<String, LengthOverflow> {
+    if bytes.len() > (u32::MAX as usize - 2) / 2 {
+        return Err(LengthOverflow);
+    }
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut hex = String::with_capacity(2 + bytes.len() * 2);
+    hex.push_str("0x");
+    for byte in bytes {
+        hex.push(DIGITS[(byte >> 4) as usize] as char);
+        hex.push(DIGITS[(byte & 15) as usize] as char);
+    }
+    Ok(hex)
+}
+
+pub(super) struct Writer {
+    pub(super) bytes: Vec<u8>,
+    pub(super) mode: ContainerMode,
+}
+
+impl Writer {
+    pub(super) fn key(&mut self, key: &str) -> Result<(), LengthOverflow> {
+        if self.mode == ContainerMode::Map {
+            self.string(key)?;
+        }
+        Ok(())
+    }
+
+    fn string(&mut self, s: &str) -> Result<(), LengthOverflow> {
+        if s.len() < 32 {
+            self.bytes.push(0xa0 | s.len() as u8);
+        } else {
+            self.length(0xd9, s.len())?;
+        }
+        self.bytes.extend_from_slice(s.as_bytes());
+        Ok(())
+    }
+
+    fn length(&mut self, marker: u8, len: usize) -> Result<(), LengthOverflow> {
+        let len = u32::try_from(len).map_err(|_| LengthOverflow)?;
+        match len {
+            0..=0xff => self.bytes.extend([marker, len as u8]),
+            0x100..=0xffff => {
+                self.bytes.push(marker + 1);
+                self.bytes.extend((len as u16).to_be_bytes());
+            }
+            _ => {
+                self.bytes.push(marker + 2);
+                self.bytes.extend(len.to_be_bytes());
+            }
+        }
+        Ok(())
+    }
+
+    fn u256(&mut self, mut id: [u8; 32]) -> Result<(), LengthOverflow> {
+        id.reverse();
+        let mut hex = prefixed_hex(&id)?;
+        let zeros = hex[2..].bytes().take_while(|&b| b == b'0').count();
+        hex.drain(2..2 + zeros.min(63));
+        self.string(&hex)
+    }
+
+    fn uint(&mut self, n: u64) {
+        let (marker, width) = match n {
+            0..=127 => return self.bytes.push(n as u8),
+            128..=0xff => (0xcc, 1),
+            0x100..=0xffff => (0xcd, 2),
+            0x10000..=0xffffffff => (0xce, 4),
+            _ => (0xcf, 8),
+        };
+        self.bytes.push(marker);
+        self.bytes.extend_from_slice(&n.to_be_bytes()[8 - width..]);
+    }
+
+    pub(super) fn array(&mut self, count: usize) -> Result<(), LengthOverflow> {
+        let count = u32::try_from(count).map_err(|_| LengthOverflow)?;
+        match count {
+            0..=15 => self.bytes.push(0x90 | count as u8),
+            16..=65535 => {
+                self.bytes.push(0xdc);
+                self.bytes.extend((count as u16).to_be_bytes());
+            }
+            _ => {
+                self.bytes.push(0xdd);
+                self.bytes.extend(count.to_be_bytes());
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn signature(&mut self, sig: &[u8; 65]) -> Result<(), LengthOverflow> {
+        self.bytes.push(if self.mode == ContainerMode::Map {
+            0x83
+        } else {
+            0x93
+        });
+        self.key("r")?;
+        self.u256(sig[..32].try_into().unwrap())?;
+        self.key("s")?;
+        self.u256(sig[32..64].try_into().unwrap())?;
+        self.key("v")?;
+        self.uint(sig[64].into());
+        Ok(())
+    }
+
+    pub(super) fn value(
+        &mut self,
+        field: Field<'_>,
+        data_mode: DataMode,
+    ) -> Result<(), LengthOverflow> {
+        match field {
+            Field::Text(s) | Field::AgentName(Some(s)) => self.string(s)?,
+            Field::AgentName(None) => self.bytes.push(0xc0),
+            Field::Address(a) => self.string(&prefixed_hex(&a)?)?,
+            Field::Id(id) => self.string(&prefixed_hex(&id)?)?,
+            Field::Uint32(n) => self.uint(n.into()),
+            Field::Uint64(n) => self.uint(n),
+            Field::Bool(b) => self.bytes.push(if b { 0xc3 } else { 0xc2 }),
+            Field::Bytes(b) if data_mode == DataMode::Hex => self.string(&prefixed_hex(b)?)?,
+            Field::Bytes(b) => {
+                self.length(0xc4, b.len())?;
+                self.bytes.extend_from_slice(b);
+            }
+            Field::Abstraction(a) => self.string(match a {
+                AbstractionKind::Default => "e",
+                AbstractionKind::Disabled => "i",
+                AbstractionKind::DexAbstraction => "z",
+                AbstractionKind::UnifiedAccount => "u",
+                AbstractionKind::PortfolioMargin => "p",
+            })?,
+            Field::Vote(v) => self.string(v.label())?,
+            Field::Category(c) => self.string(c.label())?,
+            Field::Encoding(e) => self.string(e.label())?,
+        }
+        Ok(())
+    }
+}
+
+impl MultiSigPayload {
+    /// 0x421bb70 hashes a tuple of the two fixed-width addresses and the
+    /// nested named action. Supply exactly one already encoded action.
+    pub fn encode_l1(&self, action: &[u8]) -> Vec<u8> {
+        // Both fields are fixed-size, so neither can overflow a u32.
+        let mut out = Writer {
+            bytes: vec![0x93],
+            mode: ContainerMode::Array,
+        };
+        self.append_addresses(&mut out)
+            .expect("fixed 20-byte addresses");
+        out.bytes.extend_from_slice(action);
+        out.bytes
+    }
+
+    fn append_addresses(&self, out: &mut Writer) -> Result<(), LengthOverflow> {
+        out.key("multiSigUser")?;
+        out.string(&prefixed_hex(&self.payload_multi_sig_user)?)?;
+        out.key("outerSigner")?;
+        out.string(&prefixed_hex(&self.outer_signer)?)?;
+        Ok(())
+    }
+}
+
+/// Inputs to the outer SendMultiSig digest (0x3c267e0). Each signature is
+/// native r_le || s_le || v, omitting the seven bytes of record padding.
+#[derive(Clone, Copy, Debug)]
+pub struct MultiSigEnvelope<'a> {
+    pub signature_chain_id_le: [u8; 32],
+    pub signatures: &'a [[u8; 65]],
+    pub payload: MultiSigPayload,
+    /// One complete named MessagePack action, embedded without a bin header.
+    pub msgpack_action: &'a [u8],
+}
+
+impl MultiSigEnvelope<'_> {
+    /// The hash input has three fields. The outer Action type tag is absent.
+    pub fn encode_signable(&self) -> Result<Vec<u8>, LengthOverflow> {
+        self.write(false, ContainerMode::Map)
+    }
+
+    /// Complete named action for the outer wire serializer, including type.
+    pub fn encode(&self) -> Result<Vec<u8>, LengthOverflow> {
+        self.write(true, ContainerMode::Map)
+    }
+
+    pub(super) fn write(
+        &self,
+        tagged: bool,
+        mode: ContainerMode,
+    ) -> Result<Vec<u8>, LengthOverflow> {
+        let mut out = Writer {
+            bytes: Vec::new(),
+            mode,
+        };
+        out.structure(if tagged { 4 } else { 3 });
+        if tagged {
+            out.key("type")?;
+            out.string("multiSig")?;
+        }
+        out.key("signatureChainId")?;
+        out.u256(self.signature_chain_id_le)?;
+        out.key("signatures")?;
+        out.array(self.signatures.len())?;
+        for sig in self.signatures {
+            out.signature(sig)?;
+        }
+        out.key("payload")?;
+        out.structure(3);
+        self.payload.append_addresses(&mut out)?;
+        out.key("action")?;
+        out.bytes.extend_from_slice(self.msgpack_action);
+        Ok(out.bytes)
+    }
+
+    pub fn signing_digest(&self, context: &ActionContext) -> Result<[u8; 32], LengthOverflow> {
+        let hash = rmp_signable::connection_id(
+            &self.encode_signable()?,
+            context.nonce,
+            context.vault_address,
+            context.expires_after,
+        );
+        let mut id = self.signature_chain_id_le;
+        id.reverse();
+        Ok(eip712::send_multi_sig_digest(
+            id,
+            context.chain,
+            hash,
+            context.nonce,
+        ))
+    }
+
+    /// 0x3d38530 recovers the outer signer. Authorization and quorum
+    /// checks against account state are separate from this calculation.
+    pub fn recover_signer<C: recover::Secp256k1>(
+        &self,
+        context: &ActionContext,
+        curve: &C,
+        signature: &[u8; 65],
+    ) -> Result<crate::Address, EnvelopeError> {
+        let digest = self
+            .signing_digest(context)
+            .map_err(EnvelopeError::Length)?;
+        recover::recover_address(curve, signature, &digest).map_err(EnvelopeError::Recovery)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EnvelopeError {
+    NonceMismatch,
+    Length(LengthOverflow),
+    Recovery(recover::RecoverError),
+}
+
+/// The standalone 0xd7 arm has its own nonce check before the Agent path.
+/// The payload dispatcher includes the same body in the ordinary L1 tuple.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AgentSendAsset<'a> {
+    pub destination: &'a str,
+    pub source_dex: &'a str,
+    pub destination_dex: &'a str,
+    pub token: &'a str,
+    pub amount: &'a str,
+    pub from_sub_account: &'a str,
+    pub nonce: u64,
+}
+
+impl AgentSendAsset<'_> {
+    pub fn encode(&self) -> Result<Vec<u8>, LengthOverflow> {
+        super::L1Action::from(*self).encode(ContainerMode::Map)
+    }
+
+    pub fn recover_signer<C: recover::Secp256k1>(
+        &self,
+        context: &ActionContext,
+        curve: &C,
+        signature: &[u8; 65],
+        payload: Option<MultiSigPayload>,
+    ) -> Result<crate::Address, EnvelopeError> {
+        super::L1Action::from(*self).recover_signer(context, curve, signature, payload)
+    }
+}
+
+impl rmp_signable::DelayedActionRecord<'_> {
+    /// Emit the six-field envelope. The caller supplies the nested action in
+    /// the intended serializer mode. Check its framing and keep its bytes.
+    pub fn encode(&self, mode: ContainerMode, data_mode: DataMode) -> Option<Vec<u8>> {
+        use rmp_signable::Broadcaster;
+        self.action_variant(mode)?;
+        let (record, id) = match mode {
+            ContainerMode::Map => (0x86, 0x82),
+            ContainerMode::Array => (0x96, 0x92),
+        };
+        let mut out = Writer {
+            bytes: vec![record],
+            mode,
+        };
+        out.key("user").ok()?;
+        out.value(Field::Address(self.user), data_mode).ok()?;
+        out.key("action").ok()?;
+        out.bytes.extend_from_slice(self.action);
+        out.key("id").ok()?;
+        out.bytes.push(id);
+        out.key("height").ok()?;
+        out.uint(self.id.height);
+        out.key("tx_index").ok()?;
+        out.uint(self.id.tx_index);
+        out.key("is_frontend").ok()?;
+        out.value(Field::Bool(self.is_frontend), data_mode).ok()?;
+        out.key("expires_after").ok()?;
+        match self.expires_after {
+            Some(deadline) => out.uint(deadline),
+            None => out.bytes.push(0xc0),
+        }
+        out.key("broadcaster").ok()?;
+        out.bytes.push(0x81);
+        match self.broadcaster {
+            Broadcaster::Evm(bytes) => {
+                out.string("Evm").ok()?;
+                out.value(Field::Bytes(&bytes), data_mode).ok()?;
+            }
+            Broadcaster::Broadcaster(address) => {
+                out.string("Broadcaster").ok()?;
+                out.value(Field::Address(address), data_mode).ok()?;
+            }
+        }
+        Some(out.bytes)
+    }
+}
+
+impl Writer {
+    fn signed(&mut self, record: &super::SignedAction<'_>) -> Option<()> {
+        record.action_variant(self.mode)?;
+        let count = 3
+            + u8::from(record.vault_address.is_some())
+            + u8::from(record.is_frontend)
+            + u8::from(record.expires_after.is_some());
+        let header = if self.mode == ContainerMode::Map {
+            0x80
+        } else {
+            0x90
+        };
+        self.bytes.push(header | count);
+        self.key("signature").ok()?;
+        self.signature(&record.signature).ok()?;
+        if let Some(address) = record.vault_address {
+            self.key("vaultAddress").ok()?;
+            self.string(&prefixed_hex(&address).ok()?).ok()?;
+        }
+        self.key("action").ok()?;
+        self.bytes.extend_from_slice(record.action);
+        if record.is_frontend {
+            self.key("isFrontend").ok()?;
+            self.bytes.push(0xc3);
+        }
+        self.key("nonce").ok()?;
+        self.uint(record.nonce);
+        if let Some(expiry) = record.expires_after {
+            self.key("expiresAfter").ok()?;
+            self.uint(expiry);
+        }
+        Some(())
+    }
+}
+
+impl super::SignedAction<'_> {
+    /// Emit one envelope, preserving the caller's encoded child and omitting
+    /// absent fields. The caller supplies the child in the requested mode.
+    pub fn encode(&self, mode: ContainerMode) -> Option<Vec<u8>> {
+        let mut out = Writer {
+            bytes: Vec::new(),
+            mode,
+        };
+        out.signed(self)?;
+        Some(out.bytes)
+    }
+
+    /// Array of signed records at 0x52a3940 and 0x5283290.
+    pub fn encode_batch(actions: &[Self], mode: ContainerMode) -> Option<Vec<u8>> {
+        let mut out = Writer {
+            bytes: Vec::new(),
+            mode,
+        };
+        out.array(actions.len()).ok()?;
+        for action in actions {
+            out.signed(action)?;
+        }
+        Some(out.bytes)
+    }
+}

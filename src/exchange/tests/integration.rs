@@ -55,17 +55,30 @@ fn token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910() {
     );
     const { assert!(PERCENT_DIV_BOUND == u64::MAX / 100) };
 
-    // 0x434f910: positive exp divides in-place even on bound refusal; negative exp multiplies.
+    // 0x434f910 divides in place but multiplies a copy.
     let mut v = U256([5_000, 0, 0, 0]);
     assert_eq!(signed_exponent_scale_u256(2, &mut v), Some(50));
     assert_eq!(v.0[0], 50);
 
     let mut v2 = U256([50, 0, 0, 0]);
     assert_eq!(signed_exponent_scale_u256(-2, &mut v2), Some(5_000));
-    assert_eq!(v2.0[0], 5_000);
+    assert_eq!(v2, U256([50, 0, 0, 0]));
+
+    // Multiplication may succeed while the final bound rejects its result.
+    for original in [
+        U256([SIGNED_SCALER_BOUND, 0, 0, 0]),
+        U256([9, 1, 2, 3]),
+        U256([u64::MAX; 4]),
+    ] {
+        let mut value = original;
+        assert_eq!(signed_exponent_scale_u256(-1, &mut value), None);
+        assert_eq!(value, original);
+    }
 
     // Bound refusal (>= 2^63 / 10) still updates in place on divide path.
-    let mut huge = U256([SIGNED_SCALER_BOUND, 0, 0, 0]);
+    let mut huge = U256([SIGNED_SCALER_BOUND * 10 + 9, 0, 0, 0]);
+    assert_eq!(signed_exponent_scale_u256(1, &mut huge), None);
+    assert_eq!(huge, U256([SIGNED_SCALER_BOUND, 0, 0, 0]));
     assert_eq!(signed_exponent_scale_u256(0, &mut huge), None);
     assert_eq!(huge.0[0], SIGNED_SCALER_BOUND);
 
@@ -134,7 +147,31 @@ fn exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle() {
     assert_eq!(pdi, Pdi::MAIN);
 
     let now_ms = 1_767_225_600_000u64;
-    ex.begin_block(1, now_ms);
+    use exchange::begin_block::{Bucket, FundingRow};
+    let mut bucket = Bucket {
+        interval_ms: 1_000.try_into().unwrap(),
+        last_bucket: 0,
+    };
+    let empty = Default::default();
+    let row = FundingRow {
+        group: exchange::assets::Pdi(0),
+        item_count: 1,
+        config: exchange::funding_rate::Config {
+            baselines: &empty,
+            correction_bounds: &empty,
+            default_correction_bound: 0.0005,
+            multipliers: &empty,
+        },
+        exclusions: &Default::default(),
+    };
+    ex.begin_block_with_funding(1, now_ms, &mut bucket, &[row], |pdi, ch, rates| {
+        assert_eq!(pdi, Pdi::MAIN);
+        assert_eq!(ch.funding_samples[&0].len(), 2);
+        // 0x44d8590 adds the rounded correction back to the mean.
+        assert_eq!(rates[&0].to_bits(), 0x3eea_36e2_eb1c_432c);
+        Ok::<_, ()>(())
+    })
+    .unwrap();
 
     let trader = [0x42; 20];
     ex.admit_nonce(&trader, now_ms).unwrap();
@@ -152,12 +189,20 @@ fn exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle() {
         Some("HyperTrader")
     );
 
-    // End block settles funding rates and clears sample buffers.
-    let summary = ex.end_block(true);
+    // Samples from this block survive the end hook.
+    let samples = &mut ex
+        .dex_registry
+        .get_mut(pdi)
+        .unwrap()
+        .clearinghouse
+        .funding_samples;
+    assert!(samples[&0].is_empty());
+    samples.get_mut(&0).unwrap().push(0.002);
+    let summary = ex.end_block();
     assert_eq!(summary.height, 1);
     assert_eq!(summary.updated_funding_rates, 1);
     let slot = ex.dex_registry.get(Pdi::MAIN).unwrap();
-    assert!(slot.clearinghouse.funding_samples.is_empty());
+    assert_eq!(slot.clearinghouse.funding_samples[&0], [0.002]);
     assert!(slot.clearinghouse.last_funding_rates.contains_key(&0));
 }
 
@@ -308,7 +353,7 @@ fn bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115() {
         SpotPairMeta, BOLE_LIQUIDATOR_ADDRESS,
     };
 
-    // Exact 7-phase begin_block schedule order & bucket-guard constants from 0x2bdf8f0.
+    // Selected begin_block guards and diagnostic constants from 0x2bdf8f0.
     let names: Vec<&str> = BeginBlockPhase::SCHEDULE_ORDER
         .iter()
         .map(|p| p.name())

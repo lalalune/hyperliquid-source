@@ -83,3 +83,48 @@ def test_tail_array_present():
         ("cond_destroy", 0),
         ("delete_array", "18"),
     ]
+
+
+def test_cell_and_cond_code_read_at_native_width():
+    # cell_first is the cell's first qword: 2**64 reads as zero, so
+    # the cell is freed instead of terminating; 2**64 + 7 is nonzero.
+    assert teardown(None, 2 ** 64, 0, None, None, "a18") == [
+        ("sized_delete", "cell98", 8),
+        ("cond_destroy", 0),
+        ("delete_array", "18"),
+    ]
+    assert teardown(None, 2 ** 64 + 7, 0, None, None, None) == [
+        ("terminate",),
+    ]
+    # cond_code is pthread_cond_destroy's int return: read as a
+    # signed 32-bit code, so 2**32 is code 0 and 2**32 + 16 is 16.
+    assert teardown(None, None, 2 ** 32, None, None, "a18") == [
+        ("cond_destroy", 0),
+        ("delete_array", "18"),
+    ]
+    assert teardown(None, None, 2 ** 32 + 16, None, None, None) == [
+        ("cond_destroy", 16),
+    ]
+    assert teardown(None, None, 2 ** 32 + 22, None, None, "a18") == [
+        ("cond_destroy_abort", 22),
+    ]
+
+
+def test_pointer_fields_read_at_qword_width():
+    # Wide-zero pointer spellings are null and skip their phase.
+    assert teardown(1 << 64, None, 0, 1 << 64, (1 << 64) + 0x9000,
+                    1 << 64) == [("cond_destroy", 0),
+                                  ("delete_array", "28")]
+    assert teardown((1 << 64) + 0x7000, None, 0, None, None,
+                    None)[0] == ("release", 0x7000)
+    # Bool cell/cond values refuse; arrays stay unread on the
+    # cond-abort arm.
+    for args in ((None, True, 0, None, None, None),
+                 (None, None, True, None, None, None)):
+        try:
+            teardown(*args)
+            raise AssertionError("bool field did not raise")
+        except ValueError:
+            pass
+    assert teardown(None, None, 22, True, True, True) == [
+        ("cond_destroy_abort", 22)]

@@ -5,18 +5,63 @@
 //! `cid`, `api_url`, `build_mode`, `time`, `guards`, `short_string`, `bucket_guard`,
 //! `l1_map`, `lock_id`, `log_settings`, and `runtime_utils` modules.
 
+pub mod accumulator;
+pub mod address_text;
 pub mod api_url;
 pub mod bucket_guard;
 pub mod build_mode;
+pub mod cadence;
+pub mod cgroup_v2;
 pub mod cid;
+pub mod crit_msg;
+pub mod curl;
+pub mod daily_liner;
+pub mod data_cache;
+#[cfg(feature = "tokio-supervision")]
+pub mod disk;
+pub mod file_age;
+pub mod file_read;
+pub mod fod_age;
 pub mod guards;
+pub mod iso_calendar_date;
 pub mod l1_map;
-pub mod lock_id;
+pub mod lazy_mutex;
+pub mod limited_display;
+pub mod liner;
+pub mod liner_date;
+pub mod listing;
+/// Thread-local lock tracking, identity lookup and order diagnostics.
+pub mod lock_id {
+    include!("lock_id.rs");
+    pub mod diagnostic;
+    pub mod held;
+    pub mod name;
+    pub mod order;
+    mod registry;
+    pub mod snapshot;
+}
 pub mod log_settings;
+pub mod occurrences;
+pub mod posix_recurrence;
+#[cfg(feature = "tokio-supervision")]
+pub mod production;
+pub mod quorum_policy;
+pub mod record_writer;
+pub mod registration;
+pub mod repeat_throttle;
+pub mod restart;
 pub mod rfc2822;
 pub mod runtime_utils;
+pub mod scheduled;
+#[cfg(feature = "tokio-supervision")]
+pub mod settings;
 pub mod short_string;
+pub mod sleep_retry;
+#[cfg(feature = "tokio-supervision")]
+pub mod supervision;
 pub mod time;
+#[cfg(feature = "tokio-supervision")]
+pub mod worker;
 
 pub use node115_billion_remainder as billion_remainder;
 pub use node115_bounded_offset as bounded_offset;

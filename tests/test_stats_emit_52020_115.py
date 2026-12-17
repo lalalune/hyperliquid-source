@@ -96,6 +96,73 @@ def main():
         check("null object raises", True)
     check("null object makes no calls", calls == [])
 
+    # 6. Throwing emit: the landing pad disposes the temp
+    # and unwinding resumes, for heap and inline temps.
+    def emit_throw(level, field_addr, fmt, file, temp_ptr):
+        raise RuntimeError("emit failed")
+
+    for produce_fn, disposal in (
+            (produce, "delete temp pointer size 8"),
+            (produce_inline, "temp inline: no free")):
+        events = []
+        try:
+            stats_emit({"ptr_0x548": "field-obj",
+                        "field_0x360": "sink"},
+                       produce_fn, emit_throw, events)
+            check("throwing emit propagates", False)
+        except RuntimeError:
+            check("throwing emit propagates", True)
+        check("throwing emit disposes the temp: %s" % disposal,
+              events == ["produce called (vtable slot 0xe8)",
+                         disposal])
+
+    # 7. Capacity is a qword: wide values wrap, capacity -1 frees
+    # size 0, and an inline temp's capacity is never read.
+    def produce_wide(slot, field):
+        return TempString("heap-ptr", (1 << 64) + 7, False)
+
+    _r, events = run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                     produce_wide, emit)
+    check("wide capacity wraps to delete size 8",
+          events[-1] == "delete temp pointer size 8")
+
+    def produce_neg(slot, field):
+        return TempString("heap-ptr", -1, False)
+
+    _r, events = run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                     produce_neg, emit)
+    check("capacity -1 wraps to delete size 0",
+          events[-1] == "delete temp pointer size 0")
+
+    def produce_inline_bool(slot, field):
+        return TempString("temp+0x10", True, True)
+
+    _r, events = run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                     produce_inline_bool, emit)
+    check("inline capacity never read",
+          events[-1] == "temp inline: no free")
+
+    for temp, disposal in (
+            (TempString("temp+0x10", 99, False),
+             "temp inline: no free"),
+            (TempString("heap-ptr", 7, True),
+             "delete temp pointer size 8"),
+            (TempString("heap-ptr", (1 << 64) - 1, False),
+             "delete temp pointer size 0")):
+        _r, events = run({"ptr_0x548": "field-obj",
+                          "field_0x360": "sink"},
+                         lambda slot, field, t=temp: t, emit)
+        check("disposal by pointer comparison: %s" % disposal,
+              events[-1] == disposal)
+    calls.clear()
+    try:
+        run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+            lambda slot, field: TempString("heap-ptr", True, False),
+            emit)
+        check("bool capacity raises", False)
+    except ValueError:
+        check("bool capacity raises", True)
+    check("capacity is read after emit", len(calls) == 1)
     print("%d checks pass" % len(CHECKS))
 
 

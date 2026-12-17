@@ -108,6 +108,21 @@ def test_length_and_seed_sensitivity():
         payload + b"\x00", 0)
 
 
+
+def test_native_width_exactness():
+    payload = _payload("pat", 160)
+    assert hash_delegate(bytearray(payload), 5) == hash_delegate(payload, 5)
+    for fn in (lambda: hash_delegate(payload, True),
+               lambda: hash_delegate(payload, 1.0),
+               lambda: hash_delegate(list(payload), 0)):
+        try:
+            fn()
+        except (ValueError, TypeError):
+            pass
+        else:
+            raise AssertionError("non-exact seed/data not refused")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

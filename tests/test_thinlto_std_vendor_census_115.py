@@ -43,7 +43,115 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 11)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 444)
+        bound = {}
+        for name in (
+            'json-content-link',
+            'json-error-path-link',
+            'tokio-builder-link',
+            'tokio-readiness-link',
+            'tokio-driver-link',
+            'tokio-scheduler-link',
+            'tokio-worker-link',
+            'rayon-link',
+            'crossbeam-epoch-link',
+            'std-files-link',
+            'std-assert-link',
+            'clap-vendor-dispatch-link',
+            'clap-help-link',
+            'clap-error-methods-link',
+            'clap-hashbrown-reserve-link',
+            'sysinfo-start-link',
+            'sysinfo-process-link',
+            'sysinfo-system-link',
+            'sysinfo-pool-link',
+            'sysinfo-bridge-link',
+            'tokio-harness-link',
+            'tokio-enter-guard-link',
+            'json-error-tables-link',
+            'sysinfo-walk-link',
+            'sysinfo-disk-link',
+            'sysinfo-threadpool-link',
+            'clap-flagbuilder-cleanup-link',
+            'clap-parser-bindings-link',
+            'clap-anyarg-link',
+            'const-codecs-link',
+            'std-float-link',
+            'rand-link',
+            'openssl-connector-link',
+            'openssl-probe-link',
+            'parking-lot-link',
+            'percent-parking-link',
+            'demangle-layout-link',
+            'std-table-link',
+            'std-vtable-link',
+            'p256-keccak-sha2-link',
+            'k256-link',
+            'rawvec-layout-link',
+            'sysroot-thin-link',
+            'aurora-modexp-link',
+            'revm-pairing-link',
+            'revm-dispatch-link',
+            'revm-modexp-link',
+            'ecdsa-link',
+            'thinlto-import-link',
+            'location-order-link',
+            'ruint-serde-link',
+            'tokio-codec-link',
+            'url-source-link',
+            'blake3-rust-link',
+            'bytes-block-link',
+            'tokio-runtime-link',
+            'tokio-timer-link',
+            'tracing-dispatch-link',
+        ):
+            link = PACKET.parent / ('RE-002-node115-' + name) / 'linked-comparison.json'
+            for match in json.loads(link.read_bytes())['records']:
+                self.assertNotIn(match['id'], bound)
+                bound[match['id']] = match['sha256']
+        formatter = PACKET.parent / 'RE-001-node115-violation-link' / 'comparison.json'
+        pad, = (r for r in json.loads(formatter.read_bytes())['records'] if r['role'] == 'write_str')
+        self.assertEqual(pad['start'], '0x1686bd0')
+        self.assertNotIn('node115-thinlto-1686bd0', bound)
+        bound['node115-thinlto-1686bd0'] = pad['linked_sha256']
+        # The sysroot replay also covers four functions already placed above.
+        neighbors = PACKET.parent / 'RE-002-node115-thin-sysroot-neighbor-link' / 'linked-comparison.json'
+        repeated = set()
+        for match in json.loads(neighbors.read_bytes())['records']:
+            uid = match['id']
+            if uid in bound:
+                self.assertEqual(bound[uid], match['sha256'])
+                repeated.add(uid)
+            bound[uid] = match['sha256']
+        self.assertEqual(repeated, {'node115-thinlto-' + suffix for suffix in (
+            '1686bd0', '1772ce9', '1772d0f', '5ca6f00')})
+        helpers = PACKET.parent / 'RE-002-node115-serde-json-helper-link' / 'linked-comparison.json'
+        direct = [m for m in json.loads(helpers.read_bytes())['records']
+                  if all(f['basis'] == 'direct' for f in m['fields'])]
+        self.assertEqual((len(direct), sum(m['length'] for m in direct)), (16, 2167))
+        for match in direct:
+            self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
+            self.assertNotIn(match['id'], bound)
+            bound[match['id']] = match['sha256']
+        slots = PACKET.parent / 'RE-002-node115-thinlto-external-slots-link/linked-comparison.json'
+        for match in json.loads(slots.read_bytes())['records']:
+            if match['wave'] == 'std-vendor' and not match['relocations']:
+                self.assertNotIn(match['id'], bound)
+                self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
+                bound[match['id']] = match['source_body_sha256']
+        constants = PACKET.parent / 'RE-002-node115-thinlto-constant-references/linked-comparison.json'
+        for match in json.loads(constants.read_bytes())['records']:
+            if match['wave'] == 'std-vendor' and not match['relocations']:
+                self.assertNotIn(match['id'], bound)
+                self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
+                bound[match['id']] = match['source_body_sha256']
+        placed = [r for r in rows if r['id'] in bound]
+        self.assertEqual(len(placed), 433)
+        for row in placed:
+            self.assertTrue(row['raw_equal'])
+            self.assertEqual(row['source']['body_sha256'], bound[row['id']])
+            self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
+        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 11)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual(
             {r.get('dependency') for r in rows},

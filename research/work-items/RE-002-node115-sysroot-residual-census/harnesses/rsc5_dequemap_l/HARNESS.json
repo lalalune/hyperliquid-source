@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_l",
+ "bin_crate": "hl_dql_bin",
+ "harness_crates": [
+  "hl_dql_lib",
+  "hl_dql_bin"
+ ],
+ "codegen_units": "2 for hl_dql_lib, default otherwise",
+ "global_allocator": "hl_dql_bin",
+ "description": "dequemap round 5 (l): capacity-niche Result<VecDeque<(K, V)>, BTreeMap<K, V>> values whose element drops are out of line: T224 = (u64, V216) (V216 a two-variant Result over a 200-byte tuple) in S88 = (BTreeSet<u64>, (VecDeque<u64>, R)) under BTreeMap<[u8; 20], S88>, and T96 = ([i64; 4], (R1, R2)) in P72 = (u64, (R, [u64; 4])) under BTreeMap<u64, P72>, plus VecDeque<P72> insert/push_back/push_front (insert_mut drops the value on unwind); several drop_in_place callers per container, inner-map IntoIter context; codegen-units 2 for the lib.",
+ "build_minutes": 2
+}

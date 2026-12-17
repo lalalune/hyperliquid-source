@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_l1glue_k",
+ "bin_crate": "hl_l1gk_bin",
+ "harness_crates": [
+  "hl_l1gk_lib",
+  "hl_l1gk_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_l1gk_bin",
+ "description": "L1Map glue context variants (remove-centric contexts for NonZeroI64->V128, [u8;20]->L1Map maps with 8..104-byte inner values, nested BTreeSet maps); default CGU",
+ "build_minutes": 1
+}

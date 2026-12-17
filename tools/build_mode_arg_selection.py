@@ -13,7 +13,7 @@ in which order, and what string comes out.
 This tool re-derives, from the materialised artifact alone:
 
 - the body pins (FDE extent + SHA-256) of the initializer, the
-  lowercase transform, the accessor (consistency with PR #2999 /
+  whitespace transform, the accessor (consistency with PR #2999 /
   H11), the argument-iterator constructor and `next`, the UTF-8
   validator `next` calls, the packed-format `format`/`write` pair,
   the `memrchr` used on the extracted component, the `/cham/`
@@ -65,21 +65,17 @@ empty accumulator `String`:
   is the prefix before the last `-`, empty when the `-` leads);
 - any other argument is the piece itself.
 
-Each piece is lowercased by the transform `0x150caf0` and merged
+Each piece is trimmed by the transform `0x150caf0` and merged
 with the packed-format call behind slot `0x64df6e8`, whose format
 string at `0x444a44` decodes to `"{} {}"`: the new accumulator is
 `format!("{} {}", accumulator, piece)`. After the last argument
-the accumulator is lowercased once more by the same transform and
+the accumulator is trimmed once more by the same transform and
 stored as the cached `String` (length, pointer, length).
 
-Consequences the simulation pins down: the stored value carries a
-leading space whenever at least one argument contributed, and it
-accumulates *every* non-flag argument, so it is never exactly
-`debug`, `release` or `run-client`; through the `/cham/` path
-`run-client` contributes only `run`, because the component is cut
-at its last `-`. Of the three candidate literals packed beside the
-assertion, only `debug` and `release` can appear as a whole piece,
-and none can be the whole stored value. No source name for the
+The final trim removes leading and trailing spaces. Plain arguments
+retain case and hyphens. Only a /cham/ path loses the suffix after
+the last hyphen. The stored string can equal any candidate label.
+No source name for the
 static or its getter occurs in the artifact: the only naming
 evidence is the module path `base/src/build_mode.rs` and the
 assertion's local name `arg`.
@@ -120,6 +116,7 @@ ENUM_BODY = 0x1564870
 KEY_BODY = 0x155f8d0
 
 SLOTS = {
+    'white_space': 0x64dfc30,
     'args_ctor': 0x64e1290,
     'args_next': 0x64e1298,
     'utf8_validate': 0x64dfca8,
@@ -144,7 +141,7 @@ BYTE_PINS = {
     0x1568e7c: '0f80b7060000',
     # length < 2 arguments bypass the prefix/search dispatch
     0x1568e8c: '4983fd02',
-    # per-piece lowercase transform call
+    # per-piece whitespace transform call
     0x1568e9c: 'e84f3cfaff',
     # format arguments: (accumulator, String Display shim),
     # (piece, str Display shim)
@@ -172,7 +169,7 @@ BYTE_PINS = {
     0x15694a5: 'bf2d000000',
     0x15694ad: 'ff15ed7df704',
     0x15694b3: '4883f801',
-    # whole accumulator lowercased once more at the end
+    # whole accumulator trimmed once more at the end
     0x15695bb: 'e83035faff',
     # sret store of the built String: (len, ptr, len)
     0x1569609: '488b442478',
@@ -214,6 +211,8 @@ BYTE_PINS = {
     # contains-verify helper: short-circuits when the flag is set
     0x156b230: '85c9',
     # transform: Unicode-table lookup byte (PR #2999 / H11 pin)
+    0x150cb01: '4c8b052831fd04',
+    0x150cc59: '4c8b05d02ffd04',
     0x150cb13: '470fb60c08',
     # neighbouring enum body loads "release" / "debug"
     0x15648d0: '488d054b2ef0fe',
@@ -246,31 +245,35 @@ PACKED_FORMATS = {
 CENSUS_TARGETS = [0x4676f2, 0x4676f3, 0x4676f8,
                   0x46771d, 0x467722, 0x467729]
 
-# Simulation of the derived semantics. Arguments are `str` (the
-# args() conversion has already succeeded); lowercasing is exact
-# for the ASCII vectors used here. A vector whose extraction hits
-# the ends_with assertion yields the panic marker instead.
+# Rust str::trim uses Unicode White_Space. Python's default strip also
+# removes U+001C through U+001F, which this implementation preserves.
+WHITE_SPACE = ('\t\n\v\f\r \x85\xa0\u1680'
+               + ''.join(chr(i) for i in range(0x2000, 0x200b))
+               + '\u2028\u2029\u202f\u205f\u3000')
 PANIC_28 = 'panic:assertion@build_mode.rs:28:13'
 
 VECTORS = [
-    (['/opt/hl/cham/release'], ' release'),
-    (['/opt/hl/cham/debug'], ' debug'),
-    (['/opt/hl/cham/run-client'], ' run'),
-    (['/opt/hl/cham/run-client', '--chain', 'Mainnet'],
-     ' run mainnet'),
-    (['--chain', 'Mainnet'], ' mainnet'),
+    (['/opt/hl/cham/release'], 'release'),
+    (['/opt/hl/cham/debug'], 'debug'),
+    (['/opt/hl/cham/run-client'], 'run'),
+    (['/opt/hl/cham/run-client', '--chain', 'Mainnet'], 'run Mainnet'),
+    (['--chain', 'Mainnet'], 'Mainnet'),
     (['--version'], ''),
     ([], ''),
-    (['/srv/cham/release/bin/hl-node'], ' hl'),
-    (['rel-ease'], ' rel-ease'),
-    (['/a/cham/x-y-z'], ' x-y'),
-    (['/a/cham/-x'], ' '),
-    (['/a/cham/RELEASE'], ' release'),
-    (['/a/cham/release', '/b/cham/debug'], ' release debug'),
-    (['/a/cham/run_client'], ' run_client'),
-    (['single'], ' single'),
-    (['-'], ' -'),
-    (['--', 'x'], ' x'),
+    (['/srv/cham/release/bin/hl-node'], 'hl'),
+    (['rel-ease'], 'rel-ease'),
+    (['/a/cham/x-y-z'], 'x-y'),
+    (['/a/cham/-x'], ''),
+    (['/a/cham/RELEASE'], 'RELEASE'),
+    (['/a/cham/release', '/b/cham/debug'], 'release debug'),
+    (['/a/cham/run_client'], 'run_client'),
+    (['single'], 'single'),
+    (['-'], '-'),
+    (['--', 'x'], 'x'),
+    (['run-client'], 'run-client'),
+    (['A', '', 'B'], 'A  B'),
+    (['\u2000Mixed\xa0', '\u3000Σ\u1680'], 'Mixed Σ'),
+    (['\x1cTest\x1c'], '\x1cTest\x1c'),
     (['/a/b/cham/'], PANIC_28),
     (['/cham/'], PANIC_28),
 ]
@@ -386,8 +389,8 @@ def build_mode_value(argv):
             idx = piece.rfind('-')
             if idx >= 0:
                 piece = piece[:idx]
-        acc = '{} {}'.format(acc, piece.lower())
-    return acc.lower()
+        acc = '{} {}'.format(acc, piece.strip(WHITE_SPACE))
+    return acc.strip(WHITE_SPACE)
 
 
 def rip_ref_census(data, secs):
@@ -460,6 +463,18 @@ def analyze(data):
         slots[name] = {'slot': hex(slot), 'target': hex(add),
                        'relocation': 'R_X86_64_RELATIVE'}
 
+    # The two loads in str::trim_matches share a two-page bitmap.
+    table = bytearray(256)
+    for character in WHITE_SPACE:
+        page, index = divmod(ord(character), 256)
+        if page == 0 and index >= 128:
+            table[index] |= 1
+        elif page == 0x20:
+            table[index] |= 2
+    if (relocs[0x64dfc30] != (8, 0x479266)
+            or va_bytes(data, secs, 0x479266, len(table)) != table):
+        raise ValueError('Unicode white space table drift')
+
     pins = {}
     for va, want in BYTE_PINS.items():
         got = va_bytes(data, secs, va, len(bytes.fromhex(want))).hex()
@@ -502,7 +517,7 @@ def analyze(data):
             'LazyLock initializer (0x1568de0, cell 0x64f01c0) pick to '
             'build the cached build-mode string -- the iteration '
             'order, the identity of the argument the "/cham/" search '
-            'hits, the exact candidate set left after the lowercase '
+            'hits, the exact candidate set left after the trimming '
             'transform (which of debug / release / run-client are '
             'reachable), and the source names of the static and '
             'its getter if the artifact carries them?'),
@@ -540,17 +555,16 @@ def analyze(data):
             'through the UTF-8 validator, unwrapping at '
             'library/std/src/env.rs:864:51. Each argument of length '
             '>= 2 starting with "--" is skipped. Every other '
-            'argument contributes one lowercased piece to an '
+            'argument contributes one trimmed piece to an '
             'accumulator via format!("{} {}", acc, piece): the '
             'piece is the argument itself, except that an argument '
             'containing "/cham/" contributes its last path '
             'component truncated at its last "-"; such an argument '
             'ending in "/" fires the build_mode.rs:28:13 assertion '
             'instead. After the last argument the accumulator is '
-            'lowercased again and stored. The stored value '
-            'therefore starts with a space whenever anything '
-            'contributed and is never exactly "debug", "release" '
-            'or "run-client"; "run-client" contributes only "run" '
+            'trimmed again and stored. Case is preserved. The '
+            'stored value can equal any candidate. A plain argument '
+            'retains "run-client", while that component yields "run" '
             'through the /cham/ path. The static and getter carry '
             'no source name in the artifact (no BUILD_MODE / '
             'BuildMode / build-mode string exists); the naming '

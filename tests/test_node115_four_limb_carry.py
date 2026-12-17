@@ -53,9 +53,11 @@ class FourLimbCarry(unittest.TestCase):
                    (1 << 255, 1 << 255, 0, 1)]
         for left, right, result, carry in vectors:
             self.assertEqual(b.model(left, right), (result, carry))
-        for x in (-1, m):
-            with self.assertRaises(ValueError):
-                b.model(x, 0)
+        # Operands are four qword limbs: -1 is all-ones, 2**256 is 0.
+        self.assertEqual(b.model(-1, 1), (0, 1))
+        self.assertEqual(b.model(m, 5), (5, 0))
+        with self.assertRaises(ValueError):
+            b.model(True, 0)
 
     def test_wrong_digest_fails_before_output(self):
         with tempfile.TemporaryDirectory() as t:

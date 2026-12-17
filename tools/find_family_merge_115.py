@@ -2162,7 +2162,7 @@ def _c_strlen(text):
 def _c_strtoull_digits(text):
     """Parse C strtoull (base 10) on the strlen-truncated
     text: skip leading whitespace, take an optional sign,
-    then digits. Returns (digits_value, sign, consumed) or
+    then digits. Returns (magnitude, sign, consumed, text) or
     None when no digits follow."""
     s = _c_strlen(text)
     i = 0
@@ -2174,11 +2174,15 @@ def _c_strtoull_digits(text):
             sign = -1
         i += 1
     start = i
-    while i < len(s) and s[i].isdigit():
+    while i < len(s) and "0" <= s[i] <= "9":
         i += 1
     if i == start:
         return None
-    return int(s[start:i]), sign, i, s
+    # More than 20 significant digits always exceeds uint64. Preserve
+    # the end pointer even for inputs beyond Python's int string limit.
+    digits = s[start:i].lstrip("0")
+    value = MAX_U64 + 1 if len(digits) > 20 else int(digits or "0")
+    return value, sign, i, s
 
 
 def _suffix_char(text, consumed):
@@ -2319,14 +2323,11 @@ def bool_parse(text, message=""):
     placeholder string the caller passes in rdi -- the
     empty string in host B's kind-0x00 arm). The out
     pointer in rdi is saved but never stored to."""
-    s = _c_strlen(text)
-    if len(s) == 4 and s == "true":
+    # 0x61d148d loads the string length at +8. An embedded NUL
+    # counts towards the length and cannot terminate a valid token.
+    if text in ("true", "1"):
         return 1
-    if len(s) == 5 and s == "false":
-        return 0
-    if len(s) == 1 and s == "1":
-        return 1
-    if len(s) == 1 and s == "0":
+    if text in ("false", "0"):
         return 0
     raise InvalidArgument(message)
 

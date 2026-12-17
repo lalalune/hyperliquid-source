@@ -105,3 +105,18 @@ fn stops_at_bad_book_row_preserving_processed_prefix_and_later_lists() {
         assert_eq!(messages.len(), 2);
     }
 }
+
+#[test]
+fn rejected_row_renders_source_and_list_kind_in_the_observed_positions() {
+    let sizes = BTreeMap::from([(10_000, 1)]);
+    let mut ctx = CapContext { sizes: Sizes::Tree(&sizes), book_totals: None, cap_word: 0 };
+    let mut lists = [vec![], vec![row(10_000, -1)], vec![]];
+    let mut messages = Vec::new();
+    ctx.retain(&mut lists, 1, &mut messages, |_, _| {}).unwrap();
+    assert!(lists[1].is_empty());
+    assert_eq!(
+        messages.iter().map(ToString::to_string).collect::<Vec<_>>(),
+        ["Asset open interest exceeded cap asset=110000 kind=Mark, oi=0",
+         "Missing price, keeping old reference price asset=110000 oracle_kind=Mark"]
+    );
+}

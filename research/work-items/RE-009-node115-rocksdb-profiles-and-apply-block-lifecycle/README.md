@@ -20,6 +20,18 @@
   - `create_if_missing = true` (`0x5d34c50`), `write_buffer_size = 0x8000000` (**128 MiB**, `0x452482e` -> `0x5d34c60`).
   - Opens multi-CF RocksDB via `0x4524882 -> 0x3d5ed10 -> 0x5d39590` (`rocksdb_open_column_families`), ensuring `"default"` (len `7` at `0x3d5f168`), `"EvmStateAccounts"` (`0x456bf0`), `"EvmStateContracts"` (`0x7bd710`), and `"EvmStateStorage"` (`0x7bd721`), failing with `"Received null column family handle from DB."` (`0x7bd7da`) on null handles.
 
+#### Applying the profile to the owned open configuration
+
+On baseline `e1a6cc9d0d4ea8036c929ef5d640857e99dff502`, `OwnedDbOpenConfig::for_profile(Slow, 0, 999)` returned 16,384 bytes even though the slow path sets 32,768 bytes. The same error occurred with a cache override. Both `mov esi, imm32` instructions (at `0x45247f2` and `0x57c66c6`) are immediately followed by indirect calls through slot `0x64eab40`. The slot resolves to `0x5d34c40`, whose body stores RSI at options offset `+0x58`. Only the immediate differs. The selected cache budget does not change it.
+
+The executable Rust regression exercises the two profiles with default and overridden cache budgets:
+
+```sh
+cargo test --locked --offline --manifest-path src/node115-db/Cargo.toml --test integration owned_db_home_checkpoint_guard_and_live_vs_slow_budgets
+```
+
+The base fails the slow-profile comparison (`left: 16384`, `right: 32768`). The corrected configuration passes all four comparisons. This checks option construction; it does not open a database or validate an on-disk table.
+
 ### 2. RocksDB Read/Write/Batch/Checkpoint/Property C-API Wiring & Size / Marker Guards
 - `0x3d5e960..0x3d5eb99`: `rocksdb_readoptions_create` -> `rocksdb_get` -> `rocksdb_readoptions_destroy` (`"Unable to create RocksDB read options..."` `0x7bd742`).
 - `0x3d5eba0..0x3d5ed0d`: `rocksdb_writeoptions_create` -> `rocksdb_put` -> `rocksdb_writeoptions_destroy` (`"Could not create RocksDB write options"` `0x94440f`).

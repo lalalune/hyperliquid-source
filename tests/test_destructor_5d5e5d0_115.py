@@ -152,6 +152,49 @@ def main():
     expect_raises("bad-string-type",
                   lambda: destroy_object(obj(strings={0x3B8: "heap"})))
 
+
+    # Native width: heap capacity is a qword; inline capacity unread.
+    check("capacity-qword",
+          destroy_object(obj(strings={0x3B8: heap((1 << 64) + 7),
+                                      0x398: heap(-1),
+                                      0x368: StringField("inline", True)})),
+          [("delete-string", "0x3b8", 8), ("delete-string", "0x398", 0)])
+    expect_raises("bool-heap-capacity",
+                  lambda: destroy_object(obj(strings={0x00: heap(True)})))
+    # Exact shapes, validated before any delete is emitted.
+    expect_raises("node-string-shape",
+                  lambda: destroy_object(obj(t318=Node("n", str_b="oops"))))
+    bad_kind = heap(3)
+    bad_kind.kind = "bogus"
+    expect_raises("mutated-kind",
+                  lambda: destroy_object(obj(strings={0x00: bad_kind})))
+    extra = {offset: inline() for offset in ALL_STRINGS}
+    extra[0x999] = heap(1)
+    expect_raises("extra-string-field",
+                  lambda: destroy_object({"trees": {0x318: None, 0x2E8: None},
+                                          "strings": extra}))
+    aliased = {offset: inline() for offset in ALL_STRINGS}
+    aliased[False] = aliased.pop(0x00)
+    expect_raises("bool-offset-key",
+                  lambda: destroy_object({"trees": {0x318: None, 0x2E8: None},
+                                          "strings": aliased}))
+
+    class MyInt(int):
+        pass
+
+    expect_raises("subclass-capacity",
+                  lambda: destroy_object(obj(strings={0x00: heap(MyInt(3))})))
+    check("inline-capacity-unread",
+          destroy_object(obj(strings={0x00: StringField("inline", MyInt(3))})),
+          [])
+    class Key(str):
+        pass
+
+    for key in ("trees", "strings"):
+        aliased = obj()
+        aliased[Key(key)] = aliased.pop(key)
+        expect_raises("subclass-field-" + key, lambda: destroy_object(aliased))
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 

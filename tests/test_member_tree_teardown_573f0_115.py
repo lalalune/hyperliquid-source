@@ -82,3 +82,27 @@ def test_cyclic_graph_raises():
     except ValueError:
         return
     raise AssertionError("cyclic graph did not raise")
+
+
+def test_capacity_read_at_qword_width_manual_arm_only():
+    nodes = {"a": _node(string=("hello", (1 << 64) + 7))}
+    assert teardown("a", nodes)[1] == (
+        "dispose_string", "a", "manual", "sized", 8)
+    nodes = {"a": _node(string=("hello", -1))}
+    assert teardown("a", nodes)[1][4] == 0
+    nodes = {"a": _node(string=("hello", True))}
+    try:
+        teardown("a", nodes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool capacity accepted")
+    # At m_dispose levels the capacity is the callee's business:
+    # this routine never reads it, even malformed.
+    nodes = {}
+    for i in range(6):
+        nodes["n%d" % i] = _node(
+            child_id="n%d" % (i + 1) if i < 5 else None,
+            string=("s", True if i == 5 else None))
+    ops = teardown("n0", nodes)
+    assert ("dispose_string", "n5", "m_dispose") in ops

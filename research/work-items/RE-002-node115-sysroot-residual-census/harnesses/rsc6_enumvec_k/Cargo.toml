@@ -1,0 +1,80 @@
+[workspace]
+members = ["kb3", "kb4", "kb6", "kb8", "ke3", "ke4", "ke6", "ke8", "kg3", "kg4", "kg6", "kg8", "kh3", "kh4", "kh6", "kh8", "kr3", "kr4", "kr6", "kr8", "kv3", "kv4", "kv6", "kv8", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_ev6k_kb3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6k_kb4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6k_kb6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6k_kb8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6k_ke3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6k_ke4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6k_ke6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6k_ke8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6k_kg3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6k_kg4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6k_kg6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6k_kg8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6k_kh3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6k_kh4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6k_kh6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6k_kh8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6k_kr3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6k_kr4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6k_kr6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6k_kr8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6k_kv3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6k_kv4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6k_kv6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6k_kv8]
+codegen-units = 8

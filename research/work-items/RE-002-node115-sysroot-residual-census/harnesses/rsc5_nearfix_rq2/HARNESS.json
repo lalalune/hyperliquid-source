@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_nearfix_rq2",
+ "bin_crate": "hl_n5q_bin",
+ "harness_crates": [
+  "hl_n5qs1_lib",
+  "hl_n5q_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_n5q_bin",
+ "description": "nearfix round 5 (rq2): a copy of rsc3_strpairs_b plus one Reverse<Result<VecDeque<([u8; 32], bool)>, BTreeMap<[u8; 32], bool>>> clone behind a #[cold] branch in its own #[inline(never)] generic helper, which shifts the VecDeque<([u8; 32], bool)> clone to the register assignment of the 153-byte Reverse clones; default CGU.",
+ "build_minutes": 1
+}

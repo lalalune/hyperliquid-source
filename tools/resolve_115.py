@@ -26,7 +26,9 @@ binary would simply read whatever bytes lie at that address,
 so a missing field is a modelling gap, not a binary behavior.
 The id is masked to its low 32 bits, matching the esi
 register: an id whose low dword is zero takes the default
-arm.
+arm. The default qword and the lookup's returned pointer are
+likewise read at their low 64 bits before being stored and
+tested for zero.
 
 NOT claimed: what the object, its subobject, the ids or the
 values denote; the value lookup's internals (see open PR
@@ -36,13 +38,29 @@ semantics beyond the census in the packet.
 """
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _exact_int(value, field):
+    """Read ``value`` as an exact integer for ``field``.
+
+    Bool is refused even though it subclasses int: a native
+    dword/qword never carries a Python bool, so True/False
+    aliasing 1/0 (a False id taking the zero-id default arm, a
+    True default/lookup result caching as pointer 1) is a
+    modelling gap, refused with ValueError like float/str/None
+    instead of crashing in the masks below.
+    """
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % (field,))
+    return value
 
 
 def default_leaf(subobject):
     """The leaf at 0x5d8ce80: return subobject+0x118."""
     if not isinstance(subobject, dict) or "default" not in subobject:
         raise ValueError("missing subobject +0x118 field")
-    return subobject["default"]
+    return _exact_int(subobject["default"], "subobject +0x118 default") & MASK64
 
 
 def resolve(obj, obj_id, value_lookup):
@@ -58,11 +76,18 @@ def resolve(obj, obj_id, value_lookup):
     if not isinstance(obj, dict) or "sub" not in obj:
         raise ValueError("missing object +0x08 subobject")
     subobject = obj["sub"]
-    id_dword = obj_id & MASK32
+    id_dword = _exact_int(obj_id, "id dword") & MASK32
     if id_dword == 0:
         result = default_leaf(subobject)
     else:
-        result = value_lookup(subobject, id_dword)
+        result = _exact_int(
+            value_lookup(subobject, id_dword), "value lookup result")
+    # The resolved value is a qword pointer: it is stored and
+    # tested for zero at 64-bit width on either arm. It is exact
+    # on both arms here (default_leaf checks its own field), and
+    # refusal precedes either slot write, so a malformed result
+    # leaves the cached slots untouched.
+    result &= MASK64
     obj["slot_0x10"] = result
     obj["slot_0x38"] = result
     return 1 if result != 0 else 0

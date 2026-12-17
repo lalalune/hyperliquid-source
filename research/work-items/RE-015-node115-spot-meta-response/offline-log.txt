@@ -1,0 +1,37 @@
+Local session: arm64 macOS; Python 3.14.7; rustc 1.95.0 (59807616e); Capstone 5.0.7 for inspection.
+Digest: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+$ python3 -B research/work-items/RE-015-node115-spot-meta-response/verify.py
+Verified 128 selected instructions in 26 indexed ranges; 26 mutation controls passed
+
+On base e1a6cc9d0d4ea8036c929ef5d640857e99dff502 with only the regression test:
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_meta_without_imported_market_data_returns_the_wire_object
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... FAILED
+left: "{\"type\":\"spotMeta\",\"chain\":\"Local\",\"height\":0,\"tokens\":[],\"universe\":[]}"
+right: "{\"universe\":[],\"tokens\":[]}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+With the implementation:
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_meta_without_imported_market_data_returns_the_wire_object
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/info-api/Cargo.toml
+test response::spot_meta::tests::writes_supplied_markets_and_tokens_with_native_wire_types ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --locked --offline --release --manifest-path src/info-api/Cargo.toml
+test response::spot_meta::tests::writes_supplied_markets_and_tokens_with_native_wire_types ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints
+First attempt: shell sandbox denied bind before HTTP.
+Rerun with local socket permission:
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out

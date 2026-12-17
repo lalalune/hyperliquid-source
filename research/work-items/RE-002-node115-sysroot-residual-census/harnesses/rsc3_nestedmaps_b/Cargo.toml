@@ -1,0 +1,44 @@
+[workspace]
+members = ["hl_rsc3_nmb_a", "hl_rsc3_nmb_af", "hl_rsc3_nmb_b", "hl_rsc3_nmb_bf", "hl_rsc3_nmb_ab", "hl_rsc3_nmb_c", "hl_rsc3_nmb_d", "hl_rsc3_nmb_df", "hl_rsc3_nmb_d2", "hl_rsc3_nmb_e", "hl_rsc3_nmb_r8", "hl_rsc3_nmb_s4", "hl_rsc3_nestedmaps_b_bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_rsc3_nmb_a]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_af]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_b]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_bf]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_ab]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_c]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_d]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_df]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_d2]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_e]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_r8]
+codegen-units = 1
+
+[profile.release.package.hl_rsc3_nmb_s4]
+codegen-units = 1

@@ -246,6 +246,54 @@ def main():
               set(got_destroyed) <= old_labels)
         check("fuzz %d: count" % trial, old.count == new.count)
 
+    # Native-width exactness: bool/float tag/count and non-text
+    # strings refuse; a refused assign leaves dst untouched.
+    for make in (lambda: Node("x", tag=True),
+                 lambda: Node("x", stra=b"bytes"),
+                 lambda: Container(count=1.0)):
+        try:
+            make()
+        except ValueError:
+            check("non-exact node/container refused", True)
+        else:
+            check("non-exact node/container refused", False)
+    dst = Container(root=Node("old"), count=1)
+    src = Container(root=Node("new"), count=1)
+    src.count = True
+    try:
+        assign(dst, src, [])
+    except ValueError:
+        check("bool count assign refused, dst untouched",
+              dst.root.label == "old" and dst.count == 1)
+    else:
+        check("bool count assign refused", False)
+    check("wide tag wraps", Node("x", tag=(1 << 64) + 3).tag == 3)
+    # A deeply invalid source refuses before dst is cleared.
+    dst = Container(root=Node("old", stra="x" * 20), count=1)
+    bad = Node("new")
+    bad.child = Node("kid")
+    bad.child.tag = True
+    src = Container(root=bad, count=2)
+    events = []
+    try:
+        assign(dst, src, events)
+    except ValueError:
+        check("bad nested tag assign refused, dst untouched",
+              dst.root.label == "old" and dst.count == 1
+              and events == [])
+    else:
+        check("bad nested tag assign refused", False)
+    bad.child.tag = 0
+    bad.child.label = b"kid"
+    try:
+        assign(dst, src, events)
+    except ValueError:
+        check("bytes label assign refused, dst untouched",
+              dst.root.label == "old" and dst.count == 1
+              and events == [])
+    else:
+        check("bytes label assign refused", False)
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:

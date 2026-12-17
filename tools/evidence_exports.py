@@ -16,12 +16,21 @@ def comparable_export(path):
         rows = []
         for line in raw.decode().splitlines():
             digest, name = line.split('  ', 1)
-            target = path.parent / name
+            target = (path.parent / name).resolve()
+            if not target.is_relative_to(path.parent.resolve()):
+                raise ValueError('export manifest entry escapes its directory: ' + name)
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('export manifest digest mismatch: ' + name)
             normalized = comparable_export(target)
             rows.append(hashlib.sha256(normalized).hexdigest() + '  ' + name)
         return ('\n'.join(rows) + '\n').encode()
     if path.name.endswith('.objdump.txt'):
-        return re.sub(rb'(?m)^.+(?=: +file format )', b'<binary>', raw)
+        # Only objdump's file-format headers carry the local filename: the
+        # leading one, plus one per invocation when exports concatenate
+        # several objdump runs. A header starts the file or follows a blank
+        # line and ends at the BFD name, so other evidence lines stay
+        # byte-exact even when they contain the same ': file format ' text.
+        return re.sub(rb'(?m)(\A(?:\r?\n)*|\n\r?\n)[^\r\n]+'
+                      rb'(?=: +file format \S+\r?$)',
+                      rb'\g<1><binary>', raw)
     return raw

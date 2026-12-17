@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "consensus-cleanup"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "cleanup.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 1
+
+[features]
+timeout-tree = []

@@ -1,0 +1,13 @@
+{
+ "name": "rsc5_foldctx_d",
+ "bin_crate": "hl_fcd_bin",
+ "harness_crates": [
+  "hl_fcd1_lib",
+  "hl_fcd2_lib",
+  "hl_fcd_bin"
+ ],
+ "codegen_units": "3 for hl_fcd1_lib and hl_fcd2_lib, default (16) for hl_fcd_bin",
+ "global_allocator": "hl_fcd_bin",
+ "description": "Package foldctx round 5 (d): <VecDeque<T> as Clone>::clone taken as a lone function pointer in a crate built at codegen-units 3, where the clone stays out of line and calls the out-of-line <Cloned<vec_deque::Iter<T>>>::try_fold (Take/ByRefSized half of write_iter_wrapping, Iter::try_fold inlined) and <Cloned<vec_deque::Iter<T>> as Iterator>::fold (the second half): crate 1 T = ([u8; 20], (NonZeroU64, NonZeroU64)), crate 2 T = ([u32; 2], (u32, u64)).",
+ "build_minutes": 1
+}

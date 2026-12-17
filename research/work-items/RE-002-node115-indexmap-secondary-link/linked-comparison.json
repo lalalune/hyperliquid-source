@@ -1,0 +1,628 @@
+{
+  "baseline_sha256": "2b9b2645b6859052bb484f4dfb96f2c3a6c7ab85cdf04fe23b6c6e376cb17465",
+  "caller_only": [
+    "node115-w20-vendored-deps-174fcd0",
+    "node115-w20-vendored-deps-4e4e020",
+    "node115-w20-vendored-deps-5959ee0"
+  ],
+  "census": "9d547a0cecce39ab862f714ae5c1b4f3a8974c3b7f6fa48206091e9c6fc6540f",
+  "controls": {
+    "node115-w20-vendored-deps-1718340": {
+      "combinations": 37,
+      "fields": 3,
+      "histogram": {
+        "0": 37
+      }
+    },
+    "node115-w20-vendored-deps-174fcd0": {
+      "combinations": 80,
+      "fields": 2,
+      "histogram": {
+        "0": 76,
+        "1": 3,
+        "2": 1
+      }
+    },
+    "node115-w20-vendored-deps-22fb7c0": {
+      "combinations": 80,
+      "fields": 2,
+      "histogram": {
+        "0": 76,
+        "1": 4
+      }
+    },
+    "node115-w20-vendored-deps-3d82ef0": {
+      "combinations": 37,
+      "fields": 3,
+      "histogram": {
+        "0": 37
+      }
+    },
+    "node115-w20-vendored-deps-4e4e020": {
+      "combinations": 80,
+      "fields": 2,
+      "histogram": {
+        "0": 70,
+        "1": 9,
+        "2": 1
+      }
+    },
+    "node115-w20-vendored-deps-5959ee0": {
+      "combinations": 80,
+      "fields": 2,
+      "histogram": {
+        "0": 70,
+        "1": 9,
+        "2": 1
+      }
+    },
+    "node115-w20-vendored-deps-5b0b970": {
+      "combinations": 37,
+      "fields": 3,
+      "histogram": {
+        "0": 37
+      }
+    },
+    "node115-w20-vendored-deps-5b28e10": {
+      "combinations": 80,
+      "fields": 2,
+      "histogram": {
+        "0": 70,
+        "1": 10
+      }
+    }
+  },
+  "distinct_payloads": {
+    "node115-w20-vendored-deps-174fcd0": {
+      "common_prefix_fixed_mismatches": 100,
+      "compiler_fields": [
+        28,
+        35,
+        126,
+        157,
+        170,
+        176
+      ],
+      "compiler_length": 180,
+      "compiler_sha256": "f6fca9cd490bcfdc4f73d50e816284dd3ad1f77d14e43f7ecf7ff9ca2704fdc3",
+      "compiler_symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9cc9010fdf449f07E",
+      "destination": 24243968,
+      "first_fixed_mismatch": [
+        8
+      ],
+      "target_length": 116,
+      "target_sha256": "aa6caa974f734b67406a44e4ae61d55252b3328abc3778f874e2a395791f4604"
+    },
+    "node115-w20-vendored-deps-4e4e020": {
+      "common_prefix_fixed_mismatches": 148,
+      "compiler_fields": [
+        28,
+        35,
+        126,
+        157,
+        170,
+        176
+      ],
+      "compiler_length": 180,
+      "compiler_sha256": "f6fca9cd490bcfdc4f73d50e816284dd3ad1f77d14e43f7ecf7ff9ca2704fdc3",
+      "compiler_symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9cc9010fdf449f07E",
+      "destination": 95745696,
+      "first_fixed_mismatch": [
+        5
+      ],
+      "target_length": 212,
+      "target_sha256": "f330b29f34e1d0d1d257f71021facd90634cdb98ae4a152f8fec278ce16338cf"
+    },
+    "node115-w20-vendored-deps-5959ee0": {
+      "common_prefix_fixed_mismatches": 148,
+      "compiler_fields": [
+        28,
+        35,
+        126,
+        157,
+        170,
+        176
+      ],
+      "compiler_length": 180,
+      "compiler_sha256": "f6fca9cd490bcfdc4f73d50e816284dd3ad1f77d14e43f7ecf7ff9ca2704fdc3",
+      "compiler_symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9cc9010fdf449f07E",
+      "destination": 95745696,
+      "first_fixed_mismatch": [
+        5
+      ],
+      "target_length": 212,
+      "target_sha256": "f330b29f34e1d0d1d257f71021facd90634cdb98ae4a152f8fec278ce16338cf"
+    }
+  },
+  "lock": "33c2bc1015681071a211ed9739f65194583115291b8e092ccde7d940e3c98bf4",
+  "prior": "236ac3ee2d2a09b21c9d9fdef2fe5a737c1f1d1614d8d1c028d071aa77970d31",
+  "records": [
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 161,
+      "census_id": "node115-w20-vendored-deps-174fcd0",
+      "control_mismatches": 11,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 205,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 70,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 24243968,
+          "kind": 4,
+          "name": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9cc9010fdf449f07E",
+          "offset": 78,
+          "role": "shared drop",
+          "support": [
+            24433016
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 109,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104900056,
+          "kind": 2,
+          "name": "anon.7141c6038d6d73cebaba221c256c984e.3",
+          "offset": 124,
+          "role": "location",
+          "support": [
+            24437982
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104900032,
+          "kind": 2,
+          "name": "anon.7141c6038d6d73cebaba221c256c984e.9",
+          "offset": 133,
+          "role": "location",
+          "support": [
+            24437982
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772320,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "offset": 139,
+          "role": "GOT",
+          "support": 23600544
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 168,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 176,
+          "role": "unwind",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 24433008,
+          "kind": 4,
+          "name": "",
+          "offset": 187,
+          "role": "cleanup",
+          "support": "57116b2d093668e116a266131550a5b83a344d33b1eb2596d3b3405788baaeb3"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 195,
+          "role": "unwind",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772224,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "offset": 201,
+          "role": "GOT",
+          "support": 23596203
+        }
+      ],
+      "id": "node115-w20-vendored-deps-174fcd0",
+      "length": 205,
+      "linked_sha256": "8abb1f2d3a125fa1860925dfd9b3266670c316e157e6ad12c2286332918b8ffb",
+      "member": "hl_w20_vd_bin-6f4c1603e8668141.hl_w20_vd_lib-0bb29149d8a6d1b9.hl_w20_vd_lib.16cb3d9daea8c94a-cgu.01.rcgu.o.rcgu.o",
+      "offset": 0,
+      "sha256": "8abb1f2d3a125fa1860925dfd9b3266670c316e157e6ad12c2286332918b8ffb",
+      "symbol": "_ZN4core3ptr109drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$7_usize$GT$$GT$$GT$17hcd1224a71505e6ccE",
+      "target_body_sha256": "8abb1f2d3a125fa1860925dfd9b3266670c316e157e6ad12c2286332918b8ffb",
+      "unlinked_sha256": "89cb61414bcb33f5d12f024f961bbc3aece2b5e4af406903c04b9cd1722b1276"
+    },
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 164,
+      "census_id": "node115-w20-vendored-deps-4e4e020",
+      "control_mismatches": 11,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 205,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 70,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 95745696,
+          "kind": 4,
+          "name": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9cc9010fdf449f07E",
+          "offset": 78,
+          "role": "shared drop",
+          "support": [
+            82109752
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 109,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105507000,
+          "kind": 2,
+          "name": "anon.7141c6038d6d73cebaba221c256c984e.3",
+          "offset": 124,
+          "role": "location",
+          "support": [
+            81773897,
+            82115131
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105507424,
+          "kind": 2,
+          "name": "anon.7141c6038d6d73cebaba221c256c984e.9",
+          "offset": 133,
+          "role": "location",
+          "support": [
+            81773897,
+            82115131
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772320,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "offset": 139,
+          "role": "GOT",
+          "support": 23600544
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 168,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 176,
+          "role": "unwind",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 82109744,
+          "kind": 4,
+          "name": "",
+          "offset": 187,
+          "role": "cleanup",
+          "support": "57116b2d093668e116a266131550a5b83a344d33b1eb2596d3b3405788baaeb3"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 195,
+          "role": "unwind",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772224,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "offset": 201,
+          "role": "GOT",
+          "support": 23596203
+        }
+      ],
+      "id": "node115-w20-vendored-deps-4e4e020",
+      "length": 205,
+      "linked_sha256": "8ade71f2364336e9296e1e588f6715607f829b6d8e4f4ac070e3fe57bc6995e1",
+      "member": "hl_w20_vd_bin-6f4c1603e8668141.hl_w20_vd_lib-0bb29149d8a6d1b9.hl_w20_vd_lib.16cb3d9daea8c94a-cgu.01.rcgu.o.rcgu.o",
+      "offset": 205,
+      "sha256": "8ade71f2364336e9296e1e588f6715607f829b6d8e4f4ac070e3fe57bc6995e1",
+      "symbol": "_ZN4core3ptr109drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$7_usize$GT$$GT$$GT$17hcd1224a71505e6ccE",
+      "target_body_sha256": "8ade71f2364336e9296e1e588f6715607f829b6d8e4f4ac070e3fe57bc6995e1",
+      "unlinked_sha256": "89cb61414bcb33f5d12f024f961bbc3aece2b5e4af406903c04b9cd1722b1276"
+    },
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 171,
+      "census_id": "node115-w20-vendored-deps-5959ee0",
+      "control_mismatches": 11,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 205,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 70,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 95745696,
+          "kind": 4,
+          "name": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9cc9010fdf449f07E",
+          "offset": 78,
+          "role": "shared drop",
+          "support": [
+            93617416
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 109,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105507000,
+          "kind": 2,
+          "name": "anon.7141c6038d6d73cebaba221c256c984e.3",
+          "offset": 124,
+          "role": "location",
+          "support": [
+            93671889,
+            94608823
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105507424,
+          "kind": 2,
+          "name": "anon.7141c6038d6d73cebaba221c256c984e.9",
+          "offset": 133,
+          "role": "location",
+          "support": [
+            93671889,
+            94608823
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772320,
+          "kind": 9,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "offset": 139,
+          "role": "GOT",
+          "support": 23600544
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 168,
+          "role": "allocator",
+          "support": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 176,
+          "role": "unwind",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 93617408,
+          "kind": 4,
+          "name": "",
+          "offset": 187,
+          "role": "cleanup",
+          "support": "57116b2d093668e116a266131550a5b83a344d33b1eb2596d3b3405788baaeb3"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 195,
+          "role": "unwind",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772224,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "offset": 201,
+          "role": "GOT",
+          "support": 23596203
+        }
+      ],
+      "id": "node115-w20-vendored-deps-5959ee0",
+      "length": 205,
+      "linked_sha256": "551a4a899c45da3467b33c7cc2126cca87665e593ab385c4fe7edaa9152ff03a",
+      "member": "hl_w20_vd_bin-6f4c1603e8668141.hl_w20_vd_lib-0bb29149d8a6d1b9.hl_w20_vd_lib.16cb3d9daea8c94a-cgu.01.rcgu.o.rcgu.o",
+      "offset": 410,
+      "sha256": "551a4a899c45da3467b33c7cc2126cca87665e593ab385c4fe7edaa9152ff03a",
+      "symbol": "_ZN4core3ptr109drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$7_usize$GT$$GT$$GT$17hcd1224a71505e6ccE",
+      "target_body_sha256": "551a4a899c45da3467b33c7cc2126cca87665e593ab385c4fe7edaa9152ff03a",
+      "unlinked_sha256": "89cb61414bcb33f5d12f024f961bbc3aece2b5e4af406903c04b9cd1722b1276"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "witnesses": {
+    "node115-w20-vendored-deps-174fcd0": [
+      {
+        "bridge": 24437696,
+        "bridge_sites": [
+          24413624,
+          24413900,
+          24414587,
+          24414838,
+          24424294,
+          24424467,
+          24427769
+        ],
+        "cleanup": 24433008,
+        "cleanup_sites": [
+          24438030
+        ],
+        "drop": 24243968,
+        "drop_sites": [
+          24437912
+        ],
+        "kind": "paired external calls",
+        "location": [
+          24437982,
+          [
+            104900056,
+            104900032
+          ]
+        ],
+        "parent": 24412384,
+        "parent_sites": [
+          24427466
+        ]
+      }
+    ],
+    "node115-w20-vendored-deps-4e4e020": [
+      {
+        "bridge": 95537808,
+        "bridge_sites": [
+          82119629,
+          82119740
+        ],
+        "cleanup": 82109744,
+        "cleanup_sibling": 82109840,
+        "drop": 95745696,
+        "drop_sites": [
+          95538024
+        ],
+        "kind": "adjacent siblings",
+        "parent": 82119520,
+        "parent_sites": [
+          82119668
+        ],
+        "sibling": 82108656
+      }
+    ],
+    "node115-w20-vendored-deps-5959ee0": [
+      {
+        "aliases": 80,
+        "bridge": 95537808,
+        "bridge_sites": [
+          93658381,
+          93658492
+        ],
+        "cleanup": 93617408,
+        "drop": 95745696,
+        "drop_sites": [
+          95538024
+        ],
+        "kind": "sole unreferenced cleanup",
+        "parent": 93658272,
+        "parent_sites": [
+          93658420
+        ]
+      }
+    ]
+  }
+}

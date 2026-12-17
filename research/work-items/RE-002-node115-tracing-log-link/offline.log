@@ -1,0 +1,86 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+3.14.8 (main, Oct  3 2026, 01:04:31) [Clang 22.1.3 ] 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1  work/main8266-registry.json
+96e816e7114a7b693aa570896fdd72edcf5f09924e0a4b8b16064d1b8ceb6557  research/work-items/RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.lock
+a86ae55db6c97b9430aad09c78725a76ded49d69bc1ac61ff65f311d12e1ba9b  research/work-items/RE-002-node115-tracing-log-link/probe/Cargo.lock
+Initial unlocked probe, without the prior lock
+error: failed to select a version for the requirement `pin-project-lite = "^0.2.9"`
+  version 0.2.18 is yanked
+location searched: crates.io index
+required by package `tracing v0.1.41`
+    ... which satisfies dependency `tracing = "=0.1.41"` of package `tracelog v0.0.0 (work/tracing41)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+Independent relock using the prior sv1 Cargo.lock
+     Locking 3 packages to latest compatible versions
+      Adding arc-witness v0.0.0 (work/traceoff-relock/arc)
+ Downgrading tracing v0.1.44 -> v0.1.41 (available: v0.1.44)
+ Downgrading tracing-core v0.1.36 -> v0.1.34 (available: v0.1.36)
+traceoff v0.0.0 (work/traceoff-relock)
+├── arc-witness v0.0.0 (work/traceoff-relock/arc)
+├── log v0.4.28
+├── tikv-jemallocator v0.6.0
+│   ├── libc v0.2.191
+│   └── tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+│       └── libc v0.2.191
+│       [build-dependencies]
+│       └── cc v1.12.0
+│           ├── find-msvc-tools v0.1.16
+│           └── shlex v2.0.1
+├── tracing v0.1.41
+│   ├── log v0.4.28
+│   ├── pin-project-lite v0.2.18
+│   └── tracing-core v0.1.34
+│       └── once_cell v1.21.4
+└── tracing-core v0.1.34 (*)
+a86ae55db6c97b9430aad09c78725a76ded49d69bc1ac61ff65f311d12e1ba9b  work/traceoff-relock/Cargo.lock
+Clean offline locked build with CARGO_BUILD_JOBS=1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.34
+   Compiling log v0.4.28
+   Compiling pin-project-lite v0.2.18
+   Compiling tracing v0.1.41
+   Compiling tikv-jemallocator v0.6.0
+   Compiling arc-witness v0.0.0 (research/work-items/RE-002-node115-tracing-log-link/probe/arc)
+   Compiling traceoff v0.0.0 (research/work-items/RE-002-node115-tracing-log-link/probe)
+    Finished `release` profile [optimized] target(s) in 3m 13s
+Arc local and external crate sections
+  [ 5] .text._ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9561dc059004aa56E PROGBITS        0000000000000000 000070 00001e 00  AX  0   0 16
+Original comparison with pre-migration pins
+935e833ebbb7dbb4c1c1685b90fcd6595eb3f23e1287c246ad4429c2187c6f91  work/traceoff-before8266/rebuild.py
+1483de8caffddcc83ded253cf0a1b621bcbe02dd0988aabd07bd99d29f882930  work/trace-newregistry.json
+dfc011eae6571dbac5ad3906f07a0b641fdfa04a4c1c45f94f8692df41a7dc06 linked-code.bin
+cf45786cd1d429161ab8a713a6dd8749abd415fa92bce876057268dc535d34a1 linked-text.bin
+b9889bbf58dc55882f06b7595d662e72f6a6eb6201259fdcd21d7193fc0f694b linked-comparison.json
+Rebuilt from #8266 pins
+8f991421c90c04d2b5fbf7347d86d632c1ebabfc042ee3308256fe906fed6b28  research/work-items/RE-002-node115-tracing-log-link/rebuild.py
+dfc011eae6571dbac5ad3906f07a0b641fdfa04a4c1c45f94f8692df41a7dc06 linked-code.bin
+cf45786cd1d429161ab8a713a6dd8749abd415fa92bce876057268dc535d34a1 linked-text.bin
+45d1c8474314488b93a230d4b7ed946f01395fd3066ba1b283a1671138a0a122 linked-comparison.json
+Clean offline locked toolchain repeat
+dfc011eae6571dbac5ad3906f07a0b641fdfa04a4c1c45f94f8692df41a7dc06 linked-code.bin
+cf45786cd1d429161ab8a713a6dd8749abd415fa92bce876057268dc535d34a1 linked-text.bin
+45d1c8474314488b93a230d4b7ed946f01395fd3066ba1b283a1671138a0a122 linked-comparison.json
+85c85
+<   "registry_sha256": "1483de8caffddcc83ded253cf0a1b621bcbe02dd0988aabd07bd99d29f882930",
+---
+>   "registry_sha256": "155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1",
+87,88c87,88
+<   "codec_sha256": "73fd40845243194b4cc4646d1d4ba856af83544c0d48ca1e55932cb2e501535b",
+<   "dispatch_sha256": "1d207b13522c60e9b17f8a9b33520a289c11c37333b40561e3afac5b09d447f5",
+---
+>   "codec_sha256": "ca6ab45313741515ee0aaa886991833516bd8f4f5746bff161070f7dd6866097",
+>   "dispatch_sha256": "0b5b2d76a515907555965888a83d899667dfde99a19167679af5d3cefc702af9",

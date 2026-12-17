@@ -117,15 +117,24 @@ def indexed_group_ratio(key_text, bound, groups):
     the bound check, so a bound larger than the modelled array is a
     model error (ValueError), not a binary failure.
     """
-    if groups is None:
-        raise ValueError("groups is required")
-    if bound is None:
-        raise ValueError("bound is required")
+    # The parse runs first and its failure returns False without
+    # reading the bound or the group array, so neither guard may
+    # fire ahead of it.
     ok, index, rest = parse_decimal_u64(key_text)
     if not ok or rest:
         return False, None
-    if index >= (bound & U64_MAX):
+    if bound is None:
+        raise ValueError("bound is required")
+    # The bound is the signed 32-bit field at [outer + 0x778],
+    # sign-extended for the unsigned compare (cmp %rax,%rsi; jae):
+    # bits above bit 31 are not part of it, so read it at native
+    # width before extending.
+    if index >= (to_i32(bound) & U64_MAX):
+        # The bound failure also returns before the array is
+        # indexed, so the groups guard belongs after it.
         return False, None
+    if groups is None:
+        raise ValueError("groups is required")
     index32 = to_i32(index)
     if index32 < 0 or index32 >= len(groups):
         raise ValueError("index outside the modelled group array")

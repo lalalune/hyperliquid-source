@@ -54,6 +54,20 @@ MEMCPY_SLOT = 0x64DF508
 RETURN_PAIR = (2, 0)
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    # Convert first: len() on a multi-byte-format memoryview
+    # counts elements, not the payload bytes.
+    return bytes(value)
+
+
 def header_bytes(length):
     """The MessagePack str header for a length, byte for byte.
 
@@ -62,7 +76,7 @@ def header_bytes(length):
     first; the tiers and the big-endian length stores are the
     pinned table.
     """
-    len32 = length & 0xFFFFFFFF
+    len32 = _exact(length, "length") & 0xFFFFFFFF
     if len32 < 0x20:
         return bytes([0xA0 | len32])
     if len32 < 0x100:
@@ -83,6 +97,10 @@ class Buffer:
     """
 
     def __init__(self, capacity=0, contents=b""):
+        capacity = _exact(capacity, "capacity")
+        if capacity < 0:
+            raise ValueError("capacity must be non-negative")
+        contents = _bytes_like(contents, "contents")
         assert len(contents) <= capacity
         self.capacity = capacity
         self.data = bytearray(capacity)
@@ -101,6 +119,10 @@ def pinned_growth(buf):
     callable taking (length, additional)."""
 
     def grow(length, additional):
+        _exact(buf.capacity, "capacity")
+        _exact(buf.length, "length")
+        _exact(length, "length")
+        _exact(additional, "additional")
         new_capacity = max(2 * buf.capacity, length + additional, 8)
         new_data = bytearray(new_capacity)
         new_data[:buf.length] = buf.data[:buf.length]
@@ -120,6 +142,11 @@ def write_str(buf, payload, grow):
     The payload length drives the header through its low 32
     bits and the payload step at full width, as pinned.
     """
+    payload = _bytes_like(payload, "payload")
+    # Capacity/length are descriptor qwords: re-read them exact
+    # before any store, in case they were mutated after Buffer().
+    _exact(buf.capacity, "capacity")
+    _exact(buf.length, "length")
     full_length = len(payload)
     header = header_bytes(full_length)
 

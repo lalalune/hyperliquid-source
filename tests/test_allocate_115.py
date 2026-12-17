@@ -174,6 +174,63 @@ def test_packet_records_digest():
     assert records["windows"]["main"]["size_bytes"] == 1314
 
 
+def test_qword_width_inputs():
+    # Every compared operand is a qword (cmp/jb, cmp/jae unsigned):
+    # values are read at 64-bit width, as grow_size already does.
+    m = 1 << 64
+    assert entry_route(400, -1) == "global"  # size qword is 2^64-1
+    assert entry_route(-400, 16) == "tls"  # shr is logical
+    assert entry_route(400, m + 16) == "tls"  # size qword is 16
+    assert shard_bump(0x1000, m + 5, 16) is None  # remaining is 5
+    assert shard_bump(0x1000, 100, -8) is None  # size qword huge
+    assert shard_bump(0x1000, 100, m + 16) == (0x1000, 0x1010, 84)
+    assert current_carve(0x2000, m + 5, 16) is None
+    assert current_carve(0x2000, 100, m + 16) == (0x1FF0, 0x1FF0, 84)
+    base = dict(snapshot_remaining=100, size=16, gate888=7, gate8a8=7,
+                gate8d8=9, gate8f8=9, current_remaining=100)
+    assert refill_route(**{**base, "snapshot_remaining": m + 5}) == "grow"
+    assert refill_route(**{**base, "gate888": m + 7}) == "direct"
+    assert refill_route(**{**base, "current_remaining": m + 5}) == "slow"
+
+def test_native_width_exactness():
+    for make in (lambda: shard_index(True, 3),
+                 lambda: shard_index(7, 3.0),
+                 lambda: entry_route(True, 8),
+                 lambda: grow_size(64, 1.0),
+                 lambda: shard_bump(0x1000, True, 8),
+                 lambda: current_carve(0x1000, 64, True),
+                 lambda: refill_route(100, True, 7, 7, 9, 9, 100),
+                 lambda: Allocator(field40=400).allocate(True)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    assert shard_index(0b101101, 0x100 | 3) == 0b101
+    # A malformed stored field refuses without leaving the global
+    # lock taken, on both the global and refill arms.
+    alloc = Allocator(field40=0)
+    alloc.cur_end = True
+    try:
+        alloc.allocate(8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool cur_end accepted")
+    assert alloc.global_locked is False
+    alloc = Allocator(field40=400, shift=0,
+                      shards=[Shard(cursor=0x1000, remaining=0)])
+    alloc.gate888 = True
+    try:
+        alloc.allocate(8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool gate accepted")
+    assert alloc.global_locked is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

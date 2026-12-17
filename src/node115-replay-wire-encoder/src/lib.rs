@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 use node115_varint_buffer_writer::{Error as VarintError, write_u64};
 
 use node115_client_block_success::{
-    AdmittedTimestamp, Attachment, Block, CommitProof, Header, Parent, QuorumCertificate,
+    AdmittedTimestamp, Attachment, Block, Client, CommitProof, Header, Parent, QuorumCertificate,
     ReplayPayload, Signature, TimeoutCertificate, admit_timestamp,
 };
 
@@ -17,6 +17,21 @@ pub enum ReplayEncodeError {
     Varint(VarintError),
     BufferGrowth,
     InvalidTimestamp,
+}
+
+/// Encode a successful #115 gossip response (0x5aaa810 -> 0x4fb65f0).
+/// Every block is followed directly by its attachment vector. The replay
+/// variant and the replay attachment option are both absent on this path.
+pub fn encode_client_blocks(clients: &[&Client]) -> Result<Vec<u8>, ReplayEncodeError> {
+    let mut output = Output(Vec::new());
+    output.scalar(0)?;
+    output.scalar(0)?;
+    output.length(clients.len())?;
+    for client in clients {
+        output.block(&client.block)?;
+        output.attachments(&client.attachments)?;
+    }
+    Ok(output.0)
 }
 
 struct Output(Vec<u8>);
@@ -43,7 +58,7 @@ impl Output {
         self.raw(bytes)
     }
 
-    fn option<T>(
+    fn option<T: ?Sized>(
         &mut self,
         value: Option<&T>,
         write: impl FnOnce(&mut Self, &T) -> Result<(), ReplayEncodeError>,
@@ -156,17 +171,28 @@ fn unix_seconds(value: AdmittedTimestamp) -> Result<i64, ReplayEncodeError> {
 /// Encode the same logical replay prefix returned by the selected decoder.
 /// The output omits transport framing, compression and native owner layout.
 pub fn encode_replay_payload(payload: &ReplayPayload) -> Result<Vec<u8>, ReplayEncodeError> {
-    let mut output = Output(Vec::new());
     match payload {
         ReplayPayload::Block { block, attachments } => {
-            output.scalar(0)?;
-            output.block(block)?;
-            output.option(attachments.as_ref(), |out, rows| out.attachments(rows))?;
+            encode_replay_block(block, attachments.as_deref())
         }
         ReplayPayload::Tx(bytes) => {
+            let mut output = Output(Vec::new());
             output.scalar(1)?;
             output.blob(bytes)?;
+            Ok(output.0)
         }
     }
+}
+
+/// The two #115 connection owners at 0x5a63138 and 0x4fba243 share the
+/// block. The second always writes an absent attachment option.
+pub fn encode_replay_block(
+    block: &Block,
+    attachments: Option<&[Attachment]>,
+) -> Result<Vec<u8>, ReplayEncodeError> {
+    let mut output = Output(Vec::new());
+    output.scalar(0)?;
+    output.block(block)?;
+    output.option(attachments, Output::attachments)?;
     Ok(output.0)
 }

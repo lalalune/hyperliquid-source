@@ -115,3 +115,31 @@ model guard: the binary dereferences both pointers with no check.
 - The clone callee's other callers (it is a shared string-clone
   helper with many call sites); only its behavior as used here is
   pinned.
+
+## RE-001 record copy review for #3906 and #8227
+
+The load/store pairs at `0x5d4fcf8` / `0x5d4fcfa` and
+`0x5d4fcfc` / `0x5d4fd0c` copy a dword and a word respectively.
+The first six bytes are copied. Offsets +6 and +7 retain their
+destination bytes. The checker pins these four opcodes and uses
+distinct source and destination padding with high bits set above
+both field widths. The test also checks that the clone is fresh.
+
+The original replay stopped on the archived absolute checkout
+path in the objdump file banner. Diffing both excerpts against
+GNU objdump 2.47 showed only that path differed. The checker
+substitutes the current binary path in memory, preserving the
+file format, all disassembly, the original files and their hashes.
+
+Offline output from `python3 -B research/work-items/RE-001-record-copy-4fce0-115/verify.py`
+before and after the fix follows. Three separate negative controls
+changed fresh objdump output in memory.
+
+```text
+FAIL: main.txt does not regenerate byte-for-byte
+instruction bytes checked: 75
+ALL CHECKS PASSED
+8b 06 -> 8a 06 rejected
+(%rsi),%eax -> (%rsi),%edx rejected
+elf64-x86-64 -> elf32-i386 rejected
+```

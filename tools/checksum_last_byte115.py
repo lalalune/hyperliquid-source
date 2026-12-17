@@ -162,17 +162,26 @@ def mask(crc):
     return (rotated + MASK_CONST) & 0xFFFFFFFF
 
 
+def _last_byte(value):
+    # Exact int only: bool and int subclasses are refused, so the cl
+    # byte cannot be spelled by a subclass whose __and__ reports a
+    # different byte than the value it carries.
+    if type(value) is not int:
+        raise ValueError('last_byte must be a byte')
+    return value & 0xFF
+
+
 def checksum_crc32c_arm(data, last_byte, table=None):
     """The type-1 arm: mask(extend(extend(0, data), last_byte))."""
     crc = extend_bitwise(0, data)
-    crc = extend_bitwise(crc, bytes((last_byte,)))
+    crc = extend_bitwise(crc, bytes((_last_byte(last_byte),)))
     return mask(crc)
 
 
 def checksum_crc32c_arm_reference(data, last_byte, table):
     """Same arm, computed with the independent table-driven extend."""
     crc = extend_table(0, data, table)
-    crc = extend_table(crc, bytes((last_byte,)), table)
+    crc = extend_table(crc, bytes((_last_byte(last_byte),)), table)
     return mask(crc)
 
 
@@ -280,7 +289,7 @@ def case_aggregate(rows):
     for data, last_byte, out in rows:
         hasher.update(struct.pack('<Q', len(data)))
         hasher.update(data)
-        hasher.update(bytes((last_byte,)))
+        hasher.update(bytes((_last_byte(last_byte),)))
         hasher.update(struct.pack('<I', out))
     return hasher.hexdigest()
 

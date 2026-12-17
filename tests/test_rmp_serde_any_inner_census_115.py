@@ -37,6 +37,27 @@ class RmpSerdeAnyInnerCensus115Tests(unittest.TestCase):
             self.assertIn('#![forbid(unsafe_code)]', src)
             self.assertNotIn('unsafe ', src)
 
+    def test_only_pinned_placements_match_the_same_census_row(self):
+        from census_evidence import own_placements
+        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        row = next(w for w in db['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)
+                   and 'rmp-inner-fields' in w['evidence'])
+        db['windows'] = [row]
+        prefix = self.mod.WINDOW_PREFIX
+        known = own_placements(ROOT, db, prefix)
+        link = ROOT / row['evidence']
+        archive = ROOT / row['prior_candidate']['path']
+        args = (row['id'], row['start'], row['end'])
+        sha = row['source']['body_sha256']
+        self.assertEqual(known, {(link, *args, sha), (archive, *args, row['target_body_sha256'])})
+        self.assertNotIn((archive, *args, sha), known)
+        self.assertNotIn((link, *args, '0' * 64), known)
+        self.assertNotIn((link, row['id'], row['start'], row['end'] + 1, sha), known)
+        self.assertNotIn((link, row['id'] + '-other', row['start'], row['end'], sha), known)
+        self.assertFalse(own_placements(ROOT, db, 'another-census-'))
+        db['evidence_sha256'][row['evidence']] = '0' * 64
+        self.assertNotIn((link, *args, sha), own_placements(ROOT, db, prefix))
+
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:

@@ -1,0 +1,28 @@
+CARGO_BUILD_JOBS=2 python3 -B research/work-items/RE-002-node115-btree-tracking-layouts/rebuild.py work/leaf-extra/track2/clean
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 2m 11s
+364 FDEs, 328 previous, 137 panic witnesses
+50 measurements, 111 tracking calls, 202 helpers
+Counter({'ambiguous': 67, 'length': 19, 'arrays': 16, 'unique caller and leaf': 9})
+Counter({('new', False): 33, ('upgrade', False): 14, ('new', True): 3})
+48947 bytes, 436 fixed fields
+11 wrong singleton edges, 275 trials, 5 open fields
+new raw 33 FDEs 34368 bytes 32986 before, 34368 after
+new masked 3 FDEs 4716 bytes 4549 before, 4697 after
+upgrade raw 14 FDEs 9863 bytes 9652 before, 9863 after
+upgrade masked 0 FDEs 0 bytes 0 before, 0 after
+Compiler archives and comparison reproduced
+python3 -B -m pytest -q --tb=short tests/test_first_party_byte_census_115.py -k btree_tracking
+.                                                                        [100%]
+1 passed, 12 deselected in 5.02s
+python3 -B research/work-items/RE-001-node115-wave20-consolidation/consolidate.py --verify
+AssertionError: registered Wave-20 windows differ from the merge plan
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+26a3f996b0ff2c0fbb05f1d116834339bf8d1e11a9bce9ed566e8521417e6481  linked-comparison.json
+898299c6c1cb3e5ec25e7927cc9e5b47ef7fe3e7a9fc6114b441c5ad566c0a6e  unlinked.bin
+fee0c762de24193c4563f625b9601ce8d22a1eec72dbff58d5601dedddf3d7bd  linked-code.bin

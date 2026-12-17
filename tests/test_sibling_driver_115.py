@@ -59,6 +59,30 @@ def make_world(counter=0, first_flag=0, flag=0, slot=DEFAULT_SLOT,
         callback, wrapper_fn
 
 
+def test_null_lazy_inner_skips_flag():
+    arg = {"inner": None}
+    calls = []
+    lazy_init(arg, lambda *args: calls.append(args))
+    assert not calls and arg == {"inner": None}
+
+
+def test_first_flag_is_store_only_and_clear_uses_refreshed_byte():
+    for before, after, refreshed, expected in (
+            (0, 1, 257, 0), (1, 2, 258, 258), (0xffffffff, 0, 256, 256)):
+        outer, coll, calls, prepare, _, dispatch, cb, wrap = make_world(counter=before)
+        del outer["flag"], outer["first_flag"]
+        seen = []
+
+        def refresh(obj):
+            seen.append((obj["counter"], obj.get("first_flag"), "flag" in obj))
+            obj["flag"] = refreshed
+
+        assert drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb) == 1
+        assert seen == [(after, 1 if after == 1 else None, False)]
+        assert ("first_flag" in outer) == (after == 1)
+        assert outer["flag"] == expected
+
+
 def test_full_sequence_first_run():
     outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
         make_world(lazy_inner={"first": "f", "field20": 0})
@@ -163,15 +187,27 @@ def test_lazy_init_arms():
     assert seen == [] and arg["flag"] == 1
 
 
-def test_flag_range_guard():
+def test_flag_native_byte_width():
+    # Outer flag is a byte: 257 reads as 1 and is cleared, 256 as 0.
     outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
-        make_world(flag=256)
+        make_world(flag=257)
+    assert drive(outer, coll, 0, prepare, wrap, dispatch, refresh,
+                 cb) == 1
+    assert outer["flag"] == 0, outer
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(flag=256, lazy_flag=256,
+                   lazy_inner={"first": "f", "field20": 0})
+    assert drive(outer, coll, 0, prepare, wrap, dispatch, refresh,
+                 cb) == 1
+    assert outer["flag"] == 256 and coll["lazy"]["flag"] == 1
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(flag=True)
     try:
         drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb)
     except ValueError:
         pass
     else:
-        raise AssertionError("expected ValueError for flag 256")
+        raise AssertionError("bool flag not rejected")
 
 
 def test_packet_records():
@@ -184,6 +220,53 @@ def test_packet_records():
                       "0x5f127f6", "0x605e860"], starts
     assert records["census"]["0x5f140c0"]["direct_calls"] == \
         ["0x5e83a33", "0x5e8aba9", "0x5ed1c20"]
+
+
+def test_native_width_exactness():
+    # Counters/sum/field20 are native qwords (outer counter a
+    # dword): bool must not alias 1; field20 stays unread when the
+    # first qword is non-null.
+    for inner in ({"position": "p", "counter": True, "sum": 0},
+                  {"position": "p", "counter": 0, "sum": True}):
+        try:
+            pre_call(inner, {}, lambda c: 3, lambda n, pos: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool inner field not refused")
+    untouched = {"position": "p", "counter": 7, "sum": 9}
+    hook_calls = []
+    try:
+        pre_call(untouched, {}, lambda c: True,
+                 lambda n, pos: hook_calls.append(pos))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool aggregate result not refused")
+    assert untouched == {"position": "p", "counter": 7, "sum": 9}
+    assert hook_calls == []
+    arg = {"inner": {"first": None, "field20": True},
+           "cb_arg": None, "flag": 0}
+    try:
+        lazy_init(arg, lambda i, a: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool field20 not refused")
+    seen = []
+    arg = {"inner": {"first": "x", "field20": True},
+           "cb_arg": None, "flag": 0}
+    lazy_init(arg, lambda i, a: seen.append(i))
+    assert len(seen) == 1 and arg["flag"] == 1
+    outer, collection, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(counter=True)
+    try:
+        drive(outer, collection, None, prepare, wrap, dispatch,
+              refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool outer counter not refused")
 
 
 TESTS = [v for k, v in sorted(globals().items())

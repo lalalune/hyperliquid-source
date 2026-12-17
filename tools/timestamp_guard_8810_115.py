@@ -61,13 +61,34 @@ DEFAULT_GETTER = 0x5D48510
 SECOND_VIEW_PTR = 0x4376FD
 
 
+def _is_null_pointer(value, name):
+    """True for a null pointer spelling: None or a qword zero.
+
+    Integer pointers are read at qword width, so 0 and 1 << 64
+    are both the null pointer the native tests compare against.
+    A bool is not a pointer spelling and is refused. Opaque
+    non-integer tokens are non-null pointers, unchanged.
+    """
+    if value is None:
+        return True
+    if isinstance(value, bool):
+        raise ValueError("%s must not be a bool" % name)
+    if isinstance(value, int):
+        return value & ((1 << 64) - 1) == 0
+    return False
+
+
 class Status:
     """A 16-byte status: code at +0x00, subcode at +0x01,
     message pointer at +0x08 (None when there is no message)."""
 
     def __init__(self, code, subcode, msg):
-        self.code = code
-        self.subcode = subcode
+        # Code at +0x00 and subcode at +0x01 are single bytes.
+        for name, byte in (("code", code), ("subcode", subcode)):
+            if type(byte) is not int:
+                raise ValueError("%s must be an exact integer byte" % name)
+        self.code = code & 0xFF
+        self.subcode = subcode & 0xFF
         self.msg = msg
 
     def __eq__(self, other):
@@ -104,23 +125,27 @@ def timestamp_guard(factory, obj, describe, name, events):
     Returns the Status; the event list is what distinguishes
     the paths.
     """
-    if obj is None:
-        if factory is None:
+    if _is_null_pointer(obj, "obj"):
+        if _is_null_pointer(factory, "factory"):
             raise ValueError("null object and null factory")
         slot = factory["slot_0x3e8"]
-        if slot == "default":
+        if isinstance(slot, bool):
+            raise ValueError("slot_0x3e8 must not be a bool")
+        if slot == "default" or (type(slot) is int and
+                                 slot & ((1 << 64) - 1)
+                                 == DEFAULT_GETTER):
             obj = factory["field_0x740"]
             events.append("resolve: default getter *(factory+0x740)")
         else:
             obj = slot(factory)
             events.append("resolve: vtable slot 0x3e8 called")
-        if obj is None:
+        if _is_null_pointer(obj, "resolved obj"):
             raise ValueError("resolve returned null object")
     target = describe(obj)
     events.append("describe called (vtable slot 0x28)")
     if target is None:
         raise ValueError("describe returned null")
-    if target["field_0x28"] is None:
+    if _is_null_pointer(target["field_0x28"], "field_0x28"):
         events.append("gate: +0x28 null, OK status")
         return Status(CODE_OK, SUBCODE, None)
     events.append("gate: +0x28 non-null, building message")

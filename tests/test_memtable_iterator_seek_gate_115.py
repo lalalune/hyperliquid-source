@@ -35,6 +35,10 @@ def test_probe_len_and_chain_slices():
 
 def test_probe_base_and_mask():
     assert probe_base(7, 0x12345678) == (7 * 0x12345678) >> 32
+    # count/hash32 are dwords: values past 2**32 wrap before the imul.
+    assert probe_base(7 + (1 << 32), 0x12345678) == probe_base(7, 0x12345678)
+    assert probe_base(7, 0x12345678 + (1 << 32)) == probe_base(7, 0x12345678)
+    assert probe_base(-1, 0x12345678) == 305419895
     assert mask_bits(0xC0FFEE) == (0xC0FFEE & 63, (0xC0FFEE >> 6) & 63)
     assert ror12(0x1000) == 1
     h = 0xABCDEF1234567890
@@ -50,6 +54,12 @@ def test_probe_round_zero_always():
     assert probe(words, 0, 0, h32) is False
     words[0] = (1 << b0) | (1 << b1)
     assert probe(words, 0, 0, h32) is True
+    # rounds is a dword: 2**32+1 runs one round, so the failing
+    # round-1 word is never tested; hash32 wraps the same way.
+    words[1] = 0
+    assert probe(words, 0, (1 << 32) + 1, h32) is True
+    assert probe(words, 0, 2, h32) is False
+    assert probe(words, 0, 1, h32 + (1 << 32)) is True
 
 
 def test_probe_rotation_across_rounds():
@@ -119,6 +129,38 @@ def test_seek_gate_perf_gating_and_timer():
     assert out[3] is None
 
 
+def test_seek_gate_perf_byte_read_at_native_width():
+    # Native gates are unsigned byte compares (cmpb $0x1 / cmpb $0x2
+    # with ja/jbe in the packet window), so only the low byte of
+    # perf_byte may decide the counters and the timer.
+    levels = [(KNOWN_FN, None), (KNOWN_FN, None),
+              (KNOWN_FN, None), (OTHER, True)]
+    # 0x100 / 0x101 read as bytes 0 / 1: no counters, no timer.
+    for perf in (0x100, 0x101, -256):
+        out = seek_gate(None, 0, 100, levels, {}, 0, 0, 0,
+                        perf, 500, 900, True)
+        assert out[2] == {} and out[3] is None, hex(perf)
+    # 0x102 reads as byte 2: entry counter, still no timer.
+    out = seek_gate(None, 0, 100, levels, {}, 0, 0, 0,
+                    0x102, 500, 900, True)
+    assert out[2] == {0x140: 1} and out[3] is None
+    # 0x103 and -1 (byte 0xff) read above 2: counter and timer.
+    for perf in (0x103, -1):
+        out = seek_gate(None, 0, 100, levels, {}, 0, 0, 0,
+                        perf, 500, 900, True)
+        assert out[2] == {0x140: 1} and out[3] == 400, hex(perf)
+    # The miss counter gate reads the same byte: 0x100 adds nothing,
+    # 0x102 adds the entry and miss counters.
+    h32 = 0x12345678
+    base = probe_base(5, h32)
+    out = seek_gate(object(), 0, 100, levels, {base: 0}, 5, 1, h32,
+                    0x100, 0, 0, True)
+    assert out[0] == "miss" and out[2] == {}
+    out = seek_gate(object(), 0, 100, levels, {base: 0}, 5, 1, h32,
+                    0x102, 0, 0, True)
+    assert out[0] == "miss" and out[2] == {0x140: 1, 0x208: 1}
+
+
 def test_packet_checks():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["window"]["start"] == "0x5f08c40"
@@ -135,6 +177,39 @@ def test_packet_checks():
         path = os.path.join(PACKET, name)
         assert os.path.getsize(path) > 0
         assert "endbr64" in open(path).read() or "timer" in name
+
+
+
+def test_native_width_exactness():
+    # Lengths/count/hash/rounds/words/perf/timer are native
+    # fields: bool/float spellings must not alias 1.
+    for fn in (lambda: probe_len(True, 0),
+               lambda: probe_len(100, True),
+               lambda: chain_slice_lens(True),
+               lambda: probe_base(True, 1),
+               lambda: probe_base(1, True),
+               lambda: mask_bits(True),
+               lambda: ror12(1.0),
+               lambda: probe({0: True}, 0, 1, 1),
+               lambda: probe({0: 0}, True, 1, 1),
+               lambda: probe({0: 0}, 0, True, 1),
+               lambda: seek_gate(None, 0, 100, [], {}, 0, 0, 0,
+                                 True, 0, 0, True),
+               lambda: seek_gate(None, 0, 100, [], {}, 0, 0, 0,
+                                 3, True, 900, True),
+               lambda: seek_gate(None, 0, 100, [], {}, 0, 0, 0,
+                                 3, 500, True, True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact seek field not refused")
+    # Timer values stay unread at/below the perf-byte gate, and
+    # probe fields stay unread on the null-table arm.
+    out = seek_gate(None, 0, 100, [], {}, True, True, True,
+                    1, True, True, True)
+    assert out[0] == "inner" and out[3] is None
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

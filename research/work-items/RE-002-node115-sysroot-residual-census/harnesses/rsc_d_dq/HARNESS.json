@@ -1,0 +1,9 @@
+{
+ "name": "rsc_d_dq",
+ "bin_crate": "hl_rsc_d_dq_bin",
+ "harness_crates": ["hl_rsc_d_dq_lib", "hl_rsc_d_dq_bin"],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_d_dq_bin",
+ "description": "VecDeque<T>::clone and VecDeque<T>::extend(iter().cloned()) over layout stand-ins (module standin: repr(C) and native-order structs with derived Clone or Clone+Copy only) plus tuples, arrays and String/Vec element types. Reproduces the vec_deque write_iter/Enumerate/Take closures and Iter::fold/try_fold bodies whose code depends only on the element layout.",
+ "build_minutes": 8
+}

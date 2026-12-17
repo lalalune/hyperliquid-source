@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_foldctx_c",
+ "bin_crate": "hl_fcc_bin",
+ "harness_crates": [
+  "hl_fcc_lib",
+  "hl_fcc_bin"
+ ],
+ "codegen_units": "default (16) for every crate",
+ "global_allocator": "hl_fcc_bin",
+ "description": "Package foldctx round 5 (c): Clone function pointers for the V128 record (Result<VecDeque<(u64, [u64; 2])>, BTreeMap<u64, [u64; 2]>>, VecDeque<[u8; 32]>, Option<[u64; 5]>, [u64; 2]), VecDeque<(u64, [u64; 2])>, VecDeque<(u64, V128)> and BTreeMap<u64, V128> in one library crate at the default codegen units; its drop glue for (u64, V128) and the VecDeque Dropper reproduces node #115 drop bodies. The V128 clone itself (223 B) does not match node #115's 0x51f8a10 (334 B): it builds the Result directly in the sret slot where #115 stages it in a stack temporary, and it branches on the Option<[u64; 5]> tag where #115 copies those 48 bytes unconditionally.",
+ "build_minutes": 1
+}

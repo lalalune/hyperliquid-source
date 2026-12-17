@@ -11,7 +11,7 @@ fn bad_column_family_leaves_earlier_batch_operations_unapplied() {
         .as_nanos();
     let dir = std::env::temp_dir().join(format!("hl-node-batch-{}-{nanos}", std::process::id()));
     let mut store = PersistentShardKvStore::open(&dir, RocksDbShard::EvmState).unwrap();
-    let column = "EvmStateStorage";
+    let column = "default";
     store
         .put(column, b"stable".to_vec(), b"original".to_vec())
         .unwrap();
@@ -27,7 +27,7 @@ fn bad_column_family_leaves_earlier_batch_operations_unapplied() {
             key: b"stable".to_vec(),
         },
         DbWriteBatchOp::Put {
-            cf: "EvmStateStorageTypo".into(),
+            cf: "EvmStateAccounts".into(),
             key: b"local".to_vec(),
             value: Vec::new(),
         },

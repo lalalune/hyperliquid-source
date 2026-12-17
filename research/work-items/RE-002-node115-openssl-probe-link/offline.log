@@ -1,0 +1,43 @@
+Clean target including the connector prerequisites
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling pkg-config v0.3.34
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.191
+   Compiling vcpkg v0.2.15
+   Compiling openssl-sys v0.9.109
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling syn v2.0.119
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling openssl v0.10.73
+   Compiling foreign-types-shared v0.1.1
+   Compiling foreign-types v0.3.2
+   Compiling openssl-macros v0.1.1
+   Compiling once_cell v1.21.4
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling native-tls v0.2.14
+   Compiling log v0.4.28
+   Compiling openssl-probe v0.1.6
+   Compiling tikv-jemallocator v0.6.0
+   Compiling connprobe v0.0.0 (research/work-items/RE-002-node115-openssl-connector-link/probe)
+    Finished `release` profile [optimized] target(s) in 3m 30s
+   Compiling openssl v0.10.73
+   Compiling openssl-probe v0.1.5
+   Compiling native-tls v0.2.14
+   Compiling altguard v0.0.0 (research/work-items/RE-002-node115-openssl-probe-link/probe)
+    Finished `release` profile [optimized] target(s) in 2m 04s
+   Compiling native-tls v0.2.14
+   Compiling altguard v0.0.0 (research/work-items/RE-002-node115-openssl-probe-link/control)
+    Finished `release` profile [optimized] target(s) in 2m 08s
+460c02a2cf3b8f13433bbbed40c243910969c55d1ba856a1e16debed1c8a4ed3 linked-code.bin
+d6e11fe13720340c6191d6ee8f48ebe1ba9a78a121e17e32b65cfba18adb1efe linked-text.bin
+f164449c3fb1da934899fd45114fc34415e638900a5829c5469695fd0d880a74 jump-table.bin
+049dc005585094d9df121b2d41c8a1185424176db6524acdbf3a64b9dedb2a61 linked-comparison.json
+Separate runtime and OpenSSL Cargo targets
+460c02a2cf3b8f13433bbbed40c243910969c55d1ba856a1e16debed1c8a4ed3 linked-code.bin
+d6e11fe13720340c6191d6ee8f48ebe1ba9a78a121e17e32b65cfba18adb1efe linked-text.bin
+f164449c3fb1da934899fd45114fc34415e638900a5829c5469695fd0d880a74 jump-table.bin
+049dc005585094d9df121b2d41c8a1185424176db6524acdbf3a64b9dedb2a61 linked-comparison.json

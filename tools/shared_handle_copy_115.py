@@ -13,36 +13,46 @@ selector flag byte non-zero -> slot B. The copy is a verbatim
 16-byte copy; the routine returns the destination pair and does NOT
 release the destination's previous pair (callers pass fresh
 temporaries). If the copied control block is non-null, its 32-bit
-count at control +0x08 increases by exactly 1; the binary uses a
-lock-prefixed add when the global byte at 0x64ed290 is 0 and a plain
-add otherwise. The model records which form applies but both forms
-have the same observable effect on the count, so the count update
-is identical either way.
+count at control +0x08 increases by exactly 1 modulo 2**32: the
+binary's dword add wraps at the top of the range, so a count of
+0xFFFFFFFF becomes 0. The binary uses a lock-prefixed add when the
+byte reached through the __libc_single_threaded GOT slot at 0x64ed290
+is 0 and a plain add otherwise. Its runtime value is an input. The model
+records which form applies but both forms have the same observable
+effect on the count, so the count update is identical either way.
 
 The model is deliberately data-only: pointers are opaque tokens and
 control blocks are objects carrying a count. It never dereferences
-a dangling pointer, and it raises on malformed model inputs (a
-selector flag outside a byte, a non-integer global byte) as a model
-safety property, not a binary claim.
+a dangling pointer, and it raises on malformed model inputs
+(non-integer flag/count/global byte) as a model safety property, not a
+binary claim. The selector flag and global byte are single bytes and the
+count is a dword, so integer inputs are read at that native width.
 """
+
+MASK32 = (1 << 32) - 1
+
+
+def _word(value, mask, name):
+    # Flag/global byte are single bytes and the count a dword:
+    # read each exactly, so an int subclass (like bool) cannot
+    # alias a native-width value.
+    if type(value) is not int:
+        raise TypeError(f"{name} must be an integer")
+    return value & mask
 
 
 class ControlBlock:
     """A control block carrying the count at control +0x08."""
 
     def __init__(self, count=0):
-        self.count = count
+        self.count = _word(count, MASK32, "count")
 
 
 class Selector:
     """The selector object: only its byte at +0x68 is read."""
 
     def __init__(self, flag):
-        if not isinstance(flag, int) or isinstance(flag, bool):
-            raise TypeError("flag must be an integer byte")
-        if flag < 0 or flag > 255:
-            raise ValueError("flag must fit in one byte")
-        self.flag = flag
+        self.flag = _word(flag, 0xFF, "flag")
 
 
 class Holder:
@@ -67,15 +77,14 @@ def copy_active_handle(holder, global_byte=0):
     The caller's destination pair is replaced by the returned pair;
     the old destination pair is not released.
     """
-    if not isinstance(global_byte, int) or isinstance(global_byte, bool):
-        raise TypeError("global_byte must be an integer byte")
-    if global_byte < 0 or global_byte > 255:
-        raise ValueError("global_byte must fit in one byte")
-    if holder.selector is None or holder.selector.flag == 0:
+    selector = holder.selector
+    if selector is None or _word(selector.flag, 0xFF, "flag") == 0:
         pointer, control = holder.slot_a
     else:
         pointer, control = holder.slot_b
     if control is None:
         return pointer, control, None
-    control.count += 1
+    # Both arms reach 0x5d50426 only after testing the copied control.
+    global_byte = _word(global_byte, 0xFF, "global_byte")
+    control.count = (_word(control.count, MASK32, "count") + 1) & MASK32
     return pointer, control, ("lock" if global_byte == 0 else "plain")

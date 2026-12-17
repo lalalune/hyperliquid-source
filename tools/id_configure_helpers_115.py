@@ -36,6 +36,19 @@ MAP_ELEMENT_COUNT = 0x18
 MAP_MAX_LOAD_FACTOR = 0x20
 MAP_NEXT_RESIZE = 0x28
 MAP_SINGLE_BUCKET = 0x30
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
 
 
 class Status:
@@ -96,6 +109,7 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
     """
     actions = []
     if map_empty:
+        config_byte3 = _byte(config_byte3, "config byte 3")
         if config_byte3 == 0:
             return ["return_kok"]
         actions.append("call_slot5")
@@ -104,10 +118,12 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
         if s0_nonempty:
             return actions + ["call_setter_6099e70"]
         return actions + ["return_kok"]
+    config_byte0 = _byte(config_byte0, "config byte 0")
     if config_byte0 == 0:
         actions.append("delimiter_prestep")
         actions.append("call_prestep_6098510")
     actions.append("call_apply_609c8c0")
+    config_byte3 = _byte(config_byte3, "config byte 3")
     if config_byte3 != 0:
         return actions + ["call_setter_6099e70"]
     if apply_status_ok:
@@ -149,7 +165,8 @@ def map_clear(entries):
 
 def find_uses_linear_scan(element_count):
     """0x609a1b0 walks the node list while element_count <= 20."""
-    return element_count <= FIND_LINEAR_MAX_ELEMENTS
+    return _qword(element_count, "element count") \
+        <= FIND_LINEAR_MAX_ELEMENTS
 
 
 def slot9_entry_arg5():

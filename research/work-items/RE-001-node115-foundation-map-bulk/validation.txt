@@ -1,0 +1,22 @@
+bulk-save
+Rejected two unsigned layouts and a real, same-width sort substitution.
+105 bulk constructors, 44169 bytes, 41127 raw
+Helpers: {'BTreeMap::from_iter': 60, 'shrink_to': 69, 'insertion_sort_shift_left': 72, 'drop_in_place': 24, 'driftsort_main': 6}
+Open: {'BTreeMap::from_iter': 45, 'drop_in_place': 18, 'driftsort_main': 87, 'drop': 6}
+11 sites, 105 opcodes, 816 redirects checked.
+163 new, 173 rechecked, 111159 bytes total.
+bulk-repeat
+Rejected two unsigned layouts and a real, same-width sort substitution.
+105 bulk constructors, 44169 bytes, 41127 raw
+Helpers: {'BTreeMap::from_iter': 60, 'shrink_to': 69, 'insertion_sort_shift_left': 72, 'drop_in_place': 24, 'driftsort_main': 6}
+Open: {'BTreeMap::from_iter': 45, 'drop_in_place': 18, 'driftsort_main': 87, 'drop': 6}
+11 sites, 105 opcodes, 816 redirects checked.
+163 new, 173 rechecked, 111159 bytes total.
+     Running tests/map_bulk.rs (work/foundation-wave20-integrated/test-liner/debug/deps/map_bulk-ed463bcf363d56de)
+
+running 3 tests
+test wide_rows_use_a_tree_unless_empty ... ok
+test separated_duplicates_reject_every_row_and_release_each_value_once ... ok
+test both_sort_paths_preserve_pairs_and_switch_after_sixty_four ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

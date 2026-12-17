@@ -41,8 +41,27 @@ def _byte_sign(a, b):
 
 
 def _effective(record):
-    buffer, length = record
-    return bytes(buffer)[:length]
+    try:
+        buffer, length = record
+    except (TypeError, ValueError):
+        raise ValueError(
+            "record must be a (buffer, length) pair") from None
+    # The buffer is the record's data pointer target: only a
+    # bytes-like buffer models it. bytes() alone would alias an
+    # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
+    # a false exact match for a NUL key) and raise TypeError for
+    # a str/None buffer instead of this refusal.
+    if not isinstance(buffer, (bytes, bytearray, memoryview)) or (
+            isinstance(buffer, memoryview) and buffer.itemsize != 1):
+        raise ValueError("record buffer must be bytes-like")
+    data = bytes(buffer)
+    if type(length) is not int:
+        raise ValueError("record length outside buffer")
+    # The length at +0x08 is a qword.
+    length &= (1 << 64) - 1
+    if length > len(data):
+        raise ValueError("record length outside buffer")
+    return data[:length]
 
 
 def record_less(elem, key):
@@ -73,6 +92,7 @@ def key_less_candidate(key, cand):
 
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
+    # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
         step = count // 2

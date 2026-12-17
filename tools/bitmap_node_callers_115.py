@@ -27,10 +27,36 @@ BIG_SIZE_LIMIT = 0x10000
 MAX_BITMAP_WORDS = 0x1FFFFFFFFFFFFFFE
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK64
+
+
+def _dword(value, name):
+    return _exact(value, name) & MASK32
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
+
+
+def _u16(value, name):
+    return _exact(value, name) & 0xFFFF
+
+
 def seed_advance(seed):
     """Shared LCG fold from the ctor: seed = seed * 0x41a7 folded mod
     0x7fffffff (see the 0x60f4b2a..0x60f4b54 sequence)."""
-    prod = (seed * SEED_MULT) & 0xFFFFFFFFFFFFFFFF
+    prod = (_exact(seed, "seed") * SEED_MULT) & MASK64
     total = (prod & MOD) + ((prod >> 31) & 0xFFFFFFFF)
     if total & 0x80000000:
         total = (total - MOD) & 0xFFFFFFFF
@@ -40,6 +66,7 @@ def seed_advance(seed):
 def shift_for_count(count):
     """Inner +0x10 byte: floor(log2(count >> 1)) + 1 when count >= 2,
     else 0."""
+    count = _exact(count, "count")
     if count < 2:
         return 0
     return (count >> 1).bit_length()
@@ -47,27 +74,32 @@ def shift_for_count(count):
 
 def bitmap_words(adjusted_size, shift):
     """Number of u32 bitmap words: ((size - 1) >> shift) / 32 + 1."""
+    adjusted_size = _dword(adjusted_size, "adjusted size")
+    shift = _byte(shift, "shift")
     return ((adjusted_size - 1) >> shift) // DESCRIPTOR_HIGH + 1
 
 
 def magnitude(trailing_u32, size):
     """0x60f4840: trailing u32 & 0x7fffffff when size <= 0x10000,
     else the raw trailing u32."""
-    if size > BIG_SIZE_LIMIT:
-        return trailing_u32 & 0xFFFFFFFF
+    trailing_u32 = _dword(trailing_u32, "trailing u32")
+    if _qword(size, "size") > BIG_SIZE_LIMIT:
+        return trailing_u32
     return trailing_u32 & MOD
 
 
 def kind(trailing_u32, size):
     """0x60f48a0: sign bit of the trailing u32 when size <= 0x10000,
     else 0."""
-    if size > BIG_SIZE_LIMIT:
+    trailing_u32 = _dword(trailing_u32, "trailing u32")
+    if _qword(size, "size") > BIG_SIZE_LIMIT:
         return 0
     return (trailing_u32 >> 31) & 1
 
 
 def split_value(value):
     """0x612ceb0: (value >> 31, value & 0x7fffffff)."""
+    value = _dword(value, "value")
     return ((value >> 31) & 1, value & MOD)
 
 
@@ -129,6 +161,8 @@ def ctor(arg2, count, arg4, seed, trailing_u32, tag=None, observer=None):
     Returns (node, new_seed, moved_from_arg2). The moved-from arg2 has
     +0x18 cleared; the caller keeps the rest.
     """
+    arg2 = {offset: _qword(arg2[offset], "arg2 field %#x" % offset)
+            for offset in (0x00, 0x08, 0x10, 0x18)}
     node = BitmapNode()
     node.arg0 = arg2[0x00]
     node.arg8 = arg2[0x08]
@@ -158,9 +192,10 @@ def ctor(arg2, count, arg4, seed, trailing_u32, tag=None, observer=None):
             if tag is None:
                 raise ValueError(
                     "kind-1-large needs the trailing u16 tag")
+            tag = _u16(tag, "trailing tag")
             length = (arg2[0x08] - 4) & 0xFFFF
             out = (length - 2 - tag) & 0xFFFF
-            node.tag = tag & 0xFFFF
+            node.tag = tag
             node.adj = (out - 4 * node.mag) & 0xFFFFFFFF
             if out < 4 * node.mag:
                 node.size = 0
@@ -184,7 +219,10 @@ def _allocate_bitmap(node, count, arg4, seed, observer):
     """The bitmap-allocation tail of the ctor (0x60f4aed onward).
     Returns the (possibly advanced) seed; the node is mutated in
     place. Returns the seed unchanged when no bitmap is built."""
-    if count == 0 or arg4 == 0 or node.size == 0:
+    if _exact(count, "count") == 0:
+        return seed
+    arg4 = _qword(arg4, "arg4")
+    if arg4 == 0 or node.size == 0:
         return seed
     new_seed = seed_advance(seed)
     shift = shift_for_count(count)
@@ -208,8 +246,8 @@ def dtor_actions(node):
         if node.inner.bitmap is not None:
             actions.append(("delete_array", "inner+0x08"))
         actions.append(("delete_sized", "inner", INNER_SIZE))
-    if node.arg18 != 0:
-        if node.arg10 != 0:
+    if _qword(node.arg18, "arg18") != 0:
+        if _qword(node.arg10, "arg10") != 0:
             actions.append(("vtable_call", 0xA0, "node+0x10"))
         else:
             actions.append(("delete_array", "node+0x18"))
@@ -220,8 +258,8 @@ def factory_path(node):
     """The factory 0x60f4d10 path selection: 'A' (node+0x28 > 7 and
     node+0x34 != 0), 'B' (node+0x28 > 7 and node+0x34 == 0), or 'C'
     (node+0x28 <= 7, the 'bad block contents' report)."""
-    if node.size > 7:
-        return "A" if node.mag != 0 else "B"
+    if _qword(node.size, "size") > 7:
+        return "A" if _dword(node.mag, "magnitude") != 0 else "B"
     return "C"
 
 
@@ -232,8 +270,9 @@ def materialize_path(node, has_arg4):
     node+0x28 <= 7)."""
     if not has_arg4:
         return "fresh"
-    if node.size > 7:
-        return "fill" if node.mag != 0 else "teardown"
+    if _qword(node.size, "size") > 7:
+        return "fill" if _dword(node.mag, "magnitude") != 0 \
+            else "teardown"
     return "report"
 
 
@@ -241,9 +280,9 @@ def slot_release(slot):
     """The slot-release 0x6106790 decision: 'chain' (slot+0x10 != 0),
     'flag_delete' (slot+0x10 == 0 and slot+0x18 flag != 0), or
     'nothing'."""
-    if slot[0x10] != 0:
+    if _qword(slot[0x10], "slot +0x10") != 0:
         return "chain"
-    if slot[0x18] != 0:
+    if _exact(slot[0x18], "slot +0x18 flag") != 0:
         return "flag_delete"
     return "nothing"
 
@@ -263,7 +302,9 @@ def poll_copy(result_byte, arg2_0, arg2_8):
     """The poll-copy 0x61841a0 decision: 'copy' when the result byte or
     either arg2 qword is non-zero, else 'report_then_copy' (the
     'Cannot find the meta block' report first)."""
-    if result_byte != 0 or arg2_0 != 0 or arg2_8 != 0:
+    if _byte(result_byte, "result byte") != 0 \
+            or _qword(arg2_0, "arg2 +0x00") != 0 \
+            or _qword(arg2_8, "arg2 +0x08") != 0:
         return "copy"
     return "report_then_copy"
 

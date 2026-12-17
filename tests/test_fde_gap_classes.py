@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import shutil
 import struct
@@ -5,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -185,6 +187,40 @@ class SyntheticElfTests(unittest.TestCase):
         self.assertEqual((row['class'], row['entrypoints'], row['bytes']), ('unreferenced', [], 3))
         _, _, classes, islands, _ = self.analyze([])
         self.assertEqual(([c['class'] for c in classes], islands), (['fill'], []))
+
+
+class ManifestLookupTests(unittest.TestCase):
+    def run_main(self, manifest):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'provenance').mkdir()
+        (root / 'provenance/artifacts.json').write_text(json.dumps(manifest))
+        with patch.object(g, 'ROOT', root), patch.object(sys, 'argv', ['fde_gap_classes.py', '--release', '115']):
+            g.main()
+
+    def test_manifest_without_files_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, 'Invalid artifact manifest'):
+            self.run_main({})
+
+    def test_entry_without_path_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, 'Invalid artifact record'):
+            self.run_main({'files': [{'size': 1, 'sha256': 'x'}]})
+
+    def test_missing_release_entry_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, 'No provenance/artifacts.json entry'):
+            self.run_main({'files': [{'path': 'artifacts/node/other/hl-node', 'size': 1, 'sha256': 'x'}]})
+
+    def test_duplicate_release_entries_fail_closed(self):
+        entry = {'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': 'x'}
+        with self.assertRaisesRegex(ValueError, 'Duplicate path in artifact manifest'):
+            self.run_main({'files': [entry, dict(entry)]})
+
+    def test_valid_entry_reaches_artifact_check(self):
+        # The lookup itself succeeds; the artifact is absent in the tmp root,
+        # so artifacts.check() raises its own ValueError, not a lookup error.
+        with self.assertRaisesRegex(ValueError, 'Missing artifact'):
+            self.run_main({'files': [{'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': 'x'}]})
 
 
 class TargetScopeTests(unittest.TestCase):

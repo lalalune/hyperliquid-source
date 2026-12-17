@@ -122,3 +122,11 @@ of the chunk blocks (only sizes and offsets are pinned); what any
 caller does with a holder before or after the call. Fields on the
 holder other than +0x00, +0x08, +0x28 and +0x48 are never read, and
 their role is not claimed.
+
+## Size read in the tail
+
+The three tail paths read holder+0x08 after the chunk loop at
+0x5d5a24a, 0x5d5a2ba and 0x5d5a32a. The shifts at 0x5d5a253,
+0x5d5a2c3 and 0x5d5a333 wrap at qword width. The 504-byte arm
+is tested with a read trace and a count of 2^61 + 3. The inner
+delete receives 24. The input range guard belongs to the model.

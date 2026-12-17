@@ -1,0 +1,88 @@
+node115	a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone	5.0.7	x86-64 Intel
+fde	0x37c1f00	0x37c20ea	a744c2a903e42de532e83db53c3b44a76454404c287449fa794d203428dce203
+fde	0x3c377b0	0x3c37ad7	0c89180ceaa126fbf57a4a94bf40f6a7f9069a4b11ee62a4cfbf8e21d164a631
+fde	0x3c3d480	0x3c3f412	74118fa323cf9da3a0631dc6cf84989bb916f799685601d1bca0176fe1c457af
+fde	0x3c3f5a0	0x3c3f77d	501fae77fd88a7e2e4c5527fd90ad31b864ec35c98c8b8e445b65793031d52c8
+fde	0x3d3b020	0x3d3b22e	9078bbb4da52d43a8928dee50cdfc0ed8654cae3521c1d79b7e71e162096e077
+insn	0x37c1f66	3dffff0000	cmp eax, 0xffff
+insn	0x37c1f6b	0f854c010000	jne 0x37c20bd
+insn	0x37c1fb3	488d4838	lea rcx, [rax + 0x38]
+insn	0x37c1fbe	488d5018	lea rdx, [rax + 0x18]
+insn	0x37c1fd3	e8d81d0000	call 0x37c3db0
+insn	0x37c1fe1	8b4218	mov eax, dword ptr [rdx + 0x18]
+insn	0x37c1fed	f30f6f4208	movdqu xmm0, xmmword ptr [rdx + 8]
+insn	0x37c2049	ba14000000	mov edx, 0x14
+insn	0x37c2053	ff15f7dad102	call qword ptr [rip + 0x2d1daf7]
+insn	0x37c2079	0f84c1feffff	je 0x37c1f40
+insn	0x37c20b9	31c0	xor eax, eax
+insn	0x37c20d4	b001	mov al, 1
+insn	0x3c377c7	4080fe03	cmp sil, 3
+insn	0x3c377db	488d05ae638c02	lea rax, [rip + 0x28c63ae]
+insn	0x3c377f5	ff15ede38a02	call qword ptr [rip + 0x28ae3ed]
+insn	0x3c37817	4c8b2d32838a02	mov r13, qword ptr [rip + 0x28a8332]
+insn	0x3c37859	ba14000000	mov edx, 0x14
+insn	0x3c37884	742b	je 0x3c378b1
+insn	0x3c37899	0f82d4010000	jb 0x3c37a73
+insn	0x3c378bf	498b8be8010000	mov rcx, qword ptr [r11 + 0x1e8]
+insn	0x3c37a25	e8f6351000	call 0x3d3b020
+insn	0x3c37a2f	7404	je 0x3c37a35
+insn	0x3c37a31	31d2	xor edx, edx
+insn	0x3c37a48	742b	je 0x3c37a75
+insn	0x3c37a64	e897a4b8ff	call 0x37c1f00
+insn	0x3c37a6e	80f201	xor dl, 1
+insn	0x3c37a73	b201	mov dl, 1
+insn	0x3c3e062	f30f6f453c	movdqu xmm0, xmmword ptr [rbp + 0x3c]
+insn	0x3c3e070	8b454c	mov eax, dword ptr [rbp + 0x4c]
+insn	0x3c3e884	e877beffff	call 0x3c3a700
+insn	0x3c3e88e	3da2010000	cmp eax, 0x1a2
+insn	0x3c3e893	0f85ba010000	jne 0x3c3ea53
+insn	0x3c3e900	f30f6f84245c030000	movdqu xmm0, xmmword ptr [rsp + 0x35c]
+insn	0x3c3e91b	660f748424a0010000	pcmpeqb xmm0, xmmword ptr [rsp + 0x1a0]
+insn	0x3c3e930	3dffff0000	cmp eax, 0xffff
+insn	0x3c3e935	7439	je 0x3c3e970
+insn	0x3c3e937	488b4c2408	mov rcx, qword ptr [rsp + 8]
+insn	0x3c3e93c	8b4110	mov eax, dword ptr [rcx + 0x10]
+insn	0x3c3e943	f30f6f01	movdqu xmm0, xmmword ptr [rcx]
+insn	0x3c3e959	ff15a1958a02	call qword ptr [rip + 0x28a95a1]
+insn	0x3c3e95f	66b95501	mov cx, 0x155
+insn	0x3c3e96a	0f8417070000	je 0x3c3f087
+insn	0x3c3e9bc	e83fed0900	call 0x3cdd700
+insn	0x3c3ea31	0f8449fdffff	je 0x3c3e780
+insn	0x3c3ea49	e85281ffff	call 0x3c36ba0
+insn	0x3c3f087	6641890c24	mov word ptr [r12], cx
+insn	0x3c3f5ba	488b9ed0000000	mov rbx, qword ptr [rsi + 0xd0]
+insn	0x3c3f6a5	e806569100	call 0x4554cb0
+insn	0x3c3f6ee	8b454c	mov eax, dword ptr [rbp + 0x4c]
+insn	0x3c3f6f6	0f10453c	movups xmm0, xmmword ptr [rbp + 0x3c]
+insn	0x3c3f700	66b8a201	mov ax, 0x1a2
+insn	0x3d3b042	e839a9a8ff	call 0x37c5980
+insn	0x3d3b04a	0f84a9010000	je 0x3d3b1f9
+insn	0x3d3b0b7	ff158b9e7a02	call qword ptr [rip + 0x27a9e8b]
+insn	0x3d3b0bd	66817c2470a201	cmp word ptr [rsp + 0x70], 0x1a2
+insn	0x3d3b0c4	75ba	jne 0x3d3b080
+insn	0x3d3b0c6	488d4c2472	lea rcx, [rsp + 0x72]
+insn	0x3d3b0dc	4d8ba780010000	mov r12, qword ptr [r15 + 0x180]
+insn	0x3d3b129	ba14000000	mov edx, 0x14
+insn	0x3d3b133	ff15174a7a02	call qword ptr [rip + 0x27a4a17]
+insn	0x3d3b159	7435	je 0x3d3b190
+insn	0x3d3b161	eb7d	jmp 0x3d3b1e0
+insn	0x3d3b1b8	3dffff0000	cmp eax, 0xffff
+insn	0x3d3b1d1	0f84b1feffff	je 0x3d3b088
+insn	0x3d3b1d7	eb3b	jmp 0x3d3b214
+insn	0x3d3b1f9	31c9	xor ecx, ecx
+insn	0x3d3b22a	b101	mov cl, 1
+relative	0x64e7f00	0x3c377b0
+relative	0x64e4f48	0x3c3f5a0
+relative	0x64e5be8	0x46f3fc0
+import	0x64dfb50	memcmp
+rejected	0x3c3e935	7539
+rejected	0x3c3e95f	66b95401
+rejected	0x3c3e959	ff15a9958a02
+rejected	0x3d3b0bd	66817c2470a301
+rejected	0x3d3b0dc	4d8ba788010000
+rejected	0x3d3b1d1	0e84b1feffff
+rejected	0x37c1fed	f30f6f4200
+rejected	0x37c2049	ba10000000
+rejected	0x37c1f6b	0e854c010000
+rejected	0x3c37a6e	80f200

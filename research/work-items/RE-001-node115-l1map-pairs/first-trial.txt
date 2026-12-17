@@ -1,0 +1,22 @@
+real16 908 100 118
+real16 Counter() 68 new 14
+0x24bed70 295 296 7 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert
+0x24bd080 253 254 7 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert
+24bd080.diff
+--- node115
++++ local-grow
+@@ -15,3 +15,3 @@
+ mov rdi, r15
+-call qword ptr [rip]
++call ADDR
+ mov rdi, qword ptr [r15]
+[(42, 4, 'A$GT$4grow17h5bd2b9a602923f1aE.llvm.8312293655226931543'), (113, 4, '9wrap_copy17h05d61eef108ae08bE.llvm.8312293655226931543'), (162, 4, '9wrap_copy17h05d61eef108ae08bE.llvm.8312293655226931543'), (231, 2, 'c609e64a71dc6d843792580c58f2.0.llvm.8312293655226931543'), (238, 2, 'c609e64a71dc6d843792580c58f2.2.llvm.8312293655226931543'), (249, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt')]
+24bed70.diff
+--- node115
++++ local-grow
+@@ -15,3 +15,3 @@
+ mov rdi, r14
+-call qword ptr [rip]
++call ADDR
+ mov rdi, qword ptr [r14]
+[(42, 4, 'A$GT$4grow17hdb028ccd60541be4E.llvm.8312293655226931543'), (113, 4, '9wrap_copy17h76565c38c9dc59f9E.llvm.8312293655226931543'), (166, 4, '9wrap_copy17h76565c38c9dc59f9E.llvm.8312293655226931543'), (246, 2, 'c609e64a71dc6d843792580c58f2.0.llvm.8312293655226931543'), (253, 2, 'c609e64a71dc6d843792580c58f2.2.llvm.8312293655226931543'), (264, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt'), (277, 4, 'T$$RP$$GT$17h7ee0494fff8e865dE.llvm.8312293655226931543'), (285, 4, '_Unwind_Resume'), (291, 9, '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup')]

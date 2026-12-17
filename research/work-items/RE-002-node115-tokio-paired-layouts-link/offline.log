@@ -1,0 +1,31 @@
+RE-002 node #115 Tokio paired task layouts
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils) 2.47
+Compiler objects
+088d1413b40e8a627134a32d2330021c1389809252c35b91d04122b4a99072dd  work/sf67/canon-a/sizeprobe.sizeprobe.eb713eb65ac12a7a-cgu.08.rcgu.o
+088d1413b40e8a627134a32d2330021c1389809252c35b91d04122b4a99072dd  work/sf67/canon-b/sizeprobe.sizeprobe.eb713eb65ac12a7a-cgu.08.rcgu.o
+Replay output
+First offline replay
+134039073446e95584fc1d9e3d541c01ceb9a2496a704d064ad2eb6ce79c3f27 linked-code.bin
+eec396b70e44fff5d000cd8c180e5266446d50661cf827a8cd189e31916108a4 linked-comparison.json
+Second offline replay
+134039073446e95584fc1d9e3d541c01ceb9a2496a704d064ad2eb6ce79c3f27 linked-code.bin
+eec396b70e44fff5d000cd8c180e5266446d50661cf827a8cd189e31916108a4 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch callers 14 task tables 28 Arc slots 0x64dfdc8 0x64dfdb8
+new 0x2cd0e80 0x2cd1065 445 to 485 fields 10
+new 0x2cd1070 0x2cd1255 445 to 485 fields 10
+new 0x2cd13f0 0x2cd15d7 451 to 487 fields 9
+new 0x2cd1970 0x2cd1b55 445 to 485 fields 10
+new 0x2cd2670 0x2cd2855 445 to 485 fields 10
+new 5 unlinked 2231 linked 2427 different 0
+Shifted fields 49 changed bytes 52 alternatives 70 changed bytes 133
+Single-bit failures 2427
+Wrong layouts 5 changed bytes 15

@@ -270,18 +270,28 @@ NAME_NULL_DEFAULTS = {
 }
 
 
+def _byte(value, name):
+    # The value rules read these fields as single bytes (module
+    # docstring): bits above bit 7 are not in the object, and a
+    # bool/non-integer must not alias a byte value.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
 def compression_type_name(value):
     """Name of a CompressionType byte, per 0x5d8b3c0."""
-    return COMPRESSION_NAMES.get(value & 0xFF, "")
+    return COMPRESSION_NAMES.get(_byte(value, "compression type"), "")
 
 
 def bool_str(value):
     """A bool byte as the dump prints it in %s lines."""
-    return "true" if value else "false"
+    return "true" if _byte(value, "bool") != 0 else "false"
 
 
 def registry_name(table, value):
     """A registry byte, or the unknown_<n> fallback the cold blocks build."""
+    value = _byte(value, "registry value")
     name = table.get(value)
     if name is not None:
         return name
@@ -349,17 +359,20 @@ def dump_lines(opts):
                 value = "SstPartitionerFixedPrefixFactory"
             out.append(_py_fmt(fmt) % value)
         elif kind == "bool":
-            out.append(_py_fmt(fmt) % bool_str(value or 0))
+            byte = 0 if value is None else value
+            out.append(_py_fmt(fmt) % bool_str(byte))
         elif kind == "enumfn":
-            if line == 11 and (value or 0) == 0xFF:
+            byte = _byte(0 if value is None else value, key)
+            if line == 11 and byte == 0xFF:
                 out.append(_py_fmt(fmt) % "Disabled")
             else:
-                out.append(_py_fmt(fmt) % compression_type_name(value or 0))
+                out.append(_py_fmt(fmt) % compression_type_name(byte))
         elif kind == "enummap":
             table = (COMPACTION_STYLE_NAMES if key == "compaction_style"
                      else COMPACTION_PRI_NAMES if key == "compaction_pri"
                      else COMPACTION_STOP_STYLE_NAMES)
-            out.append(_py_fmt(fmt) % registry_name(table, value or 0))
+            byte = 0 if value is None else value
+            out.append(_py_fmt(fmt) % registry_name(table, byte))
         elif kind == "slot":
             if key == "blob_cache_options":
                 out.append(_py_fmt(fmt) % (opts.get(key) or ""))

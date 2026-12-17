@@ -1,0 +1,282 @@
+RE-012-node115-gossip-rpc-dispatch
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Working tree based on
+043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (readiness flags)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+$ make verify (first run, before concurrent foundation edit settled)
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: verify.py
+make: *** [Makefile:14: verify] Error 1
+$ make -k verify test catalogue-check (verification phase)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5687 evidence-packet manifests and 38348 entries (0 grandfathered rows reference no committed file).
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ cargo +1.95.0 check --offline --manifest-path work/runtime-gossip-115/probe/Cargo.toml
+error: package collision in the lockfile: packages node115-u64-reader-state v0.1.0 (src/node115-gossip-response-record/reader) and node115-u64-reader-state v0.1.0 (src/node115-u64-reader-state) are different, but only one can be written to lockfile unambiguously
+fd6afd281a93e28074d355f28306c340bb88c2f492ebc3501a879874d65c4cb2  src/node115-u64-reader-state/lib.rs
+fd6afd281a93e28074d355f28306c340bb88c2f492ebc3501a879874d65c4cb2  research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a/lib.rs
+$ cargo +1.95.0 metadata --format-version=1 --manifest-path src/hl-node/Cargo.toml --offline (wire subset)
+node115-client-block-success src/node-runtime/wire/client/Cargo.toml
+node115-u64-reader-state src/node115-u64-reader-state/Cargo.toml
+node115-replay-wire-encoder src/node-runtime/wire/encoder/Cargo.toml
+$ cargo +1.95.0 metadata --format-version=1 --manifest-path src/node-runtime/Cargo.toml --offline (wire subset)
+node115-client-block-success src/node-runtime/wire/client/Cargo.toml
+node115-u64-reader-state src/node115-u64-reader-state/Cargo.toml
+node115-replay-wire-encoder src/node-runtime/wire/encoder/Cargo.toml
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/build3 cargo +1.95.0 rustc --offline --locked --release --manifest-path src/node-runtime/Cargo.toml --lib -- --emit=obj
+    Finished `release` profile [optimized] target(s) in 20.09s
+c95eb0b877e64a11134fa01ef405cd850ec02e9d30aceebdda2577cefe16d2aa  work/runtime-gossip-115/build3/release/deps/node_runtime-60143e8ce8d8640e.o
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/build4 cargo +1.95.0 rustc --offline --locked --release --manifest-path src/node-runtime/Cargo.toml --lib -- --emit=obj
+    Finished `release` profile [optimized] target(s) in 25.31s
+c95eb0b877e64a11134fa01ef405cd850ec02e9d30aceebdda2577cefe16d2aa  work/runtime-gossip-115/build4/release/deps/node_runtime-60143e8ce8d8640e.o
+$ python3 research/work-items/RE-012-node115-gossip-rpc-dispatch/verify.py work/runtime-gossip-115/build{3,4}/release/deps/node_runtime-*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 57 operands, 23 FDEs, 52 raw-equal bytes, two builds, 55 rejected controls
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/target cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml
+     Running unittests src/lib.rs (work/runtime-gossip-115/target/debug/deps/node_runtime-0f61889a4d355743)
+running 6 tests
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/artifact_and_streams.rs (work/runtime-gossip-115/target/debug/deps/artifact_and_streams-62c1735fdb6f68b2)
+running 4 tests
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aux_and_samplers.rs (work/runtime-gossip-115/target/debug/deps/aux_and_samplers-ba81c1d02de4aa49)
+running 3 tests
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/connections_and_local_state.rs (work/runtime-gossip-115/target/debug/deps/connections_and_local_state-d5ae4b3609d5ef03)
+running 2 tests
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_config_decode.rs (work/runtime-gossip-115/target/debug/deps/gossip_config_decode-b12650b9e1138897)
+running 4 tests
+test file_routes_and_retries_use_real_decoders ... ok
+test map_sequence_and_binary_project_the_same_fields ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_file_reload.rs (work/runtime-gossip-115/target/debug/deps/gossip_file_reload-a4a93b99dbae3b4d)
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_rpc.rs (work/runtime-gossip-115/target/debug/deps/gossip_rpc-c44684bfc053a2b9)
+running 8 tests
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test response_caps_and_request_wire_limit ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test timeout_link_and_successor_are_independent ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+     Running tests/replica_msgpack.rs (work/runtime-gossip-115/target/debug/deps/replica_msgpack-51f7f8c9ce134406)
+running 1 test
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/runtime_integration.rs (work/runtime-gossip-115/target/debug/deps/runtime_integration-f43f2ea2586b9801)
+running 4 tests
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test node_port_exact_mapping_and_compression_exemption ... ok
+test cli_parsing_and_node115_validators ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node_runtime
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/target cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+     Running unittests src/lib.rs (work/runtime-gossip-115/target/debug/deps/net_utils-dcc46e1f0dc31355)
+running 1 test
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/runtime-gossip-115/target/debug/deps/lz4_block_bytes-7f0ac36046d706aa)
+running 2 tests
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/runtime-gossip-115/target/debug/deps/stream_protocols-a1cad0c468affa6b)
+running 2 tests
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/runtime-gossip-115/target/debug/deps/tcp_polls-6c7594368e8e7c3a)
+running 1 test
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/transport_integration.rs (work/runtime-gossip-115/target/debug/deps/transport_integration-b5bbd09ed147e343)
+running 7 tests
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/target cargo +1.95.0 test --offline --locked --manifest-path src/node115-replay-wire-encoder/Cargo.toml
+     Running unittests src/lib.rs (work/runtime-gossip-115/target/debug/deps/node115_replay_wire_encoder-5de671ca96dec27c)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/prefix.rs (work/runtime-gossip-115/target/debug/deps/prefix-1f81c451f9aa6ac6)
+running 3 tests
+test gossip_clients_have_mandatory_attachments_and_no_per_row_length ... ok
+test replay_writer_reproduces_fixed_outer_prefix_fixtures ... ok
+test replay_writer_reproduces_timeout_commit_proof_and_attachment_bytes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_replay_wire_encoder
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime loopback (before permit integration)
+
+running 2 tests
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 31.57s
+
+$ TMPDIR=/dev/shm work/runtime-gossip-115/target/debug/deps/e2e_node_runtime-50e8a52aa06e3b24 loopback (after permit integration)
+
+running 2 tests
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.56s
+
+$ make catalogue (concurrent packet change)
+ValueError: Byte evidence digest changed: research/work-items/RE-009-node115-db-shard-guards/records.json
+make: *** [Makefile:30: catalogue] Error 1
+$ make catalogue (wrong source record schema in first draft)
+ValueError: Relocation record belongs to another window
+make: *** [Makefile:30: catalogue] Error 1
+$ make catalogue && make catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime loopback (101 persisted rows after permit integration)
+
+running 2 tests
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence has been running for over 60 seconds
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 224.76s
+
+$ TMPDIR=/dev/shm CARGO_TARGET_DIR=work/runtime-gossip-115/target cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test e2e_node_runtime loopback (final split of 101-row and persistent tests)
+running 1 test
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e_node_runtime.rs (work/runtime-gossip-115/target/debug/deps/e2e_node_runtime-b2f226ba35c16861)
+
+running 2 tests
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+$ python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.543s
+
+OK
+$ python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+test_all_scope_is_node115_with_no_unearned_gates (test_node115_catalogue.CatalogueTests.test_all_scope_is_node115_with_no_unearned_gates) ... ok
+test_census_relaxed_match_uses_the_comparator_rule (test_node115_catalogue.CatalogueTests.test_census_relaxed_match_uses_the_comparator_rule) ... ok
+test_census_relocation_pointer_must_name_the_window_record (test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+test_completed_gate_requires_evidence (test_node115_catalogue.CatalogueTests.test_completed_gate_requires_evidence) ... ok
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite (test_node115_catalogue.CatalogueTests.test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite) ... ok
+test_index_coverage_counts_coincident_starts_independently_of_the_end (test_node115_catalogue.CatalogueTests.test_index_coverage_counts_coincident_starts_independently_of_the_end) ... ok
+test_multi_copy_windows_are_native_and_fully_explained (test_node115_catalogue.CatalogueTests.test_multi_copy_windows_are_native_and_fully_explained) ... ok
+test_old_target_cannot_enter_generated_scope (test_node115_catalogue.CatalogueTests.test_old_target_cannot_enter_generated_scope) ... ok
+test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes (test_node115_catalogue.CatalogueTests.test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes) ... ok
+test_relocation_field_rejections_cannot_widen_credit (test_node115_catalogue.CatalogueTests.test_relocation_field_rejections_cannot_widen_credit) ... ok
+test_rustc_195_std_windows_are_relocation_qualified_dependencies (test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies) ... ok
+test_vendored_crate_windows_are_own_crate_dependencies (test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies) ... ok
+test_wrong_owner_target_and_changed_evidence_rejected (test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 49.489s
+
+OK
+Before startup error integration, mismatched code extents (no credit)
+{'7Counter7exceeds': 607, '9GossipRpc7respond': 3773}
+After startup error integration, release panic=abort
+366596da41b898de28d4ff2a8498bcf35a363647dddb1d8af62b79b2bb2730b8  work/runtime-gossip-115/build5/release/deps/node_runtime-60143e8ce8d8640e.o
+366596da41b898de28d4ff2a8498bcf35a363647dddb1d8af62b79b2bb2730b8  work/runtime-gossip-115/build6/release/deps/node_runtime-60143e8ce8d8640e.o
+$ python3 research/work-items/RE-012-node115-gossip-rpc-dispatch/verify.py work/runtime-gossip-115/build{5,6}/release/deps/node_runtime-601*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 57 operands, 23 FDEs, 52 raw-equal bytes, two builds, 55 rejected controls
+$ make verify (after registering RPC callback)
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5693 evidence-packet manifests and 38408 entries (0 grandfathered rows reference no committed file).
+Release recheck after integrating connection admission
+Traceback (most recent call last):
+  File "research/work-items/RE-012-node115-gossip-rpc-dispatch/verify.py", line 226, in <module>
+    main()
+    ~~~~^^
+  File "research/work-items/RE-012-node115-gossip-rpc-dispatch/verify.py", line 220, in main
+    require((HERE / path).read_text() == content, f'{path} changed')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: records.json changed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 13 FDEs checked, two builds, {'bytes': 73, 'raw_equal_bytes': 49, 'relocation_bytes': 24, 'non_relocation_bytes': 49, 'equal_non_relocation_bytes': 49, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [18, 19, 20, 21, 30, 31, 32, 33, 37, 38, 39, 40, 48, 49, 50, 51, 61, 62, 63, 64, 69, 70, 71, 72], 'non_relocation_difference_offsets': []} {'non_relocation_rejected': 49, 'changed_binding_detected': 24, 'table_rejected': 16}
+Previous Counter::default and callback names, before dependency version changes
+{'constructor': '_ZN76_$LT$node_runtime..gossip_rpc..Counter$u20$as$u20$core..default..Default$GT$7default17h614f05229306d125E', 'operand_offset': 91, 'symbol': '_ZN4core3ops8function6FnOnce9call_once17h126c86e66ab9e84cE', 'bytes': 52, 'raw_sha256': 'cb83a5b71b5e6ca8420319500eb6ebcf04ccb0117900363da8689ef534c1232c', 'other_source_sizes': {'7Counter7exceeds': 607, '9GossipRpc7respond': 3678}}
+Current build 5 ab33e6b1cb8660187469221235c75885a5223fe1422d8bc38d25134b7d2e92eb {'constructor': '_ZN76_$LT$node_runtime..gossip_rpc..Counter$u20$as$u20$core..default..Default$GT$7default17h82d9ebdde24913c5E', 'operand_offset': 91, 'symbol': '_ZN4core3ops8function6FnOnce9call_once17h2da7e7c57e856ca6E', 'bytes': 52, 'raw_sha256': 'cb83a5b71b5e6ca8420319500eb6ebcf04ccb0117900363da8689ef534c1232c', 'other_source_sizes': {'7Counter7exceeds': 607, '9GossipRpc7respond': 3678}}
+Current build 6 ab33e6b1cb8660187469221235c75885a5223fe1422d8bc38d25134b7d2e92eb {'constructor': '_ZN76_$LT$node_runtime..gossip_rpc..Counter$u20$as$u20$core..default..Default$GT$7default17h82d9ebdde24913c5E', 'operand_offset': 91, 'symbol': '_ZN4core3ops8function6FnOnce9call_once17h2da7e7c57e856ca6E', 'bytes': 52, 'raw_sha256': 'cb83a5b71b5e6ca8420319500eb6ebcf04ccb0117900363da8689ef534c1232c', 'other_source_sizes': {'7Counter7exceeds': 607, '9GossipRpc7respond': 3678}}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 57 operands, 23 FDEs, 52 raw-equal bytes, two builds, 55 rejected controls

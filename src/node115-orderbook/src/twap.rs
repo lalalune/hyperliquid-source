@@ -134,7 +134,7 @@ impl TwapEngine {
         let nz_px = NonZeroU64::new(px_raw)?;
         let ts = TimestampMs::new(now_ms)?;
 
-        let planned = plan_slice(
+        let planned = match plan_slice(
             TwapQtyState {
                 total: current.total,
                 filled: current.filled,
@@ -144,7 +144,22 @@ impl TwapEngine {
             },
             nz_px,
             ts,
-        )?;
+        ) {
+            Some(planned) => planned,
+            // `plan` returns `None` for the no-slice/advance decision
+            // (target below filled, or zero quantity): the slice is
+            // skipped, but the TWAP must still advance. Bailing here
+            // strands it - its due entry was already popped, its
+            // counter never moves, and every later tick computes the
+            // same `None` again, so it never executes or finishes.
+            None => {
+                let adv = twap_adv::advance(&mut self.tracker, user, twap_id, now);
+                if matches!(adv, twap_adv::Outcome::Finish) {
+                    self.cancel_twap(user, twap_id);
+                }
+                return None;
+            }
+        };
 
         let slice_sz = Sz(planned.quantity);
         let slice_px = Px(px_raw);

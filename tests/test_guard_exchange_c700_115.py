@@ -103,22 +103,110 @@ def test_getter_open_returns_object():
     assert gated_object(state) is state["object"]
 
 
-def test_model_guards():
+def test_native_width_reads():
+    # Exchanged value is a dword: 2**32 + 9 swaps in 9, -1 is all-ones.
     state = make_state()
-    for bad in (-1, 1 << 32):
+    assert guard_exchange(state, (1 << 32) + 9) == 0xAAAA
+    assert state["object"]["field30"] == 9
+    assert guard_exchange(state, -1) == 9
+    assert state["object"]["field30"] == 0xFFFFFFFF
+    # field30 is a dword: a raw wider value returns its low dword.
+    state = make_state(field30=(1 << 32) + 0xAAAA)
+    assert guard_exchange(state, 9) == 0xAAAA
+    # Flag is a byte: 256 reads as 0 (closed), 257 as 1 (open).
+    assert gated_object(make_state(flag=256)) is None
+    assert gated_object(make_state(flag=257)) is not None
+    # Gate is a qword: 2**64 reads as 0 (closed), 2**64 + 1 is open.
+    state = make_state(gate=1 << 64)
+    assert guard_exchange(state, 9) == 0
+    assert state["object"]["field30"] == 0xAAAA
+    state = make_state(gate=(1 << 64) + 1)
+    assert guard_exchange(state, 9) == 0xAAAA
+    # Slot is 4 bytes: release exchanges its low dword.
+    state = make_state(field30=7)
+    assert release(state, make_slot((1 << 32) + 5)) == 7
+    assert state["object"]["field30"] == 5
+
+
+def test_unread_value_and_exact_ints():
+    # Gate closed / no object / flag closed: the value dword is
+    # never read, so a malformed value cannot crash the call and
+    # nothing is written.
+    for state in (make_state(gate=0), make_state(with_object=False),
+                  make_state(flag=0)):
+        assert guard_exchange(state, None) == 0
+        slot = make_slot()
+        acquire(state, slot, 1.5)
+        assert slot["value"] == 0
+    # exchange itself is gated only by the object/flag, not the gate.
+    assert exchange(make_state(with_object=False), "x") == 0
+    assert exchange(make_state(flag=0), "x") == 0
+    # Slot value likewise unread on release when the gate is closed.
+    assert release(make_state(gate=0), {"value": None}) == 0
+    # Read fields are exact integers: bool/float/str refused with
+    # ValueError, and a refused exchange writes nothing.
+    for bad in (True, 1.0, "9", None):
+        state = make_state()
         try:
             guard_exchange(state, bad)
         except ValueError:
             pass
         else:
-            raise AssertionError("no ValueError for value %r" % bad)
-    bad_flag = make_state(flag=256)
-    try:
-        gated_object(bad_flag)
-    except ValueError:
+            raise AssertionError("value %r not refused" % (bad,))
+        assert state["object"]["field30"] == 0xAAAA
+    for make in (lambda: gated_object(make_state(flag=True)),
+                 lambda: guard_exchange(make_state(gate=True), 9),
+                 lambda: guard_exchange(make_state(field30=1.0), 9)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed field not refused")
+
+
+def test_int_subclass_fields_refused():
+    # Read fields are exact integers: an int subclass is refused
+    # like bool, including one whose __and__ would corrupt the
+    # native-width mask (a nonzero gate reading as closed, a
+    # swapped dword stored as 0). A refused exchange writes
+    # nothing, and subclass values on unread arms stay unread.
+    class SubInt(int):
         pass
-    else:
-        raise AssertionError("no ValueError for flag 256")
+
+    class EvilAnd(int):
+        def __and__(self, mask):
+            return 0
+
+    for bad in (SubInt(9), EvilAnd(9)):
+        state = make_state()
+        try:
+            guard_exchange(state, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("value %r not refused" % (bad,))
+        assert state["object"]["field30"] == 0xAAAA
+    for make in (
+            lambda: guard_exchange(make_state(gate=SubInt(GATE)), 9),
+            lambda: guard_exchange(make_state(gate=EvilAnd(GATE)), 9),
+            lambda: gated_object(make_state(flag=SubInt(1))),
+            lambda: gated_object(make_state(flag=EvilAnd(1))),
+            lambda: guard_exchange(
+                make_state(field30=SubInt(0xAAAA)), 9),
+            lambda: guard_exchange(
+                make_state(field30=EvilAnd(0xAAAA)), 9),
+            lambda: release(make_state(), {"value": SubInt(5)}),
+            lambda: release(make_state(), {"value": EvilAnd(5)})):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass field not refused")
+    assert guard_exchange(make_state(gate=0), SubInt(9)) == 0
+    assert exchange(make_state(with_object=False), SubInt(9)) == 0
+    assert release(make_state(gate=0), {"value": SubInt(5)}) == 0
 
 
 def test_records():
@@ -150,7 +238,9 @@ TESTS = [
     test_nested_lifo,
     test_sequential_exchanges,
     test_getter_open_returns_object,
-    test_model_guards,
+    test_native_width_reads,
+    test_unread_value_and_exact_ints,
+    test_int_subclass_fields_refused,
     test_records,
 ]
 

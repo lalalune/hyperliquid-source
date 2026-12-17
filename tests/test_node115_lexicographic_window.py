@@ -50,6 +50,12 @@ class BindingTests(unittest.TestCase):
         self.assertEqual(m(1,0,0,1,0,0,4999,5000,0),0)
         self.assertEqual(m(1,0,0,1,0,0,5000,5001,0),1)
         self.assertEqual(m(1,0,0,1,0,0,5000,5000,0),2)
+        # Native width: limbs are dwords, words are qwords.
+        self.assertEqual(m(2**32+0x80000000,0,0,0,0,0,0,0,0),0)
+        self.assertEqual(m(1,0,0,1,0,0,2**64+4999,5000,0),0)
+        self.assertEqual(m(1,0,0,1,0,0,-1,0,0),2)
+        with self.assertRaises(ValueError):
+            m(True,0,0,0,0,0,0,0,0)
 
     def test_saturation_boundaries(self):
         m=b.model

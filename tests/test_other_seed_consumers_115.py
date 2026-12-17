@@ -349,5 +349,33 @@ class TestLevelRecord(unittest.TestCase):
             "/home/ubuntu/hl/code_Mainnet/"))
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: mersenne_step(True),
+                     lambda: mersenne_step(1.0),
+                     lambda: seed_init(b"short"),
+                     lambda: height_draw(1, True, 5),
+                     lambda: height_byte_offset(0),
+                     lambda: height_byte_offset(33),
+                     lambda: descent_pick(1, 0),
+                     lambda: descent_pick(1, -3),
+                     lambda: sampler_step(1, 0, 1),
+                     lambda: sampler_step(1, 4, -1),
+                     lambda: zstd_gate(1, 0),
+                     lambda: bitmap_start(1, 0),
+                     lambda: bitmap_word_count(0),
+                     lambda: level_record_flag_byte("builder", True),
+                     lambda: level_record(
+                         shard_index=True, predicate=True,
+                         sample_flag=True, stats_record=1,
+                         entry_ptr=1, arg2=1, arg3=1,
+                         cleanable_ptr=1, next_ptr=1)):
+            with self.assertRaises(ValueError):
+                make()
+        # bound unread on the count<=1 arm; sixth arg unread on lookup.
+        self.assertEqual(height_draw(7, "unread", 1), (1, 7, 0))
+        self.assertEqual(level_record_flag_byte("lookup", "unread"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

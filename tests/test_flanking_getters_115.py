@@ -80,6 +80,27 @@ def test_refresh_getter_signed_boundaries():
         assert out[0] == value
 
 
+def test_delegating_getter_result_read_at_qword_width():
+    # The stored result is one qword, so a target return carrying
+    # bits above bit 63 (or in signed form) wraps to the qword.
+    outer = {"field788": {"field28": {}}}
+    for raw, expected in (((1 << 64) + 5, 5), (-1, (1 << 64) - 1)):
+        out = [None]
+        assert delegating_getter(outer, out, lambda sub, v=raw: v) == 1
+        assert out[0] == expected
+
+
+def test_refresh_getter_field_read_at_dword_width():
+    # movslq sign-extends the low dword at +0x1440: the raw dword
+    # 0xffffffff is -1 and bits above the dword do not participate.
+    for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
+                          ((1 << 32) + 7, 7)):
+        obj = {"field700": None, "field1440": raw}
+        out = [None]
+        assert refresh_field_getter(out, obj, lambda arg: None) == 1
+        assert out[0] == expected
+
+
 def test_refresh_getter_missing_field_raises():
     out = [None]
     try:
@@ -88,6 +109,36 @@ def test_refresh_getter_missing_field_raises():
         pass
     else:
         raise AssertionError("expected KeyError for a missing +0x1440 field")
+
+
+def test_malformed_results_and_field_refused():
+    # Native-width results/fields are exact integers: bool must not
+    # alias 1/0 and float/str/None are refused with ValueError.
+    for bad in (True, False, 1.0, "1", None):
+        out = [None]
+        try:
+            virtual_getter(out, {"vptr": {"slot478": lambda o, v=bad: v}})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for slot478 %r" % (bad,))
+        assert out == [None]
+        try:
+            delegating_getter({"field788": {"field28": {}}}, out,
+                              lambda sub, v=bad: v)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for target %r" % (bad,))
+        assert out == [None]
+        try:
+            refresh_field_getter(out, {"field700": None, "field1440": bad},
+                                 lambda arg: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for field1440 %r" % (bad,))
+        assert out == [None]
 
 
 def test_packet_records_present():

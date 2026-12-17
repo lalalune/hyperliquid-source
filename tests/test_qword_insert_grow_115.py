@@ -149,8 +149,43 @@ def main():
     test_qword_truncation_and_guards()
     test_packet_census()
     test_group_append_caller()
+    test_native_width_exactness()
     print("%d checks passed" % len(CHECKS))
 
+
+
+def test_native_width_exactness():
+    # Bool size/value/element/capacity must not alias 1.
+    for fn in (lambda: new_capacity_for_size(True),
+               lambda: insert_grow([], 0, True),
+               lambda: insert_grow([True], 0, 7),
+               lambda: allocation_bytes(True)):
+        try:
+            fn()
+        except QwordInsertGrowError:
+            pass
+        else:
+            raise AssertionError("bool operand not refused")
+    # Copied elements are qword loads: wide spellings wrap.
+    new, cap, freed = insert_grow([(1 << 64) + 5], 1, (1 << 64) + 6)
+    check("copied/inserted qwords masked", new == [5, 6])
+    # Allocation byte count wraps at qword width.
+    check("allocation bytes wrap", allocation_bytes(1 << 61) == 0)
+    # Wide-zero capacity takes the grow arm; refcount key is masked.
+    groups, capacities, refcounts = [[]], [1 << 64], {}
+    arm, cap = append_group_element(groups, capacities, 0,
+                                    (1 << 64) + 9, refcounts)
+    check("wide-zero capacity grows", arm == "grow" and groups == [[9]])
+    check("refcount key masked", refcounts == {9: 1})
+    # Inplace arm validates stored elements too: a bool
+    # element refuses with spare capacity, group unchanged.
+    groups = [[True]]
+    try:
+        append_group_element(groups, [5], 0, 7, {})
+        raise AssertionError("bool stored element not refused")
+    except QwordInsertGrowError:
+        pass
+    check("inplace bool element group unchanged", groups == [[True]])
 
 if __name__ == "__main__":
     main()

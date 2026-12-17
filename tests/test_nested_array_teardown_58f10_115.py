@@ -34,15 +34,15 @@ def test_null_element_skipped():
 def test_inline_string_skips_string_free():
     ops = nested_array_teardown(
         {"elements": [{"string_alloc": False, "capacity": 7}],
-         "begin_nonnull": False, "buffer_bytes": 0})
-    assert ops == [("free_element", 0x20), ("free_inner", 0x18)]
+         "begin_nonnull": True, "buffer_bytes": 8})
+    assert ops == [("free_element", 0x20), ("free_buffer", 8), ("free_inner", 0x18)]
     assert not any(op[0] == "free_string" for op in ops)
 
 
 def test_allocated_string_freed_with_capacity_plus_one():
     ops = nested_array_teardown(
         {"elements": [{"string_alloc": True, "capacity": 15}],
-         "begin_nonnull": False, "buffer_bytes": 0})
+         "begin_nonnull": True, "buffer_bytes": 8})
     assert ops[0] == ("free_string", 16)
     assert ops[1] == ("free_element", 0x20)
 
@@ -62,3 +62,66 @@ def test_inner_free_always_last():
         {"elements": [{"string_alloc": True, "capacity": 0}],
          "begin_nonnull": True, "buffer_bytes": 8})
     assert ops[-1] == ("free_inner", 0x18)
+
+
+def _expect_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_capacities_and_buffer_read_at_native_qword_width():
+    ops = nested_array_teardown(
+        {"elements": [{"string_alloc": True, "capacity": (1 << 64) + 7},
+                      {"string_alloc": True, "capacity": -1},
+                      {"string_alloc": False, "capacity": "junk"}],
+         "begin_nonnull": True, "buffer_bytes": (1 << 64) + 0x40})
+    assert ("free_string", 8) in ops, ops
+    assert ("free_string", 0) in ops, ops
+    assert ("free_buffer", 0x40) in ops, ops
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [{"string_alloc": True, "capacity": True}],
+         "begin_nonnull": True, "buffer_bytes": 0}))
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [], "begin_nonnull": True, "buffer_bytes": True}))
+
+
+def test_null_begin_with_elements_is_rejected():
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [None], "begin_nonnull": False, "buffer_bytes": 0}))
+
+
+def test_bool_buffer_bytes_is_rejected():
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [], "begin_nonnull": True, "buffer_bytes": True}))
+
+
+def test_bool_string_capacity_is_rejected():
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [{"string_alloc": True, "capacity": True}],
+         "begin_nonnull": True, "buffer_bytes": 8}))
+
+
+def test_capacity_addition_wraps_and_inline_capacity_is_unread():
+    ops = nested_array_teardown({
+        "elements": [{"string_alloc": True, "capacity": (1 << 64) - 1},
+                     {"string_alloc": False}],
+        "begin_nonnull": True, "buffer_bytes": 16})
+    assert ops == [("free_string", 0), ("free_element", 32),
+                   ("free_element", 32), ("free_buffer", 16), ("free_inner", 24)]
+
+
+def test_begin_reload_only_after_walk_and_null_skips_capacity():
+    class Inner(dict):
+        def __getitem__(self, key):
+            reads.append(key)
+            if key == "begin_nonnull":
+                return next(values)
+            return super().__getitem__(key)
+
+    for elements, sequence in (([], [False]), ([None], [True, False])):
+        reads, values = [], iter(sequence)
+        assert nested_array_teardown(Inner(elements=elements)) == [("free_inner", 24)]
+        assert reads == ["elements"] + ["begin_nonnull"] * len(sequence)

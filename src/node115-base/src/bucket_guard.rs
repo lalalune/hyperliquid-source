@@ -37,6 +37,13 @@ impl BucketGuard {
         }
     }
 
+    /// Timestamp for the stored bucket, including the target's saturating product
+    /// and its unwrap on an unrepresentable calendar date (0x14c2c50).
+    pub fn last_bucket_start_time(&self) -> crate::time::NaiveDateTime {
+        let millis = self.last_bucket.saturating_mul(self.bucket_millis);
+        crate::time::from_unix_millis(millis).unwrap()
+    }
+
     /// Computes `bucket_id * bucket_millis` saturating to `u64::MAX` on `u64` overflow
     /// (matching `mul [rsi]; jo -> mov [rsp], u64::MAX` at `0x14c2c62..0x14c2d25`).
     #[inline]
@@ -91,3 +98,27 @@ impl BucketGuard {
         }
     }
 }
+
+mod timed;
+pub use timed::{BucketDecision, BucketObserver};
+
+impl BucketGuard {
+    /// Advance the guard now. The decision is consumed separately, as at
+    /// 0x2d1d7b7, before the timed callback at 0x2d1d80c.
+    pub fn decide<'a>(
+        &mut self,
+        time_ms: u64,
+        name: &'a str,
+        threshold: f64,
+        secondary: f64,
+    ) -> BucketDecision<'a> {
+        BucketDecision {
+            name,
+            threshold,
+            secondary,
+            due: self.guard(time_ms),
+        }
+    }
+}
+
+pub mod observer;

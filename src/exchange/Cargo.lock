@@ -7,13 +7,36 @@ name = "action-dispatch"
 version = "0.1.0"
 dependencies = [
  "action-wire",
+ "bridge",
+ "clearinghouse",
+ "global-constants",
+ "l1-shared",
+ "node115-abci-blake3",
  "node115-action-admission-binding",
  "node115-builder-approval",
  "node115-claim-rewards",
+ "node115-consensus",
+ "node115-daycount-date",
+ "node115-digest-support-gate",
+ "node115-digest-vote-admission",
  "node115-display-name-decision",
  "node115-display-name-state",
+ "node115-event-context-id",
+ "node115-mid-market-plan",
+ "node115-modify-window-admission",
+ "node115-nonce-key-decode",
+ "node115-price-core",
+ "node115-price-list-retain",
+ "node115-quantity-notification",
+ "node115-quantity-source",
  "node115-referral-code",
+ "node115-schedule-cancel",
  "node115-set-referrer",
+ "node115-staking",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "vaults",
 ]
 
 [[package]]
@@ -21,12 +44,61 @@ name = "action-wire"
 version = "0.1.0"
 dependencies = [
  "l1-shared",
+ "node115-action-admission-binding",
  "node115-action-any-reader",
  "node115-action-enum-variant-matchers",
  "node115-action-msgpack-identifier",
+ "node115-date-time-display",
+ "node115-nested-certificate-decision",
  "node115-signed-action-four-field",
  "node115-usd-class-transfer",
  "node115-vault-address",
+]
+
+[[package]]
+name = "anyhow"
+version = "1.0.86"
+
+[[package]]
+name = "arrayvec"
+version = "0.7.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
+
+[[package]]
+name = "autocfg"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
+name = "bridge"
+version = "0.1.0"
+dependencies = [
+ "global-constants",
+ "node115-bridge-event-name-decoder",
+ "node115-bridge-preimage",
+ "node115-bridge-request-abi",
+ "node115-bridge-request-mutation",
+ "node115-bridge-word-flatten",
+ "node115-token-id",
+]
+
+[[package]]
+name = "cc"
+version = "1.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "53b4e5299ae8fd0d9e848f3efafd5b4feed729b8c731df9d62375cb1efdc3f4e"
+dependencies = [
+ "find-msvc-tools",
+ "shlex",
+]
+
+[[package]]
+name = "chrono"
+version = "0.4.38"
+dependencies = [
+ "num-traits",
 ]
 
 [[package]]
@@ -73,6 +145,7 @@ dependencies = [
  "dex-registry",
  "l1-shared",
  "node115-assets",
+ "node115-base",
  "node115-bole-record-bound",
  "node115-bole-reserve-reply",
  "node115-bole-user-reply",
@@ -83,8 +156,30 @@ dependencies = [
  "node115-funding-settlement-user",
  "node115-modify-window-admission",
  "node115-orderbook",
+ "node115-quantity-source",
+ "node115-staking",
  "vaults",
 ]
+
+[[package]]
+name = "find-msvc-tools"
+version = "0.1.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
+
+[[package]]
+name = "global-constants"
+version = "0.1.0"
+dependencies = [
+ "node115-chain-name-codec",
+ "node115-spot-mark-codec",
+]
+
+[[package]]
+name = "itoa"
+version = "1.0.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "l1-shared"
@@ -93,6 +188,16 @@ dependencies = [
  "node115-agent-erase-state",
  "node115-daycount-date",
 ]
+
+[[package]]
+name = "memchr"
+version = "2.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+
+[[package]]
+name = "node115-abci-blake3"
+version = "0.1.0"
 
 [[package]]
 name = "node115-action-admission-binding"
@@ -137,6 +242,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-base"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "node115-billion-remainder",
+ "node115-bounded-offset",
+ "node115-buffer-hash32",
+ "node115-byte-prefix-step-projection",
+ "node115-command-construction",
+ "node115-cpu-quota",
+ "node115-date-time-display",
+ "node115-daycount-date",
+ "node115-elf-build-id",
+ "node115-f64-powi-leaf",
+ "node115-file-write-lifecycle",
+ "node115-gated-byte-consume",
+ "node115-host-ip-gates",
+ "node115-iso-week-date",
+ "node115-json-error-position",
+ "node115-json-string-scanner",
+ "node115-latency-ema-projection",
+ "node115-newline-requests",
+ "node115-nonce-ring",
+ "node115-nonce-text",
+ "node115-numeric-selector",
+ "node115-owned-cstring",
+ "node115-ready-identity",
+ "node115-recursive-directory-create",
+ "node115-reverse-path-components",
+ "node115-reverse-word256",
+ "node115-rng-buffer-selection",
+ "node115-rng-refill",
+ "node115-scalar-reduction",
+ "node115-shortstring-intern",
+ "node115-stable-record-insertion",
+ "node115-tagged-count",
+ "node115-three-digit-decimal",
+ "node115-time-producer",
+ "node115-timespec-difference",
+ "node115-two-span-projection",
+ "node115-u128-binary64",
+ "node115-utf8-admission",
+ "node115-wide-byte-select",
+]
+
+[[package]]
+name = "node115-billion-remainder"
+version = "0.1.0"
+
+[[package]]
 name = "node115-bole-record-bound"
 version = "0.1.0"
 
@@ -160,7 +316,62 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-bounded-offset"
+version = "0.1.0"
+
+[[package]]
+name = "node115-bridge-event-name-decoder"
+version = "0.1.0"
+
+[[package]]
+name = "node115-bridge-permutation"
+version = "0.1.0"
+
+[[package]]
+name = "node115-bridge-preimage"
+version = "0.1.0"
+dependencies = [
+ "node115-bridge-permutation",
+]
+
+[[package]]
+name = "node115-bridge-request-abi"
+version = "0.1.0"
+
+[[package]]
+name = "node115-bridge-request-mutation"
+version = "0.1.0"
+
+[[package]]
+name = "node115-bridge-word-flatten"
+version = "0.1.0"
+
+[[package]]
+name = "node115-buffer-hash32"
+version = "0.1.0"
+
+[[package]]
 name = "node115-builder-approval"
+version = "0.1.0"
+
+[[package]]
+name = "node115-byte-prefix-step-projection"
+version = "0.1.0"
+
+[[package]]
+name = "node115-certificate-caller"
+version = "0.1.0"
+dependencies = [
+ "node115-nested-certificate-decision",
+ "node115-varint-buffer-writer",
+]
+
+[[package]]
+name = "node115-certificate-long-sort"
+version = "0.1.0"
+
+[[package]]
+name = "node115-chain-name-codec"
 version = "0.1.0"
 
 [[package]]
@@ -169,6 +380,44 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-clearinghouse-ntl-ratio"
+version = "0.1.0"
+
+[[package]]
+name = "node115-command-construction"
+version = "0.1.0"
+dependencies = [
+ "node115-owned-cstring",
+]
+
+[[package]]
+name = "node115-consensus"
+version = "0.1.0"
+dependencies = [
+ "node115-certificate-caller",
+ "node115-certificate-long-sort",
+ "node115-consensus-batch-floor",
+ "node115-consensus-timer-conversion",
+ "node115-execution-history-selection",
+ "node115-execution-order",
+ "node115-nested-certificate-decision",
+ "node115-stake-predicate",
+ "node115-time-producer",
+ "node115-u64-reader-state",
+ "node115-varint-buffer-writer",
+ "node115-vote-eligibility",
+ "secp256k1",
+]
+
+[[package]]
+name = "node115-consensus-batch-floor"
+version = "0.1.0"
+
+[[package]]
+name = "node115-consensus-timer-conversion"
+version = "0.1.0"
+
+[[package]]
+name = "node115-cpu-quota"
 version = "0.1.0"
 
 [[package]]
@@ -184,11 +433,45 @@ name = "node115-decimal96-conversion"
 version = "0.1.0"
 
 [[package]]
+name = "node115-digest-support-gate"
+version = "0.1.0"
+dependencies = [
+ "node115-staking-weight-comparison",
+]
+
+[[package]]
+name = "node115-digest-vote-admission"
+version = "0.1.0"
+
+[[package]]
 name = "node115-display-name-decision"
 version = "0.1.0"
 
 [[package]]
 name = "node115-display-name-state"
+version = "0.1.0"
+
+[[package]]
+name = "node115-elf-build-id"
+version = "0.1.0"
+
+[[package]]
+name = "node115-event-context-id"
+version = "0.1.0"
+dependencies = [
+ "node115-event-context-permutation",
+]
+
+[[package]]
+name = "node115-event-context-permutation"
+version = "0.1.0"
+
+[[package]]
+name = "node115-execution-history-selection"
+version = "0.1.0"
+
+[[package]]
+name = "node115-execution-order"
 version = "0.1.0"
 
 [[package]]
@@ -248,6 +531,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-file-write-lifecycle"
+version = "0.1.0"
+
+[[package]]
 name = "node115-five-significant-digits"
 version = "0.1.0"
 
@@ -271,6 +558,18 @@ name = "node115-funding-settlement-user"
 version = "0.1.0"
 
 [[package]]
+name = "node115-gated-byte-consume"
+version = "0.1.0"
+
+[[package]]
+name = "node115-governance-codec"
+version = "0.1.0"
+
+[[package]]
+name = "node115-governance-vote-state"
+version = "0.1.0"
+
+[[package]]
 name = "node115-hip3-disabled-record"
 version = "0.1.0"
 dependencies = [
@@ -282,11 +581,35 @@ name = "node115-hip3-disabled-state-codec"
 version = "0.1.0"
 
 [[package]]
+name = "node115-host-ip-gates"
+version = "0.1.0"
+
+[[package]]
+name = "node115-iso-week-date"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-error-position"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
+name = "node115-latency-ema-projection"
+version = "0.1.0"
+
+[[package]]
 name = "node115-level-change-record"
 version = "0.1.0"
 
 [[package]]
 name = "node115-leverage-aggregate"
+version = "0.1.0"
+
+[[package]]
+name = "node115-link-staking-state"
 version = "0.1.0"
 
 [[package]]
@@ -330,7 +653,39 @@ name = "node115-modify-window-admission"
 version = "0.1.0"
 
 [[package]]
+name = "node115-nested-certificate-decision"
+version = "0.2.0"
+dependencies = [
+ "node115-certificate-long-sort",
+ "node115-stake-predicate",
+ "node115-varint-buffer-writer",
+]
+
+[[package]]
+name = "node115-newline-requests"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-key-decode"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-ring"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-text"
+version = "0.1.0"
+dependencies = [
+ "node115-nonce-ring",
+]
+
+[[package]]
 name = "node115-notional-collector"
+version = "0.1.0"
+
+[[package]]
+name = "node115-numeric-selector"
 version = "0.1.0"
 
 [[package]]
@@ -413,6 +768,10 @@ name = "node115-outcome-record-msgpack"
 version = "0.1.0"
 
 [[package]]
+name = "node115-owned-cstring"
+version = "0.1.0"
+
+[[package]]
 name = "node115-position-transition"
 version = "0.1.0"
 dependencies = [
@@ -421,6 +780,10 @@ dependencies = [
 
 [[package]]
 name = "node115-post-broadcast-targets"
+version = "0.1.0"
+
+[[package]]
+name = "node115-price-core"
 version = "0.1.0"
 
 [[package]]
@@ -447,7 +810,38 @@ name = "node115-quantity-source"
 version = "0.1.0"
 
 [[package]]
+name = "node115-ready-identity"
+version = "0.1.0"
+
+[[package]]
+name = "node115-recursive-directory-create"
+version = "0.1.0"
+
+[[package]]
 name = "node115-referral-code"
+version = "0.1.0"
+
+[[package]]
+name = "node115-reverse-path-components"
+version = "0.1.0"
+
+[[package]]
+name = "node115-reverse-word256"
+version = "0.1.0"
+
+[[package]]
+name = "node115-rng-buffer-selection"
+version = "0.1.0"
+dependencies = [
+ "node115-rng-refill",
+]
+
+[[package]]
+name = "node115-rng-refill"
+version = "0.1.0"
+
+[[package]]
+name = "node115-scalar-reduction"
 version = "0.1.0"
 
 [[package]]
@@ -465,11 +859,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-shortstring-intern"
+version = "0.1.0"
+
+[[package]]
 name = "node115-signed-action-four-field"
 version = "0.1.0"
 
 [[package]]
 name = "node115-signed-scalar"
+version = "0.1.0"
+
+[[package]]
+name = "node115-spot-mark-codec"
 version = "0.1.0"
 
 [[package]]
@@ -481,11 +883,70 @@ name = "node115-spot-scalar-conversions"
 version = "0.1.0"
 
 [[package]]
+name = "node115-stable-record-insertion"
+version = "0.1.0"
+
+[[package]]
+name = "node115-stake-predicate"
+version = "0.1.0"
+
+[[package]]
+name = "node115-staking"
+version = "0.1.0"
+dependencies = [
+ "node115-governance-codec",
+ "node115-governance-vote-state",
+ "node115-link-staking-state",
+ "node115-staking-error-text",
+ "node115-staking-projection",
+ "node115-staking-weight-comparison",
+ "node115-validator-epoch-ring",
+ "node115-validator-snapshot-publication",
+ "node115-validator-unregister",
+ "node115-vote-choice-weight",
+]
+
+[[package]]
+name = "node115-staking-error-text"
+version = "0.1.0"
+
+[[package]]
+name = "node115-staking-projection"
+version = "0.1.0"
+
+[[package]]
+name = "node115-staking-weight-comparison"
+version = "0.1.0"
+
+[[package]]
+name = "node115-tagged-count"
+version = "0.1.0"
+
+[[package]]
 name = "node115-three-digit-decimal"
 version = "0.1.0"
 
 [[package]]
 name = "node115-tif-name-codec"
+version = "0.1.0"
+
+[[package]]
+name = "node115-time-producer"
+version = "0.1.0"
+
+[[package]]
+name = "node115-timespec-difference"
+version = "0.1.0"
+
+[[package]]
+name = "node115-token-id"
+version = "0.1.0"
+dependencies = [
+ "node115-token-id-permutation-adapter",
+]
+
+[[package]]
+name = "node115-token-id-permutation-adapter"
 version = "0.1.0"
 
 [[package]]
@@ -530,11 +991,43 @@ name = "node115-twap-tag4-cleanup"
 version = "0.1.0"
 
 [[package]]
+name = "node115-two-span-projection"
+version = "0.1.0"
+
+[[package]]
+name = "node115-u128-binary64"
+version = "0.1.0"
+
+[[package]]
 name = "node115-u256-decimal-scale"
 version = "0.1.0"
 
 [[package]]
+name = "node115-u64-reader-state"
+version = "0.1.0"
+
+[[package]]
 name = "node115-usd-class-transfer"
+version = "0.1.0"
+
+[[package]]
+name = "node115-utf8-admission"
+version = "0.1.0"
+
+[[package]]
+name = "node115-validator-epoch-ring"
+version = "0.1.0"
+
+[[package]]
+name = "node115-validator-snapshot-publication"
+version = "0.1.0"
+
+[[package]]
+name = "node115-validator-unregister"
+version = "0.1.0"
+
+[[package]]
+name = "node115-varint-buffer-writer"
 version = "0.1.0"
 
 [[package]]
@@ -565,6 +1058,137 @@ name = "node115-vault-weight-update"
 version = "0.1.0"
 
 [[package]]
+name = "node115-vote-choice-weight"
+version = "0.1.0"
+
+[[package]]
+name = "node115-vote-eligibility"
+version = "0.1.0"
+
+[[package]]
+name = "node115-wide-byte-select"
+version = "0.1.0"
+
+[[package]]
+name = "num-traits"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+dependencies = [
+ "autocfg",
+]
+
+[[package]]
+name = "proc-macro2"
+version = "1.0.107"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+dependencies = [
+ "unicode-ident",
+]
+
+[[package]]
+name = "quote"
+version = "1.0.47"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
+dependencies = [
+ "proc-macro2",
+]
+
+[[package]]
+name = "rust_decimal"
+version = "1.36.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b082d80e3e3cc52b2ed634388d436fe1f4de6af5786cc2de9ba9737527bdf555"
+dependencies = [
+ "arrayvec",
+ "num-traits",
+]
+
+[[package]]
+name = "secp256k1"
+version = "0.29.0"
+dependencies = [
+ "secp256k1-sys",
+]
+
+[[package]]
+name = "secp256k1-sys"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1433bd67156263443f14d603720b082dd3121779323fce20cba2aa07b874bc1b"
+dependencies = [
+ "cc",
+]
+
+[[package]]
+name = "serde"
+version = "1.0.228"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e"
+dependencies = [
+ "serde_core",
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_core"
+version = "1.0.228"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41d385c7d4ca58e59fc732af25c3983b67ac852c1a25000afe1175de458b67ad"
+dependencies = [
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_derive"
+version = "1.0.228"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d540f220d3187173da220f885ab66608367b6574e925011a9353e4badda91d79"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
+name = "serde_json"
+version = "1.0.154"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+dependencies = [
+ "itoa",
+ "memchr",
+ "serde",
+ "serde_core",
+ "zmij",
+]
+
+[[package]]
+name = "shlex"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+
+[[package]]
+name = "syn"
+version = "2.0.119"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "unicode-ident",
+]
+
+[[package]]
+name = "unicode-ident"
+version = "1.0.27"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
 name = "vaults"
 version = "0.1.0"
 dependencies = [
@@ -574,3 +1198,9 @@ dependencies = [
  "node115-vault-redistribution",
  "node115-vault-weight-update",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"

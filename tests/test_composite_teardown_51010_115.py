@@ -135,6 +135,164 @@ def test_guards():
         check("count mismatch raises", True)
 
 
+def test_fields_read_at_qword_width():
+    obj = CompositeObject(
+        first=[StringField("a", (1 << 64) + 7)],
+        second=[StringField("b", -1), StringField("c", True, inline=True)],
+        second_buffer_size=(1 << 64) + 0x90,
+        head_count=1 << 64,
+        ptr_begin="p", ptr_end="p", ptr_cap_size=(1 << 64) + 0x40)
+    events = teardown_composite(obj)
+    check("wide capacity wraps", ("delete", "a", 8) in events)
+    check("capacity -1 frees 0", ("delete", "b", 0) in events)
+    check("second buffer size qword",
+          ("delete", "second_buffer", 0x90) in events)
+    check("head count reading zero is not zeroed",
+          ("zero", "head_count") not in events)
+    check("ptr cap size qword", ("tail_delete", "p", 0x40) in events)
+    try:
+        teardown_composite(CompositeObject(head_count=True))
+    except ValueError:
+        check("bool head count refused", True)
+    else:
+        check("bool head count refused", False)
+
+def test_bool_second_capacity_refusal_is_side_effect_free():
+    obj = CompositeObject(first=[StringField("a", 7)],
+                          second=[StringField("b", True)])
+    try:
+        teardown_composite(obj)
+    except ValueError:
+        check("bool second capacity refused", True)
+    else:
+        check("bool second capacity refused", False)
+    check("refusal leaves first_count", obj.first_count == 1)
+    check("refusal leaves second_end_reset",
+          obj.second_end_reset is False)
+    obj.second[0].capacity = 3
+    events = teardown_composite(obj)
+    check("corrected retry completes",
+          ("delete", "a", 8) in events
+          and ("delete", "b", 4) in events)
+
+
+def test_exact_shapes_refused_before_mutation():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class SubStr(str):
+        pass
+
+    def refused(build, name):
+        obj = build()
+        before = (obj.first_count, obj.second_end_reset,
+                  obj.head_count, obj.ptr_end)
+        try:
+            teardown_composite(obj)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
+        check(name + " side-effect free",
+              (obj.first_count, obj.second_end_reset,
+               obj.head_count, obj.ptr_end) == before)
+
+    # Int-subclass qwords mask to zero under isinstance checks.
+    refused(lambda: CompositeObject(
+        first=[StringField("a", EvilAnd(7))]), "evil capacity refused")
+    refused(lambda: CompositeObject(head_count=EvilAnd(9)),
+            "evil head count refused")
+    refused(lambda: CompositeObject(second_buffer_size=EvilAnd(0x90)),
+            "evil buffer size refused")
+    refused(lambda: CompositeObject(ptr_begin="p", ptr_end="p",
+                                    ptr_cap_size=EvilAnd(0x40)),
+            "evil ptr cap size refused")
+    # Identity slots take only None or an exact non-empty str.
+    for junk in (42, True, "", SubStr("m")):
+        refused(lambda junk=junk: CompositeObject(member=junk),
+                "junk member %r refused" % (junk,))
+        refused(lambda junk=junk: CompositeObject(
+            first=[StringField(junk, 1)]),
+            "junk heap pointer %r refused" % (junk,))
+        refused(lambda junk=junk: CompositeObject(ptr_begin=junk),
+                "junk ptr begin %r refused" % (junk,))
+    # Container/element/inline shapes, incl. post-construction.
+    for junk in ({"a": 1}, "ab", {"a"}, (x for x in [])):
+        try:
+            CompositeObject(first=junk)
+        except ValueError:
+            check("constructor alias %r refused" % type(junk), True)
+        else:
+            check("constructor alias %r refused" % type(junk), False)
+
+    def mutated(**kw):
+        obj = CompositeObject(first=[StringField("a", 1)],
+                              head_count=5, ptr_begin="p",
+                              ptr_end="q", ptr_cap_size=0x10)
+        for key, value in kw.items():
+            setattr(obj, key, value)
+        return obj
+
+    refused(lambda: mutated(first={"a": StringField("a", 1)}),
+            "dict first refused")
+    refused(lambda: mutated(second="ab"), "str second refused")
+    refused(lambda: mutated(first=["a"]), "junk element refused")
+    refused(lambda: mutated(
+        first=[StringField("a", 1, inline=1)]), "inline=1 refused")
+    refused(lambda: mutated(
+        first=[StringField("a", 1, inline="no")]),
+        "inline str refused")
+    refused(lambda: mutated(first_count=True), "bool count refused")
+    refused(lambda: mutated(first_count=1.0), "float count refused")
+    # Unread slots stay unread: inline pointer/capacity and the
+    # null-begin ptr_cap_size may hold anything.
+    obj = CompositeObject(
+        first=[StringField(42, "junk", inline=True)],
+        ptr_begin=None, ptr_end="q", ptr_cap_size="junk")
+    check("unread junk accepted",
+          teardown_composite(obj) ==
+          [("rewalk_vacuous",), ("reset", "ptr_end")])
+
+
+def test_count_width_and_array_identity():
+    # The qword test at 0x5d51055 skips the count store when zero.
+    obj = CompositeObject()
+    obj.first_count = 1 << 64
+    check("zero low qword bypasses store",
+          teardown_composite(obj) == [("rewalk_vacuous",)]
+          and obj.first_count == 1 << 64)
+    for high in (-1, 1):
+        obj = CompositeObject(first=[StringField("x", 2)])
+        obj.first_count = (high << 64) + 1
+        check("low count one for high %d" % high,
+              teardown_composite(obj) ==
+              [("delete", "x", 3), ("rewalk_vacuous",)]
+              and obj.first_count == 0)
+
+    class LooksLikeList(type):
+        def __eq__(cls, other):
+            return other is list
+
+    class Alias(list, metaclass=LooksLikeList):
+        pass
+
+    for field in ("first", "second"):
+        for constructor in (True, False):
+            name = "%s array alias at construction=%s" % (field, constructor)
+            obj = CompositeObject(head_count=1)
+            try:
+                if constructor:
+                    CompositeObject(**{field: Alias()})
+                else:
+                    setattr(obj, field, Alias())
+                    teardown_composite(obj)
+            except ValueError:
+                check(name, obj.head_count == 1 and not obj.second_end_reset)
+            else:
+                check(name, False)
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -146,6 +304,10 @@ def main():
     test_pointer_null_begin_resets_end()
     test_full_order()
     test_guards()
+    test_fields_read_at_qword_width()
+    test_bool_second_capacity_refusal_is_side_effect_free()
+    test_exact_shapes_refused_before_mutation()
+    test_count_width_and_array_identity()
     print("%d checks pass" % len(CHECKS))
 
 

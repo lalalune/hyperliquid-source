@@ -37,7 +37,14 @@
     "Keep captured execution and the full component gate out of scope."
   ],
   "required_capabilities": ["Cross-function state-flow reasoning", "Offline fixture design", "Independent review of dependency contracts"],
-  "evidence_review": [],
+  "evidence_review": [
+    {"url": "https://github.com/lalalune/hyperliquid-source/pull/3988", "decision": "merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture"},
+    {"url": "https://github.com/lalalune/hyperliquid-source/pull/4011", "decision": "merged evidence; reviewed prerequisite contract qcp-first-replay-key connected by this fixture"},
+    {"url": "https://github.com/lalalune/hyperliquid-source/pull/4157", "decision": "merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture"},
+    {"url": "https://github.com/lalalune/hyperliquid-source/pull/4117", "decision": "merged evidence; reviewed prerequisite contract qcp-expected-root-provenance connected by this fixture"},
+    {"url": "https://github.com/lalalune/hyperliquid-source/pull/5584", "decision": "merged evidence; reviewed prerequisite contract qcp-root-selector connected by this fixture"},
+    {"url": "https://github.com/lalalune/hyperliquid-source/pull/5591", "decision": "merged evidence; reviewed prerequisite contract qcp-root-cell-writer connected by this fixture"}
+  ],
   "linked_issue": {"url": "https://github.com/lalalune/hyperliquid-source/issues/3923", "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"},
   "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
 }

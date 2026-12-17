@@ -102,12 +102,38 @@ inherits from the throwing frame:
   down the inherited-`r13` temp, release the
   inherited-`r12` callee, then resume.
 
-The fragment checks the same canary slot the routine uses
-(`rsp +0x218`), which corroborates that it belongs to this
-routine's frame. Which source-level object the fragment's
-inherited-`rbp +0x08` denotes is NOT claimed: the normal
-path's `+0x318` temp lives at `rsp +0x08`, not at
-`rbp +0x08`.
+The decoded LSDA at `0x408318` uses ULEB128 fields
+relative to `0x5d50a70`. The FDE at file offset `0x13d990c` has a
+signed PC-relative LSDA displacement at `0x13d991d`. The call intervals
+are half open. All action indices are zero.
+
+| Call range | Landing pad | Cleanup entry |
+| --- | --- | --- |
+| `5d50aa8..5d50aad` and `5d50ad3..5d50ad9` | none | none |
+| `5d50ae8..5d50aee` | `5d50da1` | `5d50a06` |
+| `5d50bd8..5d50bdd` | `5d50dad` | `5d50a37` |
+| `5d50cbe..5d50d82` | `5d50db9` | `5d50a2f` |
+
+The first build returns before the stores to the second temporary.
+Only the first temporary is live at its landing pad. The second
+build, refresh and both merges use the two-temporary entry. Indirect
+disposal at `5d50d90` and `5d50d98` lies outside those intervals.
+The model covers throwing build, refresh and merge hooks and assumes
+nonthrowing teardown and delete operations.
+
+### Which array is released after the virtual call?
+
+At `0x5d50a84` the function saves the destination argument from RDI
+in RBP. The only later uses of RBP before return pass the destination
+to slot +0x300 and read its flag. The slot +0x318 call at `0x5d50ae8`
+receives RSP as its output address. On success `0x5d50aee` reads
+[RSP + 8]. On unwind the pad at `0x5d50da1` transfers to
+`0x5d50a06`, which reads [RBP + 8], the destination's pointer.
+Each path calls array delete only for a non-null pointer. Slot +0x300
+has no such pad. The release at `0x5d50ac3` has already run and uses
+the original lock address retained in R12. Tests vary the destination
+pointer independently of the normal stack result, inject both
+exceptions and check that the same error escapes.
 
 ## Consumers (site-only)
 
@@ -124,10 +150,7 @@ not separate stored pointers.
 
 What the source, the destination, or any field denotes;
 what the opaque callees compute; the third argument of the
-`+0x318` call; which source-level object the cleanup
-fragment's inherited-`rbp +0x08` denotes; the exact
-call-range to landing-pad mapping in the LSDA (only the
-three entries and their targets are pinned); caller
+`+0x318` call; caller
 semantics (there are no direct call sites); behaviour on
 dangling pointers or a null destination or source (the
 model raises); or the exception path beyond the cleanup
@@ -174,3 +197,23 @@ What the opaque callees do: the `0x5fcbf90` build, the
 `0x5fcbda0` merge, and the `0x5fc9520` pointer refresh
 (62–113 bytes each), and what the source object's vtable
 slots `+0x300`/`+0x318` compute once the refresh has run.
+
+## Offline exception table decode
+
+The columns give the first PC, exclusive end, landing pad and action.
+Each table begins with the function and LSDA addresses. The raw
+bytes follow the target hash.
+
+```text
+0x5d50a70 0x408318
+0x5d50aa8 0x5d50aad - 0
+0x5d50ad3 0x5d50ad9 - 0
+0x5d50ae8 0x5d50aee 0x5d50da1 0
+0x5d50bd8 0x5d50bdd 0x5d50dad 0
+0x5d50cbe 0x5d50d82 0x5d50db9 0
+0x5d50a06 0x408336
+0x5d50a2a 0x5d50a2f - 0
+0x5d50a5d 0x5d50a62 - 0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+0x408318 ffff011a38050000630600007806b10600e80205bd0600ce04c401c90600
+```

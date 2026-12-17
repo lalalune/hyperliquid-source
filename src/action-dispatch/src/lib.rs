@@ -5,8 +5,39 @@
 
 #![forbid(unsafe_code)]
 
+pub mod account_preparation;
+pub mod accounts;
+pub mod account_windows;
 pub mod admission;
+pub mod agent;
+pub mod aliases;
+pub mod batches;
+pub mod callers;
+pub mod checks;
+pub mod classifier;
+pub mod digest_vote;
+pub mod dispatch;
+pub mod fees;
+pub mod force_epoch;
+pub mod gossip_bid;
+pub mod governance;
+pub mod key_selector;
+pub mod limits;
+pub mod multisig_signers;
+pub mod order_batch;
+pub mod outcome;
+pub mod reference_oracle;
+pub mod rewards;
 pub mod router;
+pub mod selection;
+mod signer;
+pub mod spot_classes;
+pub mod sub_accounts;
+pub mod trailing_stop;
+pub mod transfers;
+pub mod twap_order;
+pub mod vault;
+pub mod withdrawal_signing;
 
 pub use action_wire;
 pub use node115_action_admission_binding as admission_binding;
@@ -15,6 +46,7 @@ pub use node115_claim_rewards as claim_rewards;
 pub use node115_display_name_decision as display_name_decision;
 pub use node115_display_name_state as display_name_state;
 pub use node115_referral_code as referral_code;
+pub use node115_schedule_cancel as schedule_cancel;
 pub use node115_set_referrer as set_referrer;
 
 /// Pinned SHA-256 digest of Linux x86-64 node #115 (`artifacts/node/115/hl-node`).

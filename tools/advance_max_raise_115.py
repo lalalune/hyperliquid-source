@@ -14,6 +14,18 @@ field, makes calls, or reads anything else.
 MASK64 = (1 << 64) - 1
 
 
+def _u64(value, label):
+    # The incoming value arrives in rsi and the current field is a
+    # qword at obj+0xd8/+0xe0, so both are read at unsigned 64-bit
+    # width: bits above bit 63 (or a sign representation) never
+    # participate. Bool/non-integer inputs are still refused, and
+    # so is an int subclass: a qword field holds an exact integer.
+    if type(value) is not int:
+        raise ValueError("%s is not an unsigned 64-bit value: %r"
+                         % (label, value))
+    return value & MASK64
+
+
 def advance_past(obj, value):
     """Apply the 0x5f6f400 rule to a mapping keyed by field offset.
 
@@ -22,7 +34,8 @@ def advance_past(obj, value):
     """
     if 0xD8 not in obj:
         raise ValueError("obj is missing field 0xd8")
-    if value >= obj[0xD8]:
+    value = _u64(value, "value")
+    if value >= _u64(obj[0xD8], "field 0xd8"):
         obj[0xD8] = (value + 1) & MASK64
 
 
@@ -34,7 +47,8 @@ def max_store(obj, value):
     """
     if 0xE0 not in obj:
         raise ValueError("obj is missing field 0xe0")
-    if obj[0xE0] < value:
+    value = _u64(value, "value")
+    if _u64(obj[0xE0], "field 0xe0") < value:
         obj[0xE0] = value
 
 
@@ -43,6 +57,18 @@ def shared_caller_sequence(obj, value_max, value_adv1, value_adv2):
     with value_max, then advance-past with value_adv1, then
     advance-past with value_adv2, all on the same object.
     """
+    # Validate both fields and all three values before the first
+    # store, so a refusal leaves the object untouched instead of
+    # applying the max-store and first advance first.
+    if 0xD8 not in obj:
+        raise ValueError("obj is missing field 0xd8")
+    if 0xE0 not in obj:
+        raise ValueError("obj is missing field 0xe0")
+    _u64(obj[0xD8], "field 0xd8")
+    _u64(obj[0xE0], "field 0xe0")
+    _u64(value_max, "value")
+    _u64(value_adv1, "value")
+    _u64(value_adv2, "value")
     max_store(obj, value_max)
     advance_past(obj, value_adv1)
     advance_past(obj, value_adv2)

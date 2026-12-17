@@ -63,8 +63,8 @@ def test_gate_sign_extension_equality():
                     link_value=(1 << 64) - 1)) == 1
     assert gate(rec(flag=0, value=-1, threshold=0,
                     link_value=(1 << 64) - 1)) == 0
-    # A large positive qword can never equal a sign-extended int32
-    # except through the 2**64-1 pattern above.
+    # The negative i32 range maps to the final 2**31 qwords.
+    assert gate(rec(value=-(1 << 31), threshold=0, link_value=(1 << 64) - (1 << 31))) == 0
     assert gate(rec(flag=0, value=5, threshold=5,
                     link_value=(1 << 63))) == 1
 
@@ -110,7 +110,87 @@ def test_packet_records():
         assert "placeholder" not in text
 
 
+def test_consumer_branches_read_result_as_one_byte():
+    # Consumers test the returned byte: 256 is byte 0, 257 is byte 1.
+    assert branch_gate_caller_5e8d1e6(256) == "continue"
+    assert branch_gate_caller_5e8d1e6(257) == "skip"
+    assert branch_compare_caller_5ddafe7(256) == "away"
+    assert branch_compare_caller_5ddafe7(257) == "proceed"
+    assert branch_compare_caller_5de860e(256) == "away"
+    assert branch_compare_caller_5de860e(257) == "proceed"
+
+
+def test_non_integer_fields_rejected():
+    for kwargs in ({"flag": True, "value": 5}, {"flag": 1.0, "value": 5},
+                   {"value": True, "threshold": 1},
+                   {"value": 1.0}, {"threshold": "0"}):
+        try:
+            flag_compare(rec(**kwargs))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for {kwargs!r}")
+
+
+def test_non_integer_link_and_branch_result_rejected():
+    for link in (False, 0.0, "0"):
+        try:
+            gate(rec(value=0, threshold=0, link_value=link))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for link {link!r}")
+    for fn in (branch_gate_caller_5e8d1e6, branch_compare_caller_5ddafe7,
+               branch_compare_caller_5de860e):
+        for result in (True, 256.0):
+            try:
+                fn(result)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"expected ValueError for {result!r}")
+
+
+def test_native_width_wrapping_preserved():
+    assert flag_compare(rec(flag=0x102, value=5, threshold=99)) == 2
+    assert gate(rec(value=5, threshold=5, link_value=(1 << 64) + 5)) == 1
+    assert branch_gate_caller_5e8d1e6(-1) == "skip"
+
+
+def test_threshold_read_only_after_flag_and_signed_branch():
+    obj = {"flag": 0x1FE, "value": (1 << 32) + 1, "link_value": 1}
+    assert flag_compare(obj) == 0xFE
+    assert gate(obj) == 0xFE
+    assert getter(obj) == (0xFE, 1)
+    obj["threshold"] = None
+    assert flag_compare(obj) == 0xFE
+    for flag, value in ((0x100, 5), (1, 0), (1, 0x80000000)):
+        try:
+            flag_compare(rec(flag=flag, value=value, threshold=None))
+        except ValueError:
+            continue
+        raise AssertionError("missing threshold accepted on compare path")
+
+
+def test_gate_single_link_load_and_tail_reload():
+    class Record(dict):
+        def __getitem__(self, field):
+            reads.append(field)
+            if field == "value":
+                return next(values)
+            return super().__getitem__(field)
+
+    for link, result, tail in ((4, 1, []), (5, 0, ["flag", "value", "threshold"])):
+        reads = []
+        values = iter((5, -1))
+        obj = Record(link_value=link, flag=2, threshold=0)
+        assert gate(obj) == result
+        assert reads == ["link_value", "value"] + tail
+
+
 TESTS = [
+    test_threshold_read_only_after_flag_and_signed_branch,
+    test_gate_single_link_load_and_tail_reload,
     test_flag_zero_always_compares,
     test_flag_nonzero_positive_value_returns_flag_byte,
     test_flag_nonzero_nonpositive_value_compares,
@@ -120,7 +200,11 @@ TESTS = [
     test_gate_missing_link_raises,
     test_getter_stores_raw_byte_and_returns_one,
     test_consumer_branches,
+    test_consumer_branches_read_result_as_one_byte,
     test_packet_records,
+    test_non_integer_fields_rejected,
+    test_non_integer_link_and_branch_result_rejected,
+    test_native_width_wrapping_preserved,
 ]
 
 

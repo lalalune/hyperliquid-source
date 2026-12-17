@@ -109,5 +109,38 @@ class TestRefreshFallback(unittest.TestCase):
             self.assertEqual(seed, want)
 
 
+class TestNativeWidthExactIntegers(unittest.TestCase):
+    def test_wide_selector_reads_as_signed_dword(self):
+        for wide in (2 ** 32 - 1, 2 ** 31):
+            entry, tls, seed = refresh(ARRAY, 8, wide, 1)
+            self.assertEqual(seed, 16807)
+            self.assertEqual(entry, ARRAY + (16807 & 0xFF) * 64)
+            self.assertEqual(tls, (16807 & 0xFF) + (1 << 8))
+        entry, tls, seed = refresh(ARRAY, 8, 2 ** 32 + 5, 999)
+        self.assertEqual(entry, ARRAY + 5 * 64)
+        self.assertEqual(tls, 5 + (1 << 8))
+        self.assertEqual(seed, 999)
+
+    def test_seed_unread_on_fast_path(self):
+        entry, tls, seed = refresh(ARRAY, 3, 5, "bogus")
+        self.assertEqual(entry, ARRAY + 5 * 64)
+        self.assertEqual(tls, 5 + (1 << 3))
+        self.assertEqual(seed, "bogus")
+
+    def test_bool_operands_raise_on_read_arms(self):
+        with self.assertRaises(ValueError):
+            park_miller_step(True)
+        with self.assertRaises(ValueError):
+            index_mask(True)
+        with self.assertRaises(ValueError):
+            refresh(ARRAY, 8, True, 1)
+        with self.assertRaises(ValueError):
+            refresh(ARRAY, True, 5, 1)
+        with self.assertRaises(ValueError):
+            refresh(True, 8, 5, 1)
+        with self.assertRaises(ValueError):
+            refresh(ARRAY, 8, -1, True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -96,9 +96,17 @@ REFERENCES = (
 )
 SLOTS = {0x64e0f70: 0x15ed960, 0x64e0f78: 0x162a9a0, 0x64e0aa0: 0x16290d0}
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 def in_range(x):
     """Model of 0x57c9f7e..0x57c9f8c: accept when (x - 0x2761) mod 2^64 >= 2^64 - 0x275c."""
+    x = _exact(x, "range value")
     return ((x - 0x2761) % (1 << 64)) >= (1 << 64) - 0x275c
 
 

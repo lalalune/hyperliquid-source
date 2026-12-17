@@ -29,6 +29,20 @@ MAX_STRING = 0x3FFFFFFFFFFFFFFF
 LENGTH_ERROR = "basic_string::append"
 
 
+def _exact(value, name, mask):
+    # A native field read exactly: bool/float spellings never alias
+    # (a float tag 5.0 previously matched TAG_MASK[5] by equality).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a byte buffer" % name)
+    return bytes(value)
+
+
 class LengthError(Exception):
     """Raised where the binary throws __throw_length_error."""
 
@@ -36,6 +50,8 @@ class LengthError(Exception):
 def uleb128(value):
     """The 0x61bd410 encoder: 1 byte to 0x7f, 2 to 0x3fff,
     3 to 0x1fffff, 4 to 0xfffffff, 5 above."""
+    # 0x61bd417 compares ESI with 0x7f and 0x61bd439 shifts ECX.
+    value = _exact(value, "uleb128 value", 0xFFFFFFFF)
     out = bytearray()
     while True:
         byte = value & 0x7F
@@ -50,7 +66,10 @@ def uleb128(value):
 def set_bit(mask, bit):
     """The 0x61b18b0 flag-bit setter: returns (new mask, changed),
     where changed is 1 exactly when the bit was clear before."""
-    new = mask | (1 << bit)
+    mask = _exact(mask, "flag mask", 0xFFFFFFFFFFFFFFFF)
+    if type(bit) is not int:
+        raise ValueError("flag bit must be an exact integer")
+    new = (mask | (1 << bit)) & 0xFFFFFFFFFFFFFFFF
     return new, 1 if new != mask else 0
 
 
@@ -58,6 +77,8 @@ def check_append_room(size, needed):
     """The length guard every append in the twins and the frame
     builder applies: remaining capacity must exceed the needed
     length, else __throw_length_error("basic_string::append")."""
+    size = _exact(size, "size", 0xFFFFFFFFFFFFFFFF)
+    needed = _exact(needed, "needed", 0xFFFFFFFFFFFFFFFF)
     if MAX_STRING - size <= needed:
         raise LengthError(LENGTH_ERROR)
 
@@ -82,7 +103,10 @@ class Obj:
 def limit_check(obj):
     """The 0x61b1910 limit check: 1 exactly when the limit at
     obj+0x08 is below the target slot +0x20 return (unsigned)."""
-    return 1 if obj.limit8 < obj.slot20() else 0
+    limit = _exact(obj.limit8, "limit at +0x08", 0xFFFFFFFFFFFFFFFF)
+    returned = _exact(obj.slot20(), "slot +0x20 return",
+                      0xFFFFFFFFFFFFFFFF)
+    return 1 if limit < returned else 0
 
 
 def gate(obj, tag):
@@ -90,13 +114,20 @@ def gate(obj, tag):
     message must be built, False when the query must be skipped
     (and the out record zeroed). The gate mutates the throttle
     counter at obj+0x30 on the counter path."""
+    tag = _exact(tag, "tag", 0xFF)
     if limit_check(obj):
         return False
     mask = TAG_MASK.get(tag)
-    if mask is not None and obj.flags18 & mask:
+    if mask is not None and _exact(
+            obj.flags18, "flags at +0x18", 0xFFFFFFFFFFFFFFFF) & mask:
         return False
-    obj.counter30 += 1
-    if obj.counter30 < obj.limit10:
+    # Validate the throttle fields before the counter store so a
+    # refused spelling leaves obj+0x30 untouched.
+    limit10 = _exact(obj.limit10, "limit at +0x10", 0xFFFFFFFFFFFFFFFF)
+    counter = (_exact(obj.counter30, "counter at +0x30",
+                      0xFFFFFFFFFFFFFFFF) + 1) & 0xFFFFFFFFFFFFFFFF
+    obj.counter30 = counter
+    if counter < limit10:
         return False
     obj.counter30 = 0
     return True
@@ -111,7 +142,7 @@ def pick_handler(links):
     if len(links) < 12:
         raise ValueError("the walk needs twelve reachable links")
     for i in range(11):
-        if links[i] != WALKER:
+        if _exact(links[i], "chain slot", 0xFFFFFFFFFFFFFFFF) != WALKER:
             return i
     return 11
 
@@ -123,6 +154,29 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
     length is nonzero. The mask has bits 4 and 5 always set, bit
     6 exactly when pair B is present, bit 7 exactly when pair C
     is present."""
+    u32 = _exact(u32, "u32", 0xFFFFFFFF)
+    # Validate every present pair before building: a pair's length
+    # is a qword (bool/float spellings refuse, negative lengths
+    # refuse as before) and its data a raw byte buffer. An absent
+    # pair's data stays unread.
+    pairs = []
+    for pair in (pair_a, pair_b, pair_c):
+        if pair is None:
+            pairs.append(None)
+            continue
+        data, length = pair
+        if type(length) is not int:
+            raise ValueError("pair length must be an exact integer")
+        if length < 0:
+            raise ValueError("pair length must not be negative")
+        if length == 0:
+            pairs.append(None)
+            continue
+        data = _bytes_like(data, "pair data")
+        if length > len(data):
+            raise ValueError("pair length exceeds supplied data")
+        pairs.append((data, length))
+    pair_a, pair_b, pair_c = pairs
     mask = 0
     mask, _ = set_bit(mask, 4)
     mask, _ = set_bit(mask, 5)
@@ -136,11 +190,9 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
     check_append_room(len(out), 4)
     out += struct.pack("<I", u32 & 0xFFFFFFFF)
     for pair in (pair_a, pair_b, pair_c):
-        if pair is None or pair[1] == 0:
+        if pair is None:
             continue
         data, length = pair
-        if length > len(data):
-            raise ValueError("pair length exceeds supplied data")
         encoded = uleb128(length)
         check_append_room(len(out), len(encoded))
         out += encoded
@@ -152,11 +204,15 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
 def frame(handler_return, tag, message):
     """The 0x61b1260 frame builder: raw8(return) || byte(tag) ||
     LE32(len(message)) || message."""
+    handler_return = _exact(handler_return, "handler return",
+                            0xFFFFFFFFFFFFFFFF)
+    tag = _exact(tag, "tag", 0xFF)
+    message = _bytes_like(message, "message")
     out = bytearray()
     check_append_room(len(out), 8)
-    out += struct.pack("<Q", handler_return & 0xFFFFFFFFFFFFFFFF)
+    out += struct.pack("<Q", handler_return)
     check_append_room(len(out), 1)
-    out.append(tag & 0xFF)
+    out.append(tag)
     check_append_room(len(out), 4)
     out += struct.pack("<I", len(message))
     check_append_room(len(out), len(message))
@@ -174,7 +230,8 @@ def caller_out_copy(twin_out):
     """What the callers (0x5d55451 / 0x5d555b1) copy from the
     twin's out record into their own out: the u32 at +0x00 and
     the u16 at +0x04."""
-    return (twin_out["u32"], twin_out["u16"])
+    return (_exact(twin_out["u32"], "out u32", 0xFFFFFFFF),
+            _exact(twin_out["u16"], "out u16", 0xFFFF))
 
 
 def twin_query(obj, tag, u32, pair_a, pair_b=None, pair_c=None,

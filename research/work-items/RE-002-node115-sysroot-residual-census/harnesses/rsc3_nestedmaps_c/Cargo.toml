@@ -1,0 +1,8 @@
+[workspace]
+members = ["hl_rsc3_nmc_lib", "hl_rsc3_nmc_lib2", "hl_rsc3_nestedmaps_c_bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

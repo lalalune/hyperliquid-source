@@ -74,9 +74,34 @@ class PairInsertionSortTest(unittest.TestCase):
         insertion_sort(pairs)
         self.assertEqual(pairs, [(3, 30), (1, 10), (2, 20)])
 
-    def test_qword_guard(self):
-        with self.assertRaises(ValueError):
-            insertion_sort([(1 << 64, 0)])
+    def test_qword_native_width(self):
+        # Each element is a pair of raw qwords: wide or
+        # sign-represented values sort by their low qword.
+        self.assertEqual(
+            insertion_sort([((1 << 64) + 1, 0), (1, 5), (0, -1)]),
+            [(0, (1 << 64) - 1), (1, 0), (1, 5)])
+        self.assertEqual(insertion_sort([(1 << 64, 0)]), [(0, 0)])
+    def test_non_integer_qword_guard(self):
+        for pair in [(1.5, 0), (1.0, 2), (True, 0), (0, False)]:
+            with self.assertRaises(ValueError):
+                insertion_sort([pair])
+
+    def test_non_tuple_element_shapes_refused(self):
+        # Unpacking alone accepted each of these as a (first, second)
+        # pair: bytes/bytearray as byte values, a dict as its keys.
+        for pairs in ([b"\x02\x01"], [bytearray(b"\x02\x01")],
+                      [{2: "a", 1: "b"}], [[2, 1]], ["ab"],
+                      [(1, 2, 3)], [(1,)]):
+            with self.assertRaises(ValueError):
+                insertion_sort(pairs)
+
+    def test_non_list_range_refused_and_tuple_range_ok(self):
+        for pairs in ({(2, 1): None}, ((2, 1), (1, 2)).__iter__(),
+                      "pairs", None):
+            with self.assertRaises(ValueError):
+                insertion_sort(pairs)
+        self.assertEqual(insertion_sort(((2, 20), (1, 10))),
+                         [(1, 10), (2, 20)])
 
 
 if __name__ == "__main__":

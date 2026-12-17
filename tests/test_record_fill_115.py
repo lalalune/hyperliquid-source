@@ -7,6 +7,7 @@ Run from the repository root: python3 tests/test_record_fill_115.py
 
 import json
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -33,6 +34,52 @@ def expect_raises(name, func, *args):
 def fresh_dst(gate):
     return {0x58: 0, 0x60: 0xDEAD, 0x70: 0, 0x7C: 0, 0x7D: 0,
             0x7F: 0, 0x134: gate}
+
+
+def check_changing_inputs():
+    # Mapping.__contains__ can read the value. A second access leaks
+    # a different value even if the first one passed validation.
+    reads = []
+
+    class Source(Mapping):
+        def __init__(self, fields):
+            self.fields = fields
+
+        def __iter__(self):
+            return iter(self.fields)
+
+        def __len__(self):
+            return len(self.fields)
+
+        def __getitem__(self, key):
+            reads.append(key)
+            return self.fields[key] if reads.count(key) == 1 else True
+
+    class Edit(dict):
+        def __getitem__(self, key):
+            if key == 0x134:
+                reads.append(key)
+            return super().__getitem__(key)
+
+    def maximum(ptr, edit):
+        reads.append("call")
+        check("first pointer", ptr, 19)
+        check("next file at call", edit[0x58], 12)
+        check("sequence at call", edit[0x70], 31)
+        check("flags at call", (edit[0x7C], edit[0x7F], edit[0x7D]), (1, 1, 0))
+        return 0x100000055
+
+    for gate in (0x100, 0x101):
+        reads.clear()
+        fields = {0xD8: (1 << 64) + 12}
+        if gate == 0x101:
+            fields[0x40] = (1 << 64) + 19
+        dst = Edit(fresh_dst(gate))
+        record_fill(Source(fields), dst, (1 << 64) + 31, maximum)
+        tail = [0x40, "call"] if gate == 0x101 else []
+        check("single ordered loads", reads, [0xD8, 0x134] + tail)
+        check("copied first next file", dst[0x58], 12)
+        check("maximum", dst[0x60], 0x55 if tail else 0xDEAD)
 
 
 def main():
@@ -93,6 +140,102 @@ def main():
     check("zero arm needs no src+0x40", dst[0x58], 1)
     expect_raises("missing src+0x40 on taken arm", record_fill,
                   {0xD8: 1}, fresh_dst(3), 0, lambda a, d: 0)
+    count += 1
+
+    # A missing taken-arm field raises before any write: dst must
+    # not be left half-filled for a caller that catches ValueError.
+    dst = fresh_dst(3)
+    before = dict(dst)
+    expect_raises("missing src+0x40 leaves dst untouched", record_fill,
+                  {0xD8: 1}, dst, 9, lambda a, d: 0)
+    check("dst untouched on missing src+0x40", dst, before)
+    dst = fresh_dst(3)
+    del dst[0x7D]
+    before = dict(dst)
+    expect_raises("missing dst+0x7d leaves dst untouched", record_fill,
+                  {0xD8: 1, 0x40: 2}, dst, 9, lambda a, d: 0)
+    check("dst untouched on missing dst+0x7d", dst, before)
+    count += 1
+
+    # Native widths: the gate is one byte (cmpb $0x0,0x134(%rsi)
+    # at 0x5f6eb66), so 0x100 takes the zero arm -- no oracle call,
+    # no src+0x40 needed, +0x7d/+0x60 untouched -- while 0x101
+    # takes the nonzero arm. The copied qwords (src+0xd8, [rdx])
+    # and the qword passed to the callee (src+0x40) truncate to
+    # 64 bits.
+    calls = []
+    dst = fresh_dst(0x100)
+    record_fill({0xD8: (1 << 64) + 5}, dst, (1 << 64) + 7,
+                calls.append)
+    check("gate 0x100 is zero byte, oracle not called", calls, [])
+    check("gate 0x100 dst+0x7d untouched", dst[0x7D], 0)
+    check("gate 0x100 dst+0x60 untouched", dst[0x60], 0xDEAD)
+    check("qword copy dst+0x58 truncates", dst[0x58], 5)
+    check("qword copy dst+0x70 truncates", dst[0x70], 7)
+    seen = []
+    dst = fresh_dst(0x101)
+    record_fill({0xD8: 0, 0x40: (1 << 64) + 0x4242}, dst, 0,
+                lambda a, d: seen.append(a) or 0)
+    check("gate 0x101 oracle arg truncates", seen, [0x4242])
+    count += 1
+
+    # Exact-integer operands: bool must not alias a qword/byte and
+    # float/string operands raise ValueError, not TypeError. Every
+    # rejection before the writes leaves dst untouched; a bool
+    # callee return is rejected before +0x7d/+0x60 are written.
+    # src+0x40 stays unread on the zero arm, even when malformed.
+    for name, src, gate, ptr in (
+            ("bool src+0xd8", {0xD8: True}, 0, 0),
+            ("float src+0xd8", {0xD8: 1.0}, 0, 0),
+            ("bool gate", {0xD8: 1, 0x40: 2}, True, 0),
+            ("string gate", {0xD8: 1}, "1", 0),
+            ("bool ptr_qword", {0xD8: 1}, 0, True),
+            ("float ptr_qword", {0xD8: 1}, 0, 1.0),
+            ("bool src+0x40 taken", {0xD8: 1, 0x40: True}, 1, 0),
+            ("string src+0x40 taken", {0xD8: 1, 0x40: "2"}, 1, 0)):
+        dst = fresh_dst(gate)
+        before = dict(dst)
+        expect_raises(name, record_fill, src, dst, ptr,
+                      lambda a, d: 0)
+        check(name + " leaves dst untouched", dst, before)
+    dst = fresh_dst(1)
+    before = dict(dst)
+    expect_raises("bool callee return", record_fill,
+                  {0xD8: 1, 0x40: 2}, dst, 3, lambda a, d: True)
+    check("bool callee return +0x7d untouched", dst[0x7D], 0)
+    check("bool callee return +0x60 untouched", dst[0x60], 0xDEAD)
+    # The callee observes the unconditional stores, but a refused
+    # return rolls every written field back: the edit is not left
+    # half-filled for a caller that catches ValueError. The same
+    # holds when the callee itself raises.
+    check("bool callee return leaves dst untouched", dst, before)
+    for name, oracle in (
+            ("float callee return", lambda a, d: 1.0),
+            ("string callee return", lambda a, d: "7")):
+        dst = fresh_dst(1)
+        before = dict(dst)
+        expect_raises(name, record_fill,
+                      {0xD8: 1, 0x40: 2}, dst, 3, oracle)
+        check(name + " leaves dst untouched", dst, before)
+    dst = fresh_dst(1)
+    before = dict(dst)
+
+    def raising_oracle(a, d):
+        raise RuntimeError("callee failed")
+
+    try:
+        record_fill({0xD8: 1, 0x40: 2}, dst, 3, raising_oracle)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising callee: expected RuntimeError")
+    check("raising callee leaves dst untouched", dst, before)
+    dst = fresh_dst(0x100)
+    record_fill({0xD8: 1, 0x40: True}, dst, 0, lambda a, d: 0)
+    check("zero arm leaves malformed src+0x40 unread", dst[0x58], 1)
+    count += 1
+
+    check_changing_inputs()
     count += 1
 
     # Packet checks: semantic records only, bound to the digest,

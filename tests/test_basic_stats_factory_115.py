@@ -189,6 +189,42 @@ def main():
     cp4.release()
     check("lifecycle release destroys object", victim.destroyed is True)
 
+    # Native-width exactness.
+    for make in (lambda: shard_bits_for(True),
+                 lambda: shard_bits_for(1.0),
+                 lambda: shard_block_size(-1),
+                 lambda: submatch(True, "", "3", 0),
+                 lambda: PatternEntry(b"BasicStatistics"),
+                 lambda: create_by_name(b"BasicStatistics")):
+        try:
+            make()
+        except ValueError:
+            check("non-exact spelling refused", True)
+        else:
+            check("non-exact spelling refused", False)
+    check("submatch unicode digit does not match",
+          submatch(3, "", "٣", 0) == -1)
+    try:
+        shard_bits_for(-1)
+    except ValueError:
+        check("negative concurrency refused", True)
+    else:
+        check("negative concurrency refused", False)
+
+    # Corrupt weak count refuses before dispose/destroy.
+    for bad_weak in (-1, 1 << 31, 0):
+        victim = StatisticsImpl(hardware_concurrency=1)
+        cp_bad = CountedPtr(victim, COUNTED_IMPL_VPTR)
+        cp_bad.weak_count = bad_weak
+        try:
+            cp_bad.release()
+        except ValueError:
+            check("non-positive weak count refused untouched",
+                  cp_bad.use_count == 1 and not cp_bad.disposed
+                  and not cp_bad.destroyed and not victim.destroyed)
+        else:
+            check("non-positive weak count refused untouched", False)
+
     print()
     if FAILURES:
         print("FAILED: %d (%s)" % (len(FAILURES), ", ".join(FAILURES)))

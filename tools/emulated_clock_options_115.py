@@ -21,6 +21,23 @@ when the Status is kOk -- the binary's 0x6025f92..0x6025fae tail
 """
 
 
+def _flag(value, name):
+    # A bool member byte: bool or exact byte, never a float spelling.
+    if type(value) is bool:
+        return value
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return (value & 0xFF) != 0
+
+
+def _i64(value, name):
+    # A signed 64-bit time/offset field, wrapping at qword width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    value &= (1 << 64) - 1
+    return value - (1 << 64) if value >= (1 << 63) else value
+
+
 def parse_bool(text):
     """Mirror of the bool parser 0x61d1480.
 
@@ -37,7 +54,7 @@ def parse_bool(text):
 
 def format_bool(flag):
     """Mirror of the bool getters 0x6025e50 / 0x6026100."""
-    return "true" if flag else "false"
+    return "true" if _flag(flag, "flag") else "false"
 
 
 def _div_1e6(value):
@@ -62,9 +79,10 @@ class EmulatedClockOptions:
     def __init__(self, wrapped, stored_time=0x4FB647D0,
                  time_elapse_only_sleep=False, mock_sleep=False):
         self.wrapped = wrapped
-        self.stored_time = stored_time
-        self.time_elapse_only_sleep = bool(time_elapse_only_sleep)
-        self.mock_sleep = bool(mock_sleep)
+        self.stored_time = _i64(stored_time, "stored time")
+        self.time_elapse_only_sleep = _flag(
+            time_elapse_only_sleep, "time_elapse_only_sleep")
+        self.mock_sleep = _flag(mock_sleep, "mock_sleep")
         self.offset_us = 0          # object+0x40, microseconds
         self.sleep_count = 0        # object+0x38
         self.real_sleeps = []       # durations actually slept (for tests)
@@ -90,10 +108,17 @@ class EmulatedClockOptions:
 
     def sleep_for_microseconds(self, duration_us):
         """Mirror of slot 23 (0x6025b40)."""
-        self.sleep_count += 1
-        if self.mock_sleep or self.time_elapse_only_sleep:
-            self.offset_us += duration_us
-        if not self.mock_sleep:
+        # Validate every field before the count/offset stores or the
+        # real sleep, so a refused spelling changes nothing.
+        duration_us = _i64(duration_us, "duration")
+        mock = _flag(self.mock_sleep, "mock_sleep")
+        elapse = _flag(self.time_elapse_only_sleep,
+                       "time_elapse_only_sleep")
+        offset = _i64(self.offset_us, "offset")
+        self.sleep_count = _i64(self.sleep_count, "sleep count") + 1
+        if mock or elapse:
+            self.offset_us = _i64(offset + duration_us, "offset")
+        if not mock:
             self.wrapped.sleep_for_microseconds(duration_us)
             self.real_sleeps.append(duration_us)
 
@@ -108,18 +133,24 @@ class EmulatedClockOptions:
         The model assumes kOk throughout (the wrapped clock never
         fails here).
         """
-        if self.time_elapse_only_sleep:
-            base = self.stored_time
+        if _flag(self.time_elapse_only_sleep, "time_elapse_only_sleep"):
+            base = _i64(self.stored_time, "stored time")
         else:
-            base = self.wrapped.get_current_time()
-        return base + _div_1e6(self.offset_us)
+            base = _i64(self.wrapped.get_current_time(), "current time")
+        return _i64(base + _div_1e6(_i64(self.offset_us, "offset")),
+                    "current time")
 
     def now_micros(self):
         """Mirror of slot 19 (0x60259e0)."""
-        base = 0 if self.time_elapse_only_sleep else self.wrapped.now_micros()
-        return base + self.offset_us
+        base = 0 if _flag(self.time_elapse_only_sleep,
+                          "time_elapse_only_sleep") else _i64(
+                              self.wrapped.now_micros(), "now micros")
+        return _i64(base + _i64(self.offset_us, "offset"), "now micros")
 
     def now_nanos(self):
         """Mirror of slot 20 (0x60259a0)."""
-        base = 0 if self.time_elapse_only_sleep else self.wrapped.now_nanos()
-        return base + self.offset_us * 1000
+        base = 0 if _flag(self.time_elapse_only_sleep,
+                          "time_elapse_only_sleep") else _i64(
+                              self.wrapped.now_nanos(), "now nanos")
+        return _i64(base + _i64(self.offset_us, "offset") * 1000,
+                    "now nanos")

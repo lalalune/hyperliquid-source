@@ -1,0 +1,225 @@
+Apple LLVM version 21.0.0
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 22eab6f: 48 8d 35 e0 01 30 fe         	leaq	-0x1cffe20(%rip), %rsi  # 0x5ead56
+ 22eab76: 48 89 e7                     	movq	%rsp, %rdi
+ 22eab79: ba 03 00 00 00               	movl	$0x3, %edx
+ 22eab7e: e8 3d cc 31 00               	callq	0x26077c0 <.text+0x11ee4c0>
+ 22eab83: 80 3c 24 01                  	cmpb	$0x1, (%rsp)
+ 22eab87: 0f 84 c6 00 00 00            	je	0x22eac53 <.text+0xed1953>
+ 22eab8d: 4c 8b 74 24 08               	movq	0x8(%rsp), %r14
+ 22eab92: 4d 8b 3e                     	movq	(%r14), %r15
+ 22eab95: 49 8b 07                     	movq	(%r15), %rax
+ 22eab98: 49 8b 77 10                  	movq	0x10(%r15), %rsi
+ 22eab9c: 48 29 f0                     	subq	%rsi, %rax
+ 22eab9f: 48 83 f8 01                  	cmpq	$0x1, %rax
+ 22eaba3: 0f 86 ed 00 00 00            	jbe	0x22eac96 <.text+0xed1996>
+ 22eaba9: 49 8b 47 08                  	movq	0x8(%r15), %rax
+ 22eabad: 66 c7 04 30 3a 20            	movw	$0x203a, (%rax,%rsi)    # imm = 0x203A
+ 22eabb3: 48 83 c6 02                  	addq	$0x2, %rsi
+ 22eabb7: 49 89 77 10                  	movq	%rsi, 0x10(%r15)
+ 22eabbb: 48 89 df                     	movq	%rbx, %rdi
+ 22eabbe: 4c 89 f6                     	movq	%r14, %rsi
+ 22eabc1: e8 3a 41 71 00               	callq	0x29fed00 <.text+0x15e5a00>
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 29fed19: 48 89 7c 24 10               	movq	%rdi, 0x10(%rsp)
+ 29fed1e: 48 8d 05 2b e0 ff ff         	leaq	-0x1fd5(%rip), %rax     # 0x29fcd50 <.text+0x15e3a50>
+ 29fed25: 48 89 44 24 18               	movq	%rax, 0x18(%rsp)
+ 29fed2a: 48 8d 35 4f ba a4 03         	leaq	0x3a4ba4f(%rip), %rsi   # 0x644a780
+ 29fed31: 48 8d 15 aa 34 c0 fd         	leaq	-0x23fcb56(%rip), %rdx  # 0x6021e2
+ 29fed38: 48 8d 7c 24 20               	leaq	0x20(%rsp), %rdi
+ 29fed3d: 48 8d 4c 24 10               	leaq	0x10(%rsp), %rcx
+ 29fed42: ff 15 a8 09 ae 03            	callq	*0x3ae09a8(%rip)        # 0x64df6f0
+ 29fed48: 84 c0                        	testb	%al, %al
+ 29fed4a: 75 55                        	jne	0x29feda1 <.text+0x15e5aa1>
+ 29fed4c: 48 8b 94 24 20 01 00 00      	movq	0x120(%rsp), %rdx
+ 29fed54: 48 8b 1b                     	movq	(%rbx), %rbx
+ 29fed57: 48 8b 73 10                  	movq	0x10(%rbx), %rsi
+ 29fed5b: 48 39 33                     	cmpq	%rsi, (%rbx)
+ 29fed5e: 74 66                        	je	0x29fedc6 <.text+0x15e5ac6>
+ 29fed60: 48 8b 43 08                  	movq	0x8(%rbx), %rax
+ 29fed64: c6 04 30 22                  	movb	$0x22, (%rax,%rsi)
+ 29fed68: 48 ff c6                     	incq	%rsi
+ 29fed6b: 48 89 73 10                  	movq	%rsi, 0x10(%rbx)
+ 29fed6f: 48 8d 74 24 20               	leaq	0x20(%rsp), %rsi
+ 29fed74: 48 89 df                     	movq	%rbx, %rdi
+ 29fed77: e8 b4 05 bc ff               	callq	0x25bf330 <.text+0x11a6030>
+ 29fed7c: 48 8b 73 10                  	movq	0x10(%rbx), %rsi
+ 29fed80: 48 39 33                     	cmpq	%rsi, (%rbx)
+ 29fed83: 74 68                        	je	0x29feded <.text+0x15e5aed>
+ 29fed85: 48 8b 43 08                  	movq	0x8(%rbx), %rax
+ 29fed89: c6 04 30 22                  	movb	$0x22, (%rax,%rsi)
+ 29fed8d: 48 ff c6                     	incq	%rsi
+ 29fed90: 48 89 73 10                  	movq	%rsi, 0x10(%rbx)
+ 29fed94: 31 c0                        	xorl	%eax, %eax
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 29fcd50: 48 81 ec 08 01 00 00         	subq	$0x108, %rsp            # imm = 0x108
+ 29fcd57: 48 8b 57 10                  	movq	0x10(%rdi), %rdx
+ 29fcd5b: 4c 8b 47 18                  	movq	0x18(%rdi), %r8
+ 29fcd5f: 48 8b 47 08                  	movq	0x8(%rdi), %rax
+ 29fcd63: 48 09 d0                     	orq	%rdx, %rax
+ 29fcd66: 4c 09 c0                     	orq	%r8, %rax
+ 29fcd69: 0f 84 dd 00 00 00            	je	0x29fce4c <.text+0x15e3b4c>
+ 29fcd6f: 48 8b 0f                     	movq	(%rdi), %rcx
+ 29fcd72: 48 8b 47 08                  	movq	0x8(%rdi), %rax
+ 29fcd76: 49 09 d0                     	orq	%rdx, %r8
+ 29fcd79: 0f 84 05 01 00 00            	je	0x29fce84 <.text+0x15e3b84>
+ 29fcd7f: 48 8b 57 10                  	movq	0x10(%rdi), %rdx
+ 29fcd83: 4c 8b 47 18                  	movq	0x18(%rdi), %r8
+ 29fcd87: 4c 0f bd c8                  	bsrq	%rax, %r9
+ 29fcd8b: 41 83 f1 3f                  	xorl	$0x3f, %r9d
+ 29fcd8f: 41 ba 7f 00 00 00            	movl	$0x7f, %r10d
+ 29fcd95: 4c 0f bd d1                  	bsrq	%rcx, %r10
+ 29fcd99: 41 83 f2 3f                  	xorl	$0x3f, %r10d
+ 29fcd9d: 41 83 c2 40                  	addl	$0x40, %r10d
+ 29fcda1: 48 85 c0                     	testq	%rax, %rax
+ 29fcda4: 45 0f 45 d1                  	cmovnel	%r9d, %r10d
+ 29fcda8: 41 83 ea 80                  	subl	$-0x80, %r10d
+ 29fcdac: 49 0f bd c0                  	bsrq	%r8, %rax
+ 29fcdb0: 83 f0 3f                     	xorl	$0x3f, %eax
+ 29fcdb3: 48 0f bd ca                  	bsrq	%rdx, %rcx
+ 29fcdb7: 83 f1 3f                     	xorl	$0x3f, %ecx
+ 29fcdba: 83 c9 40                     	orl	$0x40, %ecx
+ 29fcdbd: 4d 85 c0                     	testq	%r8, %r8
+ 29fcdc0: 0f 45 c8                     	cmovnel	%eax, %ecx
+ 29fcdc3: 4c 09 c2                     	orq	%r8, %rdx
+ 29fcdc6: 41 0f 44 ca                  	cmovel	%r10d, %ecx
+ 29fcdca: b8 03 01 00 00               	movl	$0x103, %eax            # imm = 0x103
+ 29fcdcf: 29 c8                        	subl	%ecx, %eax
+ 29fcdd1: c1 e8 02                     	shrl	$0x2, %eax
+ 29fcdd4: 48 c7 84 24 00 01 00 00 00 00 00 00  	movq	$0x0, 0x100(%rsp)
+ 29fcde0: 0f 84 e1 00 00 00            	je	0x29fcec7 <.text+0x15e3bc7>
+ 29fcde6: 48 8d 14 85 fc ff ff ff      	leaq	-0x4(,%rax,4), %rdx
+ 29fcdee: 48 ff c8                     	decq	%rax
+ 29fcdf1: 45 31 c9                     	xorl	%r9d, %r9d
+ 29fcdf4: 4c 8d 05 45 8f a5 fd         	leaq	-0x25a70bb(%rip), %r8   # 0x455d40
+ 29fcdfb: 0f 1f 44 00 00               	nopl	(%rax,%rax)
+ 29fce00: 48 89 c1                     	movq	%rax, %rcx
+ 29fce03: 48 c1 e9 04                  	shrq	$0x4, %rcx
+ 29fce07: 4c 8b 14 cf                  	movq	(%rdi,%rcx,8), %r10
+ 29fce0b: 89 d1                        	movl	%edx, %ecx
+ 29fce0d: 80 e1 3c                     	andb	$0x3c, %cl
+ 29fce10: 49 d3 ea                     	shrq	%cl, %r10
+ 29fce13: 41 83 e2 0f                  	andl	$0xf, %r10d
+ 29fce17: 43 0f b6 0c 02               	movzbl	(%r10,%r8), %ecx
+ 29fce1c: 42 88 0c 0c                  	movb	%cl, (%rsp,%r9)
+ 29fce20: 4c 8b 8c 24 00 01 00 00      	movq	0x100(%rsp), %r9
+ 29fce28: 49 83 f9 ff                  	cmpq	$-0x1, %r9
+ 29fce2c: 0f 84 bd 00 00 00            	je	0x29fceef <.text+0x15e3bef>
+ 29fce32: 49 ff c1                     	incq	%r9
+ 29fce35: 4c 89 8c 24 00 01 00 00      	movq	%r9, 0x100(%rsp)
+ 29fce3d: 48 83 c2 fc                  	addq	$-0x4, %rdx
+ 29fce41: 48 83 c0 ff                  	addq	$-0x1, %rax
+ 29fce45: 72 b9                        	jb	0x29fce00 <.text+0x15e3b00>
+ 29fce47: e9 7e 00 00 00               	jmp	0x29fceca <.text+0x15e3bca>
+ 29fce4c: 48 8b 07                     	movq	(%rdi), %rax
+ 29fce4f: 45 31 c9                     	xorl	%r9d, %r9d
+ 29fce52: 48 8d 0d e7 8e a5 fd         	leaq	-0x25a7119(%rip), %rcx  # 0x455d40
+ 29fce59: 0f 1f 80 00 00 00 00         	nopl	(%rax)
+ 29fce60: 89 c2                        	movl	%eax, %edx
+ 29fce62: 83 e2 0f                     	andl	$0xf, %edx
+ 29fce65: 48 c1 e8 04                  	shrq	$0x4, %rax
+ 29fce69: 0f b6 14 0a                  	movzbl	(%rdx,%rcx), %edx
+ 29fce6d: 42 88 54 0c 0f               	movb	%dl, 0xf(%rsp,%r9)
+ 29fce72: 49 ff c9                     	decq	%r9
+ 29fce75: 48 85 c0                     	testq	%rax, %rax
+ 29fce78: 75 e6                        	jne	0x29fce60 <.text+0x15e3b60>
+ 29fce7a: 4e 8d 04 0c                  	leaq	(%rsp,%r9), %r8
+ 29fce7e: 49 83 c0 10                  	addq	$0x10, %r8
+ 29fce82: eb 37                        	jmp	0x29fcebb <.text+0x15e3bbb>
+ 29fce84: 45 31 c9                     	xorl	%r9d, %r9d
+ 29fce87: 48 8d 15 b2 8e a5 fd         	leaq	-0x25a714e(%rip), %rdx  # 0x455d40
+ 29fce8e: 66 90                        	nop
+ 29fce90: 48 89 c7                     	movq	%rax, %rdi
+ 29fce93: 48 0f a4 cf 3c               	shldq	$0x3c, %rcx, %rdi
+ 29fce98: 48 c1 e8 04                  	shrq	$0x4, %rax
+ 29fce9c: 83 e1 0f                     	andl	$0xf, %ecx
+ 29fce9f: 0f b6 0c 11                  	movzbl	(%rcx,%rdx), %ecx
+ 29fcea3: 42 88 4c 0c 1f               	movb	%cl, 0x1f(%rsp,%r9)
+ 29fcea8: 49 ff c9                     	decq	%r9
+ 29fceab: 48 89 f9                     	movq	%rdi, %rcx
+ 29fceae: 48 09 c7                     	orq	%rax, %rdi
+ 29fceb1: 75 dd                        	jne	0x29fce90 <.text+0x15e3b90>
+ 29fceb3: 4e 8d 04 0c                  	leaq	(%rsp,%r9), %r8
+ 29fceb7: 49 83 c0 20                  	addq	$0x20, %r8
+ 29fcebb: 49 f7 d9                     	negq	%r9
+ 29fcebe: 48 8d 15 08 c2 a7 fd         	leaq	-0x2583df8(%rip), %rdx  # 0x4790cd
+ 29fcec5: eb 0d                        	jmp	0x29fced4 <.text+0x15e3bd4>
+ 29fcec7: 45 31 c9                     	xorl	%r9d, %r9d
+ 29fceca: 48 8d 15 0f 53 c0 fd         	leaq	-0x23facf1(%rip), %rdx  # 0x6021e0
+ 29fced1: 49 89 e0                     	movq	%rsp, %r8
+ 29fced4: b9 02 00 00 00               	movl	$0x2, %ecx
+ 29fced9: 48 89 f7                     	movq	%rsi, %rdi
+ 29fcedc: be 01 00 00 00               	movl	$0x1, %esi
+ 29fcee1: ff 15 19 2b ae 03            	callq	*0x3ae2b19(%rip)        # 0x64dfa00
+ 29fcee7: 48 81 c4 08 01 00 00         	addq	$0x108, %rsp            # imm = 0x108
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 16805dc: b9 20 00 00 60               	movl	$0x60000020, %ecx       # imm = 0x60000020
+ 16805e1: a8 01                        	testb	$0x1, %al
+ 16805e3: 74 0b                        	je	0x16805f0 <.text+0x2672f0>
+ 16805e5: 41 8b 4d 01                  	movl	0x1(%r13), %ecx
+ 16805e9: 49 83 c5 05                  	addq	$0x5, %r13
+ 16805ed: 4d 89 ec                     	movq	%r13, %r12
+ 16805f0: a8 02                        	testb	$0x2, %al
+ 16805f2: 75 19                        	jne	0x168060d <.text+0x26730d>
+ 16805f4: 31 d2                        	xorl	%edx, %edx
+ 16805f6: 4c 8b 7d d0                  	movq	-0x30(%rbp), %r15
+ 16805fa: a8 04                        	testb	$0x4, %al
+ 16805fc: 74 20                        	je	0x168061e <.text+0x26731e>
+ 16805fe: 41 0f b7 34 24               	movzwl	(%r12), %esi
+ 1680603: 49 83 c4 02                  	addq	$0x2, %r12
+ 1680607: a8 08                        	testb	$0x8, %al
+ 1680609: 75 19                        	jne	0x1680624 <.text+0x267324>
+ 168060b: eb 20                        	jmp	0x168062d <.text+0x26732d>
+ 168060d: 41 0f b7 14 24               	movzwl	(%r12), %edx
+ 1680612: 49 83 c4 02                  	addq	$0x2, %r12
+ 1680616: 4c 8b 7d d0                  	movq	-0x30(%rbp), %r15
+ 168061a: a8 04                        	testb	$0x4, %al
+ 168061c: 75 e0                        	jne	0x16805fe <.text+0x2672fe>
+ 168061e: 31 f6                        	xorl	%esi, %esi
+ 1680620: a8 08                        	testb	$0x8, %al
+ 1680622: 74 09                        	je	0x168062d <.text+0x26732d>
+ 1680624: 45 0f b7 3c 24               	movzwl	(%r12), %r15d
+ 1680629: 49 83 c4 02                  	addq	$0x2, %r12
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 167ea22: 41 f7 c7 00 00 80 00         	testl	$0x800000, %r15d        # imm = 0x800000
+ 167ea29: 4c 89 6d b0                  	movq	%r13, -0x50(%rbp)
+ 167ea2d: 75 59                        	jne	0x167ea88 <.text+0x265788>
+ 167ea2f: 31 f6                        	xorl	%esi, %esi
+ 167ea31: 45 0f b7 6c 24 14            	movzwl	0x14(%r12), %r13d
+ 167ea37: 4c 39 eb                     	cmpq	%r13, %rbx
+ 167ea3a: 0f 82 ef 02 00 00            	jb	0x167ed2f <.text+0x265a2f>
+ 167ea40: 49 8b 1c 24                  	movq	(%r12), %rbx
+ 167ea44: 4d 8b 7c 24 08               	movq	0x8(%r12), %r15
+ 167ea49: 48 89 f1                     	movq	%rsi, %rcx
+ 167ea4c: 48 89 df                     	movq	%rbx, %rdi
+ 167ea4f: 4c 89 fe                     	movq	%r15, %rsi
+ 167ea52: 44 89 c2                     	movl	%r8d, %edx
+ 167ea55: 4c 8b 45 b0                  	movq	-0x50(%rbp), %r8
+ 167ea59: e8 02 78 00 00               	callq	0x1686260 <.text+0x26cf60>
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+00000000064dfa00  0000000000000008 R_X86_64_RELATIVE                         167e9d0

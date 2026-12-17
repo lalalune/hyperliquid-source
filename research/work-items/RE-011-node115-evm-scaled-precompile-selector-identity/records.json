@@ -1,0 +1,236 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-node115-evm-scaled-precompile-selector-identity",
+ "task": "RE-011",
+ "component": "evm",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "build": {
+  "toolchain": "+1.95.0",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+   "--edition=2021",
+   "--crate-type=lib",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=1"
+  ],
+  "sources": [
+   {
+    "path": "src/node115-evm-scaled-precompile-selector/lib.rs",
+    "crate_name": "node115_evm_scaled_precompile_selector"
+   }
+  ],
+  "source_sha256": {
+   "src/node115-evm-scaled-precompile-selector/lib.rs": "beca021b73d191a160495b7b1a50a8e4d8add7d9049a8588e34b636648743e6f"
+  }
+ },
+ "bodies": {
+  "path": "bodies.bin",
+  "sha256": "9bcd8b718d61a03c3fffa645ec2af6815a0931958f48b3cb55fece21d5673e47",
+  "bytes": 241
+ },
+ "summary": {
+  "windows": 1,
+  "target_bytes": 241,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 213,
+  "relocation_bytes": 28
+ },
+ "records": [
+  {
+   "id": "node115-evm-scaled-precompile-selector-46a0eb0",
+   "component": "evm",
+   "label": "evm HyperEVM scaled standard-precompile selector (0x46a0eb0)",
+   "symbol": "_ZN38node115_evm_scaled_precompile_selector17scaled_precompile17hde9f87ddee92c0dcE",
+   "start": 74059440,
+   "end": 74059681,
+   "start_va": "0x46a0eb0",
+   "end_va": "0x46a0fa1",
+   "target_body_sha256": "23294ab3cb1b31189735744d740be1588afe4f634aa928e0ec02d10749c69ca6",
+   "source_offset": 0,
+   "source_length": 241,
+   "source_body_sha256": "9bcd8b718d61a03c3fffa645ec2af6815a0931958f48b3cb55fece21d5673e47",
+   "status": "relocation-qualified",
+   "bytes": 241,
+   "raw_equal_bytes": 213,
+   "relocation_bytes": 28,
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 132,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 164,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 196,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 212,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 228,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "data_checks": [
+    {
+     "va": "0x6492f30",
+     "bytes": 24,
+     "sha256": "1a6da6c5a32342a6c53c42895c2a9f3dd999c301ffd854990ef59f22077ebb04",
+     "what": "record 0 address 0x..01 and padding"
+    },
+    {
+     "va": "0x6492f50",
+     "bytes": 8,
+     "sha256": "f13ee6ed54ea2aae9fc49a9faeb5da6e8ddef0e12ed5d30d35a624ae813e0485",
+     "what": "record 0 divisor 5"
+    },
+    {
+     "va": "0x6492f58",
+     "bytes": 24,
+     "sha256": "b842a17010856dd24b72a32a94fa7d2ae83b79a5f7dceab6e71d473aeb13f19f",
+     "what": "record 1 address 0x..05 and padding"
+    },
+    {
+     "va": "0x6492f78",
+     "bytes": 8,
+     "sha256": "a111f275cc2e7588000001d300a31e76336d15b9d314cd1a1d8f3d3556975eed",
+     "what": "record 1 divisor 10"
+    },
+    {
+     "va": "0x6492f80",
+     "bytes": 24,
+     "sha256": "93ae914908fabee64fecada076eea559f8ca2915c1d1883cd3ccff9e19b4f984",
+     "what": "record 2 address 0x..06 and padding"
+    },
+    {
+     "va": "0x6492fa0",
+     "bytes": 8,
+     "sha256": "a111f275cc2e7588000001d300a31e76336d15b9d314cd1a1d8f3d3556975eed",
+     "what": "record 2 divisor 10"
+    },
+    {
+     "va": "0x6492fa8",
+     "bytes": 24,
+     "sha256": "14aeab43b2f4238c2886605b36fed9899721ead49c6044760ac105e76bb2808b",
+     "what": "record 3 address 0x..07 and padding"
+    },
+    {
+     "va": "0x6492fc8",
+     "bytes": 8,
+     "sha256": "a111f275cc2e7588000001d300a31e76336d15b9d314cd1a1d8f3d3556975eed",
+     "what": "record 3 divisor 10"
+    },
+    {
+     "va": "0x6492fd0",
+     "bytes": 24,
+     "sha256": "941329d51d91e9102baa4f9c6a45efc15998cf9806aa49de3f48b304934be219",
+     "what": "record 4 address 0x..08 and padding"
+    },
+    {
+     "va": "0x6492ff0",
+     "bytes": 8,
+     "sha256": "a111f275cc2e7588000001d300a31e76336d15b9d314cd1a1d8f3d3556975eed",
+     "what": "record 4 divisor 10"
+    },
+    {
+     "va": "0x6492ff8",
+     "bytes": 24,
+     "sha256": "92ae3bd327b68544ea9bb03ac02dc0a287c7c562a5942b24a43a99af79db9d82",
+     "what": "record 5 address 0x..09 and padding"
+    },
+    {
+     "va": "0x6493018",
+     "bytes": 8,
+     "sha256": "a111f275cc2e7588000001d300a31e76336d15b9d314cd1a1d8f3d3556975eed",
+     "what": "record 5 divisor 10"
+    },
+    {
+     "va": "0x6493020",
+     "bytes": 24,
+     "sha256": "f00b700e9cbf1173bc1cc5af10c98544fa25e6a442a6edc08717c81e3ae01f22",
+     "what": "record 6 address 0x..0a and padding"
+    },
+    {
+     "va": "0x6493040",
+     "bytes": 8,
+     "sha256": "552a4a6608d384327b0410f4da0f5da26e1e983f02e8d6ca1e115cd89bef0829",
+     "what": "record 6 divisor 40"
+    },
+    {
+     "rip_at": 132,
+     "va": "0x6492f30",
+     "what": "lea rcx for address suffix 0x01 names record 0"
+    },
+    {
+     "rip_at": 148,
+     "va": "0x6492f58",
+     "what": "lea rcx for address suffix 0x05 names record 1"
+    },
+    {
+     "rip_at": 164,
+     "va": "0x6492f80",
+     "what": "lea rcx for address suffix 0x06 names record 2"
+    },
+    {
+     "rip_at": 180,
+     "va": "0x6492fa8",
+     "what": "lea rcx for address suffix 0x07 names record 3"
+    },
+    {
+     "rip_at": 196,
+     "va": "0x6492fd0",
+     "what": "lea rcx for address suffix 0x08 names record 4"
+    },
+    {
+     "rip_at": 212,
+     "va": "0x6492ff8",
+     "what": "lea rcx for address suffix 0x09 names record 5"
+    },
+    {
+     "rip_at": 228,
+     "va": "0x6493020",
+     "what": "lea rcx for address suffix 0x0a names record 6"
+    }
+   ]
+  }
+ ]
+}

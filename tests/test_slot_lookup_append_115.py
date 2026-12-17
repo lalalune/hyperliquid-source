@@ -164,6 +164,43 @@ class TestMaskAndGuards(unittest.TestCase):
         outcome, _, _ = run_case(slot, element, acc=acc)
         self.assertEqual(outcome, "leaf")
 
+    def test_mode_count_flag_read_at_native_width(self):
+        # mode/count fields are qwords, the element flag a byte:
+        # 2**64 mode reads as 0 (chain arm) and flag 256 as byte 0,
+        # so the leaf is a no-op.
+        slot = make_slot(mode1=1 << 64, chain1=[9])
+        element = make_element(key=9, lo=30, hi=100, flag=1)
+        element["flag"] = 256
+        acc = make_accumulator([make_group()])
+        outcome, acc, _ = run_case(slot, element, acc=acc)
+        self.assertEqual(outcome, "leaf")
+        self.assertEqual((acc["fb0"], acc["fb8"], acc["fc0"]), (0, 0, 0))
+        # count1 2**64 + 4 buckets like count 4; a stage-3 record
+        # key 2**64 + 9 reads as 9.
+        slot = make_slot(mode1=1, count1=(1 << 64) + 4, table1={1: [9]})
+        element = make_element(key=9, lo=0, hi=7, flag=1)
+        outcome, _, _ = run_case(slot, element)
+        self.assertEqual(outcome, "leaf")
+        other = make_element(key=9)
+        slot = make_slot(mode1=0, chain1=[], mode2=0,
+                         list2=[{"key": (1 << 64) + 9, "owner": other}])
+        element = make_element(key=9, lo=0, hi=7, flag=1)
+        outcome, _, _ = run_case(slot, element)
+        self.assertEqual(outcome, "leaf")
+
+    def test_bool_float_operands_refused(self):
+        # Bool/float qword and flag operands raise SlotLookupError
+        # instead of aliasing through the masks.
+        with self.assertRaises(SlotLookupError):
+            make_element(flag=True)
+        with self.assertRaises(SlotLookupError):
+            make_slot(mode1=1.0)
+        slot = make_slot(mode1=0, chain1=[9])
+        element = make_element(key=9, flag=1)
+        element["flag"] = "1"
+        with self.assertRaises(SlotLookupError):
+            run_case(slot, element)
+
     def test_zero_count_traps(self):
         slot = make_slot(mode1=1, count1=0, table1={})
         with self.assertRaises(SlotLookupError):
@@ -181,6 +218,65 @@ class TestMaskAndGuards(unittest.TestCase):
             slot_lookup([slot], acc, element, -1)
         with self.assertRaises(SlotLookupError):
             slot_lookup([slot], acc, element, 1)
+
+
+class TestLazyAndExactFields(unittest.TestCase):
+    def test_append_leaves_unread_fields_unread(self):
+        slot = make_slot(mode1=0, chain1=[], mode2=0, list2=[])
+        element = {"key": 9, "ref": 0}
+        group = make_group(cap=2)
+        acc = {"groups": [group]}
+        outcome = slot_lookup([slot], acc, element, 0)
+        self.assertEqual(outcome, "append")
+        self.assertEqual(group["items"], [element])
+        self.assertEqual(element["ref"], 1)
+
+    def test_leaf_flag_clear_leaves_unread_fields_unread(self):
+        slot = make_slot(mode1=0, chain1=[9])
+        element = {"key": 9, "flag": 0}
+        outcome = slot_lookup([slot], {}, element, 0)
+        self.assertEqual(outcome, "leaf")
+
+    def test_leaf_fields_read_exactly_without_partial_mutation(self):
+        slot = make_slot(mode1=0, chain1=[9])
+        element = make_element(key=9, lo=30, hi=(1 << 64) + 100, flag=1)
+        acc = make_accumulator([make_group()])
+        acc["fb0"], acc["fb8"], acc["fc0"] = 1000, 500, 10
+        outcome, acc, _ = run_case(slot, element, acc=acc)
+        self.assertEqual(outcome, "leaf")
+        self.assertEqual((acc["fb0"], acc["fb8"], acc["fc0"]),
+                         (1070, 400, 9))
+        element = make_element(key=9, lo=30, hi=100, flag=1)
+        element["hi"] = True
+        acc = make_accumulator([make_group()])
+        acc["fb0"], acc["fb8"], acc["fc0"] = 1000, 500, 10
+        with self.assertRaises(SlotLookupError):
+            run_case(slot, element, acc=acc)
+        self.assertEqual((acc["fb0"], acc["fb8"], acc["fc0"]),
+                         (1000, 500, 10))
+
+    def test_bool_key_index_ref_and_cap_refused(self):
+        slot = make_slot(mode1=0, chain1=[1])
+        element = make_element(key=1, flag=0)
+        element["key"] = True
+        with self.assertRaises(SlotLookupError):
+            run_case(slot, element)
+        slot = make_slot(mode1=0, chain1=[], mode2=0, list2=[])
+        element = make_element(key=9, ref=0)
+        acc = make_accumulator([make_group(cap=2), make_group(cap=2)])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot, slot], acc, element, True)
+        element = make_element(key=9, ref=0)
+        element["ref"] = True
+        group = make_group(cap=2)
+        with self.assertRaises(SlotLookupError):
+            run_case(slot, element, groups=[group])
+        self.assertEqual(group["items"], [])
+        element = make_element(key=9, ref=0)
+        group = {"items": [], "cap": True}
+        with self.assertRaises(SlotLookupError):
+            run_case(slot, element, groups=[group])
+        self.assertEqual(group["items"], [])
 
 
 if __name__ == "__main__":

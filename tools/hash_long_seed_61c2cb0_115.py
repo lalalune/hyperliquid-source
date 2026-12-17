@@ -162,11 +162,48 @@ ACC_INIT_SOURCES = [0x455960, 0x455968, 0x455950, 0x455958,
                     0x453A30, 0x453A38, 0x4525E0, 0x4525E8]
 
 MERGE_SECRET_OFFSET = 11
+
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return value
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B")
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
+def _acc_words(acc):
+    words = [_exact(w, "accumulator") for w in acc]
+    if len(words) != 8:
+        raise ValueError("accumulator must hold 8 qwords")
+    return words
+
+
+def _secret_words(secret):
+    words = [_exact(w, "secret qword") for w in secret]
+    if len(words) != 24:
+        raise ValueError("secret must hold 24 qwords")
+    return words
+
 LAST_STRIPE_SECRET_OFFSET = 121
 SCRAMBLE_SECRET_OFFSET = 128
 
 
 def _rd64(mem, addr):
+    mem = _bytes_like(mem, "memory")
+    addr = _exact(addr, "address")
+    if addr + 8 > len(mem):
+        raise ValueError("qword read out of range")
     return int.from_bytes(mem[addr:addr + 8], "little")
 
 
@@ -175,6 +212,7 @@ def custom_secret(seed):
     list of 24 qwords: even qwords are the default secret
     plus the seed, odd qwords are the default secret minus
     the seed (all mod 2^64)."""
+    seed = _exact(seed, "seed")
     out = []
     for i, word in enumerate(DEFAULT_SECRET):
         if i % 2 == 0:
@@ -186,7 +224,8 @@ def custom_secret(seed):
 
 def secret_bytes(secret):
     """Serialise a 24-qword secret to its 192 bytes."""
-    return b"".join(word.to_bytes(8, "little") for word in secret)
+    return b"".join(word.to_bytes(8, "little")
+                    for word in _secret_words(secret))
 
 
 def _secret64(secret, byte_offset):
@@ -196,7 +235,11 @@ def _secret64(secret, byte_offset):
     byte offset 121, which is not qword-aligned: the body
     loads those secret bytes with movdqu straight from the
     stack secret, so the model reads bytes too."""
+    if type(byte_offset) is not int or byte_offset < 0:
+        raise ValueError("secret offset must be an exact offset")
     raw = secret_bytes(secret)
+    if byte_offset + 8 > len(raw):
+        raise ValueError("secret read out of range")
     return int.from_bytes(raw[byte_offset:byte_offset + 8], "little")
 
 
@@ -204,6 +247,23 @@ def accumulate_512(acc, mem, data_addr, secret, secret_byte_offset):
     """One 64-byte stripe: the accumulate step quoted in
     the module docstring, applied in place to the 8-qword
     accumulator list `acc`."""
+    # Validate acc/secret/address and every stripe bound before
+    # mutating acc in place: the secret window (offset + 64 of
+    # the 192-byte secret) and the 64-byte data stripe in mem.
+    if type(acc) is not list:
+        raise ValueError("accumulator must be a mutable list")
+    words = _acc_words(acc)
+    _secret_words(secret)
+    data_addr = _exact(data_addr, "data address")
+    if type(secret_byte_offset) is not int or secret_byte_offset < 0 \
+            or secret_byte_offset + 64 > 192:
+        raise ValueError("secret offset must be an exact offset "
+                         "with its 64-byte window in the secret")
+    mem = _bytes_like(mem, "memory")
+    if data_addr + 64 > len(mem):
+        raise ValueError("data stripe out of range")
+    for i in range(8):
+        acc[i] = words[i]
     for j in range(4):
         o = secret_byte_offset + 16 * j
         for k in range(2):
@@ -219,6 +279,12 @@ def scramble_acc(acc, secret):
     the custom secret's last 64 bytes and with its own
     value shifted right by 47, then multiply by
     PRIME32_1 (mod 2^64)."""
+    if type(acc) is not list:
+        raise ValueError("accumulator must be a mutable list")
+    words = _acc_words(acc)
+    _secret_words(secret)
+    for i in range(8):
+        acc[i] = words[i]
     for i in range(8):
         x = acc[i] ^ _secret64(secret, SCRAMBLE_SECRET_OFFSET + 8 * i)
         x ^= acc[i] >> 47
@@ -226,7 +292,7 @@ def scramble_acc(acc, secret):
 
 
 def _fold64(a, b):
-    product = a * b
+    product = _exact(a, "fold operand") * _exact(b, "fold operand")
     return ((product & MASK64) ^ (product >> 64)) & MASK64
 
 
@@ -237,7 +303,11 @@ def merge_accs(acc, secret_window, start):
     secret + 11), sum onto `start`, and avalanche. This is
     the contract function shared with the differential; the
     callee's own body is not claimed by the packet."""
-    result = start & MASK64
+    acc = _acc_words(acc)
+    secret_window = _bytes_like(secret_window, "secret window")
+    if len(secret_window) != 64:
+        raise ValueError("secret window must hold exactly 64 bytes")
+    result = _exact(start, "start")
     for i in range(4):
         lo = int.from_bytes(secret_window[16 * i:16 * i + 8], "little")
         hi = int.from_bytes(secret_window[16 * i + 8:16 * i + 16],
@@ -266,9 +336,20 @@ def hash_long_seed(mem, data, length, seed, env):
     custom secret and start = length * PRIME64_1 mod 2^64;
     its return value is returned.
     """
-    seed &= MASK64
+    seed = _exact(seed, "seed")
+    data = _exact(data, "data address")
+    # length is a size_t: a negative spelling wraps to the qword
+    # length, and the delegate arm sees that wrapped length
+    # unchanged (the contract boundary is the qword value).
+    length = _exact(length, "length")
     if seed == 0:
         return env.delegate(data, length)
+    # The accumulate arm reads [data, data+length); refuse a
+    # stripe range outside mem before any block runs (a wrapped
+    # negative length refuses here instead of looping).
+    mem = _bytes_like(mem, "memory")
+    if length and data + length > len(mem):
+        raise ValueError("input range out of range")
     secret = custom_secret(seed)
     acc = list(ACC_INIT)
     nb_blocks = length >> 10

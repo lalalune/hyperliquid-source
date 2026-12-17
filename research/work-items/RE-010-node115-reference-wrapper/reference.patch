@@ -1,0 +1,68 @@
+--- a/main.rs
++++ b/main.rs
+@@ -216,6 +216,9 @@
+ // The expression selecting the keys is evaluated only after both prior-key tests.
+ macro_rules! admit {
+     ($ex:ident,$user:ident,$select:expr) => {
++        admit!($ex, $user, $select, ActionResultWrap);
++    };
++    ($ex:ident,$user:ident,$select:expr,$result:ident) => {
+         let mut effective;
+         if let Some(ov) = alias_override($ex, $user) {
+             effective = ov;
+@@ -227,14 +230,14 @@
+             }
+         }
+         if $ex.prior_keys.contains($user) || $ex.prior_keys.contains(&effective) {
+-            return ActionResultWrap::Err(ActionError::PriorKey);
++            return $result::Err(ActionError::PriorKey);
+         }
+         let aux = $select;
+         if let Err(e) = check1($ex, &effective, &aux) {
+-            return ActionResultWrap::Err(e);
++            return $result::Err(e);
+         }
+         if let Err(e) = check2($ex, effective, aux, 0) {
+-            return ActionResultWrap::Err(e);
++            return $result::Err(e);
+         }
+     };
+ }
+@@ -724,13 +727,21 @@
+     }
+ }
+ 
+-#[inline(never)]
+-pub fn e2b_reference(ex: &mut Exchange, user: &User, act: &Act) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    match (|| Ok::<_, ActionError>(reference(ex, *user, act)?))() {
+-        Ok(value) => ActionResultWrap::A12(value),
+-        Err(e) => ActionResultWrap::Err(e),
+-    }
++// The other discriminants reserve layout only. The live success here
++// carries the three vector words returned by the reference update.
++#[repr(u8)]
++pub enum Success {
++    A0, A1, A2, A3, A4, A5, A6, A7, A8, A9,
++    A10(bool), A11([u128; 7]), Reference(Vec<u64>), A13, Unit,
++}
++
++#[inline(never)]
++pub fn e2b_reference(ex: &mut Exchange, user: &User, act: &Act) -> Result<Success, ActionError> {
++    admit!(ex, user, AuxSet::new(), Result);
++    (|| {
++        let value = reference(ex, *user, act)?;
++        Ok(Success::Reference(value))
++    })()
+ }
+ 
+ #[inline(never)]
+@@ -798,7 +809,7 @@
+             epoch: 0,
+         }),
+     ));
+-    black_box(e2b_reference(&mut ex, &u, black_box(&act)));
++    let _ = black_box(e2b_reference(&mut ex, &u, black_box(&act)));
+     black_box(e2b_status(&mut ex, &u, black_box(&[1; 21])));
+ 
+     black_box(e2b_link(

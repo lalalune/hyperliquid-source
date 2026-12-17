@@ -1,0 +1,230 @@
+Offline checks. Dependency warning summaries retained, verbose warning bodies omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (GCC) 16.2.1 20260810
+c++ (GCC) 16.2.1 20260810
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/libsnappy.a
+bash research/work-items/RE-009-node115-pinned-block-value/check.sh work/storage115/j
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests lib.rs (work/storage115/j/debug/deps/node115_archive_block-c4a5f0b68c0563f3)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/storage115/j/debug/deps/admission-1668de46f6437353)
+running 6 tests
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/envelope.rs (work/storage115/j/debug/deps/envelope-c11ea4926484f423)
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payload.rs (work/storage115/j/debug/deps/payload-c96f739faea12846)
+running 8 tests
+test receipt_positions_required_and_type_checked ... ok
+test legacy_map_alias_and_missing_price ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests node115_archive_block
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running unittests lib.rs (work/storage115/j/release/deps/node115_archive_block-a3104d773dd4f79b)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/storage115/j/release/deps/admission-94e61373d47bd400)
+running 6 tests
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test x86_64_row_strides ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/envelope.rs (work/storage115/j/release/deps/envelope-f6ab9fb60e44229d)
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payload.rs (work/storage115/j/release/deps/payload-d068d9cafc67a678)
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test legacy_map_alias_and_missing_price ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test receipt_positions_required_and_type_checked ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_archive_block
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+28 complete FDEs, 286 mutations and 9 slot redirects rejected
+0x41d5d90 checked block 893 828 None
+0x176cc20 wire conversion 792 605 None
+0x1427910 header RLP 1380 1380 1344
+0x2dabca0 input map 507 471 None
+0x24d42d0 input ring shrink 327 327 301
+0x2489020 input guard 128 128 120
+0x26ce820 input small sort 557 557 549
+0x2da77c0 address map 520 469 None
+0x24d2dd0 address ring shrink 327 327 301
+0x24888d0 address guard 128 128 120
+0x2698f40 typed point 337 394 None
+0x2698000 typed scan 1522 1484 None
+0x231bc30 row projection 514 514 350
+0x28262a0 pair iterator drop 194 194 170
+0x2304b90 projected buffer drop 190 190 170
+8 entry mutations and 43 masked redirects rejected
+CARGO_HOME/registry/cache/index.crates.io-1949cf8c6b5b557f/librocksdb-sys-0.11.0+8.1.1.crate: OK
+x86_64-linux-gnu-g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+7908f0307c6e4d7b8ddee6e897d9ddadeeef623e5f8ec06e54d90d0162754496  rocksdb/db/c.cc
+Absent pin, stored empty value and binary pin after options release and deletion passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2698f40 337 394 excluded
+0x2a0d810 576 576 (513, 'raw equal, all byte changes rejected')
+0x29edc80 93 93 (81, 'raw equal, all byte changes rejected')
+0x5d35050 30 30 (30, 'raw equal, all byte changes rejected')
+b57b0252fe1fed73622da78b401a7ed32e869f6194b43e4ba3b8818fbc62bdbc  work/storage115/j/release/archive-admission
+44a3b01df8559ebe90f6497e76570742b2e0e0202897eb6bf1ae72f89caf0c99  work/storage115/j/check-pins
+de08174d98f6113db8aedab7d7d75e8a74256557012fb8dfc8a99463d64956f5  work/storage115/j/pin-c.o
+bash research/work-items/RE-009-node115-pinned-block-value/check.sh work/storage115/k
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests lib.rs (work/storage115/k/debug/deps/node115_archive_block-c4a5f0b68c0563f3)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/storage115/k/debug/deps/admission-1668de46f6437353)
+running 6 tests
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/envelope.rs (work/storage115/k/debug/deps/envelope-c11ea4926484f423)
+running 4 tests
+test positional_fields_require_the_nil_slot ... ok
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payload.rs (work/storage115/k/debug/deps/payload-c96f739faea12846)
+running 8 tests
+test hash_before_header_and_withdrawal_slot ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test legacy_map_alias_and_missing_price ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test receipt_positions_required_and_type_checked ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests node115_archive_block
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running unittests lib.rs (work/storage115/k/release/deps/node115_archive_block-a3104d773dd4f79b)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/storage115/k/release/deps/admission-94e61373d47bd400)
+running 6 tests
+test map_sort_duplicates_and_two_storage_modes ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test x86_64_row_strides ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/envelope.rs (work/storage115/k/release/deps/envelope-f6ab9fb60e44229d)
+running 4 tests
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payload.rs (work/storage115/k/release/deps/payload-d068d9cafc67a678)
+running 8 tests
+test five_transaction_layouts_and_quantity_widths ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test legacy_map_alias_and_missing_price ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_archive_block
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.11s
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+28 complete FDEs, 286 mutations and 9 slot redirects rejected
+0x41d5d90 checked block 893 828 None
+0x176cc20 wire conversion 792 605 None
+0x1427910 header RLP 1380 1380 1344
+0x2dabca0 input map 507 471 None
+0x24d42d0 input ring shrink 327 327 301
+0x2489020 input guard 128 128 120
+0x26ce820 input small sort 557 557 549
+0x2da77c0 address map 520 469 None
+0x24d2dd0 address ring shrink 327 327 301
+0x24888d0 address guard 128 128 120
+0x2698f40 typed point 337 394 None
+0x2698000 typed scan 1522 1484 None
+0x231bc30 row projection 514 514 350
+0x28262a0 pair iterator drop 194 194 170
+0x2304b90 projected buffer drop 190 190 170
+8 entry mutations and 43 masked redirects rejected
+CARGO_HOME/registry/cache/index.crates.io-1949cf8c6b5b557f/librocksdb-sys-0.11.0+8.1.1.crate: OK
+x86_64-linux-gnu-g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+7908f0307c6e4d7b8ddee6e897d9ddadeeef623e5f8ec06e54d90d0162754496  rocksdb/db/c.cc
+Absent pin, stored empty value and binary pin after options release and deletion passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2698f40 337 394 excluded
+0x2a0d810 576 576 (513, 'raw equal, all byte changes rejected')
+0x29edc80 93 93 (81, 'raw equal, all byte changes rejected')
+0x5d35050 30 30 (30, 'raw equal, all byte changes rejected')
+b57b0252fe1fed73622da78b401a7ed32e869f6194b43e4ba3b8818fbc62bdbc  work/storage115/k/release/archive-admission
+44a3b01df8559ebe90f6497e76570742b2e0e0202897eb6bf1ae72f89caf0c99  work/storage115/k/check-pins
+de08174d98f6113db8aedab7d7d75e8a74256557012fb8dfc8a99463d64956f5  work/storage115/k/pin-c.o

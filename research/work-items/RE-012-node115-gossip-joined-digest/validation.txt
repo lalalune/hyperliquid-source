@@ -1,0 +1,317 @@
+RE-012-node115-gossip-joined-digest
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b414c2a3ef66acfc6b6612064b166e121008fe78e78235b7bd3f3b68d1c5b311  src/node-runtime/Cargo.lock
+25194b1dd107b8c39406a68eea3aceaf582540b64a8cda1d5d4053e70e9e32ed  src/node-runtime/src/connections/startup.rs
+a19926952494a69de451819055f26768241ce775e9ba0eda862d6fb9b97649c6  src/node-runtime/src/error.rs
+e1c87e58295d7c4326db48c735dd7b09f5b6b7392e92ad11b98b70e0c3566959  src/hl-node/tests/gossip_checkpoint.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Capstone 5.0.7
+GNU ld (GNU Binutils) 2.47
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 30s
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+bash research/work-items/RE-012-node115-gossip-joined-digest/link.sh work/runtime-gossip-115
+880 work/runtime-gossip-115/join11/recheck.txt
+824 work/runtime-gossip-115/join11/probe.txt
+880 work/runtime-gossip-115/join12/recheck.txt
+824 work/runtime-gossip-115/join12/probe.txt
+bash research/work-items/RE-012-node115-gossip-joined-digest/checkpoint.sh work/runtime-gossip-115
+
+running 4 tests
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 4 tests
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B tools/l1_hash_input_115.py --check
+l1_calls=2 helper_calls=7
+python3 -B research/work-items/RE-012-node115-gossip-joined-digest/joined.py work/runtime-gossip-115
+work/runtime-gossip-115/join11 312 worker schedules, 512 format cases, 880 admission cases agree
+work/runtime-gossip-115/join12 312 worker schedules, 512 format cases, 880 admission cases agree
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 17, 'instructions': 1653, 'bindings': 65, 'slots': 12, 'imports': 4}
+{'0x2ad9e74': 312, '0x4d991df': 288, '0x56468fd': 296, '0x56469f3': 288, '0x5646a09': 280, '0x5646bb7': 272, '0x5646cad': 264, '0x2ad9fdd': 296, '0x2ada3da': 288}
+python3 -B research/work-items/RE-012-node115-joined-state-provenance/verify.py --target artifacts/node/115/hl-node
+ModuleNotFoundError: No module named 'elftools'
+Rerun with local pyelftools on PYTHONPATH
+PASS: rejected 6 changed instruction encodings
+PASS: 365 instructions verified against the pinned artifact
+python3 -B research/work-items/RE-009-node115-abci-blake3-root/verify.py --self-test
+RE-009-node115-abci-blake3-root verified: 8/8 BLAKE3 IV words, 5 FDEs, 15 anchors, 8 reloc slots, 5 finalize JT arms, 5/5 negative controls rejected.
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+error: doctest failed, to rerun pass `--doc`
+Rerun with RUSTDOC=$(rustup which --toolchain 1.95.0 rustdoc)
+test connections::evm_kvs::tests::send_failure_stops_before_another_scan_or_done ... ok
+test connections::evm_kvs::tests::receive_total_includes_both_lengths_and_descriptors_before_submission ... ok
+test connections::evm_kvs::tests::initial_iterator_result_can_be_eof_error_or_mismatch ... ok
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test connections::evm_kvs::tests::size_saturates_and_diagnostics_precede_both_rejections ... ok
+test connections::evm_kvs::tests::cumulative_miss_rescans_inclusively_and_empty_key_is_a_real_cursor ... ok
+test connections::evm_kvs::tests::iterator_and_oversize_errors_discard_prefix_even_at_full_budget ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test abci_window_uses_utc_ten_minute_buckets_and_private_ipv4_exemption ... ok
+test rejection_tags_select_exact_diagnostics ... ok
+test admission_order_prevents_charging_rejected_requests ... ok
+test reserved_addresses_bypass_capacity_and_are_excluded_when_recounting ... ok
+test admission_clips_but_preserves_the_file_value ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test failed_submission_stops_before_the_next_frame ... ok
+test snapshot_submits_ordered_batches_then_yields_the_same_stream ... ok
+test compressed_size_is_checked_before_processing_the_block ... ok
+test an_empty_batch_is_an_error_even_if_done_follows ... ok
+test corrupt_or_incomplete_next_frame_leaves_only_the_prior_batch_submitted ... ok
+test wire_limit_applies_before_reading_payload_and_accepts_equality ... ok
+test decoded_length_budget_is_independent_of_the_wire_and_sender_limits ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test file_routes_and_retries_use_real_decoders ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test map_sequence_and_binary_project_the_same_fields ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test empty_scan_ends_immediately_and_scan_error_sends_no_partial_page ... ok
+test evm_pages_and_done_follow_the_greeting_on_the_admitted_stream ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test admission_precedes_span_then_cache_and_bounds ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test timeout_link_and_successor_are_independent ... ok
+test response_caps_and_request_wire_limit ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_unsigned_saturation_edges_and_rejection_order ... ok
+test one_ip_exception_uses_input_length_before_deduplication ... ok
+test every_address_is_polled_and_only_successful_duplicates_replace ... ok
+test root_deadline_uses_rewrite_result_and_accepts_exact_equality ... ok
+test past_freeze_is_rejected_before_the_age_check - should panic ... ok
+test remote_hardfork_selects_window_lexicographically_and_consensus_max_is_independent ... ok
+test saturated_version_still_rewrites_round_and_empty_roots_do_not_select_validators ... ok
+test validators_ignore_age_and_retry_with_the_same_peers_and_a_fresh_map ... ok
+test replacing_a_peer_at_and_above_the_tree_threshold_preserves_other_statuses ... ok
+test raw_loopback_status_missing_wrong_variant_and_malformed_option ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test node_port_exact_mapping_and_compression_exemption ... ok
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test cli_parsing_and_node115_validators ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test first_flag_alone_charges_the_state_budget ... ok
+test checked_stream_reads_before_quorum_and_only_state_needs_quorum ... ok
+test errors_preserve_field_names_and_decode_order ... ok
+test four_prefixes_and_the_u32_tag_budget ... ok
+test two_claims_use_one_peer_row_and_last_release_removes_it ... ok
+test no_registry_still_requires_a_well_formed_greeting ... ok
+test restricted_listener_resolves_both_roles_after_verification ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint
+error[E0583]: file not found for module `order_batch`
+error[E0599]: no method named `order_batch` found for mutable reference `&mut selection::Admission<'_>` in the current scope
+Rerun after referenced order_batch source appeared
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test e2e_phase5_full_closure_runtime_integration ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: 4886 != 4881
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: 4886 != 4911
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+FAIL: test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party)
+AssertionError: Tuples differ: (63058, 24347611) != (63072, 24355651)
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+test_all_21_node_runtime_source_paths (test_node_runtime_115.TestNodeRuntime115.test_all_21_node_runtime_source_paths) ... ok
+test_all_7_node_port_jump_table_arms_and_ports (test_node_runtime_115.TestNodeRuntime115.test_all_7_node_port_jump_table_arms_and_ports) ... ok
+test_artifact_digest_pinned (test_node_runtime_115.TestNodeRuntime115.test_artifact_digest_pinned) ... ok
+test_packet_manifest_valid (test_node_runtime_115.TestNodeRuntime115.test_packet_manifest_valid) ... ok
+test_rodata_cli_config_and_build_stamp_anchors (test_node_runtime_115.TestNodeRuntime115.test_rodata_cli_config_and_build_stamp_anchors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.095s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+test_manifest_integrity (test_node_runtime_closure_115.TestNodeRuntimeClosure115.test_manifest_integrity) ... ok
+test_verify_self_test (test_node_runtime_closure_115.TestNodeRuntimeClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.176s
+
+OK
+python3 -B -m unittest discover -s tests -p test_transport_runtime_logic_wave2_byte_matches_115.py -v
+test_records_schema_and_manifest (test_transport_runtime_logic_wave2_byte_matches_115.TestTransportRuntimeLogicWave2ByteMatches115.test_records_schema_and_manifest) ... ok
+test_verify_script_and_negative_controls (test_transport_runtime_logic_wave2_byte_matches_115.TestTransportRuntimeLogicWave2ByteMatches115.test_verify_script_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.263s
+
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: 4886 != 4911
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+FAIL: test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party)
+AssertionError: Tuples differ: (63058, 24347611) != (63072, 24355651)
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.487s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+FAIL: test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party)
+AssertionError: Tuples differ: (63060, 24348065) != (63058, 24347611)
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+ERROR: test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-time-errors/records.json
+FAILED (errors=1)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+FAIL: test_census_relocation_pointer_must_name_the_window_record (test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record)
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-time-errors/records.json
+AssertionError: "Relocation record belongs to another window" does not match "Byte evidence digest changed: research/work-items/RE-001-node115-foundation-time-errors/records.json"
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -k test_dependency_bytes_do_not_count_as_first_party -v
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.709s
+
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py  -v
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.280s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -k test_census_relocation_pointer_must_name_the_window_record -v
+test_census_relocation_pointer_must_name_the_window_record (test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 34.748s
+
+OK
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

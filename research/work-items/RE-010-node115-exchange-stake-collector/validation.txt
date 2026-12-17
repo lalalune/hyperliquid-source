@@ -1,0 +1,101 @@
+RE-010 stake collector, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e7931ff17efdfb73715d03d96c8b0f9534d3cc889638910aa643913da97d9b71  src/exchange/Cargo.lock
+8066bc78e9f2b10bdd80d5714ba6d3164612d5246f65e2857f7b6d86458a13cb  src/exchange/src/stake_requirement.rs
+d60c1170ecda30725068e50235befedf03cbedf68306a25c58e90ed0376621f0  src/exchange/src/clock.rs
+1caad54ca23be0db399fad6dfda7adcbda8ba0b8f101655aaa074b92fa5a1ab7  src/exchange/tests/stake_gate.rs
+9cb44aa553ec098efc7bcdde49227e8eb94674169aa032067a2b7db1139a3d5a  research/work-items/RE-010-node115-exchange-cursor/verify.py
+7cae99e5a1ab03488ec7067855503057a5c16792169888fe6befe6653358b999  research/work-items/RE-010-node115-exchange-stake-gate/verify.py
+23cb91a3ad807a9df3629921bb3747852176fcf96a8f5f012f5eea2f33b67006  research/work-items/RE-010-node115-exchange-stake-inputs/verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Local command excerpts. Vendor warnings and absolute paths omitted.
+$ python3 -B research/work-items/RE-010-node115-exchange-stake-collector/verify.py
+    Finished `release` profile [optimized] target(s) in 0.04s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+1100 gate and 3300 collector comparisons, zero differences
+products {4: 507, 0: 185, 1: 162, 2: 135, 3: 111} successful report counts {0: 100, 3: 242, 2: 90, 1: 75}
+Unlinked ABI probe 536 bytes, target 542 no match
+20 bound FDEs 12 controls detected
+9bbe9baaebd6738d9fc8ed04a54b42fe56fee9ace9620867a93d343ef53275cc  work/exchange115/collector/inputs.txt
+e5522e712d79c52513c4bd4b0607a13c1c08d2b323e2136981e710b8eab1e188  work/exchange115/collector/rust.txt
+18a003bd84f442474aec6d11cf8ff41cc201fe7c98b195ceffb373926477ec4d  work/exchange115/collector/target.txt
+$ python3 -B research/work-items/RE-010-node115-exchange-cursor/verify.py
+0x294ceb0 raw 245 / 270 outside relocations 242 mutations 18 default size 273
+0x543ef80 raw 243 / 267 outside relocations 239 mutations 18 default size 270
+0x543ffc0 raw 243 / 267 outside relocations 239 mutations 18 default size 270
+0x294ceb0 1943 cases, zero mismatches {1: 820, 0: 645, 2: 452, 3: 26}
+0x543ef80 1943 cases, zero mismatches {1: 820, 0: 645, 2: 452, 3: 26}
+0x543ffc0 1943 cases, zero mismatches {1: 820, 0: 645, 2: 452, 3: 26}
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 stake cursor verified
+$ python3 -B research/work-items/RE-010-node115-exchange-stake-gate/verify.py
+{'cases': 646, 'comparisons': 1938, 'counts': {'282': 447, '418': 873, '280': 198, 'missing': 12, '281': 408}, 'mismatches': 0, 'inputs_sha256': '067c95f4df463421e771e0b3d790ee9f5563dec90449f3cd910ce21f14acb6fa', 'target_sha256': '85a6d3fd9b5f18d8ffcd7c606252bfd076d8e0554576b238cefad663873c14a0', 'rust_sha256': '3066bc307c24163d6ca377bc4c5a73bad917222fcc796928e7069a546c206b3b'}
+15 mutations changed a compared result
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 40 stake gate FDEs checked
+$ python3 -B research/work-items/RE-010-node115-exchange-halt/verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+1564 cases 3128 comparisons {'inserted': 244, '282': 728, 'unchanged': 326, 'resumed': 134, '104': 232, '342': 104, '344': 104, '125': 224, '376': 636, 'panic': 16, '244': 380} 0 mismatches
+comparisons reaching each PC {'0x2c47660': 960, '0x2c66560': 960, '0x469e170': 400, '0x2c485e7': 200, '0x2c4faf0': 2368, '0x2c4fa30': 1572, '0x2c59480': 1372, '0x2bf2c70': 676, '0x2bee530': 844, '0x2bee760': 444, '0x243fb20': 260, '0x26dbd40': 244, '0x4473440': 244, '0x4473b24': 232, '0x276d4d0': 244, '0x2beea4e': 244}
+62 bound FDEs including the serializer, 18 mutations detected
+$ python3 -B research/work-items/RE-010-node115-exchange-disable/verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+557 cases 1114 comparisons {'418': 78, '240': 588, '376': 48, '244': 72, '342': 192, '344': 128, 'panic': 8} zero mismatches
+comparisons reaching each PC {'0x2c47660': 1114, '0x446af70': 986, '0x469e170': 330, '0x446b070': 674, '0x243ca40': 648, '0x243caa9': 476, '0x2c4b080': 78, '0x2c4c701': 8, '0x2c49c9a': 588}
+13 bound FDEs including writer, 13 behavioral controls
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test a_late_bad_product_prevents_any_stake_sum_or_further_count ... ok
+test saturation_reports_each_carry_after_complete_collection ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+    Finished `release` profile [optimized] target(s) in 13.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test a_late_bad_product_prevents_any_stake_sum_or_further_count ... ok
+test saturation_reports_each_carry_after_complete_collection ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.16s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0
+    Checking hl-node v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.18s

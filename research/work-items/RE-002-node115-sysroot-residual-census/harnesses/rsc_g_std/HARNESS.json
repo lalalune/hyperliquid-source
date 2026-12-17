@@ -1,0 +1,12 @@
+{
+ "name": "rsc_g_std",
+ "bin_crate": "hl_rsc_g_std_bin",
+ "harness_crates": [
+  "hl_rsc_g_std_lib",
+  "hl_rsc_g_std_bin"
+ ],
+ "codegen_units": "default (16) for both packages",
+ "global_allocator": "hl_rsc_g_std_lib",
+ "description": "Partition G (first-party-location-and-calls): std's backtrace symbolizer via std::backtrace::Backtrace::force_capture + Display (backtrace_rs::symbolize::gimli::Cache::with_global::<resolve::{closure#1}>, addr2line LazyFunction/LazyLines OnceCell::try_init over gimli EndianSlice<LittleEndian>, gimli Context::new; std-only generics, closures defined inside std). with_global's callees only take their #115 form when the harness also calls std::fs::metadata / File::open / <&File as Read>::read_to_string|read_to_end directly (ThinLTO keeps the run_with_cstr_allocating callback and an out-of-line default_read_to_end::<&File>) and exercises the broad std surface of RE-002-node115-thinlto-std-vendor-census/sv1's touch_std (makes from_utf8's nounwind visible to <&File as Read>::read_to_string). That std surface also yields std-type drop glue in the harness CGUs. tikv-jemallocator 0.6.0 global allocator in the library crate (GOT-form allocator calls); default codegen units.",
+ "build_minutes": 3
+}

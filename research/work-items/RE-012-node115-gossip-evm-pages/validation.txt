@@ -1,0 +1,258 @@
+RE-012 Linux x86-64 node #115. Offline reruns from the repository root, working tree based on
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4ebdb5adc89fb8c24dff757a178f40ff4685974dec695aaefb2f314cc99d40ce  src/node-runtime/src/connections.rs
+bcbb75916e726508bc8ab75abbd7620d5d8a0b287da26bfa429baab4346a7134  src/node-runtime/src/connections/evm_kvs.rs
+3180114147a5977a61def2432882e516df901bc7c67cda266a4f73ee7b49fcb9  src/node-runtime/tests/gossip_listener_replies.rs
+3610f27ea8c4b7093af9b736818f4af3a4bdc921567aedc56783343daf0a199f  src/bincode-fork/src/error.rs
+c18ce2fb953dfe37d9f03d1c49e6a949d466e46c495f0119c0f98b925e93d70a  src/node-runtime/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+Capstone 5.0.7
+p=research/work-items/RE-012-node115-gossip-evm-pages
+d=work/runtime-gossip-115
+bash "$p/build.sh" "$d/evm-pages-clean"
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 57s
+e81b51eaf8f751fc0be56b9b889f60dd62cede33ab79592971a3caf8d1a1beae  work/runtime-gossip-115/evm-pages-clean/first/link.batch.batch.aa7e2f56d088b23b-cgu.0.rcgu.o.rcgu.o
+0000000000000000 000000000000007f T _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb9269228ea9e5215E.llvm.9070145138967893066
+0000000000000000 000000000000013e T _ZN5batch4pair17h1a9c7689d1e03332E
+0000000000000000 000000000000012b T _ZN5batch4size17h4196b5a75754368bE
+0000000000000000 00000000000001ab T _ZN5batch6append17ha5dcfd13b0c159e7E
+0000000000000000 000000000000016a T _ZN5batch6encode17h106f49c4ce97fd10E
+0000000000000000 000000000000009b T _ZN5batch6length6length17h4130c635a7ac8e63E
+0000000000000000 00000000000002a8 T _ZN5batch6length6length17h95d7cbd08667ec00E
+0000000000000000 000000000000014e T _ZN5batch7message17h9871f6d2ce85da2eE
+reconstructed pair, row count, Batch and Done, 5 value boundaries, 16 length checks passed
+e81b51eaf8f751fc0be56b9b889f60dd62cede33ab79592971a3caf8d1a1beae  work/runtime-gossip-115/evm-pages-clean/second/link.batch.batch.aa7e2f56d088b23b-cgu.0.rcgu.o.rcgu.o
+0000000000000000 000000000000007f T _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb9269228ea9e5215E.llvm.9070145138967893066
+0000000000000000 000000000000013e T _ZN5batch4pair17h1a9c7689d1e03332E
+0000000000000000 000000000000012b T _ZN5batch4size17h4196b5a75754368bE
+0000000000000000 00000000000001ab T _ZN5batch6append17ha5dcfd13b0c159e7E
+0000000000000000 000000000000016a T _ZN5batch6encode17h106f49c4ce97fd10E
+0000000000000000 000000000000009b T _ZN5batch6length6length17h4130c635a7ac8e63E
+0000000000000000 00000000000002a8 T _ZN5batch6length6length17h95d7cbd08667ec00E
+0000000000000000 000000000000014e T _ZN5batch7message17h9871f6d2ce85da2eE
+reconstructed pair, row count, Batch and Done, 5 value boundaries, 16 length checks passed
+python3 -B "$p/verify.py" "$d"/evm-pages-clean/{first,second}/link.batch*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 22, 'edges': 67, 'instructions': 819, 'slots': 4, 'jumps': 10} 40 jump controls
+0x2cd7fb0 {'bytes': 318, 'raw_equal_bytes': 294, 'relocation_bytes': 24, 'non_relocation_bytes': 294, 'equal_non_relocation_bytes': 294, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [45, 46, 47, 48, 104, 105, 106, 107, 140, 141, 142, 143, 191, 192, 193, 194, 270, 271, 272, 273, 305, 306, 307, 308], 'non_relocation_difference_offsets': []} {'non_operand': 294, 'changed_binding': 24}
+0x232d8b0 {'bytes': 299, 'raw_equal_bytes': 282, 'relocation_bytes': 20, 'non_relocation_bytes': 279, 'equal_non_relocation_bytes': 279, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [45, 46, 47, 113, 114, 115, 157, 158, 159, 289, 290, 291, 292, 295, 296, 297, 298], 'non_relocation_difference_offsets': []} {'non_operand': 279, 'changed_binding': 20}
+0x2787e80 {'bytes': 334, 'raw_equal_bytes': 321, 'relocation_bytes': 16, 'non_relocation_bytes': 318, 'equal_non_relocation_bytes': 318, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [120, 121, 122, 170, 172, 279, 280, 281, 282, 318, 319, 320, 321], 'non_relocation_difference_offsets': []} {'non_operand': 318, 'changed_binding': 16}
+0x2935e30 {'bytes': 680, 'raw_equal_bytes': 652, 'relocation_bytes': 28, 'non_relocation_bytes': 652, 'equal_non_relocation_bytes': 652, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [310, 311, 312, 313, 366, 367, 368, 369, 422, 423, 424, 425, 482, 483, 484, 485, 538, 539, 540, 541, 598, 599, 600, 601, 654, 655, 656, 657], 'non_relocation_difference_offsets': []} {'non_operand': 652, 'changed_binding': 28}
+0x29360e0 {'bytes': 155, 'raw_equal_bytes': 147, 'relocation_bytes': 8, 'non_relocation_bytes': 147, 'equal_non_relocation_bytes': 147, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [145, 146, 147, 148, 151, 152, 153, 154], 'non_relocation_difference_offsets': []} {'non_operand': 147, 'changed_binding': 8}
+0x231e050 extent mismatch 127 vs 142
+0x232baa0 extent mismatch 362 vs 365
+Earlier page admission packet and controls, commands listed in README.md
+PASS: 1 complete FDEs / 4118 bytes
+PASS: 52 deep corruption controls
+PASS: native operand relations and counterfactuals
+test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_evm_kvs_page_admission.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards) ... ok
+test_native_body_source_locations_call_bindings_and_incoming_sites (test_node115_evm_kvs_page_admission.NativeEvidence.test_native_body_source_locations_call_bindings_and_incoming_sites) ... ok
+test_operand_derived_relations_and_counterfactuals (test_node115_evm_kvs_page_admission.NativeEvidence.test_operand_derived_relations_and_counterfactuals) ... ok
+test_whole_image_body_and_native_export_guards_are_independent (test_node115_evm_kvs_page_admission.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 19.560s
+
+OK
+export CARGO_TARGET_DIR="$PWD/$d/target" CARGO_BUILD_JOBS=2 TMPDIR=/dev/shm
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+First attempt, excerpt with workspace path stripped
+error: extern location for node115_base does not exist: work/runtime-gossip-115/target/debug/deps/libnode115_base-50492d065b83948e.rlib
+error: aborting due to 1 previous error
+error: doctest failed, to rerun pass `--doc`
+Rerun with same arguments, test output
+running 11 tests
+test connections::evm_kvs::tests::send_failure_stops_before_another_scan_or_done ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test connections::evm_kvs::tests::initial_iterator_result_can_be_eof_error_or_mismatch ... ok
+test connections::evm_kvs::tests::cumulative_miss_rescans_inclusively_and_empty_key_is_a_real_cursor ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test connections::evm_kvs::tests::size_saturates_and_diagnostics_precede_both_rejections ... ok
+test connections::evm_kvs::tests::iterator_and_oversize_errors_discard_prefix_even_at_full_budget ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 4 tests
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test abci_window_uses_utc_ten_minute_buckets_and_private_ipv4_exemption ... ok
+test admission_order_prevents_charging_rejected_requests ... ok
+test rejection_tags_select_exact_diagnostics ... ok
+test reserved_addresses_bypass_capacity_and_are_excluded_when_recounting ... ok
+test admission_clips_but_preserves_the_file_value ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 7 tests
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test file_routes_and_retries_use_real_decoders ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 12 tests
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+test evm_pages_and_done_follow_the_greeting_on_the_admitted_stream ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test empty_scan_ends_immediately_and_scan_error_sends_no_partial_page ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 5 tests
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test timeout_link_and_successor_are_independent ... ok
+test response_caps_and_request_wire_limit ... ok
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+running 5 tests
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test both_unsigned_saturation_edges_and_rejection_order ... ok
+test one_ip_exception_uses_input_length_before_deduplication ... ok
+test every_address_is_polled_and_only_successful_duplicates_replace ... ok
+test remote_hardfork_selects_window_lexicographically_and_consensus_max_is_independent ... ok
+test past_freeze_is_rejected_before_the_age_check - should panic ... ok
+test root_deadline_uses_rewrite_result_and_accepts_exact_equality ... ok
+test validators_ignore_age_and_retry_with_the_same_peers_and_a_fresh_map ... ok
+test replacing_a_peer_at_and_above_the_tree_threshold_preserves_other_statuses ... ok
+test raw_loopback_status_missing_wrong_variant_and_malformed_option ... ok
+test saturated_version_still_rewrites_round_and_empty_roots_do_not_select_validators ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.36s
+running 1 test
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test node_port_exact_mapping_and_compression_exemption ... ok
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test cli_parsing_and_node115_validators ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test errors_preserve_field_names_and_decode_order ... ok
+test four_prefixes_and_the_u32_tag_budget ... ok
+test first_flag_alone_charges_the_state_budget ... ok
+test no_registry_still_requires_a_well_formed_greeting ... ok
+test two_claims_use_one_peer_row_and_last_release_removes_it ... ok
+test checked_stream_reads_before_quorum_and_only_state_needs_quorum ... ok
+test restricted_listener_resolves_both_roles_after_verification ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime
+running 1 test
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test e2e_phase5_full_closure_runtime_integration ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+----------------------------------------------------------------------
+Ran 3 tests in 14.793s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+----------------------------------------------------------------------
+Ran 14 tests in 38.278s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+----------------------------------------------------------------------
+Ran 5 tests in 0.121s
+
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+----------------------------------------------------------------------
+Ran 2 tests in 3.250s
+
+OK
+make catalogue && make catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

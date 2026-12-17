@@ -194,8 +194,8 @@ pub fn parse_static_config_json(
     };
 
     let parsed = match first {
-        b'{' => parser.parse_object(missing_name_fallback)?,
-        b'[' => parser.parse_seq(missing_name_fallback)?,
+        b'{' => parser.parse_object()?,
+        b'[' => parser.parse_seq()?,
         _ => return Err(StaticConfigParseError::ExpectedStructObjectOrSeq),
     };
 
@@ -203,7 +203,9 @@ pub fn parse_static_config_json(
     if parser.pos != parser.bytes.len() {
         return Err(StaticConfigParseError::TrailingCharacters);
     }
-    Ok(parsed)
+    // Only consult the (potentially panicking) fallback once the whole
+    // document is known to be well-formed, trailing bytes included.
+    Ok(parsed.unwrap_or_else(missing_name_fallback))
 }
 
 struct JsonParser<'a> {
@@ -236,17 +238,14 @@ impl<'a> JsonParser<'a> {
         }
     }
 
-    fn parse_object(
-        &mut self,
-        missing_name_fallback: impl FnOnce() -> AwsName,
-    ) -> Result<AwsName, StaticConfigParseError> {
+    fn parse_object(&mut self) -> Result<Option<AwsName>, StaticConfigParseError> {
         self.pos += 1; // '{'
         self.skip_ws();
         let mut found: Option<AwsName> = None;
 
         if self.peek() == Some(b'}') {
             self.pos += 1;
-            return Ok(missing_name_fallback());
+            return Ok(None);
         }
 
         loop {
@@ -273,28 +272,22 @@ impl<'a> JsonParser<'a> {
             }
         }
 
-        Ok(match found {
-            Some(name) => name,
-            None => missing_name_fallback(),
-        })
+        Ok(found)
     }
 
-    fn parse_seq(
-        &mut self,
-        missing_name_fallback: impl FnOnce() -> AwsName,
-    ) -> Result<AwsName, StaticConfigParseError> {
+    fn parse_seq(&mut self) -> Result<Option<AwsName>, StaticConfigParseError> {
         self.pos += 1; // '['
         self.skip_ws();
         if self.peek() == Some(b']') {
             self.pos += 1;
-            return Ok(missing_name_fallback());
+            return Ok(None);
         }
         let name = self.parse_aws_name_value()?;
         self.skip_ws();
         if self.bump() != Some(b']') {
             return Err(StaticConfigParseError::ExpectedCommaOrClose);
         }
-        Ok(name)
+        Ok(Some(name))
     }
 
     /// Matches `0x1773070` (`AwsName` serde deserializer): accepts `"Variant"`

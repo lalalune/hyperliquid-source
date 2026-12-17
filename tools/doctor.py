@@ -3,9 +3,20 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+
+
+def _ghidra_version_key(directory):
+    """Order auto-discovered installs by numeric version, newest first.
+
+    Plain name ordering is lexicographic, so ghidra_9.2.4_PUBLIC would be
+    preferred over ghidra_12.1.4_PUBLIC (and 11.9 over 11.10).
+    """
+    version = directory.name[len('ghidra_'):-len('_PUBLIC')]
+    return tuple(int(part) for part in re.findall(r'\d+', version)), directory.name
 
 
 def locate_ghidra():
@@ -17,7 +28,8 @@ def locate_ghidra():
     candidates = []
     if os.environ.get('GHIDRA_HOME'):
         candidates.append(Path(os.environ['GHIDRA_HOME']))
-    candidates.extend(sorted((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'), reverse=True))
+    candidates.extend(sorted((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'),
+                             key=_ghidra_version_key, reverse=True))
     for directory in candidates:
         for script_name in ['support/analyzeHeadless', 'support/analyzeHeadless.bat']:
             if (directory / script_name).is_file():
@@ -44,7 +56,7 @@ def probe(name, command):
     if not command or not command[0]:
         return {'name': name, 'available': False}
     try:
-        p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8')
+        p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace')
         lines = (p.stdout + p.stderr).splitlines()
         return {'name': name, 'available': p.returncode == 0, 'version': lines[0] if lines else '', 'executable': command[0]}
     except (OSError, subprocess.TimeoutExpired) as exc:

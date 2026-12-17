@@ -1,0 +1,292 @@
+RE-010-node115-dispatch-integration
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 1.95.0 (59807616e 2026-04-14), Linux 7.2.15-1-omarchy x86_64, Python 3.14.10
+export CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR="$PWD/work/target"
+
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.71s
+     Running unittests src/lib.rs (work/target/debug/deps/action_dispatch-ecef037741c3eb0d)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/batches.rs (work/target/debug/deps/batches-616d16488d4719d2)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+     Running tests/claim_settlement.rs (work/target/debug/deps/claim_settlement-1e1e9d12cc5f652f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/class_transfer_and_bid.rs (work/target/debug/deps/class_transfer_and_bid-6b46fbcf8904d6c4)
+test both_transfer_wrappers_match_interpreted_checks_and_balance_inputs ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/evm_handlers.rs (work/target/debug/deps/evm_handlers-7268a4482c52f637)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fallible_handlers.rs (work/target/debug/deps/fallible_handlers-0d83cb5ee9f66ba0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/handler_admission.rs (work/target/debug/deps/handler_admission-09be165852f110b7)
+test disabling_a_linked_trader_persists_for_both_admission_keys ... ok
+test gossip_bid::gossip_bid_validates_referents_and_records_a_free_win_once ... ok
+test gossip_bid::gossip_bid_matches_interpreted_auction_and_payment ... ok
+test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+     Running tests/hip3_liquidator_transfer.rs (work/target/debug/deps/hip3_liquidator_transfer-a80d74f22479e21a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/integration.rs (work/target/debug/deps/integration-4ca9f88413192069)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/key_selector.rs (work/target/debug/deps/key_selector-0880d90dac5a5278)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_handlers.rs (work/target/debug/deps/margin_handlers-0f1625bbd53860aa)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/multisig_signers.rs (work/target/debug/deps/multisig_signers-155f74f768f5b1af)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/order_batch.rs (work/target/debug/deps/order_batch-8b289ee35d3f41df)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_handlers.rs (work/target/debug/deps/outcome_handlers-2d2082ba3c3c2cfd)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/override_lookup.rs (work/target/debug/deps/override_lookup-3c24f4e87f711c0b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reduction.rs (work/target/debug/deps/reduction-25199de206995a7c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/selector_limits.rs (work/target/debug/deps/selector_limits-823617364ba64d04)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/single_order_handlers.rs (work/target/debug/deps/single_order_handlers-743d5f59276ab103)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_classes.rs (work/target/debug/deps/spot_classes-ca68f2faeb604080)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trailing_stop.rs (work/target/debug/deps/trailing_stop-903d6620257fafd2)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/transfers.rs (work/target/debug/deps/transfers-205f2fbee21716c5)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_order.rs (work/target/debug/deps/twap_order-aad1819f64054a31)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/user_abstraction.rs (work/target/debug/deps/user_abstraction-568006d9227b73db)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests action_dispatch
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 227
+
+cargo +1.95.0 test --release --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 18.72s
+     Running unittests src/lib.rs (work/target/release/deps/action_dispatch-81e955a068ca1ee5)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/batches.rs (work/target/release/deps/batches-43ffc24244fac9ec)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/claim_settlement.rs (work/target/release/deps/claim_settlement-4426001f48e39f8f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/class_transfer_and_bid.rs (work/target/release/deps/class_transfer_and_bid-53e74a5d3cb4f544)
+test both_transfer_wrappers_match_interpreted_checks_and_balance_inputs ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_handlers.rs (work/target/release/deps/evm_handlers-b72ee557101e152f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fallible_handlers.rs (work/target/release/deps/fallible_handlers-18f85dc3aafe49d5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_admission.rs (work/target/release/deps/handler_admission-b46d02033f31de41)
+test disabling_a_linked_trader_persists_for_both_admission_keys ... ok
+test gossip_bid::gossip_bid_validates_referents_and_records_a_free_win_once ... ok
+test gossip_bid::gossip_bid_matches_interpreted_auction_and_payment ... ok
+test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
+     Running tests/hip3_liquidator_transfer.rs (work/target/release/deps/hip3_liquidator_transfer-7ed429a1d6af0506)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/release/deps/integration-8cbb8a90bdcf48f9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/key_selector.rs (work/target/release/deps/key_selector-710d3b3b072a34b0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_handlers.rs (work/target/release/deps/margin_handlers-95d2095128130f3e)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/multisig_signers.rs (work/target/release/deps/multisig_signers-9479787c3a46618b)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/order_batch.rs (work/target/release/deps/order_batch-cbd16a26e0c92578)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_handlers.rs (work/target/release/deps/outcome_handlers-dd6c730a4e313ec3)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/override_lookup.rs (work/target/release/deps/override_lookup-2ac9ee09b83ee95c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reduction.rs (work/target/release/deps/reduction-30a7e9a51ea69198)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/selector_limits.rs (work/target/release/deps/selector_limits-2d4e380f48e0a16a)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/single_order_handlers.rs (work/target/release/deps/single_order_handlers-2c061e26b522d2d4)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_classes.rs (work/target/release/deps/spot_classes-808616ebc5b26edb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trailing_stop.rs (work/target/release/deps/trailing_stop-ddc60bc17a3b3216)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/transfers.rs (work/target/release/deps/transfers-f6e5ea396f321966)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_order.rs (work/target/release/deps/twap_order-873eae258d4e824a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/user_abstraction.rs (work/target/release/deps/user_abstraction-654e018de3bbac87)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests action_dispatch
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+total passed 227
+
+cargo +1.95.0 clippy --all-targets --offline --locked --manifest-path src/action-dispatch/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.93s
+
+cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 31s
+     Running unittests src/lib.rs (work/target/debug/deps/exchange-ecc2f9bd48e5c363)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_premium_sample_writer.rs (work/target/debug/deps/funding_premium_sample_writer-21617d299d4a6345)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-61fcc864a26e86a9)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests exchange
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 8
+
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 47s
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-89304f9662940875)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (work/target/debug/deps/hl_node-11b90e670b529827)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_commit_watermark.rs (work/target/debug/deps/checkpoint_commit_watermark-4032963292c7d58b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.33s
+     Running tests/checkpoint_payload_type.rs (work/target/debug/deps/checkpoint_payload_type-f5a5cdb8d3f568a9)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_write_bound.rs (work/target/debug/deps/checkpoint_write_bound-1340a51597673d5c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.44s
+     Running tests/cli_and_workspace.rs (work/target/debug/deps/cli_and_workspace-85c7ba2ff5995c88)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/command_help.rs (work/target/debug/deps/command_help-fe3da67b85158046)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/command_version.rs (work/target/debug/deps/command_version-c19826a5259f71d1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/e2e_node_runtime.rs (work/target/debug/deps/e2e_node_runtime-c4daed26501833b2)
+test e2e_phase5_full_closure_runtime_integration ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.05s
+     Running tests/gossip_override.rs (work/target/debug/deps/gossip_override-ef8c38488ee6a47b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+   Doc-tests hl_node
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+total passed 32
+
+cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.42s
+     Running unittests src/lib.rs (work/target/debug/deps/action_wire-61e266be01089f1a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delay.rs (work/target/debug/deps/delay-78f2f284412fae13)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/delayed_wire.rs (work/target/debug/deps/delayed_wire-93638dca6bc86c37)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/deployment_wire.rs (work/target/debug/deps/deployment_wire-e766fa45655b3152)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+     Running tests/digest_vectors.rs (work/target/debug/deps/digest_vectors-b5f80490d07a0105)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+     Running tests/domain.rs (work/target/debug/deps/domain-9d8e85316c03f3b9)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/errors.rs (work/target/debug/deps/errors-fb1c58341b4dc3c6)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/global_votes.rs (work/target/debug/deps/global_votes-a56677a0bc595993)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+     Running tests/integration.rs (work/target/debug/deps/integration-ded029f584df32e3)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/l1_bodies.rs (work/target/debug/deps/l1_bodies-757849d130458232)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+     Running tests/multi_sig.rs (work/target/debug/deps/multi_sig-d6e8b3e7c485497d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/multisig_wire.rs (work/target/debug/deps/multisig_wire-565a05d4ae68be7b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+     Running tests/order_signing.rs (work/target/debug/deps/order_signing-76f86a9737f570d3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+     Running tests/replay.rs (work/target/debug/deps/replay-4d9417454e13171d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/signed_envelopes.rs (work/target/debug/deps/signed_envelopes-9a05d84b9481938e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+     Running tests/signing.rs (work/target/debug/deps/signing-8ba465f3377e420a)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+     Running tests/spot_deploy.rs (work/target/debug/deps/spot_deploy-293320377b8c87e4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running tests/validator_wire.rs (work/target/debug/deps/validator_wire-63512f845a9bfe5a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+   Doc-tests action_wire
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 66
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (work/target/debug/deps/node115_staking-ca858cefebbe139e)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/integration.rs (work/target/debug/deps/integration-8fad46638f4a35ea)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/profile_conflicts.rs (work/target/debug/deps/profile_conflicts-fdf62645d90371f5)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/protected_signer.rs (work/target/debug/deps/protected_signer-31e67fa11494fbd4)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_profile_precedence.rs (work/target/debug/deps/registration_profile_precedence-f19119a8ddda991c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+   Doc-tests node115_staking
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 52
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-price-core/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests lib.rs (work/target/debug/deps/node115_price_core-5d678d507819e42c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests node115_price_core
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 1
+
+export CARGO_BUILD_JOBS=2
+
+cargo +1.95.0 test --offline --locked --manifest-path src/l1-shared/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.09s
+     Running unittests src/lib.rs (work/target/debug/deps/l1_shared-ef3806acea1c9f69)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-2f278b3687398720)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests l1_shared
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 8
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci-blake3/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 07s
+     Running unittests src/lib.rs (work/target/debug/deps/node115_abci_blake3-bf16d9ff0df4c8d4)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/blake3_vectors.rs (work/target/debug/deps/blake3_vectors-93e2c2dfa832fcf8)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_abci_blake3
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+total passed 4
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 08s
+     Running unittests src/lib.rs (work/target/debug/deps/node115_consensus-2693afff917704a8)
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-8a5efe3b5129ecfb)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_consensus
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 23
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-date-time-display/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 09s
+     Running unittests src/lib.rs (work/target/debug/deps/node115_date_time_display-f1ead558f088d39b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/probe.rs (work/target/debug/deps/date_time_display_probe-1d3c89ea2811556c)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_date_time_display
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 0
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-quantity-notification/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.81s
+     Running unittests lib.rs (work/target/debug/deps/node115_quantity_notification-2305c12400ec4b12)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_quantity_notification
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 11
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-quantity-source/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 11s
+     Running unittests lib.rs (work/target/debug/deps/node115_quantity_source-75cdd7870daa9f34)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+   Doc-tests node115_quantity_source
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 9
+
+Before correcting the override expectation in tests/e2e_node_runtime.rs
+cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml
+---- e2e_phase5_full_closure_runtime_integration stdout ----
+
+thread 'e2e_phase5_full_closure_runtime_integration' (580012) panicked at tests/e2e_node_runtime.rs:919:5:
+assertion `left == right` failed
+  left: PriorKeyRejected { tag_byte: 15, code: 288 }
+ right: Dispatched { effective_key: [68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68], output: [51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

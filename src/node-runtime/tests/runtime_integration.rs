@@ -64,6 +64,7 @@ fn cli_parsing_and_node115_validators() {
     let prof = parse_args(&[
         "--chain=Testnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--node-ip",
         "10.20.30.40",
         "--disable-delegations",
@@ -75,8 +76,11 @@ fn cli_parsing_and_node115_validators() {
     assert_eq!(
         prof.command,
         Command::ChangeValidatorProfile {
+            abci_state_fln: "state.rmp".into(),
             node_ip: Some(Ipv4Addr::new(10, 20, 30, 40)),
+            name: None,
             description: None,
+            unjailed: false,
             disable_delegations: Some(false),
             commission_bps: Some(500),
             signer: None,
@@ -88,6 +92,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--node-ip",
         "999.1.1.1",
     ])
@@ -98,6 +103,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--disable-delegations",
         "True",
     ])
@@ -235,4 +241,73 @@ fn loopback_peer_discovery_and_block_sync_over_net_utils() {
     assert_eq!(status, advertised_status);
 
     server.join().unwrap();
+}
+
+#[test]
+fn state_export_commands_require_input_before_output() {
+    for command in ["compute-referrer-states", "compute-l4-snapshots"] {
+        for args in [
+            vec!["--chain", "Local", command],
+            vec!["--chain", "Local", command, "--out-fln", "output.json"],
+        ] {
+            assert_eq!(
+                parse_args(&args).unwrap_err(),
+                NodeError::Cli("missing required option --abci-state-fln".into())
+            );
+        }
+        let args = ["--chain", "Local", command, "--abci-state-fln", "input.rmp"];
+        assert_eq!(
+            parse_args(&args).unwrap_err(),
+            NodeError::Cli("missing required option --out-fln".into())
+        );
+    }
+}
+
+#[test]
+fn state_export_commands_retain_paths_and_l4_flags() {
+    let input = "data/checkpoint 001.rmp";
+    let output = "results/out.json";
+    let args = [
+        "--chain",
+        "Local",
+        "compute-referrer-states",
+        "--out-fln",
+        output,
+        "--abci-state-fln",
+        input,
+    ];
+    assert_eq!(
+        parse_args(&args).unwrap().command,
+        Command::ComputeReferrerStates {
+            abci_state_fln: input.into(),
+            out_fln: output.into(),
+        }
+    );
+
+    for include_users in [false, true] {
+        for include_trigger_orders in [false, true] {
+            let mut args = vec![
+                "--chain=Local",
+                "compute-l4-snapshots",
+                "--out-fln=results/out.json",
+                "--abci-state-fln",
+                input,
+            ];
+            if include_users {
+                args.push("--include-users");
+            }
+            if include_trigger_orders {
+                args.push("--include-trigger-orders");
+            }
+            assert_eq!(
+                parse_args(&args).unwrap().command,
+                Command::ComputeL4Snapshots {
+                    abci_state_fln: input.into(),
+                    out_fln: output.into(),
+                    include_users,
+                    include_trigger_orders,
+                }
+            );
+        }
+    }
 }

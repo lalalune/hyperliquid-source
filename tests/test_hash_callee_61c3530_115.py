@@ -110,6 +110,24 @@ def test_packet_checks():
     assert records["delegation"]["long"]["target"] == "0x61c2cb0"
 
 
+def test_native_width_exactness():
+    # seed is a qword and data a byte buffer: bool seed must not
+    # alias 1 and a list of ints must not decode as data; wide
+    # exact seeds wrap, bytearray hashes identically.
+    assert hash_callee(b"abc", (1 << 64) + 7) == hash_callee(b"abc", 7)
+    assert hash_callee(bytearray(b"abc"), 7) == hash_callee(b"abc", 7)
+    for fn in (lambda: hash_callee(b"abc", True),
+               lambda: hash_callee(b"abc", 1.0),
+               lambda: hash_callee([97, 98, 99], 7),
+               lambda: delegate_target(True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/list native field not refused")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]

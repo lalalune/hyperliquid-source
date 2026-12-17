@@ -19,8 +19,14 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _exact(value, name="field"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _to_signed64(value):
-    value &= MASK64
+    value = _exact(value) & MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
@@ -34,34 +40,48 @@ def count_total(collection):
     return _to_signed64(total)
 
 
-def element_prepare(holder, collection, prepare):
+def element_prepare(holder, collection, prepare, *, guard_log=None):
     """The 0x5f13310 window. Returns the guard log.
 
     prepare(element) stands in for 0x5f54ee0, called once per element
     with element + 0xa98 after the two zero bytes at element + 0xa88.
-    A negative total raises instead of looping forever (see the
-    packet README: the binary would not terminate that loop).
+    Pass a list as guard_log to observe release if prepare raises.
+    Short initial arrays are rejected before changing any elements.
+    These input checks are model preconditions. The native loop only
+    tests whether the incremented index equals the saved count.
     """
-    guard_log = [("acquire", 9)]
     total = count_total(collection)
     if total < 0:
-        raise ValueError("negative element total never terminates")
-    first = collection["first"]
-    second = collection["second"]
-    for index in range(total):
-        if index < 8:
-            if index >= len(first):
-                raise IndexError("first array index out of range")
-            element = first[index]
-        else:
-            if index - 8 >= len(second):
-                raise IndexError("second array index out of range")
-            element = second[index - 8]
-        element["zeroed_0xa88"] = True
-        prepare(element)
-        holder["counter"] = (holder["counter"] + 1) & MASK32
-        # The binary's 32-bit counter wraps; keep it in 0..2**32-1 and
-        # let callers read it as signed only if they need to.
-    holder["ready"] = 1
-    guard_log.append(("release",))
+        raise ValueError("negative total exceeds the model's array bounds")
+    if total:
+        if len(collection["first"]) < min(total, 8):
+            raise IndexError("first array index out of range")
+        if len(collection["second"]) < max(0, total - 8):
+            raise IndexError("second array index out of range")
+        counter = holder.get("counter")
+        if not isinstance(counter, int) or isinstance(counter, bool):
+            raise ValueError("holder must carry an integer counter")
+
+    if guard_log is None:
+        guard_log = []
+    guard_log.append(("acquire", 9))
+    try:
+        for index in range(total):
+            # R12 holds the count. The array bases at +0x48/+0x50
+            # are loaded afresh after each callback.
+            if index < 8:
+                element = collection["first"][index]
+            else:
+                element = collection["second"][index - 8]
+            element["zeroed_0xa88"] = True
+            prepare(element)
+            # The counter is a dword store: re-validate it
+            # after the callback, so a callback mutating it
+            # to a bool/float refuses instead of aliasing 1.
+            holder["counter"] = (_exact(holder["counter"],
+                                         "counter") + 1) & MASK32
+        holder["ready"] = 1
+    finally:
+        # Normal call at 0x5f133a7 or cleanup via 0x5f133ce.
+        guard_log.append(("release",))
     return guard_log

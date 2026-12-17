@@ -33,6 +33,31 @@ REPORT_PATH = b"/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/onesho
 REPORT_REGS = {"esi": 4, "edx": 0, "r9": 0}
 
 FIELD_ADDR = "field_addr"
+_MASK64 = (1 << 64) - 1
+
+
+def _exact_qword(value, name):
+    """Read a native qword field/operand at exact integer width.
+
+    Integer spellings wrap mod 2**64 and a bool must not alias
+    1; opaque non-integer value tokens pass through unchanged.
+    """
+    if isinstance(value, bool):
+        raise ValueError("%s must not be a bool" % name)
+    if isinstance(value, int):
+        return value & _MASK64
+    return value
+
+
+def _is_null_pointer(value, name):
+    """True for a null pointer spelling: None or a qword zero."""
+    if value is None:
+        return True
+    if isinstance(value, bool):
+        raise ValueError("%s pointer must not be a bool" % name)
+    if isinstance(value, int):
+        return value & _MASK64 == 0
+    return False
 
 
 class Key:
@@ -81,19 +106,33 @@ def slot_replace(owner, key, a, b, slot, hooks):
     slot is None (a null slot pointer) or a one-element list
     holding the current node or None. Returns the owner.
     """
-    if slot is None:
+    if _is_null_pointer(slot, "slot"):
         # The binary builds the report block and calls the
         # report callee, then returns the owner unchanged:
         # no allocation, no slot write, no release, no notify.
         hooks.report(REPORT_BLOCK, REPORT_REGS)
         return owner
-    if key is None:
+    if _is_null_pointer(key, "key"):
         # The binary reads the flag byte unconditionally once
         # the slot pointer is non-null; there is no null check.
         raise ValueError("key object must be non-null: the routine "
                          "reads its +0x4c9 flag byte unconditionally")
+    # Validate the flag byte and the two qword values before
+    # allocating, so a malformed operand leaves no node behind:
+    # the flag is one byte and a/b are stored as qwords at
+    # +0x10/+0x18 (wide spellings wrap, bools do not alias 1).
+    if not isinstance(slot, list) or len(slot) != 1:
+        raise ValueError("slot must be a one-element list holding "
+                         "the current node or None")
+    # The old node slot is read before allocating too, so a
+    # bool old node refuses with no node left behind.
+    _is_null_pointer(slot[0], "old node")
+    if type(key.flag_byte) is not int:
+        raise ValueError("flag byte must be an exact integer")
+    a = _exact_qword(a, "value a")
+    b = _exact_qword(b, "value b")
     node = hooks.alloc(NODE_SIZE)
-    flag_zero = (key.flag_byte == 0)
+    flag_zero = (key.flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
         node.fields[0x00] = VTABLE_FLAG_ZERO
@@ -118,8 +157,9 @@ def slot_replace(owner, key, a, b, slot, hooks):
     else:
         hooks.insert_b(node, a, b)
     old = slot[0]
+    old_is_null = _is_null_pointer(old, "old node")
     slot[0] = node
-    if old is not None:
+    if not old_is_null:
         hooks.release(old)
     hooks.notify(owner, node)
     return owner

@@ -1,0 +1,32 @@
+5fa7584:	48 89 84 24 1c 02 00 00 	mov    QWORD PTR [rsp+0x21c],rax
+5fa758c:	e8 af 5f 21 00       	call   61bd540
+5fa7591:	48 85 c0             	test   rax,rax
+5fa75ab:	c7 44 24 44 00 00 00 00 	mov    DWORD PTR [rsp+0x44],0x0
+5fa75b3:	4c 39 e7             	cmp    rdi,r12
+5fa75b6:	73 0b                	jae    5fa75c3
+5fa75ea:	49 89 55 08          	mov    QWORD PTR [r13+0x8],rdx
+5fa75ee:	83 f8 01             	cmp    eax,0x1
+5fa75f1:	0f 84 71 04 00 00    	je     5fa7a68
+5fa75f7:	83 f8 02             	cmp    eax,0x2
+5fa75fa:	0f 85 c8 00 00 00    	jne    5fa76c8
+5fa7608:	48 c7 44 24 48 00 00 00 00 	mov    QWORD PTR [rsp+0x48],0x0
+5fa7611:	e8 2a 5f 21 00       	call   61bd540
+5fa7616:	48 89 c7             	mov    rdi,rax
+5fa6ba1:	48 83 ec 08          	sub    rsp,0x8
+5fa6ba5:	48 39 56 30          	cmp    QWORD PTR [rsi+0x30],rdx
+5fa6ba9:	0f 83 a1 00 00 00    	jae    5fa6c50
+5fa6bd4:	48 8b 70 18          	mov    rsi,QWORD PTR [rax+0x18]
+5fa6bd8:	48 39 50 20          	cmp    QWORD PTR [rax+0x20],rdx
+5fa6bdc:	72 19                	jb     5fa6bf7
+5fa6bed:	48 8b 70 18          	mov    rsi,QWORD PTR [rax+0x18]
+5fa6bf1:	48 39 50 20          	cmp    QWORD PTR [rax+0x20],rdx
+5fa6bf5:	73 e7                	jae    5fa6bde
+5fa6c23:	49 89 df             	mov    r15,rbx
+5fa6c26:	e8 55 a4 44 00       	call   63f1080 <_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base@plt>
+5fa6c2b:	4c 89 ee             	mov    rsi,r13
+5fa6c31:	48 89 c3             	mov    rbx,rax
+5fa6c34:	e8 87 a5 44 00       	call   63f11c0 <_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_@plt>
+5fa6c39:	be 30 00 00 00       	mov    esi,0x30
+5fa6c3e:	48 89 c7             	mov    rdi,rax
+5fa6c41:	e8 3a a1 44 00       	call   63f0d80 <_ZdlPvm@plt>
+5fa6c46:	49 83 6e 28 01       	sub    QWORD PTR [r14+0x28],0x1

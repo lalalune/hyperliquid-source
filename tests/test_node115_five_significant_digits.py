@@ -65,6 +65,11 @@ class FiveSignificantDigitsTests(unittest.TestCase):
             self.assertEqual(bind.run(self.rows, x)[0], bind.significant5(x)[1], x)
         self.assertEqual(bind.run(self.rows, 123_456)[0], 123_450)
         self.assertEqual(bind.run(self.rows, (1 << 64) - 1)[0], 18_446_000_000_000_000_000)
+        # Native qword width: -1 is u64 max, 2**64+123456 is 123456.
+        self.assertEqual(bind.run(self.rows, -1)[0], 18_446_000_000_000_000_000)
+        self.assertEqual(bind.significant5((1 << 64) + 123_456), (10, 123_450))
+        with self.assertRaises(ValueError):
+            bind.significant5(True)
 
     def test_wrong_digest_fails_before_output(self):
         with tempfile.TemporaryDirectory() as tmp:

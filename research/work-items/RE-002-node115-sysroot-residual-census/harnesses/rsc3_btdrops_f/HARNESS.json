@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_btdrops_f",
+ "bin_crate": "hl_rsc3_btdrops_f_bin",
+ "harness_crates": [
+  "hl_rsc3_btdrops_f_lib",
+  "hl_rsc3_btdrops_f_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_btdrops_f_bin",
+ "description": "btdrops probe: VecDeque<T>::insert/insert_mut with T a std tuple of a tagged-enum prefix and Vec-or-BTreeMap capacity-niche enums (both variant orders), reproducing the drop glue #115's landing pads call; default codegen-units.",
+ "build_minutes": 5
+}

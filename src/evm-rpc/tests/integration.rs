@@ -210,6 +210,15 @@ fn evm_rpc_boundary_and_corruption_behaviors() {
         validate_reward_percentiles(&[100.1, 100.2]),
         Err(FeeHistoryError::InvalidRewardPercentiles)
     );
+    // A lone or trailing percentile above 100.0 (or NaN) must also fail:
+    // the adjacent-pair check alone never bounds the final element.
+    for percentiles in [&[100.1][..], &[50.0, 100.1][..], &[f64::NAN][..]] {
+        assert_eq!(
+            validate_reward_percentiles(percentiles),
+            Err(FeeHistoryError::InvalidRewardPercentiles)
+        );
+    }
+    assert!(validate_reward_percentiles(&[100.0]).is_ok());
     assert_eq!(
         select_weighted_rewards(&[], 0, &[10.0, 90.0]),
         Ok(vec![0, 0])

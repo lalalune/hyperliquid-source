@@ -98,6 +98,7 @@ DEFAULT_BUILDS = [
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
+from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 import byte_progress as bp  # noqa: E402
 
@@ -313,6 +314,7 @@ def _parse_int(v):
 
 
 def collect_peer_intervals():
+    owned = owned_bodies(ROOT, WINDOW_PREFIX)
     intervals = []
     for pat in ('*/records.json', '*/census.json'):
         for rec_file in sorted((ROOT / 'research/work-items').glob(pat)):
@@ -331,6 +333,8 @@ def collect_peer_intervals():
                 # A target-only FDE instruction listing can describe an existing
                 # compiled window without making a second comparison claim.
                 if r.keys() == {'start', 'end', 'fde', 'sha256', 'rows'}:
+                    continue
+                if repeats_body(owned, d, r):
                     continue
                 v = _parse_int(r.get('start_va', r.get('start', r.get('vaddr'))))
                 if v is None:

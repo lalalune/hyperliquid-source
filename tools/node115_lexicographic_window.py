@@ -159,10 +159,19 @@ def analyze(path):
 
 def model(a0,a1,a2,b0,b1,b2,current,other,base):
     """Raw inputs: 32-bit lexicographic limbs and three unsigned 64-bit words."""
+    # Limbs are dword reads (mov/cmp eax, dword [rdi+...]) and the
+    # three words are qword reads: bits above the native width never
+    # participate, so a raw -1 word is u64 max and 2**32 is limb 0.
+    limbs=[]
     for n in (a0,a1,a2,b0,b1,b2):
-        need(0<=n<2**32,'limb out of range')
+        need(type(n) is int,'limb is not an integer')
+        limbs.append(n & 0xffffffff)
+    a0,a1,a2,b0,b1,b2=limbs
+    words=[]
     for n in (current,other,base):
-        need(0<=n<2**64,'word out of range')
+        need(type(n) is int,'word is not an integer')
+        words.append(n & (2**64-1))
+    current,other,base=words
     signed = lambda n: n if n < 2**31 else n-2**32
     less = (signed(a0),a1,a2) < (signed(b0),b1,b2)
     if not less and current >= other:

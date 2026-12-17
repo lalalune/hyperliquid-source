@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+5.0.7
+Rebuild c
+{'bytes': 5036, 'raw_equal_bytes': 4367, 'relocation_bytes': 696, 'non_relocation_bytes': 4340, 'equal_non_relocation_bytes': 4340, 'windows': 18, 'raw_equal_windows': 0, 'relocation_qualified_windows': 18}
+16 direct edges, 174 redirects, 42 mutations, 368 unwind bytes
+Checked 16 context changes, 17 opcodes, 185 redirects.
+9 new, 7 rechecked, 7876 bytes including caller.
+Rebuild d
+{'bytes': 5036, 'raw_equal_bytes': 4367, 'relocation_bytes': 696, 'non_relocation_bytes': 4340, 'equal_non_relocation_bytes': 4340, 'windows': 18, 'raw_equal_windows': 0, 'relocation_qualified_windows': 18}
+16 direct edges, 174 redirects, 42 mutations, 368 unwind bytes
+Checked 16 context changes, 17 opcodes, 185 redirects.
+9 new, 7 rechecked, 7876 bytes including caller.
+test curl::tests::failed_write_never_installs_cleanup ... ok
+test curl::tests::write_before_output_and_cleanup_after_use ... ok
+test curl::tests::absent_body_and_timeout_are_independent ... ok
+180 passed 0 failed
+test curl::tests::absent_body_and_timeout_are_independent ... ok
+test curl::tests::failed_write_never_installs_cleanup ... ok
+test curl::tests::write_before_output_and_cleanup_after_use ... ok
+198 passed 0 failed

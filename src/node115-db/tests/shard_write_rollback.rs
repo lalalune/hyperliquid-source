@@ -10,7 +10,7 @@ fn failed_single_writes_leave_live_and_reopened_shard_values_unchanged() {
         .as_nanos();
     let dir = std::env::temp_dir().join(format!("hl-rollback-{}-{nanos}", std::process::id()));
     let shard = RocksDbShard::EvmState;
-    let column = "EvmStateStorage";
+    let column = "default";
     let mut store = PersistentShardKvStore::open(&dir, shard).unwrap();
     store
         .put(column, b"existing".to_vec(), b"one".to_vec())
@@ -19,7 +19,7 @@ fn failed_single_writes_leave_live_and_reopened_shard_values_unchanged() {
         .put(column, b"other".to_vec(), b"two".to_vec())
         .unwrap();
 
-    let blocked = store.root_dir().join("EvmStateStorage.tmp");
+    let blocked = store.root_dir().join("default.tmp");
     fs::create_dir(&blocked).unwrap();
     assert!(
         store

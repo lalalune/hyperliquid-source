@@ -42,6 +42,19 @@ def _s8(byte):
 
 def hash_entry(data, seed):
     """Hash `data` with the 32-bit `seed` at 0x61c34a0."""
+    # Exact inputs only, as in the sibling models: an int subclass
+    # seed can spell a different dword through __and__ than its face
+    # value, and a str/list payload crashed with TypeError in the
+    # word/tail reads instead of being refused. Genuine bytes-like
+    # payloads (bytes, bytearray, byte memoryview) hash as before.
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
+    if isinstance(data, memoryview):
+        if data.itemsize != 1:
+            raise ValueError("data must be a bytes-like payload")
+        data = data.tobytes()
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be a bytes-like payload")
     length = len(data)
     seed &= MASK32
     h = (((length & MASK32) * MULT) & MASK32) ^ seed

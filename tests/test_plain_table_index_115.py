@@ -161,6 +161,16 @@ def test_varint_len_boundaries():
 
 # ---------------------------------------------------------------- hex
 
+def test_varint_reads_value_at_dword_width():
+    assert varint_encode(2 ** 32) == b"\x00"
+    assert varint_encode(2 ** 32 + 127) == b"\x7f"
+    assert varint_encode(-1) == b"\xff\xff\xff\xff\x0f"
+    assert varint_len(2 ** 32) == 1
+    assert varint_len(-1) == 5
+    for value in (2 ** 32, 2 ** 35, -1, -128):
+        assert varint_len(value) == len(varint_encode(value))
+
+
 def test_hex_encode():
     assert hex_encode(b"abc", 0) == b"abc"
     assert hex_encode(b"", 0) == b""

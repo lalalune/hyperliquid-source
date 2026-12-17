@@ -241,5 +241,24 @@ class StageWriterTests(unittest.TestCase):
         self.assertEqual(set(r.split('\t')[0] for r in rows), {'end stage', 'sequence element writer'})
 
 
+class HardcodedCopiesTests(unittest.TestCase):
+    """The hardcoded COPIES table must agree with the committed stage-roles evidence.
+
+    `derive_stage` overwrites key/val/end from the binary at fixture load, so a
+    swap in the hardcoded table is invisible whenever the binary is present.
+    This test pins the table itself to stage-roles.tsv and needs no binary.
+    """
+
+    def test_hardcoded_copies_match_stage_roles(self):
+        roles = {}
+        for line in (FOLDER / 'stage-roles.tsv').read_text().splitlines()[1:]:
+            copy, role, entry, _derivation = line.split('\t')
+            roles[(int(copy), role)] = int(entry, 16)
+        for cp in tool.COPIES:
+            for stage in ('key', 'val', 'end', 'elem'):
+                self.assertEqual(cp[stage], roles[(cp['copy'], stage)],
+                                 (cp['copy'], stage))
+
+
 if __name__ == '__main__':
     unittest.main()
