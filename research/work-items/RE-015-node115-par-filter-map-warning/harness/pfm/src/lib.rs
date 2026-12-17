@@ -24,7 +24,7 @@ pub fn should_log() -> bool {
 pub fn check_par_filter_map_res(res_len: usize, orig_len: usize) {
     if res_len > 20_000 {
         let msg = format!(
-            "{} @@ [res_len: {}] @ [orig_len: {}]",
+            "{} @@ [res_len: {:?}] @ [orig_len: {:?}]",
             LimitedDisplay(format_args!("large par_filter_map res")),
             LimitedDisplay(&res_len),
             LimitedDisplay(&orig_len)
