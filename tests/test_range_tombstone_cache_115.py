@@ -309,6 +309,52 @@ def main():
                slot_ptr3 == "slot%d" % want3
                and rec3 == (want3 | (1 << 3)))
 
+    # --- Null qword pointers: 0 / 2**64 spell the same null as None
+    # for the tree child/sibling, Cleanable head/chain, shared_ptr
+    # control block, slice, cache buffers and slot cache pointers.
+    n += check("release_tree null qword root", release_tree(0) == [])
+    n += check("release_tree null qword child",
+               release_tree(TreeNode("a", child=0)) == ["a"])
+    n += check("release_tree null qword sibling",
+               release_tree(TreeNode("a", sibling=2**64)) == ["a"])
+    cl = Cleanable()
+    cl.head = 0
+    n += check("cleanable null qword head",
+               cl.do_cleanup() == [] and cl.head is None)
+    cl2 = Cleanable()
+    cl2.add("f1", 1, 2)
+    cl2.head["next"] = 2**64
+    n += check("cleanable null qword chain next",
+               cl2.do_cleanup() == [("f1", 1, 2)] and cl2.head is None)
+    cache_nq = TombstoneCache([("k", 1)])
+    cache_nq.buffers = {"30": 0, "18": 2**64, "00": "buf"}
+    n += check("teardown null qword buffers not freed",
+               teardown_cache(cache_nq) == ["do_cleanup_98",
+                                            "free_buffer_00",
+                                            "delete_cache"])
+    obj_nq = SlotObject()
+    obj_nq.cache = TombstoneCache([("k", 1)])
+    it_nq = iterator_from_cache((obj_nq, 0), _cmp(), 1, 0, 0)
+    n += check("ctor B null qword ctrl and slice",
+               it_nq["shared_ptr"][1] is None
+               and it_nq["field_80"] is None)
+    owner_nq = Owner(0, 1)
+    owner_nq.slots[0] = (SlotObject(), 0)
+    it_h, tr_h = owner_nq.new_range_tombstone_iterator_internal(
+        [("k", 1)], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
+    n += check("host null qword ctrl lazy-builds",
+               "install_cache" in tr_h and it_h["cache"] is not None)
+    owner_nq2 = Owner(0, 1)
+    slot_nq = SlotObject()
+    slot_nq.cache = 2**64
+    owner_nq2.slots[0] = (slot_nq, CountedBase())
+    it_h2, tr_h2 = owner_nq2.new_range_tombstone_iterator_internal(
+        [("k", 1)], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
+    n += check("host null qword slot cache lazy-builds",
+               "install_cache" in tr_h2
+               and "cache_present_ctor_b" not in tr_h2
+               and it_h2["cache"] is not None)
+
     print("all %d tests passed" % n)
     return 0
 
