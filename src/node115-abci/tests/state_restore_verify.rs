@@ -81,10 +81,13 @@ impl DecoderDiagnostics for MockRuntime {
     type Error = &'static str;
     fn detail(error: &DecoderError) -> String {
         assert_eq!(*error, DecoderError::Rmp([8, 11, 22, 33]));
-        "loader_err".into()
+        error.rmp_detail(|_| unreachable!()).unwrap()
     }
     fn wrap(message: String) -> Self::Error {
-        assert_eq!(message, "rmp_from_slice: resolved/abci_state: loader_err");
+        assert_eq!(
+            message,
+            "rmp_from_slice: resolved/abci_state: depth limit exceeded"
+        );
         "loader_err"
     }
     fn other_header(_: u64) -> [u64; 3] {
@@ -656,4 +659,25 @@ fn decoder_cleanup_survives_formatter_and_nested_drop_panics() {
         assert_eq!(panic.downcast_ref::<&str>(), Some(&reason));
         assert_eq!(RELEASES.take(), expected);
     }
+}
+
+#[test]
+fn rmp_diagnostic_bounds_and_packed_fields() {
+    let detail = |words| DecoderError::Rmp(words).rmp_detail(|_| unreachable!());
+    for tag in 9..=255 {
+        assert_eq!(detail([tag, 0, 0, 0]), None);
+    }
+    assert_eq!(DecoderError::Other(0).rmp_detail(|_| unreachable!()), None);
+    assert_eq!(
+        detail([0xffff_ffff_aabb_cc04, 0, 0, 0]).unwrap(),
+        "array had incorrect length, expected 4294967295"
+    );
+    assert_eq!(
+        detail([7, 19, 0x301, 0]).unwrap(),
+        "string found to be invalid utf8: invalid utf-8 sequence of 3 bytes from index 19"
+    );
+    assert_eq!(
+        detail([7, 19, 0x300, 0]).unwrap(),
+        "string found to be invalid utf8: incomplete utf-8 byte sequence from index 19"
+    );
 }

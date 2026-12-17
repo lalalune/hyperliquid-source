@@ -111,7 +111,59 @@ impl<F: Fn()> Drop for Cleanup<F> {
     }
 }
 
+/// External display arguments for the checkpoint Rmp error formatter.
+/// Text uses an offline handle and byte length. Marker includes both bytes
+/// following the error tag so the renderer can inspect the variant payload.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RmpArgument {
+    Io(u64),
+    Marker([u8; 2]),
+    Text { handle: u64, len: u64 },
+}
+
 impl DecoderError {
+    /// Detail hook for the nine table entries at 0x944260. Do not index
+    /// beyond the table on success records or unrecognized fixture tags.
+    pub fn rmp_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {
+        let Self::Rmp([header, first, second, third]) = *self else {
+            return None;
+        };
+        let bytes = header.to_le_bytes();
+        let text = RmpArgument::Text {
+            handle: second,
+            len: third,
+        };
+        Some(match bytes[0] {
+            0 => format!(
+                "IO error while reading marker: {}",
+                render(RmpArgument::Io(first))
+            ),
+            1 => format!(
+                "IO error while reading data: {}",
+                render(RmpArgument::Io(first))
+            ),
+            2 => format!(
+                "wrong msgpack marker {}",
+                render(RmpArgument::Marker([bytes[1], bytes[2]]))
+            ),
+            3 => "numeric cast found out of range".into(),
+            4 => format!("array had incorrect length, expected {}", header >> 32),
+            5 => format!("uncategorized error: {}", render(text)),
+            6 => render(text),
+            7 => {
+                let reason = if second as u8 == 1 {
+                    let count = (second >> 8) as u8;
+                    format!("invalid utf-8 sequence of {count} bytes from index {first}")
+                } else {
+                    format!("incomplete utf-8 byte sequence from index {first}")
+                };
+                format!("string found to be invalid utf8: {reason}")
+            }
+            8 => "depth limit exceeded".into(),
+            _ => return None,
+        })
+    }
+
     /// Implementation of the drop_nested hook for storage-backed diagnostics.
     /// Called only for the variants selected by convert.
     pub fn dispose_nested<D: NestedStorage>(&self) {
