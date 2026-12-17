@@ -1,5 +1,7 @@
 //! In-place rehash unwind at #115 0x5be1020, separate from normal journal replay.
 //! The controls include the 16 replicated bytes following the primary buckets.
+#[path = "release.rs"]
+pub mod release;
 
 pub struct Guard<'a> {
     pub controls: &'a mut [u8],
