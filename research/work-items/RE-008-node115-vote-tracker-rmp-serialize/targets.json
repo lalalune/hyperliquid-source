@@ -1,0 +1,167 @@
+{
+ "objects": "vote_tracker_rmp-*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2758030",
+   "size": 754,
+   "symbol": "HardQuorumPolicy",
+   "component": "consensus",
+   "label": "HardQuorumPolicy{q: f64, i: f64}::serialize (Vec) (0x2758030)",
+   "context": "state field validator_l1_vote_tracker, called by 0x28a8660",
+   "call_sites": [
+    "0x28a8756"
+   ]
+  },
+  {
+   "start": "0x28a01e0",
+   "size": 1021,
+   "symbol": "UniqueKeyState",
+   "component": "consensus",
+   "label": "UniqueKeyState<VoteGlobalAction, B32, B20, ()>::serialize (Vec) (0x28a01e0)",
+   "context": "state field vtg, through tracker 0x28a7570",
+   "call_sites": [
+    "0x224cd8b"
+   ]
+  },
+  {
+   "start": "0x28a6bf0",
+   "size": 624,
+   "symbol": "VoteTrackerInnerDirect",
+   "component": "consensus",
+   "label": "VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (BufWriter) (0x28a6bf0)",
+   "context": "state field validator_l1_vote_tracker",
+   "call_sites": [
+    "0x275c5ef"
+   ]
+  },
+  {
+   "start": "0x28a8660",
+   "size": 903,
+   "symbol": "VoteTrackerInnerDirect",
+   "component": "consensus",
+   "label": "VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (Vec) (0x28a8660)",
+   "context": "state field validator_l1_vote_tracker",
+   "call_sites": [
+    "0x275c89f"
+   ]
+  },
+  {
+   "start": "0x3682aa0",
+   "size": 1021,
+   "symbol": "UniqueKeyState",
+   "component": "consensus",
+   "label": "UniqueKeyState<VoteGlobalAction, B32, B20, ()>::serialize (Vec) (0x3682aa0)",
+   "context": "state field vtg, through tracker 0x3686540",
+   "call_sites": [
+    "0x41752ab"
+   ]
+  },
+  {
+   "start": "0x3684050",
+   "size": 624,
+   "symbol": "VoteTrackerInnerDirect",
+   "component": "consensus",
+   "label": "VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (BufWriter) (0x3684050)",
+   "context": "state field validator_l1_vote_tracker",
+   "call_sites": [
+    "0x36909c7"
+   ]
+  },
+  {
+   "start": "0x36855e0",
+   "size": 903,
+   "symbol": "VoteTrackerInnerDirect",
+   "component": "consensus",
+   "label": "VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (Vec) (0x36855e0)",
+   "context": "state field validator_l1_vote_tracker",
+   "call_sites": [
+    "0x369067f"
+   ]
+  },
+  {
+   "start": "0x420ce30",
+   "size": 754,
+   "symbol": "HardQuorumPolicy",
+   "component": "consensus",
+   "label": "HardQuorumPolicy{q: f64, i: f64}::serialize (Vec) (0x420ce30)",
+   "context": "state field validator_l1_vote_tracker, called by 0x36855e0",
+   "call_sites": [
+    "0x36856d6"
+   ]
+  },
+  {
+   "start": "0x536b400",
+   "size": 1021,
+   "symbol": "UniqueKeyState",
+   "component": "consensus",
+   "label": "UniqueKeyState<VoteGlobalAction, B32, B20, ()>::serialize (Vec) (0x536b400)",
+   "context": "state field vtg, through tracker 0x5372500",
+   "call_sites": [
+    "0x52ebef3"
+   ]
+  },
+  {
+   "start": "0x53706e0",
+   "size": 624,
+   "symbol": "VoteTrackerInnerDirect",
+   "component": "consensus",
+   "label": "VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (BufWriter) (0x53706e0)",
+   "context": "state field validator_l1_vote_tracker",
+   "call_sites": [
+    "0x518be4f"
+   ]
+  },
+  {
+   "start": "0x5370ba0",
+   "size": 903,
+   "symbol": "VoteTrackerInnerDirect",
+   "component": "consensus",
+   "label": "VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (Vec) (0x5370ba0)",
+   "context": "state field validator_l1_vote_tracker",
+   "call_sites": [
+    "0x518c3af"
+   ]
+  },
+  {
+   "start": "0x58dcd30",
+   "size": 754,
+   "symbol": "HardQuorumPolicy",
+   "component": "consensus",
+   "label": "HardQuorumPolicy{q: f64, i: f64}::serialize (Vec) (0x58dcd30)",
+   "context": "state field validator_l1_vote_tracker, called by 0x5370ba0",
+   "call_sites": [
+    "0x5370c96"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "key hsc renamed to hsx",
+   "file": "src/lib.rs",
+   "old": "pub hsc:",
+   "new": "pub hsx:",
+   "min_lost": 1
+  },
+  {
+   "why": "policy field i as u64 instead of f64",
+   "file": "src/lib.rs",
+   "old": "pub i: f64",
+   "new": "pub i: u64",
+   "min_lost": 1
+  },
+  {
+   "why": "codegen at opt-level 2",
+   "file": "Cargo.toml",
+   "old": "opt-level = 3",
+   "new": "opt-level = 2",
+   "min_lost": 1
+  },
+  {
+   "why": "tracker rows of 48 bytes instead of 40",
+   "file": "src/lib.rs",
+   "old": "pub struct B40(pub [u64; 5])",
+   "new": "pub struct B40(pub [u64; 6])",
+   "min_lost": 1
+  }
+ ]
+}
