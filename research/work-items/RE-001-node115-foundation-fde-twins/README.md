@@ -78,20 +78,21 @@ The same limitation applies: fields with a different destination are unverified 
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 393 |
-| Bytes compared | 89,604 |
-| Raw-equal bytes | 77,898 |
+| Accepted twins | 565 |
+| Bytes compared | 118,181 |
+| Raw-equal bytes | 103,306 |
 | Raw-equal whole windows | 0 |
-| Canonical windows reused | 96 |
-| Relocation fields | 3,052 |
-| Fields resolving to the canonical's own destination | 2,016 |
-| Twins whose every destination equals the canonical | 61 |
-| Rejected trials: non-relocation byte difference | 1,630 |
+| Canonical windows reused | 155 |
+| Relocation fields | 3,881 |
+| Fields resolving to the canonical's own destination | 2,501 |
+| Twins whose every destination equals the canonical | 106 |
+| Rejected trials: non-relocation byte difference | 1,001 |
+| Rejected trials: text destination is not an FDE start | 4 |
 | Length range (bytes) | 25 to 10,621 |
 
-By canonical component (twins / bytes): action-wire 31 / 31,741; evm-rpc 160 / 24,150; abci 56 / 17,920; dex-registry 22 / 6,823; consensus 36 / 3,373; assets 46 / 2,618; exchange 20 / 1,056; orderbook 17 / 831; risk 2 / 705; storage 2 / 362; constants 1 / 25.
+By canonical component (twins / bytes): action-wire 60 / 32,466; evm-rpc 160 / 24,150; abci 101 / 22,867; consensus 122 / 12,766; dex-registry 14 / 7,009; risk 9 / 4,637; transport 10 / 2,990; bridge 16 / 2,645; exchange 16 / 2,407; storage 29 / 2,198; assets 12 / 1,768; orderbook 2 / 936; info-api 5 / 523; vaults 1 / 301; node-runtime 3 / 294; serialization 3 / 174; constants 2 / 50.
 
-The limitations above apply in full. Component attribution is inherited from the canonical and is not caller-proven. 1,036 relocation fields reach a destination other than the canonical's own, so those twins are distinct monomorphizations whose callee/data identity is unverified, and each label says so. These windows add relocation-qualified bytes. They do not recover source for the differing callees, and no gate changes.
+The limitations above apply in full. Component attribution is inherited from the canonical and is not caller-proven. When several canonicals of different components match, the first one by canonical start is used. On the second run (more canonicals registered), 73 of the first 393 twins switched canonical and 70 changed component, for example 18 from assets to abci. Treat per-component twin counts as allocations, not ownership. 1,380 relocation fields reach a destination other than the canonical's own, so those twins are distinct monomorphizations whose callee/data identity is unverified, and each label says so. These windows add relocation-qualified bytes. They do not recover source for the differing callees, and no gate changes.
 
 ## Destination check (negative result)
 
