@@ -8,14 +8,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,331,709 | 1,713 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,336,696 | 1,726 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 29,019 | 120 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 130,954 | 397 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 132,463 | 413 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 40,227 | 198 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 604,701 | 1,716 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,073,637 | 2,289 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 619,371 | 1,726 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,111,589 | 2,329 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 209,816 | 246 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 80,048 | 358 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 135,330 | 488 |
@@ -23,9 +23,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 60,986 | 176 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 68,874 | 172 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 71,243 | 174 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 489,466 | 487 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 202,333 | 399 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 80,897 | 321 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,572,118/83,719,936 bytes (43.68388%). Raw-equal positions: 35,814,270/83,719,936 (42.77866%). Whole ELF reproduced: no.
+Compared .text: 36,634,154/83,719,936 bytes (43.75798%). Raw-equal positions: 35,869,902/83,719,936 (42.84511%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,931 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1721,6 +1721,16 @@ Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a comp
 | [slot drain drop (executed rows, 0x5820980)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x5820980..0x5820a81` | Rust sysroot generic over a clean-room layout | 237/257 (92.22%) |
 | [row result drop inline (executed rows, 0x22f99b0)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x22f99b0..0x22f9a90` | Rust sysroot generic over a clean-room layout | 208/224 (92.86%) |
 | [map drop (executed rows, 0x2779400)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x2779400..0x277942b` | Rust sysroot generic over a clean-room layout | 35/43 (81.40%) |
+| [abci SpotClearinghouse rmp_serde SerializeStruct (CGU-1, 0x22e6790)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x22e6790..0x22e6b93` | first-party clean-room rebuild | 942/1,027 (91.72%) |
+| [abci DelayedActions rmp_serde SerializeStruct (CGU-1, 0x27551c0)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x27551c0..0x275562d` | first-party clean-room rebuild | 1,058/1,133 (93.38%) |
+| [abci WithdrawalQueue rmp_serde SerializeStruct (CGU-1, 0x2771e90)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x2771e90..0x277212f` | first-party clean-room rebuild | 639/671 (95.23%) |
+| [abci SpotMeta rmp_serde SerializeStruct (CGU-1, 0x2926290)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x2926290..0x29266ec` | first-party clean-room rebuild | 1,009/1,116 (90.41%) |
+| [abci DelayedActions rmp_serde SerializeStruct (CGU-2, 0x4d74f40)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x4d74f40..0x4d753ad` | first-party clean-room rebuild | 1,070/1,133 (94.44%) |
+| [abci AbciState<NoopAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5480950)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x5480950..0x548168c` | first-party clean-room rebuild | 2,946/3,388 (86.95%) |
+| [abci AbciState<LiveAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5481900)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x5481900..0x548263c` | first-party clean-room rebuild | 2,945/3,388 (86.92%) |
+| [abci WithdrawalQueue rmp_serde SerializeStruct (CGU-2, 0x5940170)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x5940170..0x594040f` | first-party clean-room rebuild | 639/671 (95.23%) |
+| [abci SpotMeta rmp_serde SerializeStruct (CGU-2, 0x5a28380)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x5a28380..0x5a287dc` | first-party clean-room rebuild | 1,009/1,116 (90.41%) |
+| [abci SpotClearinghouse rmp_serde SerializeStruct (CGU-2, 0x5aefeb0)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x5aefeb0..0x5af02b3` | first-party clean-room rebuild | 932/1,027 (90.75%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -4615,6 +4625,8 @@ Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a comp
 | [bridge node115-i3917-bridge-w5-4de15e0 (0x4de15e0)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de15e0..0x4de1989` | first-party clean-room rebuild | 931/937 (99.36%) |
 | [bridge node115-i3917-bridge-w5-4de2a50 (0x4de2a50)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de2a50..0x4de2df9` | first-party clean-room rebuild | 931/937 (99.36%) |
 | [bridge node115-i3917-bridge-w5-5b9ccf0 (0x5b9ccf0)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x5b9ccf0..0x5b9cff5` | first-party clean-room rebuild | 765/773 (98.97%) |
+| [bridge node115-i3917-bridge-w6-3ce4f30 (0x3ce4f30)](../research/work-items/RE-011-i3917-bridge-fde-wave6/comparison.json) | `0x3ce4f30..0x3ce53cc` | first-party clean-room rebuild | 1,169/1,180 (99.07%) |
+| [bridge node115-i3917-bridge-w6-3ce8580 (0x3ce8580)](../research/work-items/RE-011-i3917-bridge-fde-wave6/comparison.json) | `0x3ce8580..0x3ce8a25` | first-party clean-room rebuild | 1,175/1,189 (98.82%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -4953,6 +4965,21 @@ Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a comp
 | [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2e02be0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2e02be0..0x2e02cee` | first-party clean-room rebuild | 238/270 (88.15%) |
 | [<Nonce as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x4d6dbd0)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x4d6dbd0..0x4d6dbe1` | first-party clean-room rebuild | 9/17 (52.94%) |
 | [derived Clone for {String, 0xb0-byte field} out of line from a large enum Clone (0x5b5c100)](../research/work-items/RE-008-node115-string-pair-clone/records.json) | `0x5b5c100..0x5b5c1b7` | first-party clean-room rebuild | 163/183 (89.07%) |
+| [consensus drop_in_place<L1Map<[u8; 16], [u8; 16]>> (0x2777090)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x2777090..0x27770b7` | first-party clean-room rebuild | 31/39 (79.49%) |
+| [consensus drop_in_place<(Vec<u8>, Arc<ExtDropA>, Drop8)> (0x29f52d0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x29f52d0..0x29f532f` | first-party clean-room rebuild | 71/95 (74.74%) |
+| [consensus drop_in_place<[Drop448; 3]> (0x2aacdb0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x2aacdb0..0x2aace0f` | first-party clean-room rebuild | 67/95 (70.53%) |
+| [consensus drop_in_place<L1Map<u64, Drop96>> (0x2ddff80)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x2ddff80..0x2ddffe6` | first-party clean-room rebuild | 82/102 (80.39%) |
+| [consensus drop_in_place<L1Map<[u8; 64], [u8; 64]>> (0x2de0410)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x2de0410..0x2de0437` | first-party clean-room rebuild | 31/39 (79.49%) |
+| [consensus drop_in_place<(NoDrop24, L1Map<u64, Drop240>)> (0x2de3ac0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x2de3ac0..0x2de3b31` | first-party clean-room rebuild | 93/113 (82.30%) |
+| [consensus drop_in_place<(NoDrop24, L1Map<u64, Drop608>)> (0x2de54f0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x2de54f0..0x2de5561` | first-party clean-room rebuild | 93/113 (82.30%) |
+| [consensus drop_in_place<Option<L1Map<[u8; 16], [u8; 16]>>> (0x4debeb0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x4debeb0..0x4debee9` | first-party clean-room rebuild | 50/57 (87.72%) |
+| [consensus Box<BoxInner376>::drop (Vec<[u8; 32]> + Drop352) (0x4f2d710)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x4f2d710..0x4f2d76a` | first-party clean-room rebuild | 72/90 (80.00%) |
+| [consensus drop_in_place<VecDeque<Drop400>> (0x4f30e10)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x4f30e10..0x4f30e6c` | first-party clean-room rebuild | 77/92 (83.70%) |
+| [consensus drop_in_place<L1MapIntoIter<u64, [u8; 16]>> (CGU-1) (0x5a3f700)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x5a3f700..0x5a3f75a` | first-party clean-room rebuild | 83/90 (92.22%) |
+| [consensus drop_in_place<VecDeque<Drop616>> (0x5b15a00)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x5b15a00..0x5b15a5c` | first-party clean-room rebuild | 79/92 (85.87%) |
+| [consensus drop_in_place<L1MapIntoIter<u64, [u8; 16]>> (CGU-2) (0x5b19ab0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x5b19ab0..0x5b19b0a` | first-party clean-room rebuild | 83/90 (92.22%) |
+| [consensus drop_in_place<L1MapIntoIter<[u8; 20], u64>> (CGU-1) (0x5b1a6c0)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x5b1a6c0..0x5b1a71a` | first-party clean-room rebuild | 83/90 (92.22%) |
+| [consensus drop_in_place<L1MapIntoIter<[u8; 20], u64>> (CGU-2) (0x5b1a940)](../research/work-items/RE-008-i3926-core-logic-wave1/records.json) | `0x5b1a940..0x5b1a99a` | first-party clean-room rebuild | 83/90 (92.22%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild | 142/150 (94.67%) |
@@ -7630,6 +7657,19 @@ Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a comp
 | [foundation L1Map<u64, Pair<Pair<[u64; 4], Pair<u16, bool>>, [u64; 8]>>::insert [layout stand-in types] (0x4dd7800)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd7800..0x4dd7d50` | first-party clean-room rebuild | 1,316/1,360 (96.76%) |
 | [foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x4dd9640)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dd9640..0x4dd9ac2` | first-party clean-room rebuild | 1,109/1,154 (96.10%) |
 | [foundation L1Map<u64, Pair<u64, Pair<bool, [u64; 9]>>>::insert [layout stand-in types] (0x4dda630)](../research/work-items/RE-001-node115-alt-l1map-insert/records.json) | `0x4dda630..0x4ddab5a` | first-party clean-room rebuild | 1,277/1,322 (96.60%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), V272> (CGU 1)](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x2422a40..0x2422b66` | first-party clean-room rebuild | 273/294 (92.86%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_insert<[u64; 4], V72UnwindDrop>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x2424a20..0x2424c2f` | first-party clean-room rebuild | 486/527 (92.22%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u64>, VecDeque<u64>)>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f14dc0..0x3f14f1a` | first-party clean-room rebuild | 327/346 (94.51%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<K16E2, V32Exact>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f15c10..0x3f15db0` | first-party clean-room rebuild | 397/416 (95.43%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<K64E6, V72>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f164a0..0x3f166d0` | first-party clean-room rebuild | 541/560 (96.61%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u32>, VecDeque<u32>)>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f16f70..0x3f170ca` | first-party clean-room rebuild | 327/346 (94.51%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u8>, VecDeque<u8>)> (CGU 1)](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f17750..0x3f178aa` | first-party clean-room rebuild | 327/346 (94.51%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), (VecDeque<u8>, VecDeque<u8>)> (CGU 2)](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f17f20..0x3f1807a` | first-party clean-room rebuild | 327/346 (94.51%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<K16ReprU8, Vec<u64>> (CGU 1)](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f18320..0x3f184b4` | first-party clean-room rebuild | 385/404 (95.30%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), V40FlagFirst>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f184c0..0x3f185d8` | first-party clean-room rebuild | 261/280 (93.21%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<u64, V88>](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f18ca0..0x3f18e48` | first-party clean-room rebuild | 405/424 (95.52%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<K16ReprU8, Vec<u64>> (CGU 2)](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x3f18f90..0x3f19124` | first-party clean-room rebuild | 385/404 (95.30%) |
+| [foundation base/src/l1_map/entry.rs Entry::or_default<(), V272> (CGU 2)](../research/work-items/RE-001-i3906-foundation-l1map-entry-wave1/records.json) | `0x4da5820..0x4da5946` | first-party clean-room rebuild | 272/294 (92.52%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -9658,6 +9698,8 @@ Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a comp
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Proposal as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4aa3b80)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x4aa3b80..0x4aa6d5e` | first-party clean-room rebuild | 12,079/12,766 (94.62%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::Standing as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4ab4e10)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x4ab4e10..0x4ab6927` | first-party clean-room rebuild | 6,580/6,935 (94.88%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::CValidatorProfile as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4bcfb20)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x4bcfb20..0x4bd239c` | first-party clean-room rebuild | 9,817/10,364 (94.72%) |
+| [staking drop_in_place<L1Set<TimeKey>> (0x3cedcd0)](../research/work-items/RE-001-i3928-core-logic-wave4/records.json) | `0x3cedcd0..0x3cedd7b` | first-party clean-room rebuild | 163/171 (95.32%) |
+| [staking drop_in_place<Option<(L1Map<[u8; 32], ()>, L1Set<TimeKey>)>> (0x3d05970)](../research/work-items/RE-001-i3928-core-logic-wave4/records.json) | `0x3d05970..0x3d05aea` | first-party clean-room rebuild | 351/378 (92.86%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-009-i3910-storage-relocations-raw-equal/comparison.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -90945,5 +90987,46 @@ Of 135,313 node #115 unwind-index entries, 90,848 start at the address of a comp
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
 | [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq) (0x3c03730)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c03730..0x3c038f1` | first-party clean-room rebuild | 403/449 (89.76%) |
 | [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60) (0x3c0bfe0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0bfe0..0x3c0c1db` | first-party clean-room rebuild | 451/507 (88.95%) |
+| [consensus drop_in_place of (tokio UnboundedSender of a 64-byte message, Arc of an 8-byte value) (0x5a56e20); callers include rpc.rs/server.rs FDEs 0x5a79730 and 0x5a7dce0](../research/work-items/RE-008-node115-consensus-sender-arc-drop-bytes/records.json) | `0x5a56e20..0x5a56efe` | first-party clean-room rebuild | 200/222 (90.09%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:CWithdraw (5 fields, 0x43cea10)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43cea10..0x43ced9c` | first-party clean-room rebuild | 805/908 (88.66%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:SendAsset (10 fields, 0x43cf850)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43cf850..0x43cfe5c` | first-party clean-room rebuild | 1,389/1,548 (89.73%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:GovPropose (7 fields, 0x43d0740)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d0740..0x43d0bbc` | first-party clean-room rebuild | 1,022/1,148 (89.02%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:CUserModify (5 fields, 0x43d1c50)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d1c50..0x43d1fcc` | first-party clean-room rebuild | 789/892 (88.45%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:GovVote (4 fields, 0x43d2680)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d2680..0x43d298c` | first-party clean-room rebuild | 687/780 (88.08%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UsdSend (4 fields, 0x43d3130)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d3130..0x43d342c` | first-party clean-room rebuild | 671/764 (87.83%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:ApproveAgent (6 fields, 0x43d3c70)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d3c70..0x43d406c` | first-party clean-room rebuild | 905/1,020 (88.73%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:TokenDelegate (7 fields, 0x43d4a40)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d4a40..0x43d4ecc` | first-party clean-room rebuild | 1,039/1,164 (89.26%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:CDeposit (3 fields, 0x43d5840)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d5840..0x43d5abc` | first-party clean-room rebuild | 554/636 (87.11%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:SpotSend (5 fields, 0x43d6220)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d6220..0x43d659c` | first-party clean-room rebuild | 789/892 (88.45%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:Withdraw (4 fields, 0x43d7170)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d7170..0x43d746c` | first-party clean-room rebuild | 671/764 (87.83%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:CWithdraw (3 fields, 0x43d8140)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d8140..0x43d83bc` | first-party clean-room rebuild | 554/636 (87.11%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:LinkStakingUser (6 fields, 0x43d8a10)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d8a10..0x43d8e0c` | first-party clean-room rebuild | 905/1,020 (88.73%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:SendAsset (8 fields, 0x43d98a0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43d98a0..0x43d9dac` | first-party clean-room rebuild | 1,155/1,292 (89.40%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UsdClassTransfer (6 fields, 0x43da950)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43da950..0x43dad5c` | first-party clean-room rebuild | 921/1,036 (88.90%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:ApproveBuilderFee (6 fields, 0x43db410)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43db410..0x43db80c` | first-party clean-room rebuild | 905/1,020 (88.73%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:GovPropose (5 fields, 0x43dbfa0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x43dbfa0..0x43dc31c` | first-party clean-room rebuild | 788/892 (88.34%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UserDexAbstraction (6 fields, 0x44274e0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x44274e0..0x44278dc` | first-party clean-room rebuild | 905/1,020 (88.73%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UserSetAbstraction (6 fields, 0x4427f40)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4427f40..0x442833c` | first-party clean-room rebuild | 907/1,020 (88.92%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:SendToEvmWithData (12 fields, 0x44290c0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x44290c0..0x44297ec` | first-party clean-room rebuild | 1,655/1,836 (90.14%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UserPortfolioMargin (6 fields, 0x4429e40)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4429e40..0x442a23c` | first-party clean-room rebuild | 907/1,020 (88.92%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:CUserModify (3 fields, 0x442a730)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x442a730..0x442a9ac` | first-party clean-room rebuild | 554/636 (87.11%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:ApproveAgent (4 fields, 0x442b7a0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x442b7a0..0x442ba9c` | first-party clean-room rebuild | 672/764 (87.96%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:ConvertToMultiSigUser (5 fields, 0x442c0d0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x442c0d0..0x442c44c` | first-party clean-room rebuild | 789/892 (88.45%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:TokenDelegate (5 fields, 0x442ca30)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x442ca30..0x442cdbc` | first-party clean-room rebuild | 804/908 (88.55%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:LinkStakingUser (4 fields, 0x44372e0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x44372e0..0x44375dc` | first-party clean-room rebuild | 672/764 (87.96%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UsdClassTransfer (4 fields, 0x4437d50)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4437d50..0x443804c` | first-party clean-room rebuild | 671/764 (87.83%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:StakingLinkDisableTradingUser (5 fields, 0x4438640)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4438640..0x44389bc` | first-party clean-room rebuild | 788/892 (88.34%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:ApproveBuilderFee (4 fields, 0x4438f80)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4438f80..0x443927c` | first-party clean-room rebuild | 671/764 (87.83%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:SendToEvmWithData (10 fields, 0x443a170)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x443a170..0x443a78c` | first-party clean-room rebuild | 1,406/1,564 (89.90%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UserDexAbstraction (4 fields, 0x443ad00)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x443ad00..0x443affc` | first-party clean-room rebuild | 672/764 (87.96%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UserSetAbstraction (4 fields, 0x443b560)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x443b560..0x443b85c` | first-party clean-room rebuild | 671/764 (87.83%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UserPortfolioMargin (4 fields, 0x443bec0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x443bec0..0x443c1bc` | first-party clean-room rebuild | 671/764 (87.83%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:ConvertToMultiSigUser (3 fields, 0x443ccc0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x443ccc0..0x443cf3c` | first-party clean-room rebuild | 554/636 (87.11%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:StakingLinkDisableTradingUser (3 fields, 0x443db40)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x443db40..0x443ddbc` | first-party clean-room rebuild | 555/636 (87.26%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:GovVote (6 fields, 0x45001d0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x45001d0..0x45005dc` | first-party clean-room rebuild | 913/1,036 (88.13%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:UsdSend (6 fields, 0x4500d70)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4500d70..0x450116c` | first-party clean-room rebuild | 897/1,020 (87.94%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:CDeposit (5 fields, 0x4502020)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4502020..0x45023ac` | first-party clean-room rebuild | 800/908 (88.11%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:SpotSend (7 fields, 0x45030d0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x45030d0..0x450354c` | first-party clean-room rebuild | 1,014/1,148 (88.33%) |
+| [action-wire EIP-712 type hash builder HyperliquidTransaction:Withdraw (6 fields, 0x4503e70)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4503e70..0x450426c` | first-party clean-room rebuild | 897/1,020 (87.94%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
