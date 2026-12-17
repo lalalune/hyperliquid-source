@@ -28,7 +28,10 @@ class ExactCopyRegistration115(unittest.TestCase):
 
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
-        node = [w for w in registry['windows'] if w['target'] == 'node115']
+        # Owners as these records were written; later moves are listed in RE-001-node115-function-owners.
+        sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore
+        node = restore([w for w in registry['windows'] if w['target'] == 'node115'])
         # A packet that identifies a copied function supersedes its entry and keeps it as prior_candidate.
         entries = [c for w in node for c in (w, w.get('prior_candidate') or {}) if 'id' in c]
         by_id = {w['id']: w for w in entries if w['id'].startswith(tuple(search.PREFIX.values()))}
