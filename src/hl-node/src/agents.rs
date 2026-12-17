@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use std::num::NonZeroI32;
 
 use action_wire::Address;
-use chrono::{DateTime, Datelike, TimeDelta, Timelike, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, TimeDelta, Timelike, Utc};
 use global_constants::ChainName;
 use l1_shared::chain_ext::{ChainKind, is_chain_privileged_address};
 use node115_agent_erase_state::approval::Approval;
@@ -18,6 +18,7 @@ use node115_nonce_key_decode::sequence::pending::main_map::{AgentState, Tracker}
 use node115_nonce_key_decode::sequence::pending::reverse::LinkedState;
 use node115_nonce_key_decode::sequence::pending::{State, Words};
 
+use crate::engine::format_hex_20;
 use crate::ledgers::{put, take};
 
 /// `0x54bae83` takes this off both clocks before it compares their hours.
@@ -26,6 +27,16 @@ const SWEEP_DELAY: TimeDelta = TimeDelta::seconds(10);
 /// A packed date, then seconds and nanoseconds.
 type Time = (i32, (u32, u32));
 type Deadline = Option<Time>;
+
+/// A row of the `extraAgents` reply, in the form of `0x294a930`.
+#[derive(Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NamedAgent {
+    pub name: String,
+    pub address: String,
+    /// In milliseconds. Agents without an end have `null`.
+    pub valid_until: Option<u64>,
+}
 
 #[derive(Debug)]
 pub(crate) struct Agents(Tracker);
@@ -59,6 +70,14 @@ fn sorted<T: Ord>(rows: impl Iterator<Item = T>) -> Vec<T> {
     rows
 }
 
+/// The packed date has the year and the day of the year.
+fn millis((date, seconds, nanos): Words) -> Option<u64> {
+    let (year, day) = (date.get() >> 13, (date.get() >> 4) & 0x1ff);
+    let date = NaiveDate::from_yo_opt(year, day as u32)?;
+    let at = date.and_hms_nano_opt(0, 0, 0, 0)?.and_utc() + TimeDelta::new(seconds.into(), nanos)?;
+    Some(at.timestamp_millis().max(0) as u64)
+}
+
 fn utc(time_ms: u64) -> Option<DateTime<Utc>> {
     DateTime::from_timestamp_millis(time_ms.try_into().ok()?)
 }
@@ -81,6 +100,17 @@ impl Agents {
     pub fn owner(&self, agent: &Address) -> Option<Address> {
         let rows = &self.0.agents.linked.agent_to_user;
         rows.iter().find(|(key, _)| key == agent).map(|(_, owner)| *owner)
+    }
+
+    /// The agents of this account that have a name, also if they expired.
+    pub fn named(&self, owner: &Address) -> Vec<NamedAgent> {
+        let rows = self.0.user_to_extra_agents.iter().find(|(user, _)| user == owner);
+        let row = |row: &ExtraAgent| NamedAgent {
+            name: row.name.clone(),
+            address: format_hex_20(&row.agent.address),
+            valid_until: row.agent.valid_until.and_then(millis),
+        };
+        rows.map_or_else(Vec::new, |(_, agents)| agents.iter().map(row).collect())
     }
 
     /// `0x2c75620` and the writers behind it. `has_account` is about `agent`.
@@ -209,6 +239,16 @@ mod tests {
         let mut other = rows;
         other.rotate_left(3);
         assert_eq!(Agents::approved(&rows).encode(), Agents::approved(&other).encode());
+    }
+
+    #[test]
+    fn named_agents_are_listed_in_the_order_of_their_approval() {
+        let agents = Agents::sample();
+        let rows = agents.named(&[88; 20]);
+        let until = Agents::SAMPLE_TIME + 90 * 86_400_000;
+        let rows: Vec<_> = rows.iter().map(|row| (row.name.as_str(), row.valid_until)).collect();
+        assert_eq!(rows, [("z", Some(until)), ("a", None)]);
+        assert!(agents.named(&[89; 20]).is_empty());
     }
 
     #[test]
