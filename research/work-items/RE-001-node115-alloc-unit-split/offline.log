@@ -1,0 +1,33 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD  (tree the search ran against)
+28fec5fc4fa3db95c0c5cdac9c0c523482d140f4
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/gen.py --check
+10 programs
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/rebuild.py --build /tmp/unit-split --write --discover   (cargo output omitted; no line starting with "rejected")
+{"functions": 23, "windows": 64, "bytes": 46881, "relocation_fields": 323, "from_iter": {"windows": 64, "bytes": 46881}}
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/rebuild.py --build /tmp/unit-split --write   (after naming median3_rec; same records)
+{"functions": 23, "windows": 64, "bytes": 46881, "relocation_fields": 323, "from_iter": {"windows": 63, "bytes": 46682}, "median3_rec": {"windows": 1, "bytes": 199}}
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/rebuild.py   (stored bodies compared with the node again)
+{"functions": 23, "windows": 64, "bytes": 46881, "relocation_fields": 323, "from_iter": {"windows": 63, "bytes": 46682}, "median3_rec": {"windows": 1, "bytes": 199}}
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/register.py --write
+windows 64 bytes 46881 shard ok
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/units.py /tmp/unit-split-units
+codegen-units  1 program wo from_iter lengths [614]
+codegen-units  1 program wn from_iter lengths [609]
+codegen-units  2 program wo from_iter lengths [617]
+codegen-units  2 program wn from_iter lengths [612]
+codegen-units  3 program wo from_iter lengths [424]
+codegen-units  3 program wn from_iter lengths [612]
+codegen-units 16 program wo from_iter lengths [424]
+codegen-units 16 program wn from_iter lengths [424]
+$ (rebase onto de18f021b9) overlaps.py   35 windows near 0x3daa000 were registered meanwhile by RE-002-node115-alloc-ring-row-units
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/rebuild.py --build /tmp/unit-split --write --discover   (search repeated over free FDEs)
+{"functions": 12, "windows": 29, "bytes": 20975, "relocation_fields": 145, "from_iter": {"windows": 28, "bytes": 20776}, "median3_rec": {"windows": 1, "bytes": 199}}
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/register.py --write
+windows 29 bytes 20975 shard ok
+$ overlaps.py   (empty)
+$ python3 -B research/work-items/RE-001-node115-alloc-unit-split/rebuild.py   (stored bodies compared with the node again)
+{"functions": 12, "windows": 29, "bytes": 20975, "relocation_fields": 145, "from_iter": {"windows": 28, "bytes": 20776}, "median3_rec": {"windows": 1, "bytes": 199}}
+$ git rev-parse --short=10 HEAD   (base after rebase)
+de18f021b9
