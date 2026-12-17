@@ -353,7 +353,10 @@ fn delegated_stake_survives_a_restart() {
     let ask = format!(r#"{{"type":"delegatorSummary","user":"{}"}}"#, format_hex_20(&user));
     let reply = http_post(server.local_addr(), "/info", &ask).unwrap().body;
     server.stop();
-    assert!(reply.contains(r#""delegated":60,"undelegated":40,"#), "{reply}");
+    assert_eq!(
+        reply,
+        r#"{"delegated":"0.0000006","undelegated":"0.0000004","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#
+    );
 
     // Without the token, the amount is only compared with the limit.
     let dir = Dir::new("delegate-no-native");

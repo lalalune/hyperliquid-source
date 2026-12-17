@@ -1,0 +1,39 @@
+FDE 0x2a5a490..0x2a5ac45 00d867b725938546e1cf4648f9606743667ee83415491f4a25eb2a1058407273
+FDE 0x3c3ae00..0x3c3b2ae 633db29adaca32503fd2c8e6b2b1b000df7e87bac4f0626443b2ac149a339291
+FDE 0x4221a90..0x4221c9b 88c4fa5f2b438936fee4357d2687e772db39dba009707b47adcf6dba30d84172
+FDE 0x2f00c30..0x2f018b9 12ff896519c1c5be5f942afe26894f27357083b967747dc403204fe4283ffdc4
+FDE 0x2ef4290..0x2ef463b 4b21beb59d61268fcbae73586cc112a45c8cb83d84bb339d38c56b47aecb0090
+FDE 0x2ed8270..0x2ed83bf cc5423afed98018b01bfa44eb4f78206c621a1e082ad1eda4c445bad2c8ead79
+0x2a5a5f4 ff159ecaa803 call qword ptr [rip + 0x3a8ca9e]
+0x2a5a7b0 ff15e2c8a803 call qword ptr [rip + 0x3a8c8e2]
+0x3c3b256 ff1524c78a02 call qword ptr [rip + 0x28ac724]
+0x3c3ae21 488dbe68020000 lea rdi, [rsi + 0x268]
+0x3c3af78 410f104500 movups xmm0, xmmword ptr [r13]
+0x3c3af8c 488b9d28020000 mov rbx, qword ptr [rbp + 0x228]
+0x3c3b23f 31c0 xor eax, eax
+0x3c3b241 492b1c24 sub rbx, qword ptr [r12]
+0x3c3b245 480f42d8 cmovb rbx, rax
+0x3c3b25c 498907 mov qword ptr [r15], rax
+0x3c3b25f 49895f08 mov qword ptr [r15 + 8], rbx
+0x3c3b263 0f28442430 movaps xmm0, xmmword ptr [rsp + 0x30]
+0x3c3b268 410f114710 movups xmmword ptr [r15 + 0x10], xmm0
+0x2a5a5b8 83bb8000000001 cmp dword ptr [rbx + 0x80], 1
+0x2a5a5bf 0f85aa020000 jne 0x2a5a86f
+0x2a5a5c5 4c8bbb88000000 mov r15, qword ptr [rbx + 0x88]
+0x2a5a5cc 488db3f8180000 lea rsi, [rbx + 0x18f8]
+0x2a5a607 660f6f542420 movdqa xmm2, xmmword ptr [rsp + 0x20]
+0x2a5a60d 4c8b642438 mov r12, qword ptr [rsp + 0x38]
+0x2a5a619 4969cf58010000 imul rcx, r15, 0x158
+0x2a5a649 0fb6440849 movzx eax, byte ptr [rax + rcx + 0x49]
+0x2a5a659 f20f10442430 movsd xmm0, qword ptr [rsp + 0x30]
+0x2a5a66e f20f100cc1 movsd xmm1, qword ptr [rcx + rax*8]
+0x2a5a67f f20f5ed9 divsd xmm3, xmm1
+0x2a5a68d 660f5ed1 divpd xmm2, xmm1
+0x2a5a86f 660f57c0 xorpd xmm0, xmm0
+0x2a5a886 4531e4 xor r12d, r12d
+0x2a5a652 488d0d0f05d7fd lea rcx, [rip - 0x228faf1]
+0x2f00c52 488d053f1974fd lea rax, [rip - 0x28be6c1]
+0x2f0145e 410f104608 movups xmm0, xmmword ptr [r14 + 8]
+0x2f01463 410f104e18 movups xmm1, xmmword ptr [r14 + 0x18]
+0x2f01477 e8142effff call 0x2ef4290
+0x2ef42e1 e88a3ffeff call 0x2ed8270

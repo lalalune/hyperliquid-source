@@ -560,7 +560,7 @@ fn staking_time(time_ms: u64) -> Option<JailingTime> {
 
 /// The state has a native token from the registration of this name
 /// (`0x2c51f41`), which a second token cannot have.
-fn native_token(spot: &SpotClearinghouse) -> Option<usize> {
+pub(crate) fn native_token(spot: &SpotClearinghouse) -> Option<usize> {
     spot.tokens.iter().position(|token| token.name == "HYPE")
 }
 
