@@ -73,7 +73,7 @@ masking linked addresses. Another 17.8 MB is not yet assigned to a module or a m
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **72%** | 3,364 of 3,951 | 3,644 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **70%** | 349 of 398 | 337 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **69%** | 236 of 268 | 230 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **67%** | 5,501 of 7,083 | 8,065 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **67%** | 5,502 of 7,083 | 8,065 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **65%** | 526 of 650 | 822 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **65%** | 2,007 of 2,343 | 1,181 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **62%** | 175 of 221 | 142 KB |
