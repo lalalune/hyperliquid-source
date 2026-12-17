@@ -1,0 +1,221 @@
+{
+  "packet": "research/work-items/RE-001-i3925-vaults-deposit-iterator",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 63361088,
+      "end": 63361268,
+      "symbol": "_ZN12deposit_iter4spot17hea3e78a5431db73cE",
+      "source_offset": 0,
+      "source_body_sha256": "bd408bd3789fe373e3867f16ad6788c335e5ce7f8a683fa76d3381685198fab8",
+      "target_body_sha256": "bd408bd3789fe373e3867f16ad6788c335e5ce7f8a683fa76d3381685198fab8",
+      "relocations": [],
+      "destinations": [],
+      "comparison": {
+        "bytes": 180,
+        "raw_equal_bytes": 180,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 180,
+        "equal_non_relocation_bytes": 180,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_mutations": 180,
+      "held_out": false
+    },
+    {
+      "start": 72238816,
+      "end": 72238906,
+      "symbol": "_ZN4core3ptr42drop_in_place$LT$deposit_iter..Amounts$GT$17hf6b9c6c6bd903262E",
+      "source_offset": 180,
+      "source_body_sha256": "c3c7677e90b396d4c56f8bed76c89e528ba90185b90c5b93d665b4bc2aaa3a9c",
+      "target_body_sha256": "40d14e43ccf13a582f6a080f719b0f82ed8d9605b88f4a2704b7a2423d270437",
+      "relocations": [
+        {
+          "offset": 43,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "rodata_bytes": null
+        },
+        {
+          "offset": 71,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2f7a1e34221935a3E.llvm.7749684454720507556",
+          "rodata_bytes": null
+        }
+      ],
+      "destinations": [
+        "0x64df4a0",
+        "0x3905690"
+      ],
+      "comparison": {
+        "bytes": 90,
+        "raw_equal_bytes": 82,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 82,
+        "equal_non_relocation_bytes": 82,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          43,
+          44,
+          45,
+          46,
+          71,
+          72,
+          73,
+          74
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_mutations": 90,
+      "held_out": false
+    },
+    {
+      "start": 59790992,
+      "end": 59791930,
+      "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2f7a1e34221935a3E.llvm.7749684454720507556",
+      "source_offset": 270,
+      "source_body_sha256": "717714de47cd7efe30766aaecd01a82bcf8df18adc0f9c6cc00cf5e92bcb5855",
+      "target_body_sha256": "05b101d4d882093ba825762e8a6b0e7fd6e53f817359d5d8902d3d93a1be0cb6",
+      "relocations": [
+        {
+          "offset": 229,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "rodata_bytes": null
+        },
+        {
+          "offset": 298,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "rodata_bytes": null
+        },
+        {
+          "offset": 499,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "rodata_bytes": null
+        },
+        {
+          "offset": 904,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "rodata_bytes": null
+        },
+        {
+          "offset": 911,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.1995cbe04bcbaa401083396cf18aa3d0.1",
+          "rodata_bytes": null,
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+            600,
+            48
+          ]
+        },
+        {
+          "offset": 917,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "rodata_bytes": null
+        },
+        {
+          "offset": 926,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.1995cbe04bcbaa401083396cf18aa3d0.2",
+          "rodata_bytes": null,
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+            198,
+            39
+          ]
+        },
+        {
+          "offset": 932,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "rodata_bytes": null
+        }
+      ],
+      "destinations": [
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x646ebc0",
+        "0x64df830",
+        "0x646ec38",
+        "0x64df830"
+      ],
+      "comparison": {
+        "bytes": 938,
+        "raw_equal_bytes": 906,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 906,
+        "equal_non_relocation_bytes": 906,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          229,
+          230,
+          231,
+          232,
+          298,
+          299,
+          300,
+          301,
+          499,
+          500,
+          501,
+          502,
+          904,
+          905,
+          906,
+          907,
+          911,
+          912,
+          913,
+          914,
+          917,
+          918,
+          919,
+          920,
+          926,
+          927,
+          928,
+          929,
+          932,
+          933,
+          934,
+          935
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_mutations": 938,
+      "held_out": true
+    }
+  ]
+}

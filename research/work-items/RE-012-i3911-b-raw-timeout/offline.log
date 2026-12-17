@@ -1,0 +1,56 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-012-i3911-b-raw-timeout/rebuild.sh
+    Finished `release` profile [optimized] target(s) in 21.09s
+fb2339b55240bd3c4f537f43a9bd1139a6b98985f9ffbb17e1bec9fd225ea3c2  /workspace/workers/transport-b/work/raw-timeout.MjRzum/records.json
+182 e3a66e275375263ae3f4dabc7d0f0a0bd2a4538892bd9ea26d4c66d6b884fbf2 38b0d90433ff761f77d644b93ab1d8d7ef05c56dbc333f3e9aee5490273dcb46
+    Finished `release` profile [optimized] target(s) in 2.77s
+test compare_blocks ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test tcp::asynchronous::tests::only_explicit_chunk_seconds_override_the_default ... ok
+test tcp::client::tests::forced_raw_and_automatic_writes_share_the_outer_framing ... ok
+test result: ok. 142 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest -v tests/test_transport_b_*.py
+test_cutoff_width_and_branch_controls (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_cutoff_width_and_branch_controls) ... ok
+test_each_call_and_resolved_slot (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_each_call_and_resolved_slot) ... ok
+test_writer (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_writer) ... ok
+test_records (tests.test_transport_b_raw_timeout_115.RawTimeout.test_records) ... ok
+test_reject_inactive_store_and_wrong_calls (tests.test_transport_b_raw_timeout_115.RawTimeout.test_reject_inactive_store_and_wrong_calls) ... ok
+test_reject_inactive_value_as_default (tests.test_transport_b_raw_timeout_115.RawTimeout.test_reject_inactive_value_as_default) ... ok
+test_complete_comparisons_and_redirect_controls (tests.test_transport_b_write_sampling_115.WriteSampling.test_complete_comparisons_and_redirect_controls) ... ok
+test_factory_rejects_each_wrong_slot (tests.test_transport_b_write_sampling_115.WriteSampling.test_factory_rejects_each_wrong_slot) ... ok
+test_registry_excludes_preexisting_drop (tests.test_transport_b_write_sampling_115.WriteSampling.test_registry_excludes_preexisting_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.825s
+
+OK
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/byte_window_overlaps.py
+exit 0
