@@ -1,0 +1,30 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc version 1.95.0 (59807616e 2026-04-14) 59807616e1fa2540724bfbac14d7976d7e4a3860 vendor/fork counts 131 8
+liballoc-6e6df4ffe0af4d15.rlib 74b8a1e7acb9cb7e505d2a212fab58be7691f138349ca5914c875b6efb843368
+liballoc-6e6df4ffe0af4d15.rmeta 3e56a61a1419d3d57258e091e59c71e149def89ae20d17de6c49e33a3b025bb4
+rustc +1.95.0 -O -C overflow-checks=yes -C save-temps -C codegen-units=16 -C lto=thin --edition 2021 model.rs
+retain 296 1a67e88216174efa117b3c91d5e02062123782042669f26ca52b84fc85b14c6d e3set21BTreeSet$LT$T$C$A$GT$6retain17h3c7b517b6a12cae8E [(255, 'next')]
+next 756 62a99848e4dc2ad16fdaecc4376acbec3e3a65b9fdfefa541e6a4672bf2118ce xtractIfInner$LT$K$C$V$C$R$GT$4next17h7c04ec383243a634E [(259, 'memcmp'), (359, 'search'), (668, 'remove')]
+search 455 09b72319595e1d0eee56bb64b8face81bf3d3ac5fcd9c8e7cef1309c29aa26bb eque$LT$T$C$A$GT$16binary_search_by17h079900fc8fdac30dE [(68, 'memcmp'), (224, 'memcmp'), (266, 'memcmp'), (365, 'memcmp'), (408, 'memcmp')]
+remove 651 151419076e62da77fe79d36f0c3d1db9c922f99abb756c257882cb7ab73ee603 ker..KV$GT$$GT$18remove_kv_tracking17hf7e048088833aa7fE [(292, 'leaf'), (510, 'leaf')]
+memcmp GLOB_DAT 0x64dfb50
+retain 0x2317070 fde 0xcff1b0 ins 70 diff [255, 256, 257] linked 0323670a631992cb40e773cd59a510368193fbe49c762e9b7389afc342cbe156
+rejected 0x24517ba 20 -> 21
+rejected 0x2451827 69 -> 68
+next 0x24516c0 fde 0xd10270 ins 181 diff [259, 260, 261, 262, 359, 360, 361, 668, 669, 670, 671] linked 5fd7097a46df1a3bc4b68a0344de434730437c5a2e65a07c46f350f43f6d9a14
+search 0x24c6070 fde 0xd17ce4 ins 137 diff [68, 69, 70, 71, 224, 225, 226, 227, 266, 267, 268, 269, 365, 366, 367, 368, 408, 409, 410, 411] linked 13fa8ac93ad90414ee0031eca2132c04779078f1d3ea765cbe78ea819f6ba97e
+remove 0x1d5e9a0 fde 0xce5634 ins 137 diff [292, 293, 294, 295, 510, 511, 512, 513] linked 7bb3ae07c258127e8491371f30dbcbf9f67e3f6170153ae8c5519e49907f5076
+leaf extent mismatch 0x1d4c840 1852 vs 624
+retain 0x5428d10 fde 0xf7d128 ins 70 diff [255, 256, 257, 258] linked 5681afc7e4243bfce5540531a246c630fc06ec515201602d37065bc904e76930
+rejected 0x51eadea 20 -> 21
+rejected 0x51eae57 101 -> 100
+next 0x51eacf0 fde 0xf6106c ins 181 diff [259, 260, 261, 262, 359, 360, 361, 668, 669, 670, 671] linked 8e0cb5494901459fdf1c24d83219b11c13dcd443f3a446160186b14aefafba2d
+search 0x57f7ec0 fde 0xf97278 ins 137 diff [68, 69, 70, 224, 225, 226, 266, 267, 268, 365, 366, 367, 408, 409, 410] linked d130c2a6d96555c8c9ccc3a9b42d8d0a8314bf48cc8881628fbe98cd9f719955
+remove 0x4d30700 fde 0xf1643c ins 137 diff [292, 293, 294, 295, 510, 511, 512, 513] linked d89e1e44dd0b56b36f401191ece7471ba97cf810202318411e6441e0a186498b
+leaf extent mismatch 0x4d174b0 1852 vs 624
+retain 0x5428e40 fde 0xf7d168 ins 70 diff [255, 256, 257, 258] linked 1b3fad69c413326ee681e4e8edab3e1ba21506fb779eb4052946a968eba30b3e
+rejected 0x51ea94a 20 -> 21
+rejected 0x51ea9b7 5 -> 4
+next 0x51ea850 fde 0xf60fd0 ins 181 diff [259, 260, 261, 262, 359, 360, 361, 668, 669, 670, 671] linked 2eef1c8f4ae362c536a0dabb706ce5c231969860765af87ce5af0cfd94d3ebd6
+leaf extent mismatch 0x4d174b0 1852 vs 624
+PASS 3 x 756 next, source offsets 0 756 1512

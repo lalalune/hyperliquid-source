@@ -8,7 +8,7 @@
 //! the 32 hash bytes at `+0x00` (raw, `0x5822260`). The integer encoding is a varint: below 251 one byte,
 //! below 2^16 the byte `0xfb` and two bytes, below 2^32 `0xfc` and four, else `0xfd` and eight, all little
 //! endian. The two prefix pieces are joined by `0x5b3df10` and hashed with [`crate::keccak`]. The other four
-//! arms of the message serializer, and the size pass `0x5966cd0` that only sets the buffer capacity, were not
+//! arms of the message serializer were not
 //! read; the clock reads at the start of the builder (`0x5c842e0`, `0x5c84210`) do not feed the hash.
 //!
 //! Source of the facts: `research/work-items/RE-008-node115-nested-certificate-decision/relations-digest.tsv`
@@ -31,11 +31,30 @@ pub fn put_varint(out: &mut Vec<u8>, v: u64) {
     node115_varint_buffer_writer::write_u64(out, v).expect("allocation refused while writing a varint");
 }
 
+/// Variant 1 starts at one tag byte. The size pass at `0x5966cd0` adds the
+/// signer, five variable widths (`0x5822b90`), then the hash. With this
+/// initial count the result is 58..=98, so no checked addition can fail.
+/// See RE-008-node115-part-consensus-15-proof.
+fn message_size(frame: &VoteFrame, words: &[u64; 5]) -> usize {
+    let mut size = 1 + frame.signer.len();
+    for &word in words {
+        size += match word {
+            0..=250 => 1,
+            251..=0xffff => 3,
+            0x1_0000..=0xffff_ffff => 5,
+            _ => 9,
+        };
+    }
+    size + frame.hash.len()
+}
+
 /// `0x5823db0` arm 1 with `0x5966b90`: the serialized message of variant 1.
 pub fn serialize_message(frame: &VoteFrame) -> Vec<u8> {
-    let mut out = vec![0x01];
+    let words = [frame.pair[0], frame.pair[1], frame.f30, frame.f38, frame.f40];
+    let mut out = Vec::with_capacity(message_size(frame, &words));
+    out.push(0x01);
     out.extend_from_slice(&frame.signer);
-    for w in [frame.pair[0], frame.pair[1], frame.f30, frame.f38, frame.f40] {
+    for w in words {
         put_varint(&mut out, w);
     }
     out.extend_from_slice(&frame.hash);

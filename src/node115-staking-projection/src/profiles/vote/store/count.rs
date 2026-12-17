@@ -32,6 +32,9 @@ impl Rows {
             Self::Epoch => (48, 8),
             Self::Pair => (64, 0),
         };
+        // Epoch 0x368bf73 and pair 0x435299d subtract capacity once.
+        // Keep the bounds check below for heads still outside the ring.
+        let head = head.checked_sub(cap).unwrap_or(head);
         let buf = ring(load(addr, view)?, cap, head, left, stride)?;
         for i in 0..left {
             let offset = ((head + i) % cap) as usize * stride;
