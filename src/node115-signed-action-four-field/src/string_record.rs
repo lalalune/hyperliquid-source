@@ -25,6 +25,26 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    // Distinct dispatch arms, each with a single native String at payload +0.
+    let text = match action {
+        0x8c => Some(("createSubAccount", "name")),
+        0x95 => Some(("registerReferrer", "code")),
+        0x99 => Some(("setDisplayName", "displayName")),
+        0xa0 => Some(("setReferrer", "code")),
+        _ => None,
+    };
+    if let Some((variant, key)) = text {
+        let value = span(8)?;
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x82
+        } else {
+            0x92
+        });
+        field_str(&mut out, mode, "type", variant.as_bytes());
+        field_str(&mut out, mode, key, value);
+        return Some(out);
+    }
     if action == 0xa8 {
         // 0x2408af0 serializes the validator before both native integers.
         let chain = HyperliquidChain::from_byte(*record.get(76)?)?;
@@ -275,6 +295,24 @@ pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_and_codes_require_the_length_word_even_for_empty_values() {
+        for tag in [0x8c, 0x95, 0x99, 0xa0] {
+            let mut record = [0; 32];
+            record[0] = tag;
+            let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Map, r, 0, b"AB");
+            for end in 0..32 {
+                assert!(encode(&record[..end]).is_none());
+            }
+            assert_eq!(encode(&record).unwrap().last(), Some(&0xa0));
+            record[16] = 1;
+            record[24] = 1;
+            assert!(encode(&record).unwrap().ends_with(b"\xa1B"));
+            record[24] = 2;
+            assert!(encode(&record).is_none());
+        }
+    }
 
     #[test]
     fn agent_transfer_ends_at_nonce_without_chain_fields() {
