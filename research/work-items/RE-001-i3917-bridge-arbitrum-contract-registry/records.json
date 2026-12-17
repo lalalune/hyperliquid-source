@@ -1,0 +1,839 @@
+{
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "start": "0x154d390",
+ "end": "0x154e96a",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "builds": {
+  "probe": {
+   "object": "cgu.06.rcgu.o",
+   "bytes": 5594,
+   "relocation_fields": 90,
+   "relocation_bytes": 360,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "b73a357e5e6ffd1ca84db7d98bf5be9ae1858f374bb096f854e80ec574c962b2",
+   "distinct_call_targets": 14,
+   "relocations": [
+    {
+     "offset": 70,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.9",
+     "destination": "0x466e9f",
+     "check": "rodata-literal-equal:12"
+    },
+    {
+     "offset": 109,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.10",
+     "destination": "0x466eab",
+     "check": "rodata-literal-equal:42"
+    },
+    {
+     "offset": 132,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry",
+     "destination": "0x156e1c0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 166,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.11",
+     "destination": "0x466ed5",
+     "check": "rodata-literal-equal:14"
+    },
+    {
+     "offset": 248,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "destination": "0x64dfb50",
+     "check": "got-import:memcmp"
+    },
+    {
+     "offset": 355,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.12",
+     "destination": "0x466ee3",
+     "check": "rodata-literal-equal:42"
+    },
+    {
+     "offset": 394,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.11",
+     "destination": "0x466ed5",
+     "check": "rodata-literal-equal:14"
+    },
+    {
+     "offset": 444,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.12",
+     "destination": "0x466ee3",
+     "check": "rodata-literal-equal:42"
+    },
+    {
+     "offset": 467,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry",
+     "destination": "0x156e1c0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 815,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>>::insert_entry",
+     "destination": "0x156e2f0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 871,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next",
+     "destination": "0x153b6d0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 907,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.13",
+     "destination": "0x466f0d",
+     "check": "rodata-literal-equal:14"
+    },
+    {
+     "offset": 946,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.14",
+     "destination": "0x466f1b",
+     "check": "rodata-literal-equal:42"
+    },
+    {
+     "offset": 972,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry",
+     "destination": "0x156e1c0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1078,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.15",
+     "destination": "0x466f45",
+     "check": "rodata-literal-equal:12"
+    },
+    {
+     "offset": 1084,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "destination": "0x64dfb50",
+     "check": "got-import:memcmp"
+    },
+    {
+     "offset": 1193,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.16",
+     "destination": "0x466f51",
+     "check": "rodata-literal-equal:42"
+    },
+    {
+     "offset": 1232,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.15",
+     "destination": "0x466f45",
+     "check": "rodata-literal-equal:12"
+    },
+    {
+     "offset": 1282,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.16",
+     "destination": "0x466f51",
+     "check": "rodata-literal-equal:42"
+    },
+    {
+     "offset": 1305,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry",
+     "destination": "0x156e1c0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1647,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>>::insert_entry",
+     "destination": "0x156e2f0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1703,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next",
+     "destination": "0x153b6d0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1825,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::iter::traits::collect::FromIterator<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::from_iter::<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>",
+     "destination": "0x1533700",
+     "check": "fde-start"
+    },
+    {
+     "offset": 1844,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "ext::CFG",
+     "destination": "0x64e0918",
+     "check": "got-relative-data:0x64f06c0"
+    },
+    {
+     "offset": 1863,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 1907,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "ext::CFG",
+     "destination": "0x64e0918",
+     "check": "got-relative-data:0x64f06c0"
+    },
+    {
+     "offset": 1938,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt",
+     "destination": "0x15433a0",
+     "check": "fde-start-fnptr"
+    },
+    {
+     "offset": 1960,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<ext::EvmChain as core::fmt::Display>::fmt",
+     "destination": "0x64e1098",
+     "check": "got-relative-fde:0x1603620"
+    },
+    {
+     "offset": 1975,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".Lanon.17",
+     "destination": "0x432652",
+     "check": "rodata-literal-equal:30"
+    },
+    {
+     "offset": 1986,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::fmt::format::format_inner",
+     "destination": "0x64df6e8",
+     "check": "got-relative-fde:0x141e3a0"
+    },
+    {
+     "offset": 2030,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "ext::file_exists",
+     "destination": "0x64e0950",
+     "check": "got-relative-fde:0x1500d20"
+    },
+    {
+     "offset": 2036,
+     "type": 2,
+     "width": 4,
+     "addend": 20,
+     "symbol": ".data._RNvCs_9arb_probe5TOUCH",
+     "destination": "0x64f01c0",
+     "check": "static-data:0x64f01c0+0x18"
+    },
+    {
+     "offset": 2066,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.19",
+     "destination": "0x63fdcf8",
+     "check": "location-cid:39:57"
+    },
+    {
+     "offset": 2071,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "ext::read_json::<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>>",
+     "destination": "0x1503330",
+     "check": "fde-start"
+    },
+    {
+     "offset": 2148,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<arb_probe::Cid, arb_probe::H160, alloc::alloc::Global>",
+     "destination": "0x153f020",
+     "check": "fde-start"
+    },
+    {
+     "offset": 2171,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data._RNvCs_9arb_probe5TOUCH",
+     "destination": "0x64f01c0",
+     "check": "static-data:0x64f01c0+0x0"
+    },
+    {
+     "offset": 2191,
+     "type": 2,
+     "width": 4,
+     "addend": 20,
+     "symbol": ".data._RNvCs_9arb_probe5TOUCH",
+     "destination": "0x64f01c0",
+     "check": "static-data:0x64f01c0+0x18"
+    },
+    {
+     "offset": 2208,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.3",
+     "destination": "0x63fe250",
+     "check": "vtable-shape-equal:40"
+    },
+    {
+     "offset": 2215,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.2",
+     "destination": "0x63fe278",
+     "check": "location-equal:once.rs:219:20"
+    },
+    {
+     "offset": 2221,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::sys::sync::once::futex::Once>::call",
+     "destination": "0x64df9f0",
+     "check": "got-relative-fde:0x5c87d50"
+    },
+    {
+     "offset": 2810,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::deallocating_next::<alloc::alloc::Global>",
+     "destination": "0x149e710",
+     "check": "fde-start"
+    },
+    {
+     "offset": 3146,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>>>::insert_entry",
+     "destination": "0x156ec70",
+     "check": "fde-start"
+    },
+    {
+     "offset": 3343,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 3379,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 3402,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 3514,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 3823,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::deallocating_next::<alloc::alloc::Global>",
+     "destination": "0x149e710",
+     "check": "fde-start"
+    },
+    {
+     "offset": 3940,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 4160,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 4495,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::deallocating_next::<alloc::alloc::Global>",
+     "destination": "0x149e710",
+     "check": "fde-start"
+    },
+    {
+     "offset": 4628,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 4885,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 5002,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "ext::CFG",
+     "destination": "0x64e0918",
+     "check": "got-relative-data:0x64f06c0"
+    },
+    {
+     "offset": 5036,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.0",
+     "destination": "0x63fdbb0",
+     "check": "vtable-shape-equal:40"
+    },
+    {
+     "offset": 5043,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.2",
+     "destination": "0x63fdad0",
+     "check": "location-equal:once.rs:219:20"
+    },
+    {
+     "offset": 5049,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::sys::sync::once::futex::Once>::call",
+     "destination": "0x64df9f0",
+     "check": "got-relative-fde:0x5c87d50"
+    },
+    {
+     "offset": 5061,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data._RNvCs_9arb_probe5TOUCH",
+     "destination": "0x64f01c0",
+     "check": "static-data:0x64f01c0+0x0"
+    },
+    {
+     "offset": 5081,
+     "type": 2,
+     "width": 4,
+     "addend": 20,
+     "symbol": ".data._RNvCs_9arb_probe5TOUCH",
+     "destination": "0x64f01c0",
+     "check": "static-data:0x64f01c0+0x18"
+    },
+    {
+     "offset": 5098,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.3",
+     "destination": "0x63fe250",
+     "check": "vtable-shape-equal:40"
+    },
+    {
+     "offset": 5105,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.2",
+     "destination": "0x63fe278",
+     "check": "location-equal:once.rs:219:20"
+    },
+    {
+     "offset": 5111,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::sys::sync::once::futex::Once>::call",
+     "destination": "0x64df9f0",
+     "check": "got-relative-fde:0x5c87d50"
+    },
+    {
+     "offset": 5176,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.6.llvm",
+     "destination": "0x63fd858",
+     "check": "location-equal:navigate.rs:600:48"
+    },
+    {
+     "offset": 5182,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5194,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.6.llvm",
+     "destination": "0x63fd858",
+     "check": "location-equal:navigate.rs:600:48"
+    },
+    {
+     "offset": 5200,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5212,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.6.llvm",
+     "destination": "0x63fd858",
+     "check": "location-equal:navigate.rs:600:48"
+    },
+    {
+     "offset": 5218,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5240,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8",
+     "destination": "0x467008",
+     "check": "rodata-literal-equal:43"
+    },
+    {
+     "offset": 5247,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7",
+     "destination": "0x63fddd8",
+     "check": "vtable-shape-equal:32"
+    },
+    {
+     "offset": 5254,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.20",
+     "destination": "0x63fdd10",
+     "check": "location-cid:39:73"
+    },
+    {
+     "offset": 5273,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed",
+     "destination": "0x64df6a0",
+     "check": "got-relative-fde:0x1680c30"
+    },
+    {
+     "offset": 5282,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.7.llvm",
+     "destination": "0x63fd998",
+     "check": "location-equal:map.rs:306:46"
+    },
+    {
+     "offset": 5288,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5297,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.1.llvm",
+     "destination": "0x63fd888",
+     "check": "location-equal:navigate.rs:198:39"
+    },
+    {
+     "offset": 5303,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5312,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.1.llvm",
+     "destination": "0x63fd888",
+     "check": "location-equal:navigate.rs:198:39"
+    },
+    {
+     "offset": 5318,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5327,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.1.llvm",
+     "destination": "0x63fd888",
+     "check": "location-equal:navigate.rs:198:39"
+    },
+    {
+     "offset": 5333,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed",
+     "destination": "0x64df830",
+     "check": "got-relative-fde:0x1680c10"
+    },
+    {
+     "offset": 5350,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<&str, &str> as core::ops::drop::Drop>::drop",
+     "destination": "0x1542330",
+     "check": "fde-start"
+    },
+    {
+     "offset": 5365,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<&str, &str> as core::ops::drop::Drop>::drop",
+     "destination": "0x1542330",
+     "check": "fde-start"
+    },
+    {
+     "offset": 5390,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop",
+     "destination": "0x1542780",
+     "check": "fde-start"
+    },
+    {
+     "offset": 5447,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::IntoIter<arb_probe::Cid, arb_probe::H160>>::dying_next",
+     "destination": "0x153be40",
+     "check": "fde-start"
+    },
+    {
+     "offset": 5479,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    },
+    {
+     "offset": 5514,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::ops::drop::Drop>::drop",
+     "destination": "0x15425a0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 5551,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 5564,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::ops::drop::Drop>::drop",
+     "destination": "0x1541d50",
+     "check": "fde-start"
+    },
+    {
+     "offset": 5572,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "check": "plt:_Unwind_Resume"
+    },
+    {
+     "offset": 5578,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    },
+    {
+     "offset": 5584,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    }
+   ]
+  },
+  "control": {
+   "object": "cgu.06.rcgu.o",
+   "bytes": 5612,
+   "relocation_fields": 91,
+   "relocation_bytes": 364,
+   "non_relocation_differences": 118,
+   "first_difference": "0x154e88c",
+   "unlinked_sha256": "96a3c1f4af6c0141ffeb6e9aec9952f30b7d211ef11580e8aab3ff3872f856fd"
+  }
+ }
+}
