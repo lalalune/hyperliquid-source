@@ -1,0 +1,16 @@
+PASS complete FDE: 886 bytes; 854 unmasked bytes equal; 8 checked references; 862 corruption controls
+PASS previous reload-after-copy model rejected: 902 bytes versus 886
+opt=0: PASS 911 append-capacity fixtures and all-byte copy; no target execution
+opt=3: PASS 911 append-capacity fixtures and all-byte copy; no target execution
+PASS writer mutation rejected: discard prefix
+PASS writer mutation rejected: retain old length
+PASS static target inspection only; helper body equivalence and whole-node identity remain open
+
+Relocated no-argument replay:
+PASS complete FDE: 886 bytes; 854 unmasked bytes equal; 8 checked references; 862 corruption controls
+PASS previous reload-after-copy model rejected: 902 bytes versus 886
+opt=0: PASS 911 append-capacity fixtures and all-byte copy; no target execution
+opt=3: PASS 911 append-capacity fixtures and all-byte copy; no target execution
+PASS writer mutation rejected: discard prefix
+PASS writer mutation rejected: retain old length
+PASS static target inspection only; helper body equivalence and whole-node identity remain open
