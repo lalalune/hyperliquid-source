@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,739,645/5,844,031 (98.21%) | 5,520/9,230 (59.80%) | 9,151/9,230 (99.14%) |
-| node115 | rust-core | 5,987,693/6,118,038 (97.87%) | 9,574/16,434 (58.26%) | 16,216/16,434 (98.67%) |
+| node115 | rust-core | 5,987,891/6,118,264 (97.87%) | 9,574/16,436 (58.25%) | 16,218/16,436 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,216,993/83,719,936 bytes (65.95441%). Raw-equal positions: 53,190,720/83,719,936 (63.53411%). Whole ELF reproduced: no.
+Compared .text: 55,217,219/83,719,936 bytes (65.95468%). Raw-equal positions: 53,190,918/83,719,936 (63.53435%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,748 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,750 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96486,6 +96486,8 @@ Of 135,313 node #115 unwind-index entries, 111,748 start at the address of a com
 | [core::ptr::drop_in_place<OrderAction> (0x5636640)](../research/work-items/RE-005-node115-wire-high-order-drop/records.json) | `0x5636640..0x563667d` | rustc 1.95.0 sysroot instantiated for Action payload | 55/61 (90.16%) |
 | [core::ptr::drop_in_place<OrderAction> (0x57aa380)](../research/work-items/RE-005-node115-wire-high-order-drop/records.json) | `0x57aa380..0x57aa3bd` | rustc 1.95.0 sysroot instantiated for Action payload (reused for an additional target copy) | 55/61 (90.16%) |
 | [Hip3BackstopLiquidatorMode MessagePack content visitor](../research/work-items/RE-005-node115-wire-high-hip3-mode/records.json) | `0x546d410..0x546d5ff` | first-party clean-room rebuild | 451/495 (91.11%) |
+| [core::ptr::drop_in_place<OwnedSendToEvmWithData> (0x44e2cd0)](../research/work-items/RE-005-node115-wire-high-evm-data-drop/records.json) | `0x44e2cd0..0x44e2d41` | rustc 1.95.0 sysroot instantiated for Action payload | 97/113 (85.84%) |
+| [core::ptr::drop_in_place<OwnedSendToEvmWithData> (0x57ad040)](../research/work-items/RE-005-node115-wire-high-evm-data-drop/records.json) | `0x57ad040..0x57ad0b1` | rustc 1.95.0 sysroot instantiated for Action payload (reused for an additional target copy) | 101/113 (89.38%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
