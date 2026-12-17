@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-011-i3917-bridge-stats-search/verify.py --write --before
+RE-011-i3917-bridge-stats-search a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x4d38b00 268 raw matches of 272 268 fixed matches 272 flips rejected, 1 omissions and redirects rejected each
+0x57f96f0 797 raw matches of 812 792 fixed matches 812 flips rejected, 5 omissions and redirects rejected each
+11 direct calls validated, alternate FDE destinations rejected
+Overlap and registry checks passed before reclassification
+$ python3 -B research/work-items/RE-011-i3917-bridge-stats-search/verify.py
+RE-011-i3917-bridge-stats-search a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x4d38b00 268 raw matches of 272 268 fixed matches 272 flips rejected, 1 omissions and redirects rejected each
+0x57f96f0 797 raw matches of 812 792 fixed matches 812 flips rejected, 5 omissions and redirects rejected each
+11 direct calls validated, alternate FDE destinations rejected
+Overlap and registry checks passed after reclassification
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3917-bridge-deposit-report/Cargo.toml --target-dir work/merged-test
+running 2 tests
+test tests::membership_uses_both_keys_and_ignores_decision ... ok
+test tests::deposit_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
