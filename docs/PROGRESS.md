@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,881 | 84 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,943 | 99 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 115,876 | 309 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 681,744 | 1,445 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,551,661/83,719,936 bytes (38.88161%). Raw-equal positions: 31,924,989/83,719,936 (38.13308%). Whole ELF reproduced: no.
+Compared .text: 32,553,141/83,719,936 bytes (38.88338%). Raw-equal positions: 31,926,405/83,719,936 (38.13477%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,732 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,735 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3420,6 +3420,9 @@ Of 135,313 node #115 unwind-index entries, 83,732 start at the address of a comp
 | [Consensus Qc::validate (0x595fd20)](../research/work-items/RE-008-node115-consensus-identity-batch-12/records.json) | `0x595fd20..0x596000d` | first-party clean-room rebuild | 697/749 (93.06%) |
 | [Consensus Qc::verify_signatures (0x595f880)](../research/work-items/RE-008-node115-consensus-identity-batch-13/records.json) | `0x595f880..0x595fd17` | first-party clean-room rebuild | 1,140/1,175 (97.02%) |
 | [Consensus L1Map<Address, Signature> equality (0x4e08870)](../research/work-items/RE-008-node115-consensus-identity-batch-13/records.json) | `0x4e08870..0x4e08a19` | first-party clean-room rebuild | 422/425 (99.29%) |
+| [Consensus Vec<Address> from signature keys (0x5acc370)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x5acc370..0x5acc6c8` | first-party clean-room rebuild | 830/856 (96.96%) |
+| [Consensus BTreeSet<Address> from signature keys (0x53492e0)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x53492e0..0x534947f` | first-party clean-room rebuild | 381/415 (91.81%) |
+| [Consensus address insertion sort (0x53e5830)](../research/work-items/RE-008-node115-consensus-identity-batch-14/records.json) | `0x53e5830..0x53e5901` | first-party clean-room rebuild | 205/209 (98.09%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild | 142/150 (94.67%) |
