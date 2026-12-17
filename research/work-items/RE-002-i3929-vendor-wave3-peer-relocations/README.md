@@ -1,5 +1,16 @@
 # RE-002-i3929-vendor-wave3-peer-relocations
 
+> **Review note (2026-12-17, issue #3906).** Wording correction only; credit unchanged pending the coordinator's
+> placed-operand policy review. "Independent peer-relocation reconstruction" below means *target-predicted operands*:
+> values decoded from the `.text` of other #115 witness functions and kept only when equal to the target field, not
+> produced by a link. The `+6,089` raw-equal bytes and the newly raw-equal FDEs come from those predicted operands. 7 of
+> the 252 upgrades are no longer registered from this packet, because later linked comparisons superseded them:
+> `0x16f66d0`, `0x2b174b0`, `0x5aab990` (RE-002-node115-tokio-channel-cleanup-link) and `0x3ecd1c0`, `0x3ecf4e0`,
+> `0x3ecfd50`, `0x3ed00f0` (RE-002-node115-indexmap-wave13-folded-link). The census count is five (as listed below); the
+> `rebuild.py` docstring's "eight" is wrong (INPUTS lists six entries). `rebuild.py` run directly fails at HEAD
+> (`replay differs at placed.bin`); the unit test is the working replay. Both runs, with commands, are in
+> [review-replay.log](review-replay.log).
+
 - **Issue**: `#3929` (Node #115 acceptance audit: vendored-crate relocation closure)
 - **Target**: `artifacts/node/115/hl-node` (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`)
 - **Algorithm**: Pinned `RE-002-node115-sysroot-peer-relocations/rebuild.py` (SHA-256 `6bd0b733e96cab7c61f00d928e45947ab4f77e208642e4620ed752bd432e291d`).
