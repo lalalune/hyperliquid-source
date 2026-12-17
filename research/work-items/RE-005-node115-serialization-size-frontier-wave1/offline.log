@@ -1,0 +1,16 @@
+REBUILT three_chunks 0x2a01180 374 B (first-party): +40->0x29360e0(node115-w2-thinlto-29360e0), +77->0x29360e0(node115-w2-thinlto-29360e0), +138->0x29360e0(node115-w2-thinlto-29360e0), +175->0x29360e0(node115-w2-thinlto-29360e0), +232->0x29360e0(node115-w2-thinlto-29360e0), +265->0x29360e0(node115-w2-thinlto-29360e0)
+REBUILT deque_peek 0x24e82a0 530 B (vendored): +45->0x29360e0(node115-w2-thinlto-29360e0), +350->0x2788050(node115-fp-w6-serialization-2788050), +378->0x2788050(node115-fp-w6-serialization-2788050)
+REBUILT set_record 0x542c500 719 B (vendored): +36->0x5822b90(node115-fp-w6-serialization-5822b90), +72->0x5822b90(node115-fp-w6-serialization-5822b90)
+REBUILT state_record 0x4e09dd0 528 B (first-party): +41->0x5822b90(node115-fp-w6-serialization-5822b90), +73->0x5822b90(node115-fp-w6-serialization-5822b90), +122->0x542c500(this_packet:0x542c500), +161->0x5b56ac0(node115-fp-i3907-ser-size-vec-elem64-5b56ac0), +185->0x542d860(node115-fp-re008-tree-writers-542d860), +300->0x5201840(node115-re005-tree-encode-5201840), +317->0x5828000(node115-re008-vecdeque-entry-size-encode-5828000), +342->0x542d860(node115-fp-re008-tree-writers-542d860), +367->0x542d860(node115-fp-re008-tree-writers-542d860), +395->0x5822b90(node115-fp-w6-serialization-5822b90)
+REBUILD OK: 4 windows, 2151 B relocation-qualified
+OK 0x2a01180..0x2a012f6 342/342 non-relocation B, 342/374 raw, 8 relocations
+OK 0x24e82a0..0x24e84b2 510/510 non-relocation B, 513/530 raw, 5 relocations
+OK 0x542c500..0x542c7cf 687/687 non-relocation B, 689/719 raw, 8 relocations
+OK 0x4e09dd0..0x4e09fe0 480/480 non-relocation B, 490/528 raw, 12 relocations
+CHECK OK: 4 windows, 2151 B relocation-qualified
+NEGATIVE neg_three_chunks_fwd (3 units) vs 0x2a01180: 368 B (target 374 B), 295 bytes differ in common prefix
+NEGATIVE neg_deque_plain (3 units) vs 0x24e82a0: 530 B (target 530 B), 193 bytes differ in common prefix
+NEGATIVE neg_set_plain_num (3 units) vs 0x542c500: 731 B (target 719 B), 616 bytes differ in common prefix
+NEGATIVE neg_state_flat (4 units) vs 0x4e09dd0: 520 B (target 528 B), 318 bytes differ in common prefix
+NEGATIVE set_record (4 units) vs 0x542c500: 701 B (target 719 B), 236 bytes differ in common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x2a01180 relocation-qualified
