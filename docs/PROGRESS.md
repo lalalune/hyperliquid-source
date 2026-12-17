@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,901 | 392 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 144,563 | 476 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 158,582 | 595 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 132,415 | 389 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 132,934 | 390 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 105,673 | 229 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,264,099/83,719,936 bytes (51.67718%). Raw-equal positions: 42,018,826/83,719,936 (50.18975%). Whole ELF reproduced: no.
+Compared .text: 43,264,618/83,719,936 bytes (51.67780%). Raw-equal positions: 42,019,302/83,719,936 (50.19032%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,310 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,311 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -99411,5 +99411,6 @@ Of 135,313 node #115 unwind-index entries, 99,310 start at the address of a comp
 | [consensus drop_in_place of a struct { 32-byte value whose Drop zeroes it and stores [1, 0, 0, 0], Arc<A> } (second copy, 0x2c9dc30)](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c9dc30..0x2c9dc75` | first-party clean-room rebuild | 57/69 (82.61%) |
 | [Map<Map<Range<u64>, F1>, F2>::fold for Vec<u64>::extend (F1: asset id meta.dex * 10000 + i; F2: book.get(&id).copied().unwrap_or(0)): Map state {&meta, start, end, &st}, checked mul/add (l1/src/asset/pdi.rs:32:14); book at st+0xf0 = enum {Small(VecDeque<(u64, u64)>) via out-of-line binary_search_by, Large(BTreeMap<u64, u64>) with search_tree inlined}, niche = deque cap isize::MIN; writes through SetLenOnDrop (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-book-amount-extend/README.md) | `0x37bfc90..0x37bfe96` | first-party clean-room rebuild | 491/518 (94.79%) |
 | [action-wire subAccountSpotTransfer arm serializer (rmp, 0x46d8d10)](../research/work-items/RE-005-i3912-tagged-arm-sub-account-spot-transfer/records.json) | `0x46d8d10..0x46d901a` | first-party clean-room rebuild | 703/778 (90.36%) |
+| [Map<Map<Enumerate<slice::Iter<Token 32 B>>, F1>, F2>::fold for Vec<Out 64 B>::extend (F1: (meta.dex * 10000 + i, t); F2: make(id, Token { wei_decimals, name: name.clone(), sz_decimals, flag }, ctx) with make = out-of-line 0x2f18430): Map state {cur, end, count, &meta, &ctx}, checked mul/add (l1/src/asset/pdi.rs:32:14), Enumerate count overflow check (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-token-enumerate-collect/README.md) | `0x2eddfa0..0x2ede1a7` | first-party clean-room rebuild | 476/519 (91.71%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
