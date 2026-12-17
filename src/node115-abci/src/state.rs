@@ -172,6 +172,53 @@ pub struct HardforkVersionError {
     pub expected_version: u64,
 }
 
+impl fmt::Display for HardforkVersionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "unexpected state hardfork version: {}, expected hardfork version: {}",
+            self.state_version, self.expected_version
+        )
+    }
+}
+
+/// Logical failure stages of the startup check. Both native callers take
+/// the same nonzero return edge, regardless of the source of the error.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StartupVersionError<E> {
+    Metadata(E),
+    ExpectedVersion(E),
+    Mismatch(HardforkVersionError),
+}
+
+impl<E: fmt::Display> fmt::Display for StartupVersionError<E> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("failed to validate hardfork version: ")?;
+        match self {
+            Self::Metadata(error) | Self::ExpectedVersion(error) => error.fmt(f),
+            Self::Mismatch(error) => error.fmt(f),
+        }
+    }
+}
+
+/// Check the state word supplied by the startup future (+0x18) before
+/// releasing its result. Unlike snapshot upgrade admission, equality is
+/// required. The metadata reader and version resolver stay caller-supplied.
+///
+/// At 0x595b060 a failed metadata read bypasses resolution. The resolver
+/// receives the caller byte and a zero flag (0x595b0d4..0x595b0e7).
+/// Its success word at result +0x30 is the second formatting argument.
+pub fn validate_startup_hardfork<M, E>(
+    state_version: u64,
+    selector: u8,
+    read_metadata: impl FnOnce() -> Result<M, E>,
+    resolve: impl FnOnce(&M, u8, u64) -> Result<u64, E>,
+) -> Result<(), StartupVersionError<E>> {
+    let metadata = read_metadata().map_err(StartupVersionError::Metadata)?;
+    let expected = resolve(&metadata, selector, 0).map_err(StartupVersionError::ExpectedVersion)?;
+    validate_hardfork_version(state_version, expected).map_err(StartupVersionError::Mismatch)
+}
+
 /// Enforces `state_version == expected_version` matching `0x595b0fa..0x595b146`:
 /// `"unexpected state hardfork version: {state}, expected hardfork version: {expected}"`.
 pub fn validate_hardfork_version(

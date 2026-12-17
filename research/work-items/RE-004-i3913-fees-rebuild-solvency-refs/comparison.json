@@ -1,0 +1,403 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_commit": "1adeb7f9141e8f00ffc700769619bc631a1c700f",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_path": "research/work-items/RE-004-node115-solvency-byte-match/src/lib.rs",
+  "source_sha256": "758ebe941158c883b89fa39e18461caa3941f63b32037cff45bd432d988cac8a",
+  "compiler_body_sha256": "282652047421ca0da9fe97dbb53c9f02257e68a0451f60bdf6d9b425c5b25c28",
+  "placed_body_sha256": "aad193d3e18e17f445631a952ac09f74b2a988409398a79363d10bfb00d14653",
+  "target_body_sha256": "b88b5cb969a2edeb02de61e09fe7727bf75f01b95032dd65f78969b5ce241d34",
+  "range": [
+    "0x36a58d0",
+    "0x36a5d40"
+  ],
+  "fde": {
+    "va": "0xe013a0",
+    "raw": "2c000000cca4150028458a027004000000420e10410e18470eb00283038e02030f020e18410e10420e08410eb0020000",
+    "cie_va": "0xca6ed8",
+    "cie_raw": "1400000000000000017a5200017810011b0c070890010000",
+    "end": 57302336
+  },
+  "instruction_count": 210,
+  "callers": [
+    {
+      "site": "0x36a2e1c",
+      "hex": "e8af2a0000"
+    },
+    {
+      "site": "0x36a2eba",
+      "hex": "e8112a0000"
+    }
+  ],
+  "raw_equal_before": 1002,
+  "raw_equal_after": 1058,
+  "total_bytes": 1136,
+  "resolved_relocations": 14,
+  "residual_relocations": 20,
+  "residual_mask_bytes": 80,
+  "unmasked_equal_bytes": 1056,
+  "raw_equal": false,
+  "predictions": [
+    {
+      "offset": 260,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_1",
+      "symbol_address": "0x459388",
+      "effective_address": "0x459388",
+      "basis": "unique aligned binary64 5e-6 literal",
+      "encoded": "b039dbfc"
+    },
+    {
+      "offset": 314,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fma",
+      "symbol_address": "0x64e0fd0",
+      "effective_address": "0x64e0fd0",
+      "basis": "unique RELATIVE GOT slot for independently source-built FMA entry",
+      "encoded": "c2b5e302"
+    },
+    {
+      "offset": 334,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_1",
+      "symbol_address": "0x459388",
+      "effective_address": "0x459388",
+      "basis": "unique aligned binary64 5e-6 literal",
+      "encoded": "6639dbfc"
+    },
+    {
+      "offset": 372,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fma",
+      "symbol_address": "0x64e0fd0",
+      "effective_address": "0x64e0fd0",
+      "basis": "unique RELATIVE GOT slot for independently source-built FMA entry",
+      "encoded": "88b5e302"
+    },
+    {
+      "offset": 392,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_1",
+      "symbol_address": "0x459388",
+      "effective_address": "0x459388",
+      "basis": "unique aligned binary64 5e-6 literal",
+      "encoded": "2c39dbfc"
+    },
+    {
+      "offset": 426,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fma",
+      "symbol_address": "0x64e0fd0",
+      "effective_address": "0x64e0fd0",
+      "basis": "unique RELATIVE GOT slot for independently source-built FMA entry",
+      "encoded": "52b5e302"
+    },
+    {
+      "offset": 446,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_1",
+      "symbol_address": "0x459388",
+      "effective_address": "0x459388",
+      "basis": "unique aligned binary64 5e-6 literal",
+      "encoded": "f638dbfc"
+    },
+    {
+      "offset": 484,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fma",
+      "symbol_address": "0x64e0fd0",
+      "effective_address": "0x64e0fd0",
+      "basis": "unique RELATIVE GOT slot for independently source-built FMA entry",
+      "encoded": "18b5e302"
+    },
+    {
+      "offset": 504,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_1",
+      "symbol_address": "0x459388",
+      "effective_address": "0x459388",
+      "basis": "unique aligned binary64 5e-6 literal",
+      "encoded": "bc38dbfc"
+    },
+    {
+      "offset": 592,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fma",
+      "symbol_address": "0x64e0fd0",
+      "effective_address": "0x64e0fd0",
+      "basis": "unique RELATIVE GOT slot for independently source-built FMA entry",
+      "encoded": "acb4e302"
+    },
+    {
+      "offset": 752,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_1",
+      "symbol_address": "0x459388",
+      "effective_address": "0x459388",
+      "basis": "unique aligned binary64 5e-6 literal",
+      "encoded": "c437dbfc"
+    },
+    {
+      "offset": 855,
+      "type": 2,
+      "addend": 28,
+      "symbol": "",
+      "symbol_address": "0x79d4d0",
+      "effective_address": "0x79d4f0",
+      "basis": "unique complete six-scale array",
+      "encoded": "c5780ffd"
+    },
+    {
+      "offset": 870,
+      "type": 2,
+      "addend": 12,
+      "symbol": "",
+      "symbol_address": "0x79d4d0",
+      "effective_address": "0x79d4e0",
+      "basis": "unique complete six-scale array",
+      "encoded": "a6780ffd"
+    },
+    {
+      "offset": 886,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "symbol_address": "0x79d4d0",
+      "effective_address": "0x79d4d0",
+      "basis": "unique complete six-scale array",
+      "encoded": "86780ffd"
+    }
+  ],
+  "residual": [
+    {
+      "offset": 206,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_0"
+    },
+    {
+      "offset": 278,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_2"
+    },
+    {
+      "offset": 352,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_3"
+    },
+    {
+      "offset": 406,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_4"
+    },
+    {
+      "offset": 468,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_5"
+    },
+    {
+      "offset": 516,
+      "type": 2,
+      "addend": 20,
+      "symbol": ""
+    },
+    {
+      "offset": 545,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_0"
+    },
+    {
+      "offset": 571,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_6"
+    },
+    {
+      "offset": 613,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_2"
+    },
+    {
+      "offset": 642,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_3"
+    },
+    {
+      "offset": 671,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_4"
+    },
+    {
+      "offset": 700,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_5"
+    },
+    {
+      "offset": 735,
+      "type": 2,
+      "addend": -4,
+      "symbol": ".LCPI8_6"
+    },
+    {
+      "offset": 995,
+      "type": 4,
+      "addend": -4,
+      "symbol": ""
+    },
+    {
+      "offset": 1051,
+      "type": 9,
+      "addend": -4,
+      "symbol": "sdallocx"
+    },
+    {
+      "offset": 1063,
+      "type": 2,
+      "addend": -4,
+      "symbol": ""
+    },
+    {
+      "offset": 1094,
+      "type": 2,
+      "addend": 20,
+      "symbol": ""
+    },
+    {
+      "offset": 1101,
+      "type": 2,
+      "addend": -4,
+      "symbol": ""
+    },
+    {
+      "offset": 1108,
+      "type": 2,
+      "addend": -4,
+      "symbol": ""
+    },
+    {
+      "offset": 1127,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    }
+  ],
+  "independent_anchors": {
+    "floor": [
+      "0x459388"
+    ],
+    "scale_array": [
+      "0x79d4d0"
+    ],
+    "fma_entry": "0x63f0210",
+    "fma_slots": [
+      "0x64e0fd0"
+    ],
+    "fma_dependency_evidence": "research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json"
+  },
+  "controls": [
+    {
+      "offset": 260,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 314,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 334,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 372,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 392,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 426,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 446,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 484,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 504,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 592,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 752,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 855,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 870,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    },
+    {
+      "offset": 886,
+      "destination_plus_8_rejected": true,
+      "four_single_byte_controls_rejected": 4
+    }
+  ],
+  "two_builds_identical": true,
+  "relocation_reversal_exact": true,
+  "captured_execution": false,
+  "tools": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "limitations": [
+    "Second-pass helper in prior Rust is a stand-in, not recovered behavior",
+    "LazyLock payload and initializer not reconstructed",
+    "20 unresolved operand references remain",
+    "source-built FMA dispatcher does not establish runtime FP environment",
+    "No whole-function raw identity or fee-component gate"
+  ]
+}

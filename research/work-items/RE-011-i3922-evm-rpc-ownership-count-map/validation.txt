@@ -1,0 +1,31 @@
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf
+PASS: 6 ownership chains, 26 CFG anchors, 2 positive keys, 2580 rejection controls; no target execution
+make -j2 doctor verify (600-second retry): exit 0
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+make -j2 reproduce: exit 0
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Earlier make doctor verify with 60-second limit: terminated during tools/verify_packets.py; retried successfully.
+First replay: StopIteration in shifted-call negative control; changed undecodable instruction to assertion rejection; rerun passed.
+timeout 25 git pull --ff-only origin main: exit 124, no output.
+timeout 45 git fetch origin main: exit 124, no output; latest upstream freshness not verified.
+Final git fetch origin main: exit 0
+Initial unbounded git pull: fatal: fetch-pack: invalid index-pack output; exit 1.
+Recovery: final git fetch origin main succeeded; subsequent git pull --ff-only origin main succeeded.
+a3b36188d87ce1d2586de20425b261b58850664f
+git grep on fetched main README packets: no 1f92200, 1ec4460 or 1e94260 overlap.
+PASS: 6 ownership chains, 26 CFG anchors, 2 positive keys, 2580 rejection controls; no target execution
+On a3b36188d87ce1d2586de20425b261b58850664f: make -j2 doctor verify reproduce: exit 0.
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Verified 9667 evidence-packet manifests and 70637 entries (1 grandfathered rows reference no committed file).
+git diff --check: exit 0.

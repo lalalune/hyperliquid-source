@@ -1,0 +1,26 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+copy 0x434571c table=0x6485ef8 256 slots f3=0x4335960 fd=0x4335ad0
+copy 0x433edfc table=0x6486c60 256 slots f3=0x4335960 fd=0x4335ad0
+copy 0x4f00fe2 table=0x649eea0 256 slots f3=0x546c1b0 fd=0x546c310
+dispatch distinct 318 [(('evm_owned', 'evm'), 174), (('outside', 'foundation'), 57), (('outside', 'open'), 74), (('uncompared_bracketed_unclaimed', 'open'), 13)]
+evm windows by dependency Counter({'vendored-crates': 601, 'component': 276, 'rust-alloc': 126, 'rust-std': 32, 'rust-core': 30, 'native-libraries': 6})
+dispatch FDE bytes by catalogue owner {'evm': 14956, 'foundation': 10536, 'open': 54695}
+without cold hint: PLT32 offset 25
+rejected: linked FDE mismatch
+0x4335960 size=17 PLT32+13 -> 0x43354c0 raw_diff=[13, 14, 15, 16] linked_diff=[] sha256=2a16cb877925973e8c649aec5be5c748cbd3a45023660dfb651f321d4d13dd55
+rejected: linked FDE mismatch
+0x4335ad0 size=29 PLT32+22 -> 0x43354c0 raw_diff=[22, 23, 24, 25] linked_diff=[] sha256=4542518b5c47936ca91b756fd6c0d2880fad1f717d5564caabb110a9e06bbb26
+rejected: linked FDE mismatch
+0x546c1b0 size=17 PLT32+13 -> 0x546bd10 raw_diff=[13, 14, 15, 16] linked_diff=[] sha256=2a16cb877925973e8c649aec5be5c748cbd3a45023660dfb651f321d4d13dd55
+rejected: linked FDE mismatch
+0x546c310 size=29 PLT32+22 -> 0x546bd10 raw_diff=[22, 23, 24, 25] linked_diff=[] sha256=ef43c771ca082008ff8cd5ccb368c7bde0624e9b164fea4e261fa7825747196e
+rejected: linked FDE mismatch
+helper=0x43354c0 cleanup=0x4354780 Locations=['0x648f1e8', '0x64bfc68', '0x64bfc80'] vector=0x6485430 callbacks=['0x43bdfd0', '0x161be20', '0x161bd80', '0x43bdff0', '0x43bdfc0']
+GOT [('0x64df480', '0x6355830'), ('0x64df498', '0x141e264'), ('0x64df4a0', '0x635de30'), ('0x64df4c0', '0x1680cab'), ('0x64df508', 'memcpy'), ('0x64df520', '0x1681da0'), ('0x64df8c0', '0x64040e8'), ('0x64df8c8', '0x64040c0'), ('0x64e4fa8', '0x5bde820'), ('0x64e6de0', '0x45244c0')]
+helper=0x546bd10 cleanup=0x5621f40 Locations=['0x64af380', '0x64bfc68', '0x64bfc80'] vector=0x64a98c0 callbacks=['0x564b4e0', '0x161be20', '0x161bd80', '0x564b500', '0x564b4d0']
+GOT [('0x64df480', '0x6355830'), ('0x64df498', '0x141e264'), ('0x64df4a0', '0x635de30'), ('0x64df4c0', '0x1680cab'), ('0x64df508', 'memcpy'), ('0x64df520', '0x1681da0'), ('0x64df8c0', '0x64040e8'), ('0x64df8c8', '0x64040c0'), ('0x64e4fa8', '0x5bde820'), ('0x64e6de0', '0x45244c0')]
+peer 0x43354c0/0x546bd10 distinct references=['0x6485430/0x64a98c0', '0x4354780/0x5621f40', '0x648f1e8/0x64af380']
+peer 0x4354780/0x5621f40 distinct references=[]
+peer 0x43bdfd0/0x564b4e0 distinct references=['0x6485430/0x64a98c0']
+cleanup +0x48 -> 0x64e4fa8 -> 0x5bde820 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs 91 18
+rejected: wrong opcode binding

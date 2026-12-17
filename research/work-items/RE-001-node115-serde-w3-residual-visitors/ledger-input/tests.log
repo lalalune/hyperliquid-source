@@ -1,0 +1,25 @@
+Before (assertion abbreviated to omit the full TSV and local path)
+.F...
+======================================================================
+FAIL: test_extent_was_residual_and_is_registered (tests.test_serde_w3_residual_visitors_115.SerdeW3ResidualVisitors115.test_extent_was_residual_and_is_registered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertIn("0x14be160\t0x14be627\t1223\t", "\n".join(rows))
+AssertionError: '0x14be160\t0x14be627\t1223\t' not found in [ledger omitted]
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.752s
+
+FAILED (failures=1)
+
+After
+test_call_and_jump_table (tests.test_serde_w3_residual_visitors_115.SerdeW3ResidualVisitors115.test_call_and_jump_table) ... ok
+test_extent_was_residual_and_is_registered (tests.test_serde_w3_residual_visitors_115.SerdeW3ResidualVisitors115.test_extent_was_residual_and_is_registered) ... ok
+test_negative_results_retained (tests.test_serde_w3_residual_visitors_115.SerdeW3ResidualVisitors115.test_negative_results_retained) ... ok
+test_rejects_corrupted_evidence (tests.test_serde_w3_residual_visitors_115.SerdeW3ResidualVisitors115.test_rejects_corrupted_evidence) ... ok
+test_summary (tests.test_serde_w3_residual_visitors_115.SerdeW3ResidualVisitors115.test_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.263s
+
+OK

@@ -250,6 +250,14 @@ impl<T> ProfiledRwLock<T> {
         )
     }
 
+    /// Convert just the write profile to unweighted measurements. The read
+    /// profile and the shared enable flag survive the move at 0x567bb70.
+    #[cfg(feature = "profiled-lock")]
+    pub fn without_write_sampling(mut self) -> Self {
+        self.profiles = self.profiles.without_write_sampling();
+        self
+    }
+
     /// Both maps use the complete compute key. The enable byte is captured
     /// once by the constructor (0x5649864), separately from either profile.
     #[cfg(feature = "profiled-lock")]
