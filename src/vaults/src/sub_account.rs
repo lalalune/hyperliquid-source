@@ -207,3 +207,54 @@ pub fn modify_sub_account(
     sub_accounts[index].label = new_label.to_string();
     Ok(TAG_SUCCESS)
 }
+
+/// Sub-account reverse-lookup tracker (`sub_account -> master`) matching
+/// node #115's `SubAccountTracker::is_sub_account` (`0x366b040..0x366b0c6`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SubAccountTracker {
+    entries: Vec<(Address, Address)>,
+}
+
+impl SubAccountTracker {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn from_entries(entries: impl IntoIterator<Item = (Address, Address)>) -> Self {
+        let mut tracker = Self::new();
+        for (sub_account, master) in entries {
+            tracker.insert(sub_account, master);
+        }
+        tracker
+    }
+
+    pub fn insert(&mut self, sub_account: Address, master: Address) -> Option<Address> {
+        if let Some(entry) = self.entries.iter_mut().find(|(k, _)| *k == sub_account) {
+            Some(std::mem::replace(&mut entry.1, master))
+        } else {
+            self.entries.push((sub_account, master));
+            None
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    /// Reconstructs `SubAccountTracker::is_sub_account` (`0x366b040..0x366b0c6`).
+    ///
+    /// Matches node #115's three-branch dispatch: `len == 0` returns `false`,
+    /// `len == 1` compares the single 20-byte key directly, and `len >= 2`
+    /// looks up `user` in the entry table.
+    pub fn is_sub_account(&self, user: &Address) -> bool {
+        match self.entries.as_slice() {
+            [] => false,
+            [(only, _)] => only == user,
+            entries => entries.iter().any(|(k, _)| k == user),
+        }
+    }
+}
