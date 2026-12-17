@@ -43,3 +43,67 @@ impl Counter<'_> {
 pub fn count_timeout_bytes(counter: &mut u64, rows: &[TimeoutRow]) -> Option<()> {
     Counter(counter).timeouts(rows)
 }
+
+impl Counter<'_> {
+    fn certificate(&mut self, cert: &super::Certificate) -> Option<()> {
+        use node115_nested_certificate_decision::sigmap::SigMap;
+        for value in [cert.pair[0], cert.pair[1], cert.f30, cert.f38, cert.f40] {
+            self.integer(value)?;
+        }
+        self.add(32)?;
+        self.integer(cert.sigs.len() as u64)?;
+        let mut entry = |sig: &Signature| {
+            self.add(20)?;
+            self.signature(sig)
+        };
+        match &cert.sigs {
+            SigMap::Tree(map) => map.values().try_for_each(entry),
+            SigMap::Ring { rows, head, len } => {
+                if *len == 0 {
+                    return Some(());
+                }
+                if *len > rows.len() || *head >= rows.len() {
+                    return None;
+                }
+                rows[*head..]
+                    .iter()
+                    .chain(&rows[..*head])
+                    .take(*len)
+                    .try_for_each(|row| entry(&row.sig))
+            }
+        }
+    }
+}
+
+/// Size the full variant-zero wire representation before allocating it.
+/// None covers an invalid live ring, counter overflow or a signed-size failure.
+pub fn variant_zero_size(block: &super::Block) -> Option<usize> {
+    use super::Parent;
+    let mut total = 1; // Variant byte already counted by 0x5823ddf.
+    let mut size = Counter(&mut total);
+    size.add(20)?;
+    size.integer(block.hashes.len() as u64)?;
+    size.add((block.hashes.len() as u64).checked_mul(32)?)?;
+    let secs = block.timestamp.seconds;
+    size.integer(((secs as u64) << 1) ^ ((secs >> 63) as u64))?;
+    size.integer(block.timestamp.nanos.into())?;
+    size.add(1)?; // Both parent discriminators fit one byte.
+    match &block.parent {
+        Parent::Simple(cert) => size.certificate(cert)?,
+        Parent::Composite {
+            primary,
+            round,
+            timeout_rows,
+            optional,
+        } => {
+            size.integer(*round)?;
+            size.certificate(primary)?;
+            size.timeouts(timeout_rows)?;
+            size.add(1)?;
+            if let Some(cert) = optional {
+                size.certificate(cert)?;
+            }
+        }
+    }
+    isize::try_from(total).ok().map(|n| n as usize)
+}

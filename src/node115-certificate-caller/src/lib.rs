@@ -9,7 +9,7 @@ use node115_varint_buffer_writer::write_u64;
 
 mod packed_time;
 mod size;
-pub use size::count_timeout_bytes;
+pub use size::{count_timeout_bytes, variant_zero_size};
 mod timeout_storage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,7 +66,9 @@ fn certificate(out: &mut Vec<u8>, cert: &Certificate) {
 /// correctly projected native seconds/nanos; timeout rows are supplied in
 /// native iterator order. Native allocation/error ABI is not modeled.
 pub fn serialize_variant_zero(block: &Block) -> Vec<u8> {
-    let mut out = vec![0];
+    let size = variant_zero_size(block).expect("invalid variant-zero size or signature ring");
+    let mut out = Vec::with_capacity(size);
+    out.push(0);
     out.extend_from_slice(&block.address);
     u64v(&mut out, block.hashes.len() as u64);
     for hash in &block.hashes {
@@ -104,6 +106,7 @@ pub fn serialize_variant_zero(block: &Block) -> Vec<u8> {
             }
         }
     }
+    debug_assert_eq!(out.len(), size);
     out
 }
 /// Domain-separated variant-0 digest; uses the prior Keccak implementation.
