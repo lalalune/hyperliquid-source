@@ -9,6 +9,33 @@ pub struct Proposal<'a> {
     pub category: ProposalCategory,
 }
 
+/// Direct helper calls other than the nested end and votes writers.
+/// Quorum and category include their keys in named mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProposalField<'a> {
+    Title(&'a str),
+    Description(&'a str),
+    VotesKey,
+    ProposerKey,
+    Proposer([u8; 20]),
+    Quorum(u64),
+    Category(ProposalCategory),
+}
+
+impl ProposalField<'_> {
+    /// Write the entire helper output. Text lengths must fit u32.
+    pub fn append(self, out: &mut Vec<u8>, named: bool) {
+        match self {
+            Self::Title(value) | Self::Description(value) => text(out, value),
+            Self::VotesKey => append_name(out, "votes"),
+            Self::ProposerKey => append_name(out, "proposer"),
+            Self::Proposer(bytes) => address(out, bytes),
+            Self::Quorum(value) => append_quorum_field(out, named.into(), value),
+            Self::Category(value) => append_category_field(out, named.into(), value),
+        }
+    }
+}
+
 impl Proposal<'_> {
     /// Supply one MessagePack value each for end and votes. On error the
     /// buffer keeps all bytes written so far, including the map key.
@@ -22,25 +49,46 @@ impl Proposal<'_> {
         end: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
         votes: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
     ) -> Result<(), E> {
-        let key = |buf: &mut Vec<u8>, name| {
-            if named {
-                append_name(buf, name);
-            }
-        };
+        self.try_append(out, named, end, votes, |buf, field| {
+            field.append(buf, named);
+            Ok(())
+        })
+    }
+
+    /// Stop at the first failed helper. The first three keys are inline,
+    /// while votes and proposer keys have separate fallible calls.
+    pub fn try_append<E>(
+        &self,
+        out: &mut Vec<u8>,
+        named: bool,
+        end: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
+        votes: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
+        mut write: impl FnMut(&mut Vec<u8>, ProposalField<'_>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use ProposalField::*;
         out.push(if named { 0x87 } else { 0x97 });
-        key(out, "title");
-        text(out, self.title);
-        key(out, "description");
-        text(out, self.description);
-        key(out, "end");
+        if named {
+            append_name(out, "title");
+        }
+        write(out, Title(self.title))?;
+        if named {
+            append_name(out, "description");
+        }
+        write(out, Description(self.description))?;
+        if named {
+            append_name(out, "end");
+        }
         end(out)?;
-        key(out, "votes");
+        if named {
+            write(out, VotesKey)?;
+        }
         votes(out)?;
-        key(out, "proposer");
-        address(out, self.proposer);
-        append_quorum_field(out, named.into(), self.quorum);
-        append_category_field(out, named.into(), self.category);
-        Ok(())
+        if named {
+            write(out, ProposerKey)?;
+        }
+        write(out, Proposer(self.proposer))?;
+        write(out, Quorum(self.quorum))?;
+        write(out, Category(self.category))
     }
 }
 
@@ -597,4 +645,81 @@ fn deep_vote_errors_stop_the_proposal() {
         counts[usize::from(fault)] += 1;
     }
     assert_eq!(counts, [2, 44]);
+}
+
+#[test]
+fn direct_helper_stops_match_proposal_caller() {
+    use ProposalField::*;
+    let log=include_str!("../../../research/work-items/RE-005-node115-action-named-wire/proposal-helper-errors/target.log");
+    let mut full = "";
+    let mut count = 0;
+    for line in log.lines() {
+        let f: Vec<_> = line.split_whitespace().collect();
+        if f[0] == "wire" {
+            full = f[3];
+            continue;
+        }
+        if f[0] != "stop" {
+            continue;
+        }
+        let named = f[1] == "1";
+        let title = "T".repeat(f[2].parse().unwrap());
+        let proposal = Proposal {
+            title: &title,
+            description: "xyz",
+            proposer: std::array::from_fn(|i| i as u8),
+            quorum: u64::MAX,
+            category: ProposalCategory::Electoral,
+        };
+        let stop: usize = f[3].parse().unwrap();
+        let mut calls = 0;
+        let mut check = |callee: &str| {
+            calls += 1;
+            if calls == stop {
+                assert_eq!(callee, f[4]);
+                return Err([1u64 << 63, 1, 0x1234]);
+            }
+            Ok(())
+        };
+        let check = std::cell::RefCell::new(&mut check);
+        let mut out = b"abc".to_vec();
+        let status: [u64; 3] = proposal
+            .try_append(
+                &mut out,
+                named,
+                |buf| {
+                    check.borrow_mut()("0x226cf70")?;
+                    buf.push(0xc0);
+                    Ok(())
+                },
+                |buf| {
+                    check.borrow_mut()("0x2d57390")?;
+                    buf.push(0x90);
+                    Ok(())
+                },
+                |buf, field| {
+                    check.borrow_mut()(match field {
+                        Title(_) | Description(_) | VotesKey | ProposerKey => "0x25e8bf0",
+                        Proposer(_) => "0x24a5850",
+                        Quorum(_) => "0x2459ba0",
+                        Category(_) => "0x245a590",
+                    })?;
+                    field.append(buf, named);
+                    Ok(())
+                },
+            )
+            .unwrap_err();
+        assert_eq!(calls, stop);
+        assert_eq!(&out[..3], b"abc");
+        let hex: String = out[3..].iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex, &full[..2 * f[5].parse::<usize>().unwrap()]);
+        let error: String = status
+            .into_iter()
+            .flat_map(u64::to_le_bytes)
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(error, f[6]);
+        count += 1;
+    }
+    assert_eq!(count, 80);
 }
