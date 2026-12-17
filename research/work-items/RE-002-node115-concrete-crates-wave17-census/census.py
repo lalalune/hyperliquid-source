@@ -74,7 +74,7 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
-from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
+from peer_comparisons import owned_bodies, repeats_body, same_source  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -238,6 +238,13 @@ def load_occupied_intervals():
                 # FDEs. Only skip the digest-pinned record for this same body.
                 if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
                         and (p, w.get('id'), s, e, w.get('sha256')) in placements):
+                    continue
+                # A sibling packet can list, without registering it, a rebuild
+                # that compiled to this census's own body for the same FDE.
+                owner = owned.get((s, e))
+                if (owner and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
+                        and w.get('id') in (None, owner['id'])
+                        and same_source(owner, w.get('source_body_sha256'))):
                     continue
                 intervals.append((s, e))
     intervals.sort()
