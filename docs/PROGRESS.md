@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 113,200 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,605 | 467 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,508 | 589 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 130,824 | 395 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,164 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 55,275 | 179 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 104,879 | 236 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,524,808/5,613,157 (98.43%) | 9,399/14,237 (66.02%) | 13,998/14,237 (98.32%) |
 | node115 | rust-std | 467,018/482,940 (96.70%) | 592/1,153 (51.34%) | 1,144/1,153 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 14,349,204/14,816,539 (96.85%) | 36,406/48,823 (74.57%) | 48,318/48,823 (98.97%) |
+| node115 | vendored-crates | 14,349,431/14,816,808 (96.85%) | 36,406/48,824 (74.57%) | 48,319/48,824 (98.97%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,851,320/83,719,936 bytes (47.60075%). Raw-equal positions: 38,844,329/83,719,936 (46.39794%). Whole ELF reproduced: no.
+Compared .text: 39,853,929/83,719,936 bytes (47.60387%). Raw-equal positions: 38,846,704/83,719,936 (46.40078%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,628 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96725,9 +96725,14 @@ Of 135,313 node #115 unwind-index entries, 96,628 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
+| [rand 0.8.5 thread_rng().next_u32() / random::<u32>() draw, reached through slot 0x64e8730 (0x5a70e20)](../research/work-items/RE-001-node115-thread-rng-draw-u32/records.json) | `0x5a70e20..0x5a70f2d` | Rust rand, rand_core and runtime helpers | 227/269 (84.39%) |
 | [bincode-fork <VecDeque<T> as Encode>::encode with a VecWriter encoder, T = 24-byte element whose encode 0x5aaa630 stays out of line (0x58272e0); single caller 0x5aaa95f](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
 | [action-wire BridgeDeposit::serialize for the L1ValidatorVoteBridgeDeposit arm (rmp, 0x46ccda0)](../research/work-items/RE-005-i3912-bridge-deposit-struct/records.json) | `0x46ccda0..0x46ccf35` | first-party clean-room rebuild | 357/405 (88.15%) |
 | [consensus drop_in_place of a struct { field with drop 0x2abbcc0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2ab4880); twin of 0x2c9a120](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2ab4880..0x2ab4921` | first-party clean-room rebuild | 121/161 (75.16%) |
 | [consensus drop_in_place of a struct { field with drop 0x2c9f2c0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2c9a120); twin of 0x2ab4880](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c9a120..0x2c9a1c1` | first-party clean-room rebuild | 121/161 (75.16%) |
+| [reward::reward_a (RE-004 i3908-b15 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b15-token-credit-events/README.md) | `0x54f2dd0..0x54f2ff8` | first-party clean-room rebuild | 500/552 (90.58%) |
+| [reward::reward_b (RE-004 i3908-b15 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b15-token-credit-events/README.md) | `0x54f3000..0x54f3228` | first-party clean-room rebuild | 500/552 (90.58%) |
+| [flags::set_flags_a (RE-004 i3908-b16 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b16-token-flag-maps/README.md) | `0x54c8710..0x54c897a` | first-party clean-room rebuild | 574/618 (92.88%) |
+| [flags::set_flags_b (RE-004 i3908-b16 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b16-token-flag-maps/README.md) | `0x54c8980..0x54c8bea` | first-party clean-room rebuild | 574/618 (92.88%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
