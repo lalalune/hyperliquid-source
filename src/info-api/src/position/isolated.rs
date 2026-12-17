@@ -6,10 +6,10 @@ use super::{
 use CallerStop::*;
 
 impl PositionContext {
-    /// Resolve an empty or singleton account map and the stored position,
+    /// Resolve the account map and the stored position,
     /// independently of the caller's position. Supply the guard at 0x64fdaf8
     /// and the relocated default account at 0x64fda80. Sorted unique keys and
-    /// normally returning saturation diagnostics are assumed.
+    /// addressable control bytes and preceding bucket words, and normally returning saturation diagnostics are assumed.
     pub fn project_isolated<'a>(
         &self,
         position: &[u8; 60],
@@ -38,7 +38,7 @@ impl PositionContext {
                         let entry = read(word(context, 0x68)?)?;
                         (entry.get(128..148).ok_or(ContextSnapshot)? == user).then_some(entry)
                     }
-                    _ => return Err(AccountIndex),
+                    _ => super::account::indexed(&context[96..], user, &resolve)?,
                 };
                 if account_guard != 0 {
                     return Err(AccountInitialization);
