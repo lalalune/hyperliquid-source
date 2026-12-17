@@ -212,7 +212,8 @@ pub fn quantity_text(value: f64) -> String {
         text.pop();
     }
     if text == "-0.0" {
-        text.remove(0);
+        // 0x44a6268 allocates a replacement. The JSON writer frees it with size 3.
+        return "0.0".to_owned();
     }
     text
 }

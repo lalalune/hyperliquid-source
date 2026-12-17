@@ -1,0 +1,100 @@
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE 138bb24 [5942cc0,5942db9) LSDA 3d8dd0
+xref [564c120,564c4ad) 564c1a0 call 0x5942cc0
+xref [564c4b0,564c82d) 564c520 call 0x5942cc0
+RELATIVE 64df480 -> 6355830
+RELATIVE 64e64b8 -> 57e8bd0
+RELATIVE 64df4a0 -> 635de30
+RELATIVE 64df490 -> 141e251
+LSDA ffff010b850111de01009601630000 cleanup [5942d45,5942d56) -> 5942d9e
+5942cc0 push rbp
+5942cc1 push r15
+5942cc3 push r14
+5942cc5 push r13
+5942cc7 push r12
+5942cc9 push rbx
+5942cca sub rsp, 0x38
+5942cce mov r15, rcx
+5942cd1 mov r12, rdx
+5942cd4 mov qword ptr [rsp + 8], rdi
+5942cd9 mov r13, qword ptr [rsi]
+5942cdc mov rbp, qword ptr [rcx]
+5942cdf mov rax, qword ptr [r13]
+5942ce3 mov rcx, qword ptr [r13 + 8]
+5942ce7 movups xmm0, xmmword ptr [rax]
+5942cea movaps xmmword ptr [rsp + 0x20], xmm0
+5942cef mov rbx, qword ptr [rcx + 0x88]
+5942cf6 mov edi, 0x38
+5942cfb call qword ptr [rip + 0xb9c77f]
+5942d01 test rax, rax
+5942d04 je 0x5942d8e
+5942d0a mov r14, rax
+5942d0d add r15, 8
+5942d11 movaps xmm0, xmmword ptr [rsp + 0x20]
+5942d16 movups xmmword ptr [rax], xmm0
+5942d19 mov qword ptr [rax + 0x10], rbx
+5942d1d mov qword ptr [rax + 0x18], rbp
+5942d21 movups xmm0, xmmword ptr [r12]
+5942d26 movups xmmword ptr [rax + 0x20], xmm0
+5942d2a mov eax, dword ptr [r12 + 0x10]
+5942d2f mov dword ptr [r14 + 0x30], eax
+5942d33 mov qword ptr [rsp + 0x18], r14
+5942d38 mov qword ptr [rsp + 0x10], 2
+5942d41 mov rcx, qword ptr [r13 + 0x10]
+5942d45 lea rdi, [rsp + 0x10]
+5942d4a mov rsi, r12
+5942d4d mov rdx, r15
+5942d50 call qword ptr [rip + 0xba3762]
+5942d56 test al, al
+5942d58 mov eax, 0x2e
+5942d5d mov ecx, 9
+5942d62 cmovne ecx, eax
+5942d65 mov rbx, qword ptr [rsp + 8]
+5942d6a mov byte ptr [rbx], cl
+5942d6c mov esi, 0x38
+5942d71 mov rdi, r14
+5942d74 xor edx, edx
+5942d76 call qword ptr [rip + 0xb9c724]
+5942d7c mov rax, rbx
+5942d7f add rsp, 0x38
+5942d83 pop rbx
+5942d84 pop r12
+5942d86 pop r13
+5942d88 pop r14
+5942d8a pop r15
+5942d8c pop rbp
+5942d8d ret
+5942d8e mov edi, 8
+5942d93 mov esi, 0x38
+5942d98 call qword ptr [rip + 0xb9c6f2]
+5942d9e mov rbx, rax
+5942da1 mov esi, 0x38
+5942da6 mov rdi, r14
+5942da9 xor edx, edx
+5942dab call qword ptr [rip + 0xb9c6ef]
+5942db1 mov rdi, rbx
+5942db4 call 0x63f0a50
+rejected cleanup landing XOR 1 at 3d8dd7
+rejected call slot XOR 1 at 5942dad
+static paths (case, verify, release, slot[0]) [('null', 0, 0, 128), ('unwind', 1, 1, 128), ('zero', 1, 1, 9), ('one', 1, 1, 46), ('high', 1, 1, 46)]
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-certificate-caller/Cargo.toml --test timeout_payload -- --nocapture
+running 1 test
+row null calls=0 releases=0 tag=128
+row unwind calls=1 releases=1 tag=128
+row zero calls=1 releases=1 tag=9
+row one calls=1 releases=1 tag=46
+row high calls=1 releases=1 tag=46
+test release_observes_commit_or_original_slot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-certificate-caller/Cargo.toml --release --test timeout_payload -- --nocapture
+running 1 test
+row null calls=0 releases=0 tag=128
+row unwind calls=1 releases=1 tag=128
+row zero calls=1 releases=1 tag=9
+row one calls=1 releases=1 tag=46
+row high calls=1 releases=1 tag=46
+test release_observes_commit_or_original_slot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

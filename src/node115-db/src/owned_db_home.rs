@@ -77,6 +77,8 @@ impl OwnedDbOpenConfig {
 }
 
 mod build_mode;
+mod core_directories;
+pub use core_directories::acquire_core_directories;
 mod directory;
 mod singleton;
 pub use directory::OwnedDbDir;

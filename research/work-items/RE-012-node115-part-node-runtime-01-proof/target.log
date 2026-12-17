@@ -1,0 +1,84 @@
+RE-012 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x10655c0 [0x16300c0,0x1630c90) instructions=696
+FDE 0x1065694 [0x1630c90,0x16352c2) instructions=3629
+FDE 0x10658b8 [0x1637ae0,0x16382b7) instructions=337
+FDE 0x10658fc [0x1638380,0x16387f2) instructions=256
+FDE 0x1065a0c [0x1639750,0x163a069) instructions=513
+FDE 0xcbf7d0 [0x163a4b0,0x163a66c) instructions=51
+FDE 0xcc1e64 [0x166abb0,0x166accd) instructions=129
+short scanner direct branch targets checked 117
+RELATIVE 0x64e1c40 -> 0x16300c0
+RELATIVE 0x64e1c48 -> 0x1638380
+RELATIVE 0x64e1b98 -> 0x166abb0
+setting 2 -> 0x166ac29 bit 18 default 0
+setting 38 -> 0x166acc0 bit 35 default 0
+setting 34 -> 0x166abe7 bit 8 default 1
+setting 33 -> 0x166abfa bit 9 default 1
+16300f0 803c392d cmp byte ptr [rcx + rdi], 0x2d
+163010c 4801f9 add rcx, rdi
+1630132 be02000000 mov esi, 2
+1630137 ff155b1aeb04 call qword ptr [rip + 0x4eb1a5b]
+163013f 0f849f010000 je 0x16302e4
+16302e7 be26000000 mov esi, 0x26
+16302ec ff15a618eb04 call qword ptr [rip + 0x4eb18a6]
+16302f4 740d je 0x1630303
+1630316 0f84c6030000 je 0x16306e2
+163032a 4989cc mov r12, rcx
+163032d 4c8d2c01 lea r13, [rcx + rax]
+1630340 410fb62c24 movzx ebp, byte ptr [r12]
+1630348 781d js 0x1630367
+163034a 49ffc4 inc r12
+163035c 0f859e000000 jne 0x1630400
+1630403 49898640020000 mov qword ptr [r14 + 0x240], rax
+1630433 39a8c8030000 cmp dword ptr [rax + 0x3c8], ebp
+1630477 39a8d8010000 cmp dword ptr [rax + 0x1d8], ebp
+1630480 75de jne 0x1630460
+1630482 41808eec01000020 or byte ptr [r14 + 0x1ec], 0x20
+163048a 413bae48020000 cmp ebp, dword ptr [r14 + 0x248]
+1630491 7528 jne 0x16304bb
+1630493 498dbee8010000 lea rdi, [r14 + 0x1e8]
+163049a be22000000 mov esi, 0x22
+163049f ff15f316eb04 call qword ptr [rip + 0x4eb16f3]
+16304a5 84c0 test al, al
+16304a7 7412 je 0x16304bb
+16304a9 488d7c2440 lea rdi, [rsp + 0x40]
+16304ae 4c89f6 mov rsi, r14
+16304b1 31d2 xor edx, edx
+16304b3 ff158f17eb04 call qword ptr [rip + 0x4eb178f]
+16304b9 eb2e jmp 0x16304e9
+16304bb 413bae4c020000 cmp ebp, dword ptr [r14 + 0x24c]
+16304c2 753a jne 0x16304fe
+16304c4 498dbee8010000 lea rdi, [r14 + 0x1e8]
+16304cb be21000000 mov esi, 0x21
+16304d0 ff15c216eb04 call qword ptr [rip + 0x4eb16c2]
+16304d6 84c0 test al, al
+16304d8 7424 je 0x16304fe
+16304da 488d7c2440 lea rdi, [rsp + 0x40]
+16304df 4c89f6 mov rsi, r14
+16304e2 31d2 xor edx, edx
+16304e4 e867920000 call 0x1639750
+16304e9 48b80000000000000080 movabs rax, 0x8000000000000000
+16304f3 4839442440 cmp qword ptr [rsp + 0x40], rax
+16304f8 0f8582060000 jne 0x1630b80
+16305a4 4d39ec cmp r12, r13
+16305ae 0f858cfdffff jne 0x1630340
+1630b51 c3 ret
+1630ba0 0f1103 movups xmmword ptr [rbx], xmm0
+1630bad e969ffffff jmp 0x1630b1b
+163180c ff152e04eb04 call qword ptr [rip + 0x4eb042e]
+1631812 488b442470 mov rax, qword ptr [rsp + 0x70]
+1631836 48b90000000000000080 movabs rcx, 0x8000000000000000
+1631840 4839c8 cmp rax, rcx
+1631843 0f8570190000 jne 0x16331b9
+16331c6 48894a30 mov qword ptr [rdx + 0x30], rcx
+1637c35 c7834802000068000000 mov dword ptr [rbx + 0x248], 0x68
+1637ea5 c7834c02000056000000 mov dword ptr [rbx + 0x24c], 0x56
+16384f5 4c893b mov qword ptr [rbx], r15
+1638500 c643300f mov byte ptr [rbx + 0x30], 0xf
+1639c29 48c70300000000 mov qword ptr [rbx], 0
+1639c40 c6433010 mov byte ptr [rbx + 0x30], 0x10
+163a560 48c787e801000000070201 mov qword ptr [rdi + 0x1e8], 0x1020700
+166abb7 488d156625e0fe lea rdx, [rip - 0x11fda9a]
+166abbe 48630c8a movsxd rcx, dword ptr [rdx + rcx*4]
+166abc5 ffe1 jmp rcx
+REJECT 0f8582060000 -> 0f8482060000 display result no longer takes early return

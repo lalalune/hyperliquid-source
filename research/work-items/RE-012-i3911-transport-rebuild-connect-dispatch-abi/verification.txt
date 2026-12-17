@@ -1,0 +1,27 @@
+Repository /home/user/jobs/2; Linux x86-64; static checks only.
+Parent 57d589960f89bd19d1a28a48d13f7b7b8d037606
+Fetched main a3b36188d87ce1d2586de20425b261b58850664f
+git diff --name-only 8409173c6 origin/main: no transport/net-utils/tcp-client/connect-poll/client-deadline paths
+make doctor verify: PASS; verbose work/worker8-followup-doctor-verify.log
+make reproduce: PASS; verbose work/worker8-followup-reproduce.log
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 check.py (first replay)
+{"copy_register_calls_per_body": 6, "copy_calls_per_body": 13, "opaque_calls_remaining": 1, "branch_cases": 20, "negative_controls": 8, "full_identity": false}
+Python 3.12.3 Capstone 5.0.7
+python3 check.py (second replay)
+{"copy_register_calls_per_body": 6, "copy_calls_per_body": 13, "opaque_calls_remaining": 1, "branch_cases": 20, "negative_controls": 8, "full_identity": false}
+Python 3.12.3 Capstone 5.0.7
+python3 prior connect-call-partition/check.py
+{"static_calls_per_body": 46, "opaque_calls_per_body": 7, "destination_classes": 23, "displacement_mutations": 92, "alias_negative_controls": 2, "full_body_identity": false, "new_build": false}
+Python 3.12.3 Capstone 5.0.7
+pyelftools version
+0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=work/worker8-followup-build cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-connect-poll/Cargo.toml --offline --locked --release -- -Ccodegen-units=1
+Build result: exit 101
+error: no matching package named `tokio` found
+location searched: crates.io index
+required by package `connect-poll v0.1.0 (/home/user/jobs/2/research/work-items/RE-012-node115-connect-poll)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.

@@ -1,0 +1,89 @@
+   Compiling node115-spot-scalar-conversions v0.1.0 (/var/tmp/hl115/part-assets-15/tree/src/node115-spot-scalar-conversions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running unittests src/lib.rs (src/node115-spot-scalar-conversions/target/debug/deps/node115_spot_scalar_conversions-89beff64665938b9)
+
+running 1 test
+test indexed::hash::tests::frozen_original_return_words ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/advance_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/advance_vectors-0f423c2b3dca0f0c)
+
+running 2 tests
+test advance_matches_machine_replay ... ok
+test perturbed_rows_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/event_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/event_vectors-78c5e97d55294af8)
+
+running 4 tests
+test batch_clock_matches_machine_replay ... ok
+test converted_route_removes_like_machine_replay ... ok
+test corrupted_expectations_are_rejected ... ok
+test event_quantities_match_machine_replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/first_store_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/first_store_vectors-51557c1be1e48292)
+
+running 2 tests
+test corrupted_vectors_are_rejected ... ok
+test spot_removal_matches_machine_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/heap_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/heap_vectors-4090a518d07697b0)
+
+running 2 tests
+test queue_push_matches_machine_replay ... ok
+test corrupted_queues_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/queue_growth.rs (src/node115-spot-scalar-conversions/target/debug/deps/queue_growth-c330862fa050ea1f)
+
+running 2 tests
+test capacity_frontier_precedes_allocator ... ok
+test first_growth_and_in_place_reallocation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/removal_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/removal_vectors-81b6abab943092c1)
+
+running 2 tests
+test corrupted_removals_are_rejected ... ok
+test removal_matches_machine_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/scalars.rs (src/node115-spot-scalar-conversions/target/debug/deps/scalars-725541ea503ab1f4)
+
+running 3 tests
+test checks_metadata_before_zero_or_overflow_can_hide_an_error ... ok
+test distinguishes_reordered_arithmetic_and_zero_policies ... ok
+test compares_both_conversions_with_arbitrary_precision ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/time_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/time_vectors-d9c8e8f3b7506dc5)
+
+running 2 tests
+test next_time_and_advance_match_machine_replay ... ok
+test corrupted_times_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/view_vectors.rs (src/node115-spot-scalar-conversions/target/debug/deps/view_vectors-347424f914be5c9d)
+
+running 2 tests
+test stored_durations_round_trip ... ok
+test matches_interpreted_native_views ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_spot_scalar_conversions
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

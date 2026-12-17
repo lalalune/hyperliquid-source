@@ -234,3 +234,6 @@ impl TwapEngine {
         })
     }
 }
+
+#[path = "twap_result_reducer.rs"]
+pub mod result_reducer;

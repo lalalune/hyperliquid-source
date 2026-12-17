@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-transport-a-pool-stream-4770830",
+      "label": "IP observer optional DailyLiner cleanup (0x4770830)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74909744,
+      "end": 74909926,
+      "target_body_sha256": "3160529fda858d63fa368cd7d1b933c0f0035a2b3d8c11df8398a51b2ba2adf6",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-a-pool/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1546,
+        "length": 182,
+        "body_sha256": "eeb346ba97a45000afaa8b9135ee5be22ff45f03f75654486f03d425f4ec9fe9"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC, three observer drop edges, nine bound operands and exact LSDA.",
+      "evidence": "research/work-items/RE-012-i3911-a-pool/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-a-pool/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

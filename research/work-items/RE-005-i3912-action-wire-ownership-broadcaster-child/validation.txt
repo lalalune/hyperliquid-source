@@ -1,0 +1,52 @@
+Work item: RE-005 #3912 broadcaster-child
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Remote checkout: /home/user/jobs/3 on bx_xcwuf9ah. Static inspection only.
+Base: 07ef3a97991735c4bbd27adddf6960fc8780b873
+One authorized git fetch origin main succeeded; inspected reference a3b36188d.
+No pull, merge, rebase, reset, target execution or push.
+
+Development failure retained:
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-broadcaster-child/check.py --write
+ValueError: mutation accepted 0x22ec904
+Cause: comparing a branch destination without its mnemonic accepted jne->je.
+Fix: explicitly require jne at 0x22ec904. Final mutation controls below pass.
+
+A later local controller heredoc failed before remote execution:
+zsh:1: can't create temp file for here document: no space left on device
+Retried through ./run with a single quoted command argument (no local heredoc).
+No repository or controller cleanup was performed.
+
+Initial make -j2 doctor verify completed; logs under work/worker15-followup/doctor-verify.log.
+Initial make -j2 reproduce completed; logs under work/worker15-followup/reproduce.log.
+Final captured exit codes and replay follow.
+Python 3.12.3
+Capstone 5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+rejected mutation 0x5eac0a
+rejected mutation 0x642d138
+rejected mutation 0x22ec904
+rejected mutation 0x22ec872
+rejected mutation 0x22ec76c
+PASS: 5 FDE pins; 3 structural CFGs; selector/child/result/closing-token evidence; 6 corruption controls; 5 half-open FDE controls
+direct xrefs: [["0x1f5b2ff", "0x1f5ab90", "0x22ec630", "e82c133900"], ["0x1f5ba5f", "0x1f5ab90", "0x22ec630", "e8cc0b3900"], ["0x22ec6ac", "0x22ec630", "0x1e22c50", "e89f65b3ff"], ["0x22ec719", "0x22ec630", "0x1def2b0", "e8922bb0ff"]]
+Captured target execution: none. Helper closure and full identity: unproved.
+rejected mutation 0x5eac0a
+rejected mutation 0x642d138
+rejected mutation 0x22ec904
+rejected mutation 0x22ec872
+rejected mutation 0x22ec76c
+PASS: 5 FDE pins; 3 structural CFGs; selector/child/result/closing-token evidence; 6 corruption controls; 5 half-open FDE controls
+direct xrefs: [["0x1f5b2ff", "0x1f5ab90", "0x22ec630", "e82c133900"], ["0x1f5ba5f", "0x1f5ab90", "0x22ec630", "e8cc0b3900"], ["0x22ec6ac", "0x22ec630", "0x1e22c50", "e89f65b3ff"], ["0x22ec719", "0x22ec630", "0x1def2b0", "e8922bb0ff"]]
+Captured target execution: none. Helper closure and full identity: unproved.
+make -j2 doctor verify: PASS, exit 0
+make -j2 reproduce: PASS, exit 0
+
+Exact focused replay commands (both exit 0):
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-broadcaster-child/check.py
+python3 -O -B research/work-items/RE-005-i3912-action-wire-ownership-broadcaster-child/check.py
+Final newer-main inspection: git diff HEAD origin/main -- research/work-items
+Address/name search found only prior delayed-envelope packet rows absent from origin/main;
+no incoming overlapping ownership work. Fetched reference:
+a3b36188d87ce1d2586de20425b261b58850664f
+Additional static missing-field descriptor: 0x1f5bc33 RIP target 0x5d3102 = broadcaster.
+Full suite and catalogue integration: delegated to coordinator, not run/claimed here.

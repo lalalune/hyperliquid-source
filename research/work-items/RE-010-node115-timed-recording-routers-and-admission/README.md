@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `action-dispatch` (Issue #3924)
-- **Compiler:** `rustc 1.95.0` (LLVM 22.1.2, edition 2021, `-C opt-level=3`, `-C overflow-checks=yes`, 0 `crates.io` registry dependencies)
+- **Compiler:** `rustc 1.95.0` (LLVM 22.1.2, edition 2021, `-C opt-level=3`, `-C overflow-checks=yes`)
 - **Claim status:** Observation for all FDE extents, compiled object bytes, relocation targets, GOT slots, and `.rodata` jump tables. Closes all 6/6 compiled outer/inner routers and all 5/5 shared freeze/user-class admission helpers across `central`, `timed`, and `recording` copies.
 
 ## Summary of Matched `#115` FDEs (`8,307 B` total)
@@ -22,6 +22,11 @@
 2. **Recording-copy `+0xb70` state layout shift (`0x5551920`):** The recording copy of `Exchange` shifts `dexes` from `+0x7c0` to `+0x1330` and `users` from `+0x968` to `+0x14d8` (`+0xb70`, matching the `+0xb70` shift observed in `RE-010-node115-dispatch-arm-emulation` for `0xb9a -> 0x170a` and `0x42ad -> 0x4e1d`). Compiling `admission-user-class` with those offsets reproduces all 924/924 non-relocation bytes and 14/14 relocations of `0x5551920`.
 
 ## Reproduce & Verify
+
+The shared `ad_val_ref` harness needs the nine crates.io packages pinned in
+its lockfile. On a machine with an empty Cargo cache, prepare these once
+before the offline checks with
+`cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-010-node115-action-dispatch-logic-byte-matches/harness/Cargo.toml`.
 
 ```sh
 python3 research/work-items/RE-010-node115-timed-recording-routers-and-admission/verify.py

@@ -1,6 +1,7 @@
 //! Node #115 0x2d34fc0: collect post-broadcast targets on the flat/ring domain.
-//! Outer maps are logical projections. Tree-valued collections and the actual
-//! 0x2d32de0 cancellation operation remain explicit boundaries.
+//! Also projects the per-ID routing decision after 0x2d2c6e0 returns. Tree
+//! traversal, lookup mutations and dispatched helper effects remain open.
+pub mod cancellation;
 use std::collections::BTreeMap;
 
 pub type Key = [u8; 20];

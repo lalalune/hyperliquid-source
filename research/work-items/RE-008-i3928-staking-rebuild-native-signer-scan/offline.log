@@ -1,0 +1,16 @@
+positive exit 0
+
+running 3 tests
+test all_ring_heads_spare_slots_and_full_width_signers ... ring comparisons 47060
+ok
+test outer_epoch_composition_and_local_boundaries ... ok
+test trees_cover_parent_edges_internal_values_and_length ... tree comparisons 1720
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+wrong-ring-offset exit 101
+wrong-tree-stride exit 101
+early-success exit 101
+Two builds each: caller 826/826 non-relocation bytes, ring search 283/283 raw, tree iterator 537/537 non-relocation bytes.
+Native-view implementation tested; caller compiler contracts and tree caller extent gap remain as recorded.

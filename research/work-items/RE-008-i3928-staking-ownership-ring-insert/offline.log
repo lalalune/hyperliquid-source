@@ -1,0 +1,90 @@
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "static": {
+    "branch_controls": 17,
+    "capstone": "5.0.7",
+    "cfg_edges": 17,
+    "fdes": {
+      "0x4546140": {
+        "end": "0x4546245",
+        "file_offset": "0x4545140",
+        "sha256": "29fcd1512976d6b50c32eab057d63e5d039c266b339851131b11a1be5b2182ff",
+        "size": 261
+      },
+      "0x4572f70": {
+        "end": "0x457329f",
+        "file_offset": "0x4571f70",
+        "sha256": "faa3f8c9e56c537c63d4cb6fd9ff6741fe60dbfb58833a002d93be5aa9f901b3",
+        "size": 815
+      }
+    },
+    "relocations": {
+      "0x64df568": [
+        "GLOB_DAT",
+        "memmove"
+      ],
+      "0x64df6b8": [
+        "RELATIVE",
+        23596672
+      ],
+      "0x64eabb0": [
+        "RELATIVE",
+        72740880
+      ]
+    }
+  },
+  "positive": {
+    "copy_cases": 220592,
+    "helper_paths": [
+      22880,
+      92752,
+      11560,
+      21760,
+      11560,
+      19160,
+      21760,
+      19160
+    ],
+    "insert_cases": 711935,
+    "prefix": 361539,
+    "suffix": 350396,
+    "ties": 11143,
+    "rejected_outside_model": 2
+  },
+  "model_build_sha256": [
+    "631e0648a9d00334637772f359edf0efb204c7a68d5ca214af62a1fe59e255e3",
+    "631e0648a9d00334637772f359edf0efb204c7a68d5ca214af62a1fe59e255e3"
+  ],
+  "negative_controls": {
+    "reverse_moves": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: copy 3 0 2 2",
+      "stderr_sha256": "1eaad5112f2b493d36ba90b7f0ee2c5d8877b033e3cf5591faf27114c1fd409a"
+    },
+    "stride40": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: copy 2 0 1 1",
+      "stderr_sha256": "ca2af3a6efdbea3b1c19fdf9e4563d671695ff08922b429b5806c150f928eb42"
+    },
+    "strict_wrap": {
+      "exit": 101,
+      "diagnostic": "range end index 123 out of range for slice of length 82",
+      "stderr_sha256": "2e6b92ce09d3bcd5ebaff51ab73155f927eb432d92205cceb1ac6c75ac70c880"
+    },
+    "tie_back": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: head 2 0 0 0",
+      "stderr_sha256": "496959fdaa14a3a0897835ef4db7614b33a9019b6fdb8699f36aaeb787cb551f"
+    },
+    "stale_head": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: insert 2 0 0 0",
+      "stderr_sha256": "a8f8c8c7af2f6bad373d22cd322c40a6e58fd24247f9ecb8994f29c0057e08cc"
+    },
+    "row40": {
+      "exit": 101,
+      "diagnostic": "assertion `left == right` failed: insert 1 0 0 0",
+      "stderr_sha256": "d19cdfbe54981e2f58971e8894997d449885c1ce67fba03e97d5e037a983aced"
+    }
+  }
+}

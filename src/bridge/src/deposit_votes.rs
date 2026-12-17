@@ -144,3 +144,6 @@ impl DepositTracker {
         true
     }
 }
+
+/// Native return-buffer handling for the two deposit handlers.
+pub mod native;

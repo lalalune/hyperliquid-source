@@ -1,0 +1,13 @@
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source: e8ab144511544309e7054060991b4f7546b5103e
+Fetched main: 432bf79d6e7fe10a6a022f9ce7d14f1ed4486f55
+PASS make -j2 doctor verify (before packet creation)
+PASS make -j2 reproduce
+PASS python3 -B research/work-items/RE-010-i3917-bridge-ownership-truncated-map/replay.py
+Python 3.12.3; Capstone 5.0.7; GNU objdump 2.42; Linux x86-64; static only.
+No Rust build, target execution, full-suite or catalogue claim.
+c0c843d855784514aefe9cbf768ea96084573e028f4075529ad5139567b5067f  work/worker31-doctor-verify.log
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  work/worker31-truncated-reproduce.log
+PASS make -j2 verify (with new packet manifest)
+122e00201e5c08c7057caff60734abc128a86b166f7aaffc4a9867ea3984d030  work/worker31-truncated-final-verify.log
+PASS packet sha256sum -c MANIFEST.sha256

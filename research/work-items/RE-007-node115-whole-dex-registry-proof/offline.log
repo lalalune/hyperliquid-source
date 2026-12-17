@@ -1,0 +1,16 @@
+RE-007 #3920 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x2c36878 -> 0x2c343b0  0x2c3536b -> 0x2c03530 vector=0x7c8/0x7d0
+0x557d928 -> 0x55788e0  0x5579887 -> 0x54f3710 vector=0x1338/0x1340
+0x557daf8 -> 0x557ac40  0x557bbe7 -> 0x54f3710 vector=0x7c8/0x7d0
+rustc 1.95.0 (59807616e 2026-04-14) --edition=2021 -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes
+test tests::admission ... ok
+test tests::distinct_out_of_range - should panic ... ok
+check section sha256 65a39f0693dbeeed3d8ce47ebad57771078629205bc5cf7e273428934e9759da
+0x2c03530..0x2c0379e sha256=2a89acdc3d87a0381a9fcd318e77e7ac102c19c8139f2cdef267798949b76302 raw=526/622 nonrel=526/526 fields=24 jumps=17
+raw differing offsets (hex) 5e 5f 60 61 ad ae af b0 b3 b4 b5 b6 c5 c6 c7 c8 d9 da db dc f4 f5 f6 f7 fc fd fe ff 110 111 112 113 160 161 162 163 168 169 16a 16b 17c 17d 17e 17f 18c 18d 18e 18f 1e0 1e1 1e2 1e3 1f6 1f7 1f8 1f9 1fd 1fe 1ff 200 204 205 206 207 218 219 21a 21b 22f 230 231 232 236 237 238 239 23d 23e 23f 240 24d 24e 24f 250 25c 25d 25e 25f 264 265 266 267 26a 26b 26c 26d
+rejected +0xe0: unmasked byte
+rejected +0xd9: wrong destination
+0x54f3710..0x54f397e sha256=a47f1c6650313c94cb99adf41907a62be2a751ca0eddaedae9b8a968b4c23bad raw=540/622 nonrel=526/526 fields=24 jumps=17
+raw differing offsets (hex) 5e 5f 60 61 ad ae af b0 b3 b4 b6 c5 c6 c8 d9 da db f4 f5 f6 f7 fc fd fe ff 110 111 112 113 160 161 162 163 168 169 16a 16b 17c 17d 17e 17f 18d 18e 18f 1e0 1e1 1e3 1f6 1f7 1f9 1fd 1fe 1ff 204 205 206 218 219 21a 22f 230 231 232 236 237 238 23d 23e 23f 24d 24e 24f 25c 25d 25e 25f 264 265 266 26a 26b 26c
+rejected +0xe0: unmasked byte
+rejected +0xd9: wrong destination

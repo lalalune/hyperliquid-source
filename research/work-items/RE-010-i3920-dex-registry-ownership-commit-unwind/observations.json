@@ -1,0 +1,186 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "start": "0x38b4550",
+    "end": "0x38b46fd",
+    "fde": "0x121da8c",
+    "cie": "0x103d604",
+    "lsda": "0x2cfc08"
+  },
+  "file_offset": "0x38b3550",
+  "body_sha256": "628137e90e78bae5f0c8137f07026832483adbe8410eddb40c1ace86eb679c09",
+  "lsda_raw": "ff9b45013e008b0100008b0109e502009401330000c70109d00200d00144000094020d820300a1020afd0200d3020adf0201e8020df7020185030aa703018f031e00007f00000000",
+  "call_sites": [
+    [
+      "0x38b4550",
+      "0x38b45db",
+      "0x0",
+      0
+    ],
+    [
+      "0x38b45db",
+      "0x38b45e4",
+      "0x38b46b5",
+      0
+    ],
+    [
+      "0x38b45e4",
+      "0x38b4617",
+      "0x0",
+      0
+    ],
+    [
+      "0x38b4617",
+      "0x38b4620",
+      "0x38b46a0",
+      0
+    ],
+    [
+      "0x38b4620",
+      "0x38b4664",
+      "0x0",
+      0
+    ],
+    [
+      "0x38b4664",
+      "0x38b4671",
+      "0x38b46d2",
+      0
+    ],
+    [
+      "0x38b4671",
+      "0x38b467b",
+      "0x38b46cd",
+      0
+    ],
+    [
+      "0x38b46a3",
+      "0x38b46ad",
+      "0x38b46af",
+      1
+    ],
+    [
+      "0x38b46b8",
+      "0x38b46c5",
+      "0x38b46c7",
+      1
+    ],
+    [
+      "0x38b46d5",
+      "0x38b46df",
+      "0x38b46f7",
+      1
+    ],
+    [
+      "0x38b46df",
+      "0x38b46fd",
+      "0x0",
+      0
+    ]
+  ],
+  "edges": [
+    {
+      "site": "0x38b457e",
+      "slot": "0x64df508",
+      "target": "memcpy",
+      "relocation_file_offset": "0x1639b0"
+    },
+    {
+      "site": "0x38b45d0",
+      "slot": "0x64df508",
+      "target": "memcpy",
+      "relocation_file_offset": "0x1639b0"
+    },
+    {
+      "site": "0x38b45de",
+      "slot": "0x64e6118",
+      "target": "0x43bd1d0",
+      "relocation_file_offset": "0x148998"
+    },
+    {
+      "site": "0x38b45fc",
+      "slot": "0x64df508",
+      "target": "memcpy",
+      "relocation_file_offset": "0x1639b0"
+    },
+    {
+      "site": "0x38b461a",
+      "slot": "0x64e60c8",
+      "target": "0x43bc6e0",
+      "relocation_file_offset": "0x1488a8"
+    },
+    {
+      "site": "0x38b4635",
+      "slot": "0x64df508",
+      "target": "memcpy",
+      "relocation_file_offset": "0x1639b0"
+    },
+    {
+      "site": "0x38b464c",
+      "slot": "0x64df4a0",
+      "target": "0x635de30",
+      "relocation_file_offset": "0x1349b8"
+    },
+    {
+      "site": "0x38b4685",
+      "slot": "0x64df4a0",
+      "target": "0x635de30",
+      "relocation_file_offset": "0x1349b8"
+    },
+    {
+      "site": "0x38b46af",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab",
+      "relocation_file_offset": "0x134a18"
+    },
+    {
+      "site": "0x38b46c7",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab",
+      "relocation_file_offset": "0x134a18"
+    },
+    {
+      "site": "0x38b46e9",
+      "slot": "0x64df4a0",
+      "target": "0x635de30",
+      "relocation_file_offset": "0x1349b8"
+    },
+    {
+      "site": "0x38b46f7",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab",
+      "relocation_file_offset": "0x134a18"
+    }
+  ],
+  "direct_calls": {
+    "0x38b466c": "0x38fb820",
+    "0x38b4676": "0x38f9d40",
+    "0x38b46a8": "0x38f9d40",
+    "0x38b46c0": "0x38fb820",
+    "0x38b46da": "0x38f9d40",
+    "0x38b46f2": "0x63f0a50"
+  },
+  "cleanup_traces": {
+    "0x38b46b5": [
+      "0x38b46c0",
+      "0x38b46da",
+      "0x38b46e9",
+      "0x38b46f2"
+    ],
+    "0x38b46a0": [
+      "0x38b46a8",
+      "0x38b46e9",
+      "0x38b46f2"
+    ],
+    "0x38b46d2": [
+      "0x38b46da",
+      "0x38b46e9",
+      "0x38b46f2"
+    ],
+    "0x38b46cd": [
+      "0x38b46e9",
+      "0x38b46f2"
+    ]
+  },
+  "instructions": 104
+}

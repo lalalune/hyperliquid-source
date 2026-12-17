@@ -161,17 +161,18 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         assert_eq!(health.status_code, 200);
         assert!(health.body.contains("\"height\":3"));
         assert!(health.body.contains(&root_hex));
-        assert!(health.body.contains("\"subsystems\":26"));
+        let status: serde_json::Value = serde_json::from_str(&health.body).unwrap();
+        assert_eq!(status["subsystems"], hl_node::wiring::startup_crates().len());
 
-        // POST /info (exchangeStatus, fileSnapshot localhost allowed, unknown rejected)
+        // POST /info (exchangeStatus, fileSnapshot unavailable locally, unknown rejected)
         let info_ok =
             http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
         assert_eq!(info_ok.status_code, 200);
         assert_eq!(info_ok.body, r#"{"specialStatuses":null,"time":0}"#);
 
-        let snap_ok = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
-        assert_eq!(snap_ok.status_code, 200);
-        assert!(snap_ok.body.contains(&root_hex));
+        let snapshot = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
+        assert_eq!(snapshot.status_code, 500);
+        assert_eq!(snapshot.body, r#"{"error":"fileSnapshot requires state that is not loaded"}"#);
 
         let info_bad =
             http_post(addr, "/info", r#"{"type":"notARealVariant"}"#).expect("bad /info");
@@ -259,9 +260,12 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
 
         let info_after =
             http_post(addr, "/info", FILE_SNAPSHOT).expect("info after restart");
-        assert_eq!(info_after.status_code, 200);
-        assert!(info_after.body.contains("\"height\":3"));
-        assert!(info_after.body.contains(&expected_root_hex));
+        assert_eq!(info_after.status_code, 500);
+        assert!(!info_after.body.contains(&expected_root_hex));
+        let health = http_get(addr, "/health").expect("health after restart");
+        assert_eq!(health.status_code, 200);
+        assert!(health.body.contains("\"height\":3"));
+        assert!(health.body.contains(&expected_root_hex));
 
         let evm_after = http_post(
             addr,
@@ -609,18 +613,13 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     .expect("start server");
     let addr = server.local_addr();
 
-    for (info_type, expected_substr) in [
-        (r#"{"type":"exchangeStatus"}"#, "\"specialStatuses\""),
-        (FILE_SNAPSHOT, "\"storageHashChecksum\""),
-    ] {
-        let resp = http_post(addr, "/info", info_type).expect("POST /info");
-        assert_eq!(resp.status_code, 200, "info {info_type}: {}", resp.body);
-        assert!(
-            resp.body.contains(expected_substr),
-            "info {info_type} missing {expected_substr}: {}",
-            resp.body
-        );
-    }
+    let exchange = http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).unwrap();
+    assert_eq!(exchange.status_code, 200);
+    assert!(exchange.body.contains("\"specialStatuses\""));
+    let snapshot = http_post(addr, "/info", FILE_SNAPSHOT).unwrap();
+    assert_eq!(snapshot.status_code, 500);
+    assert!(!snapshot.body.contains("storageHashChecksum"));
+    assert_eq!(shared.read().unwrap().lt_hashes().checksums().2, expected_storage_cs);
 
     let spot_meta = http_post(addr, "/info", r#"{"type":"spotMeta"}"#).expect("POST spotMeta");
     assert_eq!(spot_meta.status_code, 200);

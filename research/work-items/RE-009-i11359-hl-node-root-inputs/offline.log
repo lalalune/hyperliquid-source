@@ -1,0 +1,43 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: six native name/offset/slot joins and separate one-byte/qword writers
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: native binary64 endian conversion, scheduled Option branch and post-only u64 writer
+524288 year terms agree, truncating division mismatches 198575
+15 1040f6000000000000000000 0 000000000000000000000000
+15 d036f6007f510100ffc99a3b -1 ffffffffffffffffffc99a3b
+15 c003fa000700000015cd5b07 951782407 070cbb380000000015cd5b07
+15 100000000000000001000000 -62167219200 00848b86f1ffffff01000000
+15 1020ceff0000000007000000 -74758377600 80af0d98eeffffff07000000
+15 000000800000000000000000 -8334632937600 80172a716bf8ffff00000000
+15 f0ffff7fffffffffffffffff 8214605908095 7fc8aa9c78070000ffffffff
+test latest_local_restore_skips_directory_named_like_checkpoint_payload ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test rejects_wrong_height_bad_tag_invalid_flag_and_nonfinite_limit ... ok
+test ten_slots_match_independent_reference_digests ... ok
+test last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction ... ok
+test pvs_hashes_only_the_two_words_and_preserves_empty_leaves ... ok
+test hlp_start_of_day_account_value_matches_standalone_projection ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s

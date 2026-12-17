@@ -1,6 +1,7 @@
 //! Logical comparisons behind selected execution-row ordering.
 //! Native iterator/storage representation remains a premise.
 pub mod nested_history;
+pub mod physical_map;
 
 use std::cmp::Ordering;
 

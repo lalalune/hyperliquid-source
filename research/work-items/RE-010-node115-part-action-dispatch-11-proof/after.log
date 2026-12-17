@@ -1,0 +1,40 @@
+     Running tests/order_statuses.rs (src/action-dispatch/target/debug/deps/order_statuses-e68b1e892c09d1ca)
+
+running 4 tests
+test a_single_failed_item_equals_order_rejected ... ok
+test every_writer_row_rebuilds_from_its_placement ... ok
+test corrupted_projections_miss_the_target ... ok
+test handler_results_give_the_target_json ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quantity_text_bignum.rs (src/action-dispatch/target/debug/deps/quantity_text_bignum-48beef586c5620ca)
+
+running 3 tests
+test values_below_one_that_reach_the_vector_loop_print_zero ... ok
+test quantity_text_matches_the_helper_through_the_vector_shift_loop ... ok
+test shortest_scientific_and_untrimmed_renderers_miss_large_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quantity_zero.rs (src/action-dispatch/target/debug/deps/quantity_zero-ad5a0787a50c9682)
+
+running 2 tests
+test rounded_negative_zero_returns_a_compact_replacement ... ok
+test writer_text_and_free_size_match_node_115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replies.rs (src/action-dispatch/target/debug/deps/replies-a7bd6ecc85bff6f6)
+
+running 8 tests
+test modelled_handler_results_use_their_success_arms ... ok
+test only_the_low_flag_byte_matters_and_only_for_flagged_tags ... ok
+test reply_names_follow_the_json_records ... ok
+test filled_and_resting_fields_reach_the_json ... ok
+test quantity_text_follows_the_emulated_helper ... ok
+test json_replies_match_the_emulated_writer ... ok
+test set_referrer_outcomes_reach_the_stream_receipts ... ok
+test all_418_tags_follow_the_converter_tables ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,147 @@
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE 138b16c 5932490..5933007 2935 bytes 578 instructions
+FDE f58b54 517c040..517c84d 2061 bytes 453 instructions
+FDE fcc434 5af1ba0..5af1dd6 566 bytes 147 instructions
+FDE 1243258 3c11570..3c118d7 871 bytes 210 instructions
+RELATIVE 64e4e90 -> 3c11570
+5932688 488d7c2470 lea rdi, [rsp + 0x70]
+593268d 488db42410020000 lea rsi, [rsp + 0x210]
+5932695 488d542420 lea rdx, [rsp + 0x20]
+593269a 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+593269f e89c9984ff call 0x517c040
+5af1bb1 4d85c0 test r8, r8
+5af1bb4 742b je 0x5af1be1
+5af1be1 66c7036200 mov word ptr [rbx], 0x62
+5af1be6 e9c9010000 jmp 0x5af1db4
+517c05d 8b7620 mov esi, dword ptr [rsi + 0x20]
+517c060 410fb64635 movzx eax, byte ptr [r14 + 0x35]
+517c065 8844240c mov byte ptr [rsp + 0xc], al
+517c0c7 410fb606 movzx eax, byte ptr [r14]
+517c0cb 8844240e mov byte ptr [rsp + 0xe], al
+517c0cf 498b4601 mov rax, qword ptr [r14 + 1]
+517c0d3 4889442410 mov qword ptr [rsp + 0x10], rax
+517c0d8 410fb64609 movzx eax, byte ptr [r14 + 9]
+517c0dd 8844240b mov byte ptr [rsp + 0xb], al
+517c127 488b442438 mov rax, qword ptr [rsp + 0x38]
+517c12c 4889442420 mov qword ptr [rsp + 0x20], rax
+517c154 4989ef mov r15, rbp
+517c157 4c8b442438 mov r8, qword ptr [rsp + 0x38]
+517c15c 0fb644240e movzx eax, byte ptr [rsp + 0xe]
+517c161 888424c8000000 mov byte ptr [rsp + 0xc8], al
+517c168 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+517c16d 48898c24c9000000 mov qword ptr [rsp + 0xc9], rcx
+517c175 807c240b02 cmp byte ptr [rsp + 0xb], 2
+517c17a 488bac24a8000000 mov rbp, qword ptr [rsp + 0xa8]
+517c182 7451 je 0x517c1d5
+517c1d5 498db580000000 lea rsi, [r13 + 0x80]
+517c1dc 888424b8000000 mov byte ptr [rsp + 0xb8], al
+517c1e3 4c89a424b9000000 mov qword ptr [rsp + 0xb9], r12
+517c1eb 488b8424b8000000 mov rax, qword ptr [rsp + 0xb8]
+517c1f3 4889442410 mov qword ptr [rsp + 0x10], rax
+517c1f8 4c892c24 mov qword ptr [rsp], r13
+517c1fc 440fb64c240d movzx r9d, byte ptr [rsp + 0xd]
+517c202 488d7c2430 lea rdi, [rsp + 0x30]
+517c207 4889b424d8000000 mov qword ptr [rsp + 0xd8], rsi
+517c20f 4889ea mov rdx, rbp
+517c212 4c89f9 mov rcx, r15
+517c215 4c89442428 mov qword ptr [rsp + 0x28], r8
+517c21a e881599700 call 0x5af1ba0
+517c21f 66817c2430a201 cmp word ptr [rsp + 0x30], 0x1a2
+517c226 0f859e050000 jne 0x517c7ca
+517c22c 4983c625 add r14, 0x25
+517c230 807c240f01 cmp byte ptr [rsp + 0xf], 1
+517c235 488b6c2410 mov rbp, qword ptr [rsp + 0x10]
+517c23a 7522 jne 0x517c25e
+517c253 3dffff0000 cmp eax, 0xffff
+517c258 0f84f5010000 je 0x517c453
+517c25e 8074240c01 xor byte ptr [rsp + 0xc], 1
+517c263 49c1ec38 shr r12, 0x38
+517c267 498d9548460000 lea rdx, [r13 + 0x4648]
+517c26e 498dbd80000000 lea rdi, [r13 + 0x80]
+517c275 4c89fe mov rsi, r15
+517c278 ff15128c3601 call qword ptr [rip + 0x1368c12]
+517c27e 4889c6 mov rsi, rax
+517c281 807c240b02 cmp byte ptr [rsp + 0xb], 2
+517c286 0f857d010000 jne 0x517c409
+517c28c 400fb6c5 movzx eax, bpl
+517c290 488d0d690f7afb lea rcx, [rip - 0x485f097]
+517c297 48630481 movsxd rax, dword ptr [rcx + rax*4]
+517c29b 4801c8 add rax, rcx
+517c29e 488b542420 mov rdx, qword ptr [rsp + 0x20]
+517c2a3 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+517c2a8 ffe0 jmp rax
+517c2aa bd0a000000 mov ebp, 0xa
+517c2af e9ae010000 jmp 0x517c462
+517c409 48b80080c6a47e8d0300 movabs rax, 0x38d7ea4c68000
+517c45d bd01000000 mov ebp, 1
+517c462 4989f0 mov r8, rsi
+517c465 4889d1 mov rcx, rdx
+517c468 4885ff test rdi, rdi
+517c46b 0f8410020000 je 0x517c681
+517c471 4839f2 cmp rdx, rsi
+517c474 480f47f2 cmova rsi, rdx
+517c478 4c39c6 cmp rsi, r8
+517c47b 490f46f0 cmovbe rsi, r8
+517c47f 4889f0 mov rax, rsi
+517c482 48f7e7 mul rdi
+517c485 0f90c2 seto dl
+517c488 48be9999999999999919 movabs rsi, 0x1999999999999999
+517c492 4839f0 cmp rax, rsi
+517c495 0f97c0 seta al
+517c498 08d0 or al, dl
+517c49a 7406 je 0x517c4a2
+517c49c 66b86d00 mov ax, 0x6d
+517c4a0 eb4d jmp 0x517c4ef
+517c4a2 48b800203d88792d0000 movabs rax, 0x2d79883d2000
+517c4ac 480fafe8 imul rbp, rax
+517c4b0 4889c8 mov rax, rcx
+517c4b3 48f7e7 mul rdi
+517c4b6 48bafeffffffffffff7f movabs rdx, 0x7ffffffffffffffe
+517c4c0 0f90c1 seto cl
+517c4c3 f6d1 not cl
+517c4c5 4839d0 cmp rax, rdx
+517c4c8 0f96c2 setbe dl
+517c4cb 20ca and dl, cl
+517c4cd 4839e8 cmp rax, rbp
+517c4d0 0f96c0 setbe al
+517c4d3 84d0 test al, dl
+517c4d5 0f85cc000000 jne 0x517c5a7
+517c4db 0f57c0 xorps xmm0, xmm0
+517c4de f2480f2ac5 cvtsi2sd xmm0, rbp
+517c4e3 f20f5e05e5c72dfb divsd xmm0, qword ptr [rip - 0x4d2381b]
+517c4eb 66b86c00 mov ax, 0x6c
+517c4ef 668903 mov word ptr [rbx], ax
+517c4f2 f20f114308 movsd qword ptr [rbx + 8], xmm0
+517c4f7 e97efeffff jmp 0x517c37a
+517c4fc 66c7038500 mov word ptr [rbx], 0x85
+517c501 e974feffff jmp 0x517c37a
+517c5a7 4c89442418 mov qword ptr [rsp + 0x18], r8
+517c5ac 498dbd80000000 lea rdi, [r13 + 0x80]
+517c5b3 4c89fe mov rsi, r15
+517c5b6 ff1524893601 call qword ptr [rip + 0x1368924]
+table 91d200 aaf085045df28504aaf085045df28504fcf28504 0x517c2aa 0x517c45d 0x517c2aa 0x517c45d 0x517c4fc
+mutated selector 0 to valid selector 1 target rejected: bad selector edges
+caps 1844674407370955161 50000000000000 9223372036854775806 divisor 100000000.0
+rustc 1.95.0 (59807616e 2026-04-14)
+2 0 0 249999999999999 2 1 -> classify 1 1
+2 0 0 250000000000000 2 1 -> classify 1 1
+2 0 0 250000000000001 2 1 -> 6c00a5a5a5a5a5a500000000d0125341
+2 1 1 24999999999999 2 1 -> classify 1 0
+2 1 1 25000000000000 2 1 -> classify 1 0
+2 1 1 25000000000001 2 1 -> 6c00a5a5a5a5a5a50000000080841e41
+2 2 0 249999999999999 2 1 -> classify 1 1
+2 2 0 250000000000000 2 1 -> classify 1 1
+2 2 0 250000000000001 2 1 -> 6c00a5a5a5a5a5a500000000d0125341
+2 3 1 24999999999999 2 1 -> classify 1 0
+2 3 1 25000000000000 2 1 -> classify 1 0
+2 3 1 25000000000001 2 1 -> 6c00a5a5a5a5a5a50000000080841e41
+2 1 0 1 1 1844674407370955160 -> classify 1844674407370955160 1
+2 1 0 1 1 1844674407370955161 -> classify 1844674407370955161 1
+2 1 0 1 1 1844674407370955162 -> 6d00a5a5a5a5a5a50102030405060708
+2 0 1 1844674407370955161 1 1 -> 6c00a5a5a5a5a5a500000000d0125341
+2 0 1 1844674407370955162 1 1 -> 6d00a5a5a5a5a5a50102030405060708
+2 3 0 1 2 9223372036854775808 -> 6d00a5a5a5a5a5a50102030405060708
+2 3 0 9223372036854775808 2 1 -> 6d00a5a5a5a5a5a50102030405060708
+2 4 1 9223372036854775808 2 1 -> 8500a5a5a5a5a5a5a5a5a5a5a5a5a5a5
+0 4 1 10 2 9 -> trigger 9 0
+21 Rust cases match, complete rejection images checked

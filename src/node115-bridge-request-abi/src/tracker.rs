@@ -332,6 +332,11 @@ impl WithdrawalTracker {
         mode: u8,
         registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
     ) -> Option<[u8; 20]> {
+        let (network, name) = Self::contract_key(mode);
+        registry.get(&network)?.get(&name).copied()
+    }
+
+    pub(crate) fn contract_key(mode: u8) -> (u8, u128) {
         let suffix: &[u8] = match mode {
             0 => b"Local",
             1 => b"Sandbox",
@@ -343,10 +348,7 @@ impl WithdrawalTracker {
         name[..7].copy_from_slice(b"Bridge2");
         name[7..7 + suffix.len()].copy_from_slice(suffix);
         let network = if mode == 3 { 2 } else { 3 };
-        registry
-            .get(&network)?
-            .get(&u128::from_le_bytes(name))
-            .copied()
+        (network, u128::from_le_bytes(name))
     }
 }
 

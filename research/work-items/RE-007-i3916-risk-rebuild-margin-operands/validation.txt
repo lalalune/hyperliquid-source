@@ -1,0 +1,59 @@
+RE-007 #3916 worker 24; authorized remote checkout /home/user/jobs/4.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Final source/reference base: 1ea8993f74015a72e62f4db038bac89fd5754044
+Changes: only this new evidence directory; no source or registry changes.
+
+PASS make doctor verify > work/worker24-doctor-verify.log 2>&1
+  Baseline checkout; artifact authentication, imports and packets passed.
+PASS make reproduce > work/worker24-reproduce.log 2>&1
+  Both retained inventories reproduced; no generated files changed.
+PASS python3 research/work-items/RE-007-i3916-risk-rebuild-margin-operands/verify.py --write
+PASS python3 research/work-items/RE-007-i3916-risk-rebuild-margin-operands/verify.py
+  Rebuilt again after fast-forwarding main; deterministic output.
+PASS python3 research/work-items/RE-007-node115-margin-consumers/verify.py
+  Existing comparator unchanged and passing after source experiments reverted.
+PASS rustc +1.95.0 --edition=2021 --test -C overflow-checks=on research/work-items/RE-007-i3916-risk-rebuild-margin-operands/probe.rs -o work/worker24-margin-tests
+PASS work/worker24-margin-tests position_summary::tests
+  Six tests passed, seven unrelated tests filtered.
+
+Original new-placement output:
+748/748 raw-equal bytes after 20 placements: 17 witnessed, 3 inferred; two identical builds
+26 operand/extent/opcode/VA controls and 4 alternate-pool controls rejected; no gates
+
+Original Rust boundary-test output:
+
+running 6 tests
+test position_summary::tests::backstop_rounds_once_and_clamps_doubling ... ok
+test position_summary::tests::custom_inclusive_tiers_and_saturated_deduction ... ok
+test position_summary::tests::invalid_product_precedes_zero_arm ... ok
+test position_summary::tests::native_offsets_and_five_requirements ... ok
+test position_summary::tests::predecessor_across_wrap_and_tree_separators ... ok
+test position_summary::tests::signed_endpoints_and_wide_division ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+
+Baseline verification tail:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+Failures retained:
+- Initial git pull: fatal: fetch-pack: invalid index-pack output.
+- A timeout 45 git fetch origin main returned 124. A later identical fetch
+  succeeded and main fast-forwarded to the base recorded above. No relevant
+  clearinghouse source, fp-risk registry or packet overlap in fetched changes.
+- Experimental range-helper builds did not close the 450-byte target mismatch;
+  all source edits were reverted. One experiment used no_mangle under
+  forbid(unsafe_code), correctly rejected by rustc; it was not retained.
+- The prior margin-consumers verifier reported records.json drift while its
+  source was experimentally modified; after restoration the exact original
+  command passes. No prior records were changed.
+- The controller shell eventually could not create a heredoc temporary file
+  (no space left on device); single-quoted ./run commands worked, including
+  final replay and commit. No local filesystem repair attempted.
+
+Full final suite/catalogue are coordinator owned and not claimed here.
+No captured binary execution, service, chain action, push or gate change.

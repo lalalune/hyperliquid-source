@@ -49,6 +49,29 @@ impl Handoff {
     }
 }
 
+/// Project the successful 0x2c3d6a0 adapter path into the context passed to
+/// 0x44ae810. State is the entry RDX image at the snapshot, closure the RSI
+/// image as seen by the wrapper. Their embedded pointers stay opaque.
+/// The creation path supplies mode zero. No earlier checks are performed.
+pub fn write_creation_context(
+    context: &mut [u8; 0xb8],
+    original: [u8; 20],
+    derived: [u8; 20],
+    state: &[u8; 0xb9b],
+    closure: &[u8; 0x40],
+) -> Handoff {
+    let handoff = after_wrapper_checks(original, derived);
+    handoff.write_proven_context_fields(context);
+    context[0x20..0x50].copy_from_slice(&closure[0x10..0x40]);
+    context[0x50..0x70].fill(0);
+    context[0x58] = 8;
+    context[0x70..0x78].copy_from_slice(&0.1_f64.to_le_bytes());
+    let lockup = if state[0xb9a] == 3 { 86400.0_f64 } else { 20.0 };
+    context[0x78..0x80].copy_from_slice(&lockup.to_le_bytes());
+    context[0x80..0x8c].copy_from_slice(&state[0x60..0x6c]);
+    handoff
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
