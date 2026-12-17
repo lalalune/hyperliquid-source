@@ -43,7 +43,7 @@ impl Layout {
         node[self.leaf - 4..self.leaf - 2].copy_from_slice(&(index as u16).to_le_bytes());
     }
 
-    fn unpack(&self, node: &[u8]) -> Result<Vec<Vec<u8>>, SnapshotError> {
+    pub(super) fn unpack(&self, node: &[u8]) -> Result<Vec<Vec<u8>>, SnapshotError> {
         let n = u16::from_le_bytes(node[self.leaf - 2..self.leaf].try_into().unwrap()) as usize;
         if !(1..=11).contains(&n) {
             return Err(InvalidLayout);

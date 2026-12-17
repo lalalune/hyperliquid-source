@@ -66,10 +66,10 @@ pub fn modify(
         return Err(InvalidLayout);
     }
     // An internal hit removes the rightmost pair below its left edge
-    // (35b8def..35b8ef3). With no underflow the successor slot found
-    // on ascent is exactly the original separator.
+    // (35b8def..35b8ef3). Replace the separator before repair so that a
+    // rotation through this same slot carries the predecessor down.
     let len = |v: &[u8]| u16::from_le_bytes(v[0x1ee..0x1f0].try_into().unwrap()) as usize;
-    let mut separator = None;
+    let mut changed = BTreeMap::new();
     // The validated parent chain gives the remaining height even when
     // the snapshot retains spare bytes at the end of an allocation.
     let mut height = word(b, 16)?;
@@ -94,24 +94,19 @@ pub fn modify(
             let to = base + i * width;
             replacement[to..to + width].copy_from_slice(&source[from..from + width]);
         }
-        separator = Some((id, replacement));
+        changed.insert(id, replacement);
         (child, last)
     };
     let node = view[&id];
     let n = len(node);
-    if n <= 5 {
+    let mut rows_left = CODE.unpack(node)?;
+    rows_left.remove(i);
+    if n == 5 && !repair(&view, &mut changed, id, &mut rows_left)? {
         return Ok(NeedsStorageOrTree);
     }
-    // 35a2678..35a2725. Stage the two memmoves in a private view so a
-    // failed split cannot lose the old code or release either string.
-    let mut leaf = node.to_vec();
-    for (base, width) in [(8, 24), (0x110, 20)] {
-        leaf.copy_within(base + (i + 1) * width..base + n * width, base + i * width);
-    }
-    leaf[0x1ee] = (n - 1) as u8;
-    view.insert(id, &leaf);
-    if let Some((parent, updated)) = &separator {
-        view.insert(*parent, updated);
+    changed.insert(id, rewrite(node, &rows_left));
+    for (&id, updated) in &changed {
+        view.insert(id, updated);
     }
     let mut header = b[..32].to_vec();
     put(&mut header, 24, count - 1);
@@ -134,10 +129,7 @@ pub fn modify(
     }
     validate(&ids, &view)?;
     drop(view);
-    if let Some((parent, updated)) = separator {
-        memory.insert(parent, updated);
-    }
-    memory.insert(id, leaf);
+    memory.extend(changed);
     write.apply(&mut header, memory);
     b[..32].copy_from_slice(&header);
     let record = &mut memory.get_mut(&address).unwrap()[offset..offset + 80];
@@ -153,4 +145,42 @@ pub fn modify(
         }
     }
     Ok(Complete(Status::Accepted))
+}
+
+fn rewrite(original: &[u8], items: &[Vec<u8>]) -> Vec<u8> {
+    let mut node = original.to_vec();
+    node[0x1ee] = items.len() as u8;
+    for (i, row) in items.iter().enumerate() {
+        CODE.store(&mut node, i, row);
+    }
+    node
+}
+
+// The parent slot selects the left sibling except at the first edge.
+// 35a27a9 and 35a2be3 count the removed row in the capacity check.
+fn repair(
+    view: &Allocations<'_>,
+    changed: &mut BTreeMap<u64, Vec<u8>>,
+    id: u64,
+    leaf: &mut Vec<Vec<u8>>,
+) -> Result<bool, SnapshotError> {
+    let parent = word(view[&id], 0)?;
+    let slot = view[&id][0x1ec] as usize;
+    let branch = changed.get(&parent).map_or(view[&parent], Vec::as_slice);
+    let other = if slot == 0 { 1 } else { slot - 1 };
+    let sibling = word(branch, CODE.leaf + 8 * other)?;
+    let mut donor = CODE.unpack(view[&sibling])?;
+    if leaf.len() + 1 + donor.len() < 12 {
+        return Ok(false);
+    }
+    let mut keys = CODE.unpack(branch)?;
+    let separator = &mut keys[slot.min(other)];
+    if slot == 0 {
+        leaf.push(core::mem::replace(separator, donor.remove(0)));
+    } else {
+        leaf.insert(0, core::mem::replace(separator, donor.pop().unwrap()));
+    }
+    changed.insert(parent, rewrite(branch, &keys));
+    changed.insert(sibling, rewrite(view[&sibling], &donor));
+    Ok(true)
 }

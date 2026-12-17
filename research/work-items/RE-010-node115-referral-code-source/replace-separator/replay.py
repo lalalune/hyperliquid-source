@@ -26,6 +26,7 @@ r=base['verify']([(0x35b8dd0,0x35b90b6)],[(0x35b8ddb,0x35b8fc1)],{
     0x35b8f86:'mov qword ptr [rax + rsi*8 + 0x18], r8',
     0x35b8fab:'movups xmmword ptr [rax + rdi*4 + 0x110], xmm0',
     0x35b8fba:'mov dword ptr [rax + rdi*4 + 0x120], esi'})
+repair=run_path(str(here.parent/'rotate/oracle.py'))['repair']
 data=prior['data']
 original=[((157*i%2111).to_bytes(20,"big"), f"p{827*i%2111:04}".encode()) for i in range(2000)]
 builder=(here.parent/'modify-trees/probe.rs').read_text().split('        if i == 64 || (i + 1)')[0]
@@ -55,13 +56,13 @@ for n in [120,144,297]:
             code=deepcopy(trees[1])
             source=next(keys for _,keys in code.levels[0] if pred in keys)
             assert source[-1]==pred
-            if len(source)-1<=leaf['r'][0x35a2720].operands[1].imm:
+            depth,keys=next((d,keys) for d,level in enumerate(code.levels) for _,keys in level if i in keys)
+            keys[keys.index(i)]=source.pop()
+            if len(source)<=leaf['r'][0x35a2720].operands[1].imm and not repair(code,source,12):
                 assert line=='skip'
                 skips+=1
                 continue
-            depth,keys=next((d,keys) for d,level in enumerate(code.levels) for _,keys in level if i in keys)
             deep+=depth>1
-            keys[keys.index(i)]=source.pop()
             data[n]=(user,name)
             code.add(n)
             h,*parts=line.split()
