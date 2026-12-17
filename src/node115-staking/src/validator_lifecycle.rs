@@ -15,7 +15,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
-use crate::delegation::{StakingChain, add_secs_saturating};
+use crate::delegation::StakingChain;
 use crate::jailing::{Address, JailingTime};
 
 /// Native tags from `0x2c77640`, `0x3c3d480`, `0x3c3a700`, `0x469b540`, `0x4225b80`.
@@ -266,19 +266,6 @@ fn profile_duration(seconds: f64) -> Duration {
     })
 }
 
-fn profile_deadline(start: JailingTime, seconds: u64, remainder: u32) -> JailingTime {
-    const BILLION: u64 = 1_000_000_000;
-    let duration = seconds
-        .saturating_mul(BILLION)
-        .saturating_add(u64::from(remainder))
-        .min(i64::MAX as u64);
-    let nanos = duration + u64::from(start.nanos);
-    let mut end = add_secs_saturating(start, nanos / BILLION);
-    end.nanos = (nanos % BILLION) as u32;
-    // 0x3d662f8 selects the packed maximum at 0x4679d0 on date overflow.
-    end.min(JailingTime::new(95_745_399, 86_399, 999_999_999))
-}
-
 impl ValidatorLifecycleState {
     /// Import binary64 seconds from state +0x348 (local) and +0x340 (global).
     pub fn set_profile_cooldowns(&mut self, local: f64, global: f64) {
@@ -515,8 +502,7 @@ impl ValidatorLifecycleState {
                 return Err(ValidatorLifecycleError::InvalidInput);
             }
             let last_val_change = existing.last_signer_or_ip_change;
-            let val_unlock = profile_deadline(
-                last_val_change,
+            let val_unlock = last_val_change.cooldown_deadline(
                 self.per_validator_change_cooldown_secs,
                 self.per_validator_change_cooldown_nanos,
             );
@@ -524,8 +510,7 @@ impl ValidatorLifecycleState {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
             if let Some(last_global) = self.last_global_signer_or_ip_change {
-                let global_unlock = profile_deadline(
-                    last_global,
+                let global_unlock = last_global.cooldown_deadline(
                     self.global_change_cooldown_secs,
                     self.global_change_cooldown_nanos,
                 );

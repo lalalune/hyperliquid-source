@@ -270,3 +270,81 @@ fn exceptional_seconds_use_the_microsecond_fallback() {
         assert_eq!(state.global_change_cooldown_nanos, 0);
     }
 }
+
+#[test]
+fn leap_second_profile_boundaries() {
+    let owner = [1; 20];
+    let start = JailingTime::new(739_000, 86_399, 1_500_000_000);
+    for (interval, deadline) in [
+        (0.0, start),
+        (0.25, JailingTime::new(739_000, 86_399, 1_750_000_000)),
+        (0.5, JailingTime::new(739_001, 0, 0)),
+        (0.75, JailingTime::new(739_001, 0, 250_000_000)),
+        (1.25, JailingTime::new(739_001, 0, 750_000_000)),
+    ] {
+        for local in [true, false] {
+            let mut state = ValidatorLifecycleState {
+                permissionless: true,
+                ..Default::default()
+            };
+            state
+                .register_validator(StakingChain::Mainnet, start, owner, profile(), 0, 0)
+                .unwrap();
+            state.change_profile(start, owner, profile()).unwrap();
+            if local {
+                state.set_profile_cooldowns(interval, 0.0);
+            } else {
+                state.set_profile_cooldowns(0.0, interval);
+            }
+            if interval > 0.0 {
+                let early = if deadline.nanos == 0 {
+                    JailingTime::new(739_000, 86_399, 1_999_999_999)
+                } else {
+                    JailingTime {
+                        nanos: deadline.nanos - 1,
+                        ..deadline
+                    }
+                };
+                let before = state.clone();
+                assert_eq!(
+                    state
+                        .change_profile(early, owner, profile())
+                        .map_err(|e| e.native_tag()),
+                    Err(if local { 0x135 } else { 0x136 })
+                );
+                assert_eq!(before, state);
+            }
+            state.change_profile(deadline, owner, profile()).unwrap();
+        }
+    }
+}
+
+#[test]
+fn leap_second_manual_unjail_boundary() {
+    use node115_staking::{JailingAction, JailingError, JailingState};
+    let mut state = JailingState::new();
+    let signer = [3; 20];
+    let start = JailingTime::new(739_000, 86_399, 1_500_000_000);
+    state.jailed_validators.insert(signer);
+    state.last_manual_unjail.insert(signer, start);
+    let unjail = |state: &mut JailingState, nanos| {
+        state.apply_action(
+            signer,
+            JailingTime::new(739_001, 299, nanos),
+            JailingAction::ManualUnjail,
+            false,
+        )
+    };
+    assert_eq!(
+        unjail(&mut state, 499_999_999),
+        Err(JailingError::ManualUnjailCooldown)
+    );
+    assert!(state.jailed_validators.contains(&signer));
+    assert_eq!(state.last_manual_unjail[&signer], start);
+    unjail(&mut state, 500_000_000).unwrap();
+    assert!(!state.jailed_validators.contains(&signer));
+    assert_eq!(
+        state.last_manual_unjail[&signer],
+        JailingTime::new(739_001, 299, 500_000_000)
+    );
+}

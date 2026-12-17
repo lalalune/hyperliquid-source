@@ -39,17 +39,36 @@ impl JailingTime {
         }
     }
 
-    /// Adds whole seconds with day rollover (86,400 s/day), preserving `nanos`.
     pub fn add_seconds(self, secs: u32) -> Self {
-        const SECS_PER_DAY: u64 = 86_400;
-        let total = u64::from(self.seconds) + u64::from(secs);
-        let extra_days = (total / SECS_PER_DAY) as i32;
-        let rem_secs = (total % SECS_PER_DAY) as u32;
-        Self {
-            major: self.major.saturating_add(extra_days),
-            seconds: rem_secs,
-            nanos: self.nanos,
+        self.cooldown_deadline(u64::from(secs), 0)
+    }
+
+    // 0x3d66200, shared by profile changes and manual unjail.
+    pub(crate) fn cooldown_deadline(self, seconds: u64, remainder: u32) -> Self {
+        const BILLION: u64 = 1_000_000_000;
+        let duration = seconds
+            .saturating_mul(BILLION)
+            .saturating_add(u64::from(remainder))
+            .min(i64::MAX as u64);
+        let mut nanos = duration + u64::from(self.nanos);
+        if u64::from(self.nanos) >= BILLION {
+            // 0x162a9c9..0x162aa12 keeps the extended fraction until
+            // the extra second ends, then consumes it exactly once.
+            if nanos < 2 * BILLION {
+                return Self {
+                    nanos: nanos as u32,
+                    ..self
+                };
+            }
+            nanos -= BILLION;
         }
+        let mut end = crate::delegation::add_secs_saturating(self, nanos / BILLION);
+        if end.major > 95_745_399 {
+            // 0x3d662f8 selects the date maximum only on failed addition.
+            return Self::new(95_745_399, 86_399, 999_999_999);
+        }
+        end.nanos = (nanos % BILLION) as u32;
+        end
     }
 }
 
@@ -214,10 +233,7 @@ impl JailingState {
                 }
                 // 5. `last_manual_unjail + 300s > now` -> status 0x9f.
                 if let Some(&last) = self.last_manual_unjail.get(&signer) {
-                    // 0x3d662f8 falls back to the maximal native timestamp.
-                    let next_allowed = last
-                        .add_seconds(MANUAL_UNJAIL_INTERVAL_SECS)
-                        .min(JailingTime::new(95_745_399, 86_399, 999_999_999));
+                    let next_allowed = last.add_seconds(MANUAL_UNJAIL_INTERVAL_SECS);
                     if next_allowed > now {
                         return Err(JailingError::ManualUnjailCooldown);
                     }
