@@ -42,6 +42,8 @@ pub struct GroupResult<R> {
     /// None means the group predicate bypassed the precheck.
     pub precheck: Option<u16>,
     pub items: Vec<ItemResult<R>>,
+    /// Optional inline key at reply +0x28, in the same order as items.
+    pub reply_keys: Vec<Option<Address>>,
 }
 
 /// Compact qwords at +0, +8, +0xb40 and +0xb48. The two cumulative
@@ -96,9 +98,14 @@ impl ActionState {
         mut continuation: impl FnMut(&Self, &T) -> R,
     ) -> GroupResult<R> {
         let precheck = predicate.then(|| self.checked_tag(|s| check(s, None)));
+        let admitted = precheck == Some(ACTION_SUCCESS_CODE);
         let mut results = Vec::with_capacity(items.len());
+        let mut reply_keys = Vec::with_capacity(items.len());
         for item in items {
-            let outcome = if precheck != Some(ACTION_SUCCESS_CODE) {
+            // 0x586760c selects the key before the handler, and 0x58676bd
+            // clears its presence on group refusal. Handler errors keep it.
+            reply_keys.push((admitted && item.tag == ACTION_SUCCESS_CODE).then_some(item.inline));
+            let outcome = if !admitted {
                 ItemResult::Rejected(0xc6)
             } else if item.tag != ACTION_SUCCESS_CODE {
                 ItemResult::InputVariant(item.tag)
@@ -121,6 +128,7 @@ impl ActionState {
         GroupResult {
             precheck,
             items: results,
+            reply_keys,
         }
     }
 }
