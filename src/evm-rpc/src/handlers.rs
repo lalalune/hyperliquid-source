@@ -15,6 +15,8 @@
 
 #[path = "storage_slot_text.rs"]
 pub mod storage_slot_text;
+#[path = "storage_named.rs"]
+mod storage_named;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
@@ -501,6 +503,10 @@ impl EvmRpcServer {
 
         let result = if matches!(method, Ok("eth_feeHistory")) {
             self.handle_fee_history(supplied)
+        } else if matches!(method, Ok("eth_getStorageAt"))
+            && matches!(supplied, Some(JsonVal::Object(_)))
+        {
+            self.handle_storage_named(supplied.unwrap())
         } else {
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
@@ -820,6 +826,24 @@ impl EvmRpcServer {
             "eth_getLogs" => self.handle_eth_get_logs(params),
             _ => Err(RpcError::new(JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)),
         }
+    }
+
+    /// Object-form admission from #115 0x1f4f442..0x1f4f79b.
+    fn handle_storage_named(&self, params: &JsonVal) -> Result<String, RpcError> {
+        let JsonVal::Object(fields) = params else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        let (address, index, block) = storage_named::storage_named_fields(fields)
+            .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        let address = parse_address_param(Some(address))?;
+        let slot = parse_slot_param(Some(index))?;
+        // 0x22a8dc7 returns None (tag 2) for null; presence is retained above
+        // until duplicate checking finishes, like the native tag-3 sentinel.
+        if let Some(block) = block.filter(|value| !matches!(value, JsonVal::Null)) {
+            let _ = self.backend.resolve_block_param(block)?;
+        }
+        let value = self.backend.state.storage_peek(&address, &slot);
+        Ok(json_quote(&encode_0x_bytes(&value)))
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
