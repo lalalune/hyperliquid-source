@@ -1,0 +1,44 @@
+PASS: 2 FDE/LSDA contracts, 7 release sites, 2 snapshot xrefs; 68 rejected LSDA controls, 8 half-open boundaries, 268 tagged-word cases
+target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 helper: b39b2619f03c64788ab5ea10ef7d36555523fb87ed3987f897aa35ab441d2658 extent: 209
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+first opt0 running 4 tests
+test abi_layout ... ok
+test all_cleanup_paths_and_boundaries ... ok
+test inactive_words_do_not_dereference_payload ... ok
+test metadata_is_read_after_callback ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+first opt3 running 4 tests
+test abi_layout ... ok
+test all_cleanup_paths_and_boundaries ... ok
+test inactive_words_do_not_dereference_payload ... ok
+test metadata_is_read_after_callback ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+second opt0 running 4 tests
+test abi_layout ... ok
+test all_cleanup_paths_and_boundaries ... ok
+test inactive_words_do_not_dereference_payload ... ok
+test metadata_is_read_after_callback ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+second opt3 running 4 tests
+test abi_layout ... ok
+test all_cleanup_paths_and_boundaries ... ok
+test inactive_words_do_not_dereference_payload ... ok
+test metadata_is_read_after_callback ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{"normalization": "none", "object_sha256": "91aa605c9af7ec81f75f4ba940a22eebf5a41ab5bbfb57f71a5615e09cc52a11", "raw_equal": false, "relocations": [[".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE", 52, 9, "storage_release", -4], [".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE", 69, 9, "storage_release", -4], [".rela.text.tagged_drop", 105, 9, "storage_release", -4], [".rela.text.tagged_drop", 121, 9, "storage_release", -4], [".rela.text.tagged_drop", 144, 4, ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE", -4], [".rela.text.tagged_drop", 152, 4, "_Unwind_Resume", -4]], "source_bodies": [{"length": 73, "section": ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE", "sha256": "c29e6822296a6b1ef8f50368604b54fce713b76af52498edd2fbc7c8d995763d"}, {"length": 156, "section": ".text.tagged_drop", "sha256": "402fc4421ad0b4b1d8980cdd09eb74fcac67c9bc23d68867c2f4a7c9850135ff"}], "target_length": 209, "target_sha256": "b39b2619f03c64788ab5ea10ef7d36555523fb87ed3987f897aa35ab441d2658"}
+rejected compiled mutant: wrong-tag exit 101
+rejected compiled mutant: wrong-flags exit 101
+rejected compiled mutant: missing-unwind-release exit 101
+rejected compiled mutant: wrong-wrapper-size exit 101
+PASS: two path-independent builds; 4 test runs; 2112 cleanup cases/run; 4 compiled mutation controls
+LIMIT: complete source helper, unequal machine-code extents; no target execution or identity credit

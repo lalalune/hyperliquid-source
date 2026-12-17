@@ -1,0 +1,63 @@
+{
+  "target_length": 209,
+  "target_sha256": "b39b2619f03c64788ab5ea10ef7d36555523fb87ed3987f897aa35ab441d2658",
+  "object_sha256": "91aa605c9af7ec81f75f4ba940a22eebf5a41ab5bbfb57f71a5615e09cc52a11",
+  "source_bodies": [
+    {
+      "section": ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE",
+      "length": 73,
+      "sha256": "c29e6822296a6b1ef8f50368604b54fce713b76af52498edd2fbc7c8d995763d"
+    },
+    {
+      "section": ".text.tagged_drop",
+      "length": 156,
+      "sha256": "402fc4421ad0b4b1d8980cdd09eb74fcac67c9bc23d68867c2f4a7c9850135ff"
+    }
+  ],
+  "raw_equal": false,
+  "normalization": "none",
+  "relocations": [
+    [
+      ".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE",
+      52,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE",
+      69,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text.tagged_drop",
+      105,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text.tagged_drop",
+      121,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text.tagged_drop",
+      144,
+      4,
+      ".text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE",
+      -4
+    ],
+    [
+      ".rela.text.tagged_drop",
+      152,
+      4,
+      "_Unwind_Resume",
+      -4
+    ]
+  ]
+}

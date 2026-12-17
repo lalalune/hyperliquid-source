@@ -1,0 +1,85 @@
+
+helper.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE:
+
+0000000000000000 <_ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE>:
+   0:	53                   	push   rbx
+   1:	48 89 fb             	mov    rbx,rdi
+   4:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+   8:	48 8b 70 08          	mov    rsi,QWORD PTR [rax+0x8]
+   c:	48 85 f6             	test   rsi,rsi
+   f:	74 27                	je     38 <_ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE+0x38>
+  11:	48 8b 40 10          	mov    rax,QWORD PTR [rax+0x10]
+  15:	b9 40 00 00 00       	mov    ecx,0x40
+  1a:	f3 48 0f bc c8       	tzcnt  rcx,rax
+  1f:	31 d2                	xor    edx,edx
+  21:	48 83 f8 11          	cmp    rax,0x11
+  25:	0f 43 d1             	cmovae edx,ecx
+  28:	48 39 f0             	cmp    rax,rsi
+  2b:	0f 47 d1             	cmova  edx,ecx
+  2e:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+  32:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 38 <_ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE+0x38>
+			34: R_X86_64_GOTPCREL	storage_release-0x4
+  38:	48 8b 3b             	mov    rdi,QWORD PTR [rbx]
+  3b:	be 18 00 00 00       	mov    esi,0x18
+  40:	31 d2                	xor    edx,edx
+  42:	5b                   	pop    rbx
+  43:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 49 <_ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE+0x49>
+			45: R_X86_64_GOTPCREL	storage_release-0x4
+
+Disassembly of section .text.tagged_drop:
+
+0000000000000000 <tagged_drop>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 83 ec 20          	sub    rsp,0x20
+   9:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+   c:	89 c1                	mov    ecx,eax
+   e:	83 e1 03             	and    ecx,0x3
+  11:	83 f9 01             	cmp    ecx,0x1
+  14:	75 67                	jne    7d <tagged_drop+0x7d>
+  16:	48 8d 58 ff          	lea    rbx,[rax-0x1]
+  1a:	4c 8b 70 ff          	mov    r14,QWORD PTR [rax-0x1]
+  1e:	4c 8b 78 07          	mov    r15,QWORD PTR [rax+0x7]
+  22:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+  27:	4c 89 74 24 10       	mov    QWORD PTR [rsp+0x10],r14
+  2c:	4c 89 7c 24 18       	mov    QWORD PTR [rsp+0x18],r15
+  31:	49 8b 07             	mov    rax,QWORD PTR [r15]
+  34:	48 85 c0             	test   rax,rax
+  37:	74 05                	je     3e <tagged_drop+0x3e>
+  39:	4c 89 f7             	mov    rdi,r14
+  3c:	ff d0                	call   rax
+  3e:	49 8b 77 08          	mov    rsi,QWORD PTR [r15+0x8]
+  42:	48 85 f6             	test   rsi,rsi
+  45:	74 26                	je     6d <tagged_drop+0x6d>
+  47:	49 8b 47 10          	mov    rax,QWORD PTR [r15+0x10]
+  4b:	b9 40 00 00 00       	mov    ecx,0x40
+  50:	f3 48 0f bc c8       	tzcnt  rcx,rax
+  55:	31 d2                	xor    edx,edx
+  57:	48 83 f8 11          	cmp    rax,0x11
+  5b:	0f 43 d1             	cmovae edx,ecx
+  5e:	48 39 f0             	cmp    rax,rsi
+  61:	0f 47 d1             	cmova  edx,ecx
+  64:	4c 89 f7             	mov    rdi,r14
+  67:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 6d <tagged_drop+0x6d>
+			69: R_X86_64_GOTPCREL	storage_release-0x4
+  6d:	be 18 00 00 00       	mov    esi,0x18
+  72:	48 89 df             	mov    rdi,rbx
+  75:	31 d2                	xor    edx,edx
+  77:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 7d <tagged_drop+0x7d>
+			79: R_X86_64_GOTPCREL	storage_release-0x4
+  7d:	48 83 c4 20          	add    rsp,0x20
+  81:	5b                   	pop    rbx
+  82:	41 5e                	pop    r14
+  84:	41 5f                	pop    r15
+  86:	c3                   	ret
+  87:	48 89 c3             	mov    rbx,rax
+  8a:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+  8f:	e8 00 00 00 00       	call   94 <tagged_drop+0x94>
+			90: R_X86_64_PLT32	.text._ZN4core3ptr36drop_in_place$LT$helper..Cleanup$GT$17hf24203456161cb4aE-0x4
+  94:	48 89 df             	mov    rdi,rbx
+  97:	e8 00 00 00 00       	call   9c <tagged_drop+0x9c>
+			98: R_X86_64_PLT32	_Unwind_Resume-0x4
