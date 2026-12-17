@@ -80,3 +80,55 @@ impl Metadata<'_> {
 pub fn scale_spot_field(raw: u64) -> f64 {
     (raw as f64) * 60.0
 }
+
+/// Selected fields produced by 0x2a80cb0 for the batch route at 0x2d36e42.
+#[derive(Debug, PartialEq)]
+pub struct BatchScalars {
+    pub amount: f64,
+    pub first_price: f64,
+    pub second_price: f64,
+    pub second_present: bool,
+    pub side: u8,
+}
+
+// Both binary64 tables round each successive multiplication.
+fn divisor(exponent: u8) -> f64 {
+    (0..exponent).fold(1.0, |v, _| v * 10.0)
+}
+
+/// Project the conversion result at rsp+0x210 onto the scalar fields of
+/// the downstream record. None means a different producer branch. Assumes
+/// intervening helpers return normally and metadata remains unchanged.
+/// Pair rows supply token indices at +0 and +8, respectively.
+pub fn batch_scalars(
+    record: &[u8; 64],
+    pairs: &[[u64; 2]],
+    tokens: &[Decimals],
+) -> Result<Option<BatchScalars>, Stop> {
+    if u16::from_le_bytes([record[0], record[1]]) != 0x1a2 || record[16] == 2 {
+        return Ok(None);
+    }
+    let word = |offset: usize| u64::from_le_bytes(record[offset..offset + 8].try_into().unwrap());
+    let [base, quote] = *pairs.get(word(24) as usize).ok_or(Stop::PairIndex)?;
+    let token = |i: u64| tokens.get(i as usize).ok_or(Stop::TokenIndex);
+    let quantity = word(32);
+    let amount = if quantity == 0 {
+        0.0
+    } else {
+        quantity as f64 / divisor(token(base)?.field_48)
+    };
+    // Even zero prices go through both lookups and checked subtraction.
+    let exponent = token(quote)?
+        .field_49
+        .checked_sub(token(base)?.field_48)
+        .ok_or(Stop::DecimalScale)?;
+    let scale = divisor(exponent);
+    let second = word(48);
+    Ok(Some(BatchScalars {
+        amount,
+        first_price: word(8) as f64 / scale,
+        second_price: second as f64 / scale,
+        second_present: second != 0,
+        side: record[16] & 1,
+    }))
+}
