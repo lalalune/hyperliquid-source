@@ -1,0 +1,306 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "coordinates": "ELF virtual addresses",
+  "body_sha256": "c66ec0c2c3c305171e4469451a269d93be048289695d0fc246f219992bf64f31",
+  "decoded_instructions": 351,
+  "jump_table": "0x93d260",
+  "jump_table_raw": "30831b058e841b05fe831b053f841b05",
+  "arms": [
+    "0x5af5590",
+    "0x5af56ee",
+    "0x5af565e",
+    "0x5af569f"
+  ],
+  "control_flow": [
+    {
+      "va": "0x5af558e",
+      "raw": "ffe1",
+      "instruction": "jmp rcx"
+    },
+    {
+      "va": "0x5af5597",
+      "raw": "0f8445030000",
+      "instruction": "je 0x5af58e2"
+    },
+    {
+      "va": "0x5af55b3",
+      "raw": "0f845f030000",
+      "instruction": "je 0x5af5918"
+    },
+    {
+      "va": "0x5af55d0",
+      "raw": "0f867b030000",
+      "instruction": "jbe 0x5af5951"
+    },
+    {
+      "va": "0x5af55f8",
+      "raw": "0f848d030000",
+      "instruction": "je 0x5af598b"
+    },
+    {
+      "va": "0x5af5611",
+      "raw": "0f8431010000",
+      "instruction": "je 0x5af5748"
+    },
+    {
+      "va": "0x5af561d",
+      "raw": "0f84ff030000",
+      "instruction": "je 0x5af5a22"
+    },
+    {
+      "va": "0x5af563d",
+      "raw": "0f8618040000",
+      "instruction": "jbe 0x5af5a5b"
+    },
+    {
+      "va": "0x5af5659",
+      "raw": "e9ed000000",
+      "instruction": "jmp 0x5af574b"
+    },
+    {
+      "va": "0x5af5668",
+      "raw": "0f84b2010000",
+      "instruction": "je 0x5af5820"
+    },
+    {
+      "va": "0x5af5684",
+      "raw": "0f86c6010000",
+      "instruction": "jbe 0x5af5850"
+    },
+    {
+      "va": "0x5af569a",
+      "raw": "e98d000000",
+      "instruction": "jmp 0x5af572c"
+    },
+    {
+      "va": "0x5af56a9",
+      "raw": "0f84d2010000",
+      "instruction": "je 0x5af5881"
+    },
+    {
+      "va": "0x5af56c5",
+      "raw": "0f86e6010000",
+      "instruction": "jbe 0x5af58b1"
+    },
+    {
+      "va": "0x5af56ec",
+      "raw": "eb3e",
+      "instruction": "jmp 0x5af572c"
+    },
+    {
+      "va": "0x5af56f8",
+      "raw": "0f84c3020000",
+      "instruction": "je 0x5af59c1"
+    },
+    {
+      "va": "0x5af5714",
+      "raw": "0f86d7020000",
+      "instruction": "jbe 0x5af59f1"
+    },
+    {
+      "va": "0x5af5747",
+      "raw": "c3",
+      "instruction": "ret "
+    },
+    {
+      "va": "0x5af575e",
+      "raw": "e8bda5cdff",
+      "instruction": "call 0x57cfd20"
+    },
+    {
+      "va": "0x5af576b",
+      "raw": "7574",
+      "instruction": "jne 0x5af57e1"
+    },
+    {
+      "va": "0x5af577c",
+      "raw": "7540",
+      "instruction": "jne 0x5af57be"
+    },
+    {
+      "va": "0x5af5788",
+      "raw": "0f8401030000",
+      "instruction": "je 0x5af5a8f"
+    },
+    {
+      "va": "0x5af57a4",
+      "raw": "0f8618030000",
+      "instruction": "jbe 0x5af5ac2"
+    },
+    {
+      "va": "0x5af57cb",
+      "raw": "e8907582ff",
+      "instruction": "call 0x531cd60"
+    },
+    {
+      "va": "0x5af57d4",
+      "raw": "7531",
+      "instruction": "jne 0x5af5807"
+    },
+    {
+      "va": "0x5af57dc",
+      "raw": "e95cffffff",
+      "instruction": "jmp 0x5af573d"
+    },
+    {
+      "va": "0x5af5802",
+      "raw": "e936ffffff",
+      "instruction": "jmp 0x5af573d"
+    },
+    {
+      "va": "0x5af581b",
+      "raw": "e91dffffff",
+      "instruction": "jmp 0x5af573d"
+    },
+    {
+      "va": "0x5af5839",
+      "raw": "e8d2e1e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af584b",
+      "raw": "e91efeffff",
+      "instruction": "jmp 0x5af566e"
+    },
+    {
+      "va": "0x5af5869",
+      "raw": "e8a2e1e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af587c",
+      "raw": "e909feffff",
+      "instruction": "jmp 0x5af568a"
+    },
+    {
+      "va": "0x5af589a",
+      "raw": "e871e1e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af58ac",
+      "raw": "e9fefdffff",
+      "instruction": "jmp 0x5af56af"
+    },
+    {
+      "va": "0x5af58ca",
+      "raw": "e841e1e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af58dd",
+      "raw": "e9e9fdffff",
+      "instruction": "jmp 0x5af56cb"
+    },
+    {
+      "va": "0x5af5901",
+      "raw": "e80ae1e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5913",
+      "raw": "e985fcffff",
+      "instruction": "jmp 0x5af559d"
+    },
+    {
+      "va": "0x5af5937",
+      "raw": "e8d4e0e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af594c",
+      "raw": "e968fcffff",
+      "instruction": "jmp 0x5af55b9"
+    },
+    {
+      "va": "0x5af5970",
+      "raw": "e89be0e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5986",
+      "raw": "e94bfcffff",
+      "instruction": "jmp 0x5af55d6"
+    },
+    {
+      "va": "0x5af59aa",
+      "raw": "e861e0e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af59bc",
+      "raw": "e93dfcffff",
+      "instruction": "jmp 0x5af55fe"
+    },
+    {
+      "va": "0x5af59da",
+      "raw": "e831e0e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af59ec",
+      "raw": "e90dfdffff",
+      "instruction": "jmp 0x5af56fe"
+    },
+    {
+      "va": "0x5af5a0a",
+      "raw": "e801e0e6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5a1d",
+      "raw": "e9f8fcffff",
+      "instruction": "jmp 0x5af571a"
+    },
+    {
+      "va": "0x5af5a41",
+      "raw": "e8cadfe6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5a56",
+      "raw": "e9c8fbffff",
+      "instruction": "jmp 0x5af5623"
+    },
+    {
+      "va": "0x5af5a77",
+      "raw": "e894dfe6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5a8a",
+      "raw": "e9b4fbffff",
+      "instruction": "jmp 0x5af5643"
+    },
+    {
+      "va": "0x5af5aab",
+      "raw": "e860dfe6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5abd",
+      "raw": "e9ccfcffff",
+      "instruction": "jmp 0x5af578e"
+    },
+    {
+      "va": "0x5af5ade",
+      "raw": "e82ddfe6ff",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5af1",
+      "raw": "e9b4fcffff",
+      "instruction": "jmp 0x5af57aa"
+    }
+  ],
+  "direct_xrefs": [
+    {
+      "site": "0x53138ef",
+      "owner_start": "0x5313860",
+      "owner_end": "0x53139a2",
+      "raw": "e87c1c7e00"
+    }
+  ],
+  "limitations": "Inbound scan only checks E8/E9 direct rel32 edges and validates each against its containing FDE decode; indirect callers and complete caller semantics remain open."
+}

@@ -65,21 +65,61 @@ fn decode_tracker<T: serde::de::DeserializeOwned>(
     }
 }
 
+// The packed date is signed. Seconds and subseconds are unsigned.
+fn key(stamp: &Timestamp) -> (i32, u32, u32) {
+    let &[date, seconds, nanos] = stamp.0.as_chunks::<4>().0 else {
+        unreachable!()
+    };
+    (
+        i32::from_le_bytes(date),
+        u32::from_le_bytes(seconds),
+        u32::from_le_bytes(nanos),
+    )
+}
+
+/// Decoded state after the polling interval gate at #115 0x1549adf.
+/// The caller supplies the metadata result and already-read file bytes.
+#[derive(Debug)]
+pub struct IgnoreTracker {
+    pub rules: CritMsgIgnores,
+    pub modified: Timestamp,
+    pub error: Option<DecodeError>,
+}
+
+impl From<Vec<Ignore>> for CritMsgIgnores {
+    fn from(rules: Vec<Ignore>) -> Self {
+        Self(rules)
+    }
+}
+
+impl IgnoreTracker {
+    /// Missing metadata leaves even a previous decode failure intact.
+    /// Only a successful decode advances the saved modification time.
+    pub fn refresh(&mut self, modified: Option<Timestamp>, path: &Path, bytes: &[u8]) -> bool {
+        let Some(stamp) = modified else {
+            return false;
+        };
+        if key(&stamp) <= key(&self.modified) {
+            return false;
+        }
+        match decode_ignore_file(path, bytes) {
+            Ok(rules) => {
+                self.rules = rules.into();
+                self.modified = stamp;
+                self.error = None;
+                true
+            }
+            Err(error) => {
+                self.error = Some(error);
+                false
+            }
+        }
+    }
+}
+
 impl CritMsgIgnores {
     /// Compare against the entire formatted buffer at 0x1507f10.
     pub fn matches(&self, now: &Timestamp, text: &str) -> bool {
-        // The packed date is signed. Seconds and subseconds are unsigned.
-        fn key(stamp: &Timestamp) -> (i32, u32, u32) {
-            let &[date, seconds, nanos] = stamp.0.as_chunks::<4>().0 else {
-                unreachable!()
-            };
-            (
-                i32::from_le_bytes(date),
-                u32::from_le_bytes(seconds),
-                u32::from_le_bytes(nanos),
-            )
-        }
-
         let sample = key(now);
         self.0.iter().any(|rule| {
             sample < key(&rule.until)

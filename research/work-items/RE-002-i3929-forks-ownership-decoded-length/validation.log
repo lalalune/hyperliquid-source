@@ -1,0 +1,55 @@
+Command: make doctor verify > work/worker47/doctor-verify.log 2>&1
+Exit status: 0
+Original output (first 22 and last 10 lines):
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+  "required_tools": [
+    {
+      "name": "python",
+      "available": true,
+      "version": "Python 3.12.3",
+      "executable": "/usr/bin/python3"
+    },
+    {
+      "name": "git",
+      "available": true,
+      "version": "git version 2.43.0",
+      "executable": "/usr/bin/git"
+    },
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9657 evidence-packet manifests and 70580 entries (1 grandfathered rows reference no committed file).
+
+Command: make reproduce > work/worker47/reproduce.log 2>&1
+Exit status: 0
+Original output (last 14 lines):
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Command: python3 tools/verify_packets.py
+Exit status: 0
+Verified 9658 evidence-packet manifests and 70586 entries (1 grandfathered rows reference no committed file).

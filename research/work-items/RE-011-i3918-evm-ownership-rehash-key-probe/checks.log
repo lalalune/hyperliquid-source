@@ -1,0 +1,13 @@
+PASS: 3 symbolic key/seed identities; 25 semantic corruption controls; 6140 probe starts; 2399652 same-group cases; 2 arithmetic counterexamples
+PASS: 3 symbolic key/seed identities; 25 semantic corruption controls; 6140 probe starts; 2399652 same-group cases; 2 arithmetic counterexamples
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9655 evidence-packet manifests and 70565 entries (1 grandfathered rows reference no committed file).

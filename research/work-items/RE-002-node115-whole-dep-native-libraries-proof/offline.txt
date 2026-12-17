@@ -1,0 +1,210 @@
+RE-002 #3929 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+z_vendor ['blake3', 'blst', 'bzip2-sys', 'secp256k1-sys', 'secp256k1-sys-0.10.0']
+z_forks []
+member rows bytes raw-equal-rows multi-version-rows census-candidates
+blake3 11 60507 0 0 1.8.5
+blst 247 114069 109 114 0.3.15 0.3.16 0.3.17
+bzip2-sys 18 67607 5 0 0.1.13+1.0.8
+librocksdb-sys 7226 4385788 336 0 0.11.0+8.1.1
+libz-sys 32 47183 11 14 1.1.22 1.1.31
+lz4-sys 21 113190 3 0 1.11.1+lz4-1.10.0 1.9.4
+secp256k1-sys 99 118346 34 82 0.10.0 0.10.1 0.11.0
+sha3-asm 4 1197 3 0 0.1.9
+tikv-jemalloc-sys 881 533505 40 0 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+zstd-sys 440 874471 76 334 2.0.13+zstd.1.5.6 2.0.15+zstd.1.5.7 2.1.2+zstd.1.5.7
+probe bzip2-sys 0.1.13+1.0.8 225bff33b2141874fe80d71e07d6eec4f85c5c216453dd96388240f96e1acc14
+probe librocksdb-sys 0.11.0+8.1.1 d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e
+probe libz-sys 1.1.22 8b70e7a7df205e92a1a4cd9aaae7898dac0aa555503cc0a649494d0d60e7651d
+probe lz4-sys 1.11.1+lz4-1.10.0 6bd8c0d6c6ed0cd30b3652886bb8711dc4bb01d637a68105a3d5158039b418e6
+probe zstd-sys 2.1.2+zstd.1.5.7 481ada9c543b2323cbb7bbdbb5249177fbf0188ed959ed2c15e4b22421c84ed3
+FDE 0x5e21b00 2837 ae4e8abb3e2e5bbe-blob_file_builder.o _ZNK7rocksdb15BlobFileBuilder20CompressBlobIfNeededEPNS_5SliceEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE
+  5e21dff e8bc7c3f00 6219ac0 ZSTD_freeCCtx zstd-sys
+  5e21e10 e80b6b3f00 6218920 ZSTD_createCCtx zstd-sys
+  5e21f40 e88bac4e00 630cbd0 BZ2_bzCompressInit bzip2-sys
+  5e21f89 e882ae4e00 630ce10 BZ2_bzCompress bzip2-sys
+  5e21f9a e861b04e00 630d000 BZ2_bzCompressEnd bzip2-sys
+  5e2203e e82d294e00 6304970 deflateInit2_ libz-sys
+  5e22064 e847094e00 63029b0 deflateSetDictionary libz-sys
+  5e22073 e8680d4e00 6302de0 deflateBound libz-sys
+  5e220db e8d00e4e00 6302fb0 deflate libz-sys
+  5e220ec e83f274e00 6304830 deflateEnd libz-sys
+  5e22113 e868943e00 620b580 _ZN6snappy19MaxCompressedLengthEm -
+  5e22140 e8cba93e00 620cb10 _ZN6snappy11RawCompressEPKcmPcPm librocksdb-sys
+  5e221ff e8ec394c00 62e5bf0 LZ4_compressBound lz4-sys
+  5e2221e e86de44d00 6300690 LZ4_createStreamHC lz4-sys
+  5e2222b e8e0e44d00 6300710 LZ4_resetStreamHC lz4-sys
+  5e22271 e83ae94d00 6300bb0 LZ4_compress_HC_continue lz4-sys
+  5e2227f e8bce34d00 6300640 LZ4_freeStreamHC -
+  5e22310 e8db384c00 62e5bf0 LZ4_compressBound lz4-sys
+  5e2232f e82c394c00 62e5c60 LZ4_createStream lz4-sys
+  5e2237e e80d3a4c00 62e5d90 LZ4_compress_fast_continue lz4-sys
+  5e2238d e80e394c00 62e5ca0 LZ4_freeStream -
+  5e22423 e858f33e00 6211780 ZSTD_compressBound zstd-sys
+  5e22471 e8da783f00 6219d50 ZSTD_compress_usingCDict zstd-sys
+  5e224ac e85f603f00 6218510 ZSTD_compress_usingDict zstd-sys
+  5e224ef e8dc374c00 62e5cd0 LZ4_loadDict lz4-sys
+  5e22503 e838e24d00 6300740 LZ4_loadDictHC lz4-sys
+  5e22535 e8f6224e00 6304830 deflateEnd libz-sys
+  5e22567 e894aa4e00 630d000 BZ2_bzCompressEnd bzip2-sys
+  high tag 64 / other 0x5e21d7e 0x5e21d90
+  table 96ea44 cells=8 sha256=4d2f2a689ae33c69be40577e24e9d4e449f05c3c21a2afa90685aea758d418f0
+    7 -> 0x5e21d7e
+    0,6 -> 0x5e21d90
+    3 -> 0x5e21e90
+    2 -> 0x5e21fa8
+    1 -> 0x5e22110
+    5 -> 0x5e22198
+    4 -> 0x5e222b0
+  rejected tag 2 -> 0x5e21e90 violates codec mapping
+FDE 0x60e40e0 1608 76f427614eeda70f-block_based_table_builder.o _ZN7rocksdb12CompressDataERKNS_5SliceERKNS_15CompressionInfoEjPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.isra.0
+  60e41ba e8c1d51200 6211780 ZSTD_compressBound zstd-sys
+  60e4216 e8355b1300 6219d50 ZSTD_compress_usingCDict zstd-sys
+  60e4247 e8c4421300 6218510 ZSTD_compress_usingDict zstd-sys
+  60e4273 e808731200 620b580 _ZN6snappy19MaxCompressedLengthEm -
+  60e4294 e877881200 620cb10 _ZN6snappy11RawCompressEPKcmPcPm librocksdb-sys
+  60e4316 e855062200 6304970 deflateInit2_ libz-sys
+  60e433e e86de62100 63029b0 deflateSetDictionary libz-sys
+  60e434e e8dd042200 6304830 deflateEnd libz-sys
+  60e43b4 e817882200 630cbd0 BZ2_bzCompressInit bzip2-sys
+  60e43e1 e82a8a2200 630ce10 BZ2_bzCompress bzip2-sys
+  60e43f2 e8098c2200 630d000 BZ2_bzCompressEnd bzip2-sys
+  60e4437 e8b4172000 62e5bf0 LZ4_compressBound lz4-sys
+  60e444f e80c182000 62e5c60 LZ4_createStream lz4-sys
+  60e4482 e809192000 62e5d90 LZ4_compress_fast_continue lz4-sys
+  60e448c e80f182000 62e5ca0 LZ4_freeStream -
+  60e44f0 e8fb162000 62e5bf0 LZ4_compressBound lz4-sys
+  60e451d e86ec12100 6300690 LZ4_createStreamHC lz4-sys
+  60e452b e8e0c12100 6300710 LZ4_resetStreamHC lz4-sys
+  60e455f e84cc62100 6300bb0 LZ4_compress_HC_continue lz4-sys
+  60e4569 e8d2c02100 6300640 LZ4_freeStreamHC -
+  60e4586 e855e82100 6302de0 deflateBound libz-sys
+  60e45bd e8eee92100 6302fb0 deflate libz-sys
+  60e45ca e861022200 6304830 deflateEnd libz-sys
+  60e45de e85dc12100 6300740 LZ4_loadDictHC lz4-sys
+  60e46a7 e824162000 62e5cd0 LZ4_loadDict lz4-sys
+  high tag 64 / other 0x60e4170 0x60e4140
+  table 979c00 cells=8 sha256=c3c25b23c163d9ae00334584c85b6cc26a063b20b59e689950c28ec025fe0e0f
+    0,6 -> 0x60e4140
+    7 -> 0x60e4170
+    1 -> 0x60e4270
+    2 -> 0x60e42b8
+    3 -> 0x60e4360
+    4 -> 0x60e4400
+    5 -> 0x60e44b8
+  rejected tag 2 -> 0x60e4360 violates codec mapping
+FDE 0x616c010 4113 a17c2a1fdbd85d46-format.o _ZN7rocksdb19UncompressBlockDataERKNS_17UncompressionInfoEPKcmPNS_13BlockContentsEjRKNS_16ImmutableOptionsEPNS_15MemoryAllocatorE
+  616c1c6 e8151d1200 628dee0 ZSTD_decompress_usingDict -
+  616c412 e889f10900 620b5a0 _ZN6snappy21GetUncompressedLengthEPKcmPm librocksdb-sys
+  616c43a e811190a00 620dd50 ZSTD_versionNumber -
+  616c528 e8530b1a00 630d080 BZ2_bzDecompressInit bzip2-sys
+  616c58b e8600c1a00 630d1f0 BZ2_bzDecompress bzip2-sys
+  616c5a8 e8231c1a00 630e1d0 BZ2_bzDecompressEnd bzip2-sys
+  616c62b e8e0911900 6305810 inflateInit2_ libz-sys
+  616c6a4 e897921900 6305940 inflate libz-sys
+  616c6c1 e87ab51900 6307c40 inflateEnd libz-sys
+  616c73a e861101800 62ed7a0 LZ4_createStreamDecode -
+  616c77c e89f101800 62ed820 LZ4_decompress_safe_continue lz4-sys
+  616c78e e82d101800 62ed7c0 LZ4_freeStreamDecode -
+  616c86c e87f0f1800 62ed7f0 LZ4_setStreamDecode lz4-sys
+  616c88b e850b41900 6307ce0 inflateSetDictionary libz-sys
+  616ca74 e8e7100a00 620db60 _ZN6snappy13RawUncompressEPKcmPc librocksdb-sys
+  616cb0a e831b11900 6307c40 inflateEnd libz-sys
+  616cb32 e899161a00 630e1d0 BZ2_bzDecompressEnd bzip2-sys
+  616ccda e8618c1900 6305940 inflate libz-sys
+  616ccf7 e844af1900 6307c40 inflateEnd libz-sys
+  616cdb1 e8aa0d0a00 620db60 _ZN6snappy13RawUncompressEPKcmPc librocksdb-sys
+  616cdfa e8f1031a00 630d1f0 BZ2_bzDecompress bzip2-sys
+  616ce17 e8b4131a00 630e1d0 BZ2_bzDecompressEnd bzip2-sys
+  table 97ba60 cells=65 sha256=650127a993517605aecbf8b14deb753428b4c47fbdaff2cf7ac6dcf98a6d3ad4
+    7,64 -> 0x616c0f0
+    4,5 -> 0x616c318
+    1 -> 0x616c3e8
+    3 -> 0x616c4c3
+    2 -> 0x616c5d3
+    0,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63 -> 0x616c840
+    6 -> 0x616c928
+  rejected tag 2 -> 0x616c4c3 violates codec mapping
+  table 97bb64 cells=65 sha256=c0bbb1335e195bc4e740961f36cbfe752fd2659ce4dde67bf467d1b9cf7b09cb
+    7,64 -> 0x616c0f0
+    1 -> 0x616c3e8
+    0,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63 -> 0x616c840
+    4,5 -> 0x616c8a0
+    6 -> 0x616c928
+    2 -> 0x616c947
+    3 -> 0x616c9c3
+  rejected tag 2 -> 0x616c9c3 violates codec mapping
+FDE 0x5db0df0 4389 ae4e8abb3e2e5bbe-blob_file_reader.o _ZN7rocksdb14BlobFileReader22UncompressBlobIfNeededERKNS_5SliceENS_15CompressionTypeEPNS_15MemoryAllocatorEPNS_11SystemClockEPNS_10StatisticsEPSt10unique_ptrINS_12BlobContentsESt14default_deleteISC_EE
+  5db118c e80fc65300 62ed7a0 LZ4_createStreamDecode -
+  5db11af e83cc65300 62ed7f0 LZ4_setStreamDecode lz4-sys
+  5db11d9 e842c65300 62ed820 LZ4_decompress_safe_continue lz4-sys
+  5db11e4 e8d7c55300 62ed7c0 LZ4_freeStreamDecode -
+  5db12ba e8c1bd5500 630d080 BZ2_bzDecompressInit bzip2-sys
+  5db13d3 e838445500 6305810 inflateInit2_ libz-sys
+  5db13fb e8e0685500 6307ce0 inflateSetDictionary libz-sys
+  5db1464 e8d7445500 6305940 inflate libz-sys
+  5db1481 e8ba675500 6307c40 inflateEnd libz-sys
+  5db14d2 e8c9a04500 620b5a0 _ZN6snappy21GetUncompressedLengthEPKcmPm librocksdb-sys
+  5db1608 e8d3c84d00 628dee0 ZSTD_decompress_usingDict -
+  5db16cb e810ab4d00 628c1e0 ZSTD_freeDCtx zstd-sys
+  5db19bd e89ec14500 620db60 _ZN6snappy13RawUncompressEPKcmPc librocksdb-sys
+  5db1a57 e894b75500 630d1f0 BZ2_bzDecompress bzip2-sys
+  5db1a74 e857c75500 630e1d0 BZ2_bzDecompressEnd bzip2-sys
+  5db1b22 e819615500 6307c40 inflateEnd libz-sys
+  5db1b52 e879c65500 630e1d0 BZ2_bzDecompressEnd bzip2-sys
+  5db1c1b e8203d5500 6305940 inflate libz-sys
+  5db1c38 e803605500 6307c40 inflateEnd libz-sys
+  5db1cf4 e867be4500 620db60 _ZN6snappy13RawUncompressEPKcmPc librocksdb-sys
+  5db1d4e e89db45500 630d1f0 BZ2_bzDecompress bzip2-sys
+  5db1d6b e860c45500 630e1d0 BZ2_bzDecompressEnd bzip2-sys
+  high tag 64 / other 0x5db157d 0x5db12c7
+  table 96dc18 cells=8 sha256=a39835fb668dd2d653407ab266344e4885df7fd4b624612a22b005980fcd02eb
+    4,5 -> 0x5db1130
+    3 -> 0x5db1248
+    0,6 -> 0x5db12c7
+    2 -> 0x5db1368
+    1 -> 0x5db14b0
+    7 -> 0x5db157d
+  rejected tag 2 -> 0x5db1248 violates codec mapping
+callee 620b580 27 rocksdb-snappy-text-tail _ZN6snappy19MaxCompressedLengthEm
+callee 620b5a0 187 raw-librocksdb-sys _ZN6snappy21GetUncompressedLengthEPKcmPm
+callee 620cb10 171 rocksdb-snappy-source-link _ZN6snappy11RawCompressEPKcmPcPm
+callee 620db60 118 rocksdb-snappy-source-link _ZN6snappy13RawUncompressEPKcmPc
+callee 620dd50 10 zstd-text-tail ZSTD_versionNumber
+callee 6211780 75 raw-zstd-sys ZSTD_compressBound
+callee 6218510 647 zstd-source-link ZSTD_compress_usingDict
+callee 6218920 118 zstd-source-link ZSTD_createCCtx
+callee 6219ac0 339 zstd-source-link ZSTD_freeCCtx
+callee 6219d50 104 zstd-source-link ZSTD_compress_usingCDict
+callee 628c1e0 491 zstd-source-link ZSTD_freeDCtx
+callee 628dee0 24 zstd-text-tail ZSTD_decompress_usingDict
+callee 62e5bf0 45 raw-lz4-sys LZ4_compressBound
+callee 62e5c60 41 lz4-source-link LZ4_createStream
+callee 62e5ca0 35 lz4-source-link LZ4_freeStream
+callee 62e5cd0 182 lz4-source-link LZ4_loadDict
+callee 62e5d90 21220 lz4-source-link LZ4_compress_fast_continue
+callee 62ed7a0 19 lz4-source-link LZ4_createStreamDecode
+callee 62ed7c0 35 lz4-source-link LZ4_freeStreamDecode
+callee 62ed7f0 45 raw-lz4-sys LZ4_setStreamDecode
+callee 62ed820 4593 lz4-source-link LZ4_decompress_safe_continue
+callee 6300640 35 lz4-source-link LZ4_freeStreamHC
+callee 6300690 46 lz4-source-link LZ4_createStreamHC
+callee 6300710 41 lz4-source-link LZ4_resetStreamHC
+callee 6300740 340 lz4-source-link LZ4_loadDictHC
+callee 6300bb0 83 lz4-source-link LZ4_compress_HC_continue
+callee 63029b0 761 zlib-source-link deflateSetDictionary
+callee 6302de0 464 zlib-source-link deflateBound
+callee 6302fb0 6268 zlib-source-link deflate
+callee 6304830 317 zlib-source-link deflateEnd
+callee 6304970 920 zlib-source-link deflateInit2_
+callee 6305810 302 zlib-source-link inflateInit2_
+callee 6305940 8948 zlib-source-link inflate
+callee 6307c40 150 zlib-source-link inflateEnd
+callee 6307ce0 258 zlib-source-link inflateSetDictionary
+callee 630cbd0 569 bzip2-c-link BZ2_bzCompressInit
+callee 630ce10 490 bzip2-c-link BZ2_bzCompress
+callee 630d000 125 bzip2-c-link BZ2_bzCompressEnd
+callee 630d080 260 bzip2-c-link BZ2_bzDecompressInit
+callee 630d1f0 4060 bzip2-c-link BZ2_bzDecompress
+callee 630e1d0 141 bzip2-c-link BZ2_bzDecompressEnd
+callee bytes 53104
+distinct symbols 41 distinct destinations 41 {'bytes': 12947, 'calls': 97, 'census_starts': 84, 'cells': 154}

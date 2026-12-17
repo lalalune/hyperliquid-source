@@ -1,0 +1,66 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rodata 0x4305e9 200 paths 25
+public hyper 0.14.16 b7ec3e62bdc98a2f0393a5048e4c30ef659440ea6e0e572965103e72bd836f55 division 518:57
+FDE 0x2e7c100 5385 instructions 1078 LSDA 0x28c474
+FDE 0x2e7d9e0 367 instructions 107 LSDA 0x28c4dc
+FDE 0x15aeae0 3820 instructions 754 LSDA 0x17ed54
+0x2e7cf35 lea rdi, [rbx + 0xd8] lea r9, [rsp + 0x1a0] mov rsi, qword ptr [rsp + 0x28] mov rdx, qword ptr [rsp + 0x88] mov r14, rax
+0x2e7d0a5 mov r12b, 1 lea rdi, [rsp + 0xb0] lea rdx, [rsp + 0x1c0] lea r9, [rsp + 0x1a0] mov rsi, qword ptr [rsp + 0x28]
+0x2e7d1d4 lea rsi, [rsp + 0x1c0] lea rdx, [rsp + 0xb0] lea r9, [rsp + 0x1a0] mov rcx, r14 mov r8d, r15d
+0x2e7d252 lea rdx, [rsp + 0x230] lea r9, [rsp + 0x1a0] mov rsi, qword ptr [rsp + 0x28] mov rcx, r14 mov r8d, r15d
+poll 1768797065722d666f726b206f6e6c7920747279696e6720c004206f6e20c001
+0x2e7d9f2 jne 0x2e7d9fe
+0x2e7d9f9 jmp 0x2e7da95
+0x2e7da0c je 0x2e7daed
+0x2e7da1c je 0x2e7da2e
+0x2e7da2c jmp 0x2e7da3a
+0x2e7da56 je 0x2e7da69
+0x2e7da65 jae 0x2e7da78
+0x2e7da67 jmp 0x2e7da95
+0x2e7da76 jb 0x2e7da95
+0x2e7da8b jb 0x2e7dad2
+0x2e7dae5 call 0x64df770 0x1680bd0
+0x2e7daeb jmp 0x2e7db06
+0x2e7db00 call 0x64df770 0x1680bd0
+0x2e7db12 jne 0x2e7db24
+0x2e7db1a jne 0x2e7db3b
+0x2e7db1f call 0x63f0a50 0x63f0a50
+0x2e7db2d call 0x64df4a0 0x635de30
+0x2e7db39 je 0x2e7db1c
+0x2e7db41 call 0x64df4a0 0x635de30
+0x2e7db4a call 0x63f0a50 0x63f0a50
+0x645a080 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 201 18
+0x645a230 z_forks/hyper-fork/src/client/connect/http.rs 546 55
+0x2e7dad2 b'overflow in Duration::new'
+0x2e7daed b'divide by zero error when dividing duration by scalar'
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object 0xf5 2 .data.rel.ro
+object 0x101 2 .rodata
+object 0x107 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+object 0x110 2 .data.rel.ro
+object 0x11c 2 .rodata
+object 0x13a 4 _Unwind_Resume
+object 0x149 9 _rjem_sdallocx
+object 0x15d 9 _rjem_sdallocx
+object 0x165 4 _Unwind_Resume
+target 5b1ed79d024fb162922729ab5f46b2cb22448137cb4e45c8fe388dd27f64c5b4 object section 7c135cd9165addd27a813a71086b0f3a133ecfe6334d8069075bc48d3ba0e4d3
+target bytes 41574156534989d64889f34181f800ca9a3b750abe00ca9a3be997000000498b7618492b760848c1ee0585f60f84db0000004189f34889c848c1e82074104889c831d249f7f34989d24889c1eb0c89c831d241f7f34189d289c14489c031d2f7f689c689d04969d200ca9a3b4801d04889c248c1ea20741131d249f7f301c681fe00ca9a3b7311eb2c31d241f7f301c681fe00ca9a3b721d89f0c1e8094869c0834b040048c1e8274801c1724569c000ca9a3b29c6488b4310488947100f10030f1107410f1006410f104e100f1147480f114f5848894f18897720410f1001410f1049100f1147280f114f385b415e415fc3488d3daf2f7afd488d15a0c55d03be19000000ff15851c6603eb19488d3d75307afd488d1535c75d03be35000000ff156a1c66030f0b4989c7498b76104885f67510488b334885f6751f4c89ffe82c2f5703498b3e48c1e60531d2ff156d196603488b334885f674e1488b7b0831d2ff15591966034c89ffe8012f5703
+object bytes 41574156534989d64889f34181f800ca9a3b750abe00ca9a3be997000000498b7618492b760848c1ee0585f60f84db0000004189f34889c848c1e82074104889c831d249f7f34989d24889c1eb0c89c831d241f7f34189d289c14489c031d2f7f689c689d04969d200ca9a3b4801d04889c248c1ea20741131d249f7f301c681fe00ca9a3b7311eb2c31d241f7f301c681fe00ca9a3b721d89f0c1e8094869c0834b040048c1e8274801c1724569c000ca9a3b29c6488b4310488947100f10030f1107410f1006410f104e100f1147480f114f5848894f18897720410f1001410f1049100f1147280f114f385b415e415fc3488d1500000000be19000000488d3d00000000ff15000000000f0b488d1500000000be35000000488d3d00000000ebe34989c7498b76104885f67510488b334885f6751f4c89ffe800000000498b3e48c1e60531d2ff1500000000488b334885f674e1488b7b0831d2ff15000000004c89ffe800000000
+entry through ret 242/242 raw 90742d2afa246d4ba09dcbb2228bfaa42480f4a82c076e929563a636ff9220e6
+panic blocks unequal 54 vs 48; cleanup 55/71 unmasked equal
+rejected 0x2e7da09 entry mismatch
+rejected 0x2e7dac7 entry mismatch
+rejected 0x2e7db29 cleanup mismatch
+
+running 3 tests
+test tests::absent_budget_skips_empty_division ... ok
+test tests::override_does_not_bypass_empty_division - should panic ... ok
+test tests::override_keeps_original_divisor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

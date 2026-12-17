@@ -1,0 +1,224 @@
+{
+  "allocator_body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0",
+  "allocator_fde": {
+    "cie": 13266648,
+    "end": 21095033,
+    "fde": 13267464,
+    "lsda": null,
+    "start": 21095012
+  },
+  "body_sha256": "b6e022d43edcdff560d395a9eff26aae32df752863550d674cfdb449abfb4f4f",
+  "cleanup_incoming": [
+    [
+      92424811,
+      92424896,
+      "exception"
+    ]
+  ],
+  "controls_rejected": [
+    "wrong_release_slot",
+    "allocator_fallthrough",
+    "unwind_resume_fallthrough",
+    "callback_exception_to_wrong_cleanup",
+    "missing_release_exception_edge",
+    "truncated_lsda",
+    "truncated_fde",
+    "wrong_call_register"
+  ],
+  "decoded_instructions": 195,
+  "exception_call_edges": [
+    [
+      92424581,
+      92425026,
+      0
+    ],
+    [
+      92424660,
+      92424992,
+      0
+    ],
+    [
+      92424811,
+      92424896,
+      0
+    ],
+    [
+      92424874,
+      92425024,
+      0
+    ],
+    [
+      92424981,
+      92424986,
+      1
+    ],
+    [
+      92425010,
+      92425018,
+      1
+    ],
+    [
+      92425032,
+      92425045,
+      1
+    ]
+  ],
+  "exception_cfg_reachable": 192,
+  "fde": {
+    "cie": 17028612,
+    "end": 92425051,
+    "fde": 20442916,
+    "lsda": 4002152,
+    "start": 92424256
+  },
+  "file_offset": "0x5823840",
+  "lsda_bytes": "ff9b390134bd020b820600910309e00500ab0403800500e3040d800600f004620000d20506da0501ea050efa05018506089506018d060e00007f000000",
+  "lsda_rows": [
+    {
+      "action": 0,
+      "end": 92424584,
+      "landing": 92425026,
+      "start": 92424573
+    },
+    {
+      "action": 0,
+      "end": 92424666,
+      "landing": 92424992,
+      "start": 92424657
+    },
+    {
+      "action": 0,
+      "end": 92424814,
+      "landing": 92424896,
+      "start": 92424811
+    },
+    {
+      "action": 0,
+      "end": 92424880,
+      "landing": 92425024,
+      "start": 92424867
+    },
+    {
+      "action": 0,
+      "end": 92424978,
+      "landing": null,
+      "start": 92424880
+    },
+    {
+      "action": 1,
+      "end": 92424984,
+      "landing": 92424986,
+      "start": 92424978
+    },
+    {
+      "action": 1,
+      "end": 92425016,
+      "landing": 92425018,
+      "start": 92425002
+    },
+    {
+      "action": 1,
+      "end": 92425037,
+      "landing": 92425045,
+      "start": 92425029
+    },
+    {
+      "action": 0,
+      "end": 92425051,
+      "landing": null,
+      "start": 92425037
+    }
+  ],
+  "lsda_size": 61,
+  "noreturn_sites": [
+    "0x5824aba",
+    "0x5824ae9",
+    "0x5824b50"
+  ],
+  "normal_reachable": 153,
+  "resolved_call": {
+    "register": "r12",
+    "site": "0x5824b15",
+    "slot": "0x64e4cb8",
+    "target": "0x5a8e7c0"
+  },
+  "suffix_boundary_cases": [
+    {
+      "first_remaining_arc_offset": 72,
+      "initialized": 1,
+      "remaining": 0,
+      "throwing_index": 0
+    },
+    {
+      "first_remaining_arc_offset": 72,
+      "initialized": 2,
+      "remaining": 1,
+      "throwing_index": 0
+    },
+    {
+      "first_remaining_arc_offset": 112,
+      "initialized": 2,
+      "remaining": 0,
+      "throwing_index": 1
+    },
+    {
+      "first_remaining_arc_offset": 72,
+      "initialized": 7,
+      "remaining": 6,
+      "throwing_index": 0
+    },
+    {
+      "first_remaining_arc_offset": 192,
+      "initialized": 7,
+      "remaining": 3,
+      "throwing_index": 3
+    },
+    {
+      "first_remaining_arc_offset": 312,
+      "initialized": 7,
+      "remaining": 0,
+      "throwing_index": 6
+    },
+    {
+      "first_remaining_arc_offset": 72,
+      "initialized": 26214,
+      "remaining": 26213,
+      "throwing_index": 0
+    },
+    {
+      "first_remaining_arc_offset": 524352,
+      "initialized": 26214,
+      "remaining": 13106,
+      "throwing_index": 13107
+    },
+    {
+      "first_remaining_arc_offset": 1048592,
+      "initialized": 26214,
+      "remaining": 0,
+      "throwing_index": 26213
+    },
+    {
+      "first_remaining_arc_offset": 72,
+      "initialized": 26215,
+      "remaining": 26214,
+      "throwing_index": 0
+    },
+    {
+      "first_remaining_arc_offset": 524352,
+      "initialized": 26215,
+      "remaining": 13107,
+      "throwing_index": 13107
+    },
+    {
+      "first_remaining_arc_offset": 1048632,
+      "initialized": 26215,
+      "remaining": 0,
+      "throwing_index": 26214
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tools": {
+    "capstone": "5.0.7"
+  },
+  "unwind_plt_slot": "0x64ee178"
+}

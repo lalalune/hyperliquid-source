@@ -1,0 +1,14 @@
+RE-012 #3911 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+predictions 2a:site=0x649db00 59:tls=-0x1130 8f:std_location=0x649f858 95:access_error=0x64e09a8 16e:rwlock_location=0x649ee50 1ab:display=0x5616320 1b7:format=0x43b857 1be:site=0x649db00 1c9:panic_fmt=0x64df6b8 1d5:destroy=0x5cdf410 1de:register=0x64e0510 28d:rwlock_location=0x649ee50 2a3:accessor=0x5cfc6f0 2d2:destroy=0x5cdf410 2db:register=0x64e0510 305:scoped=0x5cfa9d0 311:reset_message=0x919a29 318:reset_location=0x649fc78 323:panic_fmt=0x64df6b8 32c:runtime_message=0x94cd2d 333:runtime_location=0x64c5bc0 33e:panic_fmt=0x64df6b8 347:access_location=0x64c58d0 34d:access_error=0x64e09a8 35d:runtime_drop=0x64e61d8 387:worker_drop=0x64e61e0 38f:unwind=0x63f0a50 395:cleanup=0x64df4c0 39b:cleanup=0x64df4c0
+start=0x4e47900 target=b6d9b8e703d8afa9d7e772cbfbe733473f58b52f28af97c37bb72efbc21d2461 unlinked=adbe738c4c1c771795127cf86cae6c584262ffde878b9c186e0f2f9f56c034ec placed=dac087cc56c52234baaf2ac3bc1e10d3a71625c2ee83c54b510c85365c079b9d
+raw=915/927 unmasked=907/907 placed=29/34 LSDA=0x37d9dc+92 exact
+observed only +0x39:scheduler=0x5aa3e60 +0x17d:worker=0x4f152a0 +0x29c:worker=0x4f152a0 +0x36f:capture=0x4e51960 +0x37c:capture=0x4e51960
+selected calls by mode ['0x4e47a7c'] ['0x4e47938', '0x4e47a7c', '0x4e47b9b']
+0x4f152a0 -> 0x4fcac10 0x4f1532c 0x4f15ae2
+0x4f152a0 -> 0x5b0c670 0x4f15c4d 0x4f15c9d
+0x4e51960 -> 0x5b0c670 0x4e5198d 0x4e519ed
+caller 0x5a34f0d [('lea', 'rdi, [rsp + 0xc0]'), ('lea', 'rsi, [rsp + 0x40]'), ('mov', 'edx, 1')] instructions 194
+rejected +0x17 unmasked differences
+rejected +0x17d worker destination
+rejected +0x37c capture destination

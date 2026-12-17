@@ -29,3 +29,27 @@ pub fn consume_pending(tracker: &mut Tracker, now: Moment, preserve_nonces: &BTr
         }
     }
 }
+
+/// After pending cleanup, decide whether to run the owner collection
+/// and sweep. On a changed hour return the old exchange +0x4230 value
+/// passed to 0x2a8ccc0 and advance the stored counter once.
+pub fn advance_sweep(previous: Moment, now: Moment, counter: &mut u64) -> Option<u64> {
+    fn delayed_hour(time: Moment) -> u32 {
+        let (day, seconds, _) = time.parts();
+        // Clamp the shifted clock to 1970-01-01. Leap extensions are
+        // confined to second 59, so cannot cross this ten-second cut.
+        match seconds.checked_sub(10) {
+            _ if day < 719_163 => 0,
+            Some(shifted) => shifted / 3600,
+            None if day == 719_163 => 0,
+            None => 23,
+        }
+    }
+
+    if delayed_hour(previous) == delayed_hour(now) {
+        return None;
+    }
+    let old = *counter;
+    *counter = old.saturating_add(1) % 40;
+    Some(old)
+}

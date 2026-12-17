@@ -1,0 +1,82 @@
+RE-002 #3929 python3 research/work-items/RE-002-node115-dep-rust-alloc-arc-proof/verify.py capstone 5.0.7 pyelftools 0.32
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+liballoc-6e6df4ffe0af4d15.rlib 74b8a1e7acb9cb7e505d2a212fab58be7691f138349ca5914c875b6efb843368
+liballoc-6e6df4ffe0af4d15.rmeta 3e56a61a1419d3d57258e091e59c71e149def89ae20d17de6c49e33a3b025bb4
+probe.rs _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfec9df30171def95E [(12, 4, -4, '.text._ZN5probe7destroy17h2028d9ff416517b8E'), (48, 9, -4, 'sdallocx'), (88, 9, -4, 'sdallocx'), (96, 4, -4, '_Unwind_Resume')]
+short.rs _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfec9df30171def95E [(12, 4, -4, '.text._ZN5probe7destroy17h2028d9ff416517b8E'), (48, 9, -4, 'sdallocx'), (88, 9, -4, 'sdallocx'), (96, 4, -4, '_Unwind_Resume')]
+.rela.dyn 0x64df4a0 8 0x635de30 -
+.rela.dyn 0x64e21a0 8 0x16bc1a0 -
+.rela.plt 0x64ee178 7 0x0 _Unwind_Resume
+FDE 0x106f5dc 0x16bc1a0 100 LSDA 0x1908e8
+LSDA ffff01080b053c0010540000
+FDE 0x106dd14 0x16b60b0 229 LSDA 0x18f9ec
+0x16b612b lock dec qword ptr [r14]
+0x16b612f jne 0x16b613c
+0x16b6131 lea rdi, [rsp + 8]
+0x16b6136 call qword ptr [rip + 0x4e2c064]
+0x16b6170 lock dec qword ptr [r14]
+0x16b6174 jne 0x16b6181
+0x16b6176 lea rdi, [rsp + 8]
+0x16b617b call qword ptr [rip + 0x4e2c01f]
+FDE 0x106f1a0 0x16bab30 201 LSDA 0x190698
+0x16bab30 push r14
+0x16bab32 push rbx
+0x16bab33 push rax
+0x16bab34 mov rbx, rdi
+0x16bab37 mov rax, qword ptr [rdi + 0x68]
+0x16bab3b test rax, rax
+0x16bab3e je 0x16bab50
+0x16bab40 lock dec qword ptr [rax]
+0x16bab44 jne 0x16bab50
+0x16bab46 lea rdi, [rbx + 0x68]
+0x16bab4a call qword ptr [rip + 0x4e252b8]
+0x635de30 endbr64 -
+0x635de34 cmp rsi, 0x1000
+0x635de3b ja 0x635ded0
+0x635de41 test edx, edx
+0x635de43 jne 0x635ded0
+target bdd6aadc13ac875ddfefd39b13e9cd8eb15ab9107cfb3ef17b35d6c4d2a36617 41565350488b1f488d7b10e880e9ffff4883fbff741ef048ff4b087517bee00000004889df31d24883c4085b415eff25cc32e2044883c4085b415ec34989c64883fbff7417f048ff4b087510bee00000004889df31d2ff15a432e2044c89f7e84c48d304 raw diff [] outside []
+prior/short 7e8570293745d328780b4d37300e6cbc8b1ef7fea2f709369a35fa48d3f03056 41565350488b1f488d7b10e8000000004883fbff741ef048ff4b087517bec00000004889df31d24883c4085b415eff25000000004883c4085b415ec34989c64883fbff7417f048ff4b087510bec00000004889df31d2ff15000000004c89f7e800000000 raw diff [12, 13, 14, 15, 30, 48, 49, 50, 51, 77, 88, 89, 90, 91, 96, 97, 98, 99] outside [30, 77]
+probe dbb847921c77ad1c6e17d9fa0294d5ca0e9f00e8c11b61dc0ef941a748c939de 41565350488b1f488d7b10e8000000004883fbff741ef048ff4b087517bee00000004889df31d24883c4085b415eff25000000004883c4085b415ec34989c64883fbff7417f048ff4b087510bee00000004889df31d2ff15000000004c89f7e800000000 raw diff [12, 13, 14, 15, 48, 49, 50, 51, 88, 89, 90, 91, 96, 97, 98, 99] outside []
+0x16bc1a0 push r14
+0x16bc1a2 push rbx
+0x16bc1a3 push rax
+0x16bc1a4 mov rbx, qword ptr [rdi]
+0x16bc1a7 lea rdi, [rbx + 0x10]
+0x16bc1ab call 0x16bab30
+0x16bc1b0 cmp rbx, -1
+0x16bc1b4 je 0x16bc1d4
+0x16bc1b6 lock dec qword ptr [rbx + 8]
+0x16bc1bb jne 0x16bc1d4
+0x16bc1bd mov esi, 0xe0
+0x16bc1c2 mov rdi, rbx
+0x16bc1c5 xor edx, edx
+0x16bc1c7 add rsp, 8
+0x16bc1cb pop rbx
+0x16bc1cc pop r14
+0x16bc1ce jmp qword ptr [rip + 0x4e232cc]
+0x16bc1d4 add rsp, 8
+0x16bc1d8 pop rbx
+0x16bc1d9 pop r14
+0x16bc1db ret -
+0x16bc1dc mov r14, rax
+0x16bc1df cmp rbx, -1
+0x16bc1e3 je 0x16bc1fc
+0x16bc1e5 lock dec qword ptr [rbx + 8]
+0x16bc1ea jne 0x16bc1fc
+0x16bc1ec mov esi, 0xe0
+0x16bc1f1 mov rdi, rbx
+0x16bc1f4 xor edx, edx
+0x16bc1f6 call qword ptr [rip + 0x4e232a4]
+0x16bc1fc mov rdi, r14
+0x16bc1ff call 0x63f0a50
+rejected bit flip at 77 non-relocation mismatch
+rejected bit flip at 88 redirected edge
+PASS 84/84 outside four disp32 fields

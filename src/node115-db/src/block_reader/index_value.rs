@@ -1,5 +1,7 @@
 //! Decode one value of a block-based table index. The key delta is handled by its block iterator.
-use node115_block_handle_codec::{BlockHandle, InputSlice, decode_into, decode_varint64};
+use node115_block_handle_codec::{
+    BlockHandle, InputSlice, decode_into, decode_varint64, encode_varint64,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct IndexEntry<'a> {
@@ -15,6 +17,30 @@ pub enum IndexError {
 }
 
 impl<'a> IndexEntry<'a> {
+    /// Append the #115 SST index value representation (0x61680c0).
+    ///
+    /// With a previous handle, only the wrapping size difference is encoded;
+    /// the offset is implicit and must be previous.offset + previous.size + 5
+    /// for a subsequent decode to reproduce it. The native encoder does not
+    /// check that precondition. Without a previous handle both fields are
+    /// written. Some(first_key), including an empty key, enables the optional
+    /// length-prefixed field. Its wire length is the low 32 bits of the length,
+    /// while the complete key is appended, as in the native Slice path.
+    pub fn append_to(&self, output: &mut Vec<u8>, previous: Option<BlockHandle>) {
+        if let Some(previous) = previous {
+            let difference = self.handle.size.wrapping_sub(previous.size);
+            let zigzag = difference.wrapping_shl(1) ^ ((difference as i64 >> 63) as u64);
+            encode_varint64(zigzag, output);
+        } else {
+            encode_varint64(self.handle.offset, output);
+            encode_varint64(self.handle.size, output);
+        }
+        if let Some(key) = self.first_internal_key {
+            encode_varint64(key.len() as u32 as u64, output);
+            output.extend_from_slice(key);
+        }
+    }
+
     pub fn read(
         input: &'a [u8],
         previous: Option<BlockHandle>,

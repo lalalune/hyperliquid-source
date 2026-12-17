@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": 3,
+  "bytes": 599,
+  "cases": 480,
+  "decision_instruction_coverage": [
+    9,
+    23,
+    23
+  ],
+  "controls": [
+    [
+      "reject count equality",
+      27
+    ],
+    [
+      "reject second special index",
+      18
+    ],
+    [
+      "remove count alias",
+      27
+    ],
+    [
+      "reverse slot flag",
+      219
+    ],
+    [
+      "wrong ordinary slot displacement",
+      132
+    ],
+    [
+      "remove UINT32_MAX exclusion",
+      6
+    ]
+  ],
+  "rust_compared": true
+}

@@ -1,0 +1,75 @@
+RE-010 #3914 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x121e084 [0x38bc000, 0x38bca91) 2705
+FDE 0xe332dc [0x38bcaa0, 0x38bcb74) 212
+0x38bc873 call 0x434f660
+0x38bc878 cmp rax, 1
+0x38bc87c jne 0x38bc893
+0x38bc87e mov rdi, rbp
+0x38bc881 mov rsi, qword ptr [rsp + 0x50]
+0x38bc886 call 0x38bcaa0
+0x38bc88b test al, al
+0x38bc88d jne 0x38bc7c6
+RELATIVE [('0x64df9f0', '0x5c87d50'), ('0x63fe268', '0x1568980'), ('0x63fe270', '0x155fd80'), ('0x64f01c0', '0x1568de0'), ('0x63fe278', '0x44e31f')]
+/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+target 212 911e830441debc595836057034dcea5dca55d1d9dc1576201e2bbfdccacac86b 4889d14889f8ba60ae0a0048f7e20f8090000000ba6400000048f7e20f80970000004889c7ba20d613004889f048f7e20f8086000000ba6400000048f7e20f808d0000004839f90f93c24839c10f96c020d08b0de036c30285c97501c3534883ec10488d0db736c30248890c244889e148894c2408488d3dbc36c302488d0d2d17b4024c8d054e17b402488d542408be0100000089c3ff15b42ec20289d84883c4105bc348c7c0ffffffffba6400000048f7e20f8169ffffff31c0c348c7c0ffffffffba6400000048f7e20f8173ffffff31c0c3
+object 188 acda9099814864f207c782361a12ef1841f8e29371912a9612c62781d1ee0114 4889d14889f8ba60ae0a0048f7e2703dba6400000048f7e270444889c7ba20d613004889f048f7e27037ba6400000048f7e2703e4839f90f93c24839c10f96c020d08b0d0000000085c97529c348c7c0ffffffffba6400000048f7e271bc31c0c348c7c0ffffffffba6400000048f7e271c231c0c3534883ec10488d0d0000000048890c244889e148894c2408488d3d00000000488d0d000000004c8d0500000000488d542408be0100000089c3ff150000000089d84883c4105bc3
+paired instructions 54 conditional branches 7 RIP refs 6
+target VA / object offset / target disassembly
+38bcaa0 00 mov rcx, rdx
+38bcaa3 03 mov rax, rdi
+38bcaa6 06 mov edx, 0xaae60
+38bcaab 0b mul rdx
+38bcaae 0e jo 0x38bcb44
+38bcab4 10 mov edx, 0x64
+38bcab9 15 mul rdx
+38bcabc 18 jo 0x38bcb59
+38bcac2 1a mov rdi, rax
+38bcac5 1d mov edx, 0x13d620
+38bcaca 22 mov rax, rsi
+38bcacd 25 mul rdx
+38bcad0 28 jo 0x38bcb5c
+38bcad6 2a mov edx, 0x64
+38bcadb 2f mul rdx
+38bcade 32 jo 0x38bcb71
+38bcae4 34 cmp rcx, rdi
+38bcae7 37 setae dl
+38bcaea 3a cmp rcx, rax
+38bcaed 3d setbe al
+38bcaf0 40 and al, dl
+38bcaf2 42 mov ecx, dword ptr [rip + 0x2c336e0]
+38bcaf8 48 test ecx, ecx
+38bcafa 4a jne 0x38bcafd
+38bcafc 4c ret
+38bcafd 75 push rbx
+38bcafe 76 sub rsp, 0x10
+38bcb02 7a lea rcx, [rip + 0x2c336b7]
+38bcb09 81 mov qword ptr [rsp], rcx
+38bcb0d 85 mov rcx, rsp
+38bcb10 88 mov qword ptr [rsp + 8], rcx
+38bcb15 8d lea rdi, [rip + 0x2c336bc]
+38bcb1c 94 lea rcx, [rip + 0x2b4172d]
+38bcb23 9b lea r8, [rip + 0x2b4174e]
+38bcb2a a2 lea rdx, [rsp + 8]
+38bcb2f a7 mov esi, 1
+38bcb34 ac mov ebx, eax
+38bcb36 ae call qword ptr [rip + 0x2c22eb4]
+38bcb3c b4 mov eax, ebx
+38bcb3e b6 add rsp, 0x10
+38bcb42 ba pop rbx
+38bcb43 bb ret
+38bcb44 4d mov rax, 0xffffffffffffffff
+38bcb4b 54 mov edx, 0x64
+38bcb50 59 mul rdx
+38bcb53 5c jno 0x38bcac2
+38bcb59 5e xor eax, eax
+38bcb5b 60 ret
+38bcb5c 61 mov rax, 0xffffffffffffffff
+38bcb63 68 mov edx, 0x64
+38bcb68 6d mul rdx
+38bcb6b 70 jno 0x38bcae4
+38bcb71 72 xor eax, eax
+38bcb73 74 ret
+rejected 0x38bcafa 75->74
+rejected 0x38bcae8 93->97
+rejected 0x38bcafb 01->00

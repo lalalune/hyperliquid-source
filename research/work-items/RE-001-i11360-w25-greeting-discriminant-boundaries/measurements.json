@@ -1,0 +1,796 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vectors": [
+    {
+      "case": "valid-0-0",
+      "wire_hex": "000000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "valid-0-1",
+      "wire_hex": "000100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        0,
+        1
+      ]
+    },
+    {
+      "case": "valid-1-0",
+      "wire_hex": "010000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        0
+      ]
+    },
+    {
+      "case": "valid-1-1",
+      "wire_hex": "010100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "field-0-value-0",
+      "wire_hex": "000100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        0,
+        1
+      ]
+    },
+    {
+      "case": "field-0-value-1",
+      "wire_hex": "010100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "field-0-value-2",
+      "wire_hex": "020100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-0-value-114",
+      "wire_hex": "720100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-0-value-115",
+      "wire_hex": "730100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-0-value-116",
+      "wire_hex": "740100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-0-value-250",
+      "wire_hex": "fa0100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-0-value-251",
+      "wire_hex": "fb0100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-0-value-255",
+      "wire_hex": "ff0100",
+      "limit": 1000,
+      "tag": 8,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 1
+    },
+    {
+      "case": "field-1-value-0",
+      "wire_hex": "010000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        0
+      ]
+    },
+    {
+      "case": "field-1-value-1",
+      "wire_hex": "010100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "field-1-value-2",
+      "wire_hex": "010200",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 5,
+      "found": 2,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-114",
+      "wire_hex": "017200",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 5,
+      "found": 114,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-115",
+      "wire_hex": "017300",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 5,
+      "found": 115,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-116",
+      "wire_hex": "017400",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 5,
+      "found": 116,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-250",
+      "wire_hex": "01fa00",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 5,
+      "found": 250,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-251",
+      "wire_hex": "01fbfb0000",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 4,
+      "remaining": 1,
+      "charged": 5,
+      "found": 251,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-255",
+      "wire_hex": "01fbff0000",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 4,
+      "remaining": 1,
+      "charged": 5,
+      "found": 255,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-65535",
+      "wire_hex": "01fbffff00",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 4,
+      "remaining": 1,
+      "charged": 5,
+      "found": 65535,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-65536",
+      "wire_hex": "01fc0000010000",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 6,
+      "remaining": 1,
+      "charged": 5,
+      "found": 65536,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-1-value-4294967295",
+      "wire_hex": "01fcffffffff00",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 6,
+      "remaining": 1,
+      "charged": 5,
+      "found": 4294967295,
+      "enum": "BroadcastGroup"
+    },
+    {
+      "case": "field-2-value-0",
+      "wire_hex": "010100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "field-2-value-1",
+      "wire_hex": "010101",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "found": 1,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-2",
+      "wire_hex": "010102",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "found": 2,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-114",
+      "wire_hex": "010172",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "found": 114,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-115",
+      "wire_hex": "010173",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "found": 115,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-116",
+      "wire_hex": "010174",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "found": 116,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-250",
+      "wire_hex": "0101fa",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "found": 250,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-251",
+      "wire_hex": "0101fbfb00",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 5,
+      "remaining": 0,
+      "charged": 9,
+      "found": 251,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-255",
+      "wire_hex": "0101fbff00",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 5,
+      "remaining": 0,
+      "charged": 9,
+      "found": 255,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-65535",
+      "wire_hex": "0101fbffff",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 5,
+      "remaining": 0,
+      "charged": 9,
+      "found": 65535,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-65536",
+      "wire_hex": "0101fc00000100",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 7,
+      "remaining": 0,
+      "charged": 9,
+      "found": 65536,
+      "enum": "TcpId"
+    },
+    {
+      "case": "field-2-value-4294967295",
+      "wire_hex": "0101fcffffffff",
+      "limit": 1000,
+      "tag": 5,
+      "consumed": 7,
+      "remaining": 0,
+      "charged": 9,
+      "found": 4294967295,
+      "enum": "TcpId"
+    },
+    {
+      "case": "extended-valid-2-0",
+      "wire_hex": "01fb0000fb0000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 7,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        0
+      ]
+    },
+    {
+      "case": "extended-valid-2-1",
+      "wire_hex": "01fb0100fb0000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 7,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "extended-valid-4-0",
+      "wire_hex": "01fc00000000fc00000000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 11,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        0
+      ]
+    },
+    {
+      "case": "extended-valid-4-1",
+      "wire_hex": "01fc01000000fc00000000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 11,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "truncated-0",
+      "wire_hex": "",
+      "limit": 1000,
+      "tag": 0,
+      "consumed": 0,
+      "remaining": 0,
+      "charged": 1
+    },
+    {
+      "case": "truncated-1",
+      "wire_hex": "01",
+      "limit": 1000,
+      "tag": 0,
+      "consumed": 1,
+      "remaining": 0,
+      "charged": 5
+    },
+    {
+      "case": "truncated-2",
+      "wire_hex": "0101",
+      "limit": 1000,
+      "tag": 0,
+      "consumed": 2,
+      "remaining": 0,
+      "charged": 9
+    },
+    {
+      "case": "budget-0",
+      "wire_hex": "010100",
+      "limit": 0,
+      "tag": 2,
+      "consumed": 0,
+      "remaining": 3,
+      "charged": 1
+    },
+    {
+      "case": "budget-1",
+      "wire_hex": "010100",
+      "limit": 1,
+      "tag": 2,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 5
+    },
+    {
+      "case": "budget-4",
+      "wire_hex": "010100",
+      "limit": 4,
+      "tag": 2,
+      "consumed": 1,
+      "remaining": 2,
+      "charged": 5
+    },
+    {
+      "case": "budget-5",
+      "wire_hex": "010100",
+      "limit": 5,
+      "tag": 2,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 9
+    },
+    {
+      "case": "budget-8",
+      "wire_hex": "010100",
+      "limit": 8,
+      "tag": 2,
+      "consumed": 2,
+      "remaining": 1,
+      "charged": 9
+    },
+    {
+      "case": "budget-9",
+      "wire_hex": "010100",
+      "limit": 9,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "budget-1000",
+      "wire_hex": "010100",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 0,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "suffix-73",
+      "wire_hex": "01010073",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 1,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "suffix-74",
+      "wire_hex": "01010074",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 1,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "suffix-ff",
+      "wire_hex": "010100ff",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 1,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "suffix-000000",
+      "wire_hex": "010100000000",
+      "limit": 1000,
+      "tag": 18,
+      "consumed": 3,
+      "remaining": 3,
+      "charged": 9,
+      "value": [
+        1,
+        1
+      ]
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "bool-threshold",
+      "address": "0x2ce15e1",
+      "original": 2,
+      "mutated": 3,
+      "baseline": {
+        "tag": 8,
+        "consumed": 1,
+        "remaining": 2,
+        "charged": 1
+      },
+      "mutant": {
+        "tag": 18,
+        "consumed": 3,
+        "remaining": 0,
+        "charged": 9,
+        "value": [
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "group-one",
+      "address": "0x2ce1608",
+      "original": 1,
+      "mutated": 2,
+      "baseline": {
+        "tag": 18,
+        "consumed": 3,
+        "remaining": 0,
+        "charged": 9,
+        "value": [
+          1,
+          1
+        ]
+      },
+      "mutant": {
+        "tag": 5,
+        "consumed": 2,
+        "remaining": 1,
+        "charged": 5,
+        "found": 1,
+        "enum": "BroadcastGroup"
+      }
+    },
+    {
+      "name": "id-zero-branch",
+      "address": "0x2ce167b",
+      "original": 132,
+      "mutated": 133,
+      "baseline": {
+        "tag": 18,
+        "consumed": 3,
+        "remaining": 0,
+        "charged": 9,
+        "value": [
+          1,
+          1
+        ]
+      },
+      "mutant": {
+        "tag": 5,
+        "consumed": 3,
+        "remaining": 0,
+        "charged": 9,
+        "found": 0,
+        "enum": "TcpId"
+      }
+    }
+  ],
+  "roundtrips": [
+    {
+      "case": "valid-0-0",
+      "canonical_hex": "000000"
+    },
+    {
+      "case": "valid-0-1",
+      "canonical_hex": "000100"
+    },
+    {
+      "case": "valid-1-0",
+      "canonical_hex": "010000"
+    },
+    {
+      "case": "valid-1-1",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "field-0-value-0",
+      "canonical_hex": "000100"
+    },
+    {
+      "case": "field-0-value-1",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "field-1-value-0",
+      "canonical_hex": "010000"
+    },
+    {
+      "case": "field-1-value-1",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "field-2-value-0",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "extended-valid-2-0",
+      "canonical_hex": "010000"
+    },
+    {
+      "case": "extended-valid-2-1",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "extended-valid-4-0",
+      "canonical_hex": "010000"
+    },
+    {
+      "case": "extended-valid-4-1",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "budget-9",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "budget-1000",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "suffix-73",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "suffix-74",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "suffix-ff",
+      "canonical_hex": "010100"
+    },
+    {
+      "case": "suffix-000000",
+      "canonical_hex": "010100"
+    }
+  ],
+  "relocations": {
+    "0x64e7f70": "0x5822490",
+    "0x64e7f78": "0x5822700"
+  },
+  "interpreted_fdes": [
+    {
+      "start": "0x2cd79c0",
+      "end": "0x2cd7ab3",
+      "sha256": "a5c3798993adf6685060aa2cb82a5088b005a52b2e9b68086e5a6147ad0e2269"
+    },
+    {
+      "start": "0x2cd8270",
+      "end": "0x2cd8368",
+      "sha256": "3592324458d210970fe4ac55cf3a982db80d3dec3789f9a7f5b2b5745c9e0a7e"
+    },
+    {
+      "start": "0x2ce1590",
+      "end": "0x2ce172e",
+      "sha256": "a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb"
+    },
+    {
+      "start": "0x5822490",
+      "end": "0x58225b5",
+      "sha256": "01255fd93b48bc057b05509c8aefd2ae286c27b62431f3159813a8b398b816f8"
+    }
+  ],
+  "distinct_instructions": 247,
+  "stubs": []
+}

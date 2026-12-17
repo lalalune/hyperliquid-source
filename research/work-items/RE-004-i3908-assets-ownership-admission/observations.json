@@ -1,0 +1,74 @@
+{
+  "body_sha256": "2f5fe82fbc64267cdc17936d2556d8453b92cc54a3353e95535ef93ab11453ed",
+  "instructions": 311,
+  "selected_instructions": 123,
+  "calls": [
+    [
+      "0x2f0f4b7",
+      "0x64dfaf8",
+      "0x63efec0"
+    ],
+    [
+      "0x2f0f550",
+      "0x64dfaf8",
+      "0x63efec0"
+    ],
+    [
+      "0x2f0f6cc",
+      "0x64e7198",
+      "0x36a0d80"
+    ],
+    [
+      "0x2f0f6f4",
+      "0x64dfaf8",
+      "0x63efec0"
+    ],
+    [
+      "0x2f0f75d",
+      "0x64dfaf8",
+      "0x63efec0"
+    ],
+    [
+      "0x2f0f799",
+      "0x64dfaf8",
+      "0x63efec0"
+    ]
+  ],
+  "fde": {
+    "start": "0x2f0f3b0",
+    "end": "0x2f0f93a",
+    "fde": "0xda51dc",
+    "cie": "0xca6ed8",
+    "lsda": null
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "controls_rejected": [
+    "product_offset",
+    "floor_guard",
+    "ceiling_increment",
+    "ceiling_carry",
+    "denominator_guard",
+    "zero_denominator_branch",
+    "ratio_highword_branch",
+    "failure_tag",
+    "clamp_condition"
+  ],
+  "projection": {
+    "fixtures": 24904,
+    "words_per_fixture": 6,
+    "categories": {
+      "zero_denominator": 3298,
+      "uncapped": 6052,
+      "denominator_overflow": 3517,
+      "capped": 1655,
+      "ratio_overflow": 1806,
+      "ceil_overflow": 8576
+    },
+    "input_sha256": "c725fbeb7df3b6a362e11c6fd01d950e7096014359774237fb26c5e0fa1f18e8",
+    "output_sha256": "72f88ecb89d3620f3d06464e06458023e2d26dec378037e72b5ca08f5733f474",
+    "opt_levels": [
+      0,
+      3
+    ]
+  }
+}

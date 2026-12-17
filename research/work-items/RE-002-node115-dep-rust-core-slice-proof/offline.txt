@@ -1,0 +1,28 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14) core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba
+FDE 0xcc31bc 0x16817e0+200 decoded=48
+object unequal bytes 36
++0x20 0x64e0a98 7Display3fmt->0x1689420
++0x37 0x447d95 b'\x12range start index \xc0" out of range for slice of length \xc0\x00'
++0x44 0x64df6b8 9panic_fmt->0x1680e80
++0x65 0x64e0a98 7Display3fmt->0x1689420
++0x7c 0x43dd52 b'\x16slice index starts at \xc0\r but ends at \xc0\x00'
++0x89 0x64df6b8 9panic_fmt->0x1680e80
++0xa0 0x64e0a98 7Display3fmt->0x1689420
++0xb7 0x445a7f b'\x10range end index \xc0" out of range for slice of length \xc0\x00'
++0xc4 0x64df6b8 9panic_fmt->0x1680e80
+relinked 200/200, no mask
+FDE 0x1185f50 0x2b788e0+5454 decoded=1001
+guard 0x2b799f6 rbx count=0x80 len=0x70 ptr=0x68
+0x2b79c70 via 0x64df570->0x16817e0 rcx=0x644afd8 net_utils/src/tcp/read.rs 51 47
+FDE 0x1196788 0x2cad9b0+17487 decoded=3015
+guard 0x2cb0d20 r12 count=0x508 len=0x4f8 ptr=0x4f0
+0x2cb17a7 via 0x64df570->0x16817e0 rcx=0x644f5a8 net_utils/src/tcp/read.rs 51 47
+FDE 0x13ae534 0x5ab4390+6077 decoded=1109
+guard 0x5ab56fa rbx count=0x80 len=0x70 ptr=0x68
+0x5ab5983 via 0x64df570->0x16817e0 rcx=0x64bb128 net_utils/src/tcp/read.rs 51 47
+FDE 0xd8c2bc 0x2cdbb90+235 decoded=69
+0x2cdbc50 via 0x64df570->0x16817e0 rcx=0x644f2d8 /home/ubuntu/hl/code_Mainnet/z_vendor/bytes/src/buf/chain.rs 168 45
+0x2cdbc68 via 0x64df570->0x16817e0 rcx=0x644f248 z_forks/hyper-fork/src/proto/h1/encode.rs 300 20
+corrupt call redirected to len_mismatch_fail rejected: wrong slice callee
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

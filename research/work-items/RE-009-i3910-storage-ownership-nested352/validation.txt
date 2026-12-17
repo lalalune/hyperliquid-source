@@ -1,0 +1,26 @@
+Remote checkout: /home/user/jobs/1 on bx_gtcsntpg
+Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static-only inspection; no captured executable run.
+PASS make -j2 doctor verify (exit 0)
+PASS make -j2 reproduce (exit 0)
+PASS python3 -B research/work-items/RE-009-i3910-storage-ownership-nested352/verify.py
+Full suite/catalogue: coordinator responsibility; not run by this worker.
+Development failures: initial parent-tail assertion used 0x23082ae, then 0x23082af; original instructions establish actual E9 at 0x23082b0. Corrected, all checks rerun.
+Controller heredoc failed with zsh write failed: no space left on device; single-quoted ./run succeeded. No cleanup or access outside checkout.
+An exploratory rg included nonexistent crates directory; it reported that error. Subsequent searches used existing paths.
+Fetch performed once per follow-up instruction; no pull/rebase/reset/checkout/merge.
+Fetched origin/main a3b36188d87ce1d2586de20425b261b58850664f; no overlapping interpreted nested-helper packet found.
+Original verbose log hashes (logs remain under ignored work/):
+20a2e98c6072f3592dce1fa59fb3f92005dd74eb35bd656d2de2f713d18f7109  work/worker05-followup/doctor-verify.log
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  work/worker05-followup/reproduce.log
+doctor/verify tail:
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9665 evidence-packet manifests and 70630 entries (1 grandfathered rows reference no committed file).
+reproduce tail:
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

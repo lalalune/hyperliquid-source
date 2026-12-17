@@ -1,0 +1,85 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0001bb1c 000000000000002c 0001bb20 FDE cie=00000000 pc=000000000167bc20..000000000167c039
+0001cac4 0000000000000010 0001cac8 FDE cie=00000000 pc=0000000001688740..0000000001688774
+000f91ac 0000000000000048 000f91b0 FDE cie=00000000 pc=0000000002ebfd30..0000000002ebfeb0
+000f9b7c 0000000000000048 000f9b80 FDE cie=00000000 pc=0000000002ec4170..0000000002ec434e
+000fdc0c 0000000000000030 000fdc10 FDE cie=00000000 pc=0000000002f06b30..0000000002f06d96
+00514ee0 0000000000000034 0017e7b8 FDE cie=0039672c pc=0000000002edf980..0000000002edfa63
+005ff2d4 000000000000002c 00268bac FDE cie=0039672c pc=00000000044a61d0..00000000044a6312
+00000000064df6e8  0000000000000008 R_X86_64_RELATIVE                         141e3a0
+00000000064e0a78  0000000000000008 R_X86_64_RELATIVE                         1688740
+00000000064e13d8  0000000000000008 R_X86_64_RELATIVE                         946dcc
+00000000064e5bd8  0000000000000008 R_X86_64_RELATIVE                         44a61d0
+2f06c05 e866d5fbff call 0x2ec4170
+2f06cbd e8aed4fbff call 0x2ec4170
+2f06c8f e89c90fbff call 0x2ebfd30
+2ec4219 7416 je 0x2ec4231
+2ec4225 e856b70100 call 0x2edf980
+2ebfdea e991fb0100 jmp 0x2edf980
+2edf9c9 e802b2feff call 0x2ecabd0
+1688750 7510 jne 0x1688762
+168876f e9ac34ffff jmp 0x167bc20
+167bd50 0f8485010000 je 0x167bedb
+167bd89 0f85f7010000 jne 0x167bf86
+167bfe7 e8e42e0000 call 0x167eed0
+2edf995 ff153d626003 call qword ptr [rip + 0x360623d]
+44a61ea 488b0587a80302 mov rax, qword ptr [rip + 0x203a887]
+44a6207 ff15db940302 call qword ptr [rip + 0x20394db]
+44a61f6 488d359b36fbfb lea rsi, [rip - 0x404c965]
+2f06c02 4889d9 mov rcx, rbx
+2f06ca8 488d4b10 lea rcx, [rbx + 0x10]
+2f06c7a 488d4b60 lea rcx, [rbx + 0x60]
+2ec4184 4889cb mov rbx, rcx
+2ec4216 803b00 cmp byte ptr [rbx], 0
+2ec421b 4883c308 add rbx, 8
+2ec424c c704306e756c6c mov dword ptr [rax + rsi], 0x6c6c756e
+2edf98c f20f1007 movsd xmm0, qword ptr [rdi]
+2edf9b5 c6043022 mov byte ptr [rax + rsi], 0x22
+2edf9db c6043022 mov byte ptr [rax + rsi], 0x22
+44a6220 41807c06ff30 cmp byte ptr [r14 + rax - 1], 0x30
+44a625f 41813e2d302e30 cmp dword ptr [r14], 0x302e302d
+168874a f7c600000010 test esi, 0x10000000
+1688768 0fb75016 movzx edx, word ptr [rax + 0x16]
+167bc37 49b90000000000001000 movabs r9, 0x10000000000000
+167bc5e 4d8d59ff lea r11, [r9 - 1]
+167bc62 4921c3 and r11, rax
+167bc78 49ba000000000000f07f movabs r10, 0x7ff0000000000000
+167bc85 4c21d3 and rbx, r10
+167bc8b 4d85db test r11, r11
+167bc8e 410f94c6 sete r14b
+167bcaa 4c39d3 cmp rbx, r10
+167bcad 450f44fe cmove r15d, r14d
+167bcb5 4c8d1dd419dffe lea r11, [rip - 0x120e62c]
+167bcbc 4f631493 movsxd r10, dword ptr [r11 + r10*4]
+167bcc7 41ffe2 jmp r10
+167bccc eb4f jmp 0x167bd1d
+167bd44 80f901 cmp cl, 1
+167bd47 0f868f000000 jbe 0x167bddc
+167bd4d 80c1fe add cl, 0xfe
+167bd59 49c1ee3f shr r14, 0x3f
+167bd60 488d1d082adffe lea rbx, [rip - 0x120d5f8]
+167bd77 480f49da cmovns rbx, rdx
+167bd86 80f902 cmp cl, 2
+167bee4 488d058628dffe lea rax, [rip - 0x120d77a]
+167bf09 4531f6 xor r14d, r14d
+167bf8f 488d05de27dffe lea rax, [rip - 0x120d822]
+dispatch 0x46d690 0x167bcca 0x167bd1b 0x167bd01 0x167bd05 0x167bcce
+167bcca b102 mov cl, 2
+167bd1b b103 mov cl, 3
+literals b'NaN' b'inf' b'-'
+control 410f95c6 setne r14b
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+input 448 a289af007026f13cfdf5dca930771f0c999fde3c3750dac499e13e340ac816d9
+opt 0 rows 448 field mismatches 0, mutant [216, 216, 432] output eac70d6ec63baeda37cf1f9855ea2132340f05ef0462d707c46c1fafe7452d33
+7fffffffffffffff fff0000000000001 7ff0000000010000 0 {"coin":"A","szi":"0.0","leverage":{"type":"cross","value":1},"entryPx":null,"positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"NaN","liquidationPx":null,"marginUsed":"0.0","maxLeverage":1,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}
+7fffffffffffffff fff0000000000001 7ff0000000010000 3 {"coin":"A","szi":"0.0","leverage":{"type":"cross","value":1},"entryPx":"NaN","positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"NaN","liquidationPx":"NaN","marginUsed":"0.0","maxLeverage":1,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}
+fff0000000000000 7fffffffffffffff fff0000000008000 3 {"coin":"A","szi":"0.0","leverage":{"type":"cross","value":1},"entryPx":"-inf","positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"NaN","liquidationPx":"NaN","marginUsed":"0.0","maxLeverage":1,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}
+opt 3 rows 448 field mismatches 0, mutant [216, 216, 432] output eac70d6ec63baeda37cf1f9855ea2132340f05ef0462d707c46c1fafe7452d33
+Rust control: optional finite filter, field mismatches [216, 216, 0]

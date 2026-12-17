@@ -1,0 +1,94 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 lib.rs 08a6603f09bb5ff85ab36e17b9075da2b229c0ebd3ec77bd1ab7fc5b2ccb1c65
+FDE 0xd3f984 0x269d520 0x269d69d
+CFG 79 instructions
+269d520 4889f8               mov rax, rdi
+269d523 b901000000           mov ecx, 1
+269d528 4881ffa0860100       cmp rdi, 0x186a0
+269d52f 0f8240010000         jb 0x269d675
+269d535 b90a000000           mov ecx, 0xa
+269d53a 483d40420f00         cmp rax, 0xf4240
+269d540 0f822f010000         jb 0x269d675
+269d546 b964000000           mov ecx, 0x64
+269d54b 483d80969800         cmp rax, 0x989680
+269d551 0f821e010000         jb 0x269d675
+269d557 b9e8030000           mov ecx, 0x3e8
+269d55c 483d00e1f505         cmp rax, 0x5f5e100
+269d562 0f820d010000         jb 0x269d675
+269d568 b910270000           mov ecx, 0x2710
+269d56d 483d00ca9a3b         cmp rax, 0x3b9aca00
+269d573 0f82fc000000         jb 0x269d675
+269d579 4889c2               mov rdx, rax
+269d57c 48c1ea0a             shr rdx, 0xa
+269d580 b9a0860100           mov ecx, 0x186a0
+269d585 4881faf9029500       cmp rdx, 0x9502f9
+269d58c 0f82e3000000         jb 0x269d675
+269d592 4889c2               mov rdx, rax
+269d595 48c1ea0b             shr rdx, 0xb
+269d599 b940420f00           mov ecx, 0xf4240
+269d59e 4881fadd0ee902       cmp rdx, 0x2e90edd
+269d5a5 0f82ca000000         jb 0x269d675
+269d5ab 4889c2               mov rdx, rax
+269d5ae 48c1ea0c             shr rdx, 0xc
+269d5b2 b980969800           mov ecx, 0x989680
+269d5b7 4881fa514a8d0e       cmp rdx, 0xe8d4a51
+269d5be 0f82b1000000         jb 0x269d675
+269d5c4 4889c2               mov rdx, rax
+269d5c7 48c1ea0d             shr rdx, 0xd
+269d5cb b900e1f505           mov ecx, 0x5f5e100
+269d5d0 4881fa9573c248       cmp rdx, 0x48c27395
+269d5d7 0f8298000000         jb 0x269d675
+269d5dd 48baff3f7a10f35a0000 movabs rdx, 0x5af3107a3fff
+269d5e7 b900ca9a3b           mov ecx, 0x3b9aca00
+269d5ec 4839d0               cmp rax, rdx
+269d5ef 0f8680000000         jbe 0x269d675
+269d5f5 48b9ff7fc6a47e8d0300 movabs rcx, 0x38d7ea4c67fff
+269d5ff 4839c8               cmp rax, rcx
+269d602 7640                 jbe 0x269d644
+269d604 48be0000c16ff2862300 movabs rsi, 0x2386f26fc10000
+269d60e 4839f0               cmp rax, rsi
+269d611 723d                 jb 0x269d650
+269d613 48be00008a5d78456301 movabs rsi, 0x16345785d8a0000
+269d61d 4839f0               cmp rax, rsi
+269d620 723a                 jb 0x269d65c
+269d622 48be000064a7b3b6e00d movabs rsi, 0xde0b6b3a7640000
+269d62c 4839f0               cmp rax, rsi
+269d62f 7237                 jb 0x269d668
+269d631 48be0000e8890423c78a movabs rsi, 0x8ac7230489e80000
+269d63b 4839f0               cmp rax, rsi
+269d63e 480f42ca             cmovb rcx, rdx
+269d642 eb2e                 jmp 0x269d672
+269d644 48b9ffe30b5402000000 movabs rcx, 0x2540be3ff
+269d64e eb22                 jmp 0x269d672
+269d650 48b9ffe7764817000000 movabs rcx, 0x174876e7ff
+269d65a eb16                 jmp 0x269d672
+269d65c 48b9ff0fa5d4e8000000 movabs rcx, 0xe8d4a50fff
+269d666 eb0a                 jmp 0x269d672
+269d668 48b9ff9f724e18090000 movabs rcx, 0x9184e729fff
+269d672 48ffc1               inc rcx
+269d675 4889c2               mov rdx, rax
+269d678 4809ca               or rdx, rcx
+269d67b 48c1ea20             shr rdx, 0x20
+269d67f 740b                 je 0x269d68c
+269d681 31d2                 xor edx, edx
+269d683 48f7f1               div rcx
+269d686 48f7e1               mul rcx
+269d689 700a                 jo 0x269d695
+269d68b c3                   ret
+269d68c 31d2                 xor edx, edx
+269d68e f7f1                 div ecx
+269d690 48f7e1               mul rcx
+269d693 71f6                 jno 0x269d68b
+269d695 48c7c0ffffffff       mov rax, 0xffffffffffffffff
+269d69c c3                   ret
+caller FDE 0x11a63cc [0x2dd34f0,0x2dd3fa6)
+2dd3e9e 4c89ff               mov rdi, r15
+2dd3ea1 e87a968cff           call 0x269d520
+2dd3ea6 4989c7               mov r15, rax
+caller FDE 0xd95210 [0x2dd4530,0x2dd4f02)
+2dd4e61 4c89ff               mov rdi, r15
+2dd4e64 e8b7868cff           call 0x269d520
+2dd4e69 4989c7               mov r15, rax
+_ZN31node115_five_significant_digits8truncate17h95a881178dda775bE relocations=0
+exact 381 52ab6e2c5340311df8f90595108139623145a8bd04204779f2abdea5506d622f mask=none
+rejected byte mismatch +0xb a0 != a1
+51 Rust scale/truncate pairs agree with decoded target

@@ -1,0 +1,110 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies": [
+    {
+      "start": "0x2ed5b30",
+      "end": "0x2ed62d8",
+      "sha256": "edfd6d17d6ae632b6743d1ddcffcfa264b18c64d104feba3e78039047ad0ae65",
+      "instructions": 414,
+      "file_offset": "0x2ed4b30"
+    },
+    {
+      "start": "0x2f0f3b0",
+      "end": "0x2f0f93a",
+      "sha256": "2f5fe82fbc64267cdc17936d2556d8453b92cc54a3353e95535ef93ab11453ed",
+      "instructions": 311,
+      "file_offset": "0x2f0e3b0"
+    }
+  ],
+  "table": {
+    "va": "0x643528",
+    "bytes": 2048,
+    "sha256": "c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09",
+    "copies": [
+      "0x5ed748",
+      "0x5f1880",
+      "0x60d448",
+      "0x6426a0",
+      "0x643528",
+      "0x7bb520",
+      "0x7c8b68",
+      "0x7cab68",
+      "0x91b7c0",
+      "0x91ea50"
+    ]
+  },
+  "selected_xrefs": [
+    "0x2ed616d",
+    "0x2f0f688"
+  ],
+  "locations": [
+    {
+      "va": "0x64768a8",
+      "path": "l1/src/perp_meta.rs",
+      "line": 163,
+      "column": 38
+    },
+    {
+      "va": "0x6478258",
+      "path": "l1/src/perp_meta.rs",
+      "line": 287,
+      "column": 28
+    },
+    {
+      "va": "0x6460f10",
+      "path": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "column": 18
+    },
+    {
+      "va": "0x64768d8",
+      "path": "l1/src/spot_meta.rs",
+      "line": 119,
+      "column": 33
+    },
+    {
+      "va": "0x6476678",
+      "path": "l1/src/spot_meta.rs",
+      "line": 590,
+      "column": 25
+    },
+    {
+      "va": "0x6476a30",
+      "path": "l1/src/spot_meta.rs",
+      "line": 1055,
+      "column": 9
+    }
+  ],
+  "fdes": [
+    {
+      "fde": "0x11bb79c",
+      "cie": "0x103d604",
+      "start": "0x2ed5b30",
+      "end": "0x2ed62d8",
+      "lsda": "0x28f2e0"
+    },
+    {
+      "fde": "0xda51dc",
+      "cie": "0xca6ed8",
+      "start": "0x2f0f3b0",
+      "end": "0x2f0f93a",
+      "lsda": null
+    }
+  ],
+  "corruption_rejected": [
+    "perp_guard",
+    "spot_underflow_branch",
+    "table_data",
+    "table_xref"
+  ],
+  "logical_comparison": {
+    "perp_byte_cases": 256,
+    "spot_byte_pairs": 65536,
+    "unsigned_float_cases": 1792,
+    "rust_opt_levels": [
+      0,
+      3
+    ],
+    "output_sha256": "68d668cad99f3d8c2a278f64883f26d3920e78f5938816975c907479e02609ac"
+  }
+}
