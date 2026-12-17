@@ -1,4 +1,4 @@
-//! RE-004 partial reconstruction model of node 115 FDE 0x3bfa910 (spot balance apply-delta). MIT.
+//! RE-004 reconstruction model of node 115 FDE 0x3bfa910 (spot balance apply-delta). MIT.
 #![forbid(unsafe_code)]
 pub mod sb;
 pub mod sbm;

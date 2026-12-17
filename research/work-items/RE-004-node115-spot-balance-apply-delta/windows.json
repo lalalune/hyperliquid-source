@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-spot-balance-apply-delta",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_ad_l1] codegen-units=256; deps indexmap =2.10.0, tikv-jemallocator =0.6.0 (global allocator); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 761,
+    "raw_equal_bytes": 694,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 685,
+    "bodies_bin_sha256": "454caf9db63e1de5f847e2b8002996cfeb1d1c7b82e57286ddaae0a15b8b3f94"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-apply-delta-assets-3bfa910",
+      "label": "spot balance apply-delta: IndexMap<Address, Balances>::entry(user).or_default(), token entry or_default; debit: total = total.checked_sub(amount).unwrap() (types.rs:159:50) and hold -= amount (Wei SubAssign alert, impl_wei.rs:6:1); credit: note holder 0x3c003c0, total += amount (Wei AddAssign alert, qtys/mod.rs:835:1); entry-notional update via 0x434f660 (RE-004 reconstruction)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62892304,
+      "end": 62893065,
+      "target_body_sha256": "437a0a20c3b8dd3dccd561a6dc462b3b5b37a90772a00777becfce160a5b6800",
+      "source": {
+        "path": "research/work-items/RE-004-node115-spot-balance-apply-delta/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "454caf9db63e1de5f847e2b8002996cfeb1d1c7b82e57286ddaae0a15b8b3f94"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-address-ntl-totals)",
+      "evidence": "research/work-items/RE-004-node115-spot-balance-apply-delta/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-spot-balance-apply-delta/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 53,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 120,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 197,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 216,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 224,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 268,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 278,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 315,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 460,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 472,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 570,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 584,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 597,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 655,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 683,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 717,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 723,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 730,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 738,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-apply-delta-assets-3bfa910",
+      "start_hex": "0x3bfa910",
+      "end_hex": "0x3bfac09",
+      "lead": "l1/src/spot_clearinghouse/types.rs",
+      "compiled_symbol": "_ZN8hl_ad_l12sb2Sc11apply_delta17ha3135ff51457eb13E",
+      "bytes": 761,
+      "raw_equal_bytes": 694,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 685,
+      "relocation_count": 19,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        53,
+        54,
+        55,
+        120,
+        121,
+        122,
+        197,
+        198,
+        199,
+        216,
+        217,
+        218,
+        224,
+        225,
+        226,
+        268,
+        269,
+        270,
+        271,
+        278,
+        279,
+        280,
+        281,
+        315,
+        316,
+        460,
+        461,
+        462,
+        463,
+        472,
+        473,
+        474,
+        475,
+        570,
+        571,
+        572,
+        573,
+        584,
+        585,
+        586,
+        587,
+        597,
+        598,
+        599,
+        600,
+        655,
+        656,
+        657,
+        683,
+        684,
+        685,
+        717,
+        718,
+        719,
+        720,
+        723,
+        724,
+        725,
+        726,
+        730,
+        731,
+        732,
+        733,
+        738,
+        739,
+        740,
+        741
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
