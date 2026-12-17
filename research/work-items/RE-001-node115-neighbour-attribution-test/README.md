@@ -74,4 +74,4 @@ review, a missing review and an edited table row. Output is in [offline.log](off
 
 Both the position and the caller rule fail, so ownership needs evidence inside each function. The best candidates
 are the groups found here: `serde` visitors and serializers can be tied to a type through their field-name and
-struct-name strings, which the target still contains.
+struct-name strings. [A first scan](../RE-001-node115-decoder-type-names/README.md) finds 3,756 such functions.

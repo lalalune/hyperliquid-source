@@ -38,6 +38,86 @@ mut_key_value_select     cross      size 770 frame 0x68 same-offset bytes  76 ra
 mut_key_value_select     local_cell size 720 frame 0x68 same-offset bytes 273 raw unmatched T/S 107/106 hunks raw 26 exact 34 normalized 24 raw_equal False
 mut_key_value_select     cross_cell size 751 frame 0x68 same-offset bytes 245 raw unmatched T/S 27/30 hunks raw 19 exact 19 normalized 22 raw_equal False
 best by raw-text unmatched instructions (target + rust) mut_key_value_select/cross_cell
+mut_key_value_select linked_thinlto_cell size 744 frame 0x68 same-offset bytes 270 raw unmatched T/S 29/30 hunks raw 19 exact 19 normalized 15 call lines in diff 0
+== delete
+  T 11 mov qword ptr [rsp + 8], rdi
+== delete
+  T 3f mov qword ptr [rsp], rax
+== replace
+  T 4c mov rax, qword ptr [r14 + 0xa28]
+  S 43 mov qword ptr [rsp], rdi
+  S 47 mov rcx, qword ptr [r14 + 0xa28]
+== replace
+  T 5f mov qword ptr [rsp + 0x18], rax
+  T 64 mov qword ptr [rsp + 0x10], rax
+  T 69 mov rax, qword ptr [rsp]
+  S 5a mov qword ptr [rsp + 0x18], rcx
+  S 5f mov qword ptr [rsp + 0x10], rcx
+  S 64 mov qword ptr [rsp + 8], rax
+== replace
+  T 9b nop dword ptr [rax + rax]
+  S 97 nop word ptr [rax + rax]
+== insert
+  S 107 mov qword ptr [rsp], rdi
+== replace
+  T 133 xor ecx, ecx
+  T 135 mov rax, qword ptr [rsp + 8]
+  S 137 xor eax, eax
+  S 139 mov rdi, qword ptr [rsp]
+== replace
+  T 152 mov rax, qword ptr [rsp]
+  S 155 mov rax, qword ptr [rsp + 8]
+== replace
+  T 164 mov qword ptr [rsp], rax
+  S 168 mov qword ptr [rsp + 8], rax
+== replace
+  T 186 nop word ptr cs:[rax + rax]
+  S 18b nop dword ptr [rax + rax]
+== replace
+  T 1ee mov rax, qword ptr [rsp]
+  S 1ee mov rax, qword ptr [rsp + 8]
+== replace
+  T 211 mov qword ptr [rsp], rax
+  S 212 mov qword ptr [rsp + 8], rax
+== replace
+  T 274 mov rcx, qword ptr [rsp]
+  T 278 add rcx, rdx
+  S 276 add rdx, qword ptr [rsp + 8]
+== replace
+  T 27d cmp rcx, r13
+  S 27d cmp rdx, r13
+== replace
+  T 284 sub rcx, rax
+  T 287 imul rax, rcx, 0xd0
+  S 284 sub rdx, rax
+  S 287 imul rax, rdx, 0xd0
+== replace
+  T 296 mov rax, qword ptr [rsp + 8]
+  T 29b mov ecx, dword ptr [r12 + 0x10]
+  T 2a0 mov dword ptr [rsp + 0x30], ecx
+  S 296 mov rdi, qword ptr [rsp]
+  S 29a mov eax, dword ptr [r12 + 0x10]
+  S 29f mov dword ptr [rsp + 0x30], eax
+== replace
+  T 2ae lea rdx, [rbx + 0xa0]
+  S 2ad lea rax, [rbx + 0xa0]
+== replace
+  T 2bd cmovne rcx, rdx
+  T 2c1 mov edx, dword ptr [rcx + 0x10]
+  T 2c4 mov dword ptr [rax + 0x11], edx
+  S 2bc cmovne rcx, rax
+  S 2c0 mov eax, dword ptr [rcx + 0x10]
+  S 2c3 mov dword ptr [rdi + 0x11], eax
+== replace
+  T 2ca movups xmmword ptr [rax + 1], xmm0
+  T 2ce mov cl, 1
+  T 2d0 mov byte ptr [rax], cl
+  S 2c9 movups xmmword ptr [rdi + 1], xmm0
+  S 2cd mov al, 1
+  S 2cf jmp 0x2d3
+  S 2d1 xor eax, eax
+  S 2d3 mov byte ptr [rdi], al
+best (cross_cell) diff follows
 == delete
   T 11 mov qword ptr [rsp + 8], rdi
 == delete

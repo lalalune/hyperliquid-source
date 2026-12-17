@@ -1,0 +1,18 @@
+$ python3 research/work-items/RE-006-node115-link-cgu-a-twins/verify.py --write
+0x23cd2d0 1061 vs 0x58df360 1067 insns [234, 236] exact_diff 122 structural_diff 44 callers ['0x23ebea0'] ['0x5911890'] callees [['0x2429fd0', 1197], ['0x243a3b0', 62], ['0x63f0a50', 0]] [['0x5947550', 1091], ['0x5957f70', 57], ['0x63f0a50', 0]] registered [] ['node115-re006-obws-58df360']
+0x23cd700 1061 vs 0x58df790 1067 insns [234, 236] exact_diff 122 structural_diff 44 callers ['0x23f0a80'] ['0x5911b30'] callees [['0x242b530', 1197], ['0x243a3b0', 62], ['0x63f0a50', 0]] [['0x5948db0', 1091], ['0x5957f70', 57], ['0x63f0a50', 0]] registered [] ['node115-re006-obws-58df790']
+$ python3 research/work-items/RE-006-node115-link-cgu-a-twins/verify.py
+0x23cd2d0 1061 vs 0x58df360 1067 insns [234, 236] exact_diff 122 structural_diff 44 callers ['0x23ebea0'] ['0x5911890'] callees [['0x2429fd0', 1197], ['0x243a3b0', 62], ['0x63f0a50', 0]] [['0x5947550', 1091], ['0x5957f70', 57], ['0x63f0a50', 0]] registered [] ['node115-re006-obws-58df360']
+0x23cd700 1061 vs 0x58df790 1067 insns [234, 236] exact_diff 122 structural_diff 44 callers ['0x23f0a80'] ['0x5911b30'] callees [['0x242b530', 1197], ['0x243a3b0', 62], ['0x63f0a50', 0]] [['0x5948db0', 1091], ['0x5957f70', 57], ['0x63f0a50', 0]] registered [] ['node115-re006-obws-58df790']
+records.json reproduced
+$ bash research/work-items/RE-006-node115-link-cgu-a-twins/variants.sh
+variant=baseline target=0x23cd2d0 structural_diff_lines=44 body_size=1067
+variant=baseline target=0x58df360 structural_diff_lines=0 body_size=1067
+variant=grow_direct target=0x23cd2d0 structural_diff_lines=72 body_size=1065
+variant=grow_direct target=0x58df360 structural_diff_lines=8 body_size=1065
+variant=at_direct target=0x23cd2d0 structural_diff_lines=46 body_size=1067
+variant=at_direct target=0x58df360 structural_diff_lines=2 body_size=1067
+variant=crate_local_thinlto target=0x23cd2d0 structural_diff_lines=44 body_size=1067
+variant=crate_local_thinlto target=0x58df360 structural_diff_lines=0 body_size=1067
+variant=opt_level_2 target=0x23cd2d0 structural_diff_lines=126 body_size=1032
+variant=opt_level_2 target=0x58df360 structural_diff_lines=84 body_size=1032

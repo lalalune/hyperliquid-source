@@ -375,7 +375,7 @@ def check_no_registry_overlap(doc: dict) -> None:
             continue
         os_, oe_ = int(w["start"]), int(w["end"])
         for r in doc["records"]:
-            if r["start"] in {0x38b4e20} and os_ == r["start"] and oe_ == r["end"]:
+            if os_ == r["start"] and oe_ == r["end"]:
                 continue
             if not (r["end"] <= os_ or r["start"] >= oe_):
                 raise AssertionError(

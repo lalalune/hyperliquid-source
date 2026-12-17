@@ -40,7 +40,10 @@ raw-text unmatched instructions (difflib over instruction text with
 only RIP displacements and call/branch targets masked, so stack offsets
 and the frame size count), raw-text hunks, hunks with every immediate
 masked (registers exact or normalized) and bytes equal at the same
-offset. Ranking uses raw-text unmatched instructions.
+offset. Ranking uses raw-text unmatched instructions. The best body is
+also built in a linked mode: ext_cell.rs as a module of a binary crate
+with -Clto=thin -Ccodegen-units=16, linked by the system linker, and
+resolve read from the executable's symbol table. Nothing built is run.
 
 ## Observations (offline.log, probe.json)
 
@@ -71,7 +74,12 @@ offset. Ranking uses raw-text unmatched instructions.
    hunks away. Neither factor alone gives the copies and the frame.
 4. committed_cell/cross_cell (the committed spelling with both model
    changes) leaves 33/34 instructions unmatched with frame 0x68.
-5. fallback_after_search/cross_cell has the target size (741 bytes)
+5. Linked mode (mut_key_value_select/linked_thinlto_cell): 744 bytes,
+   frame 0x68, 29 target and 30 model instructions unmatched, and no
+   call instruction left in the diff. The helper is a same-crate symbol
+   in another codegen unit and both calls are direct, as in the target.
+   The output pointer residue of item 2 is unchanged.
+6. fallback_after_search/cross_cell has the target size (741 bytes)
    and 9 hunks with every immediate masked, but its frame is 0x48 and
    both keys share one slot, so it leaves 35/34 raw-text instructions
    unmatched. The immediate-masked counts hide stack layout; the raw
@@ -80,7 +88,9 @@ offset. Ranking uses raw-text unmatched instructions.
 ## Inference
 
 Three conditions together give the target's stack and copy shape:
-the ring search 0x24cd450 is opaque to the caller's optimizer, the
+the ring search 0x24cd450 is opaque to the caller's optimizer (the
+linked mode fits a same-crate helper in another codegen unit under
+ThinLTO, which also gives the direct calls), the
 account type is not Freeze (a read through a shared reference is not
 assumed stable across calls), and one mutable key holds the user and
 then the first hop's target. The Cell position, the field type and the
@@ -89,8 +99,6 @@ argument is not needed to explain the entry copy.
 
 ## Unknowns and next step
 
-The output pointer spill and register choice are not reproduced. The
-direct call needs the helper in another codegen unit of the same crate
-or a linked build; this probe emits one object per crate. Next: test
-which non-Freeze placement and spelling move the rdi spill to entry,
-then carry the form into the override-return test with its replay.
+The output pointer spill and register choice are not reproduced. Next:
+the caller-facing shape of resolve (method receiver, return type), then
+carry the form into the override-return test with its replay.

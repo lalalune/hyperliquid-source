@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ rm -rf work/vecdrop-target  (clean build)
+$ python3 research/work-items/RE-001-node115-foundation-vec-drop-variants/build.py --build
+    Finished `release` profile [optimized] target(s) in 13.18s
+bodies 21 bytes 4074
+$ sha256sum research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
+a57822d087ecab29bbea5feaf0c4923df218a176f05551e1d22de936320674f3  research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
+$ python3 research/work-items/RE-001-node115-foundation-vec-drop-variants/build.py --register
+{
+ "windows": 192,
+ "bytes": 37248,
+ "raw_equal_bytes": 33012,
+ "element_sizes": 21,
+ "rejected_on_destination": 0
+}
+$ destination classes (same_as_canonical: True=binding equals canonical 0x171b650 field, None=element drop callee)
+{'None': 384, 'True': 768}
+distinct element drop callees 57
+windows per element size [('0x98', 62), ('0xa8', 15), ('0xb0', 5), ('0xc8', 2), ('0xd0', 13), ('0xe0', 1), ('0xf8', 2), ('0x110', 18), ('0x128', 3), ('0x130', 10), ('0x150', 8), ('0x158', 12), ('0x178', 3), ('0x210', 2), ('0x250', 2), ('0x278', 4), ('0x288', 5), ('0x2b8', 7), ('0x2c8', 6), ('0x3e0', 1), ('0x510', 11)]
+$ python3 -m unittest tests/test_foundation_vec_drop_variants_115.py
+Ran 3 tests in 1.024s
+
+OK
