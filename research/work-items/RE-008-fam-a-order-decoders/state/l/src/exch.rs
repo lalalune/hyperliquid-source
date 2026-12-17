@@ -56,7 +56,7 @@ impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>, S: Default + Bui
     #[serde(rename = "o", alias = "oid_to_cloid")] pub oid_to_cloid: FastSeqMap<Oid, Cloid>,
     #[serde(rename = "c", alias = "cloid_to_oid")] pub cloid_to_oid: SeqMap<Cloid, Oid>,
 }
-#[derive(De)] pub struct CloidTracker { pub user_trackers: SeqMap<User, UserCloidTracker> }
+#[derive(De, Default)] pub struct CloidTracker { pub user_trackers: SeqMap<User, UserCloidTracker> }
 #[derive(De, Default)] pub struct Hip3BackstopLiquidatorState { pub user_to_deposit: SeqMap<User, u64> }
 #[derive(De)] pub struct UserTokenLegState { #[serde(rename = "b", alias = "basis", default)] pub basis: Wei, #[serde(rename = "s", alias = "share", default)] pub share: Share }
 #[derive(De)] pub struct PriorityGasPaid { #[serde(default)] pub w: Wei, #[serde(default)] pub u: Wei, #[serde(default)] pub C: Ntli, #[serde(default)] pub P: Ntli }

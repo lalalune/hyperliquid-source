@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,609,248 | 3,362 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 604,567 | 606 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 546,563 | 544 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 777,478 | 816 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 833,938 | 829 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 316,166 | 752 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 483,273 | 549 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 228,709 | 301 |
@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 58,300,528/83,719,936 | 69.63757% |
-| Target .text bytes raw-equal | 56,074,496/83,719,936 | 66.97867% |
-| Target .text bytes relocation-qualified | 58,144,207/83,719,936 | 69.45085% |
-| Whole-ELF bytes compared | 58,300,528/105,896,032 | 55.05450% |
-| Whole-ELF bytes raw-equal | 56,074,496/105,896,032 | 52.95241% |
-| First-party .text bytes compared | 15,039,166/83,719,936 | 17.96366% |
-| Indexed unwind starts with a comparison window at the same address | 116,073/135,313 | 85.78111% |
+| Target .text bytes compared | 58,356,988/83,719,936 | 69.70501% |
+| Target .text bytes raw-equal | 56,126,051/83,719,936 | 67.04025% |
+| Target .text bytes relocation-qualified | 58,200,667/83,719,936 | 69.51829% |
+| Whole-ELF bytes compared | 58,356,988/105,896,032 | 55.10781% |
+| Whole-ELF bytes raw-equal | 56,126,051/105,896,032 | 53.00109% |
+| First-party .text bytes compared | 15,095,626/83,719,936 | 18.03110% |
+| Indexed unwind starts with a comparison window at the same address | 116,086/135,313 | 85.79072% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/367 | 99.73% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,186/9,302 | 98.75% |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 58,300,528/83,719,936 bytes (69.63757%). Raw-equal positions: 56,074,496/83,719,936 (66.97867%). Whole ELF reproduced: no.
+Compared .text: 58,356,988/83,719,936 bytes (69.70501%). Raw-equal positions: 56,126,051/83,719,936 (67.04025%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 116,073 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 116,086 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -110649,6 +110649,19 @@ Of 135,313 node #115 unwind-index entries, 116,073 start at the address of a com
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::ModifyAction as serde_co (0x3a63240)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a63240..0x3a64581` | first-party clean-room rebuild | 4,605/4,929 (93.43%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::OrderWireSerde as serde_cor (0x3a67640)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a67640..0x3a691e5` | first-party clean-room rebuild | 6,560/7,077 (92.69%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::OrderWireSerde as serde_cor (0x3a780c0)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a780c0..0x3a7a592` | first-party clean-room rebuild | 8,908/9,426 (94.50%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deseria (0x3ff6f50)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3ff6f50..0x3ff7d7d` | first-party clean-room rebuild | 3,289/3,629 (90.63%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::Slab<_> as serde_core::de::Deserialize>::d (0x4003100)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x4003100..0x4004172` | first-party clean-room rebuild | 3,838/4,210 (91.16%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserializ (0x4025960)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x4025960..0x4027ac4` | first-party clean-room rebuild | 7,915/8,548 (92.59%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserial (0x40676f0)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x40676f0..0x4068403` | first-party clean-room rebuild | 3,081/3,347 (92.05%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deseria (0x4077030)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x4077030..0x4077e5d` | first-party clean-room rebuild | 3,288/3,629 (90.60%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::De (0x4086e20)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x4086e20..0x4087d73` | first-party clean-room rebuild | 3,538/3,923 (90.19%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::TriggerOrder<_> as serde_core::de::Deseria (0x408fc50)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x408fc50..0x40908d4` | first-party clean-room rebuild | 2,883/3,204 (89.98%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserializ (0x409a820)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x409a820..0x409c984` | first-party clean-room rebuild | 7,915/8,548 (92.59%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserial (0x409e0a0)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x409e0a0..0x409edb3` | first-party clean-room rebuild | 3,080/3,347 (92.02%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::Slab<_> as serde_core::de::Deserialize>::d (0x409f820)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x409f820..0x40a0892` | first-party clean-room rebuild | 3,837/4,210 (91.14%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::De (0x40bf270)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x40bf270..0x40c01c3` | first-party clean-room rebuild | 3,538/3,923 (90.19%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::TriggerOrder<_> as serde_core::de::Deseria (0x40f9950)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x40f9950..0x40fa5d4` | first-party clean-room rebuild | 2,883/3,204 (89.98%) |
+| [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::PerpData as serde_core::de::Deserialize>:: (0x4124330)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x4124330..0x4124de2` | first-party clean-room rebuild | 2,470/2,738 (90.21%) |
 | [<<fam_a_decode::book::Slab<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::BookOrder<fam_a_decode::book::PerpMarket>> as serde_core::de::Visitor>::vi (0x47fee50)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x47fee50..0x47ff10b` | first-party clean-room rebuild | 628/699 (89.84%) |
 | [<<fam_a_decode::book::Slab<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::BookOrder<fam_a_decode::book::PerpMarket>> as serde_core::de::Visitor>::vi (0x47ff110)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x47ff110..0x47ff3cb` | first-party clean-room rebuild | 628/699 (89.84%) |
 | [<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480a060)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x480a060..0x480a6d1` | first-party clean-room rebuild | 1,545/1,649 (93.69%) |
