@@ -56,6 +56,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "alt_u256"
+version = "0.0.0"
+
+[[package]]
 name = "anyhow"
 version = "1.0.86"
 
@@ -280,6 +284,7 @@ dependencies = [
  "node115-adjacent-last",
  "node115-agent-erase-state",
  "node115-alt-chain-fields",
+ "node115-alt-trading-action-deserialize",
  "node115-alt-trading-action-serialize",
  "node115-alt-trading-first-party",
  "node115-asset-metadata-encoder",
@@ -553,6 +558,16 @@ dependencies = [
 [[package]]
 name = "node115-alt-chain-fields"
 version = "0.1.0"
+
+[[package]]
+name = "node115-alt-trading-action-deserialize"
+version = "0.1.0"
+dependencies = [
+ "alt_u256",
+ "chrono",
+ "const-hex",
+ "serde",
+]
 
 [[package]]
 name = "node115-alt-trading-action-serialize"

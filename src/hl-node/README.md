@@ -57,4 +57,5 @@ docker run --network none -v hl-data:/home/hluser/hl/data hl-node115
 ## Limitations
 
 - This unified binary links all 23/23 reconstructed components (all 8 real first-party crates: `base`, `db`, `net_utils`, `node`, `l1`, `global_constants`, `info_server`, `evm_rpc`) and exercises offline/loopback block replay, checkpoint restart, localhost `/info` + `/evm` HTTP serving, and loopback TCP peer sync.
+- 37 top-level crates of `src/` are not linked. 33 have no library, only a program that compares compiled code, mostly with stand-in types. The other four would add no behavior of #115 or would change the program: `node115-bincode-container-codec` is a second `bincode_fork`, `node115-evm-rpc-expensive-call-limiter` has a placeholder for the reload of its file, `node115-l1-block-number-precompile` sets the global allocator, and `node115-risk-available-margin` is a comparison harness named `probe`.
 - Public internet P2P gossip, live Mainnet/Testnet chain sync, and live validator signing remain disabled; no full-node network acceptance or binary-equivalence claim is made.
