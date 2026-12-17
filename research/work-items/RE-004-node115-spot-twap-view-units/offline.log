@@ -1,0 +1,55 @@
+# RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# base dc3f513e52efe2ea5b8f8704e86b31269b276cdb; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+$ python3 -B research/work-items/RE-004-node115-spot-twap-view-units/verify.py
+cases 2078 {'running:alloc': 1, 'running:ok': 780, 'running:pair': 146, 'running:sub': 40, 'running:token': 72, 'trigger:alloc': 1, 'trigger:ok': 780, 'trigger:pair': 126, 'trigger:sub': 44, 'trigger:token': 88}
+coverage {'0x2a80cb0': {'instructions': 255, 'reached': 244, 'unreached': ['0x2a810e2', '0x2a8110d', '0x2a8111f', '0x2a81122', '0x2a81127', '0x2a8112a', '0x2a8112c', '0x2a8112f', '0x2a81131', '0x2a81137', '0x2a8113a']}, '0x2a81550': {'instructions': 275, 'reached': 264, 'unreached': ['0x2a81a0b', '0x2a81a36', '0x2a81a48', '0x2a81a4b', '0x2a81a50', '0x2a81a53', '0x2a81a55', '0x2a81a58', '0x2a81a5a', '0x2a81a60', '0x2a81a63']}, '0x63efe40': {'instructions': 24, 'reached': 24, 'unreached': []}}
+controls 20 mutations rejected; vectors 2076
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
+running 1 test
+test indexed::hash::tests::frozen_original_return_words ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+running 3 tests
+test distinguishes_reordered_arithmetic_and_zero_policies ... ok
+test checks_metadata_before_zero_or_overflow_can_hide_an_error ... ok
+test compares_both_conversions_with_arbitrary_precision ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+running 2 tests
+test stored_durations_round_trip ... ok
+test matches_interpreted_native_views ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test view_vectors
+running 2 tests
+test stored_durations_round_trip ... ok
+test matches_interpreted_native_views ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+$ python3 -B research/work-items/RE-004-node115-spot-twap-view-units/controls.py
+unmodified: exit 0, passed ['matches_interpreted_native_views', 'stored_durations_round_trip'], failed []
+control 0x2a81550 checks the price scale even for a zero price: exit 101, rejected, failed ['matches_interpreted_native_views']
+control notional divided by 1e6 instead of 1e8: exit 101, rejected, failed ['matches_interpreted_native_views']
+control correctly rounded powers of ten instead of the iterated tables: exit 101, rejected, failed ['matches_interpreted_native_views']
+control interval truncates the milliseconds instead of rounding: exit 101, rejected, failed ['matches_interpreted_native_views']
+control outcome side bit inverted: exit 101, rejected, failed ['matches_interpreted_native_views']
+control flag bytes kept in state order: exit 101, rejected, failed ['matches_interpreted_native_views']
+controls ok
+$ cargo +1.95.0 clippy --offline --locked --all-targets --manifest-path src/node115-spot-scalar-conversions/Cargo.toml -- -D warnings
+error: could not compile `node115-spot-scalar-conversions` (lib) due to 1 previous error
+error: could not compile `node115-spot-scalar-conversions` (lib test) due to 1 previous error
+error: this function has too many arguments (8/7)
+   --> src/indexed.rs:194:5
+warning: build failed, waiting for other jobs to finish...
+$ cargo +1.95.0 clippy --offline --locked --all-targets --manifest-path src/node115-spot-scalar-conversions/Cargo.toml -- -D warnings -A clippy::too_many_arguments
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+$ make verify  (MANIFEST.sha256 without its offline.log row)
+python3 tools/verify_packets.py
+Verified 7024 evidence-packet manifests and 49811 entries (0 grandfathered rows reference no committed file).
+$ make catalogue-check
+Catalogue and progress tables match pinned inputs.
+$ (cd research/work-items/RE-004-node115-spot-twap-view-units && sha256sum -c MANIFEST.sha256)
+README.md: OK
+verify.py: OK
+controls.py: OK
+records.json: OK
+../../../src/node115-spot-scalar-conversions/tests/view_vectors.rs: OK
+../../../src/node115-spot-scalar-conversions/tests/view_vectors.tsv: OK
