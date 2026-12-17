@@ -8,12 +8,12 @@
  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
  "profile": "rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes -C embed-bitcode=yes -A warnings -C relocation-model=pie -C codegen-units=3 --crate-type=rlib, then a bin with -C lto=thin -C save-temps (jemalloc-shaped global allocator, unresolved externs ignored, never run); bodies are the post-ThinLTO object sections",
  "window_prefix": "node115-re006-p03life-",
- "source_sha256": "2f83c1276349882592c6fb4735124aca843b3fceb1e5cf195eb4a1ba2bb34d98",
+ "source_sha256": "437f89379748e37ec19413621f0b7f0efab6967537719be1dc55ab972c72f542",
  "summary": {
-  "windows": 14,
-  "bytes": 15788,
-  "raw_equal_bytes": 15233,
-  "bodies_sha256": "b2a22ea4cf41bcb10e94d37580cc6d36b1decf5c027b46433ed5499e8ee3ee51"
+  "windows": 20,
+  "bytes": 25556,
+  "raw_equal_bytes": 24732,
+  "bodies_sha256": "4f64ca8f808084150c278bde4d9eda6786d95e04f2fac22e39297195d9256d10"
  },
  "windows": [
   {
@@ -117,6 +117,156 @@
    }
   },
   {
+   "id": "node115-re006-p03life-58e4300",
+   "label": "Book::make two orders the peers of each other, perp instance (kind inferred) (RE-006 order lifecycle rebuild)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93209344,
+   "end": 93210841,
+   "target_body_sha256": "81e30f4ec4fbcc8ecf91f0e6326ea42f7d8f64e1e1a783398f51f8a2287c9f00",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
+    "encoding": "binary",
+    "offset": 4464,
+    "body_sha256": "ee94552e09f26903346593fc40eacc5c0c947c82be9bbcaae012b68a40758c28"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
+    "pointer": [
+     "relocations",
+     4
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-p03life-58e48e0",
+   "label": "Book::make two orders the peers of each other, spot instance (kind inferred) (RE-006 order lifecycle rebuild)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93210848,
+   "end": 93212345,
+   "target_body_sha256": "3ef08c745454f89ed5af425a17b146bc03a49159a14b33cf1706b26daace2385",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
+    "encoding": "binary",
+    "offset": 5961,
+    "body_sha256": "ee94552e09f26903346593fc40eacc5c0c947c82be9bbcaae012b68a40758c28"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
+    "pointer": [
+     "relocations",
+     5
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-p03life-58e4ec0",
+   "label": "Book::take the parent link of an order and remove the order from the child list of its parent, perp instance (kind inferred) (RE-006 order lifecycle rebuild)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93212352,
+   "end": 93213956,
+   "target_body_sha256": "89276b20504e921f8689cb4efd91b7f78f45949a95968aa909323af92e470114",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
+    "encoding": "binary",
+    "offset": 7458,
+    "body_sha256": "a91caaa5036c2e0ff953f958989c64ea8aa3883ad6a63001de92ad456bddb62f"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
+    "pointer": [
+     "relocations",
+     6
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-p03life-58e5510",
+   "label": "Book::take the parent link of an order and remove the order from the child list of its parent, spot instance (kind inferred) (RE-006 order lifecycle rebuild)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93213968,
+   "end": 93215572,
+   "target_body_sha256": "7bc72dbd595005866c2dca5f4a994f0c5584e44644a8ca0a4ef67e51e38c7dc9",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
+    "encoding": "binary",
+    "offset": 9062,
+    "body_sha256": "a91caaa5036c2e0ff953f958989c64ea8aa3883ad6a63001de92ad456bddb62f"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
+    "pointer": [
+     "relocations",
+     7
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-p03life-58e5b60",
+   "label": "Book::clear the parent link of every child order of an order, spot instance (kind inferred) (RE-006 order lifecycle rebuild)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93215584,
+   "end": 93217367,
+   "target_body_sha256": "ebd23d1d90ae737bc8f9f49626370c30978c26b842c5bfeb30258f8d0a797d57",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
+    "encoding": "binary",
+    "offset": 10666,
+    "body_sha256": "c8615cefb85b2caab50f7c0766119033276696554ba6e9cdc7d4a72ba0943b1c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
+    "pointer": [
+     "relocations",
+     8
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-p03life-58e6260",
+   "label": "Book::clear the parent link of every child order of an order, perp instance (kind inferred) (RE-006 order lifecycle rebuild)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93217376,
+   "end": 93219159,
+   "target_body_sha256": "a75c059e1464295914760524fbc4b9db71abebd5e38b700ce37190d677196cd6",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
+    "encoding": "binary",
+    "offset": 12449,
+    "body_sha256": "c8615cefb85b2caab50f7c0766119033276696554ba6e9cdc7d4a72ba0943b1c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO rebuild (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
+    "pointer": [
+     "relocations",
+     9
+    ]
+   }
+  },
+  {
    "id": "node115-re006-p03life-58e6960",
    "label": "Book::clear the peer link of an order and of its peer, perp instance (kind inferred) (RE-006 order lifecycle rebuild)",
    "component": "orderbook",
@@ -127,7 +277,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 4464,
+    "offset": 14232,
     "body_sha256": "debb448be8a6458a92c1230caafd96166188d044d1e1564817d8498d753c4274"
    },
    "source_kind": "first-party rebuild",
@@ -137,7 +287,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     4
+     10
     ]
    }
   },
@@ -152,7 +302,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 5915,
+    "offset": 15683,
     "body_sha256": "debb448be8a6458a92c1230caafd96166188d044d1e1564817d8498d753c4274"
    },
    "source_kind": "first-party rebuild",
@@ -162,7 +312,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     5
+     11
     ]
    }
   },
@@ -177,7 +327,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 7366,
+    "offset": 17134,
     "body_sha256": "2b96769505ee1d2515169851728c8910270b5676db33c9fc72594ef3b5fe849b"
    },
    "source_kind": "first-party rebuild",
@@ -187,7 +337,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     6
+     12
     ]
    }
   },
@@ -202,7 +352,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 8109,
+    "offset": 17877,
     "body_sha256": "2b96769505ee1d2515169851728c8910270b5676db33c9fc72594ef3b5fe849b"
    },
    "source_kind": "first-party rebuild",
@@ -212,7 +362,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     7
+     13
     ]
    }
   },
@@ -227,7 +377,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 8852,
+    "offset": 18620,
     "body_sha256": "662c8284647eaae00a07729d11d49e0f8206469a3941f6ed352911649b9f0ebf"
    },
    "source_kind": "first-party rebuild",
@@ -237,7 +387,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     8
+     14
     ]
    }
   },
@@ -252,7 +402,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 9945,
+    "offset": 19713,
     "body_sha256": "662c8284647eaae00a07729d11d49e0f8206469a3941f6ed352911649b9f0ebf"
    },
    "source_kind": "first-party rebuild",
@@ -262,7 +412,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     9
+     15
     ]
    }
   },
@@ -277,7 +427,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 11038,
+    "offset": 20806,
     "body_sha256": "662c8284647eaae00a07729d11d49e0f8206469a3941f6ed352911649b9f0ebf"
    },
    "source_kind": "first-party rebuild",
@@ -287,7 +437,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     10
+     16
     ]
    }
   },
@@ -302,7 +452,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 12131,
+    "offset": 21899,
     "body_sha256": "662c8284647eaae00a07729d11d49e0f8206469a3941f6ed352911649b9f0ebf"
    },
    "source_kind": "first-party rebuild",
@@ -312,7 +462,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     11
+     17
     ]
    }
   },
@@ -327,7 +477,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 13224,
+    "offset": 22992,
     "body_sha256": "fce111953a98c0efef394e37ceb76d85560660282528ba9bd2c364153fab86d3"
    },
    "source_kind": "first-party rebuild",
@@ -337,7 +487,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     12
+     18
     ]
    }
   },
@@ -352,7 +502,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/bodies.bin",
     "encoding": "binary",
-    "offset": 14506,
+    "offset": 24274,
     "body_sha256": "fce111953a98c0efef394e37ceb76d85560660282528ba9bd2c364153fab86d3"
    },
    "source_kind": "first-party rebuild",
@@ -362,7 +512,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-p03-lifecycle/windows.json",
     "pointer": [
      "relocations",
-     13
+     19
     ]
    }
   }
@@ -790,6 +940,564 @@
    },
    {
     "offset": 1116,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_Unwind_Resume"
+   }
+  ],
+  [
+   {
+    "offset": 54,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 267,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 439,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 656,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 726,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 935,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 1111,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 1333,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 1481,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1493,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   }
+  ],
+  [
+   {
+    "offset": 54,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 267,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 439,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 656,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 726,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 935,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 1111,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 1333,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 1481,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1493,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   }
+  ],
+  [
+   {
+    "offset": 51,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 253,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 429,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 640,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 753,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 955,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 1130,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 1340,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 1588,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1600,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   }
+  ],
+  [
+   {
+    "offset": 51,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 253,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 429,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 640,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 753,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 955,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 1130,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 1340,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 1588,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1600,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   }
+  ],
+  [
+   {
+    "offset": 51,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 242,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 426,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 640,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 770,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 788,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 865,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 985,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 1253,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 1366,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 1588,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 1675,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 1697,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1709,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 1718,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1730,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 1744,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 1771,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 1779,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_Unwind_Resume"
+   }
+  ],
+  [
+   {
+    "offset": 51,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 242,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 426,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 640,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 770,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 788,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 865,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 985,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book6OidMap8index_of"
+   },
+   {
+    "offset": 1253,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "memcmp"
+   },
+   {
+    "offset": 1366,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_user"
+   },
+   {
+    "offset": 1588,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_ZN4book7dq_wait"
+   },
+   {
+    "offset": 1675,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 1697,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1709,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 1718,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".data.rel.ro..Lanon.9"
+   },
+   {
+    "offset": 1730,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 1744,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 1771,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 1779,
     "width": 4,
     "kind": 4,
     "addend": -4,
@@ -1587,6 +2295,48 @@
    "bytes": 1120,
    "relocations": 15,
    "raw_equal_bytes": 1073
+  },
+  {
+   "id": "node115-re006-p03life-58e4300",
+   "compiled_symbol": "_ZN4book22Book$LT$book..Perp$GT$13pair_t58e4300",
+   "bytes": 1497,
+   "relocations": 10,
+   "raw_equal_bytes": 1461
+  },
+  {
+   "id": "node115-re006-p03life-58e48e0",
+   "compiled_symbol": "_ZN4book22Book$LT$book..Spot$GT$13pair_t58e48e0",
+   "bytes": 1497,
+   "relocations": 10,
+   "raw_equal_bytes": 1461
+  },
+  {
+   "id": "node115-re006-p03life-58e4ec0",
+   "compiled_symbol": "_ZN4book22Book$LT$book..Perp$GT$17unparent_t58e4ec0",
+   "bytes": 1604,
+   "relocations": 10,
+   "raw_equal_bytes": 1568
+  },
+  {
+   "id": "node115-re006-p03life-58e5510",
+   "compiled_symbol": "_ZN4book22Book$LT$book..Spot$GT$17unparent_t58e5510",
+   "bytes": 1604,
+   "relocations": 10,
+   "raw_equal_bytes": 1569
+  },
+  {
+   "id": "node115-re006-p03life-58e5b60",
+   "compiled_symbol": "_ZN4book22Book$LT$book..Spot$GT$15orphan_t58e5b60",
+   "bytes": 1783,
+   "relocations": 19,
+   "raw_equal_bytes": 1720
+  },
+  {
+   "id": "node115-re006-p03life-58e6260",
+   "compiled_symbol": "_ZN4book22Book$LT$book..Perp$GT$15orphan_t58e6260",
+   "bytes": 1783,
+   "relocations": 19,
+   "raw_equal_bytes": 1720
   },
   {
    "id": "node115-re006-p03life-58e6960",

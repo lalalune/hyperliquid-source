@@ -7,7 +7,7 @@
 
 ## Result
 
-14 complete FDEs, 15,788 B, 15,233 B raw-equal, no difference outside relocation fields. Each instance is built as its
+20 complete FDEs, 25,556 B, 24,732 B raw-equal, no difference outside relocation fields. Each instance is built as its
 own function with its own callees; no body is reused and no operand is filled in from the target. The bodies are object
 code, not a linked image.
 
@@ -18,6 +18,9 @@ code, not a linked image.
 | 0x58e0280, 0x58e0fa0 | 1,120 | `cancel_t...`, user by reference | same |
 | 0x58f5c30, 0x58f6080, 0x58f64d0, 0x58f6920 | 1,093 | `sib_t...` | cancel the peer order unless it is in a set |
 | 0x58e6960, 0x58e6f10 | 1,451 | `detach_t...` | clear the peer link of an order and of its peer |
+| 0x58e4ec0, 0x58e5510 | 1,604 | `unparent_t...` | take the parent link, remove the order from its parent |
+| 0x58e5b60, 0x58e6260 | 1,783 | `orphan_t...` | clear the parent link of every child |
+| 0x58e4300, 0x58e48e0 | 1,497 | `pair_t...` | make two orders each other's peer |
 | 0x58f7a30, 0x58f7f40 | 1,282 | `classify_t...` | missing, linked or plain |
 
 ## Observations
@@ -36,6 +39,10 @@ code, not a linked image.
   (root, height), which the rebuild reproduces through LLVM argument promotion of a private method.
 - Detach: sets the tag at +0x20 to 0. If it was 1, it looks the peer id up for the same user and sets the peer tag to 0 too.
   0x58e6960 is used with the by-reference cancels, 0x58e6f10 with the by-value ones.
+- Unparent: the tagged word at +0x10 is the parent order id. It is taken (tag set to 0), then every copy of the order id is
+  removed from the child vector of that parent, if the same user has it.
+- Orphan: copies the child vector, then sets the tag at +0x10 to 0 in every child that the same user has.
+- Pair: sets the tag at +0x20 to 1 and the other order id at +0x28 in both orders.
 - Classify returns 0 when missing, 1 when the order is waiting, has children or has either tagged word set, else 2.
 
 ## Devices that are not recovered source
@@ -43,9 +50,10 @@ code, not a linked image.
 - Three codegen units. `mod w` in `book.rs` only adds weight to `alloc::raw_vec`, so that rustc keeps
   `RawVecInner::try_allocate_in` in its own unit and the book with the BTreeMap search in another. With one unit the capacity check in
   the four cancel bodies compiles to `setae` with constant -7 instead of `seta` with -8 (two bytes each).
-- `target_feature(enable = "sse2")` on 0x58ec190, 0x58f7f40 and 0x58e6f10 keeps LLVM from merging them with their identical twins.
+- `target_feature(enable = "sse2")` on 0x58ec190, 0x58f7f40, 0x58e6f10, 0x58e5510, 0x58e48e0 and 0x58e5b60 keeps LLVM from merging them with their identical twins.
 - `inline(always)` on the by-value lookup.
-- The bodies of `index_of`, `dq_user`, `dq_wait` and `unlink` are placeholders; only their call boundary is modelled.
+- The bodies of `index_of`, `dq_user`, `dq_wait` and `unlink` are placeholders; only their call boundary is modelled. The three search placeholders can panic: in the target
+  their calls have landing pads, and with bodies that cannot unwind the orphan bodies compile differently.
 
 ## Unknown
 
