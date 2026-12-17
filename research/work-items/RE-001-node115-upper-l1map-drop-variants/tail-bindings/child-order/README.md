@@ -60,10 +60,26 @@ and hashes. All 9,295 placed bytes match without masks. An opcode mutation
 fails the object comparison. Mutating each placed field survives masking
 but fails full equality.
 
-Eight exact registrations stay unchanged. The three existing IDs ending
-in 246e590, 2470e10 and 2474870 retain their previous candidates. Their
-only changes in code are four bytes each at offsets 835, 835 and 831.
-The new source consists of the three complete placed objects (2,543 bytes).
-This adds 12 raw equal bytes and zero union bytes. No first-party credit.
-To regenerate the three entries use `python3 "$p/verify.py" --emit` after
-checking the log, then `make catalogue`.
+The three IDs ending in 246e590, 2470e10 and 2474870 compare
+against the previous sysroot candidates. Their only changed fields
+are four bytes each at offsets 835, 835 and 831. The two-unit compiler
+sections also reproduce the archived unlinked SHA-256 values at records
+239, 244 and 253 of the sysroot imports comparison.
+
+## Credit correction
+
+PR #11320 initially registered these three predictions as exact bodies.
+This filled twelve bytes from release addresses. Per the
+[placed-credit review](../../../RE-001-node115-placed-credit-revert/README.md),
+those bytes do not qualify for new raw credit. The three previous rows
+remain active with one unresolved Location field apiece. Their five
+older placements each are unchanged. The eight other registrations
+are outside this correction.
+
+The archived `placed.bin` and [log](offline.log) preserve the predictions.
+The historical three bodies match 2,531 of 2,543 bytes, the compiler
+outputs alone match 2,471 and using the predicted fields yields 2,543.
+Only the first count belongs to the restored rows. The verifier reads
+the pinned historical records directly, so replay no longer requires
+a particular live registry state. Its optional `--emit` writes only
+`placed.bin`.

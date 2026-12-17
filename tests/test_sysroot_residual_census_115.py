@@ -1,5 +1,6 @@
 """Checks for RE-002-node115-sysroot-residual-census that need no local Rust toolchain."""
 import bisect
+import csv
 import hashlib
 import json
 import re
@@ -14,6 +15,7 @@ PACKET = ROOT / 'research/work-items/RE-002-node115-sysroot-residual-census'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+from fde_extents import eh_frame_records  # noqa: E402
 
 PEERS = PACKET.parent / 'RE-002-node115-sysroot-peer-relocations'
 NODE = ROOT / 'artifacts/node/115/hl-node'
@@ -34,6 +36,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = NODE.read_bytes()
+        if sha(cls.node) != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
+            raise AssertionError('wrong node #115 digest')
         cls.secs = sections(cls.node)
         cls.census = json.loads((PACKET / 'census.json').read_text())
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
@@ -75,6 +79,51 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 for root in roots:
                     self.assertIn('#![forbid(unsafe_code)]', root.read_text(), root)
 
+    def pinned_bytes(self, name):
+        path = (ROOT / name).resolve()
+        self.assertTrue(path.is_relative_to(ROOT))
+        digest = self.registry['evidence_sha256'][name]
+        raw = path.read_bytes()
+        self.assertEqual(sha(raw), digest, name)
+        return raw
+
+    def check_placement(self, w, differences=()):
+        # A later registry entry can be an unmatched equal-extent candidate.
+        # Reproduce the exact residual offsets instead of crediting its ID.
+        self.assertEqual(w['target'], 'node115')
+        source = w['source']
+        self.assertIn(source['encoding'], ('binary', 'hex'))
+        blob = self.pinned_bytes(source['path'])
+        if source['encoding'] == 'hex':
+            blob = bytes.fromhex(blob.decode('ascii'))
+        off = source.get('offset', 0)
+        size = w['end'] - w['start']
+        self.assertGreaterEqual(off, 0)
+        self.assertEqual(source.get('length', size), size)
+        body = blob[off:off + size]
+        self.assertEqual((len(body), sha(body)), (size, source['body_sha256']), w['id'])
+        target = self.read(w['start'], size)
+        self.assertEqual(sha(target), w['target_body_sha256'])
+        fields = w.get('relocations')
+        if fields is None:
+            self.assertFalse(differences)
+            self.assertEqual(body, target, w['id'])
+            return True
+        evidence = json.loads(self.pinned_bytes(fields['path']))
+        rel = evidence
+        for key in fields['pointer']:
+            rel = rel[key]
+        result = byte_progress.compare(body, target, rel)
+        self.assertEqual(result['non_relocation_difference_offsets'], list(differences), w['id'])
+        self.assertEqual(result['relocation_qualified'], not differences)
+        if differences:
+            record = evidence['records'][fields['pointer'][1]]
+            self.assertEqual(record['id'], w['id'])
+            self.assertEqual(record['source_body_sha256'], source['body_sha256'])
+            for key in ('bytes', 'raw_equal_bytes', 'equal_non_relocation_bytes', 'relocation_qualified'):
+                self.assertEqual(result[key], record[key])
+        return result['raw_equal']
+
     def peer_snapshot(self):
         # The independent JSON path probe completes the second reference
         # in one peer result. Still replay both historical candidates.
@@ -102,16 +151,6 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 w.update(w.pop('prior_candidate'))
                 self.assertEqual(w['prior_candidate']['id'], 'node115-rsc-5135900')
                 self.assertEqual(w['source']['body_sha256'], w['prior_candidate']['source']['body_sha256'])
-            if w['start'] in {0x246e590, 0x2470e10, 0x2474870}:
-                self.assertEqual(w['evidence'], 'research/work-items/RE-001-node115-upper-l1map-drop-variants/'
-                                 'tail-bindings/child-order/offline.log')
-                prior = w['prior_candidate']
-                for key in ('id', 'start', 'end', 'dependency', 'component', 'target_body_sha256'):
-                    self.assertEqual(prior[key], w[key])
-                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
-                self.assertIsNone(w['relocations'])
-                self.assertTrue(prior['relocations'])
-                w = prior
             if w['id'] in splits:
                 record, path = splits.pop(w['id'])
                 if w['id'] == 'node115-rsc-2486360':
@@ -152,7 +191,34 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
         shared = []
+        # Exactly five owners gained another placement after 731b97ed2c.
+        # Check both stages before replaying their original census references.
+        upgrades = {0x3d9e820: 133, 0x43cd5b0: 143, 0x44e56d0: 149, 0x59dbff0: 177,
+                    0x5953240: 186}
+        restored = {}
         for w in self.peer_snapshot():
+            start = w['start']
+            if start in upgrades:
+                wave20 = start == 0x5953240
+                packet = ('RE-002-i3929-wave20-sysroot-peer-relocations' if wave20
+                          else 'RE-009-i3910-storage-relocations-wave4')
+                proof = f'research/work-items/{packet}/comparison.json'
+                self.assertEqual(w['evidence'], proof)
+                row = json.loads(self.pinned_bytes(proof))['records'][upgrades[start]]
+                prior = w['prior_candidate']
+                for key in ('id', 'start', 'end', 'target_body_sha256'):
+                    self.assertEqual(row[key], w[key])
+                    self.assertEqual(prior[key], w[key])
+                self.assertEqual(row['source_body_sha256'], w['source']['body_sha256'])
+                self.assertEqual(row['unlinked_sha256' if wave20 else 'prior_source_body_sha256'],
+                                 prior['source']['body_sha256'])
+                self.assertEqual(w.get('relocations'), None if wave20 else
+                                 {'path': proof, 'pointer': ['records', upgrades[start], 'relocations']})
+                self.check_placement(w)
+                self.check_placement(prior)
+                self.assertNotIn(start, restored)
+                restored[start] = prior
+                w = prior
             # Later insertions can retain two or three versions of a map
             # helper above its original residual-census candidate.
             while 'id' in w.get('prior_candidate', {}):
@@ -168,6 +234,10 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 for field in ('id', 'start', 'end', 'target_body_sha256', 'dependency'):
                     self.assertEqual(w[field], earlier[field])
                 w = earlier
+        self.assertEqual(set(restored), set(upgrades))
+        original = [restored[k] for k in sorted(restored)]
+        self.assertEqual(sha(json.dumps(original, sort_keys=True, separators=(',', ':')).encode()),
+                         '80ccd3e21ccd665f2a7205dbf08c074c3a263806353e0f777d97230491494423')
         self.assertEqual(len(shared), 148)
         same_id = {w['start'] for w in shared if w['id'] == w['prior_candidate']['id']}
         self.assertEqual(same_id, {0x5ce7d70, 0x5ce8660, 0x5cf3570, 0x5cf7b10, 0x5cf7cb0,
@@ -400,6 +470,81 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                     self.assertFalse(w['id'].startswith(PREFIX))
                     self.assertEqual(sha(self.read(start, w['end'] - start)), w['target_body_sha256'])
                     later[va] = w['id']
+        # Retain the exact 124 identities checked in 731b97ed2c. Six old
+        # upper twins lost their claim, and four of those VAs now have
+        # independently rebuilt owners. Compare the live set separately.
+        snapshot = (PACKET / 'owner-replay' / 'owners.tsv').read_bytes()
+        self.assertEqual(sha(snapshot), '24b6334643a9fea906027da4b9ea03a7015e1ef2fa1d1bbb63aaf011437531d7')
+        rows = list(csv.DictReader(snapshot.decode().splitlines(), delimiter='\t'))
+        self.assertEqual(len(rows), len({int(r['start'], 16) for r in rows}))
+        original = {r['start']: r['previous_id'] for r in rows if r['previous_id'] != '-'}
+        current = {r['start']: r['active_id'] for r in rows if r['active_id'] != '-'}
+        self.assertEqual(later, current)
+        self.assertEqual(len(current.keys() - original.keys()), 216)
+        self.assertEqual(original.keys() - current.keys(), {'0x4548960', '0x454c750'})
+        self.assertEqual(len(current), 338)
+        # The six wave-3 and three wave-2 same-extent comparisons still
+        # differ outside their relocation fields. Preserve every offset.
+        unmatched = {
+            0x26dfaf0: (115, 116),
+            0x26dfbe0: (8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162),
+            0x26dfcd0: (184, 185, 330),
+            0x26e0340: (8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162),
+            0x26e06a0: (206, 207, 364),
+            0x26e0f10: (9, 28, 51, 99, 115, 116, 125, 143, 162),
+            0x2a018e0: (65, 118),
+            0x2a01ee0: (65, 118),
+            0x2a01f70: (65, 118),
+        }
+        self.assertTrue(unmatched.keys() <= {int(va, 16) for va in current})
+        extents = {f['start']: f['end'] for f in eh_frame_records(self.node, self.secs)[1]}
+        raw_equal = 0
+        for r in rows:
+            self.assertEqual(extents[int(r['start'], 16)], int(r['end'], 16))
+            if r['active_id'] != '-':
+                w = by_start[int(r['start'], 16)]
+                self.assertEqual(w['end'], int(r['end'], 16))
+                raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
+        self.assertEqual((raw_equal, len(current) - raw_equal - len(unmatched), len(unmatched)),
+                         (38, 291, 9))
+        lost = {va for va in original if original[va] != current.get(va)}
+        self.assertEqual(lost, {'0x4548960', '0x454c750', '0x4ca7b90', '0x4cc9db0',
+                                '0x4ce89f0', '0x4d04680'})
+        packet = PACKET.parent / 'RE-001-node115-upper-twins'
+        audit = json.loads((packet / 'rule-h-audit.json').read_bytes())['packets'][packet.name]
+        candidates = json.loads((packet / 'comparison.json').read_bytes())['records']
+        retired = {hex(r['start']): r for r in candidates}
+        for va in lost:
+            self.assertIn(va, audit['retired_starts'])
+            self.assertEqual(original[va], 'node115-upper-twin-' + va[2:])
+            if va in current:
+                self.assertEqual(current[va], 'node115-alt-l1map-library-' + va[2:])
+            twin = retired[va]
+            self.assertEqual(twin['start'] + twin['bytes'], extents[twin['start']])
+            target = self.read(twin['start'], twin['bytes'])
+            self.assertEqual(sha(target), twin['target_body_sha256'])
+            offset = twin['source_offset']
+            body = (packet / 'bodies.bin').read_bytes()[offset:offset + twin['bytes']]
+            self.assertEqual(sha(body), twin['source_body_sha256'])
+            result = byte_progress.compare(body, target, twin['relocations'])
+            self.assertTrue(result['relocation_qualified'])
+            self.assertEqual(result['raw_equal_bytes'], twin['raw_equal_bytes'])
+            # Resolve the actual masked references on both sides. At least
+            # one target must differ for every retired candidate.
+            sites = []
+            for field in twin['relocations']:
+                off = field['offset']
+                ends = []
+                for start in (twin['sibling_start'], twin['start']):
+                    disp, = struct.unpack('<i', self.read(start + off, 4))
+                    ends.append(start + off + disp - field['addend'])
+                sites.append([off, *ends])
+            self.assertEqual(sites, twin['site_values'])
+            self.assertTrue(any(a != b for _, a, b in sites), va)
+        # Restore only the six withdrawn owners in the historical subset.
+        later = {va: uid for va, uid in current.items() if va in original}
+        later.update({va: 'node115-upper-twin-' + va[2:] for va in lost})
+        self.assertEqual(later, original)
         # RE-004 independently identified the reward iterator alongside
         # the seven upper-half twins and the original 54 later placements.
         self.assertEqual({int(k, 16) for k, v in later.items() if v == 'node115-fees-reward-rows-4506370'},
