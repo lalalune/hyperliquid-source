@@ -5,7 +5,7 @@
 //! - `0x3c12800..0x3c12af5` (`state.rs:76..82`): persisted height verification `[S+0x28]`
 //! - `0x3c13520..0x3c13609` (`state.rs:123:37`): loader handoff tag `1` (`0x3c1353b`)
 //! - `0x26a2c80..0x26a326e` (`state.rs:151`): `/dev/null` skip + `.rmp` vs pretty-JSON serialization
-//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): `assertion failed: freeze_height >= self.locus.context.height()`
+//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): periodic state save and link warning
 //! - `0x22ec9b0..0x22ed1ec` (`state.rs:460`): action success status `0x1a2` (`0x22ec9c9`)
 
 use std::fmt;
@@ -13,6 +13,7 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub mod diagnostic;
 pub mod expected;
 pub mod named_checkpoint;
 pub mod read;
@@ -374,7 +375,7 @@ fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
     }
 }
 
-/// Enforces the `l1/src/abci/state.rs:201` invariant (`0x22ed1f0`):
+/// Local freeze-height check. The periodic save FDE at 0x22ed1f0 logs a link instead.
 /// `freeze_height >= current_height`.
 pub fn validate_freeze_height(
     freeze_height: u64,
