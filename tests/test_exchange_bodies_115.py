@@ -28,6 +28,9 @@ class ExchangeBodies(unittest.TestCase):
     def test_validator_action(self):
         self.check("RE-010-node115-exchange-validator-action", [0x54ccef0, 0x54cd440], 2718)
 
+    def test_question_outcome(self):
+        self.check("RE-010-node115-exchange-question-outcome", [0x5554660, 0x5554e80], 4156)
+
 
 if __name__ == "__main__":
     unittest.main()
