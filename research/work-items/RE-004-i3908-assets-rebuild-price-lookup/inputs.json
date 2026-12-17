@@ -1,0 +1,82 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fallback": 63214432,
+  "files": {
+    "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "focused_component_record": {
+    "id": "assets",
+    "name": "Assets and fixed-point quantities",
+    "patterns": [
+      "l1/asset/*",
+      "l1/qtys/*",
+      "l1/perp_meta.rs",
+      "l1/spot_meta.rs",
+      "l1/wire_qty.rs"
+    ],
+    "depends_on": [
+      "foundation"
+    ],
+    "scope": "Price, size, notional and wei arithmetic plus asset metadata",
+    "first_task": "Start with bounded arithmetic helpers: recover width, rounding, scale and overflow branches.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-quantity-preparation",
+      "src/node115-price-core",
+      "src/node115-signed-bound-kernel",
+      "src/node115-spot-decimal",
+      "src/node115-perp-tier-selector",
+      "src/node115-mixed-tuple-threshold",
+      "src/node115-decimal96-conversion",
+      "src/node115-decimal96-normalize",
+      "src/node115-f64-decimal",
+      "src/node115-five-significant-digits",
+      "src/node115-order-band-gates",
+      "src/node115-quantity-change",
+      "src/node115-ring-span",
+      "src/node115-spot-price-band",
+      "src/node115-spot-scalar-conversions",
+      "src/node115-sub256-borrow",
+      "src/node115-u256-decimal-scale",
+      "src/node115-assets",
+      "src/node115-quantity-preparation-adapter",
+      "src/node115-quantity-notification",
+      "src/node115-quantity-source"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "reference_commit": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "existing_search_registry_record": {
+    "id": "node115-foundation-map-search-45547e0",
+    "label": "alloc collection VecDeque::binary_search_by emitted for L1 map (0x45547e0)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 72697824,
+    "end": 72698113,
+    "target_body_sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+    "source": {
+      "path": "research/work-items/RE-001-node115-foundation-map-search/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 25400,
+      "body_sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541"
+    },
+    "source_kind": "sysroot-crate rebuild",
+    "dependency": "rust-alloc",
+    "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 post-ThinLTO FUNC extent",
+    "evidence": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+      "pointer": [
+        "records",
+        65,
+        "relocations"
+      ]
+    }
+  }
+}
