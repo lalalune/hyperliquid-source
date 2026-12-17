@@ -26,7 +26,9 @@ pins={a:bytes.fromhex(b) for a,b in {
     0x4225b9d:"66b89700",0x4225bed:"31d2",0x4225bef:"31c9",0x4225c28:"0f57c0",
     0x4225c2b:"0f11442418",0x4225c3e:"66b8a201",0x2c6bb5c:"48c7042402000000",
     0x2c6bb64:"48c744240800000000",0x2c6bb75:"ff15f5c28703",0x2c6bb8b:"66c7030a01",0x2c77b99:"6641c704240a01",
-    0x3c35145:"e8061efbff",0x3c35284:"66c7009b00"}.items()}
+    0x3c35145:"e8061efbff",0x3c35284:"66c7009b00",
+    # 0x2c77b7e drops a failed self-delegation's record, 0x2c77b83 jumps back to the 0x1a2 write.
+    0x2c77b7e:"e87dd30100",0x2c77b83:"e9c8feffff",0x2c77a50:"6641c70424a201"}.items()}
 def offset(va):
     return va if va < 0x1419300 else va-4096
 
@@ -48,6 +50,7 @@ maximum = 2**64-1
 cases = list(itertools.product(range(128),[0,1,99,100,101,cap-1,cap,maximum],[0,1,2,102]))
 data = run(out/"driver")
 counts = {}
+dropped_count = 0
 for (m,n,pending),line in zip(cases,data.splitlines(),strict=True):
     balance = maximum if m&16 else 101
     requirement = 100 if m&2 else 0
@@ -55,14 +58,18 @@ for (m,n,pending),line in zip(cases,data.splitlines(),strict=True):
     if n or requirement:
         gates += [(m&8,0x2c778d2),(not m&1,0x2c77b99),(n<requirement,0x2c7799b),
                   (n>max(0,balance-pending),0x2c779d1)]
-    gates += [(m&32,0x4225b9d),(n and not m&4,0x3c35284),(True,0x4225c3e)]
+    gates += [(m&32,0x4225b9d),(True,0x4225c3e)]
     status = next(tag(va) for cond,va in gates if cond)
-    inserted = int(status in (0x1a2,0x9b))
-    paid = n if status==0x1a2 else 0
+    # Missing history: 0x3c35284 writes 0x9b inside the delegation, which the owner drops,
+    # so the action status stays 0x1a2 and nothing is delegated.
+    dropped = bool(status == 0x1a2 and n and not m&4)
+    inserted = int(status == 0x1a2)
+    paid = n if status==0x1a2 and not dropped else 0
     active = [paid,0] if inserted else ([6,5] if m&32 else [42,42])
     expected = [status,inserted,inserted,0 if m&64 else inserted,*active,balance-paid,paid,paid,paid]
     assert list(map(int,line.split())) == expected,(m,n,pending,line,expected)
     counts[status] = counts.get(status,0)+1
+    dropped_count += dropped
 target = image[offset(0x4225b80):offset(0x4225c74)]
 bodies = []
 for label in ["first","repeat"]:
@@ -86,6 +93,7 @@ for label in ["first","repeat"]:
             target_size=len(target),target_body_sha256=sha(target),raw_equal=code==target,
             comparison_mode="extent-mismatch"))
 assert [b["source_sha256"] for b in bodies[:1]] == [b["source_sha256"] for b in bodies[1:]]
-report = dict(bodies=bodies,cases=len(cases),counts=counts,output_sha256=sha(data.encode()),controls=len(pins))
+report = dict(bodies=bodies,cases=len(cases),counts=counts,dropped_delegations=dropped_count,
+              output_sha256=sha(data.encode()),controls=len(pins))
 (out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
 print(report)
