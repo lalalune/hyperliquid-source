@@ -1,0 +1,30 @@
+RE-004 #3913 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 5.0.7 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+all 270 [('action-wire', 1), ('assets', 1), ('exchange', 1), ('fees', 227), ('missing', 40)]
+in_closure 32 [('fees', 25), ('missing', 7)]
+uncompared closure ['0x2beafb0', '0x3c15ba0', '0x3c16680', '0x3c193d0', '0x3c1ae50', '0x54c2af0', '0x54c4510']
+in_src_cited 52 [('assets', 1), ('fees', 31), ('missing', 20)]
+in_bracket 22 [('action-wire', 1), ('exchange', 1), ('fees', 2), ('missing', 18)]
+fees outside exact inventory 19
+compact 0x5ab7f60 fde 0xfc7310 target 6adda6a9f1d30896c5a5054d41faa12c2f243b0bc6eaf93bb45abc3f3ca59f7f
+two builds 0422d1082c4ebcf626414f636fabb2bc981beb4e88893bec57988dfa143897ab PLT32 [(84, 'accumulate_compact'), (221, 'accumulate_compact'), (261, 'users_compact'), (335, 'accumulate_compact')]
+node115-fees-accumulate-compact-561dba0 list 0x7c8 0x7d0
+node115-fees-user-slice-volume-543e100 list 0x7c8 0x7d0
+instructions 104 branches [(29, 91), (43, 91), (98, 348), (137, 244), (161, 234), (232, 192), (247, 265), (268, 348), (282, 348), (346, 304)] raw differences [84, 85, 86, 87, 221, 222, 223, 224, 261, 262, 263, 264, 335, 336, 337, 338]
+raw 347 /363 outside relocations 347/347 resolved 363/363
+caller 0x5342e30 0x5342fc3 e8984f7700 -> 0x5ab7f60
+caller 0x55cf5d0 0x55cf73d e81e884e00 -> 0x5ab7f60
+caller 0x560c770 0x560d0bb e8a0ae4a00 -> 0x5ab7f60
+caller 0x560eb10 0x560f1f8 e8638d4a00 -> 0x5ab7f60
+rejected 4 sibling redirects and changed leading tag
+extended 0x5ab80d0 fde 0xfc735c target 218cbaa8637fa16789c8d431a1ada287d1490f669589a3be71905c4111a1b73b
+two builds 0422d1082c4ebcf626414f636fabb2bc981beb4e88893bec57988dfa143897ab PLT32 [(84, 'accumulate_extended'), (221, 'accumulate_extended'), (261, 'users_extended'), (335, 'accumulate_extended')]
+node115-fees-accumulate-extended-56195a0 list 0x1338 0x1340
+node115-fees-user-slice-volume-543dc50 list 0x1338 0x1340
+instructions 104 branches [(29, 91), (43, 91), (98, 348), (137, 244), (161, 234), (232, 192), (247, 265), (268, 348), (282, 348), (346, 304)] raw differences [84, 85, 86, 87, 221, 222, 223, 224, 261, 262, 263, 264, 335, 336, 337, 338]
+raw 347 /363 outside relocations 347/347 resolved 363/363
+caller 0x5343700 0x5343898 e833487700 -> 0x5ab80d0
+caller 0x55cfa30 0x55cfb9d e82e854e00 -> 0x5ab80d0
+caller 0x560b9f0 0x560c33b e890bd4a00 -> 0x5ab80d0
+caller 0x560dd90 0x560e478 e8539c4a00 -> 0x5ab80d0
+rejected 4 sibling redirects and changed leading tag
