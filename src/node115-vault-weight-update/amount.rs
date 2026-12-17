@@ -15,9 +15,13 @@ fn search<const N: usize>(ring: &VecDeque<(u64, [u64; N])>, key: &u64) -> Result
 
 impl<const N: usize> AmountStore<N> {
     fn zero(&self) -> Option<&[u64; N]> {
+        self.entry(0)
+    }
+
+    fn entry(&self, key: u64) -> Option<&[u64; N]> {
         match self {
-            Self::Tree(tree) => tree.get(&0),
-            Self::Ring(ring) => ring.get(search(ring, &0).ok()?).map(|entry| &entry.1),
+            Self::Tree(tree) => tree.get(&key),
+            Self::Ring(ring) => ring.get(search(ring, &key).ok()?).map(|entry| &entry.1),
         }
     }
 }
@@ -29,7 +33,38 @@ impl AmountStore<3> {
     }
 }
 
+/// Error byte on the returning paths of 0x3694920.
+#[derive(Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum ExtraError {
+    Overflow = 3,
+    MissingFactor = 9,
+}
+
 impl AmountStore<4> {
+    /// The weight caller passes key 0 and round_up=false. The factor store
+    /// starts at +0x58 in the third address index, outside the user row.
+    pub fn convert(
+        &self,
+        factors: &AmountStore<22>,
+        key: u64,
+        round_up: bool,
+    ) -> Result<u64, ExtraError> {
+        let factor = factors.entry(key).ok_or(ExtraError::MissingFactor)?;
+        let Some(row) = self.entry(key) else {
+            return Ok(0);
+        };
+        let lane = usize::from(!round_up);
+        let product = u128::from(row[1 + 2 * lane]) * u128::from(factor[11 + 4 * lane]);
+        const SCALE: u128 = 100_000_000_000_000;
+        let amount = if round_up {
+            product.div_ceil(SCALE)
+        } else {
+            product / SCALE
+        };
+        u64::try_from(amount).map_err(|_| ExtraError::Overflow)
+    }
+
     /// Third address lookup. Invoke the extra conversion only on a zero-key hit.
     pub fn extra(&self, convert: impl FnOnce(&Self) -> (u8, u64)) -> u64 {
         if self.zero().is_none() {
