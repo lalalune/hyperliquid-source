@@ -19,7 +19,8 @@ pub enum InvalidView {
 
 /// Searches a sorted logical view of a circular buffer for an epoch.
 ///
-/// On a hit, the first equal logical index is returned. On a miss, the index
+/// A wrapped equal key in physical slot zero wins. Otherwise the last
+/// equal logical index is returned on a hit. On a miss, the index
 /// before which the epoch belongs is returned. This matches the target
 /// routine's `al`/`rdx` result semantics: `Found` corresponds to `al = 0`,
 /// while `Missing` corresponds to `al = 1`; both carry the logical index.
@@ -53,19 +54,30 @@ pub fn search(
         }
     }
 
+    // The wrapped pivot has a dedicated equality return at 0x4551852.
+    let split = capacity - head;
+    if live > split && physical[0] == target {
+        return Ok(Search::Found {
+            logical_index: split,
+        });
+    }
+
+    // Outside that shortcut, equality retains the higher probe in both spans.
     let mut low = 0;
     let mut high = live;
     while low < high {
         let middle = low + (high - low) / 2;
-        if logical(middle) < target {
+        if logical(middle) <= target {
             low = middle + 1;
         } else {
             high = middle;
         }
     }
 
-    if low < live && logical(low) == target {
-        Ok(Search::Found { logical_index: low })
+    if low > 0 && logical(low - 1) == target {
+        Ok(Search::Found {
+            logical_index: low - 1,
+        })
     } else {
         Ok(Search::Missing {
             insertion_index: low,
@@ -129,6 +141,16 @@ mod tests {
             search(&ring, 3, 3, 31),
             Ok(Search::Missing { insertion_index: 3 })
         );
+    }
+
+    #[test]
+    fn duplicate_epochs_respect_the_physical_split() {
+        let hit = |logical_index| Ok(Search::Found { logical_index });
+        assert_eq!(search(&[5, 5, 5], 0, 3, 5), hit(2));
+        assert_eq!(search(&[5, 5, 5], 2, 3, 5), hit(1));
+        assert_eq!(search(&[5, 8, 8, 4], 3, 4, 8), hit(3));
+        assert_eq!(search(&[9, 4, 4, 5], 1, 4, 4), hit(1));
+        assert_eq!(search(&[4, 4, 4], 1, 2, 4), hit(1));
     }
 
     #[test]
