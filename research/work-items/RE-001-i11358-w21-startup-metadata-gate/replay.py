@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from fde_extents import fde_extents
 from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
-BASE = 'c47c00bdeafc8d52b1e40bdb9647ce920d28e067'
+BASE = '1adeb7f9141e8f00ffc700769619bc631a1c700f'
 REFERENCE = '18f4691b7180dcc962889c0f3e962ed9080127b3'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 

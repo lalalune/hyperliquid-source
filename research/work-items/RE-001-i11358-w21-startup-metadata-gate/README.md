@@ -2,7 +2,7 @@
 
 Component: node-runtime / ABCI startup. Worker 21. Target: Linux x86-64 node
 #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Source base `c47c00bdeafc8d52b1e40bdb9647ce920d28e067`; final fetched reference
+Source base `1adeb7f9141e8f00ffc700769619bc631a1c700f`; final fetched reference
 `18f4691b7180dcc962889c0f3e962ed9080127b3`. The final comparison records the
 unchanged main.rs and cli.rs, unchanged engine startup prefix, and unchanged
 version-equality leaf. Main added a directly relevant startup helper while this
@@ -157,3 +157,5 @@ caller's observed nonzero branch, not arbitrary malformed native return values.
 Next bounded task: close the metadata decoder's chain-specific schema and
 then integrate the latest gate between completed state restoration and the real
 engine constructor. Production startup and container acceptance remain open.
+
+The original worker checkout c47c00bdeafc8d52b1e40bdb9647ce920d28e067 and the public baseline 1adeb7f9141e8f00ffc700769619bc631a1c700f have identical Git trees under `src/`. The replay uses the public baseline so that a fresh clone can recover the same source inputs.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline dex-registry field-writer unwind replay; MIT; never executes target."""
-import copy, hashlib, importlib.util, json, os, struct, subprocess, sys, tempfile
+import contextlib, shutil, copy, hashlib, importlib.util, json, os, struct, subprocess, sys, tempfile
 from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -16,8 +16,8 @@ STARTS = [0x2ce6f90, 0x44f8ed0, 0x56746c0, 0x2cea920, 0x44fbf10, 0x2ce96a0, 0x44
 def sha(x): return hashlib.sha256(x).hexdigest()
 def run(cmd, cwd=ROOT):
     subprocess.run(list(map(str,cmd)), cwd=cwd, check=True, env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_NET_OFFLINE='true'))
-def build(out):
-    run(['cargo','+1.95.0','build','--release','--offline','--locked','-j2','--manifest-path','src/dex-registry/Cargo.toml','--target-dir',out])
+def build(out, source):
+    run(['cargo','+1.95.0','build','--release','--offline','--locked','-j2','--manifest-path','src/dex-registry/Cargo.toml','--target-dir',out], source)
     cmd=['rustc','+1.95.0','--edition=2021','-O','-C','overflow-checks=yes','-C','relocation-model=pie','-C','codegen-units=16','--extern',f'dex_registry={out}/release/libdex_registry.rlib','-L',f'dependency={out}/release/deps']
     result={}
     for unit,names in [('field',['field','limit']),('caps',['asset'])]:
@@ -73,7 +73,7 @@ def controls(row,body,target,rels,start):
         else: raise AssertionError('missed body/reference corruption')
     return count
 
-def execute():
+def execute(source):
     tgt=u.Target((ROOT/u.TARGET_REL).read_bytes())
     rows=[]
     registry=json.loads((ROOT/'research/byte-windows.json').read_text())
@@ -83,7 +83,7 @@ def execute():
     def number(x): return int(x,0) if isinstance(x,str) else x
     registered={number(w['start']):w for w in windows if w['component']=='dex-registry'}
     with tempfile.TemporaryDirectory(prefix='.build-',dir=HERE) as tmp:
-        built=build(Path(tmp)/'one')
+        built=build(Path(tmp)/'one',source)
         for start in STARTS:
             name,size,refs=b.SPEC[start]
             obj,idx,symbol,body,rels,objname=built[name]
@@ -115,12 +115,29 @@ def execute():
             row['negative_controls_rejected']=controls(row,body,target,rels,start)
             rows.append(row)
     return dict(target_sha256=u.TARGET_SHA256,rows=rows,summary=dict(windows=len(rows),code_bytes=sum(r['target_range'] for r in rows),fde_bytes=sum(len(bytes.fromhex(r['target_fde_raw'])) for r in rows),cfa_program_bytes=sum(len(bytes.fromhex(r['target_program'])) for r in rows),raw_equal_fdes=sum(r['fde_raw_equal'] for r in rows),normalized_equal_fdes=sum(r['fde_normalization']['equal'] for r in rows),negative_controls_rejected=sum(r['negative_controls_rejected'] for r in rows)))
+@contextlib.contextmanager
+def pinned_source():
+    # Cargo hashes the path of path dependencies into symbol names.
+    # Refuse to reuse or overwrite any existing directory.
+    source = Path('/tmp/node115-w37-1adeb7f9141e8f00')
+    source.mkdir(mode=0o700)
+    try:
+        yield source
+    finally:
+        shutil.rmtree(source)
+
 if __name__=='__main__':
     pins=HERE/'inputs.json'
-    if pins.exists():
+    baseline = '1adeb7f9141e8f00ffc700769619bc631a1c700f'
+    with pinned_source() as source:
+        with subprocess.Popen(['git','archive',baseline,'src'],cwd=ROOT,stdout=subprocess.PIPE) as git:
+            subprocess.run(['tar','-xf','-','-C',source],stdin=git.stdout,check=True)
+            if git.wait():
+                raise RuntimeError('cannot archive pinned Rust sources')
         for path,digest in json.loads(pins.read_text()).items():
-            assert sha((ROOT/path).read_bytes())==digest, 'changed input '+path
-    result=execute()
+            base = source if path.startswith('src/') else ROOT
+            assert sha((base/path).read_bytes())==digest, 'changed input '+path
+        result=execute(source)
     path=HERE/'measurements.json'
     if '--write' in sys.argv: path.write_text(json.dumps(result,indent=2)+'\n')
     else: assert json.loads(path.read_text())==result

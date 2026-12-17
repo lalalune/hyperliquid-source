@@ -53,7 +53,7 @@ def main():
                  ROOT/'src/bridge/src/tracker_field.rs', ROOT/'tools/fde_extents.py',
                  ROOT/'tools/elf_index.py', ROOT/'tools/byte_progress.py']]
     replay.require(not command(['git','diff','--name-only',REF,replay.BASE,'--',*relevant]), 'selected source/comparator drift')
-    result = dict(base_commit='b4f7409f014ac9fce9d13546c8becc295fb5b4ca', fetched_main_commit=REF,
+    result = dict(base_commit='ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf', fetched_main_commit=REF,
                   main_source_tree=command(['git','rev-parse',REF+':src']),
                   source_archive_command=['git','archive',REF,'src'],
                   source_archive_sha256=hashlib.sha256(archive).hexdigest(),

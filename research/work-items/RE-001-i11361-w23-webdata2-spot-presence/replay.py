@@ -90,10 +90,10 @@ def static_measure():
         # Concise raw evidence: all three record bodies, wrappers, selected helper instructions.
         for r in rows:
             if start in WRAPPERS + [0x2f13180,0x2f0eb30,0x2f0e770] or r.address in CHECKS:
-                raw.append(f'{r.address:#x} {r.bytes.hex():<30} {r.mnemonic} {r.op_str}')
+                raw.append(f'{r.address:#x} {r.bytes.hex():<30} {r.mnemonic} {r.op_str}'.rstrip())
     anchors = {}
     for pc, expected in CHECKS.items():
-        r = decoded[pc]; require((r.mnemonic,r.op_str)==expected, f'instruction {pc:x}: {r.mnemonic} {r.op_str}')
+        r = decoded[pc]; require((r.mnemonic,r.op_str)==expected, f'instruction {pc:x}: {r.mnemonic} {r.op_str}'.rstrip())
         anchors[hex(pc)] = {'bytes':r.bytes.hex(),'instruction':r.mnemonic+' '+r.op_str}
     def direct_fields(start):
         rows = rows_by_start[start]; fields=[]

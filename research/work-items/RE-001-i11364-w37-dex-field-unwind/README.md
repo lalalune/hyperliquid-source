@@ -87,3 +87,7 @@ linking, original source spelling and full-component identity. Existing ABI
 projections remain projections. No new body reconstruction or whole-node
 correctness is claimed. The next bounded question is exception-table comparison
 for still-uncompared DEX collectors with landing pads.
+
+Replay needs Git history containing `1adeb7f9141e8f00ffc700769619bc631a1c700f`. The source snapshot is extracted into a fresh directory and checked against the original input hashes before compilation. The current DEX registry and date-time codec have advanced independently. The live placement registry is still checked.
+
+The Cargo dependency build uses a fixed exclusive temporary source directory to reproduce Rust symbol suffixes and full-object hashes. Two builds under randomly named source roots produced different hashes and suffixes. The eight body comparisons and frame bytes were unchanged. Run only one copy of this replay at once.

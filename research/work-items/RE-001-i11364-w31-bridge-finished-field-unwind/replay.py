@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PRIOR = HERE.parent / 'RE-011-node115-bridge-identity-batch-12'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-BASE = 'b4f7409f014ac9fce9d13546c8becc295fb5b4ca'
+BASE = 'ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf'
 STARTS = [0x293ece0, 0x44f7d10, 0x5b684f0]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elftools.elf.elffile import ELFFile

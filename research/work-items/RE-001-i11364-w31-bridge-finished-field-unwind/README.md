@@ -6,7 +6,7 @@ serializer. All edits are confined to this new packet. No gate is advanced.
 
 Target: Linux x86-64 node **#115**, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Source checkout base: `b4f7409f014ac9fce9d13546c8becc295fb5b4ca`.
+Source checkout base: `ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf`.
 See `audit.json` for the fetched main revision, source-input comparison and
 prior address-reference search. All 385 build/comparator input files are
 SHA-256-bound in `measurements.json`. Two dependency inputs changed on fetched
@@ -110,3 +110,5 @@ coordinator. This packet does not interpret inventory or literal-analysis
 outputs and does not request a progress update. The next useful bridge question
 is comparison of a matched owning serializer whose FDE carries an LSDA, including
 its landing pads and action/type entries.
+
+The original worker checkout b4f7409f014ac9fce9d13546c8becc295fb5b4ca and the public baseline ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf have identical Git trees under `src/`. The replay uses the public baseline so that a fresh clone can recover the same source inputs.
