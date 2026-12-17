@@ -166,13 +166,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 39,440,819/83,719,936 | 47.11043% |
-| Target .text bytes raw-equal | 38,450,100/83,719,936 | 45.92705% |
-| Target .text bytes relocation-qualified | 39,303,949/83,719,936 | 46.94694% |
-| Whole-ELF bytes compared | 39,440,819/105,896,032 | 37.24485% |
-| Whole-ELF bytes raw-equal | 38,450,100/105,896,032 | 36.30929% |
-| First-party .text bytes compared | 6,573,100/83,719,936 | 7.85130% |
-| Indexed unwind starts with a comparison window at the same address | 95,586/135,313 | 70.64066% |
+| Target .text bytes compared | 39,441,003/83,719,936 | 47.11065% |
+| Target .text bytes raw-equal | 38,450,273/83,719,936 | 45.92726% |
+| Target .text bytes relocation-qualified | 39,304,133/83,719,936 | 46.94716% |
+| Whole-ELF bytes compared | 39,441,003/105,896,032 | 37.24502% |
+| Whole-ELF bytes raw-equal | 38,450,273/105,896,032 | 36.30946% |
+| First-party .text bytes compared | 6,570,145/83,719,936 | 7.84777% |
+| Indexed unwind starts with a comparison window at the same address | 95,595/135,313 | 70.64731% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 344/344 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,513/7,630 | 98.47% |
@@ -205,7 +205,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | Node #115 | 3/4 | 75% | 215,444 | 275 |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | Node #115 | 3/4 | 75% | 112,995 | 423 |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 138,581 | 493 |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | Node #115 | 3/4 | 75% | 141,558 | 621 |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | Node #115 | 3/4 | 75% | 138,603 | 618 |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | Node #115 | 3/4 | 75% | 121,045 | 415 |
 | [Fees and volume](docs/COMPONENTS.md#fees) | Node #115 | 3/4 | 75% | 50,211 | 172 |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | Node #115 | 3/4 | 75% | 65,479 | 181 |
@@ -231,17 +231,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 47.11043% | 38,450,100/39,440,819 (97.49%) | 66,983/95,599 (70.07%) | 95,129/95,599 (99.51%) |
+| **Node #115 total** | 47.11065% | 38,450,273/39,441,003 (97.49%) | 66,983/95,608 (70.06%) | 95,138/95,608 (99.51%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| rust-alloc | 6.43757% | 5,314,855/5,389,527 (98.61%) | 5,447/8,300 (65.63%) | 8,213/8,300 (98.95%) |
-| rust-core | 6.58226% | 5,425,346/5,510,664 (98.45%) | 9,179/13,793 (66.55%) | 13,707/13,793 (99.38%) |
+| rust-alloc | 6.43951% | 5,316,401/5,391,157 (98.61%) | 5,447/8,303 (65.60%) | 8,216/8,303 (98.95%) |
+| rust-core | 6.58276% | 5,425,742/5,511,084 (98.45%) | 9,179/13,795 (66.54%) | 13,709/13,795 (99.38%) |
 | rust-std | 0.57198% | 463,170/478,865 (96.72%) | 586/1,144 (51.22%) | 1,137/1,144 (99.39%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 17.14076% | 13,923,004/14,350,234 (97.02%) | 36,119/47,569 (75.93%) | 47,281/47,569 (99.39%) |
+| vendored-crates | 17.14206% | 13,923,930/14,351,323 (97.02%) | 36,119/47,576 (75.92%) | 47,288/47,576 (99.39%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **39,440,819/83,719,936 .text bytes (47.11043%)**.
+Compared code: **39,441,003/83,719,936 .text bytes (47.11065%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).

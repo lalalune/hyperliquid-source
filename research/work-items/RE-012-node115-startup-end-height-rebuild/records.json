@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "issue": 3927,
+ "status": "partial",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "function": "scan",
+   "start": 93696416,
+   "end": 93697298,
+   "target_bytes": 882,
+   "model_bytes": 866,
+   "target_body_sha256": "3ef0feca819ea148bef5ec5bbd563d78c83d24c31c583714f954529e9edf1eba",
+   "model_body_sha256": "afbb28c0aeec95484b074f44060a2d6ed9140fb23f952eb5ed4ea6e1ac3cd586",
+   "target_instructions": 212,
+   "model_instructions": 209,
+   "aligned_equal_instructions": 193,
+   "resolved_operands": 22,
+   "byte_match": false,
+   "residual": [
+    {
+     "model": [],
+     "target": [
+      "mov rsi, qword ptr [rsp + 0x28]"
+     ]
+    },
+    {
+     "model": [
+      "jmp T"
+     ],
+     "target": [
+      "test rsi, rsi",
+      "je T",
+      "mov rdi, rbx",
+      "xor edx, edx",
+      "call qword ptr [rip + X]",
+      "mov rax, r15",
+      "mov rdx, r14",
+      "add rsp, 0xa0",
+      "pop rbx",
+      "pop r12",
+      "pop r13",
+      "pop r14",
+      "pop r15",
+      "ret"
+     ]
+    },
+    {
+     "model": [
+      "nop word ptr cs:[rax + rax]"
+     ],
+     "target": [
+      "nop dword ptr [rax]"
+     ]
+    },
+    {
+     "model": [
+      "je T",
+      "mov rdi, rbx",
+      "xor edx, edx",
+      "call qword ptr [rip + X]",
+      "mov rax, r15",
+      "mov rdx, r14",
+      "add rsp, 0xa0",
+      "pop rbx",
+      "pop r12",
+      "pop r13",
+      "pop r14",
+      "pop r15",
+      "ret"
+     ],
+     "target": [
+      "jne T",
+      "jmp T"
+     ]
+    },
+    {
+     "model": [
+      "nop dword ptr [rax]"
+     ],
+     "target": [
+      "nop word ptr cs:[rax + rax]"
+     ]
+    }
+   ]
+  },
+  {
+   "function": "directory",
+   "start": 93697312,
+   "end": 93699130,
+   "target_bytes": 1818,
+   "model_bytes": 1807,
+   "target_body_sha256": "d298bb67edfe512bd9ae945244d879f4f9e3315c5987d7bf574e80461bd10be1",
+   "model_body_sha256": "8a5f426b6b089097498896a831665ba002021678ebca609a36a4a1a8b8841e8d",
+   "target_instructions": 415,
+   "model_instructions": 415,
+   "aligned_equal_instructions": 407,
+   "resolved_operands": 40,
+   "byte_match": false,
+   "residual": [
+    {
+     "model": [
+      "mov rcx, r15",
+      "mov rsi, r14"
+     ],
+     "target": []
+    },
+    {
+     "model": [
+      "cmp byte ptr [rsp + 8], 0"
+     ],
+     "target": [
+      "cmp dword ptr [rsp + 8], 1",
+      "jne T"
+     ]
+    },
+    {
+     "model": [
+      "jne T",
+      "mov rcx, qword ptr [rsp + 0x18]",
+      "mov rsi, qword ptr [rsp + 0x10]"
+     ],
+     "target": []
+    },
+    {
+     "model": [
+      "jmp T",
+      "xor eax, eax"
+     ],
+     "target": []
+    },
+    {
+     "model": [],
+     "target": [
+      "jmp T",
+      "mov rsi, qword ptr [rsp + 0x10]",
+      "mov rcx, qword ptr [rsp + 0x18]",
+      "test rcx, rcx",
+      "jne T",
+      "xor eax, eax"
+     ]
+    }
+   ]
+  }
+ ],
+ "controls_rejected": 5
+}
