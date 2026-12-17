@@ -495,3 +495,44 @@ pub fn fill_route<'a>(
         current: (both || current_only != 0).then(|| user(selected)),
     }))
 }
+
+/// Lookup of the word under the user's +0xa0 map in the fill caller.
+/// Stops describe interrupted calls, not a target Result ABI.
+pub trait FillLedger {
+    type Stop;
+    fn fill_word(&mut self, user: &[u8; 20], key: u64) -> Result<&mut u64, Self::Stop>;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum FillFailure<T> {
+    Ledger(T),
+    Clone(CloneFailure),
+}
+
+impl FillRoute<'_> {
+    /// Apply the saved credit at stack +0x10, including zero. A returning
+    /// overflow hook precedes saturation. A later stop retains prior writes.
+    /// Assumes lookup and hook calls leave the input side unchanged.
+    pub fn credit_then_distribute<L: FillLedger>(
+        self,
+        ledger: &mut L,
+        credit: u64,
+        mut overflow: impl FnMut(&[u8; 20], u64) -> Result<(), L::Stop>,
+        allocate: impl FnOnce(u64) -> u64,
+        copy_rows: impl FnOnce(u64, u64, u64),
+    ) -> Result<Option<FillDistribution>, FillFailure<L::Stop>> {
+        for user in [self.peer, self.current].into_iter().flatten() {
+            let word = ledger
+                .fill_word(user, self.key)
+                .map_err(FillFailure::Ledger)?;
+            *word = match word.checked_add(credit) {
+                Some(value) => value,
+                None => {
+                    overflow(user, *word).map_err(FillFailure::Ledger)?;
+                    u64::MAX
+                }
+            };
+        }
+        fill_distribution(self.side, allocate, copy_rows).map_err(FillFailure::Clone)
+    }
+}
