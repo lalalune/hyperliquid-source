@@ -188,3 +188,16 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool native field not refused")
+
+
+def test_scan_cycle_not_returning_to_root_raises():
+    nodes = {
+        "root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+        "n1": {"next": "n2", "a": 5, "b": 9, "flag": 0},
+        "n2": {"next": "n1", "a": 4, "b": 4, "flag": 0},
+    }
+    try:
+        scan_list(nodes, "root")
+    except ValueError:
+        return
+    raise AssertionError("cyclic scan chain did not raise")
