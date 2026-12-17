@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,340,989 | 3,124 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,341,749 | 3,128 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,320 | 548 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,223,663/83,719,936 bytes (65.96238%). Raw-equal positions: 53,196,745/83,719,936 (63.54131%). Whole ELF reproduced: no.
+Compared .text: 55,224,423/83,719,936 bytes (65.96329%). Raw-equal positions: 53,197,457/83,719,936 (63.54216%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,768 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,772 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96481,6 +96481,10 @@ Of 135,313 node #115 unwind-index entries, 111,768 start at the address of a com
 | [action-wire tagged TwapOrderAction MessagePack serializer (0x3c20f20)](../research/work-items/RE-005-node115-wire-low-twap/records.json) | `0x3c20f20..0x3c213bb` | first-party clean-room rebuild | 1,056/1,179 (89.57%) |
 | [action-wire HIP-3 backstop liquidator mode enum visitor (0x2b959b0)](../research/work-items/RE-005-node115-wire-low-backstop/records.json) | `0x2b959b0..0x2b95af6` | first-party clean-room rebuild | 303/326 (92.94%) |
 | [action-wire HIP-3 backstop liquidator mode enum visitor (0x2b95cd0)](../research/work-items/RE-005-node115-wire-low-backstop/records.json) | `0x2b95cd0..0x2b95ebf` | first-party clean-room rebuild | 461/495 (93.13%) |
+| [action-wire HIP-3 star proxy operation drop (0x21da710)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x21da710..0x21da7ce` | first-party clean-room rebuild | 178/190 (93.68%) |
+| [action-wire HIP-3 star proxy operation drop (0x2c9f730)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x2c9f730..0x2c9f7ee` | first-party clean-room rebuild | 178/190 (93.68%) |
+| [action-wire HIP-3 star proxy operation drop (0x36ded40)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x36ded40..0x36dedfe` | first-party clean-room rebuild | 178/190 (93.68%) |
+| [action-wire HIP-3 star proxy operation drop (0x3b63e90)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x3b63e90..0x3b63f4e` | first-party clean-room rebuild | 178/190 (93.68%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
