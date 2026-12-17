@@ -26,6 +26,15 @@ class Enum3SizeEncode115(unittest.TestCase):
         rows = [w for w in reg["windows"]
                 if w.get("target") == "node115" and w["start"] < 0x2e375a0 and 0x2e374e0 < w["end"]]
         self.assertEqual([w["id"] for w in rows], ["node115-fp-re005-enum3-size-encode-2e374e0"])
+        self.assertIn("-Zinline-mir-hint-threshold=0", rows[0].get("toolchain_condition", ""))
+
+    @unittest.skipUnless(TARGET.exists(), "target binary not present")
+    def test_data_destinations(self):
+        out = subprocess.run([sys.executable, str(PACKET / "data_destinations.py")],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertIn("z_forks/bincode-fork/src/enc/write.rs:78:9", out)
+        self.assertIn("GOT 0x64df520: RELATIVE -> 0x1681da0", out)
+        self.assertIn("node115-std-1681da0", out)
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_check(self):

@@ -1026,30 +1026,29 @@ fn partial_fill_after_saturation_replaces_the_old_size() {
     }
 }
 
+#[derive(Default)]
+struct BuilderQuotes(std::cell::RefCell<Vec<Option<OrderBuilder>>>);
+impl BookRiskOracle for BuilderQuotes {
+    fn signed_position(&self, _: &[u8; 20]) -> Szi {
+        Szi::ZERO
+    }
+    fn max_trade_sz(
+        &self,
+        _: &[u8; 20],
+        _: Side,
+        _: Px,
+        requested: Sz,
+        builder: Option<&OrderBuilder>,
+    ) -> Sz {
+        self.0.borrow_mut().push(builder.cloned());
+        requested
+    }
+}
+
 #[test]
 fn maker_and_taker_quote_their_own_builder_across_a_crossing_remainder() {
-    use std::cell::RefCell;
-    #[derive(Default)]
-    struct Quotes(RefCell<Vec<Option<OrderBuilder>>>);
-    impl BookRiskOracle for Quotes {
-        fn signed_position(&self, _: &[u8; 20]) -> Szi {
-            Szi::ZERO
-        }
-        fn max_trade_sz(
-            &self,
-            _: &[u8; 20],
-            _: Side,
-            _: Px,
-            requested: Sz,
-            builder: Option<&OrderBuilder>,
-        ) -> Sz {
-            self.0.borrow_mut().push(builder.cloned());
-            requested
-        }
-    }
-
     let mut book = Book::new();
-    let mut quotes = Quotes::default();
+    let mut quotes = BuilderQuotes::default();
     let mut sink = NoopOverflowSink;
     let zero = Some(OrderBuilder { recipient: user(7), fee: 0, shares: vec![] });
     let split = Some(OrderBuilder { recipient: user(8), fee: 13, shares: vec![(user(9), 500)] });
@@ -1067,4 +1066,59 @@ fn maker_and_taker_quote_their_own_builder_across_a_crossing_remainder() {
     book.insert_order(last, &mut quotes, &mut sink).unwrap();
     assert_eq!(quotes.0.take(), [split, None]);
     assert!(book.get_order(2).is_none());
+}
+
+#[test]
+fn modify_keeps_builder_for_both_roles_and_clears_priority() {
+    let zero = OrderBuilder { recipient: user(7), fee: 0, shares: vec![] };
+    let split = OrderBuilder {
+        recipient: user(8),
+        fee: 13,
+        shares: vec![(user(9), 500), (user(10), 750)],
+    };
+    for terms in [None, Some(zero), Some(split)] {
+        for cross in [false, true] {
+            let mut book = Book::new();
+            let mut risk = BuilderQuotes::default();
+            let mut sink = NoopOverflowSink;
+            let mut old = order_req(1, user(1), Side::Bid, 90, 4, Tif::Alo, false);
+            old.builder = terms.clone();
+            book.append_resting(&old, old.sz, Some(7), &mut sink).unwrap();
+            assert_eq!(book.order_priority(1), Some(7));
+            if cross {
+                let ask = order_req(2, user(2), Side::Ask, 100, 1, Tif::Gtc, false);
+                book.insert_order(ask, &mut risk, &mut sink).unwrap();
+            }
+
+            let request = ModifyOrderRequest {
+                old_oid: 1,
+                new_oid: 3,
+                user: old.user,
+                new_side: old.side,
+                new_limit_px: Px(100),
+                new_sz: Sz(3),
+                new_tif: if cross { Tif::Gtc } else { Tif::Alo },
+                new_reduce_only: false,
+                timestamp: 30,
+                new_cloid: None,
+            };
+            let (removed, _) = book.modify_order(request, &mut risk, &mut sink).unwrap();
+            assert_eq!(removed.builder, terms);
+            assert!(book.get_order(1).is_none());
+            if cross {
+                assert_eq!(risk.0.take(), [None, terms.clone()]);
+            } else {
+                assert!(risk.0.take().is_empty());
+            }
+            let row = book.get_order(3).unwrap();
+            assert_eq!(row.builder, terms);
+            assert_eq!(row.sz, Sz(if cross { 2 } else { 3 }));
+            assert_eq!(book.order_priority(3), None);
+
+            let take = order_req(4, user(3), Side::Ask, 100, 1, Tif::Ioc, false);
+            book.insert_order(take, &mut risk, &mut sink).unwrap();
+            assert_eq!(risk.0.take(), [terms.clone(), None]);
+            assert_eq!(book.get_order(3).unwrap().builder, terms);
+        }
+    }
 }

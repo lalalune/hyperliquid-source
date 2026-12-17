@@ -5,7 +5,10 @@
 //! target bytes, and the cache's startup state to the construction that
 //! `research/work-items/RE-012-node115-vault-summaries-cache-writers/verify.py` derives.
 use std::collections::BTreeSet;
+use std::net::{IpAddr, Ipv4Addr};
 
+use global_constants::ChainName;
+use info_api::handler::{InfoApiServer, InfoStateSnapshot, VaultSnapshot};
 use info_api::request::InfoRequestKind;
 use info_api::response::vault_summaries::{
     creation_cutoff, select_vault_summaries, write_vault_summaries, VaultRelationship,
@@ -278,4 +281,73 @@ fn startup_build_is_served_until_the_vault_count_changes() {
     assert_eq!(cache.get(None, 0), [rebuilt.clone(), rebuilt]);
     // A cache that started empty would have rebuilt on that first request.
     assert!(VaultSummaryCache::from_startup_build(Vec::new()).refresh(1, Vec::new));
+}
+
+fn vault(i: u8, equity: i64) -> VaultSnapshot {
+    VaultSnapshot {
+        name: format!("v{i}"),
+        vault_address: [0xa0 + i; 20],
+        leader: [0x01; 20],
+        is_closed: false,
+        relationship: VaultRelationship::Normal,
+        create_time_millis: 7,
+        equity,
+    }
+}
+
+// The record the cache builder makes from `vault(i, equity)`.
+fn built(i: u8, equity: i64) -> VaultSummary {
+    let v = vault(i, equity);
+    let source = VaultSummarySource {
+        name: &v.name,
+        vault_address: v.vault_address,
+        leader: v.leader,
+        is_closed: v.is_closed,
+        relationship: &v.relationship,
+        create_time_millis: v.create_time_millis,
+    };
+    VaultSummary::from_source(&source, equity)
+}
+
+fn post_vault_summaries(api: &mut InfoApiServer) -> String {
+    let local = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let response = api.handle_post(local, br#"{"type":"vaultSummaries"}"#, 0.0);
+    assert_eq!(response.status, 200, "{}", response.body);
+    response.body
+}
+
+#[test]
+fn request_serves_the_startup_build_while_the_vault_count_is_unchanged() {
+    // 0x29694b4 `cmp rax, r12; je 0x2969615`: rax is the cached record count and r12 the
+    // num_vaults result, so an equal count skips compute and update.
+    for entry in [
+        r#""compare": "cmp rax, r12","#,
+        r#""count_register_from_num_vaults_ready": "mov r12, rdx","#,
+        r#""equal_target": "0x2969615","#,
+    ] {
+        assert_eq!(CACHE_READ.matches(entry).count(), 1, "{entry}");
+    }
+    // Startup built two records while each vault's equity was 2.5e6 (tvl 2.5). The same two
+    // vaults now hold 7e6.
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 0);
+    snap.vault_cache =
+        VaultSummaryCache::from_startup_build(vec![built(0, 2_500_000), built(1, 2_500_000)]);
+    snap.vaults = Some(vec![vault(0, 7_000_000), vault(1, 7_000_000)]);
+    let mut api = InfoApiServer::new(snap);
+    let startup = render(&[built(0, 2_500_000), built(1, 2_500_000)]);
+    assert_eq!(startup.matches(r#""tvl":"2.5""#).count(), 2);
+    assert_eq!(post_vault_summaries(&mut api), startup);
+    assert_eq!(post_vault_summaries(&mut api), startup);
+    // A third vault changes the count: the request rebuilds from the current equity.
+    api.snapshot.vaults.as_mut().unwrap().push(vault(2, 7_000_000));
+    let rebuilt = render(&[
+        built(0, 7_000_000),
+        built(1, 7_000_000),
+        built(2, 7_000_000),
+    ]);
+    assert_eq!(rebuilt.matches(r#""tvl":"7.0""#).count(), 3);
+    assert_eq!(post_vault_summaries(&mut api), rebuilt);
+    // The rebuilt records then stay while the count stays, whatever the equity.
+    api.snapshot.vaults.as_mut().unwrap()[0].equity = 1;
+    assert_eq!(post_vault_summaries(&mut api), rebuilt);
 }

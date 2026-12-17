@@ -1,14 +1,14 @@
-# RE-007 node #115 risk: SettledOutcomeHistory pair-list and queue serialize_entry instances (relocation-qualified)
+# RE-007 node #115 risk: question-book pair-list and queue serialize_entry instances (relocation-qualified)
 
 Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Component: risk (issue #3916). Crate: src/node115-risk-question-entry (MIT, independently authored).
 
 ## Result
 
-Seven complete .eh_frame FDEs (10,817 B) are rebuilt with only relocation fields differing
-(verify.py: 7/7 relocation-qualified, 10,100 raw-equal bytes, 0 non-relocation differences). The CFI
-rows of all seven equal the target's (cfi.sh | cfi_compare.py). All seven windows were unregistered
-before this packet (4 landed in 3d047a5310, 3 added here).
+Eight complete .eh_frame FDEs (12,712 B) are rebuilt with only relocation fields differing
+(verify.py: 8/8 relocation-qualified, 11,880 raw-equal bytes, 0 non-relocation differences). The CFI
+rows of all eight equal the target's (cfi.sh | cfi_compare.py). All eight windows were unregistered
+before this packet (4 landed in 3d047a5310, 3 in 27e3a9aa2a, 1 added here).
 
 | Window | Bytes | Container (key, offset in SettledOutcomeHistory) | Element | Value serializer |
 | --- | ---: | --- | --- | --- |
@@ -19,14 +19,19 @@ before this packet (4 landed in 3d047a5310, 3 added here).
 | 0x465a9e0 | 955 | u64 ring buffer (sqpq, +0xf8), via 0x3d2dc70 | 8 B | inline u64 |
 | 0x466e1a0 | 1753 | pair list, other parent (caller 0x3d2bac0) | 0x78 B, key +0x70 | 0x3c0c1e0 Question |
 | 0x464fb00 | 1753 | pair list, other parent (caller 0x3d2c660) | 0xa0 B, key +0x98 | 0x3c050b0 Outcome (s/n/d/D/f) |
+| 0x4648350 | 1895 | u64 -> u64 pair list, other parent (caller 0x3d2bb00) | 0x18 B, key +0x8, value +0x10 | inline u64 |
 
 The parent serializer 0x3c03df0 (365 B) and the key-folded serialize_field 0x3d2dc70 (55 B) are already
-registered by other packets; this packet does not compare or credit them.
+registered by other packets; this packet does not compare or credit them. The "other parent" of
+0x466e1a0, 0x464fb00 and 0x4648350 is the registered question/outcome book serializer 0x3c0b390 (keys
+nou, nqu, fs, l, ndo, mut, uoa, mdo, mdod, mnd, mao, mnao, mnaq, den, utd), reached through the registered
+key-folded wrappers 0x3d2bac0, 0x3d2c660 and 0x3d2bb00.
 
 ## Observations
 
 - Each pair-list FDE calls serialize_key<str> 0x4713ba0, then writes a pretty JSON array of 2-item
-  arrays [key, value]; keys (and the sotq values) go through the itoa u64 writer 0x3d169d0.
+  arrays [key, value]; keys (and the u64 values) go through the itoa u64 writer 0x3d169d0, except the
+  keys of 0x4648350, which call a second copy of that writer, 0x4301950.
 - The pair-list fields are 0x48 bytes; the serializers read only the pointer (+0x8) and length (+0x10)
   of a Vec at the field start. In each element, one qword between the record and the key (sotq: the
   first qword) is never read.
@@ -39,31 +44,33 @@ registered by other packets; this packet does not compare or credit them.
 - collect(): a collect_str instance on the pretty serializer keeps serialize_key<str> out of line.
 - compact_u64(): a CompactFormatter serialize_u64 gives itoa's u64 write a second caller, so the
   newtype serializers stay small enough for ThinLTO to import and inline (needed by the pair lists only).
-- entry::<Question> and entry::<OutcomeSpec> instantiate the two pair lists whose parents are not modelled.
+- entry::<..> instantiates the three pair lists of 0x3c0b390, whose parent is not modelled.
+- values::Qv is defined in its own module, with a module-local copy of the compact_u64 device, so its
+  inlined u64 write calls a second copy of itoa's writer, as the keys of 0x4648350 do.
 
 ## Inferences
 
 - The pair lists are indexmap IndexMaps serialized as sequences of (key, value): rustc 1.95 lays out an
   indexmap 2.x Bucket {hash, key, value} with the value first and hash, key last for these records, and as
   hash, key, value for <u64, u64> (the ignored first qword of sotq), and IndexMap<K, V, RandomState> is
-  0x48 bytes. The rebuild uses same-layout stand-ins (PairMap, Bucket); the real serde path (for example
-  indexmap::map::serde_seq through a derive with) was tried and does not inline the same way in this
-  small crate (collect_seq stays out of line), so it is not claimed.
-- Keys (and sotq values) are derived u64 newtypes rather than plain u64 (negatives c and g change the
-  code). sqp and sqpq are distinct types with identical code (two FDEs); VecDeque<u64>/VecDeque<Qid>
-  stand in.
+  0x48 bytes. The rebuild uses same-layout stand-ins (PairMap, Bucket); the serde path the node uses
+  for them (for example indexmap::map::serde_seq) is not reproduced or claimed here.
+- Keys of the record pair lists and the sotq values are derived u64 newtypes rather than plain u64
+  (negatives c and g change the code); for the sotq key either form gives the same code.
+- sqp and sqpq are distinct types with identical code (two FDEs); VecDeque<u64>/VecDeque<Qid> stand in.
 
 ## Unknowns
 
-- All type names except SettledOutcomeHistory (RE-001 attribution) are stand-ins; the key newtype,
-  the sqpq element type and the parents of 0x466e1a0/0x464fb00 are not identified.
+- All type names except SettledOutcomeHistory (RE-001 attribution) are stand-ins; the key newtypes,
+  the sqpq element type and the field types of the parent struct 0x3c0b390 are not identified.
 - The 3-key value serializer 0x3c033f0 is still unmatched (see RE-007-node115-risk-question-json).
 
 ## Negative controls (negatives.py, offline.log)
 
-a) no collect device: all seven windows rejected.
-b) no compact_u64 device, c) plain u64 key, d) (value, key) order, e) itoa 1.0.19, f) no hash word:
-the five pair-list windows rejected. Under b and e the two ring-buffer entries 0x4658ca0/0x465a9e0 still
+a) no collect device: all eight windows rejected.
+b) no compact_u64 device, d) (value, key) order, e) itoa 1.0.19, f) no hash word: the six pair-list
+windows rejected. c) plain u64 key: the four record pair lists rejected; the sotq entry 0x465e1c0 still qualifies with a
+plain u64 key, so its key newtype is not established. Under b and e the two ring-buffer entries 0x4658ca0/0x465a9e0 still
 qualify, so neither the device nor the itoa version is established by those two windows.
 g) plain u64 sotq values: 0x465e1c0 rejected. verify.py adds byte-level controls per window.
 

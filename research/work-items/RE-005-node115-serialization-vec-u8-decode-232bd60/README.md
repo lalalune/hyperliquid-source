@@ -18,6 +18,13 @@ Observations (offline.log, records.json)
 - The node relocation fields point at 0x2cd7ac0 (u64::decode, already registered; the compiled relocation names
   u64::decode too) and GOT slots 0x64df498 (handle_error), 0x64df598 (calloc), 0x64df4a0 (sdallocx), 0x64df508 (memcpy).
 
+Credit status: conditioned on a comparison flag
+-----------------------------------------------
+- The 295 B are relocation-qualified only with -Zmir-opt-level=1 (RUSTC_BOOTSTRAP=1), which is not part of the
+  recorded #115 build configuration. The registry window carries toolchain_condition for that reason. Read the
+  match as "this source plus that flag gives these bytes", not as proof that this source, built the way #115 was
+  built, gives them.
+
 Inferences and unknowns
 -----------------------
 - -Zmir-opt-level=1 is a comparison flag, not a claim about the original build. RE-008-node115-consensus-blob-reader

@@ -37,6 +37,9 @@ use vaults::deposit::PROTECTED_VAULT_SET_B;
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
 
+mod builder;
+pub use builder::builder_from_json_core;
+
 /// One perpetual of the main DEX. Its index in the list is its asset ID.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PerpMarket {

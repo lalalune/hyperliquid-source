@@ -1,0 +1,23 @@
+d85b99f63620e753a07bf1d3c6d190b7752064ae
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+e6e5958f4c47a189495458742976d1a397cc1f1abc2183b74c9c3b13f555644b  src/node-runtime/src/peer_sync/candidates.rs
+63c07584775463af948aafec2286d669e63bb77ff226651bd7be05e79a24f3bc  src/node-runtime/tests/gossip_candidates.rs
+a5f61bc07f9d5cb5977049a2412e47f888f1edcb3b9023ae4d8fc1dd5ed048c5  src/net-utils/src/tcp.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --target-dir work/w7/build --test gossip_candidates --quiet -- --format pretty
+
+running 10 tests
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test expired_exchange_writes_nothing_and_success_restores_socket_limits ... ok
+test reconnect_shuffles_fixed_roots_again_after_a_successful_handshake ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test live_greeting_stalled_body_exhausts_connector_budget ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.42s

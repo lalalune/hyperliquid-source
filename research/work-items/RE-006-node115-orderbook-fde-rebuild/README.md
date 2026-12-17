@@ -215,7 +215,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q tests/test_orderbook_fde_rebuild_
 (cd research/work-items/RE-006-node115-orderbook-fde-rebuild && sha256sum -c MANIFEST.sha256)
 # regenerate windows.json + bodies.bin from the sources
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+# candidate FDEs no registered window covers (index list, every shard, this packet)
+python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 20
 ```
+
+`census.occupied_intervals()` reads the index list and every shard of `research/byte-windows.json`.
+Before 2026-12-17 it read only the index list, so 30 extents already registered in shards
+(for example the wave-20 windows at 0x22e7590 / 0x5af0640 / 0x5af06d0) looked uncovered
+(141 vs 111 uncovered candidates on this revision, see `offline.log`).
 
 Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, x86-64 Linux, offline, no external crates.
 Pool `jem` (`lib_jem.rs`): node #115 is LTO-linked against jemalloc, so `Vec` allocation appears as
