@@ -50,3 +50,10 @@ one target byte and requires that window to drop out. Records are deterministic 
 Next question: which node #115 BTreeMap insert/split/merge helpers for these layouts compile from a probe that
 also inserts enough keys to split nodes, and do their relocation targets resolve to the panic Location records
 for alloc/src/collections/btree/node.rs?
+
+## Registry overlap (note, 2026-12-17)
+
+Checked by `research/work-items/RE-006-node115-btree-registry-overlap/overlap.py`: all 44 windows
+(35,008 B) were already registered in `research/byte-windows.json` with the same extents (36 of them
+with a source body hash equal to the target). This packet adds 0 new bytes; it corroborates
+foundation-owned std monomorphizations and is not first-party orderbook coverage.
