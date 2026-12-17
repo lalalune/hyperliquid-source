@@ -167,10 +167,10 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
 | Target .text bytes compared | 31,442,594/83,719,936 | 37.55688% |
-| Target .text bytes raw-equal | 30,900,497/83,719,936 | 36.90937% |
+| Target .text bytes raw-equal | 30,900,612/83,719,936 | 36.90950% |
 | Target .text bytes relocation-qualified | 31,441,577/83,719,936 | 37.55566% |
 | Whole-ELF bytes compared | 31,442,594/105,896,032 | 29.69195% |
-| Whole-ELF bytes raw-equal | 30,900,497/105,896,032 | 29.18003% |
+| Whole-ELF bytes raw-equal | 30,900,612/105,896,032 | 29.18014% |
 | First-party .text bytes compared | 2,247,231/83,719,936 | 2.68422% |
 | Indexed unwind starts with a comparison window at the same address | 81,138/135,313 | 59.96320% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -231,7 +231,7 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 37.55688% | 30,900,497/31,442,594 (98.28%) | 61,753/81,151 (76.10%) | 81,149/81,151 (100.00%) |
+| **Node #115 total** | 37.55688% | 30,900,612/31,442,594 (98.28%) | 61,766/81,151 (76.11%) | 81,149/81,151 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 5.89995% | 4,873,763/4,939,436 (98.67%) | 4,159/7,315 (56.86%) | 7,315/7,315 (100.00%) |
