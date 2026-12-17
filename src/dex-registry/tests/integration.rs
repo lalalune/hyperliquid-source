@@ -251,6 +251,28 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     let fresh = route("missing", 0, &stranger).unwrap();
     let existing = route("abc", sentinel, &deployer).unwrap();
     let zero = route("missing", 0, &[0; 20]).unwrap();
+    let duplicate = route("missing", 0, &deployer).unwrap();
+    assert_eq!(
+        reg.check_creation_deployer(&duplicate, 0, 0, |_| 4),
+        Err(RegistryError::RegistrationClassDenied)
+    );
+    reg.check_creation_deployer(&existing, 0, 0, |_| unreachable!()).unwrap();
+    for tag in [DisabledState::Na, DisabledState::UserDisabled,
+                DisabledState::ValidatorDisabled, DisabledState::M] {
+        let mut rows = reg.clone();
+        let DexMetadata::Hip3 { state, schema, .. } = &mut rows.get_mut(pdi1).unwrap().metadata else {
+            unreachable!()
+        };
+        state.disabled_state = tag;
+        schema.deployer = [0; 20];
+        let expected = if tag == DisabledState::M {
+            Ok(())
+        } else {
+            Err(RegistryError::DeployerAlreadyRegistered)
+        };
+        assert_eq!(rows.check_creation_deployer(&zero, 0, 0, |_| unreachable!()), expected);
+        rows.check_creation_deployer(&fresh, 0, 0, |_| 1).unwrap();
+    }
     for bypass in [zero, existing] {
         bypass
             .check_creation_class(0, 0, |_| unreachable!())

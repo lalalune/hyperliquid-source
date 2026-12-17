@@ -114,6 +114,8 @@ pub enum RegistryError {
     RegistrationContextAbsent,
     /// The effective deployer class failed the creation check (0x180).
     RegistrationClassDenied,
+    /// RegisterAsset found another non-migrated DEX for this address (0xf0).
+    DeployerAlreadyRegistered,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
     /// DEX is disabled by the user, validators or quote-token migration.
@@ -268,6 +270,32 @@ impl<C> DexRegistry<C> {
             caller: *caller,
             deployer,
         })
+    }
+
+    /// After check_helper_prefix, apply the class and single-DEX checks
+    /// for creation. Further validation still follows at 0x2c4697b.
+    pub fn check_creation_deployer(
+        &self,
+        registration: &AssetRegistration,
+        flag_7b8: u8,
+        flag_7b9: u8,
+        lookup: impl FnOnce(&Address) -> u8,
+    ) -> Result<(), RegistryError> {
+        if registration.route != AssetRegistrationRoute::PrepareNew {
+            return Ok(());
+        }
+        registration.check_creation_class(flag_7b8, flag_7b9, lookup)?;
+        // 0x446b170 skips Main and tag 3 only. A zero address bypasses
+        // the preceding class lookup but participates in this scan.
+        if self.any_slot(|slot| match &slot.metadata {
+            DexMetadata::Main { .. } => false,
+            DexMetadata::Hip3 { schema, state, .. } => {
+                state.disabled_state != DisabledState::M && schema.deployer == registration.deployer
+            }
+        }) {
+            return Err(RegistryError::DeployerAlreadyRegistered);
+        }
+        Ok(())
     }
 
     fn require_enabled(disabled: DisabledState) -> Result<(), RegistryError> {
