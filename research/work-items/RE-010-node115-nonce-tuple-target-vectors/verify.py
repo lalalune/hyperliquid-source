@@ -312,7 +312,14 @@ def cases():
     for depth in range(0, 6):
         yield b"[" + KQ + b",[1,2]]", 0, depth
         yield b"[" + KQ + b",[[1]]]", 0, depth
-    full = [esc('[ "0x~u0061' + KEY[1:].decode() + '" , [ 5 , 18446744073709551615 ] ]x'),
+    # Guard order: '[' is compared before the guard (tuple 0x1ddf46f/0x1ddf478, list 0x1e29fcf/0x1e29fd8),
+    # so a non-'[' opener at a depth that would trip the guard reports the opener, not the guard.
+    for text in ("x", "{}", '"a"', "0", " x"):
+        for depth in (0, 1):
+            yield text.encode(), 0, depth
+    for text in ("[K,1]", '[K,"1"]', "[K,{}]", "[K,null]", "[K, x]"):
+        yield text.replace("K", KQ.decode()).encode(), 0, 2
+    full =[esc('[ "0x~u0061' + KEY[1:].decode() + '" , [ 5 , 18446744073709551615 ] ]x'),
             b"[" + KQ + b",[1,22,333]]", b" [" + KQ + b"\t,\n[]\r] "]
     for text in full:
         for end in range(1, len(text) + 1):

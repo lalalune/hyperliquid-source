@@ -8,6 +8,7 @@ pub mod cli;
 pub mod engine;
 pub mod gossip;
 pub mod http_server;
+pub mod info_request;
 pub mod l4_snapshot;
 mod ledgers;
 pub mod loopback_sync;
@@ -16,6 +17,7 @@ pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
 pub mod perp_ledger;
+pub mod spot_state;
 pub mod wiring;
 
 pub use action_dispatch;

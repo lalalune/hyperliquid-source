@@ -1,0 +1,100 @@
+RE-012 connect poll packet. rustc 1.95.0, GNU objdump (GNU Binutils for Ubuntu) 2.42, Python 3.12.3
++ CARGO_TARGET_DIR=work/tp/cp1 cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-connect-poll/Cargo.toml --offline --locked --release -- -Ccodegen-units=1   (fresh target dir)
+    Finished `release` profile [optimized] target(s) in 0.03s
++ python3 -B research/work-items/RE-012-node115-connect-poll/check.py work/tp/cp1
+{
+ "native": {
+  "start": 95102592,
+  "end": 95104601,
+  "sha256": "5f642b875e6f983d6bd55615e454cf73bf3fd14a10014d56b8bcb3002106f742",
+  "instructions": 399,
+  "frame": "sub rsp,0x8f8",
+  "calls": 53
+ },
+ "rebuilt": {
+  "bytes": 2066,
+  "sha256": "cf6784172f4116c39aed30138da8cf2d7dce13a58535f3d9fbbd6fb01a42d13d",
+  "instructions": 407,
+  "differing_normalized_lines": 88,
+  "equal_normalized_lines": 359,
+  "frame": "sub rsp,0x8f8",
+  "calls": 53,
+  "call_shape_equal": false,
+  "raw_equal_prefix": 33
+ },
+ "prior_registered": {
+  "bytes": 1602,
+  "sha256": "fc2cd351fe132fe13901275df772f7c009aa627e5df05fdd2df3f2cdb89ffd91",
+  "instructions": 324,
+  "differing_normalized_lines": 453,
+  "equal_normalized_lines": 175,
+  "frame": "sub rsp,0xae8",
+  "calls": 43,
+  "call_shape_equal": false,
+  "raw_equal_prefix": 13,
+  "source": "research/work-items/RE-012-node115-client-deadlines/rebuilt.hex",
+  "offset": 2916
+ }
+}
++ CARGO_TARGET_DIR=work/tp/cp2 cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-connect-poll/Cargo.toml --offline --locked --release -- -Ccodegen-units=1   (fresh target dir)
+    Finished `release` profile [optimized] target(s) in 0.03s
++ python3 -B research/work-items/RE-012-node115-connect-poll/check.py work/tp/cp2
+{
+ "native": {
+  "start": 95102592,
+  "end": 95104601,
+  "sha256": "5f642b875e6f983d6bd55615e454cf73bf3fd14a10014d56b8bcb3002106f742",
+  "instructions": 399,
+  "frame": "sub rsp,0x8f8",
+  "calls": 53
+ },
+ "rebuilt": {
+  "bytes": 2066,
+  "sha256": "cf6784172f4116c39aed30138da8cf2d7dce13a58535f3d9fbbd6fb01a42d13d",
+  "instructions": 407,
+  "differing_normalized_lines": 88,
+  "equal_normalized_lines": 359,
+  "frame": "sub rsp,0x8f8",
+  "calls": 53,
+  "call_shape_equal": false,
+  "raw_equal_prefix": 33
+ },
+ "prior_registered": {
+  "bytes": 1602,
+  "sha256": "fc2cd351fe132fe13901275df772f7c009aa627e5df05fdd2df3f2cdb89ffd91",
+  "instructions": 324,
+  "differing_normalized_lines": 453,
+  "equal_normalized_lines": 175,
+  "frame": "sub rsp,0xae8",
+  "calls": 43,
+  "call_shape_equal": false,
+  "raw_equal_prefix": 13,
+  "source": "research/work-items/RE-012-node115-client-deadlines/rebuilt.hex",
+  "offset": 2916
+ }
+}
++ chunk-write replay with this source (README commands of that packet)
++ CARGO_TARGET_DIR=work/tp/single RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-chunk-write/Cargo.toml --offline --locked --release -- -Ccodegen-units=1
+    Finished `release` profile [optimized] target(s) in 3.42s
++ CARGO_TARGET_DIR=work/tp/multi RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-chunk-write/Cargo.toml --offline --locked --release -- 
+    Finished `release` profile [optimized] target(s) in 3.40s
++ python3 -B research/work-items/RE-012-node115-chunk-write/replay.py work/tp/multi work/tp/single
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1418, 'raw_equal_bytes': 1251, 'relocation_bytes': 220, 'non_relocation_bytes': 1198, 'equal_non_relocation_bytes': 1198, 'windows': 10, 'raw_equal_windows': 0, 'relocation_qualified_windows': 10} {'unmasked': 1198, 'redirected': 55, 'switch': 4}
+45 calls
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --all-features
+test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0

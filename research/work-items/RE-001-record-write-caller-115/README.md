@@ -57,6 +57,16 @@ reads it. Product-2 (`owner+0x10`): when slot `0x98` equals
 The record layout is varint(length) + payload (last 8 bytes
 = trailer) + varint(value length) + value bytes.
 
+At `0x5f0f4d9` the sibling bounds the long prefix at record + 5
+and calls `0x61bd4f0`. On continuation the shift increases by seven.
+A shift above 28 at `0x61bd513` branches to the NULL return at
+`0x61bd538` without storing a length. A terminating fifth byte
+instead shifts in EDI at `0x61bd529` and the dword store drops bits
+above bit 31. The model returns `None` on decode failure. The
+sibling model requires a decodable prefix and raises `ValueError`
+outside that domain. Native processing of a corrupt record after
+a NULL return remains unresolved. See [offline replay](varint-replay.log).
+
 An in-place update happens only when the new value fits
 (new length <= stored length). A longer new value, a
 missing product-1 record, a missing product-2 record, or a
@@ -211,7 +221,7 @@ body (contract-only; the model injects it).
   also at 0x64d7310; 0x5d484b0 also at 0x64ed3d8); the
   sibling reads the slots 0x64ed778 and 0x64ed010.
 - Model: `tools/record_write_caller_115.py` with
-  `tests/test_record_write_caller_115.py` — 32 tests, 0
+  `tests/test_record_write_caller_115.py` — 35 tests, 0
   failed. The model exercises the dispatcher end to end
   (closed, validation-failure, sibling, record-write,
   produce, re-insert, fresh-handle paths) with stubbed
@@ -224,8 +234,8 @@ body (contract-only; the model injects it).
 checks: the artifact digest, `MANIFEST.sha256`, that a
 fresh objdump run reproduces every excerpt byte-for-byte,
 that every excerpt line matches the raw binary
-byte-for-byte, three seeded spot instructions per window
-against a fresh objdump run, the FDE ranges, the
+byte-for-byte, window entries, three seeded calls and seven
+length-prefix instructions against a fresh objdump run, the FDE ranges, the
 relocation set, the pinned literals (validator/fallback
 messages, seeds, produce-request constants), the census
 counts against `records.json`, and that the semantic

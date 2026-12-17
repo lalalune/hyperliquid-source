@@ -48,10 +48,17 @@ pub const KECCAK_EMPTY: [u8; 32] = [
 /// (storage): tag 0 absent, tag 1 found and tag 2 error, whose error payload
 /// the adapters drop.
 ///
-/// Raw tags above 2 are outside this projection. For them the compiled
-/// predicates disagree: `0x43c89a0` and the inline read of `0x433bcf0` treat a
-/// nonzero account tag as found and an odd storage tag as found, while
-/// `0x43c8f80` treats every account tag except 1 and 2 as absent.
+/// The projection is complete. The reads store only these tags: immediates at
+/// `0x3d48a44`, `0x3d48a60`, `0x3d48a69`, `0x3d48a98`, `0x3d487e9` and
+/// `0x3d487f2`, and at `0x3d487c3` the storage decoder's tag 0 or 1 plus one.
+/// An error carries sub-tag 3 (backend message, `0x3d48a50`, `0x3d487d9`) or 4
+/// (decode message, `0x3d48491`, `0x3d482cd`), so the adapters' boxed-drop arms
+/// for sub-tag 2 are unreachable from these reads. `tests/state_reads.rs`
+/// replays both reads and decoders executed over backend and codec results
+/// outside those callees' own domains. The adapters' predicates differ only
+/// on raw tags no read writes: `0x43c89a0` and `0x433bcf0` take a nonzero
+/// account tag and an odd storage tag as found, `0x43c8f80` compares the full
+/// word with 2 and then the low dword with 1.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Read<T> {
     Absent,

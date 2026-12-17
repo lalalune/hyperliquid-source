@@ -1,0 +1,56 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+
+$ objdump -d -Mintel --start-address=0x61bd4f0 --stop-address=0x61bd53b work/hl-node-115.bin
+
+work/hl-node-115.bin:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000061bd4f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750c0>:
+ 61bd4f0:	f3 0f 1e fa          	endbr64
+ 61bd4f4:	48 89 f8             	mov    rax,rdi
+ 61bd4f7:	48 39 f7             	cmp    rdi,rsi
+ 61bd4fa:	73 3c                	jae    61bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x475108>
+ 61bd4fc:	31 c9                	xor    ecx,ecx
+ 61bd4fe:	45 31 c0             	xor    r8d,r8d
+ 61bd501:	eb 1a                	jmp    61bd51d <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750ed>
+ 61bd503:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 61bd508:	83 e7 7f             	and    edi,0x7f
+ 61bd50b:	d3 e7                	shl    edi,cl
+ 61bd50d:	83 c1 07             	add    ecx,0x7
+ 61bd510:	41 09 f8             	or     r8d,edi
+ 61bd513:	83 f9 1c             	cmp    ecx,0x1c
+ 61bd516:	77 20                	ja     61bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x475108>
+ 61bd518:	48 39 f0             	cmp    rax,rsi
+ 61bd51b:	73 1b                	jae    61bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x475108>
+ 61bd51d:	0f b6 38             	movzx  edi,BYTE PTR [rax]
+ 61bd520:	48 83 c0 01          	add    rax,0x1
+ 61bd524:	40 84 ff             	test   dil,dil
+ 61bd527:	78 df                	js     61bd508 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750d8>
+ 61bd529:	d3 e7                	shl    edi,cl
+ 61bd52b:	44 09 c7             	or     edi,r8d
+ 61bd52e:	89 3a                	mov    DWORD PTR [rdx],edi
+ 61bd530:	c3                   	ret
+ 61bd531:	0f 1f 80 00 00 00 00 	nop    DWORD PTR [rax+0x0]
+ 61bd538:	31 c0                	xor    eax,eax
+ 61bd53a:	c3                   	ret
+Merged #11205 on 605f7f6185d16d43291aecbfb8e9f15ff86e2fd3
+$ python3 -B tests/test_record_write_caller_115.py
+33 tests, 0 failed
+$ python3 -B research/work-items/RE-001-record-write-caller-115/verify.py (end of traceback)
+AssertionError: model tests failed:
+33 tests, 0 failed
+
+
+exit=1
+
+Same merged model with the new controls
+five continuation bytes, then zero (0, 6)
+AssertionError: six-byte prefix accepted by the model
+
+Bounded decoder
+$ python3 -B tests/test_record_write_caller_115.py
+35 tests, 0 failed

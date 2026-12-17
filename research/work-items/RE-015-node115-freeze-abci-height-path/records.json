@@ -1,0 +1,176 @@
+{
+  "anchors": {
+    "fmt_template": {
+      "bytes": 39,
+      "equal": true,
+      "hex": "c0242f68797065726c69717569645f646174612f667265657a655f616263695f68656967687400",
+      "va": "0x445085"
+    },
+    "force_vtable": {
+      "va": "0x64aa700",
+      "words": [
+        {
+          "equal_bytes": "0000000000000000",
+          "offset": 0
+        },
+        {
+          "equal_bytes": "0800000000000000",
+          "offset": 8
+        },
+        {
+          "equal_bytes": "0800000000000000",
+          "offset": 16
+        },
+        {
+          "already_registered_window": "node115-rsc-5620080",
+          "node_fde_bytes": 102,
+          "node_pointer": "0x5620080",
+          "object_symbol": ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h4cc818cc83178f34E",
+          "offset": 24
+        },
+        {
+          "already_registered_window": "node115-rsc-5613a00",
+          "node_fde_bytes": 102,
+          "node_pointer": "0x5613a00",
+          "object_symbol": ".text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hac2a371aab87e50dE",
+          "offset": 32
+        }
+      ]
+    },
+    "got": {
+      "4Once4call": {
+        "points_to": "0x5c87d50",
+        "registered_label": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+        "registered_window": "node115-std-5c87d50",
+        "slot": "0x64df9f0"
+      },
+      "STATIC_CONFIG": {
+        "cell_init_pointer_at": "0x64f06c0",
+        "init_fn": "0x17785f0",
+        "points_to": "0x64f06c0",
+        "slot": "0x64e0918"
+      },
+      "format_inner": {
+        "points_to": "0x141e3a0",
+        "registered_label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+        "registered_window": "node115-thinlto-141e3a0",
+        "slot": "0x64df6e8"
+      }
+    },
+    "once_location": {
+      "col": 20,
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "va": "0x64aa6c0",
+      "words": [
+        {
+          "node_pointer": "0x44e31f",
+          "object_symbol": ".rodata.str1.1",
+          "offset": 0
+        },
+        {
+          "equal_bytes": "4c00000000000000",
+          "offset": 8
+        },
+        {
+          "equal_bytes": "db00000014000000",
+          "offset": 16
+        }
+      ]
+    },
+    "string_display_fmt": {
+      "already_registered_component": "foundation",
+      "already_registered_window": "node115-upper-twin-543c610",
+      "bytes": 20,
+      "node_hex": "4889f0488b7708488b57104889c7ff25fc300a01",
+      "node_tail_call_got": "0x64df720",
+      "node_tail_call_registered_window": "node115-std-167fa70",
+      "node_tail_call_target": "0x167fa70",
+      "note": "standalone rlib object calls <str as Display>::fmt; node copy tail-calls Formatter::pad directly (inlined); not credited here",
+      "standalone_object_equal_masked": false,
+      "standalone_object_hex": "4889f2488b4708488b77104889c7ff2500000000",
+      "standalone_object_relocation_symbols": [
+        "_RNvXsi_NtCsgEmfK2I1SDS_4core3fmteNtB5_7Display3fmt"
+      ],
+      "va": "0x543c610"
+    }
+  },
+  "controls": {
+    "bit0_flip_fails": true,
+    "field_code_dir": {
+      "bytes": 123,
+      "differing_bytes": 1,
+      "equal_to_target": false
+    },
+    "field_home_dir": {
+      "bytes": 119,
+      "differing_bytes": 97,
+      "equal_to_target": false
+    },
+    "plus8_displacement_shift_fails": "7/7"
+  },
+  "flags": "--edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes --emit=obj",
+  "relocations": [
+    {
+      "kind": "got:STATIC_CONFIG",
+      "node_referenced_address": "0x64e0918",
+      "offset": 13,
+      "symbol": "_ZN31node115_freeze_abci_height_path13STATIC_CONFIG17h29d42b5a770872cfE",
+      "type": "R_X86_64_GOTPCREL"
+    },
+    {
+      "kind": "String-Display-fmt",
+      "node_referenced_address": "0x543c610",
+      "offset": 36,
+      "symbol": ".text._RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+      "type": "R_X86_64_PC32"
+    },
+    {
+      "kind": "fmt-template",
+      "node_referenced_address": "0x445085",
+      "offset": 48,
+      "symbol": ".Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.0",
+      "type": "R_X86_64_PC32"
+    },
+    {
+      "kind": "got:format_inner",
+      "node_referenced_address": "0x64df6e8",
+      "offset": 60,
+      "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "type": "R_X86_64_GOTPCREL"
+    },
+    {
+      "kind": "force-vtable",
+      "node_referenced_address": "0x64aa700",
+      "offset": 96,
+      "symbol": ".data.rel.ro..Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.1",
+      "type": "R_X86_64_PC32"
+    },
+    {
+      "kind": "once-location",
+      "node_referenced_address": "0x64aa6c0",
+      "offset": 103,
+      "symbol": ".data.rel.ro..Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.3",
+      "type": "R_X86_64_PC32"
+    },
+    {
+      "kind": "got:4Once4call",
+      "node_referenced_address": "0x64df9f0",
+      "offset": 117,
+      "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+      "type": "R_X86_64_GOTPCREL"
+    }
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "window": {
+    "bytes": 123,
+    "end": "0x56203bb",
+    "linked_sha256": "986296a684a26179a4ef6d0eca3ab3b9309126c1dd7b2bd5ff970b10e30f3a02",
+    "raw_equal": true,
+    "raw_equal_bytes": 123,
+    "relocation_fields_zeroed_sha256": "8455aebdac8b2ba48931ceb643dfa438f5ae4c9aa39eedbe043e330dfd8a338b",
+    "start": "0x5620340",
+    "target_body_sha256": "986296a684a26179a4ef6d0eca3ab3b9309126c1dd7b2bd5ff970b10e30f3a02"
+  }
+}

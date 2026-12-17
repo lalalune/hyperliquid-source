@@ -1,0 +1,181 @@
+{
+ "work_item": "RE-007-node115-risk-question-json",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-question-json",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_question_json",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "tikv-jemallocator 0.6.0 global allocator",
+   "serde 1.0.229 derive, serde_json 1.0.154 features raw_value + unbounded_depth (vendored path patches)",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 331,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 285,
+  "relocation_bytes": 52,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-question-json-3c03c10",
+   "function": "..Question$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, then keys N (name String +0x0), D (description String +0x18), u (u64 +0x30), o (collection +0x38) through the registered serialize_entry monomorphs 0x4663600 (x2), 0x4649740 and the unregistered 0x4644880, then SerializeStruct::end 0x3d2dd80",
+   "attribution": "Field offsets +0x0/+0x18/+0x30/+0x38 equal the Question layout established by the registered question clone 0x3d37ae0 and question-settle/add packets; key literals N 0x7bb1cc, D 0x7bad69, u 0x7ba759, o 0x7b9b9a. The +0x50 field is not serialized here.",
+   "start": 62929936,
+   "end": 62930267,
+   "start_hex": "0x3c03c10",
+   "end_hex": "0x3c03d5b",
+   "target_fde_bytes": 331,
+   "built_bytes": 331,
+   "source_offset": 0,
+   "source_body_sha256": "40879abda2d64c2b02243ed2579c7fed685a40aff2a1e438fae2b99c6a3dbf78",
+   "target_body_sha256": "72e34b3dc9792de28091dc2ac0019b84be755ec642299740351b18e907aea6e3",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.1",
+     "resolved": "0x7bb1cc"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0e939183552051c6E",
+     "resolved": "0x4663600"
+    },
+    {
+     "offset": 124,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.2",
+     "resolved": "0x7bad69"
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0e939183552051c6E",
+     "resolved": "0x4663600"
+    },
+    {
+     "offset": 159,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.3",
+     "resolved": "0x7ba759"
+    },
+    {
+     "offset": 172,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hedbd6a908bb5e14eE",
+     "resolved": "0x4649740"
+    },
+    {
+     "offset": 194,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.4",
+     "resolved": "0x7b9b9a"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hbe0f0f89f16eba8cE",
+     "resolved": "0x4644880"
+    },
+    {
+     "offset": 234,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h2b5d86a7a8af680dE",
+     "resolved": "0x3d2dd80"
+    },
+    {
+     "offset": 262,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN10serde_json5error5Error6syntax17h8ab899a2233a6c22E",
+     "resolved": "0x64e0b08"
+    },
+    {
+     "offset": 302,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h506c141584465ac6E",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 321,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.010ec4fcec0e8e3da805206ecd1fd3c7.13",
+     "resolved": "0x64787e0"
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "resolved": "0x64df520"
+    }
+   ],
+   "bytes": 331,
+   "raw_equal_bytes": 285,
+   "relocation_bytes": 52,
+   "non_relocation_bytes": 279,
+   "equal_non_relocation_bytes": 279,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

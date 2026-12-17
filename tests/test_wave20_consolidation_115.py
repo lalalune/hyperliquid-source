@@ -8,6 +8,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -26,8 +27,63 @@ class Wave20Consolidation115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = load()
-        cls.registry = load().load_registry(ROOT)
+        cls.registry = cls.mod.byte_progress.load_registry(ROOT)
         cls.records = json.loads((PACKET / 'records.json').read_text())
+
+    def test_shard_updates_preflight_and_preserve_other_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            folder = root / 'research/byte-windows'
+            folder.mkdir(parents=True)
+            a, b = folder / 'a.json', folder / 'b.json'
+            path = folder.with_suffix('.json')
+            baseline = {'id': 'other'}
+            first = dict(id=self.mod.W20_PREFIX + 'a', target='node115', start=1, end=4,
+                         target_body_sha256='1' * 64)
+            last = dict(first, id=self.mod.W20_PREFIX + 'b', start=6, end=9)
+            a.write_text(json.dumps(dict(schema_version=1, windows=[baseline, first])))
+            b.write_text(json.dumps(dict(schema_version=1, windows=[{'id': 'untouched'}]), indent=2))
+            index = dict(schema_version=1, shards=[str(p.relative_to(root)) for p in (a, b)],
+                         windows=[last, {'id': 'inline'}], evidence_sha256={'old': 'pin'})
+            path.write_text(json.dumps(index))
+            saved = [p.read_bytes() for p in (a, b, path)]
+            merged = [dict(last, label='last'), dict(first, label='first')]
+            for rows in ([], [first], [last, last], [dict(last, end=10)],
+                         [dict(last, target_body_sha256='2' * 64)]):
+                with self.assertRaises(ValueError):
+                    self.mod.apply_sharded(root, dict(index, windows=rows), merged, {})
+                self.assertEqual([p.read_bytes() for p in (a, b, path)], saved)
+            self.mod.apply_sharded(root, index, merged, {'new': 'digest'})
+            self.assertEqual(b.read_bytes(), saved[1])
+            loaded = self.mod.byte_progress.load_registry(root)
+            self.assertEqual(loaded['windows'], [baseline, merged[1], {'id': 'untouched'},
+                                                  merged[0], {'id': 'inline'}])
+            self.assertEqual(loaded['evidence_sha256'], {'old': 'pin', 'new': 'digest'})
+
+    def test_serde_references_preserve_all_active_inputs(self):
+        original = self.mod.plan(self.registry)[1]
+        peers, _ = self.mod.serde_references(original, {})
+        # Sorted complete records from 6a3d52584b, including all 23 active
+        # #3929 rows and the eight prior pointers into deps-wave-serde.
+        blob = json.dumps(peers, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(blob).hexdigest(),
+                         '77355dd5c61886d64e0bbb3eab066ab10d76fcfb0d801b08ec4c99a6d801e443')
+        self.assertEqual(len(peers), 2010)
+        active = {w['id']: w for w in self.registry['windows']}
+        nested = []
+        for uid, peer in peers.items():
+            row = active[uid]
+            if row == peer:
+                continue
+            self.assertEqual(row['prior_candidate'], peer)
+            self.assertIsNotNone(peer['relocations'])
+            self.assertIsNone(row['relocations'])
+            self.assertEqual(row['source']['body_sha256'], peer['target_body_sha256'])
+            nested.append(row)
+        self.assertEqual((len(nested), sum(w['end']-w['start'] for w in nested)), (1106, 282482))
+        self.assertEqual(sum(w['id'].startswith('node115-w20-serde-json-') for w in nested), 990)
+        with self.assertRaisesRegex(AssertionError, 'earlier peer operand'):
+            self.mod.check_retained(b'!abcd', [dict(offset=1, width=4)], hashlib.sha256(b'?'+bytes(4)).hexdigest())
 
     def test_verify_passes(self):
         self.mod.main(['--verify'])
@@ -35,11 +91,24 @@ class Wave20Consolidation115(unittest.TestCase):
     def test_placement_keeps_unlinked_evidence_and_rejects_bad_digests(self):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
-        promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
+        # Verify all 86c linked inputs before the upstream peer selection.
+        direct = copy.deepcopy(merged)
+        self.mod.apply_linked(direct, {})
+        promoted = [w for w in direct if 'prior_candidate' in w]
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
-        for kind, count, size in [('Rust Tokio task methods', 33, 7387),
+        for kind, count, size in [('Rust 1.95.0 Wave 20 sysroot generics', 179, 117261),
+                                  ('Rust Tokio task methods', 33, 7387),
                                   ('Rust Tokio task cells', 25, 8843),
                                   ('Rust Tokio runtime cores', 12, 2048),
+                                  ('Rust Tokio connect and scheduler cleanups', 11, 2818),
+                                  ('Rust 1.95.0 Wave 20 VecDeque methods', 233, 90124),
+                                  ('Rust 1.95.0 Wave 20 drift wrappers', 137, 36048),
+                                  ('Rust 1.95.0 Wave 20 map and deque destructors', 174, 45241),
+                                  ('Rust 1.95.0 Wave 20 cleanup layouts', 304, 37997),
+                                  ('Rust 1.95.0 Wave 20 Debug methods', 21, 6792),
+                                  ('Rust 1.95.0 Wave 20 map and hex methods', 28, 12221),
+                                  ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 112, 31507),
+                                  ('Rust 1.95.0 Wave 20 teardown callers', 80, 19032),
                                   ('Rust JSON content methods', 2, 391),
                                   ('Rust Tokio task results', 7, 2548),
                                   ('Rust JSON variant ends', 17, 7031),
@@ -52,17 +121,41 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust Tokio channel guards', 5, 759),
                                   ('Rust JSON container lookahead', 2, 658),
                                   ('Rust JSON primitive visitors', 5, 1884),
-                                  ('Rust JSON string visitors', 1, 352)]:
+                                  ('Rust JSON string visitors', 1, 352),
+                                  ('Rust JSON access visitors', 214, 33009),
+                                  ('Rust JSON option visitors', 18, 6291),
+                                  ('Rust JSON map entry payloads', 184, 62734),
+                                  ('Rust JSON map entry specializations', 110, 70200),
+                                  ('Rust JSON map entry integers', 34, 13279),
+                                  ('Rust JSON struct fields', 199, 40096),
+                                  ('Rust JSON field adapters', 330, 18150),
+                                  ('Rust JSON adjacent fields', 52, 2860),
+                                  ('Rust JSON variant fields', 65, 6215),
+                                  ('Rust JSON map access writers', 24, 7980),
+                                  ('Rust JSON reader payloads', 11, 3063),
+                                  ('Rust JSON sequence and tuple readers', 26, 14969)]:
             placed = [r for r in promoted if r['source_kind'] == kind]
             self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
             for w in placed:
                 self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
                 self.assertIsNone(w['relocations'])
+        for kind, count, size in [('Rust 1.95.0 Wave 20 VecDeque methods', 204, 79135),
+                                  ('Rust 1.95.0 Wave 20 drift wrappers', 123, 32306),
+                                  ('Rust 1.95.0 Wave 20 map and deque destructors', 152, 40207),
+                                  ('Rust 1.95.0 Wave 20 cleanup layouts', 234, 27930),
+                                  ('Rust 1.95.0 Wave 20 Debug methods', 15, 4876),
+                                  ('Rust 1.95.0 Wave 20 map and hex methods', 4, 1190),
+                                  ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 34, 8659),
+                                  ('Rust 1.95.0 Wave 20 teardown callers', 35, 9496),
+                                  ('Rust Tokio connect and scheduler cleanups', 6, 1517)]:
+            peers = [w['prior_candidate'] for w in promoted if w['source_kind'] == kind
+                     and 'prior_candidate' in w['prior_candidate']]
+            self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (count, size))
+            self.assertTrue(all(w['prior_candidate']['path'] == path and w['relocations'] for w in peers))
         # Recover the intermediate rows before checking the original peer proof.
         promoted = [w['prior_candidate'] if 'prior_candidate' in w['prior_candidate'] else w for w in promoted]
         dispatch = 'research/work-items/RE-001-node115-l1map-dispatch-references/previous.json'
-        serde = 'research/work-items/RE-002-node115-deps-wave-serde/previous.json'
-        for archive, count, size in [(path, 1245, 299808), (dispatch, 45, 16688), (serde, 1995, 772615)]:
+        for archive, count, size in [(path, 1245, 299808), (dispatch, 45, 16688)]:
             peers = [w for w in promoted if w['prior_candidate'].get('path') == archive]
             self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (count, size))
             archived = json.loads((ROOT / archive).read_bytes())
@@ -74,7 +167,7 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4077, 1171611))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (5816, 1644182))
         splits = [r for r in promoted if r['source_kind'] == 'Rust BTreeMap recursive insertions']
         self.assertCountEqual([(r['start'], r['end'] - r['start']) for r in splits],
                               [(0x1CA8E10, 2842), (0x4C7E0D0, 2842)])
@@ -95,7 +188,7 @@ class Wave20Consolidation115(unittest.TestCase):
         nested = [r for r in promoted if r['source_kind'] == 'Rust 1.95.0 nested map drop glue']
         self.assertEqual((len(nested), sum(r['end'] - r['start'] for r in nested)), (45, 7343))
         json_rows = [r for r in promoted if r['id'].startswith('node115-w20-serde-json-')]
-        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (72, 30374))
+        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (1339, 309220))
         self.assertTrue(all(r['dependency'] == 'vendored-crates' for r in json_rows))
         entries = [r for r in promoted if r['id'].startswith('node115-w20-fp-base-node-forks-')]
         self.assertEqual((len(entries), sum(r['end'] - r['start'] for r in entries)), (6, 751))

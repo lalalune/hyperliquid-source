@@ -28,7 +28,7 @@ class TestInfoApiJsonSerializersWave1115(unittest.TestCase):
         manifest_path = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest_path.is_file())
         entries = [line.strip() for line in manifest_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        self.assertEqual(len(entries), 7)
+        self.assertEqual(len(entries), 8)
         for line in entries:
             digest, rel = line.split("  ", 1)
             actual = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
@@ -71,9 +71,9 @@ class TestInfoApiJsonSerializersWave1115(unittest.TestCase):
                 self.assertFalse(ps < e and pe > s, f"internal overlap {w['id']} vs {pid}")
             seen.append((s, e, w["id"]))
             for rs, re_, rid in reg_spans:
-                if rid == w["id"]:
+                if rs == s and re_ == e:
                     continue
-                self.assertFalse(rs < e and re_ > s, f"overlap with registered {rid}")
+                self.assertFalse(rs < e and re_ > s, f"partial overlap with registered {rid}")
 
     def test_negative_controls(self) -> None:
         mod = _load_verifier()

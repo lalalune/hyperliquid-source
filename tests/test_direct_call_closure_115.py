@@ -46,5 +46,40 @@ class DirectCallClosure115(unittest.TestCase):
         self.assertEqual(paths.label(["std", "vendored"]), "vendored-path")
 
 
+class ExclusiveClosureLevels115(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec3 = importlib.util.spec_from_file_location("re001_direct_call_closure_levels", PACKET / "levels.py")
+        cls.levels = importlib.util.module_from_spec(spec3)
+        spec3.loader.exec_module(cls.levels)
+        cls.summary, cls.rows = cls.levels.build()
+
+    def test_recorded_outputs_reproduce(self):
+        self.assertEqual(json.loads(json.dumps(self.summary)), json.loads((PACKET / "levels-summary.json").read_text()))
+        self.assertEqual(json.loads(json.dumps(self.rows)), json.loads((PACKET / "levels.json").read_text()))
+
+    def test_level_one_contains_every_sole_component_target(self):
+        level1 = {(r["va"], r["component"]) for r in self.rows if r["level"] == 1}
+        sole = {(r["va"], r["sole_component"]) for r in json.loads((PACKET / "targets.json").read_text())
+                if r["sole_component"]}
+        self.assertLessEqual(sole, level1)
+        self.assertEqual(len(level1 - sole), 18)
+
+    def test_extents_are_unique_and_totals_add_up(self):
+        self.assertEqual(len({r["va"] for r in self.rows}), len(self.rows))
+        per = self.summary["components"]
+        self.assertEqual(self.summary["exclusive_extents"], sum(c["exclusive_extents"] for c in per.values()))
+        self.assertEqual(self.summary["exclusive_bytes"], sum(r["size"] for r in self.rows))
+        for comp, c in per.items():
+            self.assertEqual(c["exclusive_bytes"], sum(x["bytes"] for x in c["by_location_label"].values()), comp)
+
+    def test_objdump_cross_checked_deep_members(self):
+        rows = {r["va"]: r for r in self.rows}
+        for callee, caller in (("0x420a0d0", "0x448ae20"), ("0x5aef7f0", "0x5aef3a0")):
+            self.assertEqual(rows[callee]["component"], "exchange")
+            self.assertEqual(rows[caller]["component"], "exchange")
+            self.assertEqual(rows[callee]["level"], rows[caller]["level"] + 1)
+
+
 if __name__ == "__main__":
     unittest.main()

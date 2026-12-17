@@ -193,9 +193,10 @@ modern cutoff, cold surcharge, reserve, folding, cache bit 0 and insertion,
 revert flag and order, address exemption, not-existing balance, basic-read
 nonce, tag-8 target field; SLOAD failure status, cutoff, skip gate, cold charge
 before spec 7, warm charge, skipped push, pushed field, absent-account
-lookup); each fails at least one of the crate's 18 tests (`mutations.json`;
-14 here, the 3 dispatch tests of `RE-011-node115-dispatch-static-gas` and the
-account-arm replay of `RE-011-node115-undo-account-arms`).
+lookup); each fails at least one of the crate's 19 tests (`mutations.json`;
+14 here, the 3 dispatch tests of `RE-011-node115-dispatch-static-gas`, the
+account-arm replay of `RE-011-node115-undo-account-arms` and the state-read
+replay of `RE-011-node115-state-read-tags`).
 
 ## Executed-code validation
 
@@ -304,11 +305,13 @@ controls rejected; 32/32 mutations caught.
 - The cache database, folding reads and undo arms are compared with executed
   #115 code under stubbed callees: the state backends, slot insert, reserves
   and allocator are models, and the scripted reads use only tags 0, 1 and 2.
-  `Read` keeps only those tags. Family B vectors map raw tags above 2 with the
-  inline predicates (nonzero account tag found, odd storage tag found), as its
-  retained rows confirm, but `0x43c8f80` treats such account tags as absent,
-  so `CacheDb` does not cover them. Undo arms other than 2, 8 and 9, and the
-  revert loop `0x29710e0` itself, were not executed here.
+  `Read` keeps only those tags, the only ones the two reads write
+  (`RE-011-node115-state-read-tags` executes the reads and their decoders).
+  Family B vectors also map raw tags above 2 with the inline predicates
+  (nonzero account tag found, odd storage tag found); no read produces them.
+  Undo arms other than 2, 8 and 9 (executed in
+  `RE-011-node115-undo-account-arms`) and the revert loop `0x29710e0` itself
+  were not executed here.
 - Composed cases join two validated models; the twin and call facts bind the
   boundary, but no single evaluation covers handler and store together.
 - For the 207 panic rows the retained result confirms a panic with the same
@@ -316,7 +319,8 @@ controls rejected; 32/32 mutations caught.
 - The `+0x78` dword's meaning and the spec numbering are unknown.
 - No component gate is requested.
 
-Next question: the static price both handlers leave to the dispatch loop is now
-mapped (`RE-011-node115-dispatch-static-gas`). Which undo arms of `0x5be3400`
-beyond tags 2, 8 and 9 does an SSTORE/SLOAD revert reach, and do the cache
-database reads with raw tags above 2 agree with `0x43c8f80` when executed?
+Next question: the dispatch price (`RE-011-node115-dispatch-static-gas`), the
+account undo arms (`RE-011-node115-undo-account-arms`) and the read tag domain
+(`RE-011-node115-state-read-tags`) are now executed. With which transient
+context does the revert loop `0x29710e0` call `0x5be3400`, and which arms does
+an SSTORE/SLOAD revert reach?

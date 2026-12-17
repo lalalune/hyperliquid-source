@@ -1,0 +1,21 @@
+running 3 tests
+zero_omits_rewards_even_when_requested --- FAILED
+zero_skips_semantic_checks_that_reject_one_block --- FAILED
+.
+failures:
+---- zero_omits_rewards_even_when_requested stdout ----
+thread 'zero_omits_rewards_even_when_requested' (129764) panicked at tests/fee_history_zero_count.rs:22:9:
+assertion `left == right` failed: [0,"latest",[]]
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"gasUsedRatio\":[],\"oldestBlock\":\"0x0\",\"reward\":[]}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"gasUsedRatio\":[],\"oldestBlock\":\"0x0\"}}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- zero_skips_semantic_checks_that_reject_one_block stdout ----
+thread 'zero_skips_semantic_checks_that_reject_one_block' (129765) panicked at tests/fee_history_zero_count.rs:37:9:
+assertion `left == right` failed: "latest",[50,100,99]
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"InvalidRewardPercentiles\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"gasUsedRatio\":[],\"oldestBlock\":\"0x0\"}}"
+failures:
+    zero_omits_rewards_even_when_requested
+    zero_skips_semantic_checks_that_reject_one_block
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test fee_history_zero_count`

@@ -39,8 +39,11 @@ cfg set and the number of codegen units. Bounds come from the target's unwind
 table. Each relocation is then resolved in the captured image:
 
 - Constants and field names: the whole constant is compared.
-- Panic locations: crate-relative path, line and column are compared. These
-  identify `serde_json` 1.0.154: 1.0.140 gives the same code but other lines.
+- Panic locations: crate-relative path, line and column are compared. The
+  `serde_json` lines rule out 1.0.140, which gives the same code but other
+  lines. They do not select one release: `ser.rs` is identical in 1.0.151 and
+  1.0.154. The harness uses 1.0.154 because it is vendored here; the target's
+  `read.rs:570` fits 1.0.151 (RE-002-node115-deps-wave-json-version).
 - Switch tables: every entry must reach the same offset in the function.
 - Imports: the GOT or PLT slot must name the same symbol.
 - Functions: the destination must be an FDE start, and callee symbols and

@@ -24,8 +24,8 @@ use node115_raw_response_translation::{encode_selected, select::SelectionError, 
 use crate::block_id::{parse_block_id_text, BlockIdText};
 use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles};
 use crate::fee_history_block::{
-    block_fee_entry, block_reward_percentiles, next_block_fees, BaseFeeParams, HeaderFeeFields,
-    RewardTxFields,
+    block_fee_entry, block_reward_percentiles, next_block_fees, BaseFeeParamsKind, ForkCondition,
+    HeaderFeeFields, RewardTxFields,
 };
 use crate::fee_history_result::FeeHistoryResult;
 use crate::forwarder::{
@@ -276,9 +276,13 @@ pub struct InMemoryEvmRpcBackend {
     pub forwarded_raw_txs: Vec<Vec<u8>>,
     pub call_result_override: Option<Result<Vec<u8>, String>>,
     pub estimate_gas_override: Option<Result<u64, String>>,
-    /// Base-fee parameters for the fee-history next-block base fee. The #115 chain-spec
-    /// lookup (`0x2a212d6..0x2a21414`) is not resolved; the default is its empty-list fallback.
-    pub base_fee_params: BaseFeeParams,
+    /// Base-fee parameter kind of the chain spec, resolved for the fee-history next-block base
+    /// fee by the lookup `0x2a212d6..0x2a21414` at the last block's timestamp. Default:
+    /// [`BaseFeeParamsKind::HYPEREVM`], the constant (8, 2) of all four #115 chain specs.
+    pub base_fee_params: BaseFeeParamsKind,
+    /// Hardfork activation conditions a variable kind consults. The constant kind never reads
+    /// them; the default is empty (the #115 constructor's fork map is not reconstructed here).
+    pub fork_conditions: BTreeMap<String, ForkCondition>,
 }
 
 impl InMemoryEvmRpcBackend {
@@ -305,7 +309,8 @@ impl InMemoryEvmRpcBackend {
             forwarded_raw_txs: Vec::new(),
             call_result_override: None,
             estimate_gas_override: None,
-            base_fee_params: BaseFeeParams::FALLBACK,
+            base_fee_params: BaseFeeParamsKind::HYPEREVM,
+            fork_conditions: BTreeMap::new(),
         }
     }
 
@@ -826,12 +831,19 @@ impl EvmRpcServer {
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
                 }
-                validate_reward_percentiles(&out)
-                    .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
                 Some(out)
             }
             Some(_) => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
         };
+
+        // #115 0x2a1fe6b: after decoding, zero skips validation and returns no reward field.
+        if block_count == 0 {
+            return Ok(FeeHistoryResult::default().to_string());
+        }
+        if let Some(values) = &percentiles {
+            validate_reward_percentiles(values)
+                .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
+        }
 
         let latest = self.backend.latest_block_number();
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
@@ -858,13 +870,18 @@ impl EvmRpcServer {
                 if let (Some(rows), Some(pcts)) = (res.reward.as_mut(), percentiles.as_ref()) {
                     rows.push(fee_history_rewards(&self.backend, blk, pcts)?);
                 }
-                last = Some(header);
+                last = Some((header, blk.timestamp));
             }
-            // Tail 0x2a21414..0x2a21574 for the last block. The native code panics where
+            // Chain-spec lookup 0x2a212d6..0x2a21414 at the last block's timestamp (row
+            // +0x238), then the tail 0x2a21414..0x2a21574. The native code panics where
             // `next_block_fees` returns an error; that outcome is reported as an internal
             // error here (assumption: the panic response is not reconstructed).
-            if let Some(last) = last {
-                let next = next_block_fees(&last, self.backend.base_fee_params)
+            if let Some((last, timestamp)) = last {
+                let params = self
+                    .backend
+                    .base_fee_params
+                    .at_timestamp(&self.backend.fork_conditions, timestamp);
+                let next = next_block_fees(&last, params)
                     .map_err(|_| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
                 res.base_fee_per_gas.push(next.base_fee_per_gas);
                 res.base_fee_per_blob_gas.push(next.base_fee_per_blob_gas);

@@ -90,7 +90,11 @@ fn incomplete_and_oversized_requests_never_reach_a_handler() {
     let node = Node::start("framing");
     let body = r#"{"type":"exchangeStatus"}"#;
     let request = |length: &str| {
-        format!("POST /info HTTP/1.1\r\nContent-Length: {length}\r\n\r\n{body}").into_bytes()
+        format!(
+            "POST /info HTTP/1.1\r\nContent-Type: application/json\r\n\
+             Content-Length: {length}\r\n\r\n{body}"
+        )
+        .into_bytes()
     };
     let exact = body.len().to_string();
     assert_eq!(raw_status(node.addr(), &request(&exact), false), Some(200));
@@ -117,8 +121,7 @@ fn concurrent_readers_see_one_coherent_block_at_a_time() {
             thread::spawn(move || {
                 (0..25)
                     .map(|_| {
-                        let reply =
-                            http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).unwrap();
+                        let reply = http_get(addr, "/health").unwrap();
                         assert_eq!(reply.status_code, 200);
                         let json: serde_json::Value = serde_json::from_str(&reply.body).unwrap();
                         let root = json["abciStateRoot"].as_str().unwrap().to_owned();

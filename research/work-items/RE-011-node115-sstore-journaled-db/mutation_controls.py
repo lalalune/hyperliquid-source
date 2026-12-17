@@ -97,7 +97,7 @@ MUTATIONS = [
     ("sload: absent account inserted and loaded (0x299419f/0x299428b -> 0x299436f, 0x2994072/0x299415e -> 0x2994309)",
      [("let account = accounts.get_mut(&address)?;", "let account = accounts.entry(address).or_default();")]),
 ]
-TESTS = 18
+TESTS = 19
 
 
 def run_tests(cargo, crate, target):

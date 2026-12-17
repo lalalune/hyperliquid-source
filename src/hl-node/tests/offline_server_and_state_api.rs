@@ -120,8 +120,10 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         )
         .expect("spotClearinghouseState");
         assert_eq!(spot_state.status_code, 200);
-        assert!(spot_state.body.contains(r#""coin":"HYPE""#));
-        assert!(spot_state.body.contains(r#""total":"50000000""#));
+        assert_eq!(
+            spot_state.body,
+            r#"{"balances":[{"coin":"HYPE","token":1,"total":"0.5","hold":"0.0","entryNtl":"0.0"}]}"#
+        );
 
         // /info delegatorSummary with user returns persisted staking balance
         let deleg = http_post(
@@ -133,7 +135,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         assert_eq!(deleg.status_code, 200);
         assert!(deleg.body.contains(r#""undelegated":123456"#));
 
-        // /info maxBuilderFee returns exact approved rate
+        // /info maxBuilderFee returns the approved rate in tenths of a basis point
         let bf = http_post(
             addr,
             "/info",
@@ -145,7 +147,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         )
         .expect("maxBuilderFee");
         assert_eq!(bf.status_code, 200);
-        assert!(bf.body.contains(r#""maxFeeRate":0.0005"#));
+        assert_eq!(bf.body, "50");
 
         // /evm eth_getBlockByNumber: historical block 0x1, tip latest, and out-of-range null
         let blk1 = http_post(
@@ -292,7 +294,7 @@ fn compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection() {
 
     let info = http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
     assert_eq!(info.status_code, 200);
-    assert!(info.body.contains(&expected_root));
+    assert_eq!(info.body, r#"{"specialStatuses":null,"time":0}"#);
 
     let evm = http_post(
         addr,

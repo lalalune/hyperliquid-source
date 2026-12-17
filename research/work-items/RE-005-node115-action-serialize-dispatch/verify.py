@@ -4,9 +4,9 @@
 Static reads of the pinned ELF only; nothing here executes the node.
 
   python3 verify.py                    check the committed packet against node #115
-  python3 verify.py --build-dir DIR    also re-extract both rebuilds made by build.sh DIR
+  python3 verify.py --build-dir DIR    also re-extract the four rebuilds made by build.sh DIR
   python3 verify.py --generate --build-dir DIR
-                                       rewrite records.json and rebuilt.bin from DIR/1, DIR/2
+                                       rewrite records.json and rebuilt.bin from DIR/{1,2,ctx-1,ctx-2}
 """
 from __future__ import annotations
 
@@ -44,6 +44,12 @@ FLAGS = ('--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodege
 DEPENDENCIES = ('serde/serde_core/serde_derive 1.0.229, rmp 0.8.14, rmp-serde 1.3.0, '
                 'tikv-jemallocator 0.6.0 from the RE-005-node115-wave20-rmp-serde-a-census '
                 'harness Cargo.lock (--offline --locked)')
+# Second build for serialize_entry::<str, str>: action_serialize.rs + entry_context.rs, 5 codegen units.
+ENTRY_CONTEXT = {
+    'source': 'action_serialize.rs + entry_context.rs',
+    'flags': FLAGS.replace('-Ccodegen-units=16', '-Ccodegen-units=5') + ' --extern rmp',
+}
+BUILDS = {'main': ('1', '2'), 'entry-context': ('ctx-1', 'ctx-2')}
 DISPATCH, DISPATCH_END = 0x36B1600, 0x36B3F7D
 TABLE, ARMS, NICHE_INDEX, TAG_BASE = 0x799F5C, 92, 20, 0x86
 UNIT_STRUCT = 0x471C040
@@ -74,6 +80,8 @@ SPECS = [
         'symbol': ('..action..ValidatorL1StreamAction$GT$9serialize17h',),
         'source_kind': 'first-party clean-room rebuild',
         'boundary_basis': FIRST_PARTY_BASIS,
+        # Same extent and digest already in the registry from RE-005-i3912-tagged-arm-l1stream.
+        'registered_as': 'node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0',
     },
     {
         'id': 'node115-re005-serde-tagged-unit-struct-471c040',
@@ -89,14 +97,34 @@ SPECS = [
                            'of unmodified crates.io serde 1.0.229/rmp-serde 1.3.0 generic code monomorphized by the '
                            'RE-005 Action dispatcher source, with verified GOT, PLT and callee bindings'),
     },
+    {
+        'id': 'node115-re005-serde-serialize-entry-str-str-41b1ac0',
+        'label': ('serde_core (1.0.229) SerializeMap::serialize_entry::<str, str> for rmp_serde (1.3.0) '
+                  'MaybeUnknownLengthCompound (0x41b1ac0)'),
+        'component': 'foundation',
+        'dependency': 'vendored-crates',
+        'start': 0x41B1AC0,
+        'end': 0x41B1B9B,
+        'symbol': ('SerializeMap15serialize_entry',),
+        'build': 'entry-context',
+        'source_kind': 'published-crate rebuild',
+        'boundary_basis': ('Exact node #115 .text FDE (no LSDA) matched by rustc 1.95.0 ThinLTO rebuild of unmodified '
+                           'crates.io serde 1.0.229/rmp-serde 1.3.0/rmp 0.8.14 generic code in the RE-005 '
+                           'entry-context build (5 codegen units, two deterministic builds), with verified callee, '
+                           'GOT and panic-location bindings'),
+    },
 ]
 # FDEs this source also compiles but does not reproduce; kept as negative results.
 UNMATCHED = [
     {'start': 0x46D72C0, 'end': 0x46D7389, 'symbol': ('..payloads..ReassessFeesAction$GT$9serialize17h',),
-     'note': 'ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it'},
+     'same_shape': True,
+     'note': ('ReassessFees zero-sized payload serializer; the empty-struct stand-in does not reproduce it, but '
+              'its body (outside relocation fields) equals the index-64 payload serializers of two other '
+              'node #115 Action serializer copies')},
     {'start': 0x41B1AC0, 'end': 0x41B1B9B, 'symbol': ('SerializeMap15serialize_entry',),
      'note': 'serde_core SerializeMap::serialize_entry for rmp_serde MaybeUnknownLengthCompound '
-             '(called by 0x471c040); target skips the second compound-state check on the known-length path'},
+             '(called by 0x471c040); in the 16-CGU build it re-checks the compound state after the '
+             'known-length key write; the entry-context build reproduces it (record 4)'},
 ]
 
 
@@ -139,6 +167,17 @@ class Node:
 
     def i32(self, va: int) -> int:
         return struct.unpack('<i', self.read(va, 4))[0]
+
+    def location(self, va: int) -> tuple[bytes, int, int] | None:
+        """core::panic::Location at va: (file, line, col); the file pointer is an R_X86_64_RELATIVE."""
+        ptr = self.got.get(va)  # every R_X86_64_RELATIVE addend, by offset
+        if ptr is None:
+            return None
+        try:
+            length, line, col = struct.unpack('<QII', self.read(va + 8, 16))
+            return self.read(ptr, length), line, col
+        except ValueError:
+            return None
 
     def plt_symbol(self, va: int) -> str | None:
         """Dynamic symbol behind a .plt stub `jmp [rip+slot]`, via its R_X86_64_JUMP_SLOT."""
@@ -390,6 +429,25 @@ def plain(relocs):
     return [{'offset': r['offset'], 'width': 4, 'kind': r['kind'], 'addend': r['addend']} for r in relocs]
 
 
+def crate_path(path: bytes) -> str:
+    """`<crate>/src/<file>` of a dependency source path, without a `-<version>` directory suffix."""
+    parts = path.decode().split('/')
+    require(len(parts) >= 3 and parts[-2] == 'src', f'unexpected source path {path!r}')
+    return '/'.join([re.sub(r'-\d+\.\d+\.\d+$', '', parts[-3])] + parts[-2:])
+
+
+def compiled_location(sym: dict, ref_off: int) -> tuple[bytes, int, int]:
+    """core::panic::Location object of a compiled .data.rel.ro section: (file, line, col)."""
+    sec = sym['secs'][sym['shndx']]
+    require(sym['type'] == 1 and sym['size'] == 24 and ref_off == sym['value'], 'Location object shape')
+    ptrs = [r for r in sym['relas'].get(sym['shndx'], []) if ref_off <= r['offset'] < ref_off + 24]
+    require(len(ptrs) == 1 and ptrs[0]['offset'] == ref_off and ptrs[0]['kind'] == 1, 'Location file pointer')
+    length, line, col = struct.unpack_from('<QII', sec['data'], ref_off + 8)
+    s = ptrs[0]['sym']
+    lo = s['value'] + ptrs[0]['addend']
+    return s['secs'][s['shndx']]['data'][lo:lo + length], line, col
+
+
 def resolve(node: Node, fn: dict, start: int, tbody: bytes) -> tuple[list, dict | None]:
     """Bind every compiled relocation to the node #115 address its target bytes encode."""
     resolved, table = [], None
@@ -432,6 +490,13 @@ def resolve(node: Node, fn: dict, start: int, tbody: bytes) -> tuple[list, dict 
                 require(literal and node.read(dest + add + 4, len(literal)) == literal,
                         f'rodata literal at {dest + add + 4:#x}')
                 entry.update(binding='rodata', referenced_va=hex(dest + add + 4), literal_hex=literal.hex())
+        elif kind == 2 and sec is not None and sec['name'].startswith('.data.rel.ro'):
+            file, line, col = compiled_location(sym, sym['value'] + add + 4)
+            loc = node.location(dest + add + 4)
+            require(loc is not None and loc[1:] == (line, col) and crate_path(loc[0]) == crate_path(file),
+                    f'panic Location at {dest + add + 4:#x}')
+            entry.update(binding='panic-location', referenced_va=hex(dest + add + 4), file=loc[0].decode(),
+                         compiled_file=crate_path(file), line=line, col=col)
         else:
             raise AssertionError(f'unclassified relocation {entry} against {sym["section"]!r}')
         resolved.append(entry)
@@ -472,10 +537,50 @@ def lsda_bytes(fn: dict) -> bytes | None:
     return fn['secs'][hits[0]]['data']
 
 
+def entry_context_header() -> dict:
+    return {**ENTRY_CONTEXT, 'fragment': 'entry_context.rs',
+            'fragment_sha256': sha((PACKET / 'entry_context.rs').read_bytes())}
+
+
+def cgu_placement(funcs: list[dict]) -> dict:
+    """Codegen units holding serialize_entry, the write_str instances and do_reserve_and_handle."""
+    parts = {'serialize_entry': 'SerializeMap15serialize_entry', 'write_str': '3rmp6encode3str9write_str17h',
+             'do_reserve_and_handle': '21do_reserve_and_handle17h'}
+    return {k: sorted('cgu.' + re.search(r'-cgu\.(\d+)\.', f['object']).group(1)
+                      for f in funcs if v in f['symbol']) for k, v in parts.items()}
+
+
+def same_shape_fdes(node: Node, body: bytes, offsets: list[int]) -> list[dict]:
+    """node #115 FDEs of len(body) equal to body outside the rel32 call fields at offsets."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    masked = {k for off in offsets for k in range(off, off + 4)}
+    keep = [k for k in range(len(body)) if k not in masked]
+    text = node.by_name['.text']
+    shift = text['offset'] - text['address']
+    out = []
+    for start, f in sorted(node.frames.items()):
+        if f['end'] - start != len(body):
+            continue
+        tbody = node.data[start + shift:f['end'] + shift]
+        if any(tbody[k] != body[k] for k in keep):
+            continue
+        calls = {i.address - start: int(i.op_str, 16) for i in Cs(CS_ARCH_X86, CS_MODE_64).disasm(tbody, start)
+                 if i.mnemonic == 'call' and i.size == 5}
+        if not all(off - 1 in calls and calls[off - 1] in node.frames for off in offsets):
+            continue
+        sites = callers(node, start)
+        for x in sites:
+            x['fde_start'] = hex(caller_ok(node, int(x['site_va'], 16), start))
+        out.append({'start_va': hex(start), 'end_va': hex(f['end']),
+                    'callees': [hex(calls[off - 1]) for off in offsets], 'caller_sites': sites})
+    return out
+
+
 def generate(build: Path) -> None:
     node = Node()
     tables = check_tables(node)
-    b1, b2 = build_functions(build / '1'), build_functions(build / '2')
+    funcs = {name: [build_functions(build / rep) for rep in reps] for name, reps in BUILDS.items()}
+    b1, b2 = funcs['main']
     text = node.by_name['.text']
     shift = text['offset'] - text['address']
     rebuilt, records, jump = bytearray(), [], None
@@ -484,7 +589,8 @@ def generate(build: Path) -> None:
         fde = node.frames[start]
         require(fde['end'] == end, f'FDE extent {start:#x}')
         tbody = node.data[start + shift:end + shift]
-        fn, fn2 = pick(b1, spec['symbol'], end - start), pick(b2, spec['symbol'], end - start)
+        c1, c2 = funcs[spec.get('build', 'main')]
+        fn, fn2 = pick(c1, spec['symbol'], end - start), pick(c2, spec['symbol'], end - start)
         require(fn['body'] == fn2['body'] and plain(fn['relocs']) == plain(fn2['relocs']),
                 f'rebuilds differ for {spec["id"]}')
         relocs = plain(fn['relocs'])
@@ -503,8 +609,9 @@ def generate(build: Path) -> None:
         for s in sites:
             s['fde_start'] = hex(caller_ok(node, int(s['site_va'], 16), start))
         record = {k: spec[k] for k in ('id', 'label', 'component')}
-        if 'dependency' in spec:
-            record['dependency'] = spec['dependency']
+        for k in ('dependency', 'build'):
+            if k in spec:
+                record[k] = spec[k]
         record.update({
             'target': 'node115', 'start': start, 'end': end, 'start_va': hex(start), 'end_va': hex(end),
             'length': end - start, 'lsda': lsda, 'source_offset': len(rebuilt),
@@ -520,16 +627,22 @@ def generate(build: Path) -> None:
         require(node.frames[u['start']]['end'] == u['end'], 'unmatched FDE extent')
         tbody = node.data[u['start'] + shift:u['end'] + shift]
         require(len(fn['body']) != len(tbody), 'unmatched entry now has equal extents')
-        unmatched.append({'start_va': hex(u['start']), 'end_va': hex(u['end']), 'target_bytes': len(tbody),
-                          'target_body_sha256': sha(tbody), 'compiled_symbol': fn['symbol'],
-                          'compiled_bytes': len(fn['body']), 'compiled_body_sha256': sha(fn['body']),
-                          'note': u['note']})
+        entry = {'start_va': hex(u['start']), 'end_va': hex(u['end']), 'target_bytes': len(tbody),
+                 'target_body_sha256': sha(tbody), 'compiled_symbol': fn['symbol'],
+                 'compiled_bytes': len(fn['body']), 'compiled_body_sha256': sha(fn['body']), 'note': u['note']}
+        if u.get('same_shape'):
+            offsets = [r['offset'] for r in fn['relocs']]
+            require(all(r['kind'] == 4 for r in fn['relocs']), 'same-shape check expects call relocations only')
+            entry.update(compiled_hex=fn['body'].hex(), compiled_call_offsets=offsets,
+                         same_shape_fdes=same_shape_fdes(node, fn['body'], offsets))
+        unmatched.append(entry)
     (PACKET / 'rebuilt.bin').write_bytes(bytes(rebuilt))
     write_tsv(PACKET / 'vectors.tsv', VECTOR_COLUMNS, noop_vectors(tables['rows']))
     doc = {
         'work_item': WORK_ITEM, 'task': 'RE-005', 'issue': 3912, 'target_binary': TARGET_REL,
         'target_sha256': TARGET_SHA256, 'toolchain': TOOLCHAIN, 'flags': FLAGS, 'dependencies': DEPENDENCIES,
         'source': 'action_serialize.rs', 'source_sha256': sha((PACKET / 'action_serialize.rs').read_bytes()),
+        'entry_context': entry_context_header(),
         'rebuilt_sha256': sha(bytes(rebuilt)), 'rebuilt_bytes': len(rebuilt),
         'arm_kinds': tables['kinds'], 'jump_table': jump, 'records': records, 'unmatched': unmatched,
         'summary': summary(records)}
@@ -541,8 +654,12 @@ def generate(build: Path) -> None:
 def registry_windows(doc: dict) -> dict:
     """research/byte-windows.json entries for the matched FDEs (schema of that registry)."""
     rec_rel, bin_rel = f'research/work-items/{WORK_ITEM}/records.json', f'research/work-items/{WORK_ITEM}/rebuilt.bin'
-    windows = []
+    windows, registered = [], []
     for idx, (spec, r) in enumerate(zip(SPECS, doc['records'])):
+        if 'registered_as' in spec:
+            registered.append({'record': r['id'], 'registered_id': spec['registered_as'],
+                               'start': r['start'], 'end': r['end']})
+            continue
         w = {'id': r['id'], 'label': r['label'], 'component': r['component']}
         if 'dependency' in r:
             w['dependency'] = r['dependency']
@@ -554,9 +671,10 @@ def registry_windows(doc: dict) -> dict:
                   'evidence': rec_rel, 'relocations': {'path': rec_rel, 'pointer': ['records', idx, 'relocations']}})
         windows.append(w)
     return {'schema_version': 1, 'work_item': WORK_ITEM, 'target': 'node115',
-            'note': 'Entries for research/byte-windows.json; the swarm relay refuses that 101 MB file.',
+            'note': ('Pending entries for research/byte-windows.json, not merged by this packet. '
+                     'already_registered lists records whose extent and digest the registry already holds.'),
             'evidence_sha256': {rel: sha((ROOT / rel).read_bytes()) for rel in (rec_rel, bin_rel)},
-            'windows': windows}
+            'already_registered': registered, 'windows': windows}
 
 
 def summary(records):
@@ -583,6 +701,10 @@ def binding_holds(node: Node, x: dict, dest: int, doc: dict) -> bool:
         return node.plt_symbol(dest) == x['symbol']
     if x['binding'] == 'jump-table':
         return dest + x['addend'] + 4 == int(doc['jump_table']['va'], 16)
+    if x['binding'] == 'panic-location':
+        loc = node.location(dest + x['addend'] + 4)
+        return (loc is not None and loc[0] == x['file'].encode() and loc[1:] == (x['line'], x['col'])
+                and crate_path(loc[0]) == x['compiled_file'])
     lit = bytes.fromhex(x['literal_hex'])
     ref = dest + x['addend'] + 4
     try:
@@ -597,19 +719,20 @@ def verify(build: Path | None) -> None:
     rows = tables['rows']
     doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
     rebuilt = (PACKET / 'rebuilt.bin').read_bytes()
-    require(doc['target_sha256'] == TARGET_SHA256 and doc['flags'] == FLAGS, 'records header')
+    require(doc['target_sha256'] == TARGET_SHA256 and doc['flags'] == FLAGS
+            and doc['entry_context'] == entry_context_header(), 'records header')
     require(sha(rebuilt) == doc['rebuilt_sha256'] and len(rebuilt) == doc['rebuilt_bytes'], 'rebuilt.bin')
     require(doc['source_sha256'] == sha((PACKET / 'action_serialize.rs').read_bytes()), 'source digest')
     require(doc['arm_kinds'] == tables['kinds'], 'arm kinds')
     require([r['id'] for r in doc['records']] == [s['id'] for s in SPECS], 'record ids')
     text = node.by_name['.text']
     shift = text['offset'] - text['address']
-    counts = {'flips': 0, 'shifts': 0, 'truncations': 0, 'literals': 0, 'table': 0, 'arms': 0}
+    counts = {'flips': 0, 'shifts': 0, 'truncations': 0, 'literals': 0, 'locations': 0, 'table': 0, 'arms': 0}
     symbol_va = {}
     for spec, rec in zip(SPECS, doc['records']):
         start, end = spec['start'], spec['end']
-        require((rec['start'], rec['end'], rec['component'], rec.get('dependency')) ==
-                (start, end, spec['component'], spec.get('dependency')), f'{spec["id"]} header')
+        require((rec['start'], rec['end'], rec['component'], rec.get('dependency'), rec.get('build')) ==
+                (start, end, spec['component'], spec.get('dependency'), spec.get('build')), f'{spec["id"]} header')
         fde = node.frames[start]
         require(fde['end'] == end, f'{spec["id"]} FDE extent')
         tbody = node.data[start + shift:end + shift]
@@ -642,6 +765,9 @@ def verify(build: Path | None) -> None:
                 lit[0] ^= 1
                 require(node.read(dest + x['addend'] + 4, len(lit)) != bytes(lit), 'mutated literal accepted')
                 counts['literals'] += 1
+            if x['binding'] == 'panic-location':
+                require(not binding_holds(node, {**x, 'line': x['line'] + 1}, dest, doc), 'mutated Location accepted')
+                counts['locations'] += 1
         free = [k for k in range(len(sbody)) if k not in masked]
         # Every non-relocation byte of the small FDEs; every 16th (plus the last) of the dispatcher.
         for k in (free if len(free) <= 1024 else free[::16] + free[-1:]):
@@ -679,21 +805,46 @@ def verify(build: Path | None) -> None:
     mutated[0]['variant_ident'], mutated[1]['variant_ident'] = rows[1]['variant_ident'], rows[0]['variant_ident']
     require(mutated != rows and gen_source.render(mutated) != gen_source.render(rows),
             'swapped arm table accepted')
+    same_shape = []
     for u in doc['unmatched']:
         start, end = int(u['start_va'], 16), int(u['end_va'], 16)
         require(node.frames[start]['end'] == end and u['target_bytes'] == end - start
                 and sha(node.data[start + shift:end + shift]) == u['target_body_sha256']
                 and u['compiled_bytes'] != u['target_bytes'], 'unmatched record')
+        if 'same_shape_fdes' in u:
+            body = bytes.fromhex(u['compiled_hex'])
+            require(sha(body) == u['compiled_body_sha256'], 'unmatched compiled body')
+            found = same_shape_fdes(node, body, u['compiled_call_offsets'])
+            require(found == u['same_shape_fdes'] and found and start not in {int(x['start_va'], 16) for x in found},
+                    'same-shape FDEs')
+            bad = bytearray(body)
+            bad[next(k for k in range(len(body)) if all(not o <= k < o + 4 for o in u['compiled_call_offsets']))] ^= 1
+            require(not same_shape_fdes(node, bytes(bad), u['compiled_call_offsets']), 'flipped shape accepted')
+            same_shape.append((u, found))
+    placement = {}
     if build is not None:
-        for rep in ('1', '2'):
-            funcs = build_functions(build / rep)
-            for spec, rec in zip(SPECS, doc['records']):
-                fn = pick(funcs, spec['symbol'], rec['length'])
-                require(sha(fn['body']) == rec['source_body_sha256'] and plain(fn['relocs']) == rec['relocations'],
-                        f'rebuild {rep} differs for {spec["id"]}')
-            for u in doc['unmatched']:
-                fn = pick(funcs, next(x['symbol'] for x in UNMATCHED if hex(x['start']) == u['start_va']))
-                require(sha(fn['body']) == u['compiled_body_sha256'], f'rebuild {rep} unmatched body')
+        for name, reps in BUILDS.items():
+            for rep in reps:
+                funcs = build_functions(build / rep)
+                placement.setdefault(name, cgu_placement(funcs))
+                for spec, rec in zip(SPECS, doc['records']):
+                    if spec.get('build', 'main') != name:
+                        continue
+                    fn = pick(funcs, spec['symbol'], rec['length'])
+                    require(sha(fn['body']) == rec['source_body_sha256']
+                            and plain(fn['relocs']) == rec['relocations'], f'rebuild {rep} differs for {spec["id"]}')
+                if name != 'main':
+                    continue
+                for u in doc['unmatched']:
+                    fn = pick(funcs, next(x['symbol'] for x in UNMATCHED if hex(x['start']) == u['start_va']))
+                    require(sha(fn['body']) == u['compiled_body_sha256'], f'rebuild {rep} unmatched body')
+    registry = {w['id']: w for w in byte_progress.load_registry(ROOT)['windows']}
+    for spec, rec in zip(SPECS, doc['records']):
+        if 'registered_as' in spec:
+            w = registry.get(spec['registered_as'], {})
+            require((w.get('target'), w.get('start'), w.get('end'), w.get('target_body_sha256')) ==
+                    ('node115', rec['start'], rec['end'], rec['target_body_sha256']),
+                    f'{spec["registered_as"]} is not the registered window of {rec["id"]}')
     vector_controls = check_vectors(rows)
     require(json.loads((PACKET / 'windows.json').read_text(encoding='utf-8')) == registry_windows(doc),
             'windows.json differs from records.json')
@@ -703,13 +854,25 @@ def verify(build: Path | None) -> None:
     print(f'PASS: {sm["relocation_qualified_fdes"]}/{sm["fdes"]} FDEs relocation-qualified '
           f'({sm["total_bytes"]} B, {sm["equal_non_relocation_bytes"]}/{sm["non_relocation_bytes"]} non-relocation B, '
           f'{sm["total_relocations"]} relocations bound: {b.get("rodata", 0)} rodata, {b.get("call", 0)} call, '
-          f'{b.get("got", 0)} GOT, {b.get("plt", 0)} PLT, {b.get("jump-table", 0)} jump table)')
+          f'{b.get("got", 0)} GOT, {b.get("plt", 0)} PLT, {b.get("panic-location", 0)} panic Location, '
+          f'{b.get("jump-table", 0)} jump table)')
     print(f'arm table re-derived from node #115: {len(rows)} arms {tables["kinds"]}; '
           f'{counts["arms"]} callee bindings; src/action-wire variants.rs agrees on {len(rows)} names')
     print(f'negative controls rejected: {counts["flips"]} non-relocation byte flips, {counts["shifts"]} '
           f'+8 relocation shifts, {counts["truncations"]} extent truncations, {counts["literals"]} literal '
-          f'mutations, {counts["table"]} jump-table swaps, 1 arm-table swap'
-          + ('; both rebuilds reproduced' if build else ''))
+          f'mutations, {counts["locations"]} Location mutation, {counts["table"]} jump-table swaps, '
+          f'1 arm-table swap' + ('; all four rebuilds reproduced' if build else ''))
+    registered = [spec for spec in SPECS if 'registered_as' in spec]
+    for spec in registered:
+        print(f'registry: {spec["start"]:#x} already registered as {spec["registered_as"]} (same extent and digest)')
+    print(f'windows.json: {len(SPECS) - len(registered)} pending rows')
+    for name, where in placement.items():
+        print(f'{name} build placement: ' + '; '.join(f'{k} {",".join(v)}' for k, v in where.items()))
+    for u, found in same_shape:
+        print(f'unmatched {u["start_va"]} ({u["target_bytes"]} B): the {u["compiled_bytes"]} B rebuild equals '
+              f'{len(found)} other FDE(s) outside its call fields: ' + ', '.join(
+                  f'{x["start_va"]} (called from {",".join(c["site_va"] + " in " + c["fde_start"] for c in x["caller_sites"])})'
+                  for x in found) + '; one flipped byte matches none')
     print(f'noop vectors: 16 preimages from the rebuilt arm-0 encoding {noop_message(rows).hex()} match '
           f'RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; '
           f'{vector_controls} corrupted preimages rejected')

@@ -13,7 +13,7 @@
 
 ## Result
 
-**17 windows / 9,829 B, all complete FDEs, 0 non-relocation differences, 8,943 / 9,829 B raw-equal.**
+**18 windows / 10,338 B, all complete FDEs, 0 non-relocation differences, 9,425 / 10,338 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -35,10 +35,11 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c53550` | 762 | same on `ExM`, third copy (callees `0x235feb0`, `0x23e8450`, `0x2d324a0`, commit `0x241a3c0`) | same |
 | `0x3c11b90` | 591 | `lib_jem.rs`: `pxctx::ob_ctx_px` (record key not in a `BTreeSet`, mapped through two `IndexMap`s -> GOT validator payload; else the two-word book result of `0x46df360`) | `books.rs:14:16` bounds check (`0x647dc08`); GOT `0x64e9620`; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x46df360` |
 | `0x3c11570` | 871 | `lib_jem.rs`: `pxctx::ob_ctx_lv` (same live test; validator Ok payload -> GOT levels call; doubled non-zero px words chained with the levels pair, collected and reduced by `0x452aec0`; else GOT book fallback) | `books.rs:14:16` bounds checks; GOT `0x64e9620`, `0x64e9600`, `0x64e9558`, sdallocx; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x3dd6950` (from_iter), `0x452aec0` |
+| `0x2c2de60` | 509 | `orderref::order_ref` on `ExM` spot books (`+0x3ad8`): oid -> slab index through an indexmap-style `get_index_of` (empty / one-entry compare / Fx hash `0xf1357aea2e62a9c5` rol 20 + out-of-line find `0x26f5c10` + checked entry index), slab slot `0x110` B in range, tag != 2, 20-byte user equal, then callee `0x2bbfd50` (u32 flag, book index, limit_px `+0xb0`, sz `+0xe0`, exchange) with its `Result` reduced to `Option` (error moved, then out-of-line drop `0x2c94f00`) | `books.rs:14:16` bounds check (`0x6437528`); indexmap entry bounds check |
 
-Denominators: 16 / 180 candidate FDEs; 8,958 / 750,257 candidate bytes (1.19%). Before this packet
+Denominators: 18 / 180 candidate FDEs; 10,338 / 750,257 candidate bytes (1.38%). Before this packet
 27 of the 180 were registered. At `origin/main @ a67261ed3`, counting every registry shard plus this
-packet, 123 of the 180 (724,228 B) have no window. This is a selected-window count,
+packet, 122 of the 180 (723,719 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -218,8 +219,13 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 17 / 17 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
+- 18 / 18 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
   `windows.json` for this revision (below).
+- `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
+  layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
+  (`discard`) keeps its drop glue out of line as in the many-caller target; the oid is copied
+  into a scoped temporary before the map lookup (the target reuses that stack slot for the
+  moved error). Spellings tried on the way are in `offline.log`.
 - Unmatched, localized only: `0x2360700` (307 B, `l1/src/books.rs:14:16` bounds check through the
   RELATIVE-relocated `Location` at `0x6437528`) collects a slice of book indices into
   `Vec<(usize, &Book)>` (16-byte elements, `books[i]` stride `0x120`, iterator `{begin, end,

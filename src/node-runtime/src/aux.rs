@@ -40,6 +40,30 @@ pub struct AuxStreamConfig {
     pub enabled_streams: Vec<&'static str>,
 }
 
+impl From<&crate::OutputSettings> for AuxStreamConfig {
+    /// Base names in writer construction order, before mode suffixes.
+    fn from(settings: &crate::OutputSettings) -> Self {
+        let mut enabled_streams = Vec::new();
+        for stream in settings.enabled_writer_names() {
+            enabled_streams.push(stream);
+            // The fills gate also constructs the TWAP writer at 0x51cf960.
+            if stream == "node_fills" {
+                enabled_streams.push("node_twap_statuses");
+            }
+        }
+        // Both the file-only (0x51d06e4) and RPC (0x5b57a56) arms open it.
+        enabled_streams.push("evm_block_and_receipts");
+        if settings.user_clearinghouse_states.is_some() {
+            enabled_streams.push("dex_user_clearinghouse_states");
+        }
+        Self {
+            batch_by_block: settings.batch_by_block,
+            stream_with_block_info: settings.stream_with_block_info,
+            enabled_streams,
+        }
+    }
+}
+
 impl AuxStreamConfig {
     pub fn validate(&self) -> Result<(), NodeError> {
         if self.batch_by_block && self.stream_with_block_info {

@@ -109,7 +109,7 @@ impl Sc {
         let bal = Self::bal(&mut self.user_states, user, token);
         let old = bal.total;
         if is_debit {
-            bal.total = Wei(bal.total.0 - amount.0);
+            bal.total = Wei(bal.total.0.checked_sub(amount.0).unwrap());
             bal.hold -= amount;
         } else {
             note_holder(&mut self.holders, user, token);

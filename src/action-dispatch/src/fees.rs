@@ -249,6 +249,96 @@ impl Quotes<'_> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn trial_special_keys_skip_active_settings_but_still_check_cooldown() {
+        use super::*;
+        use crate::{
+            aliases::{AliasTable, Overrides},
+            set_referrer::Moment,
+            sub_accounts::AccountSettings,
+        };
+        use vaults::sub_account::ExistingSubAccount;
+
+        let child = [3; 20];
+        let today = 719_163;
+        let ctx = HandlerContext {
+            now: Moment::new(today, 0, 0),
+            ..Default::default()
+        };
+        let active = AccountSettings {
+            rates: [1.; 5],
+            extra: Some((plus_days(today, -1).unwrap(), [2.; 8])),
+            factor: 1.,
+        };
+        let mut bytes = [0; 104];
+        bytes[0] = 0xbd;
+        let strings = [8, 0x20, 0x38, 0x50].map(|offset| {
+            bytes[offset + 16] = 1;
+            (offset, &b"0"[..])
+        });
+        let action = ActionView {
+            strings: &strings,
+            ..ActionView::inline(&bytes)
+        };
+
+        for byte in [0xff, 0xfe] {
+            let special = [byte; 20];
+            let mut ordinary = special;
+            ordinary[19] ^= 1;
+            // +0x70 tests presence even for yesterday. The two exact keys
+            // bypass that read, but rejoin before +0xc0 at 0x3c186b1.
+            for (user, elapsed, has_trial, expected) in [
+                (ordinary, 89, true, Some(0x149)),
+                (special, 89, true, Some(0x14c)),
+                (special, 90, true, Some(0x14b)),
+                (ordinary, 90, false, None),
+            ] {
+                let mut gate = Admission {
+                    overrides: Overrides::Tree(&BTreeMap::new()),
+                    aliases: AliasTable {
+                        rows: &[],
+                        controls: &[],
+                        buckets: &[],
+                        seeds: [0; 2],
+                    },
+                    restricted: &Default::default(),
+                    selector: &Default::default(),
+                    state: &mut Default::default(),
+                    accounts: &mut Default::default(),
+                };
+                let tracker = &mut gate.accounts.sub_accounts;
+                tracker.children.insert(
+                    user,
+                    vec![ExistingSubAccount {
+                        address: child,
+                        label: String::new(),
+                    }],
+                );
+                let mut caller = active;
+                if !has_trial {
+                    caller.extra = None;
+                }
+                tracker.settings.insert(user, caller);
+                tracker.settings.insert(child, active);
+                let before = tracker.settings.clone();
+                gate.accounts.fees.templates.push([0.; 4]);
+                gate.accounts.fees.last_trial.insert(user, today - elapsed);
+
+                let result = gate.start_fee_trial::<()>(&action, user, &ctx);
+                let settings = &gate.accounts.sub_accounts.settings;
+                if let Some(code) = expected {
+                    assert_eq!(result, Err(DispatchError::Rejected(code)));
+                    assert_eq!(*settings, before);
+                } else {
+                    assert_eq!(result, Ok(HandlerResult::Success));
+                    assert_eq!(settings[&child], settings[&user]);
+                    assert_eq!(settings[&child].rates, [0., 0., 0., 0., 1.]);
+                }
+                assert_eq!(gate.accounts.fees.last_trial[&user], today - elapsed);
+            }
+        }
+    }
+
+    #[test]
     fn decimal_conversion_matches_the_fee_trial_corpus() {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),

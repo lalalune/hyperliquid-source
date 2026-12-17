@@ -1,0 +1,6914 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=thin, bin crate, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 [raw_value], RUSTFLAGS=-C save-temps",
+  "component": "info-api",
+  "window_prefix": "node115-i3929-nirvd-",
+  "window_count": 123,
+  "total_bytes": 14104,
+  "raw_equal_bytes": 11490,
+  "raw_equal_windows": 0,
+  "variants": 41,
+  "by_method": {
+    "visit_byte_buf": 41,
+    "visit_newtype_struct": 41,
+    "visit_some": 41
+  },
+  "stats": {
+    "relocation_qualified_candidates": 123
+  },
+  "unique_bodies": 3,
+  "bodies_sha256": "fa5f6305bd56609a530b561197c93b95a6d11a33dd265b1ae4e6bb36a08c0d5c",
+  "records": [
+    {
+      "id": "node115-i3929-nirvd-2709340",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40932160,
+      "end": 40932262,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserRole",
+      "expecting": "struct variant NodeInfoRequest::UserRole",
+      "expected_vtable": 105089752,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "f1d0424a20b929dc3a52d4dbd98bee50e9b4c9ce93a108f168391721d6e5b81a",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27094e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40932576,
+      "end": 40932678,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "Votes",
+      "expecting": "struct variant NodeInfoRequest::Votes",
+      "expected_vtable": 105087736,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "d267c59d2a57eaae0b39c0b6e8f217618a9d118768a02aab1c7dd739c4ccab94",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27095c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40932800,
+      "end": 40932902,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "FrontendOpenOrders",
+      "expecting": "struct variant NodeInfoRequest::FrontendOpenOrders",
+      "expected_vtable": 105090392,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5dd786a82e428df3823313173465493c5c93a949de391a199553fa43efc008ff",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709630",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40932912,
+      "end": 40933014,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SpotDeployState",
+      "expecting": "struct variant NodeInfoRequest::SpotDeployState",
+      "expected_vtable": 105089144,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "553deb1c3a4b6b148857bf9620570f9edd773aa14c5b77167ffcf7dbf808dea7",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27096a0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40933024,
+      "end": 40933126,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserDexAbstraction",
+      "expecting": "struct variant NodeInfoRequest::UserDexAbstraction",
+      "expected_vtable": 105087416,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "b206c9bc34688a1c4bff8f0833fdae19baaa677ec225d8283f45c3056295e432",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709710",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40933136,
+      "end": 40933238,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "ExtraAgents",
+      "expecting": "struct variant NodeInfoRequest::ExtraAgents",
+      "expected_vtable": 105090104,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "3dd8ae4ffa9b41f5be2b84388fcd4de46195bf014803df3501f97ea23c7e1fd4",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709780",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40933248,
+      "end": 40933350,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SettledQuestion",
+      "expecting": "struct variant NodeInfoRequest::SettledQuestion",
+      "expected_vtable": 105090040,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "4c1e4402a3cb9e360f8c88a3baafc75b63313594abaa7dfaed7ecfebec2ff367",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709860",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40933472,
+      "end": 40933574,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserRateLimit",
+      "expecting": "struct variant NodeInfoRequest::UserRateLimit",
+      "expected_vtable": 105088472,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "413663a300a840dd3413dce75e617ba58854db4aa80225ae457158a7b104eca2",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709a00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40933888,
+      "end": 40933990,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "Aqav2InterestHistory",
+      "expecting": "struct variant NodeInfoRequest::Aqav2InterestHistory",
+      "expected_vtable": 105085912,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "6a30c3d92a7820e723ffb1a79dd49bc84c099304e9ed7c32f8cbd8672bd5a593",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709b30",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40934192,
+      "end": 40934294,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserStarState",
+      "expecting": "struct variant NodeInfoRequest::UserStarState",
+      "expected_vtable": 105090648,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5f24c2cd982202fe9166a4063fdd2f04c483603d490309abf0779e2c8a101101",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709ba0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40934304,
+      "end": 40934406,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "LeadingVaults",
+      "expecting": "struct variant NodeInfoRequest::LeadingVaults",
+      "expected_vtable": 105091896,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "8b49eaff31b0cb7dacd02f2697ed4b5e3b9063450220ff4e956734da73398ad2",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709c80",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40934528,
+      "end": 40934630,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "MaxBuilderFee",
+      "expecting": "struct variant NodeInfoRequest::MaxBuilderFee",
+      "expected_vtable": 105091128,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "d214a4ac7e5b352b401ec151048c8082949cc53ad451099cce59d542ef36db50",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709cf0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40934640,
+      "end": 40934742,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserFees",
+      "expecting": "struct variant NodeInfoRequest::UserFees",
+      "expected_vtable": 105091096,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "0875b4440018bf2a02686eb5f9498d62c2325b352649d04e8a51286e00c7a43f",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709e90",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40935056,
+      "end": 40935158,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "Meta",
+      "expecting": "struct variant NodeInfoRequest::Meta",
+      "expected_vtable": 105090168,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "99e0d5110905151e1865e93d52a341e56f13c9117919e27c8a0df158ecade7a7",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709f00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40935168,
+      "end": 40935270,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserToMultiSigSigners",
+      "expecting": "struct variant NodeInfoRequest::UserToMultiSigSigners",
+      "expected_vtable": 105091032,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "3308083bfd2a07474a5e4fb702703c79138537b9f74809234dcddcf7e6eac928",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709f70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40935280,
+      "end": 40935382,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserAbstraction",
+      "expecting": "struct variant NodeInfoRequest::UserAbstraction",
+      "expected_vtable": 105089304,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "2495ccb8ad49eff6be41ea755c4eb6a10ffe50e0f0fc37897f7a88aff885cd13",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2709fe0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40935392,
+      "end": 40935494,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "PerpDexLimits",
+      "expecting": "struct variant NodeInfoRequest::PerpDexLimits",
+      "expected_vtable": 105091992,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "de8d1837bb85a4cd67a5e314eaa58b64d5ebdd5b79710b137f9e2b2da2b242f4",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a050",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40935504,
+      "end": 40935606,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "ActiveAssetData",
+      "expecting": "struct variant NodeInfoRequest::ActiveAssetData",
+      "expected_vtable": 105086168,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "0292a937e7dc120025e1df091d0a41ad4096eb0d88729bd05ef510620ed196da",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a4a0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40936608,
+      "end": 40936710,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "TokenAnnotation",
+      "expecting": "struct variant NodeInfoRequest::TokenAnnotation",
+      "expected_vtable": 105089048,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "1e1edd358f662c800827b384806ba39bdb1bc0a701955d12c82d3f2ed2b1993f",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a510",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40936720,
+      "end": 40936822,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "ApprovedBuilders",
+      "expecting": "struct variant NodeInfoRequest::ApprovedBuilders",
+      "expected_vtable": 105086488,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "65348e5989992cfbb66e7bc3d78bf3105f57dfcd5bf0a7c2d5da1e59b9a5770c",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a580",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40936832,
+      "end": 40936934,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SpotMeta",
+      "expecting": "struct variant NodeInfoRequest::SpotMeta",
+      "expected_vtable": 105091832,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "833de89a0b7713458aaa8dda383c2da507df64f1eeaeac15bd9f95a77096a157",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a720",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40937248,
+      "end": 40937350,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "OutcomeDeployerLimits",
+      "expecting": "struct variant NodeInfoRequest::OutcomeDeployerLimits",
+      "expected_vtable": 105087768,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "332a7e0bd29b03b7d6055f6939cfc1b9fa2a7c97c0d24c233ca1db3e9582fa98",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a790",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40937360,
+      "end": 40937462,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SpotClearinghouseState",
+      "expecting": "struct variant NodeInfoRequest::SpotClearinghouseState",
+      "expected_vtable": 105089624,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "1cd472fc15b9644376202cc8534ff34948ff9d0134041e9689a91f8cbcc45cee",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a8c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40937664,
+      "end": 40937766,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "VaultSummaries",
+      "expecting": "struct variant NodeInfoRequest::VaultSummaries",
+      "expected_vtable": 105087352,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "ca9e2ce1244d6adca8745642b44e390eb35690672cf06648efbf897317b5e13c",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a930",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40937776,
+      "end": 40937878,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "Delegations",
+      "expecting": "struct variant NodeInfoRequest::Delegations",
+      "expected_vtable": 105086296,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "96cdb49f56d38cae39e1bc35f9958642feb819bf54aff2ac7520e3b3246378d0",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270a9a0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40937888,
+      "end": 40937990,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SettledOutcome",
+      "expecting": "struct variant NodeInfoRequest::SettledOutcome",
+      "expected_vtable": 105090360,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "41ee88a8aa71f5f9d969c1e6b373a162edf9118e74e55354447bca6b527b2009",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270aa10",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40938000,
+      "end": 40938102,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "DelegatorSummary",
+      "expecting": "struct variant NodeInfoRequest::DelegatorSummary",
+      "expected_vtable": 105089336,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "87b98c729a1203a49f776bc42d3a4744714d783e05d67815dbb7f4a8e4600f05",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270aa80",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40938112,
+      "end": 40938214,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "PerpAnnotation",
+      "expecting": "struct variant NodeInfoRequest::PerpAnnotation",
+      "expected_vtable": 105086744,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "de63abb4024676273b3eb6eee22d8ff3f58af7a1a08421f25195234aa9436f2d",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270aaf0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40938224,
+      "end": 40938326,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "UserVaultEquities",
+      "expecting": "struct variant NodeInfoRequest::UserVaultEquities",
+      "expected_vtable": 105092024,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "0661a14d4b04abf1b48c267ff14b63d313ea1c623d8ab00d554a262636756ac2",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270ab60",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40938336,
+      "end": 40938438,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "PerpsAtOpenInterestCap",
+      "expecting": "struct variant NodeInfoRequest::PerpsAtOpenInterestCap",
+      "expected_vtable": 105090680,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "30c6c17d5244bae6d2b7eefe323fac70e4d36b320f1eb218c8423638d1c6766f",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270ad00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40938752,
+      "end": 40938854,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "BoleReserveState",
+      "expecting": "struct variant NodeInfoRequest::BoleReserveState",
+      "expected_vtable": 105086520,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "3f7cf20e5d4eaea4067eec3af873b12a6bd834360571e40585a9706ee5209891",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270ade0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40938976,
+      "end": 40939078,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SubAccounts",
+      "expecting": "struct variant NodeInfoRequest::SubAccounts",
+      "expected_vtable": 105089784,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "7a5b0d22f8fc5120d2c2b965b100755af485e5c1cb555f941ff77c9277b4127c",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270ae50",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40939088,
+      "end": 40939190,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "ClearinghouseState",
+      "expecting": "struct variant NodeInfoRequest::ClearinghouseState",
+      "expected_vtable": 105090936,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "ee25659a1b7eb47e1ce005d8d1b11c07aee01a7ef8ff1baac43e81121e96910a",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270aec0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40939200,
+      "end": 40939302,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "BoleUserState",
+      "expecting": "struct variant NodeInfoRequest::BoleUserState",
+      "expected_vtable": 105086872,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "c663bf586d67e42b1f0c8421a4fe942cba420fbddb45c6adc1454318d3a9d135",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270af30",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40939312,
+      "end": 40939414,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "SubAccounts2",
+      "expecting": "struct variant NodeInfoRequest::SubAccounts2",
+      "expected_vtable": 105091448,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "8180b15ca1ca4018e9811317911ccd4d85b97241a1faddae08c830d127efdd1b",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270b080",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40939648,
+      "end": 40939750,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "MarginTable",
+      "expecting": "struct variant NodeInfoRequest::MarginTable",
+      "expected_vtable": 105088632,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "fd7d9612a2540d0930b23f76fc437b12310dc3165ec6f242df0650c9d095d7ba",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270b4f0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40940784,
+      "end": 40940886,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "OpenOrders",
+      "expecting": "struct variant NodeInfoRequest::OpenOrders",
+      "expected_vtable": 105085944,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "d78e2518e783fc22effd30056ce1be1cd9e87be6351466e67346384feb212b72",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270b770",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40941424,
+      "end": 40941526,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "WebData2",
+      "expecting": "struct variant NodeInfoRequest::WebData2",
+      "expected_vtable": 105091960,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "68c9a84ebd6c17068dabb4a185302b8ca5fd5f3bc60c48e0b74a1d7231492a64",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270b7e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40941536,
+      "end": 40941638,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "WebData3",
+      "expecting": "struct variant NodeInfoRequest::WebData3",
+      "expected_vtable": 105090424,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "39af543a5a218bb092a0fea1fe42b243f1222a000384bcc26f06d9a4d721d88e",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270b8c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40941760,
+      "end": 40941862,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "PerpDexStatus",
+      "expecting": "struct variant NodeInfoRequest::PerpDexStatus",
+      "expected_vtable": 105089528,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "d7ee762c52aa5613de13c270cee56dc591a6f03589c1e000fe90849121414634",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-270b9f0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40942064,
+      "end": 40942166,
+      "bytes": 102,
+      "method": "visit_some",
+      "variant": "FileSnapshot",
+      "expecting": "struct variant NodeInfoRequest::FileSnapshot",
+      "expected_vtable": 105088920,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "cd9273c51ae49e7dd4fec8c13d783aa2cbc38c4d30081abdbc0265f603cc6c1a",
+      "source_symbol": "_ZN10serde_core2de7Visitor10visit_some17h02ac8e6ff67497d3E",
+      "source_body_sha256": "d37c46dcccafb5f2ff21b5b6ac7d9fa232f99b1c82db5e6ad0c70555144292b6",
+      "source_offset": 0,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2713b70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40975216,
+      "end": 40975356,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserStarState",
+      "expecting": "struct variant NodeInfoRequest::UserStarState",
+      "expected_vtable": 105090648,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "727b27acc6ce5beea7454f840c22b30a32dec75510e227dace96c215b7c1d812",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2713c00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40975360,
+      "end": 40975500,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "PerpsAtOpenInterestCap",
+      "expecting": "struct variant NodeInfoRequest::PerpsAtOpenInterestCap",
+      "expected_vtable": 105090680,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "e74de32fbdd8e3b0d638a46fb5b355caec0dbbb89c692c63c372e7670b18556b",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2713ec0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40976064,
+      "end": 40976204,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "ExtraAgents",
+      "expecting": "struct variant NodeInfoRequest::ExtraAgents",
+      "expected_vtable": 105090104,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "9123ef6516e1a87acffad0477cc33ef6a0df63534847c2db57656ba0d8f99d3c",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2713f50",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40976208,
+      "end": 40976348,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserRateLimit",
+      "expecting": "struct variant NodeInfoRequest::UserRateLimit",
+      "expected_vtable": 105088472,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "13214513b52b7bec6a5811a53d64c41109a831985bf35403baa16f9f84f48026",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2713fe0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40976352,
+      "end": 40976492,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "ClearinghouseState",
+      "expecting": "struct variant NodeInfoRequest::ClearinghouseState",
+      "expected_vtable": 105090936,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "027437b3fb5f65efa8525df246fa13b02a8e931e6aae7f5264baea8d51ba70e6",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714660",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40978016,
+      "end": 40978156,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SettledQuestion",
+      "expecting": "struct variant NodeInfoRequest::SettledQuestion",
+      "expected_vtable": 105090040,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "332042749c965c99d201493047b6c7c084e6be757079bc217a45fafdca4d706b",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27146f0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40978160,
+      "end": 40978300,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserRole",
+      "expecting": "struct variant NodeInfoRequest::UserRole",
+      "expected_vtable": 105089752,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "e1ca790264e513ed6ca6b04cccff3b971a7a046515f7629b0b70ebc13a322ed1",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714780",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40978304,
+      "end": 40978444,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "BoleReserveState",
+      "expecting": "struct variant NodeInfoRequest::BoleReserveState",
+      "expected_vtable": 105086520,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "77a02a5a749c73dda667c8baa40346fd4a5b57bb9ad40ac07f9151b945fb3260",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27149e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40978912,
+      "end": 40979052,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserVaultEquities",
+      "expecting": "struct variant NodeInfoRequest::UserVaultEquities",
+      "expected_vtable": 105092024,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "f18063d2f4c9be72dada15053f050a7f5fe4e8e0dac15e910e1796f070d74a55",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714b60",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40979296,
+      "end": 40979436,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "ActiveAssetData",
+      "expecting": "struct variant NodeInfoRequest::ActiveAssetData",
+      "expected_vtable": 105086168,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "e85121475d07a5a126a119ac4f0e61e92fd42ab190b7b3aecbf80da53a1bd377",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714bf0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40979440,
+      "end": 40979580,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "ApprovedBuilders",
+      "expecting": "struct variant NodeInfoRequest::ApprovedBuilders",
+      "expected_vtable": 105086488,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "11756b93dc7968a0c9d52a42c8e124fb24cdbf5bcc432293ca6a01aef38c1346",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714c80",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40979584,
+      "end": 40979724,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "Aqav2InterestHistory",
+      "expecting": "struct variant NodeInfoRequest::Aqav2InterestHistory",
+      "expected_vtable": 105085912,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "920ed96f52da6cc342f0b831a30521e6c0dd803f860a128cf62fe28d7a8be632",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714de0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40979936,
+      "end": 40980076,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "MaxBuilderFee",
+      "expecting": "struct variant NodeInfoRequest::MaxBuilderFee",
+      "expected_vtable": 105091128,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "8bdcb249ad1d7f4d2699c6f1eb5c829cf6ae5d6cfc62dc584cd808d0e922a860",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714e70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40980080,
+      "end": 40980220,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SubAccounts2",
+      "expecting": "struct variant NodeInfoRequest::SubAccounts2",
+      "expected_vtable": 105091448,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "2d4ffaafef0726e5d4354687c2fe217ee4fcfdca391513a3fa4f6d39438b7c71",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2714fd0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40980432,
+      "end": 40980572,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "PerpDexStatus",
+      "expecting": "struct variant NodeInfoRequest::PerpDexStatus",
+      "expected_vtable": 105089528,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "a4e74555e63bf703e7f37189b0274dbd2640bb584e4b6e5b0d1174812116ecd2",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2715060",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40980576,
+      "end": 40980716,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SpotMeta",
+      "expecting": "struct variant NodeInfoRequest::SpotMeta",
+      "expected_vtable": 105091832,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "2ef4d574221b50650d312ec20706e609dec1ae81ed1494e3b9f70e39fe5613db",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27153b0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40981424,
+      "end": 40981564,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "OutcomeDeployerLimits",
+      "expecting": "struct variant NodeInfoRequest::OutcomeDeployerLimits",
+      "expected_vtable": 105087768,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "7868f935b852a3e7315c0b29ebd790b062779116c5c31cf26c83da1ae17c5706",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27154d0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40981712,
+      "end": 40981852,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SubAccounts",
+      "expecting": "struct variant NodeInfoRequest::SubAccounts",
+      "expected_vtable": 105089784,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "31a99a5c17376d905c999150544667ee95ed2ef5610b61966ba5134e0497ee33",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27157e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40982496,
+      "end": 40982636,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "VaultSummaries",
+      "expecting": "struct variant NodeInfoRequest::VaultSummaries",
+      "expected_vtable": 105087352,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "7508f5e5dc34071512530e00d77107143d9328e6bb7390b8e76afafbcd693ab0",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2715900",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40982784,
+      "end": 40982924,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "DelegatorSummary",
+      "expecting": "struct variant NodeInfoRequest::DelegatorSummary",
+      "expected_vtable": 105089336,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "bb7702ffad65ce1105208c9c8513664b0c8f4eeefbab68ed6f06d2485e44c9fe",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2715af0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40983280,
+      "end": 40983420,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "FrontendOpenOrders",
+      "expecting": "struct variant NodeInfoRequest::FrontendOpenOrders",
+      "expected_vtable": 105090392,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "01e818cc2a61da8ec163b07a7f3eaeac7dc067a8224e4481d31262d72e805af2",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2715b80",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40983424,
+      "end": 40983564,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SpotClearinghouseState",
+      "expecting": "struct variant NodeInfoRequest::SpotClearinghouseState",
+      "expected_vtable": 105089624,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "d9ec1100a089c60ffe99d3591cf8dbdd269df11f07a02d33cd45bcc05bdf9d17",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2715c10",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40983568,
+      "end": 40983708,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "BoleUserState",
+      "expecting": "struct variant NodeInfoRequest::BoleUserState",
+      "expected_vtable": 105086872,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "35d16fd69e18fa95a377d60752d30ad6ea7925bf478173c3bb382b09cf0633aa",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2716040",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40984640,
+      "end": 40984780,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserToMultiSigSigners",
+      "expecting": "struct variant NodeInfoRequest::UserToMultiSigSigners",
+      "expected_vtable": 105091032,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "839760be28ff51d29473ebaf9f9454b40c2e4cbb55333c1aeb5de93d22fdb48f",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2716390",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40985488,
+      "end": 40985628,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "TokenAnnotation",
+      "expecting": "struct variant NodeInfoRequest::TokenAnnotation",
+      "expected_vtable": 105089048,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "6a489dad00fb3635343544b0780c5737af3fc7326ffd8dbcbc86d18b05e396df",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27164c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40985792,
+      "end": 40985932,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "OpenOrders",
+      "expecting": "struct variant NodeInfoRequest::OpenOrders",
+      "expected_vtable": 105085944,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "4c753a2fff54abf20675dde9f6332cfc6fcd2f9a74aee87c2c0d55ca94b70a21",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27169c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40987072,
+      "end": 40987212,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "LeadingVaults",
+      "expecting": "struct variant NodeInfoRequest::LeadingVaults",
+      "expected_vtable": 105091896,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "5293ad48657024084511f921c291a5cf421dea28267a7ea1543f727ff4c8f70a",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2716a50",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40987216,
+      "end": 40987356,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "Meta",
+      "expecting": "struct variant NodeInfoRequest::Meta",
+      "expected_vtable": 105090168,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "a95ef1683c852199b922a9f56b3bda1f4ed206bebbf896075da970496cf282ba",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2716b70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40987504,
+      "end": 40987644,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "Votes",
+      "expecting": "struct variant NodeInfoRequest::Votes",
+      "expected_vtable": 105087736,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "bb8e818598f1c99264ec4f7e41a70176714c4bdbf860d206bd383e0905796745",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2716c00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40987648,
+      "end": 40987788,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserDexAbstraction",
+      "expecting": "struct variant NodeInfoRequest::UserDexAbstraction",
+      "expected_vtable": 105087416,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "07bd5474c54a79868b15af8ff211f9c7512e02bcc21e438cd8561d3258ba6c62",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2716c90",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40987792,
+      "end": 40987932,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "MarginTable",
+      "expecting": "struct variant NodeInfoRequest::MarginTable",
+      "expected_vtable": 105088632,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "68973ef940c0b3a8b90ab5283362fc0eb8369fb4f31a88610071fd9a64917393",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717280",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40989312,
+      "end": 40989452,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SpotDeployState",
+      "expecting": "struct variant NodeInfoRequest::SpotDeployState",
+      "expected_vtable": 105089144,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "77e4b3ea4dd649e6167f86b8fd98b132c564981eb7b938d8718f04fc91d0ba61",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27174b0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40989872,
+      "end": 40990012,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "PerpDexLimits",
+      "expecting": "struct variant NodeInfoRequest::PerpDexLimits",
+      "expected_vtable": 105091992,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "7b85610b849eb30e2d9efac630e413775acae02d5af94c39e7bf829ec750d267",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717540",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40990016,
+      "end": 40990156,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "PerpAnnotation",
+      "expecting": "struct variant NodeInfoRequest::PerpAnnotation",
+      "expected_vtable": 105086744,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "f7dda0b579ecec63381feb790bb9bc76f205e510024de59f8430efe28dbf259c",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27175d0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40990160,
+      "end": 40990300,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "FileSnapshot",
+      "expecting": "struct variant NodeInfoRequest::FileSnapshot",
+      "expected_vtable": 105088920,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "6600d024758b955130236eec6ae4d66f7af88b6908f7b2f44dee4f67a3722832",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717660",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40990304,
+      "end": 40990444,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserFees",
+      "expecting": "struct variant NodeInfoRequest::UserFees",
+      "expected_vtable": 105091096,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "b70765a09133c01835fb835fbe800475c41e6722adebddd8f799b940d4ecd569",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27177c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40990656,
+      "end": 40990796,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "Delegations",
+      "expecting": "struct variant NodeInfoRequest::Delegations",
+      "expected_vtable": 105086296,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "2e211404b43dca91edae45c9b2c34fbeb9b2ef19011f86ae0cf84b1234fc29db",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717850",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40990800,
+      "end": 40990940,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "SettledOutcome",
+      "expecting": "struct variant NodeInfoRequest::SettledOutcome",
+      "expected_vtable": 105090360,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "67fcef9656e79a1b187a419712b577344d6138fb7bd6f815d6c931890e66a8ce",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27178e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40990944,
+      "end": 40991084,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "WebData3",
+      "expecting": "struct variant NodeInfoRequest::WebData3",
+      "expected_vtable": 105090424,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "bd27d571b23719d3cad82d4d1e5aa63e62413c676ee963455b4f5161782927c0",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717970",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40991088,
+      "end": 40991228,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "UserAbstraction",
+      "expecting": "struct variant NodeInfoRequest::UserAbstraction",
+      "expected_vtable": 105089304,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "69c6a7eb465e2eba3e4c34a6cee54612d29abb4ca514d9551a12ce978bb3a71d",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717a00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40991232,
+      "end": 40991372,
+      "bytes": 140,
+      "method": "visit_byte_buf",
+      "variant": "WebData2",
+      "expecting": "struct variant NodeInfoRequest::WebData2",
+      "expected_vtable": 105091960,
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_qualified": true,
+      "target_body_sha256": "4a8c5d62734414ca88cd838ee8ce08b96f75d4808f504c3e95baefb2a13e3e9b",
+      "source_symbol": "_ZN10serde_core2de7Visitor14visit_byte_buf17h003542ff7888e665E",
+      "source_body_sha256": "a65098a1ed0369ba5a262ea402700a18b0d31d6438ef5b26e84e700bc9c64066",
+      "source_offset": 102,
+      "source_body_len": 140,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717c80",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40991872,
+      "end": 40991974,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "ActiveAssetData",
+      "expecting": "struct variant NodeInfoRequest::ActiveAssetData",
+      "expected_vtable": 105086168,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "d700158f0c0d83705d0c8fd657df70b030e06dfd8c9d74f4f29c958fe1a83263",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717d70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40992112,
+      "end": 40992214,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserAbstraction",
+      "expecting": "struct variant NodeInfoRequest::UserAbstraction",
+      "expected_vtable": 105089304,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "7c080ef8b4c0da17aa96bbad6c62ce231b6976b20309eef2d0c57a922aec6566",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2717e60",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40992352,
+      "end": 40992454,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "VaultSummaries",
+      "expecting": "struct variant NodeInfoRequest::VaultSummaries",
+      "expected_vtable": 105087352,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "555a2dc331e8d6297c3540db2583d2d0c8eed651b8448bd538336cb5788397c0",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2718140",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40993088,
+      "end": 40993190,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "DelegatorSummary",
+      "expecting": "struct variant NodeInfoRequest::DelegatorSummary",
+      "expected_vtable": 105089336,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "e2af6aa8ceb04177345656e083b9b449996eab9419b270a79471132756fd1875",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2718a80",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40995456,
+      "end": 40995558,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SettledQuestion",
+      "expecting": "struct variant NodeInfoRequest::SettledQuestion",
+      "expected_vtable": 105090040,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "fa2f52864b49b96603f23da8d92a70b829966a0e6e61e4fd0c6b6c2c1ea1300d",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2718c70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40995952,
+      "end": 40996054,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "WebData3",
+      "expecting": "struct variant NodeInfoRequest::WebData3",
+      "expected_vtable": 105090424,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "c6e38e3198cdd9046361088ad8da566bc4241adc6160d8ea4dfe19391e75575b",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2718de0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40996320,
+      "end": 40996422,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "MarginTable",
+      "expecting": "struct variant NodeInfoRequest::MarginTable",
+      "expected_vtable": 105088632,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "11151481087e9248d1a9890c48cf90455de3e41e542569ccbe62bb9407a45b71",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2719020",
+      "target": "node115",
+      "component": "info-api",
+      "start": 40996896,
+      "end": 40996998,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "OutcomeDeployerLimits",
+      "expecting": "struct variant NodeInfoRequest::OutcomeDeployerLimits",
+      "expected_vtable": 105087768,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "138bf90d26de127e402af8843da42d0dfbb0bb02f97b448dac883de88cfaa8b8",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2719fd0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41000912,
+      "end": 41001014,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SpotMeta",
+      "expecting": "struct variant NodeInfoRequest::SpotMeta",
+      "expected_vtable": 105091832,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "0883d8031ee8084d6eba93594d3c710eb126dc80eae6de7d556173e5ded6b5cb",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271b250",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41005648,
+      "end": 41005750,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserDexAbstraction",
+      "expecting": "struct variant NodeInfoRequest::UserDexAbstraction",
+      "expected_vtable": 105087416,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "c2b04ef74a4606ff757117d70454e0b715644197fb1c3ce45019f1e4d2ce8842",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271b530",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41006384,
+      "end": 41006486,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "FileSnapshot",
+      "expecting": "struct variant NodeInfoRequest::FileSnapshot",
+      "expected_vtable": 105088920,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "eb5b9599c52aa2fe40ecbdc808ad2151f2539676f2390012b6bf1f8c86cb25b3",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271bab0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41007792,
+      "end": 41007894,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "OpenOrders",
+      "expecting": "struct variant NodeInfoRequest::OpenOrders",
+      "expected_vtable": 105085944,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "a645fe2c13cea36905b2a5d07a479cd285f62b0e56bf78d850c64816e8083412",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271bd70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41008496,
+      "end": 41008598,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "ClearinghouseState",
+      "expecting": "struct variant NodeInfoRequest::ClearinghouseState",
+      "expected_vtable": 105090936,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "e4de01763bc5a4872c74327357bffe575252a620bd988a5559948e046471f4ee",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271bee0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41008864,
+      "end": 41008966,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "PerpDexLimits",
+      "expecting": "struct variant NodeInfoRequest::PerpDexLimits",
+      "expected_vtable": 105091992,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "d820f3c8108707baf78346459a5c56a9455b19107729a73bc6cfda5db35793a6",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271bf50",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41008976,
+      "end": 41009078,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "PerpAnnotation",
+      "expecting": "struct variant NodeInfoRequest::PerpAnnotation",
+      "expected_vtable": 105086744,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "a2f64355917995190ae4a2072f1e2bbd64503670988496fd474583057a83634e",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271c030",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41009200,
+      "end": 41009302,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserToMultiSigSigners",
+      "expecting": "struct variant NodeInfoRequest::UserToMultiSigSigners",
+      "expected_vtable": 105091032,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "9f268400c0a883b41f0858a34002c03eb7cd35d7f8b178839369a6449d99efea",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271c3e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41010144,
+      "end": 41010246,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "Votes",
+      "expecting": "struct variant NodeInfoRequest::Votes",
+      "expected_vtable": 105087736,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "a3f1d59f8b25d4c19a0d9de288deed910d7329863c3b364188d7fd8725a785c5",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271c8a0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41011360,
+      "end": 41011462,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserStarState",
+      "expecting": "struct variant NodeInfoRequest::UserStarState",
+      "expected_vtable": 105090648,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "dab22920c62da6ab14f19a606974f5abfc686efd74ee334f5f84890bd02f598e",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271db60",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41016160,
+      "end": 41016262,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "TokenAnnotation",
+      "expecting": "struct variant NodeInfoRequest::TokenAnnotation",
+      "expected_vtable": 105089048,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "a77448a4acbd8ba087209df0c1db930fbc2d871e7e0b39173148204f3fa65d99",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271dbd0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41016272,
+      "end": 41016374,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserFees",
+      "expecting": "struct variant NodeInfoRequest::UserFees",
+      "expected_vtable": 105091096,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5637ebc72c56b1c58ff721b210292db86e7baea63aa74b70d02b3b0d2eba93a4",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271e1c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41017792,
+      "end": 41017894,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "BoleUserState",
+      "expecting": "struct variant NodeInfoRequest::BoleUserState",
+      "expected_vtable": 105086872,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "01e08fa5e06d0777663e08ee2a7bfbca688c9b587caaf38670da83bcc948f87e",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271e320",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41018144,
+      "end": 41018246,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SettledOutcome",
+      "expecting": "struct variant NodeInfoRequest::SettledOutcome",
+      "expected_vtable": 105090360,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "d7100190452af730ab993ee468d646597a77d2fdf5539a308ac971d207811f2c",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271e8f0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41019632,
+      "end": 41019734,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserRateLimit",
+      "expecting": "struct variant NodeInfoRequest::UserRateLimit",
+      "expected_vtable": 105088472,
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_qualified": true,
+      "target_body_sha256": "fdf75ee3f03a030f83f0de77256e75de1e9d932b2fda59e05edba023b2b2b090",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271ebc0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41020352,
+      "end": 41020454,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "ApprovedBuilders",
+      "expecting": "struct variant NodeInfoRequest::ApprovedBuilders",
+      "expected_vtable": 105086488,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5c49938e0adc32da5d33441fb63868e0aa1e36deaca88ebcb5bb1fce8e4146de",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271ecb0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41020592,
+      "end": 41020694,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "Delegations",
+      "expecting": "struct variant NodeInfoRequest::Delegations",
+      "expected_vtable": 105086296,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "fba8547f9b27ac54e8ebca87f8f57680644556a241da266ac50e8d8f15af09b2",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271ee20",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41020960,
+      "end": 41021062,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SpotClearinghouseState",
+      "expecting": "struct variant NodeInfoRequest::SpotClearinghouseState",
+      "expected_vtable": 105089624,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "fdff92a929283c841b1cb91b147b1d79552d08b4a9f88b7d3f73822e60783c28",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271f8d0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41023696,
+      "end": 41023798,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SubAccounts",
+      "expecting": "struct variant NodeInfoRequest::SubAccounts",
+      "expected_vtable": 105089784,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "2cd175e5c3981dc9b13336299ec001c87c397520733e4834fe6831771c252a31",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-271fb30",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41024304,
+      "end": 41024406,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "PerpsAtOpenInterestCap",
+      "expecting": "struct variant NodeInfoRequest::PerpsAtOpenInterestCap",
+      "expected_vtable": 105090680,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "bbfd2c338d952c87f96650fcaf60361466408feccf3c620eb6b6d5bebfd5f69b",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2720290",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41026192,
+      "end": 41026294,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserRole",
+      "expecting": "struct variant NodeInfoRequest::UserRole",
+      "expected_vtable": 105089752,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "9ed938872c24f86a1341ef0f69b930df99bf0616dcf5b481be672fdfb5e38e91",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2720840",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41027648,
+      "end": 41027750,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "Meta",
+      "expecting": "struct variant NodeInfoRequest::Meta",
+      "expected_vtable": 105090168,
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_qualified": true,
+      "target_body_sha256": "1a75af1aa4a8799814b62f9334d6aaf9722783fe6e96b878055b47ebbf58922b",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2721390",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41030544,
+      "end": 41030646,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SpotDeployState",
+      "expecting": "struct variant NodeInfoRequest::SpotDeployState",
+      "expected_vtable": 105089144,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "693d261f6b72276581681899f45b7c42e964f2929e921c48ca932272b2dc1a26",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2721400",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41030656,
+      "end": 41030758,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "UserVaultEquities",
+      "expecting": "struct variant NodeInfoRequest::UserVaultEquities",
+      "expected_vtable": 105092024,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "693f7b513a021a40cea6053f80e37ac6c14cbbdbb6add4f74623d103a6cd957e",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27217e0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41031648,
+      "end": 41031750,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "LeadingVaults",
+      "expecting": "struct variant NodeInfoRequest::LeadingVaults",
+      "expected_vtable": 105091896,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "509dd0459be6357299f9471d08430eee8fb7670aa6e684b03edb40a0b64f5f46",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2721da0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41033120,
+      "end": 41033222,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "MaxBuilderFee",
+      "expecting": "struct variant NodeInfoRequest::MaxBuilderFee",
+      "expected_vtable": 105091128,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "2917d4beb4be106f524c897dc1da49c4fb9cc4e5e6db84426495321c129cd439",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2721e90",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41033360,
+      "end": 41033462,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "SubAccounts2",
+      "expecting": "struct variant NodeInfoRequest::SubAccounts2",
+      "expected_vtable": 105091448,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5e4f345d336e420170afc80bde10b93dc8c8740da202b9ab4bf15f9ddb7fb13f",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2721f00",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41033472,
+      "end": 41033574,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "PerpDexStatus",
+      "expecting": "struct variant NodeInfoRequest::PerpDexStatus",
+      "expected_vtable": 105089528,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "78287cda458f9420365a2be521121cadcdf41b40159f6b350bff5885991ea238",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2722120",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41034016,
+      "end": 41034118,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "WebData2",
+      "expecting": "struct variant NodeInfoRequest::WebData2",
+      "expected_vtable": 105091960,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5fe1a4396699314939bb94d49fb92abd139e266e297d64d7e08271fa3334b1c3",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2722200",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41034240,
+      "end": 41034342,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "ExtraAgents",
+      "expecting": "struct variant NodeInfoRequest::ExtraAgents",
+      "expected_vtable": 105090104,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "3d3db858cbc11924f598e7eedaa4011d0cf7009649b56df099cf876068837a1c",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-27227c0",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41035712,
+      "end": 41035814,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "FrontendOpenOrders",
+      "expecting": "struct variant NodeInfoRequest::FrontendOpenOrders",
+      "expected_vtable": 105090392,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "929a0ac1613b118dfb2ff095b8fc13a0fc2a7313498921761a1ebe285e65652f",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2722920",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41036064,
+      "end": 41036166,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "Aqav2InterestHistory",
+      "expecting": "struct variant NodeInfoRequest::Aqav2InterestHistory",
+      "expected_vtable": 105085912,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "5bd370cff19c4b55be68501ad66c9d084e7993388ed85d5f14b65dc4bec38249",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3929-nirvd-2722f70",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41037680,
+      "end": 41037782,
+      "bytes": 102,
+      "method": "visit_newtype_struct",
+      "variant": "BoleReserveState",
+      "expecting": "struct variant NodeInfoRequest::BoleReserveState",
+      "expected_vtable": 105086520,
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_qualified": true,
+      "target_body_sha256": "e61be80833256e8d6b62de8284226e3c3ba132e0b930bca4914f3e331c0402fc",
+      "source_symbol": "_ZN10serde_core2de7Visitor20visit_newtype_struct17h023b639f015b3feeE",
+      "source_body_sha256": "2cee6996b495e5974c85f856e6ea44f1fca29a0cb6a32cc97d8d521bb0ea12f9",
+      "source_offset": 242,
+      "source_body_len": 102,
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

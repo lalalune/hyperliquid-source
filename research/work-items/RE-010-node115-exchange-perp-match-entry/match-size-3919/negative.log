@@ -1,0 +1,20 @@
+position.unsigned_abs() < lots -> position.unsigned_abs() <= lots
+test reduction_requires_the_opposite_position_and_two_strict_bounds ... FAILED
+  left: MatchSize { maker: ReduceOnly, taker_reason: 9223372036854775835, remaining: Sz(13), fill: Sz(7) }
+ right: MatchSize { maker: Unchanged, taker_reason: 9223372036854775835, remaining: Sz(13), fill: Sz(7) }
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+maker.first < lots -> maker.first <= lots
+test maker_capacity_overrides_reduction_and_zero_skips_taker ... FAILED
+  left: MatchSize { maker: Capacity, taker_reason: 9223372036854775835, remaining: Sz(13), fill: Sz(8) }
+ right: MatchSize { maker: ReduceOnly, taker_reason: 9223372036854775835, remaining: Sz(13), fill: Sz(8) }
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+taker.first < lots -> taker.first <= lots
+test taker_reason_uses_the_post_maker_candidate_even_on_partial_fills ... FAILED
+  left: MatchSize { maker: Capacity, taker_reason: 9223372036854775811, remaining: Sz(7), fill: Sz(7) }
+ right: MatchSize { maker: Capacity, taker_reason: 9223372036854775835, remaining: Sz(13), fill: Sz(7) }
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+taker.second < lots -> taker.second <= lots
+test taker_reason_uses_the_post_maker_candidate_even_on_partial_fills ... FAILED
+  left: MatchSize { maker: Capacity, taker_reason: 9223372036854775811, remaining: Sz(4), fill: Sz(4) }
+ right: MatchSize { maker: Capacity, taker_reason: 9223372036854775812, remaining: Sz(4), fill: Sz(4) }
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

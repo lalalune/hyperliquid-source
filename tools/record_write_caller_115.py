@@ -103,20 +103,22 @@ def varint_encode(value):
 
 
 def varint_decode(buf, pos=0):
-    """Varint decoder 0x61bd4f0: returns (value, next_pos). The
-    short form is a single byte; the long form is LEB128."""
-    if buf[pos] & 0x80:
-        value = 0
-        shift = 0
-        while True:
-            byte = buf[pos]
-            pos += 1
-            value |= (byte & 0x7F) << shift
-            if not byte & 0x80:
-                break
-            shift += 7
-        return value, pos
-    return buf[pos], pos + 1
+    """0x61bd4f0 returns the next pointer, or NULL without a store.
+    Model that as (dword, absolute next position) or None. The
+    caller at 0x5f0f4d9 passes the record address plus five as limit.
+    """
+    if pos < 0:
+        return None
+    value = 0
+    for shift in range(0, 29, 7):
+        if pos >= len(buf):
+            return None
+        byte = buf[pos]
+        pos += 1
+        value |= (byte & 0x7F) << shift
+        if byte < 0x80:
+            return value & U32_MAX, pos
+    return None
 
 
 # Produce-request init 0x60b21f0 (0x90 bytes), as built by the
@@ -362,8 +364,11 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
         return slots["insert"](out, handle, tag, direct, key_bytes,
                                value, arg7, 0, 0, 0)
     record = slots["product1_slot18"](found_obj)
-    length, consumed = (varint_decode(record, 0) if record[0] & 0x80
-                        else (record[0], 1))
+    prefix = varint_decode(record)
+    if prefix is None:
+        # Model input boundary. No native corrupt-record policy inferred.
+        raise ValueError("invalid record length prefix")
+    length, consumed = prefix
     payload = record[consumed:consumed + length]
     prod2 = handle["product2"]
     if prod2["vtable_slot98"] == CANONICAL_PRODUCT2:

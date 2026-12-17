@@ -1,25 +1,31 @@
-# RE-004: node 115 spot balance apply-delta 0x3bfa910 (761 B), partial reconstruction
+# RE-004: node 115 spot balance apply-delta 0x3bfa910 (761 B): relocation-qualified complete-FDE match
 
 Target: Linux x86-64 node 115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Component: `assets` (RE-004, issue 3908). FDE `0x3bfa910..0x3bfac09` is in the assets closure list
 (`RE-004-node115-assets-closure/records.json`, files `l1/src/qtys/impl_wei.rs`, `l1/src/qtys/mod.rs`).
 RE-007 (`RE-007-node115-spot-clearinghouse-accounting`) describes the same FDE behaviourally as
-`SpotBalance::apply_delta`.
+`SpotBalance## Result: relocation-qualified match (one new window)
 
-## Result: partial (no window registered)
+| FDE | Target bytes | Model bytes | Raw equal | Relocation-qualified | Non-relocation differences |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `0x3bfa910..0x3bfac09` | 761 | 761 | 694 | yes | 0 |
 
-| FDE | Target bytes | Model bytes | Raw equal | Relocation-qualified | Residual |
-| --- | ---: | ---: | ---: | --- | --- |
-| `0x3bfa910..0x3bfac09` | 761 | 761 | 665 | no | 2 cold tail blocks in the opposite order |
+New window `node115-re004-apply-delta-assets-3bfa910` (not registered before: `census.py --generate`
+refuses extents that overlap any other node 115 window). `census.py --verify --rebuild` rebuilds
+`harness/` offline and requires the committed `bodies.bin` byte for byte. Raw run: `offline.log`.
 
-The model in `harness/` compiles to a 761-byte function whose 189 instructions are the same as the
-target after masking immediates and addresses, except that the target places the
-`panic_const_sub_overflow` block (`lea rdi` + GOT call, 13 bytes) before the credit-side quantity
-alert block, and the model places it after. That shifts 26 bytes and the branch displacements that
-reach them (29 non-relocation difference bytes). Because the bytes differ, this packet does **not**
-add a byte window; no registered node 115 window overlaps this extent at the time of writing.
-Every number above is in `offline.log` (`compare.py` output).
+The step from the earlier partial model (665 raw equal, two cold tail blocks swapped) is one line:
+the debit total is `checked_sub(..).unwrap()`, not a plain `-`. `got_unwrap.py` shows that the GOT
+slot 0x64df830 called with only a Location (0x6476690, `types.rs:159:50`) resolves to 0x1680c10,
+which passes the 43-byte message "called `Option::unwrap()` on a `None` value", so it is
+`Option::unwrap_failed`, not `panic_const_sub_overflow`. Relocation masking hid the difference in
+the callee. The unwrap changes the branch weights, and with them the order in which
+MachineBlockPlacement emits the leftover cold blocks. The negative control at the end of
+`offline.log` (the plain `-` in a copy of the harness) gives back the old 665-byte /
+29-difference result.
+
+re.py` output).
 
 ## Observations (from the target bytes)
 
@@ -31,8 +37,8 @@ Every number above is in `offline.log` (`compare.py` output).
   (0x70-byte buckets, 80-byte default value).
 - Per-token map: `entry` 0x3ccabb0 and `or_default` 0x3f16820 (both out of line), returning a
   balance `{ total +0, hold +8, entry_ntl +0x10 }`.
-- Debit: `total - amount` with an overflow panic (Location 0x6476690,
-  `l1/src/spot_clearinghouse/types.rs:159:50`), then `hold -= amount` saturating at 0 with the alert
+- Debit: `total.checked_sub(amount)` with `Option::unwrap_failed` (GOT 0x64df830 -> 0x1680c10,
+  Location 0x6476690 `l1/src/spot_clearinghouse/types.rs:159:50`), then `hold -= amount` saturating at 0 with the alert
   call (GOT 0x64e4ea8, `edi = 0`, Location 0x6487478 `l1/src/qtys/impl_wei.rs:6:1`).
 - Credit: call 0x3c003c0(state +0x590, user, token), then `total += amount` saturating with the alert
   (Location 0x6487460 `l1/src/qtys/mod.rs:835:1`).
@@ -58,10 +64,6 @@ Every number above is in `offline.log` (`compare.py` output).
 
 ## Unknowns
 
-- What orders the panic block before the credit alert block. Tried without effect: swapped arms,
-  an enum flag with `if let` / `match`, debit as a `SpotBalance` method, two-stage `if`s, MIR-inlined
-  `add_assign`, `cold_path` in the alert arm. A `#[cold]` alert also moves the debit alert out of
-  line, which the target does not do.
 - The real map types behind 0x3ccabb0 / 0x3c003c0 (both test an `isize::MIN` niche and `len < 0x20`,
   so a small vector/map hybrid) and the real body of 0x434f660 (stubbed here).
 
@@ -73,4 +75,7 @@ CARGO_TARGET_DIR=/tmp/sbad RUSTFLAGS='-C save-temps' cargo +1.95.0 build --relea
   --manifest-path research/work-items/RE-004-node115-spot-balance-apply-delta/harness/Cargo.toml
 python3 research/work-items/RE-004-node115-spot-balance-apply-delta/compare.py \
   /tmp/sbad/x86_64-unknown-linux-gnu/release/deps
+python3 research/work-items/RE-004-node115-spot-balance-apply-delta/census.py --verify --rebuild
+python3 research/work-items/RE-004-node115-spot-balance-apply-delta/got_unwrap.py
+(cd research/work-items/RE-004-node115-spot-balance-apply-delta && sha256sum -c MANIFEST.sha256)
 ```

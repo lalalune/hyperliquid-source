@@ -118,12 +118,8 @@ fn killed_node_serves_the_same_checkpoint_after_restart() {
     for _ in 0..3 {
         let node = Running::start(&dir);
         let addr = node.address();
-        for body in [
-            http_get(addr, "/health").unwrap().body,
-            http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).unwrap().body,
-        ] {
-            assert!(body.contains("\"height\":3") && body.contains(&root), "{body}");
-        }
+        let body = http_get(addr, "/health").unwrap().body;
+        assert!(body.contains("\"height\":3") && body.contains(&root), "{body}");
         let reply = http_post(addr, "/evm", r#"{"id":1,"method":"eth_blockNumber"}"#).unwrap();
         assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x3"}"#);
 
