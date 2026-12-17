@@ -1,0 +1,280 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": [
+    "0x3ebf5a0",
+    "0x3ebf866"
+  ],
+  "target_bytes": 710,
+  "target_sha": "be74c0743a98ff15de74a874419119cc6ca52c67dc6a203f74bd5263e0811be1",
+  "compiler_bytes": 704,
+  "compiler_sha": "b56033f9bbf0050a8d61138696053b872d75baf7329e347e4d12c0d71c0b8981",
+  "raw_equal": false,
+  "normalization_masks": [],
+  "identity_credit": false,
+  "comparison": "Full extents; unequal lengths receive no aligned-byte credit",
+  "first_positional_difference": 13,
+  "target_instructions": 162,
+  "target_calls": [
+    {
+      "site": "0x3ebf619",
+      "target": "0x3914040"
+    },
+    {
+      "site": "0x3ebf640",
+      "target": "0x35c3610"
+    },
+    {
+      "site": "0x3ebf65b",
+      "target": "0x5bbd780"
+    },
+    {
+      "site": "0x3ebf67e",
+      "slot": "0x64e4e70",
+      "type": 8,
+      "addend": "0x5bbc210",
+      "symbol": ""
+    },
+    {
+      "site": "0x3ebf726",
+      "target": "0x3b914c0"
+    },
+    {
+      "site": "0x3ebf7aa",
+      "slot": "0x64df4a0",
+      "type": 8,
+      "addend": "0x635de30",
+      "symbol": "",
+      "via": "r15 loaded at 0x3ebf78d"
+    },
+    {
+      "site": "0x3ebf800",
+      "slot": "0x64df4a0",
+      "type": 8,
+      "addend": "0x635de30",
+      "symbol": "",
+      "via": "r15 loaded at 0x3ebf78d"
+    },
+    {
+      "site": "0x3ebf822",
+      "slot": "0x64df4a0",
+      "type": 8,
+      "addend": "0x635de30",
+      "symbol": "",
+      "via": "r15 loaded at 0x3ebf78d"
+    },
+    {
+      "site": "0x3ebf860",
+      "slot": "0x64df6b8",
+      "type": 8,
+      "addend": "0x1680e80",
+      "symbol": ""
+    }
+  ],
+  "source_relocations": [
+    {
+      "offset": 139,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_map"
+    },
+    {
+      "offset": 189,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_finish"
+    },
+    {
+      "offset": 222,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_tls"
+    },
+    {
+      "offset": 258,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_registry"
+    },
+    {
+      "offset": 449,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_join"
+    },
+    {
+      "offset": 554,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_release"
+    },
+    {
+      "offset": 700,
+      "type": 9,
+      "addend": -4,
+      "symbol": "funding_split_panic"
+    }
+  ],
+  "branches": [
+    {
+      "site": "0x3ebf5df",
+      "mnemonic": "jae",
+      "target": "0x3ebf64a"
+    },
+    {
+      "site": "0x3ebf645",
+      "mnemonic": "jmp",
+      "target": "0x3ebf838"
+    },
+    {
+      "site": "0x3ebf64c",
+      "mnemonic": "je",
+      "target": "0x3ebf670"
+    },
+    {
+      "site": "0x3ebf666",
+      "mnemonic": "je",
+      "target": "0x3ebf67e"
+    },
+    {
+      "site": "0x3ebf66e",
+      "mnemonic": "jmp",
+      "target": "0x3ebf684"
+    },
+    {
+      "site": "0x3ebf673",
+      "mnemonic": "je",
+      "target": "0x3ebf5e1"
+    },
+    {
+      "site": "0x3ebf67c",
+      "mnemonic": "jmp",
+      "target": "0x3ebf6a3"
+    },
+    {
+      "site": "0x3ebf6b3",
+      "mnemonic": "jb",
+      "target": "0x3ebf84d"
+    },
+    {
+      "site": "0x3ebf756",
+      "mnemonic": "je",
+      "target": "0x3ebf779"
+    },
+    {
+      "site": "0x3ebf763",
+      "mnemonic": "je",
+      "target": "0x3ebf82a"
+    },
+    {
+      "site": "0x3ebf774",
+      "mnemonic": "jmp",
+      "target": "0x3ebf82d"
+    },
+    {
+      "site": "0x3ebf787",
+      "mnemonic": "je",
+      "target": "0x3ebf838"
+    },
+    {
+      "site": "0x3ebf794",
+      "mnemonic": "jmp",
+      "target": "0x3ebf7b9"
+    },
+    {
+      "site": "0x3ebf7b3",
+      "mnemonic": "je",
+      "target": "0x3ebf838"
+    },
+    {
+      "site": "0x3ebf7c0",
+      "mnemonic": "je",
+      "target": "0x3ebf7cb"
+    },
+    {
+      "site": "0x3ebf7d2",
+      "mnemonic": "je",
+      "target": "0x3ebf810"
+    },
+    {
+      "site": "0x3ebf7dc",
+      "mnemonic": "jmp",
+      "target": "0x3ebf7e9"
+    },
+    {
+      "site": "0x3ebf7e7",
+      "mnemonic": "je",
+      "target": "0x3ebf810"
+    },
+    {
+      "site": "0x3ebf7f0",
+      "mnemonic": "je",
+      "target": "0x3ebf7e0"
+    },
+    {
+      "site": "0x3ebf803",
+      "mnemonic": "jmp",
+      "target": "0x3ebf7e0"
+    },
+    {
+      "site": "0x3ebf816",
+      "mnemonic": "je",
+      "target": "0x3ebf7a0"
+    },
+    {
+      "site": "0x3ebf825",
+      "mnemonic": "jmp",
+      "target": "0x3ebf7a0"
+    }
+  ],
+  "xref": {
+    "site": "0x371d9b4",
+    "target": "0x3ebf5a0",
+    "owner_fde": [
+      "0x371d950",
+      "0x371db92"
+    ]
+  },
+  "structural_controls": 40,
+  "source_mutations": [
+    {
+      "name": "inclusive threshold",
+      "exit": 101
+    },
+    {
+      "name": "worker minimum",
+      "exit": 101
+    },
+    {
+      "name": "right offset",
+      "exit": 101
+    },
+    {
+      "name": "splitter minimum",
+      "exit": 101
+    },
+    {
+      "name": "sum lengths",
+      "exit": 101
+    },
+    {
+      "name": "records leak",
+      "exit": 101
+    },
+    {
+      "name": "mapper tail overwrite",
+      "exit": 101
+    }
+  ],
+  "fixture_runs": [
+    {
+      "opt": 0,
+      "stdout": "6824 boundary/ownership cases passed\n"
+    },
+    {
+      "opt": 3,
+      "stdout": "6824 boundary/ownership cases passed\n"
+    }
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+}
