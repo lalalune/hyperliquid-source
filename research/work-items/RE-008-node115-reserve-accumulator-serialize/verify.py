@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild and compare the node 115 CoreWriter action argument decoders."""
+"""Rebuild and compare the node 115 ReserveAccumulator MessagePack writers."""
 import argparse
 import hashlib
 import json
@@ -20,37 +20,22 @@ from fde_extents import eh_frame_records  # noqa: E402
 
 TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-CRATE = "core_writer_decoders"
-HELPERS = ROOT / "research/work-items/RE-011-node115-evm-identity-batch-4/records.json"
-# The library function that the three-word decoders share; its candidate has no d_<address> name.
-LIBRARY = 0x3916b00
-LIBRARY_SYMBOL = "TokenSeq$GT$15decode_sequence17h"
+CRATE = "reserve_accumulator_rmp"
+SYMBOL = "Serialize$u20$for$u20$reserve_accumulator_rmp..records..ReserveAccumulator"
+FIELDS = ("spot", "order_ntl", "max_px", "ema")
+# Body sizes tell the two writer types apart: one borrows a byte buffer, the other owns it.
+BORROWED, OWNED = 457, 877
+# A third instance returns an error at once (mov al, 1; ret). It is not compared.
+EXT_STUB = 3
 BODIES = (
-    (LIBRARY, 0x3916cc2, None),
-    (0x38d3880, 0x38d3987, "(uint64)"),
-    (0x38d3990, 0x38d3ea6, "(uint8,uint32,uint32,uint64)"),
-    (0x38d3eb0, 0x38d47a1, "(uint32,bool,uint64,uint64,bool,uint8,uint128)"),
-    (0x38d47b0, 0x38d4f08, "(address,uint64,bool)"),
-    (0x38d4f10, 0x38d548f, "(uint64,uint8,uint64)"),
-    (0x38d5490, 0x38d5853, "(uint64,bool)"),
-    (0x38d5860, 0x38d5f55, "(address,address,uint32,uint32,uint64,uint64)"),
-    (0x38d5f60, 0x38d6541, "(address,bool,uint64)"),
-    (0x38d6550, 0x38d6b2b, "(address,uint64,uint64)"),
-    (0x38d6b30, 0x38d6ed0, "(address,uint8)"),
-    (0x38d6ed0, 0x38d7271, "(uint64,address)"),
-    (0x38d7280, 0x38d782b, "(uint8,uint64,uint64)"),
-    (0x38d7830, 0x38d7b9b, "(uint32,uint128)"),
-    (0x38d7ba0, 0x38d7f11, "(uint32,uint64)"),
+    (0x2d22840, 0x2d22a09, BORROWED),
+    (0x58de5a0, 0x58de769, BORROWED),
+    (0x2d22a10, 0x2d22d7d, OWNED),
+    (0x420eb90, 0x420eefd, OWNED),
+    (0x58de950, 0x58decbd, OWNED),
 )
-# Symbol fragment in the candidate and the address it must select in the target.
-PINNED = (
-    ("drop_in_place$LT$alloy_sol_types..errors..Error", 0x38f9750),
-    ("10decode_u64", 0x3897200),
-    ("13panic_message", 0x452a890),
-    (LIBRARY_SYMBOL.removesuffix("17h"), LIBRARY),
-)
-CONTROLS = ("flipped byte", "truncated body", "shifted target", "missing relocation", "swapped decoders",
-            "wrong helper type")
+CONTROLS = ("flipped byte", "truncated body", "shifted target", "missing relocation", "swapped writers",
+            "changed field name")
 
 
 def digest(data):
@@ -76,7 +61,7 @@ class Image:
 
 
 def object_functions(path):
-    """Return {target start: (code, relocations, symbol)} for the decoders in one relocatable object."""
+    """Return {size: (code, relocations, symbol)} for the writers in one relocatable object."""
     data = path.read_bytes()
     shoff = struct.unpack_from("<Q", data, 40)[0]
     entsize, count, shstrndx = struct.unpack_from("<HHH", data, 58)
@@ -101,14 +86,16 @@ def object_functions(path):
         if head[2] & 0x10:  # mergeable literal: identify it by content
             at = symbol[4] + (addend + 4 if local else 0)
             return "constant." + body(symbol[3])[at:at + head[9]].hex()
+        if head[2] & 7 == 2:  # read-only data: a field name in its own section
+            return "text." + body(symbol[3])[symbol[4] + (addend + 4 if local else 0):].hex()
         return own or name(head[0], body(shstrndx))
     found = {}
     for symbol in symbols:
-        match = re.search(CRATE + r".*?\d+d_([0-9a-f]{7})17h", name(symbol[0], strings))
-        library = LIBRARY_SYMBOL in name(symbol[0], strings)
-        if symbol[1] & 15 != 2 or not symbol[5] or not (match or library):
+        if symbol[1] & 15 != 2 or not symbol[5] or SYMBOL not in name(symbol[0], strings):
             continue
         index, value, size = symbol[3], symbol[4], symbol[5]
+        if size == EXT_STUB:
+            continue
         relocations = []
         for i, head in enumerate(heads):
             if head[1] != 4 or head[7] != index:
@@ -120,21 +107,21 @@ def object_functions(path):
                     relocations.append({"offset": offset - value, "width": 4, "kind": info & 0xffffffff,
                                         "addend": addend, "symbol": label(symbols[info >> 32], addend)})
         relocations.sort(key=lambda r: r["offset"])
-        found[LIBRARY if library else int(match[1], 16)] = (body(index)[value:value + size], relocations, name(symbol[0], strings))
+        require(size not in found, "two writers of one size")
+        found[size] = (body(index)[value:value + size], relocations, name(symbol[0], strings))
     return found
 
 
 def rebuild():
-    with tempfile.TemporaryDirectory(prefix="core-writer-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="reserve-accumulator-") as tmp:
         env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=tmp)
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--quiet",
                         "--manifest-path", str(PACKET / "harness/Cargo.toml")], check=True, env=env)
         found = {}
         for path in sorted((Path(tmp) / "release/deps").glob(CRATE + "-*.o")):
             for key, item in object_functions(path).items():
-                require(found.setdefault(key, item) == item, f"two candidate bodies for {key:#x}")
-    missing = [f"{b[0]:#x}" for b in BODIES if b[0] not in found]
-    require(not missing, f"no candidate body for {missing}")
+                require(found.setdefault(key, item) == item, f"two candidate bodies of {key} bytes")
+    require(set(found) == {BORROWED, OWNED}, f"candidate sizes are {sorted(found)}")
     groups = {}
 
     def number(symbol):
@@ -147,66 +134,55 @@ def rebuild():
             seen.append(key)
         return f"{short}@{seen.index(key) + 1}"
     out = []
-    for start, _, _ in BODIES:
-        code, relocations, own = found[start]
+    for _, _, size in BODIES:
+        code, relocations, own = found[size]
         out.append((code, [dict(r, symbol=number(r["symbol"])) for r in relocations], number(own)))
     return out
 
 
 def operands(image, bodies):
-    """Every symbol selects one target value across all bodies, and distinct symbols select distinct values."""
-    bound = {}
+    """In each copy a symbol selects one target address, and distinct symbols select distinct addresses."""
+    copies = []
     for (start, _, _), (_, relocations, _) in zip(BODIES, bodies, strict=True):
+        bound = {}
         for r in relocations:
-            field = start + r["offset"]
-            value = struct.unpack("<i", image.read(field, 4))[0] - r["addend"]
-            key = r["symbol"]
-            if r["kind"] == 23:  # R_X86_64_TPOFF32 is relative to the thread pointer, not to the field
-                key = f"tls {key}"
-            else:
-                value += field
-            if key.startswith("constant."):
+            require(r["kind"] != 23, "unexpected thread-local field")
+            field, key = start + r["offset"], r["symbol"]
+            value = struct.unpack("<i", image.read(field, 4))[0] - r["addend"] + field
+            if key.startswith(("constant.", "text.")):
                 want = bytes.fromhex(key.split(".")[1].split("@")[0])
-                require(image.read(value, len(want)) == want, f"literal at {value:#x} differs")
-            require(bound.setdefault(key, value) == value, f"{key} selects two target values")
-    require(len(set(bound.values())) == len(bound), "two symbols select one target value")
-    return {k: hex(v) for k, v in sorted(bound.items())}
+                require(image.read(value, len(want)) == want, f"data at {value:#x} differs")
+            require(bound.setdefault(key, value) == value, f"{key} selects two target addresses")
+        require(len(set(bound.values())) == len(bound), "two symbols select one target address")
+        copies.append({k: hex(v) for k, v in sorted(bound.items())})
+    return copies
 
 
-def check_callees(bodies, bound, types=None):
-    """Facts that a relocation mask would hide: known callees and the failure helper of each argument tuple."""
-    for part, va in PINNED:
-        require({int(v, 16) for k, v in bound.items() if part in k} == {va}, f"operand {part} differs")
-    helpers = {r["type_name"]: r["start"] for r in json.loads(HELPERS.read_text())["records"]
-               if "type-check-fail" in r["id"]}
-    for (start, _, kind), (_, relocations, _) in zip(BODIES, bodies, strict=True):
-        if start == LIBRARY:
-            continue
-        kind = (types or {}).get(start, kind)
-        reached = {int(bound[r["symbol"]], 16) for r in relocations if "type_check_fail_token" in r["symbol"]}
-        # The (uint64) body leaves its check inside the shared decoder 0x3897200.
-        require(reached == (set() if kind == "(uint64)" else {helpers[kind]}), f"{start:#x} checks another type")
+def check_fields(image, fields=FIELDS):
+    """Field names loaded by address, in code order: lea rsi, [name]; mov edx, length."""
+    for start, end, size in BODIES:
+        code = image.read(start, end - start)
+        names = [image.read(start + m.start() + 7 + struct.unpack("<i", m[1])[0], m[2][0]).decode()
+                 for m in re.finditer(rb"\x48\x8d\x35(.{4})\xba(.)\x00\x00\x00", code, re.S)]
+        # The owned form writes the first three names as immediates, which the body comparison covers.
+        require(names == list(fields if size == BORROWED else fields[-1:]), f"{start:#x} writes fields {names}")
 
 
 def build_records(image, bodies):
     _, rows = eh_frame_records(image.data, image.sections)
     ends = {r["start"]: r["end"] for r in rows}
     bound = operands(image, bodies)
-    check_callees(bodies, bound)
+    check_fields(image)
     records, offset = [], 0
-    for (start, end, kind), (body, relocations, own) in zip(BODIES, bodies, strict=True):
+    for (start, end, size), (body, relocations, own) in zip(BODIES, bodies, strict=True):
         require(ends.get(start) == end, f"{start:#x} is not one complete FDE")
         target = image.read(start, end - start)
         result = compare(body, target, relocations)
         require(result["relocation_qualified"], f"{start:#x} differs outside relocations")
-        if start == LIBRARY:
-            names = {"id": f"node115-dep-alloy-decode-sequence-{start:x}", "component": "foundation",
-                     "label": f"alloy-sol-types three-word TokenSeq::decode_sequence ({start:#x})",
-                     "dependency": "vendored-crates"}
-        else:
-            names = {"id": f"node115-evm-core-writer-decode-{start:x}", "component": "evm",
-                     "label": f"CoreWriter argument decoder {kind} with panic guard ({start:#x})"}
-        records.append({**names, "start": start, "end": end, "type_name": kind, "symbol": own,
+        form = "borrowed" if size == BORROWED else "owned"
+        records.append({"id": f"node115-exchange-reserve-accumulator-rmp-{start:x}",
+                        "label": f"ReserveAccumulator MessagePack writer, {form} byte buffer ({start:#x})",
+                        "component": "exchange", "start": start, "end": end, "symbol": own,
                         "source_offset": offset, "target_body_sha256": digest(target),
                         "source_body_sha256": digest(body), "relocations": relocations, "comparison": result})
         offset += len(body)
@@ -234,16 +210,15 @@ def controls(image, bodies):
     body, relocations, _ = bodies[1]
     start, size = BODIES[1][0], len(body)
     target = image.read(start, size)
-    bound = operands(image, bodies)
     swapped = list(bodies)
-    swapped[4], swapped[9] = swapped[9], swapped[4]
+    swapped[0], swapped[2] = swapped[2], swapped[0]
     results = (
         not compare(bytes([body[0] ^ 1]) + body[1:], target, relocations)["relocation_qualified"],
         rejected(lambda: compare(body[:-1], target, relocations)),
         not compare(body, image.read(start + 16, size), relocations)["relocation_qualified"],
         not compare(body, target, relocations[1:])["relocation_qualified"],
         rejected(lambda: build_records(image, swapped)),
-        rejected(lambda: check_callees(bodies, bound, {0x38d7ba0: "(uint32,uint128)"})),
+        rejected(lambda: check_fields(image, ("spot", "order_ntl", "min_px", "ema"))),
     )
     for name, ok in zip(CONTROLS, results, strict=True):
         require(ok, f"control failed: {name}")
@@ -272,8 +247,7 @@ def main():
         print("PASS {:#x}..{:#x}: {} bytes, {} raw-equal, {}/{} outside {} relocations".format(
             r["start"], r["end"], c["bytes"], c["raw_equal_bytes"], c["equal_non_relocation_bytes"],
             c["non_relocation_bytes"], len(r["relocations"])))
-    print(f"PASS {len(bodies)} functions, {total} bytes, {len(recorded['operand_targets'])} operand bindings, "
-          f"{len(CONTROLS)} controls" + (", rebuilt" if args.rebuild else ""))
+    print(f"PASS {len(bodies)} functions, {total} bytes, {len(FIELDS)} field names, {len(CONTROLS)} controls" + (", rebuilt" if args.rebuild else ""))
 
 
 if __name__ == "__main__":
