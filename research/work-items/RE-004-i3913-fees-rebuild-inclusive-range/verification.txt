@@ -1,0 +1,14 @@
+Linux x86-64 Boat /home/user/jobs/5; static analysis only, no target/candidate execution.
+Reference base a59094165b91ad3b28536dc0fabc27d3d849ce8c; coordinator b659f4b9e.
+make doctor verify: PASS (work/fees28-doctor-verify.log).
+Prior solvency-bridge/replay.py: PASS; 14 controls, 180 vs 188 retained.
+make reproduce: PASS (work/fees28-reproduce.log), both inventories reproduced.
+python3 research/work-items/RE-004-i3913-fees-rebuild-inclusive-range/replay.py: PASS.
+Two sequential rustc 1.95.0 object builds: identical bodies and relocations.
+Full comparison: extent-mismatch, 261 compiler / 254 target bytes; no identity credit.
+Symbolic transfer: five paths, all 68 target / 70 compiler instructions reached.
+22 corruption/extent controls rejected; ten arithmetic boundary cases passed.
+No helper semantic or full-component acceptance claim.
+Initial staged diff check found trailing spaces on two RET rows; dump formatter corrected and replay passed again.
+Final make doctor verify: PASS (work/fees28-doctor-verify-final2.log); 10067 manifests / 73009 entries.
+Final manifest sha256sum -c and git diff --cached --check: PASS.

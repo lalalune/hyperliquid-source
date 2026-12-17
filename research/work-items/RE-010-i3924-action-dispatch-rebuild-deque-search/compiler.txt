@@ -1,0 +1,196 @@
+
+work/w18/deque-search/a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.deque_search:
+
+0000000000000000 <deque_search>:
+   0:	55                   	push   rbp
+   1:	41 57                	push   r15
+   3:	41 56                	push   r14
+   5:	41 55                	push   r13
+   7:	41 54                	push   r12
+   9:	53                   	push   rbx
+   a:	50                   	push   rax
+   b:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+   f:	48 8b 5f 18          	mov    rbx,QWORD PTR [rdi+0x18]
+  13:	b8 01 00 00 00       	mov    eax,0x1
+  18:	48 85 db             	test   rbx,rbx
+  1b:	0f 84 9f 00 00 00    	je     c0 <deque_search+0xc0>
+  21:	4c 8b 6f 10          	mov    r13,QWORD PTR [rdi+0x10]
+  25:	4c 8b 37             	mov    r14,QWORD PTR [rdi]
+  28:	31 c0                	xor    eax,eax
+  2a:	4d 39 f5             	cmp    r13,r14
+  2d:	49 0f 43 c6          	cmovae rax,r14
+  31:	4c 8b 7f 08          	mov    r15,QWORD PTR [rdi+0x8]
+  35:	49 29 c5             	sub    r13,rax
+  38:	4d 29 ee             	sub    r14,r13
+  3b:	4c 39 f3             	cmp    rbx,r14
+  3e:	0f 86 84 00 00 00    	jbe    c8 <deque_search+0xc8>
+  44:	ba 14 00 00 00       	mov    edx,0x14
+  49:	4c 89 ff             	mov    rdi,r15
+  4c:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+  50:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 56 <deque_search+0x56>
+			52: R_X86_64_GOTPCREL	memcmp-0x4
+  56:	85 c0                	test   eax,eax
+  58:	0f 84 0f 01 00 00    	je     16d <deque_search+0x16d>
+  5e:	0f 8e 0d 01 00 00    	jle    171 <deque_search+0x171>
+  64:	4d 85 f6             	test   r14,r14
+  67:	0f 84 4a 01 00 00    	je     1b7 <deque_search+0x1b7>
+  6d:	4a 8d 04 6d 00 00 00 	lea    rax,[r13*2+0x0]
+  74:	00
+  75:	4c 01 e8             	add    rax,r13
+  78:	48 c1 e0 04          	shl    rax,0x4
+  7c:	49 01 c7             	add    r15,rax
+  7f:	49 83 fe 01          	cmp    r14,0x1
+  83:	0f 85 4f 01 00 00    	jne    1d8 <deque_search+0x1d8>
+  89:	45 31 e4             	xor    r12d,r12d
+  8c:	4b 8d 04 64          	lea    rax,[r12+r12*2]
+  90:	48 c1 e0 04          	shl    rax,0x4
+  94:	49 01 c7             	add    r15,rax
+  97:	ba 14 00 00 00       	mov    edx,0x14
+  9c:	4c 89 ff             	mov    rdi,r15
+  9f:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+  a3:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # a9 <deque_search+0xa9>
+			a5: R_X86_64_GOTPCREL	memcmp-0x4
+  a9:	41 89 c6             	mov    r14d,eax
+  ac:	31 c0                	xor    eax,eax
+  ae:	45 85 f6             	test   r14d,r14d
+  b1:	0f 95 c0             	setne  al
+  b4:	41 c1 ee 1f          	shr    r14d,0x1f
+  b8:	4d 01 e6             	add    r14,r12
+  bb:	e9 06 01 00 00       	jmp    1c6 <deque_search+0x1c6>
+  c0:	45 31 f6             	xor    r14d,r14d
+  c3:	e9 fe 00 00 00       	jmp    1c6 <deque_search+0x1c6>
+  c8:	4a 8d 04 6d 00 00 00 	lea    rax,[r13*2+0x0]
+  cf:	00
+  d0:	4c 01 e8             	add    rax,r13
+  d3:	48 c1 e0 04          	shl    rax,0x4
+  d7:	49 01 c7             	add    r15,rax
+  da:	48 83 fb 01          	cmp    rbx,0x1
+  de:	75 3e                	jne    11e <deque_search+0x11e>
+  e0:	45 31 ed             	xor    r13d,r13d
+  e3:	4a 8d 04 6d 00 00 00 	lea    rax,[r13*2+0x0]
+  ea:	00
+  eb:	4c 01 e8             	add    rax,r13
+  ee:	48 c1 e0 04          	shl    rax,0x4
+  f2:	49 01 c7             	add    r15,rax
+  f5:	ba 14 00 00 00       	mov    edx,0x14
+  fa:	4c 89 ff             	mov    rdi,r15
+  fd:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 101:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 107 <deque_search+0x107>
+			103: R_X86_64_GOTPCREL	memcmp-0x4
+ 107:	41 89 c6             	mov    r14d,eax
+ 10a:	31 c0                	xor    eax,eax
+ 10c:	45 85 f6             	test   r14d,r14d
+ 10f:	0f 95 c0             	setne  al
+ 112:	41 c1 ee 1f          	shr    r14d,0x1f
+ 116:	4d 01 ee             	add    r14,r13
+ 119:	e9 a8 00 00 00       	jmp    1c6 <deque_search+0x1c6>
+ 11e:	31 ed                	xor    ebp,ebp
+ 120:	4c 8b 35 00 00 00 00 	mov    r14,QWORD PTR [rip+0x0]        # 127 <deque_search+0x127>
+			123: R_X86_64_GOTPCREL	memcmp-0x4
+ 127:	eb 13                	jmp    13c <deque_search+0x13c>
+ 129:	0f 1f 80 00 00 00 00 	nop    DWORD PTR [rax+0x0]
+ 130:	4c 29 e3             	sub    rbx,r12
+ 133:	4c 89 ed             	mov    rbp,r13
+ 136:	48 83 fb 01          	cmp    rbx,0x1
+ 13a:	76 a7                	jbe    e3 <deque_search+0xe3>
+ 13c:	49 89 dc             	mov    r12,rbx
+ 13f:	49 d1 ec             	shr    r12,1
+ 142:	4d 8d 2c 2c          	lea    r13,[r12+rbp*1]
+ 146:	4a 8d 3c 6d 00 00 00 	lea    rdi,[r13*2+0x0]
+ 14d:	00
+ 14e:	4c 01 ef             	add    rdi,r13
+ 151:	48 c1 e7 04          	shl    rdi,0x4
+ 155:	4c 01 ff             	add    rdi,r15
+ 158:	ba 14 00 00 00       	mov    edx,0x14
+ 15d:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 161:	41 ff d6             	call   r14
+ 164:	85 c0                	test   eax,eax
+ 166:	7e c8                	jle    130 <deque_search+0x130>
+ 168:	49 89 ed             	mov    r13,rbp
+ 16b:	eb c3                	jmp    130 <deque_search+0x130>
+ 16d:	31 c0                	xor    eax,eax
+ 16f:	eb 55                	jmp    1c6 <deque_search+0x1c6>
+ 171:	4c 29 f3             	sub    rbx,r14
+ 174:	74 48                	je     1be <deque_search+0x1be>
+ 176:	48 83 fb 01          	cmp    rbx,0x1
+ 17a:	0f 85 aa 00 00 00    	jne    22a <deque_search+0x22a>
+ 180:	31 ed                	xor    ebp,ebp
+ 182:	48 8d 04 6d 00 00 00 	lea    rax,[rbp*2+0x0]
+ 189:	00
+ 18a:	48 01 e8             	add    rax,rbp
+ 18d:	48 c1 e0 04          	shl    rax,0x4
+ 191:	49 01 c7             	add    r15,rax
+ 194:	ba 14 00 00 00       	mov    edx,0x14
+ 199:	4c 89 ff             	mov    rdi,r15
+ 19c:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 1a0:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1a6 <deque_search+0x1a6>
+			1a2: R_X86_64_GOTPCREL	memcmp-0x4
+ 1a6:	89 c3                	mov    ebx,eax
+ 1a8:	31 c0                	xor    eax,eax
+ 1aa:	85 db                	test   ebx,ebx
+ 1ac:	0f 95 c0             	setne  al
+ 1af:	c1 eb 1f             	shr    ebx,0x1f
+ 1b2:	48 01 eb             	add    rbx,rbp
+ 1b5:	eb 0c                	jmp    1c3 <deque_search+0x1c3>
+ 1b7:	b8 01 00 00 00       	mov    eax,0x1
+ 1bc:	eb 08                	jmp    1c6 <deque_search+0x1c6>
+ 1be:	b8 01 00 00 00       	mov    eax,0x1
+ 1c3:	49 01 de             	add    r14,rbx
+ 1c6:	4c 89 f2             	mov    rdx,r14
+ 1c9:	48 83 c4 08          	add    rsp,0x8
+ 1cd:	5b                   	pop    rbx
+ 1ce:	41 5c                	pop    r12
+ 1d0:	41 5d                	pop    r13
+ 1d2:	41 5e                	pop    r14
+ 1d4:	41 5f                	pop    r15
+ 1d6:	5d                   	pop    rbp
+ 1d7:	c3                   	ret
+ 1d8:	31 ed                	xor    ebp,ebp
+ 1da:	4c 8b 2d 00 00 00 00 	mov    r13,QWORD PTR [rip+0x0]        # 1e1 <deque_search+0x1e1>
+			1dd: R_X86_64_GOTPCREL	memcmp-0x4
+ 1e1:	eb 1d                	jmp    200 <deque_search+0x200>
+ 1e3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 1ea:	84 00 00 00 00 00
+ 1f0:	49 29 de             	sub    r14,rbx
+ 1f3:	4c 89 e5             	mov    rbp,r12
+ 1f6:	49 83 fe 01          	cmp    r14,0x1
+ 1fa:	0f 86 8c fe ff ff    	jbe    8c <deque_search+0x8c>
+ 200:	4c 89 f3             	mov    rbx,r14
+ 203:	48 d1 eb             	shr    rbx,1
+ 206:	4c 8d 24 2b          	lea    r12,[rbx+rbp*1]
+ 20a:	4b 8d 3c 64          	lea    rdi,[r12+r12*2]
+ 20e:	48 c1 e7 04          	shl    rdi,0x4
+ 212:	4c 01 ff             	add    rdi,r15
+ 215:	ba 14 00 00 00       	mov    edx,0x14
+ 21a:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 21e:	41 ff d5             	call   r13
+ 221:	85 c0                	test   eax,eax
+ 223:	7e cb                	jle    1f0 <deque_search+0x1f0>
+ 225:	49 89 ec             	mov    r12,rbp
+ 228:	eb c6                	jmp    1f0 <deque_search+0x1f0>
+ 22a:	45 31 ed             	xor    r13d,r13d
+ 22d:	eb 11                	jmp    240 <deque_search+0x240>
+ 22f:	90                   	nop
+ 230:	4c 29 e3             	sub    rbx,r12
+ 233:	49 89 ed             	mov    r13,rbp
+ 236:	48 83 fb 01          	cmp    rbx,0x1
+ 23a:	0f 86 42 ff ff ff    	jbe    182 <deque_search+0x182>
+ 240:	49 89 dc             	mov    r12,rbx
+ 243:	49 d1 ec             	shr    r12,1
+ 246:	4b 8d 2c 2c          	lea    rbp,[r12+r13*1]
+ 24a:	48 8d 3c 6d 00 00 00 	lea    rdi,[rbp*2+0x0]
+ 251:	00
+ 252:	48 01 ef             	add    rdi,rbp
+ 255:	48 c1 e7 04          	shl    rdi,0x4
+ 259:	4c 01 ff             	add    rdi,r15
+ 25c:	ba 14 00 00 00       	mov    edx,0x14
+ 261:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 265:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 26b <deque_search+0x26b>
+			267: R_X86_64_GOTPCREL	memcmp-0x4
+ 26b:	85 c0                	test   eax,eax
+ 26d:	7e c1                	jle    230 <deque_search+0x230>
+ 26f:	4c 89 ed             	mov    rbp,r13
+ 272:	eb bc                	jmp    230 <deque_search+0x230>
