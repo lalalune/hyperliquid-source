@@ -9,9 +9,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,218,002 | 1,525 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 19,822 | 105 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 20,118 | 106 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,568 | 91 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 37,556 | 109 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,438 | 351 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 34,478 | 154 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 554,758 | 1,616 |
@@ -19,17 +19,17 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 71,499 | 320 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 130,037 | 464 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 127,015 | 570 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 130,209 | 574 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 87,820 | 341 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 45,730 | 165 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 60,910 | 160 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 65,503 | 202 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 66,445 | 203 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,319 | 375 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,683 | 104 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 74,961 | 306 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 38,008 | 47 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 38,764 | 53 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,313 | 59 |
 
 Accepted full-scope gates: **69/92**.
@@ -68,15 +68,14 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP greeting limited decode wrapper (0x2700010) | transport | 1,473 | 563 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
-| node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 | node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 36,163,982/83,719,936 bytes (43.19638%). Raw-equal positions: 35,422,290/83,719,936 (42.31046%). Whole ELF reproduced: no.
+Compared .text: 36,170,268/83,719,936 bytes (43.20389%). Raw-equal positions: 35,428,459/83,719,936 (42.31783%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 89,530 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5586,6 +5585,7 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [evm erc20_serialize_vec (0x22ea250)](../research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/comparison.json) | `0x22ea250..0x22ea5ee` | first-party clean-room rebuild | 914/926 (98.70%) |
 | [evm erc20_serialize_vec (0x38c1280)](../research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/comparison.json) | `0x38c1280..0x38c161e` | first-party clean-room rebuild | 914/926 (98.70%) |
 | [evm erc20_serialize_vec (0x5af6ea0)](../research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/comparison.json) | `0x5af6ea0..0x5af723e` | first-party clean-room rebuild | 911/926 (98.38%) |
+| [Load the three EVM state tables and cached hashes (0x38c2690)](../research/work-items/RE-011-node115-evm-identity-batch-5/records.json) | `0x38c2690..0x38c2a3e` | first-party clean-room rebuild | 833/942 (88.43%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -5633,6 +5633,12 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1704150 (0x1704150)](../research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/comparison.json) | `0x1704150..0x17041dc` | first-party clean-room rebuild | 140/140 (100.00%) |
 | [evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f1d2a0 (0x3f1d2a0)](../research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/comparison.json) | `0x3f1d2a0..0x3f1d32c` | first-party clean-room rebuild | 140/140 (100.00%) |
 | [evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f21760 (0x3f21760)](../research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/comparison.json) | `0x3f21760..0x3f217ec` | first-party clean-room rebuild | 140/140 (100.00%) |
+| [evm-rpc forwarder drop_in_place::<Result<Response<Incoming>, hyper::Error>> (0x174d300)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174d300..0x174d3c9` | first-party clean-room rebuild | 179/201 (89.05%) |
+| [evm-rpc forwarder drop_in_place::<http::Response<hyper::body::Incoming>> (0x174f040)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174f040..0x174f0c0` | first-party clean-room rebuild | 89/128 (69.53%) |
+| [evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174f360..0x174f41b` | first-party clean-room rebuild | 172/187 (91.98%) |
+| [evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174d520..0x174d57a` | first-party clean-room rebuild | 70/90 (77.78%) |
+| [evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174e620..0x174e66b` | first-party clean-room rebuild | 59/75 (78.67%) |
+| [evm-rpc forwarder drop_in_place::<http::Extensions> (second identical copy) (0x174e5d0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174e5d0..0x174e61b` | first-party clean-room rebuild | 59/75 (78.67%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 266/294 (90.48%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 266/294 (90.48%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 266/294 (90.48%) |
@@ -8724,6 +8730,10 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [drop_in_place::<Vec<Item632>> CGU 1 (risk #3916, 0x22ff590)](../research/work-items/RE-007-i3916-risk-drops-and-push-wave1/comparison.json) | `0x22ff590..0x22ff5f5` | first-party clean-room rebuild | 99/101 (98.02%) |
 | [drop_in_place::<Vec<Item632>> CGU 2 (risk #3916, 0x2777f20)](../research/work-items/RE-007-i3916-risk-drops-and-push-wave1/comparison.json) | `0x2777f20..0x2777f85` | first-party clean-room rebuild | 97/101 (96.04%) |
 | [drop_in_place::<Vec<Item632>> CGU 3 (risk #3916, 0x5b10160)](../research/work-items/RE-007-i3916-risk-drops-and-push-wave1/comparison.json) | `0x5b10160..0x5b101c5` | first-party clean-room rebuild | 99/101 (98.02%) |
+| [Oracle prices as decimals, FnMut::call_mut](../research/work-items/RE-007-node115-oracle-decimal/records.json) | `0x2774760..0x277498f` | first-party clean-room rebuild | 505/559 (90.34%) |
+| [Oracle prices as decimals, FnMut::call_mut](../research/work-items/RE-007-node115-oracle-decimal/records.json) | `0x57d68c0..0x57d6aef` | first-party clean-room rebuild | 512/559 (91.59%) |
+| [Oracle prices as decimals, Vec::from_iter](../research/work-items/RE-007-node115-oracle-decimal/records.json) | `0x5b73430..0x5b7383e` | first-party clean-room rebuild | 953/1,038 (91.81%) |
+| [Oracle prices as decimals, Vec::from_iter](../research/work-items/RE-007-node115-oracle-decimal/records.json) | `0x5b99870..0x5b99c7e` | first-party clean-room rebuild | 953/1,038 (91.81%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x22f5c20)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x22f5c20..0x22f5c39` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x44dc0f0)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x44dc0f0..0x44dc109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x5b09810)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x5b09810..0x5b09829` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -8809,6 +8819,7 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [<Decibps as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x53d4a10)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x53d4a10..0x53d4a21` | first-party clean-room rebuild | 9/17 (52.94%) |
 | [<Oid as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5913df0)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x5913df0..0x5913e01` | first-party clean-room rebuild | 9/17 (52.94%) |
 | [<TwapId as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5a0f570)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x5a0f570..0x5a0f581` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [serialization Decode of an unidentified repr(C) struct {32-byte key newtype, Arc<Vec<u8>>} (0x2e37230)](../research/work-items/RE-005-node115-serialization-key32-arc-vec-decode/records.json) | `0x2e37230..0x2e37358` | first-party clean-room rebuild | 268/296 (90.54%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -9392,20 +9403,20 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [net_utils::rate_limiter::AlertConfig Visitor::expecting](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x47831a0..0x47831b9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [net_utils::rate_limiter::AlertConfig Visitor::expecting (copy 2)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5942610..0x5942629` | Rust transport formatter placement | 25/25 (100.00%) |
 | [transport transport gossip <ClientBlocksError as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x2e464f0) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x2e464f0..0x2e466a7` | first-party clean-room rebuild | 439/439 (100.00%) |
-| [transport transport gossip <&ClientBlocksError as core::fmt::Debug>::fmt (inlined first-party Debug body, 0x5a2d540) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x5a2d540..0x5a2d788` | first-party clean-room rebuild | 496/584 (84.93%) |
-| [transport transport gossip <&GossipRpcResponse as core::fmt::Debug>::fmt (inlined first-party 3-variant niche Debug body, 0x5a2e730) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x5a2e730..0x5a2ea13` | first-party clean-room rebuild | 663/739 (89.72%) |
-| [transport transport gossip <ClientBlocksError as core::fmt::Display>::fmt (7-variant wire error Display, 0x5aaa0c0) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x5aaa0c0..0x5aaa24a` | first-party clean-room rebuild | 342/394 (86.80%) |
+| [transport transport gossip <&ClientBlocksError as core::fmt::Debug>::fmt (inlined first-party Debug body, 0x5a2d540) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x5a2d540..0x5a2d788` | first-party clean-room rebuild | 549/584 (94.01%) |
+| [transport transport gossip <&GossipRpcResponse as core::fmt::Debug>::fmt (inlined first-party 3-variant niche Debug body, 0x5a2e730) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x5a2e730..0x5a2ea13` | first-party clean-room rebuild | 707/739 (95.67%) |
+| [transport transport gossip <ClientBlocksError as core::fmt::Display>::fmt (7-variant wire error Display, 0x5aaa0c0) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x5aaa0c0..0x5aaa24a` | first-party clean-room rebuild | 390/394 (98.98%) |
 | [transport transport gossip <GossipRpcRequest as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x5aac6a0) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x5aac6a0..0x5aac7b7` | first-party clean-room rebuild | 279/279 (100.00%) |
 | [transport transport net_utils <TcpGreeting as core::fmt::Debug>::fmt (CGU 1, 0x2b40880) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x2b40880..0x2b4097d` | first-party clean-room rebuild | 253/253 (100.00%) |
-| [transport transport net_utils <&TcpGreeting as core::fmt::Debug>::fmt (CGU 2, inlined first-party body, 0x2c7ca40) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json) | `0x2c7ca40..0x2c7cb3d` | first-party clean-room rebuild | 213/253 (84.19%) |
-| [transport transport net_utils <TcpGreeting as core::fmt::Debug>::fmt (CGU 3, 0x2cd3e80) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json) | `0x2cd3e80..0x2cd3f7d` | first-party clean-room rebuild | 213/253 (84.19%) |
-| [transport transport net_utils <&TcpGreeting as core::fmt::Debug>::fmt (CGU 4, inlined first-party body, 0x57d12a0) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json) | `0x57d12a0..0x57d139d` | first-party clean-room rebuild | 217/253 (85.77%) |
-| [transport transport net_utils <TcpGreeting as core::fmt::Debug>::fmt (CGU 5, 0x5aa85a0) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json) | `0x5aa85a0..0x5aa869d` | first-party clean-room rebuild | 217/253 (85.77%) |
+| [transport transport net_utils <&TcpGreeting as core::fmt::Debug>::fmt (CGU 2, inlined first-party body, 0x2c7ca40) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x2c7ca40..0x2c7cb3d` | first-party clean-room rebuild | 225/253 (88.93%) |
+| [transport transport net_utils <TcpGreeting as core::fmt::Debug>::fmt (CGU 3, 0x2cd3e80) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x2cd3e80..0x2cd3f7d` | first-party clean-room rebuild | 225/253 (88.93%) |
+| [transport transport net_utils <&TcpGreeting as core::fmt::Debug>::fmt (CGU 4, inlined first-party body, 0x57d12a0) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x57d12a0..0x57d139d` | first-party clean-room rebuild | 228/253 (90.12%) |
+| [transport transport net_utils <TcpGreeting as core::fmt::Debug>::fmt (CGU 5, 0x5aa85a0) (RE-005-node115-transport-runtime-logic-wave2-byte-matches)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x5aa85a0..0x5aa869d` | first-party clean-room rebuild | 228/253 (90.12%) |
 | [transport struct serialize BroadcasterBundle (0x53caf10)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x53caf10..0x53cb056` | first-party clean-room rebuild | 326/326 (100.00%) |
-| [transport struct serialize GossipPriorityGasAuction (0x28b4700)](../research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json) | `0x28b4700..0x28b49a0` | first-party clean-room rebuild | 585/672 (87.05%) |
-| [transport struct serialize GossipPriorityGasAuction (0x420faf0)](../research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json) | `0x420faf0..0x420fd90` | first-party clean-room rebuild | 591/672 (87.95%) |
+| [transport struct serialize GossipPriorityGasAuction (0x28b4700)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x28b4700..0x28b49a0` | first-party clean-room rebuild | 637/672 (94.79%) |
+| [transport struct serialize GossipPriorityGasAuction (0x420faf0)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x420faf0..0x420fd90` | first-party clean-room rebuild | 638/672 (94.94%) |
 | [transport struct serialize ProfiledRwLockStats (0x4771750)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x4771750..0x4771896` | first-party clean-room rebuild | 326/326 (100.00%) |
-| [transport struct serialize GossipPriorityGasAuction (0x537ca60)](../research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json) | `0x537ca60..0x537cd00` | first-party clean-room rebuild | 590/672 (87.80%) |
+| [transport struct serialize GossipPriorityGasAuction (0x537ca60)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json) | `0x537ca60..0x537cd00` | first-party clean-room rebuild | 637/672 (94.79%) |
 | [NodeIp::visit_bytes (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x26745e0..0x267468a` | first-party rebuild | 170/170 (100.00%) |
 | [NodeIp::visit_str (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x2674690..0x26746bf` | first-party rebuild | 47/47 (100.00%) |
 | [NodeIp::visit_bytes (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x41fd080..0x41fd12a` | first-party rebuild | 170/170 (100.00%) |
@@ -9413,8 +9424,8 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [NodeIp::visit_bytes (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x59fc2a0..0x59fc34a` | first-party rebuild | 170/170 (100.00%) |
 | [NodeIp::visit_str (RMP, Ip) (.text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x59fc350..0x59fc37f` | first-party rebuild | 47/47 (100.00%) |
 | [NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave2/comparison.json) | `0x26a7660..0x26a76f4` | first-party rebuild | 148/148 (100.00%) |
-| [NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x422fe40..0x422fed4` | first-party rebuild | 133/148 (89.86%) |
-| [NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x5a2fa70..0x5a2fb04` | first-party rebuild | 132/148 (89.19%) |
+| [NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave4/comparison.json) | `0x422fe40..0x422fed4` | first-party rebuild | 145/148 (97.97%) |
+| [NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)](../research/work-items/RE-012-i3911-transport-fp-relocations-wave4/comparison.json) | `0x5a2fa70..0x5a2fb04` | first-party rebuild | 144/148 (97.30%) |
 | [Stream::read_exact poll (0x5ab3a50)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x5ab3a50..0x5ab3b81` | first-party rebuild | 305/305 (100.00%) |
 | [Stream::read_header poll (0x2b780d0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b780d0..0x2b782d5` | first-party rebuild | 517/517 (100.00%) |
 | [Stream::new (0x4784d00)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x4784d00..0x4784e17` | first-party rebuild | 279/279 (100.00%) |
@@ -9446,12 +9457,13 @@ Of 135,313 node #115 unwind-index entries, 89,517 start at the address of a comp
 | [TCP greeting read poll (0x2b79e30)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b79e30..0x2b7a0a3` | first-party rebuild | 627/627 (100.00%) |
 | [TCP greeting error conversion (0x2b7a0b0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a0b0..0x2b7a140` | first-party rebuild | 144/144 (100.00%) |
 | [TCP RPC decode error conversion (0x5ab25f0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x5ab25f0..0x5ab2680` | first-party rebuild | 144/144 (100.00%) |
-| [TCP greeting Decode instance (0x2ce1590)](../research/work-items/RE-012-node115-transport-greeting-decode/records.json) | `0x2ce1590..0x2ce172e` | first-party rebuild | 356/414 (85.99%) |
+| [TCP greeting Decode instance (0x2ce1590)](../research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/results.json) | `0x2ce1590..0x2ce172e` | first-party rebuild | 414/414 (100.00%) |
 | [TCP ABCI greeting send poll (0x2b7a140)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a140..0x2b7a28e` | first-party rebuild | 334/334 (100.00%) |
 | [TCP shared greeting encode wrapper (0x2700cc0)](../research/work-items/RE-012-node115-transport-shared-encode/records.json) | `0x2700cc0..0x2701045` | first-party rebuild | 901/901 (100.00%) |
 | [TCP rejection encode wrapper (0x58619b0)](../research/work-items/RE-012-node115-transport-rejection-placement/records.json) | `0x58619b0..0x5861b2f` | first-party rebuild | 383/383 (100.00%) |
 | [TCP shared ABCI greeting two-pass encoding (0x232b860)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x232b860..0x232b9a9` | first-party rebuild | 329/329 (100.00%) |
 | [TCP inline rejection greeting two-pass encoding (0x58238a0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x58238a0..0x58239e2` | first-party rebuild | 322/322 (100.00%) |
+| [Sample TCP codec timing after counter increments (0x47855c0)](../research/work-items/RE-012-node115-lz4-timing/sampler-placement/results.json) | `0x47855c0..0x4785a0a` | first-party rebuild | 1,098/1,098 (100.00%) |
 | [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-002-node115-hashbrown-rwlock-entry-link/linked-comparison.json) | `0x4771f70..0x47721e9` | Rust read-site counter lookup | 633/633 (100.00%) |
 | [TCP greeting BroadcastGroup Debug (0x2cd48d0)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2cd48d0..0x2cd4903` | Rust transport formatter placement | 51/51 (100.00%) |
 | [TCP greeting TcpId Debug (0x57d1010)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x57d1010..0x57d1029` | Rust transport formatter placement | 25/25 (100.00%) |
