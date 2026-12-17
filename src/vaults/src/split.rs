@@ -2,6 +2,8 @@
 //!
 //! Anchored to node #115 evidence packet `research/work-items/vaults-split-body-115`.
 
+pub mod availability;
+
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 
