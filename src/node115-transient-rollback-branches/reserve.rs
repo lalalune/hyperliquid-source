@@ -485,3 +485,80 @@ pub enum RevertError<E> {
     Transient(Failure<core::convert::Infallible>),
     Other(E),
 }
+
+/// Logical fields used by the caller at 0x29710e0. The log backing
+/// remains available for inspection after its logical length is cut.
+pub struct CheckpointOwner<'r> {
+    pub depth: usize,
+    pub logs: &'r [[usize; 10]],
+    pub log_len: usize,
+    pub secondary_len: usize,
+    pub journal: JournalImage<'r>,
+}
+
+/// An indirect call to table slot +32. Tail addresses are represented
+/// by the row index and its inline words, never dereferenced.
+#[derive(Debug, PartialEq, Eq)]
+pub struct LogDrop<'a> {
+    pub index: usize,
+    pub table: usize,
+    pub data: usize,
+    pub length: usize,
+    pub tail: &'a [usize],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointError<E> {
+    Log(E),
+    DoubleFault(E, E),
+    Journal(RevertError<E>),
+}
+
+impl CheckpointOwner<'_> {
+    /// Valid backing lengths and infallible sized releases are required.
+    /// Callback errors stand for unwinding. A second failure during log
+    /// cleanup stops traversal at the target's exceptional call boundary.
+    pub fn revert_checkpoint<'a, E>(
+        &mut self,
+        [logs, journal, secondary]: [usize; 3],
+        (transient, state): (&mut TransientImages<'a>, &mut RestoreState),
+        allocate: impl FnMut(usize, usize) -> Option<Image<'a>>,
+        mut release: impl FnMut(SizedRelease),
+        mut drop_log: impl FnMut(LogDrop<'_>) -> Result<(), E>,
+        other: impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+    ) -> Result<(), CheckpointError<E>> {
+        self.depth = self.depth.saturating_sub(1);
+        let end = self.log_len;
+        self.log_len = end.min(logs);
+        let mut pending = None;
+        for index in self.log_len..end {
+            let row = &self.logs[index];
+            if row[0] != 0 {
+                release(SizedRelease {
+                    base: row[1],
+                    bytes: row[0].wrapping_mul(32),
+                    flags: 0,
+                });
+            }
+            if let Err(err) = drop_log(LogDrop {
+                index,
+                table: row[3],
+                data: row[4],
+                length: row[5],
+                tail: &row[6..],
+            }) {
+                if let Some(first) = pending {
+                    return Err(CheckpointError::DoubleFault(first, err));
+                }
+                pending = Some(err);
+            }
+        }
+        if let Some(err) = pending {
+            return Err(CheckpointError::Log(err));
+        }
+        self.secondary_len = self.secondary_len.min(secondary);
+        self.journal
+            .revert(journal, transient, state, allocate, release, other)
+            .map_err(CheckpointError::Journal)
+    }
+}
