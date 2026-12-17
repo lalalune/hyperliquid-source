@@ -1,0 +1,379 @@
+{
+  "work_item": "RE-012-i3911-net-utils-maybe-block-in-place-wave3",
+  "issue": "#3911",
+  "component": "transport",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "unlinked_bin_sha256": "06060b09f43a169880462a5a1096d433d4bd154d740b0e5258b64ac5f0953729",
+  "placed_bin_sha256": "b596656ed89826f6a02c4635ad3eda50471c82034f2807036d113e775156c4fa",
+  "zero_peeking_oracles": {
+    "held_out_foundation_packet": "research/work-items/RE-001-node115-blocking-references/comparison.json",
+    "held_out_foundation_sha256": "19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b",
+    "held_out_foundation_start": 82074160,
+    "rwlock_location_query": [
+      "net_utils/src/rw_lock.rs",
+      125,
+      37
+    ],
+    "rwlock_location_address": 105508408,
+    "resolved_roles": {
+      "access_error": 105777576,
+      "access_location": 105666768,
+      "accessor": 97502960,
+      "cleanup": 105772224,
+      "destroy": 97383440,
+      "display": 90268448,
+      "format": 4438103,
+      "panic_fmt": 105772728,
+      "register": 105776400,
+      "reset_location": 105512056,
+      "reset_message": 9542185,
+      "runtime_drop": 105800152,
+      "runtime_location": 105667520,
+      "runtime_message": 9751853,
+      "rwlock_location": 105508408,
+      "scoped": 97495504,
+      "site": 105503488,
+      "std_location": 105511000,
+      "tls": -4400,
+      "unwind": 104794704,
+      "worker_drop": 105800160
+    },
+    "sub_overflow": {
+      "source_packet": "research/work-items/RE-001-i3913-fees-serde-debug-refs/comparison.json",
+      "symbol": "core::panicking::panic_const::panic_const_sub_overflow@GOT",
+      "got_va": 105773128
+    }
+  },
+  "summary": {
+    "windows": 4,
+    "bytes": 5411,
+    "total_relocations": 168,
+    "placed_relocations": 132,
+    "masked_relocations": 36,
+    "unlinked_raw_equal_bytes": 4750,
+    "placed_raw_equal_bytes": 5290,
+    "placement_gain_bytes": 540,
+    "all_relocation_qualified": true,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": true,
+    "shifted_va_rejections": 4,
+    "non_reloc_bitflip_rejections": 5267
+  },
+  "records": [
+    {
+      "id": "node115-i3911-net-utils-bip-4e465a0",
+      "component": "transport",
+      "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 48 B 5-variant Drop enum)",
+      "shape": "1447",
+      "start": 82077088,
+      "end": 82078535,
+      "bytes": 1447,
+      "source_offset": 0,
+      "source_body_sha256": "62a98f9885ac6aef5ab7857067887b5135bb5be2ce298adf02d709a4a4249acf",
+      "unlinked_body_sha256": "4338c64c68e25d94e234a7f0704d9d3918d4740d429232c570362fecdf27f3cb",
+      "target_body_sha256": "875ebfbb9c3ce53df0bc6082737fbb05f2e90a87aadb7ed3114435708251620e",
+      "total_relocations": 44,
+      "placed_relocations": 34,
+      "masked_relocations": 10,
+      "unlinked_raw_equal_bytes": 1275,
+      "placed_raw_equal_bytes": 1414,
+      "placement_gain_bytes": 139,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 874,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1271,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1286,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1313,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1407,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-net-utils-bip-4e48760",
+      "component": "transport",
+      "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 24 B Drop payload)",
+      "shape": "1364",
+      "start": 82085728,
+      "end": 82087092,
+      "bytes": 1364,
+      "source_offset": 1447,
+      "source_body_sha256": "9729f3008a5e3f54d0c729fc22ecaeabf282b4b55ce888a09728e8ca66814ba8",
+      "unlinked_body_sha256": "4bf9183496645c2fd9d163cc2487f47a180b1e49c8494363d926f1225cad2594",
+      "target_body_sha256": "97e10aad46c636fc573c36c0726f9aba983cedbe2f6a81d0c271fc2383dbcc1b",
+      "total_relocations": 44,
+      "placed_relocations": 34,
+      "masked_relocations": 10,
+      "unlinked_raw_equal_bytes": 1190,
+      "placed_raw_equal_bytes": 1329,
+      "placement_gain_bytes": 139,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 843,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1239,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1260,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1303,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1324,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-net-utils-bip-4e49490",
+      "component": "transport",
+      "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 16 B align-8 Drop payload)",
+      "shape": "1232",
+      "start": 82089104,
+      "end": 82090336,
+      "bytes": 1232,
+      "source_offset": 2811,
+      "source_body_sha256": "1d17e6f8e9b058ea15f63824636e40657189a3756da51f7bb9c9fb09c100ec32",
+      "unlinked_body_sha256": "5ce2e03ab1a65724ec2aa7becc260899ceea7ec79a03075dcbb9914eabf39415",
+      "target_body_sha256": "defae16a779d6aa8f8a2de21c86b225e5546cb7ea5a1e37ce1ab4d29db1ace9b",
+      "total_relocations": 44,
+      "placed_relocations": 34,
+      "masked_relocations": 10,
+      "unlinked_raw_equal_bytes": 1060,
+      "placed_raw_equal_bytes": 1199,
+      "placement_gain_bytes": 139,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 728,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1065,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1080,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1107,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1128,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1171,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-net-utils-bip-4e4a1e0",
+      "component": "transport",
+      "label": "net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 24 B Copy enum payload)",
+      "shape": "1368",
+      "start": 82092512,
+      "end": 82093880,
+      "bytes": 1368,
+      "source_offset": 4043,
+      "source_body_sha256": "737d236cdf414bf85e318fbf520677af4f12f0848adbe2acf3686c73273a02c2",
+      "unlinked_body_sha256": "d5d62384aa9f64d619d32869aa3d937ad3b47044ce0bfc88f9cb23d10d3eef0b",
+      "target_body_sha256": "24b14d6568a4732c5e162b1d6c3a59ad73675c043ac0c9816a690600f6117c85",
+      "total_relocations": 36,
+      "placed_relocations": 30,
+      "masked_relocations": 6,
+      "unlinked_raw_equal_bytes": 1225,
+      "placed_raw_equal_bytes": 1348,
+      "placement_gain_bytes": 123,
+      "relocation_qualified": true,
+      "raw_equal": false,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 486,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1281,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1306,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
