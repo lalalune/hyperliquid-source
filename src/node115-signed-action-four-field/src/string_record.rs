@@ -1,6 +1,6 @@
 use super::{field_str, field_u64, u256_hex, write_str, ContainerMode, HyperliquidChain};
 
-/// Encode the nested action at 0x2bcbbf0 for supported string-backed bodies.
+/// Encode the nested action at 0x2bcbbf0 for supported string and address bodies.
 /// The record begins at the native action word.
 /// Resolve its strings against a supplied snapshot, never a process pointer.
 /// Preserve raw string bytes (no parsing of amounts, JSON or UTF-8).
@@ -25,6 +25,40 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xd3 {
+        // 0x240dec0 loads a dword, but 0x24596e7 indexes only its low byte.
+        let selector = *b"eizup".get(*record.get(68)? as usize)?;
+        let chain = HyperliquidChain::from_byte(*record.get(69)?)?;
+        let mut out = prefix.to_vec();
+        if mode == ContainerMode::Map {
+            out.push(0x86);
+            write_str(&mut out, b"type");
+        } else {
+            out.push(0x96);
+        }
+        write_str(&mut out, b"userSetAbstraction");
+        field_str(
+            &mut out,
+            mode,
+            "signatureChainId",
+            &u256_hex(record[8..40].try_into().ok()?),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "user",
+            &address_hex(record[48..68].try_into().ok()?),
+        );
+        field_str(&mut out, mode, "abstraction", &[selector]);
+        field_u64(&mut out, mode, "nonce", word(40)?);
+        return Some(out);
+    }
     if matches!(action, 0xbc | 0x87) {
         // 0x240ba90 and 0x2d3df10 place the 20-byte address between nonce and chain.
         let chain = HyperliquidChain::from_byte(*record.get(92)?)?;
@@ -145,6 +179,29 @@ fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn abstraction_uses_one_byte_before_chain() {
+        let mut record = [0; 70];
+        record[0] = 0xd3;
+        record[69] = 3;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Map, r, 0, &[]);
+        for end in 0..70 {
+            assert!(encode(&record[..end]).is_none());
+        }
+        for flag in 0..=255 {
+            record[68] = flag;
+            let result = encode(&record);
+            if let Some(code) = b"eizup".get(flag as usize) {
+                let out = result.unwrap();
+                assert!(out.ends_with(
+                    &[&b"\xababstraction\xa1"[..], &[*code], b"\xa5nonce\x00"].concat()
+                ));
+            } else {
+                assert!(result.is_none());
+            }
+        }
+    }
 
     #[test]
     fn agent_name_absence_skips_span_and_preserves_key() {
