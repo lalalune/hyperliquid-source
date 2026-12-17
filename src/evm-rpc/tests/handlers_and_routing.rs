@@ -486,3 +486,55 @@ fn system_transaction_objects() {
     }
     assert!(differences.is_empty(), "{differences:?}");
 }
+
+#[test]
+fn block_blob_gas_used() {
+    use evm_rpc::{parse_json, JsonVal};
+
+    let hash = format!("0x{}", "b1".repeat(32));
+    for (used, expected, excess, expected_excess) in [
+        (None, None, Some(42), Some("0x2a")),
+        (Some(0), Some("0x0"), Some(42), Some("0x2a")),
+        (Some(0xabc), Some("0xabc"), Some(42), Some("0x2a")),
+        (Some(u64::MAX), Some("0xffffffffffffffff"), Some(42), Some("0x2a")),
+        (None, None, None, None),
+        (Some(42), Some("0x2a"), None, None),
+        (None, None, Some(0), Some("0x0")),
+        (Some(0), Some("0x0"), Some(u64::MAX), Some("0xffffffffffffffff")),
+    ] {
+        for (method, selector) in [
+            ("eth_getBlockByNumber", "0x1"),
+            ("eth_getBlockByHash", &hash),
+        ] {
+            for full in [false, true] {
+                let mut srv = seeded_server();
+                let block = srv.backend.blocks_by_number.get_mut(&1).unwrap();
+                block.blob_gas_used = used;
+                block.excess_blob_gas = excess;
+                let body = format!(
+                    r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{selector}",{full}]}}"#
+                );
+                let (status, reply) = srv.handle_http_body(body.as_bytes());
+                assert_eq!(status, 200);
+                let value = parse_json(&reply).unwrap();
+                let result = value.get_field("result").unwrap();
+                assert_eq!(result.get_field("number").unwrap().as_str(), Some("0x1"));
+                assert_eq!(
+                    result.get_field("blobGasUsed"),
+                    expected.map(|s| JsonVal::Str(s.into())).as_ref(),
+                    "{method} full={full} used={used:?}"
+                );
+                assert_eq!(
+                    result.get_field("excessBlobGas"),
+                    expected_excess.map(|s| JsonVal::Str(s.into())).as_ref(),
+                    "{method} full={full} used={used:?} excess={excess:?}"
+                );
+                if used.is_some() && excess.is_some() {
+                    let first = reply.find(r#""blobGasUsed":"#).unwrap();
+                    let second = reply.find(r#""excessBlobGas":"#).unwrap();
+                    assert!(first < second);
+                }
+            }
+        }
+    }
+}

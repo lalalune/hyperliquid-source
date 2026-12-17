@@ -1,0 +1,40 @@
+$ python3 research/work-items/RE-005-node115-serialization-u64-key32-decode-from-slice/rebuild.py --check
+  DEST +65 call -> 0x5821250 registered node115-fp-w6-serialization-5821250 (serialization)
+  DEST +521 Location 0x64b0f20 = z_forks/bincode-fork/src/lib.rs:171:22
+  DEST +527 GOT 0x64df848 RELATIVE -> 0x1681e40 registered node115-crypto-overflow-1681e40 label _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  reloc +65 kind 4 _RINvXs1_CskXugAcv34E5_12bincode_forkyNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821250
+  reloc +521 kind 2 (local) -> node field points at 0x64b0f20
+  reloc +527 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> node field points at 0x64df848
+CHECK OK: 0x5821720..0x5821933 531 B, 521 raw-equal, 519/519 non-relocation bytes equal, 3 relocations (12 B)
+[exit 0]
+$ python3 research/work-items/RE-005-node115-serialization-u64-key32-decode-from-slice/rebuild.py --rebuild
+  DEST +65 call -> 0x5821250 registered node115-fp-w6-serialization-5821250 (serialization)
+  DEST +521 Location 0x64b0f20 = z_forks/bincode-fork/src/lib.rs:171:22
+  DEST +527 GOT 0x64df848 RELATIVE -> 0x1681e40 registered node115-crypto-overflow-1681e40 label _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  reloc +65 kind 4 _RINvXs1_CskXugAcv34E5_12bincode_forkyNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821250
+  reloc +521 kind 2 (local) -> node field points at 0x64b0f20
+  reloc +527 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> node field points at 0x64df848
+REBUILD OK: 0x5821720..0x5821933 531 B, 521 raw-equal, 519/519 non-relocation bytes equal, 3 relocations (12 B)
+[exit 0]
+$ python3 research/work-items/RE-005-node115-serialization-u64-key32-decode-from-slice/rebuild.py --negative
+NEGATIVE codegen-units=1: 483 B (target 531 B), non-relocation difference offsets: None
+NEGATIVE variants/helper.rs: 531 B (target 531 B), non-relocation difference offsets: [242, 245, 247, 248, 249, 250, 251, 252, 253, 254, 256, 257, 258, 259, 260, 261, 262, 263]
+[exit 0]
+$ python3 research/work-items/RE-005-node115-serialization-u64-key32-decode-from-slice/rebuild.py --twins
+TWINS: 0 other FDEs of 531 B equal outside the relocations
+[exit 0]
+$ python3 -m unittest tests/test_serialization_u64_key32_decode_from_slice_115.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.632s
+
+OK
+[exit 0]
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x4e491b4 --stop-address=0x4e49380 artifacts/node/115/hl-node | grep -E "call +5821720|mov +ecx,0x1"
+ 4e491cd:	mov    ecx,0x1
+ 4e491d8:	call   5821720 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x526d10>
+ 4e4923f:	mov    ecx,0x1
+ 4e4924d:	call   5821720 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x526d10>
+ 4e49340:	mov    ecx,0x1
+ 4e4934b:	call   5821720 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x526d10>
+ 4e4936e:	mov    ecx,0x1

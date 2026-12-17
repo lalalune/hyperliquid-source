@@ -41,6 +41,7 @@ use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::perp_ledger::PerpLedger;
+use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
 use crate::trades::Trading;
 use crate::spot_send::TokenIds;
@@ -471,6 +472,7 @@ impl Ledgers {
             self.epochs.encode(),
             Trading::encode(self.perps.trading.as_ref()),
             schedule_cancel::encode(&self.scheduled_cancels),
+            Funding::encode(self.perps.trading.as_ref().and_then(|trading| trading.funding.as_ref())),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -598,6 +600,11 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.scheduled_cancels = schedule_cancel::decode(input)?;
+        }
+        if !input.is_empty()
+            && let Some(funding) = Funding::decode(input)?
+        {
+            out.perps.trading.as_mut().ok_or("funding without trades")?.funding = Some(funding);
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -803,7 +810,14 @@ mod tests {
 
     /// The state before scheduled cancels were stored.
     fn without_schedules() -> Ledgers {
-        Ledgers { scheduled_cancels: Tracker::default(), ..full() }
+        Ledgers { scheduled_cancels: Tracker::default(), ..without_funding() }
+    }
+
+    /// The state before samples of funding were stored.
+    fn without_funding() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.trading.as_mut().unwrap().funding = None;
+        ledgers
     }
 
     /// The state before the leverage of accounts was stored.
@@ -940,6 +954,7 @@ mod tests {
             without_epochs(),
             without_trading(),
             without_schedules(),
+            without_funding(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
