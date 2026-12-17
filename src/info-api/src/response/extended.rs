@@ -96,8 +96,16 @@ fn write_spot_balances_object(out: &mut String, balances: &[SpotBalanceSummary])
 // 1. OutcomeMeta (`jt[6]`, `0x2f16a00`)
 // ============================================================================
 
+// The comparisons at 0x2f16acf and 0x2f16cd7 skip only positive zero.
+// Negative zero and tiny nonzero values survive even when formatted as "0.0".
+fn write_outcome_fee(out: &mut String, key: &str, value: f64) {
+    if value.to_bits() != 0 {
+        let _ = write!(out, r#","{key}":"{}""#, super::wire_amount(value));
+    }
+}
+
 /// Outcome specification row emitted by `0x2f16b80`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct OutcomeSpecEntry {
     pub outcome: u32,
     pub name: String,
@@ -105,7 +113,7 @@ pub struct OutcomeSpecEntry {
     pub side_specs: Vec<String>,
     pub quote_token: String,
     pub venue: Option<String>,
-    pub deployer_fee_scale: String,
+    pub deployer_fee_scale: f64,
 }
 
 impl OutcomeSpecEntry {
@@ -118,10 +126,11 @@ impl OutcomeSpecEntry {
         write_str_slice(out, &self.side_specs);
         out.push_str(r#","quoteToken":"#);
         write_json_str(out, &self.quote_token);
-        out.push_str(r#","venue":"#);
-        write_opt_str(out, self.venue.as_deref());
-        out.push_str(r#","deployerFeeScale":"#);
-        write_json_str(out, &self.deployer_fee_scale);
+        if let Some(venue) = &self.venue {
+            out.push_str(r#","venue":"#);
+            write_json_str(out, venue);
+        }
+        write_outcome_fee(out, "deployerFeeScale", self.deployer_fee_scale);
         out.push('}');
     }
 }
@@ -146,23 +155,12 @@ pub struct OutcomeDeployerEntry {
 }
 
 /// Snapshot for `outcomeMeta` (`0x2f16a00`).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Default, Debug, PartialEq)]
 pub struct OutcomeMetaSnapshot {
     pub outcomes: Vec<OutcomeSpecEntry>,
     pub questions: Vec<OutcomeQuestionEntry>,
     pub deployers: Vec<OutcomeDeployerEntry>,
-    pub fee_scale: String,
-}
-
-impl Default for OutcomeMetaSnapshot {
-    fn default() -> Self {
-        Self {
-            outcomes: Vec::new(),
-            questions: Vec::new(),
-            deployers: Vec::new(),
-            fee_scale: "0.0".to_string(),
-        }
-    }
+    pub fee_scale: f64,
 }
 
 impl OutcomeMetaSnapshot {
@@ -209,8 +207,8 @@ impl OutcomeMetaSnapshot {
             }
             out.push_str("]}");
         }
-        out.push_str(r#"],"feeScale":"#);
-        write_json_str(&mut out, &self.fee_scale);
+        out.push(']');
+        write_outcome_fee(&mut out, "feeScale", self.fee_scale);
         out.push('}');
         out
     }
@@ -1257,7 +1255,7 @@ pub struct SettledOutcomeQuestionRef {
     pub description: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SettledOutcomeSnapshot {
     pub spec: OutcomeSpecEntry,
     pub settle_fraction: String,

@@ -13,6 +13,7 @@ pub mod de;
 pub mod enc;
 pub mod error;
 pub mod forward;
+pub mod octet_flag_frame;
 pub mod peers;
 
 /// Re-exports of verified node #115 serialization micro-crates for cross-validation

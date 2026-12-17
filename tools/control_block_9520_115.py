@@ -115,6 +115,11 @@ def reset_control_block(block):
     after the decrement."""
     if block is None or block.target is None:
         raise ValueError("null block or target")
+    if getattr(block, "freed", False):
+        # The deleting destructor already returned this block to
+        # operator delete; resetting it again would decrement the
+        # target's use count a second time for one construction.
+        raise ValueError("freed block cannot be reset again")
     target = block.target
     count = _count(target.use_count)
     block.vptr = VTABLE_ADDRESS

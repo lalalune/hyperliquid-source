@@ -1,0 +1,416 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "fde": {
+    "start": "0x3c2e860",
+    "end": "0x3c2f45b",
+    "fde": "0x1243df0"
+  },
+  "body_sha256": "c6af69902c83a3168bce2aec40093de78fd9932ccacc44e7eeac00ca44e0f2f3",
+  "decoded_instructions": 493,
+  "joins": [
+    {
+      "key": "funding_distribute_guard",
+      "source": "0x2638",
+      "slot": "0x10",
+      "destination": "0x4158",
+      "sites": [
+        "0x3c2e8ad",
+        "0x3c2e8b4",
+        "0x3c2f00d",
+        "0x3c2f012"
+      ]
+    },
+    {
+      "key": "funding_update_guard",
+      "source": "0x2648",
+      "slot": "0x170",
+      "destination": "0x4168",
+      "sites": [
+        "0x3c2e8b9",
+        "0x3c2e8c0",
+        "0x3c2f019",
+        "0x3c2f021"
+      ]
+    },
+    {
+      "key": "cancel_aggressive_orders_at_open_interest_cap_guard",
+      "source": "0x2658",
+      "slot": "0x120",
+      "destination": "0x4178",
+      "sites": [
+        "0x3c2e9c3",
+        "0x3c2e9cb",
+        "0x3c2f066",
+        "0x3c2f06e"
+      ]
+    },
+    {
+      "key": "book_empty_user_states_pruning_guard",
+      "source": "0x2668",
+      "slot": "0x140",
+      "destination": "0x4188",
+      "sites": [
+        "0x3c2e9d3",
+        "0x3c2e9db",
+        "0x3c2f0ab",
+        "0x3c2f0b3"
+      ]
+    },
+    {
+      "key": "begin_block_logic_guard",
+      "source": "0x2678",
+      "slot": "0x160",
+      "destination": "0x4198",
+      "sites": [
+        "0x3c2ea31",
+        "0x3c2ea39",
+        "0x3c2f1c3",
+        "0x3c2f1cb"
+      ]
+    },
+    {
+      "key": "hip3_stale_mark_px_guard",
+      "source": "0x26b8",
+      "slot": "0x150",
+      "destination": "0x41d8",
+      "sites": [
+        "0x3c2ea98",
+        "0x3c2eaa0",
+        "0x3c2f21f",
+        "0x3c2f227"
+      ]
+    }
+  ],
+  "normal_calls": [
+    {
+      "site": "0x3c2e929",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "stack",
+          1224
+        ],
+        [
+          "input",
+          2976
+        ],
+        488
+      ],
+      "write_bytes": 488
+    },
+    {
+      "site": "0x3c2e9c0",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "stack",
+          1712
+        ],
+        [
+          "input",
+          3464
+        ],
+        864
+      ],
+      "write_bytes": 864
+    },
+    {
+      "site": "0x3c2eb14",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "stack",
+          608
+        ],
+        [
+          "input",
+          8824
+        ],
+        184
+      ],
+      "write_bytes": 184
+    },
+    {
+      "site": "0x3c2eb2b",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "stack",
+          792
+        ],
+        [
+          "input",
+          9008
+        ],
+        184
+      ],
+      "write_bytes": 184
+    },
+    {
+      "site": "0x3c2eb42",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "stack",
+          976
+        ],
+        [
+          "input",
+          7656
+        ],
+        248
+      ],
+      "write_bytes": 248
+    },
+    {
+      "site": "0x3c2ebfb",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "stack",
+          2576
+        ],
+        [
+          "input",
+          0
+        ],
+        2976
+      ],
+      "write_bytes": 2976
+    },
+    {
+      "site": "0x3c2ec16",
+      "target": 70564336,
+      "args": [
+        [
+          "stack",
+          5552
+        ],
+        [
+          "input",
+          4360
+        ],
+        null
+      ],
+      "write_bytes": 9944
+    },
+    {
+      "site": "0x3c2ec71",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          15088
+        ],
+        [
+          "input",
+          8144
+        ],
+        360
+      ],
+      "write_bytes": 360
+    },
+    {
+      "site": "0x3c2ec87",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          15448
+        ],
+        [
+          "input",
+          8504
+        ],
+        144
+      ],
+      "write_bytes": 144
+    },
+    {
+      "site": "0x3c2ecb9",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          2976
+        ],
+        [
+          "input",
+          2976
+        ],
+        488
+      ],
+      "write_bytes": 488
+    },
+    {
+      "site": "0x3c2ed2e",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          3464
+        ],
+        [
+          "input",
+          3464
+        ],
+        864
+      ],
+      "write_bytes": 864
+    },
+    {
+      "site": "0x3c2efba",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          14424
+        ],
+        [
+          "input",
+          7480
+        ],
+        176
+      ],
+      "write_bytes": 176
+    },
+    {
+      "site": "0x3c2efd0",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          15768
+        ],
+        [
+          "input",
+          8824
+        ],
+        184
+      ],
+      "write_bytes": 184
+    },
+    {
+      "site": "0x3c2efe6",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          15952
+        ],
+        [
+          "input",
+          9008
+        ],
+        184
+      ],
+      "write_bytes": 184
+    },
+    {
+      "site": "0x3c2effc",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          14600
+        ],
+        [
+          "input",
+          7656
+        ],
+        248
+      ],
+      "write_bytes": 248
+    },
+    {
+      "site": "0x3c2f00a",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          0
+        ],
+        [
+          "input",
+          0
+        ],
+        2976
+      ],
+      "write_bytes": 2976
+    },
+    {
+      "site": "0x3c2f1c0",
+      "target": [
+        "got",
+        105772296
+      ],
+      "args": [
+        [
+          "output",
+          4360
+        ],
+        [
+          "stack",
+          5552
+        ],
+        9944
+      ],
+      "write_bytes": 9944
+    }
+  ],
+  "corruption_controls": 24,
+  "boundary_controls": 4,
+  "raw_sha256": "b2b20c20b4d23a5fb338cd7890cad9a2d2b08883ad60b6d679201bcfc3fcf225",
+  "dependencies": {
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "research/work-items/RE-009-i3923-abci-ownership-guard-layouts/check.py": "0a05f389791d2ef57078429eeb33d653c220f4ba68e1b5eeb81586074b9f9bc4",
+    "research/work-items/RE-009-i3923-abci-ownership-guard-layouts/observations.json": "6a3ee0016ee8ce342ffd4c1db9240465446d5b8f9257499a6c4e67f32ddf9cca",
+    "research/work-items/RE-009-i3923-abci-ownership-guard-layouts/instructions.tsv": "a6bc3c4544fd2141ce30c4d72c871491ce6bf199f360f1f6615bc5514398fb66"
+  }
+}
