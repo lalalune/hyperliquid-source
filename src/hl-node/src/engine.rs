@@ -81,6 +81,7 @@ use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::{DelegationState, StakingChain};
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
+use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
@@ -1358,6 +1359,15 @@ impl NodeEngine {
     /// not in it.
     pub fn delegations_mut(&mut self) -> LedgerMut<'_, DelegationState> {
         LedgerMut { engine: self, get: |l| &l.delegations, get_mut: |l| &mut l.delegations }
+    }
+
+    /// Profiles and signers of validators, and who may register.
+    pub fn validators_mut(&mut self) -> LedgerMut<'_, ValidatorLifecycleState> {
+        LedgerMut { engine: self, get: |l| &l.validators, get_mut: |l| &mut l.validators }
+    }
+
+    pub fn validators(&self) -> &ValidatorLifecycleState {
+        &self.ledgers.validators
     }
 
     pub fn delegations(&self) -> &DelegationState {
