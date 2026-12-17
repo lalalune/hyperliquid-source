@@ -272,3 +272,56 @@ fn votes_match_target_through_proposal() {
     }
     assert_eq!(counts, [14, 40, 4]);
 }
+
+/// Write the tree representation in key order. The caller supplies a map
+/// whose byte ordering agrees with the source tree's in-order traversal.
+///
+/// # Panics
+/// The item count must fit a MessagePack u32 length.
+pub fn append_vote_map(
+    out: &mut Vec<u8>,
+    named: bool,
+    votes: &std::collections::BTreeMap<[u8; 20], (super::VoteChoice, u64)>,
+) {
+    array_header(
+        out,
+        u32::try_from(votes.len()).expect("MessagePack vote count"),
+    );
+    for (&voter, &(choice, weight)) in votes {
+        Vote {
+            voter,
+            choice,
+            weight,
+        }
+        .append(out, named);
+    }
+}
+
+#[test]
+fn tree_matches_target_across_internal_keys() {
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/proposal-tree/target.log"
+    );
+    let mut cases = 0;
+    for row in log.lines().filter_map(|s| s.strip_prefix("wire ")) {
+        let mut fields = row.split_whitespace();
+        let named = fields.next().unwrap() == "1";
+        let count = fields.next().unwrap().parse::<u8>().unwrap();
+        let map = (0..count)
+            .rev()
+            .map(|i| {
+                (
+                    [i; 20],
+                    (super::VoteChoice::from_tag(i % 3), 127 + u64::from(i)),
+                )
+            })
+            .collect();
+        let mut out = b"abc".to_vec();
+        append_vote_map(&mut out, named, &map);
+        assert_eq!(&out[..3], b"abc");
+        let hex: String = out[3..].iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex, fields.next().unwrap());
+        cases += 1;
+    }
+    assert_eq!(cases, 12);
+}
