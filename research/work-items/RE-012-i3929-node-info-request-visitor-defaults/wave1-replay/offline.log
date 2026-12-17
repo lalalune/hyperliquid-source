@@ -1,0 +1,27 @@
+RE-012 #3929. NodeInfoRequest default visitors at 760b6ca7fce7e9c7eff8a145694cd85c015b69fd.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Before replay, the first occupied overlap in the 123 defaults was the original input to the RE-011 #3921 placement.
+AssertionError: overlaps another registered window at 0x2709340
+RE-011-i3921-info-api-relocations-wave1-115 previous.json 0x2709340 0x27093a6 node115-i3929-nirvd-2709340 ['id', 'group', 'start', 'end', 'size', 'source', 'relocations']
+overlapped 123
+fe07ba8a14e1abde3de8f1cdb78c0e82de7845143aa9b1f76ffc0b94759787a7  research/work-items/RE-011-i3921-info-api-relocations-wave1-115/previous.json
+a3af119f466f0a7ddc89d6ce09783eb4a22d3b8b1f9700a3cf23aa4a57eab214  research/work-items/RE-011-i3921-info-api-relocations-wave1-115/comparison.json
+ec65cba9bb8394c3fd219b10076c1472970ea2ecd4bd9e92c3169f6f2f3c9c19  research/work-items/RE-012-i3929-node-info-request-visitor-defaults/census.json
+fa5f6305bd56609a530b561197c93b95a6d11a33dd265b1ae4e6bb36a08c0d5c  research/work-items/RE-012-i3929-node-info-request-visitor-defaults/bodies.bin
+Only the 123 identical, registered prior inputs qualify. The archive contains 126 entries.
+The per-input control changes six archive fields and five placement fields individually.
+With one extra space appended to the archived JSON in memory: overlaps another registered window at 0x2709340
+python3 -B -m unittest -v tests/test_node_info_request_visitor_defaults_115.py
+test_archive_requires_exact_registered_input (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_archive_requires_exact_registered_input) ... ok
+test_counts (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_counts) ... ok
+test_flipped_unmasked_byte_fails (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_flipped_unmasked_byte_fails) ... ok
+test_harness_is_safe_rust (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_harness_is_safe_rust) ... ok
+test_owner_gate_rejects_other_visitor (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_owner_gate_rejects_other_visitor) ... ok
+test_registered_windows (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_registered_windows) ... ok
+test_verify_and_manifest (tests.test_node_info_request_visitor_defaults_115.NodeInfoRequestVisitorDefaults115Tests.test_verify_and_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 19.853s
+
+OK
+VERIFIED: 123 FDEs, 14104 B, 11490 raw-equal B, 41 NodeInfoRequest variants, 0 overlaps
