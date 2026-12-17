@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 66,514 | 325 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 621,177 | 1,757 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 874,621 | 1,577 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 241,775 | 344 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 245,090 | 352 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 113,200 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,605 | 467 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,508 | 589 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,341,686/5,417,296 (98.60%) | 5,479/8,387 (65.33%) | 8,242/8,387 (98.27%) |
+| node115 | rust-alloc | 5,343,560/5,419,263 (98.60%) | 5,479/8,392 (65.29%) | 8,247/8,392 (98.27%) |
 | node115 | rust-core | 5,524,808/5,613,157 (98.43%) | 9,399/14,237 (66.02%) | 13,998/14,237 (98.32%) |
 | node115 | rust-std | 467,018/482,940 (96.70%) | 592/1,153 (51.34%) | 1,144/1,153 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,854,155/83,719,936 bytes (47.60414%). Raw-equal positions: 38,846,900/83,719,936 (46.40101%). Whole ELF reproduced: no.
+Compared .text: 39,859,437/83,719,936 bytes (47.61045%). Raw-equal positions: 38,851,878/83,719,936 (46.40696%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,634 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,647 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2185,6 +2185,19 @@ Of 135,313 node #115 unwind-index entries, 96,634 start at the address of a comp
 | [Action dispatch user_dex_abstraction router copy (recording copy) at 0x58c1c80](../research/work-items/RE-010-node115-recording-copies-3/records.json) | `0x58c1c80..0x58c1e1f` | first-party rebuild | 407/415 (98.07%) |
 | [Action dispatch user_portfolio_margin router copy (recording copy) at 0x58c1fc0](../research/work-items/RE-010-node115-recording-copies-3/records.json) | `0x58c1fc0..0x58c215e` | first-party rebuild | 406/414 (98.07%) |
 | [Action dispatch convert_to_multi_sig router copy (recording copy) at 0x58c2a80](../research/work-items/RE-010-node115-recording-copies-3/records.json) | `0x58c2a80..0x58c2b94` | first-party rebuild | 268/276 (97.10%) |
+| [Action dispatch pair clone handler at 0x283b2e0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-pair-clone-handlers/records.json) | `0x283b2e0..0x283b485` | first-party rebuild | 386/421 (91.69%) |
+| [Action dispatch pair clone handler at 0x532e770 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-pair-clone-handlers/records.json) | `0x532e770..0x532e915` | first-party rebuild | 386/421 (91.69%) |
+| [Action dispatch pair clone handler at 0x532e920 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-pair-clone-handlers/records.json) | `0x532e920..0x532eac5` | first-party rebuild | 386/421 (91.69%) |
+| [Action dispatch batch_fold handler (direct copy) at 0x2702b60 (rust-alloc generic)](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x2702b60..0x2702d19` | sysroot-crate rebuild | 426/441 (96.60%) |
+| [Action dispatch batch handler (direct copy) at 0x2cf02c0](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x2cf02c0..0x2cf0432` | first-party rebuild | 354/370 (95.68%) |
+| [Action dispatch batch handler (recording copy) at 0x5132ab0](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x5132ab0..0x5132c54` | first-party rebuild | 401/420 (95.48%) |
+| [Action dispatch batch handler (timed copy) at 0x5132c60](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x5132c60..0x5132e04` | first-party rebuild | 401/420 (95.48%) |
+| [Action dispatch batch_fold handler (recording copy) at 0x5862ce0 (rust-alloc generic)](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x5862ce0..0x5862e99` | sysroot-crate rebuild | 428/441 (97.05%) |
+| [Action dispatch batch_fold handler (timed copy) at 0x5865410 (rust-alloc generic)](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x5865410..0x58655c9` | sysroot-crate rebuild | 428/441 (97.05%) |
+| [Action dispatch linked handler (timed copy) at 0x58c3680](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x58c3680..0x58c3825` | first-party rebuild | 395/421 (93.82%) |
+| [Action dispatch linked handler (recording copy) at 0x58c3830](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x58c3830..0x58c39d5` | first-party rebuild | 395/421 (93.82%) |
+| [Action dispatch batch_from_iter handler (recording copy) at 0x5b2fbd0 (rust-alloc generic)](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x5b2fbd0..0x5b2fd12` | sysroot-crate rebuild | 296/322 (91.93%) |
+| [Action dispatch batch_from_iter handler (timed copy) at 0x5b30980 (rust-alloc generic)](../research/work-items/RE-010-node115-batch-and-link-handlers/records.json) | `0x5b30980..0x5b30ac2` | sysroot-crate rebuild | 296/322 (91.93%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
