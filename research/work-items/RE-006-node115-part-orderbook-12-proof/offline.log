@@ -1,0 +1,87 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x5a10b10 0x5a10da5 146 68ffc46870fe70490e9df8f8f38e301fbe5aea50683f6df84fbccba112026a89
+FDE 0x5182640 0x5182b58 275 27b5eea2098a7f4968ebcea86d01a0b7105269433c328292ead16388b62e83be
+FDE 0x63efe40 0x63efeb1 24 dd46dae4d1f2461cfc75bdecf58b1d395710f64ea9c824a6b8e77f98b72d565f
+round slot 0x64e1890 -> 0x63efe40, memcpy slot 0x64df508
+scale, sign mask, bias 1000.0 -0.0 0x1.fffffffffffffp-2
+zero-price CFG instructions through store 73
+rejected 0x5182a91 f20f114b08 movsd qword ptr [rbx + 8], xmm1
+rejected 0x5182908 0f8594000000 jne 0x51829a2
+5a10c55 488dbc2498000000 lea rdi, [rsp + 0x98]
+5a10c62 e8d91977ff call 0x5182640
+5a10c67 418b442410 mov eax, dword ptr [r12 + 0x10]
+5a10c6c 8984244c010000 mov dword ptr [rsp + 0x14c], eax
+5a10c73 410f100424 movups xmm0, xmmword ptr [r12]
+5a10c78 0f1184243c010000 movups xmmword ptr [rsp + 0x13c], xmm0
+5a10c80 48b80000000000000080 movabs rax, 0x8000000000000000
+5a10c8a 4889842410010000 mov qword ptr [rsp + 0x110], rax
+5a10c92 48899c2428010000 mov qword ptr [rsp + 0x128], rbx
+5a10c9a 488b4500 mov rax, qword ptr [rbp]
+5a10c9e 4889842430010000 mov qword ptr [rsp + 0x130], rax
+5a10ca6 8b4508 mov eax, dword ptr [rbp + 8]
+5a10ca9 89842438010000 mov dword ptr [rsp + 0x138], eax
+5a10cb0 48c784249000000004000000 mov qword ptr [rsp + 0x90], 4
+5a10cce 4869fdc8020000 imul rdi, rbp, 0x2c8
+5a10cd9 488db42490000000 lea rsi, [rsp + 0x90]
+5a10ce1 bac8020000 mov edx, 0x2c8
+5a10ce6 ff151ce8ac00 call qword ptr [rip + 0xace81c]
+518269a 498b4618 mov rax, qword ptr [r14 + 0x18]
+518269e 4889842480000000 mov qword ptr [rsp + 0x80], rax
+51827fb 488bac2480000000 mov rbp, qword ptr [rsp + 0x80]
+51828ac f20f10442478 movsd xmm0, qword ptr [rsp + 0x78]
+51828b2 f20f5905a6712dfb mulsd xmm0, qword ptr [rip - 0x4d28e5a]
+51828ba ff15d0ef3501 call qword ptr [rip + 0x135efd0]
+5182905 4885ed test rbp, rbp
+5182908 0f8494000000 je 0x51829a2
+518297d f20f5e04c1 divsd xmm0, qword ptr [rcx + rax*8]
+5182982 b901000000 mov ecx, 1
+5182999 4885ed test rbp, rbp
+518299c 0f856cffffff jne 0x518290e
+51829a2 31c9 xor ecx, ecx
+5182a51 0fb6442405 movzx eax, byte ptr [rsp + 5]
+5182a56 884374 mov byte ptr [rbx + 0x74], al
+5182a59 0f284c2450 movaps xmm1, xmmword ptr [rsp + 0x50]
+5182a5e f20f114b38 movsd qword ptr [rbx + 0x38], xmm1
+5182a63 f20f115b40 movsd qword ptr [rbx + 0x40], xmm3
+5182a68 f20f115348 movsd qword ptr [rbx + 0x48], xmm2
+5182a6d 48895350 mov qword ptr [rbx + 0x50], rdx
+5182a71 0fb6442407 movzx eax, byte ptr [rsp + 7]
+5182a76 884375 mov byte ptr [rbx + 0x75], al
+5182a79 0fb6442406 movzx eax, byte ptr [rsp + 6]
+5182a7e 884376 mov byte ptr [rbx + 0x76], al
+5182a81 488b442470 mov rax, qword ptr [rsp + 0x70]
+5182a86 48894358 mov qword ptr [rbx + 0x58], rax
+5182a8a c6433002 mov byte ptr [rbx + 0x30], 2
+5182a8e 48890b mov qword ptr [rbx], rcx
+5182a91 f20f114308 movsd qword ptr [rbx + 8], xmm0
+63efe40 660f28c8 movapd xmm1, xmm0
+63efe44 660f2805745b06fa movapd xmm0, xmmword ptr [rip - 0x5f9a48c]
+63efe4c 660f54c1 andpd xmm0, xmm1
+63efe50 660f5605081006fa orpd xmm0, xmmword ptr [rip - 0x5f9eff8]
+63efe58 f20f58c1 addsd xmm0, xmm1
+63efe5c 66480f7ec0 movq rax, xmm0
+63efe61 4889c2 mov rdx, rax
+63efe64 48c1ea34 shr rdx, 0x34
+63efe68 81e2ff070000 and edx, 0x7ff
+63efe6e 81fa32040000 cmp edx, 0x432
+63efe74 773a ja 0x63efeb0
+63efe76 8d8a01fcffff lea ecx, [rdx - 0x3ff]
+63efe7c 48be000000000000f0ff movabs rsi, 0xfff0000000000000
+63efe86 48d3fe sar rsi, cl
+63efe89 81faff030000 cmp edx, 0x3ff
+63efe8f 48b90000000000000080 movabs rcx, 0x8000000000000000
+63efe99 480f43ce cmovae rcx, rsi
+63efe9d 4889ca mov rdx, rcx
+63efea0 48f7d2 not rdx
+63efea3 4885c2 test rdx, rax
+63efea6 7408 je 0x63efeb0
+63efea8 4821c1 and rcx, rax
+63efeab 66480f6ec1 movq xmm0, rcx
+63efeb0 c3 ret
+-0.00049 0 0000000000000080 0 fbb2d5582020b96dbe0213e199724cbc34ca7f36ddee8b539cff3bfdfeb56873
+-0.0005 0 000000000000f0bf 0 c0b93972948a7a3aaaf58d19dd261ee1e3c452dc9752681db3ad43c9f4ba549b
+59.99949 0 00000000e04bed40 0 5f1367efaefa161dea895efddbc87a3a06b82eb2189075325a42ffa080157957
+59.9995 0 00000000004ced40 1 7f6b8192fa76aad98eac3c9650f6078de852cef5bd7caeb8b4f9db776b0fe36a
+1e+18 0 50efe2d6e41a4b44 307445734561825 b060f0d8cd87b2ada3b8fe4352b5e6374ae09c849e14cac6dda37c9968d3a5a5
+inf 0 000000000000f07f 0 08bc55f6681906351c4b5116417f9a97c87f94afd3fe3fc01af71779c4487cde
+59.9995 500 000000000000e03f 1 b8a31d57bc9f2d722b12105206cf8af49aa5c741a10de403048857823cbd7fa2
