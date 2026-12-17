@@ -18,7 +18,7 @@ class InfoApiS64dFutureDropTest(unittest.TestCase):
                              cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn('9 negative controls rejected', run.stdout)
-        self.assertIn('PASS: 1 FDEs, 219 B compared, 199 raw-equal, 20 relocation bytes', run.stdout)
+        self.assertIn('PASS: 5 FDEs, 375 B compared, 335 raw-equal, 40 relocation bytes', run.stdout)
 
     def test_registered_windows_use_this_packet(self):
         rows = {r['start']: r for r in load_registry(ROOT)['windows']}
@@ -27,7 +27,10 @@ class InfoApiS64dFutureDropTest(unittest.TestCase):
             self.assertEqual((row['id'], row['end'], row['component']),
                              (record['id'], record['end'], 'info-api'))
             self.assertEqual(row['target_body_sha256'], record['target_sha256'])
-            self.assertEqual(row['evidence'], str((PACKET / 'records.json').relative_to(ROOT)))
+            own = str((PACKET / 'records.json').relative_to(ROOT))
+            if row['evidence'] != own:
+                # a later relocation-placement packet may take over the row; it must name this window
+                self.assertIn(record['id'], (ROOT / row['evidence']).read_text())
 
 
 if __name__ == '__main__':

@@ -10,10 +10,10 @@
    "end": 95481771,
    "target_body_sha256": "6a84e9dee28cdfd32319c68f7e306ab84609fd763c6c71c760c1f3404e2e27a9",
    "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h8272a166b35c99a8E",
-   "source_va": 192752,
+   "source_va": 193280,
    "source_offset": 0,
    "source_length": 123,
-   "source_body_sha256": "af38f229849389c7fdd72353acc6e445d77e219aaf06a281fa9c2c3aaf94cd1b",
+   "source_body_sha256": "7e7d435d85b5f422bdb47815e52a2aadd25c61e48e1f395659c8096571001f9b",
    "relocations": [
     {
      "offset": 49,
@@ -113,7 +113,7 @@
      "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h5c02c333432525fdE",
      "source_length": 123,
      "same_length": true,
-     "source_body_sha256": "bd0d6521d57d8b2e94f4d3455d19e642fddee3e82511e66513c3e94b759dd69f",
+     "source_body_sha256": "4120179b516a170e643b5c90f5961711415b0b8938560c6b9626dbd0eb9d7b7e",
      "comparison": {
       "bytes": 123,
       "raw_equal_bytes": 111,
@@ -145,7 +145,7 @@
      "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17hb7c15451c54fc92cE",
      "source_length": 123,
      "same_length": true,
-     "source_body_sha256": "c1fde6ce594e9c73e21ca632c61cf1d0e931965cb0630b8be56762bd3cdd559a",
+     "source_body_sha256": "ee334f2b3baea16a42d62fb9aace433e36e5b59d468250546f0d13bb3a7d883d",
      "comparison": {
       "bytes": 123,
       "raw_equal_bytes": 111,
@@ -184,6 +184,207 @@
      "start": 95481648,
      "end": 95481771,
      "lsda": 4136336,
+     "section": ".text"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place of Result<Option<Vec<Loaded>>, E> with E a u8-tagged error enum owning an io::Error or a String",
+   "start": 92117408,
+   "end": 92117556,
+   "target_body_sha256": "8e9719865b566e6bb0868f6e6b09a6040527b331c587de443d8fb959881dc0f3",
+   "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17he66247f2d153567eE",
+   "source_va": 193120,
+   "source_offset": 123,
+   "source_length": 148,
+   "source_body_sha256": "8f730580405eb0c24641e020a8711bde6ff6d0bf25bf54c2bf165b9af73f9bfe",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "type": 4,
+     "addend": 32188
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 144,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h7848b991bec58571E",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 33,
+     "direct_call": 95750544
+    },
+    {
+     "offset": 62,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 109,
+     "direct_call": 92150128
+    },
+    {
+     "offset": 136,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 144,
+     "direct_call": 104794704
+    }
+   ],
+   "source_data_bytes": {},
+   "comparison": {
+    "bytes": 148,
+    "raw_equal_bytes": 134,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 128,
+    "equal_non_relocation_bytes": 128,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     33,
+     34,
+     35,
+     62,
+     63,
+     64,
+     109,
+     110,
+     136,
+     137,
+     138,
+     144,
+     145,
+     146
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17h7ee5dfe3ca8b8984E",
+     "source_length": 148,
+     "same_length": true,
+     "source_body_sha256": "fd3bb9f4ed1fea59511e04ea87278014ad560484dac45fca4b3d0eaef08c311e",
+     "comparison": {
+      "bytes": 148,
+      "raw_equal_bytes": 134,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 128,
+      "equal_non_relocation_bytes": 128,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       33,
+       34,
+       35,
+       62,
+       63,
+       64,
+       109,
+       110,
+       136,
+       137,
+       138,
+       144,
+       145,
+       146
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17hef5b2442ce4fe626E",
+     "source_length": 148,
+     "same_length": true,
+     "source_body_sha256": "3addd17111736f3c6b5e5b54f545e87a8909d5bd39de75523d6ad63554b97556",
+     "comparison": {
+      "bytes": 148,
+      "raw_equal_bytes": 134,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 128,
+      "equal_non_relocation_bytes": 128,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       33,
+       34,
+       35,
+       62,
+       63,
+       64,
+       109,
+       110,
+       136,
+       137,
+       138,
+       144,
+       145,
+       146
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 92671767,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 92117408,
+     "end": 92117556,
+     "lsda": 3991580,
      "section": ".text"
     }
    ]

@@ -1,0 +1,251 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": {
+  "start": "0x46dc2d0",
+  "end": "0x46dc44f",
+  "size": 383,
+  "node_sha256": "7257b716e80f2fcc51befcb4572fab8740885101a32e0ea5ca7f509d2685db73",
+  "ours_symbol": "_ZN3pfm24check_par_filter_map_res17h5c6b45e51a079b89E",
+  "ours_sha256": "a6574a87746d4fb783bb8b8f0eca5dfe9cdb29af07d1899cb75e5355d7303b46",
+  "relocation_fields": 16,
+  "raw_equal_bytes": 321,
+  "relocation_qualified": true,
+  "internal_branches": 2
+ },
+ "relocations": [
+  {
+   "offset": 33,
+   "width": 4,
+   "kind": 2,
+   "addend": 21601,
+   "symbol": ""
+  },
+  {
+   "offset": 81,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": "_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE"
+  },
+  {
+   "offset": 103,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": "_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E"
+  },
+  {
+   "offset": 130,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": ".Lanon.80b04cf96884c7d06fb5439aa99fc348.1"
+  },
+  {
+   "offset": 146,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner"
+  },
+  {
+   "offset": 153,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN16global_constants13static_config13STATIC_CONFIG17h808f0c5204928254E"
+  },
+  {
+   "offset": 197,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 250,
+   "width": 4,
+   "kind": 2,
+   "addend": -4,
+   "symbol": "_ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511"
+  },
+  {
+   "offset": 272,
+   "width": 4,
+   "kind": 2,
+   "addend": 4964,
+   "symbol": ""
+  },
+  {
+   "offset": 279,
+   "width": 4,
+   "kind": 2,
+   "addend": 5004,
+   "symbol": ""
+  },
+  {
+   "offset": 295,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+  },
+  {
+   "offset": 320,
+   "width": 4,
+   "kind": 2,
+   "addend": 4964,
+   "symbol": ""
+  },
+  {
+   "offset": 327,
+   "width": 4,
+   "kind": 2,
+   "addend": 5004,
+   "symbol": ""
+  },
+  {
+   "offset": 343,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+  },
+  {
+   "offset": 371,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 379,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  }
+ ],
+ "operands": [
+  {
+   "field": 33,
+   "mnem": "lea",
+   "node_target": "0x7db7f2",
+   "section": ".rodata",
+   "check": "rodata literal 'large par_filter_map res' equal to the harness"
+  },
+  {
+   "field": 81,
+   "mnem": "lea",
+   "node_target": "0x41ca900",
+   "section": ".text",
+   "check": "code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)"
+  },
+  {
+   "field": 103,
+   "mnem": "lea",
+   "node_target": "0x41ca780",
+   "section": ".text",
+   "check": "code address, not a registered window"
+  },
+  {
+   "field": 130,
+   "mnem": "lea",
+   "node_target": "0x447168",
+   "section": ".rodata",
+   "check": "rodata format template 37 B equal to the harness: c00e204040205b7265735f6c656e3a20c00f5d2040205b6f7269675f6c656e3a20c0015d00"
+  },
+  {
+   "field": 146,
+   "mnem": "call",
+   "node_target": "0x64df6e8",
+   "section": ".got",
+   "got_destination": "0x141e3a0",
+   "check": "registered window node115-thinlto-141e3a0 (foundation)"
+  },
+  {
+   "field": 153,
+   "mnem": "mov",
+   "node_target": "0x64e0918",
+   "section": ".got",
+   "got_destination": "0x64f06c0",
+   "check": "STATIC_CONFIG LazyLock cell"
+  },
+  {
+   "field": 197,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 250,
+   "mnem": "movzx",
+   "node_target": "0x64ffe80",
+   "section": ".bss",
+   "check": "crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511"
+  },
+  {
+   "field": 272,
+   "mnem": "lea",
+   "node_target": "0x6411220",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 279,
+   "mnem": "lea",
+   "node_target": "0x6411248",
+   "section": ".data.rel.ro",
+   "check": "force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20"
+  },
+  {
+   "field": 295,
+   "mnem": "call",
+   "node_target": "0x64df9f0",
+   "section": ".got",
+   "got_destination": "0x5c87d50",
+   "check": "registered window node115-std-5c87d50 (foundation)"
+  },
+  {
+   "field": 320,
+   "mnem": "lea",
+   "node_target": "0x6411220",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 327,
+   "mnem": "lea",
+   "node_target": "0x6411248",
+   "section": ".data.rel.ro",
+   "check": "force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20"
+  },
+  {
+   "field": 343,
+   "mnem": "call",
+   "node_target": "0x64df9f0",
+   "section": ".got",
+   "got_destination": "0x5c87d50",
+   "check": "registered window node115-std-5c87d50 (foundation)"
+  },
+  {
+   "field": 371,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 379,
+   "mnem": "call",
+   "node_target": "0x63f0a50",
+   "section": ".plt",
+   "check": "code address, not a registered window"
+  }
+ ],
+ "masked_equal_twins": []
+}

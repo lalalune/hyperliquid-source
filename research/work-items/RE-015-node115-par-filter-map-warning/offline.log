@@ -1,0 +1,69 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ RE015_PFM_TARGET_DIR=/tmp/re015-pfm-log python3 research/work-items/RE-015-node115-par-filter-map-warning/verify.py --build
+build: fn _ZN3pfm24check_par_filter_map_res17h5c6b45e51a079b89E 383 B sha256 a6574a87746d4fb783bb8b8f0eca5dfe9cdb29af07d1899cb75e5355d7303b46 relocations 16
+fn 0x46dc2d0..0x46dc44f 383 B relocation_fields=16 raw_equal_bytes=321 relocation_qualified=True internal_branches=2
+  +33 lea .rodata -> 0x7db7f2: rodata literal 'large par_filter_map res' equal to the harness
+  +81 lea .text -> 0x41ca900: code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)
+  +103 lea .text -> 0x41ca780: code address, not a registered window
+  +130 lea .rodata -> 0x447168: rodata format template 37 B equal to the harness: c00e204040205b7265735f6c656e3a20c00f5d2040205b6f7269675f6c656e3a20c0015d00
+  +146 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +153 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +197 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +250 movzx .bss -> 0x64ffe80: crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511
+  +272 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +279 lea .data.rel.ro -> 0x6411248: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +295 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +320 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +327 lea .data.rel.ro -> 0x6411248: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +343 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +371 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +379 call .plt -> 0x63f0a50: code address, not a registered window
+masked-equal twins: []
+
+$ python3 research/work-items/RE-015-node115-par-filter-map-warning/verify.py --check
+check: records.json reproduces
+fn 0x46dc2d0..0x46dc44f 383 B relocation_fields=16 raw_equal_bytes=321 relocation_qualified=True internal_branches=2
+  +33 lea .rodata -> 0x7db7f2: rodata literal 'large par_filter_map res' equal to the harness
+  +81 lea .text -> 0x41ca900: code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)
+  +103 lea .text -> 0x41ca780: code address, not a registered window
+  +130 lea .rodata -> 0x447168: rodata format template 37 B equal to the harness: c00e204040205b7265735f6c656e3a20c00f5d2040205b6f7269675f6c656e3a20c0015d00
+  +146 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +153 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +197 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +250 movzx .bss -> 0x64ffe80: crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511
+  +272 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +279 lea .data.rel.ro -> 0x6411248: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +295 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +320 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +327 lea .data.rel.ro -> 0x6411248: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +343 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +371 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +379 call .plt -> 0x63f0a50: code address, not a registered window
+masked-equal twins: []
+
+$ python3 research/work-items/RE-015-node115-par-filter-map-warning/formatters.py /tmp/re015-pfm-log/release/app
+_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B vs node 0x41ca780: masked-equal False over 5 fields
+_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B vs node 0x41ca900: masked-equal True over 5 fields
+_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E 120 B vs node 0x41ca780: masked-equal True over 5 fields
+_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E 120 B vs node 0x41ca900: masked-equal False over 5 fields
+
+$ python3 research/work-items/RE-015-node115-par-filter-map-warning/variants.py
+warning: function `set_flag` is never used
+ --> pfm/src/lib.rs:8:4
+  |
+8 | fn set_flag(v: bool) { FLAG.store(v, Ordering::Relaxed) }
+  |    ^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+committed                          size 383/383 instructions-matched 89/89
+pub-static-flag                    size 386/383 instructions-matched 88/89
+flag-never-stored                  size 354/383 instructions-matched 69/89
+single-aws-name-read               size 322/383 instructions-matched 43/89
+codegen-units-16                   size 383/383 instructions-matched 89/89
+

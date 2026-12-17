@@ -5,22 +5,25 @@ Network transport, Linux x86-64 node 115 only, SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 The captured executable was only read statically (objdump, Python).
 
-Status: matches, relocation-qualified, four windows. The committed workspace
-builds both instances of the reader and two closures of the second one:
+Status: matches, relocation-qualified, seven windows. The committed workspace
+builds both instances of the reader and five closures:
 
 | node extent | bytes | raw-equal | relocation fields | window |
 | --- | ---: | ---: | ---: | --- |
-| 0x47735e0..0x477390a | 810 | 725 | 25 | node115-fp-ip-config-reader-47735e0 |
+| 0x47735e0..0x477390a | 810 | 731 | 25 | node115-fp-ip-config-reader-47735e0 |
 | 0x50dd140..0x50dd46a | 810 | 724 | 25 | node115-fp-ip-config-reader-50dd140 |
+| 0x4773910..0x47739b3 | 163 | 128 | 10 | node115-fp-ip-config-reader-4773910 |
+| 0x47739c0..0x4773a86 | 198 | 155 | 12 | node115-fp-ip-config-reader-47739c0 |
+| 0x4773b10..0x4773b83 | 115 | 87 | 8 | node115-fp-ip-config-reader-4773b10 |
 | 0x50dd470..0x50dd4e3 | 115 | 85 | 8 | node115-fp-ip-config-reader-50dd470 |
 | 0x50dd570..0x50dd610 | 160 | 122 | 10 | node115-fp-ip-config-reader-50dd570 |
 
 All differing bytes lie inside relocation fields taken from the rebuild link
 (--emit-relocs), not from node bytes. In every record the fields bind
 one-to-one to node referents and the LSDA call-site tables are equal
-(records.json, offline.log). The three windows at 0x50dd... are new; the
-0x47735e0 window (landed in fc8d7039fc) is rebound to the rebuilt bytes of
-this build.
+(records.json, offline.log). 0x47735e0 landed in fc8d7039fc and the
+0x50dd... windows in 2857c12fb5. The three first-instance closures are new
+here, and the four earlier windows are rebound to this build.
 
 ## What the function is
 
@@ -65,11 +68,29 @@ closure references the read template (13 equal bytes). The rmp failure closure
 references the rmp_from_slice template (23 equal bytes) and a 7-entry jump
 table whose targets, relative to the function start, are equal in both
 binaries. 0x50dd4f0 and 0x50dd610 (read_to_string and JSON failure) are
-already registered (node115-fp-rateconfig-*) and are not credited here. The
-closures of the first instance (0x4773910, 0x47739c0, 0x4773b10) still differ:
-the node passes the io::Error drop a pointer (lea) where the rebuild passes
-the promoted value (mov). In the node that drop_in_place is address-taken
-(vtables 0x6496808, 0x6496828).
+already registered (node115-fp-rateconfig-*) and are not credited here.
+
+## The first instance closures and the unit layout
+
+The closures of the first instance (0x4773910 rmp, 0x47739c0 JSON, 0x4773b10
+read failure) pass the io::Error drop 0x4775060 a pointer (lea). That drop is
+address-taken in the node: anyhow vtables of io::Error at 0x6496808 and
+0x6496828 hold it, read by the object accessors at 0x4775a10. The reload
+closures pass the promoted value (mov) instead. The node therefore has the
+first reader, its closures, the io::Error drop glue and the anyhow io::Error
+vtables in one codegen unit, while serde_json from_trait (0x47798c0) and
+rmp any_inner (0x4761d30) stay out of line although each has one caller.
+
+The model crate reproduces this grouping with codegen-units = 5 and two kinds
+of other unit members: a question-mark conversion of io::Error into anyhow
+(io_into_anyhow, standing for the mv step of write_config) and other
+serde_json and rmp_serde users (other_json, other_rmp). variants.py shows the
+dependence: without the conversion or without the other users, or with
+codegen-units 4, 6 or 16, the reader stays 810 bytes and equal but the
+closure listings differ in 3, 2 and 4 lines. This unit layout is a build
+configuration that reproduces the node; it is not evidence of the real
+net-utils unit sizes. The read_to_string closure of the first instance
+(0x4773a90) is already registered (node115-fde-twin-4773a90) and not credited.
 
 ## Observations that fixed the source (offline.log has the builds)
 
@@ -103,8 +124,8 @@ the promoted value (mov). In the node that drop_in_place is address-taken
   IP limiter; initial load and the refresh at 0x57d32a0) are credited to
   transport, like the earlier RE-012-node115-ip-config-file and
   RE-012-node115-rate-reload attributions.
-* The closures of the first instance are not credited (see above;
-  0x4773a90 is already registered as a foundation FDE twin).
+* The model unit layout (codegen-units 5, other unit members) is chosen to
+  reproduce the node's grouping (see above).
 * src/net-utils/src/rate_config/file.rs keeps its simpler read_config.
   The packet model/src/lib.rs is the build-backed source of 0x47735e0.
 

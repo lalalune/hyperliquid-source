@@ -25,8 +25,8 @@ class IpConfigReader(unittest.TestCase):
             self.skipTest('node artifact unavailable')
         sys.path.insert(0, str(PACKET))
         import check
-        expected = [(0x47735e0, 810, 725), (0x50dd140, 810, 724), (0x50dd470, 115, 85), (0x50dd570, 160, 122)]
-        self.assertEqual(len(records), 4)
+        expected = [(0x47735e0, 810, 731), (0x50dd140, 810, 724), (0x4773910, 163, 128), (0x47739c0, 198, 155), (0x4773b10, 115, 87), (0x50dd470, 115, 85), (0x50dd570, 160, 122)]
+        self.assertEqual(len(records), 7)
         for record, (start, size, raw) in zip(records, expected):
             code = blob[record['source_offset']:record['source_offset'] + record['source_size']]
             self.assertEqual(hashlib.sha256(code).hexdigest(), record['source_body_sha256'])
@@ -39,9 +39,10 @@ class IpConfigReader(unittest.TestCase):
             self.assertTrue(record['referent_bijection'] and record['call_sites_equal'])
         for reader in records[:2]:
             self.assertEqual([x['shared_prefix'] for x in reader['rodata_literals']], [17, 2, 3])
-        self.assertEqual([x['shared_prefix'] for x in records[2]['rodata_literals']], [13])
-        rmp = records[3]['rodata_literals']
-        self.assertEqual((rmp[0]['shared_prefix'], rmp[1]['jump_table_equal']), (23, True))
+        prefixes = [[x['shared_prefix'] for x in r['rodata_literals']] for r in records[2:]]
+        self.assertEqual(prefixes, [[23, 0], [29], [13], [13], [23, 0]])
+        for rmp in (records[2], records[6]):
+            self.assertTrue(rmp['rodata_literals'][1]['jump_table_equal'])
 
     def test_negative_control_bitflip(self):
         record = json.loads((PACKET / 'records.json').read_text())['records'][0]

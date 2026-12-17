@@ -1,0 +1,2570 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "writer": "0x3c13960",
+ "records": [
+  {
+   "start": 64153584,
+   "end": 64153873,
+   "key": "token_to_first_time_enabled_as_quote",
+   "key_address": "0x7b9911",
+   "twin": "node115-fp-i3923-abci-l1map-w2-29401a0",
+   "twin_start": "0x29401a0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+    "encoding": "binary",
+    "offset": 2854,
+    "length": 289,
+    "body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9"
+   },
+   "source_offset": 2854,
+   "source_body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9",
+   "target_body_sha256": "3ae17071c9b93adb0ad40ff86674f52df8c82b0578a42c3e5670bbe8f4894357",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 279,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 277,
+    "equal_non_relocation_bytes": 277,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x412fcb0",
+     "0x2226f60",
+     "tier-2 callee (normalized shape, equal callee shapes), 1445 B"
+    ]
+   ],
+   "tier2_cross_check": [
+    {
+     "copy_callee": "0x412fcb0",
+     "twin_callee": "0x2226f60",
+     "also_tier2_equal_to": []
+    }
+   ],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2e7f0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64154192,
+   "end": 64154288,
+   "key": "ots",
+   "key_address": "0x7ba9d9",
+   "twin": "node115-abci-i3923-w1-serfield-282f3f0",
+   "twin_start": "0x282f3f0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 1022,
+    "length": 96,
+    "body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675"
+   },
+   "source_offset": 1022,
+   "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+   "target_body_sha256": "b8260b6b19d1cedc414cdcfe2bc9790435f00fb5b9660e925da819e2d68cea52",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2ea50",
+      "0x3d33cc0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64155024,
+   "end": 64155120,
+   "key": "dtl",
+   "key_address": "0x7b9960",
+   "twin": "node115-abci-i3923-w1-serfield-293c4c0",
+   "twin_start": "0x293c4c0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 1494,
+    "length": 96,
+    "body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675"
+   },
+   "source_offset": 1494,
+   "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+   "target_body_sha256": "07d5fa4d2bc5e5bc88991f48a68c49c5f5811c2d6405437d63fca39e6abc36a8",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2ed90",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64157232,
+   "end": 64157324,
+   "key": "pvs",
+   "key_address": "0x7ba50d",
+   "twin": "node115-abci-i3923-w1-serfield-2ce84f0",
+   "twin_start": "0x2ce84f0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 3360,
+    "length": 92,
+    "body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb"
+   },
+   "source_offset": 3360,
+   "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+   "target_body_sha256": "a84f11cce6e1f50e62af8700a903ecda335c19fcbf8655c0ae6e9763da04b8f5",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x36cb410",
+     "0x276ee60",
+     "shape-equal callee, 276 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2f630",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64157328,
+   "end": 64157420,
+   "key": "jvt",
+   "key_address": "0x7ba04a",
+   "twin": "node115-abci-i3923-w1-serfield-2ce9de0",
+   "twin_start": "0x2ce9de0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 4468,
+    "length": 92,
+    "body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb"
+   },
+   "source_offset": 4468,
+   "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+   "target_body_sha256": "086323a33fa52b9135442b05cb77eb6ddd13bf68e83a5f6e1857d5eb89f3b56e",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x3684750",
+     "0x28a7cd0",
+     "shape-equal callee, 583 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2f690",
+      "0x3d30d90",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64157424,
+   "end": 64157516,
+   "key": "spot_twap_tracker",
+   "key_address": "0x7ba443",
+   "twin": "node115-abci-i3923-w1-serfield-5673650",
+   "twin_start": "0x5673650",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 4004,
+    "length": 92,
+    "body_sha256": "62d1f40031ff9d3bf2a2e2f5ddcdd041ad79ca071e03d583551bd2226b2b617c"
+   },
+   "source_offset": 4004,
+   "source_body_sha256": "62d1f40031ff9d3bf2a2e2f5ddcdd041ad79ca071e03d583551bd2226b2b617c",
+   "target_body_sha256": "9a44c5ae9c5733fa3532d947d776307d211b4843c5a787dedc860fdec5cece19",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x57cf860",
+     "rmp write_str copy"
+    ],
+    [
+     "0x38c7bd0",
+     "0x5a0cae0",
+     "shape-equal callee, 766 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2f6f0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64158144,
+   "end": 64158236,
+   "key": "staking_link_tracker",
+   "key_address": "0x7ba5f6",
+   "twin": "node115-abci-i3923-w1-serfield-5675030",
+   "twin_start": "0x5675030",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 3636,
+    "length": 92,
+    "body_sha256": "e26a5a3ec0f82c82bd2c074dac5e67a85fd1bd9bc860c818ec60a121410e8ca2"
+   },
+   "source_offset": 3636,
+   "source_body_sha256": "e26a5a3ec0f82c82bd2c074dac5e67a85fd1bd9bc860c818ec60a121410e8ca2",
+   "target_body_sha256": "3824f5c204d1941e736febb932ef177d2d3a238a00da1f88742e1194447172be",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 82,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x57cf860",
+     "rmp write_str copy"
+    ],
+    [
+     "0x46a02f0",
+     "0x5363e30",
+     "shape-equal callee, 434 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2f9c0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64158448,
+   "end": 64158544,
+   "key": "tto",
+   "key_address": "0x7ba9d3",
+   "twin": "node115-abci-i3923-w1-serfield-282fbd0",
+   "twin_start": "0x282fbd0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 1306,
+    "length": 96,
+    "body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675"
+   },
+   "source_offset": 1306,
+   "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+   "target_body_sha256": "b693718a338af8bcd96c2564cec56191e44986fabae033f99f01062612bbe1af",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2faf0",
+      "0x3d33cc0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64159168,
+   "end": 64159484,
+   "key": "i",
+   "key_address": "0x7b9dad",
+   "twin": "node115-fp-i3923-abci-w8-2ce8220",
+   "twin_start": "0x2ce8220",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 4533,
+    "length": 316,
+    "body_sha256": "b94cecc72ce782f938b44b84ecf61f3c4983f23d310b61fa3d16a77ca566a668"
+   },
+   "source_offset": 4533,
+   "source_body_sha256": "b94cecc72ce782f938b44b84ecf61f3c4983f23d310b61fa3d16a77ca566a668",
+   "target_body_sha256": "4b3e22a7859782d99d7f920b2ba5a9f851a4ef6e77a2e80198c07570c4846c40",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 218,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 316,
+    "raw_equal_bytes": 300,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 296,
+    "equal_non_relocation_bytes": 296,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x4199910",
+     "0x226a6d0",
+     "shape-equal callee, 701 B"
+    ],
+    [
+     "0x43bd550",
+     "0x231dc90",
+     "shape-equal callee, 233 B"
+    ],
+    [
+     "0x43bd910",
+     "0x231e050",
+     "shape-equal callee, 142 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d2fdc0",
+      "0x3d2f090",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64160864,
+   "end": 64160995,
+   "key": "aux",
+   "key_address": "0x7bbe45",
+   "twin": "node115-fp-i3923-abci-struct-prim-w3-2b711e0",
+   "twin_start": "0x2b711e0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+    "encoding": "binary",
+    "offset": 2947,
+    "length": 131,
+    "body_sha256": "ff29ba2ee845738aaeb0b4c7daee47c46e0e32483ce1024396c5c43df438dc40"
+   },
+   "source_offset": 2947,
+   "source_body_sha256": "ff29ba2ee845738aaeb0b4c7daee47c46e0e32483ce1024396c5c43df438dc40",
+   "target_body_sha256": "276405a6522bd8411eb120844f6709e360a528d8ca9fd519dcb78ce7201673b0",
+   "relocations": [
+    {
+     "offset": 31,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 69,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 131,
+    "raw_equal_bytes": 121,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 119,
+    "equal_non_relocation_bytes": 119,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x3d50270",
+     "0x25e7940",
+     "shape-equal callee, 713 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d30460",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64161328,
+   "end": 64161424,
+   "key": "otq",
+   "key_address": "0x7ba9d6",
+   "twin": "node115-abci-i3923-w1-serfield-282e480",
+   "twin_start": "0x282e480",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 550,
+    "length": 96,
+    "body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675"
+   },
+   "source_offset": 550,
+   "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+   "target_body_sha256": "8492a04a6c7516c8a39f2e67b66300e453beeda76f99a92495bb7e50596f3366",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d30630",
+      "0x3d33cc0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64162160,
+   "end": 64162440,
+   "key": "validator_to_staged_rewards",
+   "key_address": "0x7ba0b4",
+   "twin": "node115-fp-i3923-abci-l1map-w2-2ce75d0",
+   "twin_start": "0x2ce75d0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+    "encoding": "binary",
+    "offset": 4895,
+    "length": 280,
+    "body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd"
+   },
+   "source_offset": 4895,
+   "source_body_sha256": "c6ad0a7f301f5f817138b2c868156696c1e1d3039f46af30a3ca9de246f989bd",
+   "target_body_sha256": "21c51ca92e15e57da44fde706736f08e1375232da8ebd9f03753076ba5c91e4e",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 280,
+    "raw_equal_bytes": 270,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 268,
+    "equal_non_relocation_bytes": 268,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x4142870",
+     "0x225fdf0",
+     "tier-2 callee (normalized shape, equal callee shapes), 1131 B"
+    ]
+   ],
+   "tier2_cross_check": [
+    {
+     "copy_callee": "0x4142870",
+     "twin_callee": "0x225fdf0",
+     "also_tier2_equal_to": [
+      "0x2233ea0"
+     ]
+    }
+   ],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d30970",
+      "0x3d30d90",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64168240,
+   "end": 64168332,
+   "key": "delegations",
+   "key_address": "0x7ba00f",
+   "twin": "node115-abci-i3923-w1-serfield-5675d30",
+   "twin_start": "0x5675d30",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 4836,
+    "length": 92,
+    "body_sha256": "e349980f3c2a39b33465d7538e2859d960cb488c623117dea222a9608dba76ed"
+   },
+   "source_offset": 4836,
+   "source_body_sha256": "e349980f3c2a39b33465d7538e2859d960cb488c623117dea222a9608dba76ed",
+   "target_body_sha256": "01fb2b0ce339a5bd467ed19b4ceb67a611440a5d1dced3080a0ac46edc99163c",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 82,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x57cf860",
+     "rmp write_str copy"
+    ],
+    [
+     "0x4223490",
+     "0x5b07290",
+     "shape-equal callee, 663 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d32130",
+      "0x3d30d90",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64171392,
+   "end": 64171672,
+   "key": "user_to_evm_to_l1_wei_remaining",
+   "key_address": "0x7ba6a1",
+   "twin": "node115-fp-i3923-abci-l1map-w2-2ce7750",
+   "twin_start": "0x2ce7750",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+    "encoding": "binary",
+    "offset": 5175,
+    "length": 280,
+    "body_sha256": "4a4a65787b684ac98be00e83b2f95385d31fccd89dfe55aa7bda3e74220c753b"
+   },
+   "source_offset": 5175,
+   "source_body_sha256": "4a4a65787b684ac98be00e83b2f95385d31fccd89dfe55aa7bda3e74220c753b",
+   "target_body_sha256": "da587a98f98ace3cea8bac219ada0e9d774c5538e8cf0525b9f4260fe68b47a9",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 280,
+    "raw_equal_bytes": 270,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 268,
+    "equal_non_relocation_bytes": 268,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x418bc00",
+     "0x2233ea0",
+     "tier-2 callee (normalized shape, equal callee shapes), 1131 B"
+    ]
+   ],
+   "tier2_cross_check": [
+    {
+     "copy_callee": "0x418bc00",
+     "twin_callee": "0x2233ea0",
+     "also_tier2_equal_to": [
+      "0x225fdf0"
+     ]
+    }
+   ],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d32d80",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64172288,
+   "end": 64172380,
+   "key": "tem",
+   "key_address": "0x7ba9ca",
+   "twin": "node115-abci-i3923-w1-serfield-4e0df60",
+   "twin_start": "0x4e0df60",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 458,
+    "length": 92,
+    "body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb"
+   },
+   "source_offset": 458,
+   "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+   "target_body_sha256": "73276ad72e081fb99190330f2140ef273936b35640a0a5f92a3afb89e3e54576",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 82,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x57cf860",
+     "rmp write_str copy"
+    ],
+    [
+     "0x4491230",
+     "0x547d200",
+     "shape-equal callee, 431 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33100",
+      "0x3d33cc0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64172384,
+   "end": 64172480,
+   "key": "qts",
+   "key_address": "0x7ba9dc",
+   "twin": "node115-abci-i3923-w1-serfield-282ee90",
+   "twin_start": "0x282ee90",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 834,
+    "length": 96,
+    "body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675"
+   },
+   "source_offset": 834,
+   "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+   "target_body_sha256": "ddad63ac5b002cad07cf7d03a98817588062693a42a13528ece37e40afa0dbc4",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33160",
+      "0x3d33cc0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64173424,
+   "end": 64173516,
+   "key": "vtg",
+   "key_address": "0x7ba566",
+   "twin": "node115-abci-i3923-w1-serfield-2ce8550",
+   "twin_start": "0x2ce8550",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 3452,
+    "length": 92,
+    "body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb"
+   },
+   "source_offset": 3452,
+   "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+   "target_body_sha256": "bb8d42a58c30f5a28fc75b1d1df76aac19ff76c45b105191f0ccc2dc77c28cd2",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x3686540",
+     "0x28a7570",
+     "shape-equal callee, 597 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33570",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64173616,
+   "end": 64173708,
+   "key": "staking",
+   "key_address": "0x7ba378",
+   "twin": "node115-abci-i3923-w1-serfield-2ce8f80",
+   "twin_start": "0x2ce8f80",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 4188,
+    "length": 92,
+    "body_sha256": "dec1179c75013849dc1aede4e3dcaf7c9c8687e3ee4dd3db1636bb64d48493b2"
+   },
+   "source_offset": 4188,
+   "source_body_sha256": "dec1179c75013849dc1aede4e3dcaf7c9c8687e3ee4dd3db1636bb64d48493b2",
+   "target_body_sha256": "d896344ac0c551d4cf9e3725aee5d8b1033ad2ffbb6d8a50b2e0d31ea29f54a7",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x36c6550",
+     "0x276b8a0",
+     "shape-equal callee, 767 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33630",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64173712,
+   "end": 64173804,
+   "key": "jailed_signers",
+   "key_address": "0x7ba03c",
+   "twin": "node115-abci-i3923-w1-serfield-5673950",
+   "twin_start": "0x5673950",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 2992,
+    "length": 92,
+    "body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905"
+   },
+   "source_offset": 2992,
+   "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+   "target_body_sha256": "15688e204f7bbd9083e5d7573e43d377afc1912bddc1c576cdc79d4143322d56",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 82,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x57cf860",
+     "rmp write_str copy"
+    ],
+    [
+     "0x420b3f0",
+     "0x4d748f0",
+     "shape-equal callee, 508 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33690",
+      "0x3d30d90",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64173904,
+   "end": 64173996,
+   "key": "validator_l1_vote_tracker",
+   "key_address": "0x7ba5dd",
+   "twin": "node115-abci-i3923-w1-serfield-2cea710",
+   "twin_start": "0x2cea710",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 4560,
+    "length": 92,
+    "body_sha256": "a6dfcf3b39e347ebdb94624677ec78e8f58122bab209d470ee47ceac31442d51"
+   },
+   "source_offset": 4560,
+   "source_body_sha256": "a6dfcf3b39e347ebdb94624677ec78e8f58122bab209d470ee47ceac31442d51",
+   "target_body_sha256": "ee62bf93b39011be81328ee600b8ead176a471dc7ba3110678c893060f7426bc",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x3690ec0",
+     "0x275ce30",
+     "shape-equal callee, 897 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33750",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64175200,
+   "end": 64175292,
+   "key": "hyperliquidity",
+   "key_address": "0x7ba4a4",
+   "twin": "node115-abci-i3923-w1-serfield-5677460",
+   "twin_start": "0x5677460",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 3176,
+    "length": 92,
+    "body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905"
+   },
+   "source_offset": 3176,
+   "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+   "target_body_sha256": "f22d5b2423bab34ec42e397a9c6ebcc2cedcd4dac505fbd4f9d7edf174a4a694",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x57cf860",
+     "rmp write_str copy"
+    ],
+    [
+     "0x38bd690",
+     "0x5188d10",
+     "shape-equal callee, 524 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d33c60",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64178384,
+   "end": 64178476,
+   "key": "sub_account_tracker",
+   "key_address": "0x7ba34b",
+   "twin": "node115-abci-i3923-w1-serfield-2cea8c0",
+   "twin_start": "0x2cea8c0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 4744,
+    "length": 92,
+    "body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb"
+   },
+   "source_offset": 4744,
+   "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+   "target_body_sha256": "c1c21ca69cf940f64566c7f205f6c51f8593ca5f263bf7744065f3528969361d",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x366bfa0",
+     "0x274c780",
+     "shape-equal callee, 301 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d348d0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64180432,
+   "end": 64180528,
+   "key": "disabled_precompiles",
+   "key_address": "0x7ba643",
+   "twin": "node115-abci-i3923-w1-serfield-2ce68d0",
+   "twin_start": "0x2ce68d0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 2616,
+    "length": 96,
+    "body_sha256": "3b7f3b5ee2977e6c1a81be8c23e6139270afe5a3863f5df77b960d2748005090"
+   },
+   "source_offset": 2616,
+   "source_body_sha256": "3b7f3b5ee2977e6c1a81be8c23e6139270afe5a3863f5df77b960d2748005090",
+   "target_body_sha256": "e225e155706b1d80969f7f646eb6abbf85c8f553341d99091edeaacdca5cb535",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d350d0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64180528,
+   "end": 64180808,
+   "key": "token_fees_collected",
+   "key_address": "0x7baa2c",
+   "twin": "node115-fp-i3923-abci-l1map-w2-233b250",
+   "twin_start": "0x233b250",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+    "encoding": "binary",
+    "offset": 566,
+    "length": 280,
+    "body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2"
+   },
+   "source_offset": 566,
+   "source_body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2",
+   "target_body_sha256": "c725f63321c38bd26c3a4164691e0ea1807ed1ddc6cf2056a3542e0e4de58a64",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 280,
+    "raw_equal_bytes": 270,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 268,
+    "equal_non_relocation_bytes": 268,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x412f840",
+     "0x22423e0",
+     "tier-2 callee (normalized shape, equal callee shapes), 1131 B"
+    ]
+   ],
+   "tier2_cross_check": [
+    {
+     "copy_callee": "0x412f840",
+     "twin_callee": "0x22423e0",
+     "also_tier2_equal_to": []
+    }
+   ],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d35130",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64183024,
+   "end": 64183349,
+   "key": "eebl",
+   "key_address": "0x459e9c",
+   "twin": "node115-fp-i3923-abci-w8-2339870",
+   "twin_start": "0x2339870",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 3884,
+    "length": 325,
+    "body_sha256": "33dda5ce134e91203a55b9b5b26b72e8612b94bbccb0d9f5652a80202b667e19"
+   },
+   "source_offset": 3884,
+   "source_body_sha256": "33dda5ce134e91203a55b9b5b26b72e8612b94bbccb0d9f5652a80202b667e19",
+   "target_body_sha256": "11b0e90f4daad234ff860e47977558be5d6eae8a7089bb289c755ddadbc6aa0f",
+   "relocations": [
+    {
+     "offset": 26,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 42,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 79,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 325,
+    "raw_equal_bytes": 309,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 305,
+    "equal_non_relocation_bytes": 305,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x420c210",
+     "0x27564f0",
+     "shape-equal callee, 279 B"
+    ],
+    [
+     "0x43bd550",
+     "0x231dc90",
+     "shape-equal callee, 233 B"
+    ],
+    [
+     "0x43bd910",
+     "0x231e050",
+     "shape-equal callee, 142 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d35af0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64185472,
+   "end": 64185564,
+   "key": "pending_withdrawals",
+   "key_address": "0x7ba0ed",
+   "twin": "node115-abci-i3923-w1-serfield-2ce8d40",
+   "twin_start": "0x2ce8d40",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 3912,
+    "length": 92,
+    "body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb"
+   },
+   "source_offset": 3912,
+   "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+   "target_body_sha256": "97bac56e90acd2246a2f5d0430c49378733383228ec93bd4ca7807ac6bdaf348",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 81,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x36cc890",
+     "0x2771e90",
+     "shape-equal callee, 671 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d36480",
+      "0x3d30d90",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 64185568,
+   "end": 64185664,
+   "key": "uac",
+   "key_address": "0x7b9f4b",
+   "twin": "node115-abci-i3923-w1-serfield-2b70dc0",
+   "twin_start": "0x2b70dc0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-field-serializers-wave1/bodies.bin",
+    "encoding": "binary",
+    "offset": 2520,
+    "length": 96,
+    "body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675"
+   },
+   "source_offset": 2520,
+   "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+   "target_body_sha256": "62ad452be6a38cf2a49beec319a3dfb8940eeda6ddf8c1ba85cc8aad6bfab77a",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d364e0",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "copy": "0x366c3a0",
+   "bytes": 353,
+   "reason": "rip-relative data references other than the key",
+   "refs": [
+    5,
+    5
+   ]
+  },
+  {
+   "copy": "0x3686540",
+   "bytes": 597,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'name'",
+   "twins": [
+    "node115-fp-i3923-abci-struct-w4-28a7570",
+    "node115-fp-i3923-abci-struct-w4-5372500"
+   ]
+  },
+  {
+   "copy": "0x3690ec0",
+   "bytes": 897,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'prune_bucket_guard'",
+   "twins": [
+    "node115-fp-i3923-abci-w9-275ce30",
+    "node115-fp-i3923-abci-w9-518c8d0"
+   ]
+  },
+  {
+   "copy": "0x36c6550",
+   "bytes": 767,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'epoch_states'",
+   "twins": [
+    "node115-fp-i3923-abci-w9-276b8a0",
+    "node115-fp-i3923-abci-w9-51a77c0"
+   ]
+  },
+  {
+   "copy": "0x37bb6a0",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'extra_destination_fractions'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2830170"
+   ]
+  },
+  {
+   "copy": "0x38bd690",
+   "bytes": 524,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'spot_to_range'",
+   "twins": [
+    "node115-fp-i3923-abci-struct-w4-5188d10"
+   ]
+  },
+  {
+   "copy": "0x38c7bd0",
+   "bytes": 766,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'running_heap'",
+   "twins": [
+    "node115-fp-i3923-abci-w9-5a0cae0"
+   ]
+  },
+  {
+   "copy": "0x3d2e6a0",
+   "bytes": 333,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'native_token_reserve'",
+   "twins": [
+    "node115-fp-i3923-abci-w8-2ce6e40",
+    "node115-fp-i3923-abci-w8-5678520"
+   ]
+  },
+  {
+   "copy": "0x3d2e920",
+   "bytes": 298,
+   "reason": "no shape twin with the same key",
+   "key": "b'pmr'",
+   "twin_keys": [
+    "b'uaR'"
+   ]
+  },
+  {
+   "copy": "0x3d2eab0",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_states'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce8bb0"
+   ]
+  },
+  {
+   "copy": "0x3d2ebe0",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_to_evm_state'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9400"
+   ]
+  },
+  {
+   "copy": "0x3d2ed00",
+   "bytes": 138,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x3d2eeb0",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'vpv'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce67b0"
+   ]
+  },
+  {
+   "copy": "0x3d2efd0",
+   "bytes": 92,
+   "reason": "no shape twin with the same key",
+   "key": "b'hil'",
+   "twin_keys": [
+    "b'blp'",
+    "b'bog'",
+    "b'ctr'",
+    "b'eec'",
+    "b'jvt'",
+    "b'msc'"
+   ]
+  },
+  {
+   "copy": "0x3d2f750",
+   "bytes": 295,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'vlt'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2b70e20"
+   ]
+  },
+  {
+   "copy": "0x3d2ff00",
+   "bytes": 333,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'scheduled_freeze_height'",
+   "twins": [
+    "node115-fp-i3923-abci-w8-2ceabe0"
+   ]
+  },
+  {
+   "copy": "0x3d30a90",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'proposals'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9e40"
+   ]
+  },
+  {
+   "copy": "0x3d316f0",
+   "bytes": 92,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'blp'",
+   "twins": [
+    "node115-abci-i3923-w1-serfield-2b70d60"
+   ]
+  },
+  {
+   "copy": "0x3d322a0",
+   "bytes": 333,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'native_token'",
+   "twins": [
+    "node115-fp-i3923-abci-w8-233a1b0",
+    "node115-fp-i3923-abci-w8-5b6b9f0"
+   ]
+  },
+  {
+   "copy": "0x3d32ba0",
+   "bytes": 92,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'bridge2'",
+   "twins": [
+    "node115-abci-i3923-w1-serfield-2ce7060",
+    "node115-abci-i3923-w1-serfield-56782b0"
+   ]
+  },
+  {
+   "copy": "0x3d32c00",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'retired_signers'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9cc0"
+   ]
+  },
+  {
+   "copy": "0x3d33000",
+   "bytes": 92,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'hyper_evm'",
+   "twins": [
+    "node115-abci-i3923-w1-serfield-2ce8fe0"
+   ]
+  },
+  {
+   "copy": "0x3d33060",
+   "bytes": 145,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'aci'",
+   "twins": [
+    "node115-fp-i3923-abci-struct-prim-w3-2ce8b10",
+    "node115-fp-i3923-abci-struct-prim-w3-5675d90"
+   ]
+  },
+  {
+   "copy": "0x3d331c0",
+   "bytes": 92,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'funding_err_dur_guard'",
+   "twins": [
+    "node115-abci-i3923-w1-serfield-2ce8360",
+    "node115-abci-i3923-w1-serfield-5673740"
+   ]
+  },
+  {
+   "copy": "0x3d33220",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'uts'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9280"
+   ]
+  },
+  {
+   "copy": "0x3d33bc0",
+   "bytes": 145,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'total_fees_collected'",
+   "twins": [
+    "node115-fp-i3923-abci-struct-prim-w3-293d7c0"
+   ]
+  },
+  {
+   "copy": "0x3d342e0",
+   "bytes": 86,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x3d34340",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'uaR'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2b70f50"
+   ]
+  },
+  {
+   "copy": "0x3d34a30",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'dts'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-28304e0"
+   ]
+  },
+  {
+   "copy": "0x3d34b50",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'evm_transfer_escrows'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-233aba0"
+   ]
+  },
+  {
+   "copy": "0x3d34f10",
+   "bytes": 304,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x3d35370",
+   "bytes": 86,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x3d35c40",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'collected_builder_fees'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-293f620"
+   ]
+  },
+  {
+   "copy": "0x3d35d60",
+   "bytes": 295,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'ta2'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2940cc0"
+   ]
+  },
+  {
+   "copy": "0x3d35e90",
+   "bytes": 86,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x3d35ef0",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'validator_to_state'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce83c0"
+   ]
+  },
+  {
+   "copy": "0x3d36540",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_to_display_name'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce6550"
+   ]
+  },
+  {
+   "copy": "0x3d36910",
+   "bytes": 92,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'default_hip3_limits'",
+   "twins": [
+    "node115-abci-i3923-w1-serfield-2cea860",
+    "node115-abci-i3923-w1-serfield-5679b90"
+   ]
+  },
+  {
+   "copy": "0x3d36a40",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'token_name_to_canonical_deployer'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-293c6a0"
+   ]
+  },
+  {
+   "copy": "0x3d36f80",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_to_scheduled_cancel'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9150"
+   ]
+  },
+  {
+   "copy": "0x3d375a0",
+   "bytes": 86,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x3d37710",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'token_to_pending_evm_contract'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2339b60"
+   ]
+  },
+  {
+   "copy": "0x420b5f0",
+   "bytes": 511,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'epoch_values'",
+   "twins": [
+    "node115-fp-i3923-abci-w9-4d74d40"
+   ]
+  },
+  {
+   "copy": "0x4309650",
+   "bytes": 145,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'system_nonce'",
+   "twins": [
+    "node115-fp-i3923-abci-struct-prim-w3-282efd0",
+    "node115-fp-i3923-abci-struct-prim-w3-4e0cab0"
+   ]
+  },
+  {
+   "copy": "0x46a02f0",
+   "bytes": 434,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_to_staking_link2'",
+   "twins": [
+    "node115-fp-i3923-abci-w9-5363e30"
+   ]
+  }
+ ]
+}

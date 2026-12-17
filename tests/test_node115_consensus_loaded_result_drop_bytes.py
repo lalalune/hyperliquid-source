@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes"
-IDS = dict([("node115-fp-re008-loaded-result-drop-5b0ef30", (0x5b0ef30, 0x5b0efab))])
+IDS = dict([("node115-fp-re008-loaded-result-drop-5b0ef30", (0x5b0ef30, 0x5b0efab)), ("node115-fp-re008-loaded-result-drop-57d99a0", (0x57d99a0, 0x57d9a34))])
 
 
 class LoadedResultDropBytes(unittest.TestCase):
@@ -20,7 +20,7 @@ class LoadedResultDropBytes(unittest.TestCase):
         if not mod.TARGET.exists():
             self.skipTest("node 115 artifact not materialized")
         cmps = mod.check()
-        self.assertEqual([(c["bytes"], c["relocation_bytes"]) for c in cmps], [(123, 16)])
+        self.assertEqual([(c["bytes"], c["relocation_bytes"]) for c in cmps], [(123, 16), (148, 20)])
         for c in cmps:
             self.assertEqual(c["equal_non_relocation_bytes"], c["non_relocation_bytes"])
             self.assertTrue(c["relocation_qualified"])
@@ -28,11 +28,12 @@ class LoadedResultDropBytes(unittest.TestCase):
     def test_records_callers_and_controls(self):
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual([(r["start"], r["end"]) for r in recs], list(IDS.values()))
-        self.assertEqual([len(r["direct_callers"]) for r in recs], [1])
+        self.assertEqual([len(r["direct_callers"]) for r in recs], [1, 1])
         for r in recs:
             self.assertEqual(sorted(c["name"] for c in r["controls"]), ["codegen-units=1", "codegen-units=16"])
             dests = [d.get("direct_call") for d in r["target_relocation_destinations"]]
             self.assertIn(0x5b50990, dests)
+        self.assertIn(0x57e1970, [d.get("direct_call") for d in recs[1]["target_relocation_destinations"]])
 
     def test_registry_rows(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
