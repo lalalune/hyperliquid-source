@@ -1,3 +1,6 @@
+#[path = "../collection.rs"]
+mod collection;
+
 use node115_host_ip_gates::{admission, read_ipv4, should_probe, Admission};
 
 #[test]
@@ -56,4 +59,18 @@ fn read_ipv4_prefix_consumption_and_error_cursor_preservation() {
         assert_eq!(read_ipv4(&mut cur), None, "expected None for {:?}", bad);
         assert_eq!(cur, bad, "cursor mutated on error for {:?}", bad);
     }
+}
+
+#[test]
+fn collection_uses_text_order_and_stops_at_internal_matches() {
+    use collection::{collection_step, CollectionStep::*};
+    let keys: &[&[u8]] = &[b"10.0.0.1", b"10.0.0.10", b"2.0.0.1"];
+    assert_eq!(collection_step(b"10.0.0.10", keys, 2), Match(1));
+    assert_eq!(collection_step(b"10.0.0.2", keys, 0), LeafGap(2));
+    assert_eq!(
+        collection_step(b"10.0.0.2", keys, 2),
+        Descend { edge: 2, height: 1 }
+    );
+    assert_eq!(collection_step(b"9.0.0.1", keys, 0), LeafGap(3));
+    assert_eq!(collection_step(b"9.0.0.1", &[], 0), LeafGap(0));
 }
