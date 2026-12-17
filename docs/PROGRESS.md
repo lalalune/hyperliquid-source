@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 294,921 | 683 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 118,310 | 433 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 116,466 | 525 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 56,334 | 259 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
@@ -46,7 +46,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,873,466/4,939,099 (98.67%) | 4,159/7,314 (56.86%) | 7,314/7,314 (100.00%) |
 | node115 | rust-core | 4,943,115/4,997,815 (98.91%) | 7,692/11,349 (67.78%) | 11,349/11,349 (100.00%) |
-| node115 | rust-std | 443,043/455,906 (97.18%) | 562/1,052 (53.42%) | 1,052/1,052 (100.00%) |
+| node115 | rust-std | 443,490/456,396 (97.17%) | 562/1,053 (53.37%) | 1,053/1,053 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 11,344,604/11,635,321 (97.50%) | 34,673/43,099 (80.45%) | 43,099/43,099 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,401,768/83,719,936 bytes (37.50811%). Raw-equal positions: 30,864,189/83,719,936 (36.86600%). Whole ELF reproduced: no.
+Compared .text: 31,404,013/83,719,936 bytes (37.51079%). Raw-equal positions: 30,866,218/83,719,936 (36.86842%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 80,978 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4368,17 +4368,20 @@ Of 135,313 node #115 unwind-index entries, 80,978 start at the address of a comp
 | [Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x50ffad0..0x50ffafa` | first-party rebuild | 34/42 (80.95%) |
 | [Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x51d10a0..0x51d10ca` | first-party rebuild | 34/42 (80.95%) |
 | [Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x5a8a5e0..0x5a8a60a` | first-party rebuild | 34/42 (80.95%) |
-| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
-| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
-| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
-| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
-| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [books_cursor (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)](../research/work-items/RE-004-node115-wave20-fp-l1-census/README.md) | `0x22e7590..0x22e761a` | first-party rebuild | 119/138 (86.23%) |
 | [dex::ExA::ctx (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)](../research/work-items/RE-004-node115-wave20-fp-l1-census/README.md) | `0x2c6ecb0..0x2c6edb5` | first-party rebuild | 209/261 (80.08%) |
 | [dex::ExB::ctx (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)](../research/work-items/RE-004-node115-wave20-fp-l1-census/README.md) | `0x2c6edc0..0x2c6eec5` | first-party rebuild | 209/261 (80.08%) |
 | [books_cursor (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)](../research/work-items/RE-004-node115-wave20-fp-l1-census/README.md) | `0x5af0640..0x5af06ca` | first-party rebuild | 122/138 (88.41%) |
 | [books_cursor (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)](../research/work-items/RE-004-node115-wave20-fp-l1-census/README.md) | `0x5af06d0..0x5af075a` | first-party rebuild | 122/138 (88.41%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
+| [perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c3f390..0x2c3f5d9` | first-party rebuild | 519/585 (88.72%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
 | [pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x46deb90..0x46decad` | first-party rebuild | 261/285 (91.58%) |
+| [perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5593ec0..0x5594109` | first-party rebuild | 532/585 (90.94%) |
+| [perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x559cb10..0x559cd59` | first-party rebuild | 531/585 (90.77%) |
+| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
@@ -81082,5 +81085,6 @@ Of 135,313 node #115 unwind-index entries, 80,978 start at the address of a comp
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown]](../research/work-items/RE-008-node115-lifecycle-std-callees/records.json) | `0x3d11330..0x3d11360` | sysroot-crate rebuild | 40/48 (83.33%) |
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x04) returning Result<&V, E> (u8 error) (0x3c068c0)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c068c0..0x3c0697f` | first-party clean-room rebuild | 177/191 (92.67%) |
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x18) returning Result<&V, E> (u8 error) (0x3c06b50)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c06b50..0x3c06c08` | first-party clean-room rebuild | 170/184 (92.39%) |
+| [rustc 1.95.0 std::env::home_dir (GOT 0x64e2410 from global_constants::static_config::home_dir)](../research/work-items/RE-015-node115-constants-cgu-reference-census/records.json) | `0x5c9abb0..0x5c9ad9a` | first-party clean-room rebuild (rustc 1.95.0 std, linked harness) | 447/490 (91.22%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
