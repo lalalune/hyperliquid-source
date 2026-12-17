@@ -1,0 +1,61 @@
+python3 -B research/work-items/RE-008-alt-consensus-writers/replay.py
+RE-008-alt-consensus-writers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 23, 'bytes': 11146, 'gain': 374, 'fields': 106} field and opcode controls passed
+cargo +1.95.0 test --offline --locked --release --manifest-path research/work-items/RE-008-node115-consensus-writer-depth/Cargo.toml
+error: failed to download `cc v1.13.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+rustc +1.95.0 --test --edition 2021 -Copt-level=3 -Coverflow-checks=yes research/work-items/RE-008-node115-consensus-signing-bindings/cases.rs -o work/writer33
+work/writer33
+
+running 4 tests
+test all_optional_fields_and_wrapped_deques ... ok
+test peer_and_signature ... ok
+test multiple_tree_levels_sorted_and_counted ... ok
+test checked_size_overflow - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+python3 -B research/work-items/RE-008-node115-consensus-signing-bindings/references.py
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest -v tests/test_alt_consensus_writers_115.py tests/test_consensus_timed_writers_115.py tests/test_consensus_i3926_peer_relocations_115.py
+test_complete_replay (tests.test_alt_consensus_writers_115.ConsensusWriters.test_complete_replay) ... ok
+test_missing_and_conflicting_peers (tests.test_alt_consensus_writers_115.ConsensusWriters.test_missing_and_conflicting_peers) ... ok
+test_wrong_addend_and_nonzero_slot (tests.test_alt_consensus_writers_115.ConsensusWriters.test_wrong_addend_and_nonzero_slot) ... ok
+test_wrong_location (tests.test_alt_consensus_writers_115.ConsensusWriters.test_wrong_location) ... ok
+test_complete_sections_and_redirected_fields (tests.test_consensus_timed_writers_115.TimedWriters.test_complete_sections_and_redirected_fields) ... ok
+test_manifest_sha256 (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_manifest_sha256) ... ok
+test_rebuild_self_test (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_rebuild_self_test) ... ok
+test_staged_byte_coverage_and_post_merge_idempotency (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_staged_byte_coverage_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 14.555s
+
+OK
+RE-008-alt-consensus-writers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 23, 'bytes': 11146, 'gain': 374, 'fields': 106} field and opcode controls passed

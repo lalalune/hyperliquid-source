@@ -292,13 +292,6 @@ def unwrap_original_census_window(w: dict) -> dict:
     return cur
 
 
-def unwrap_own_packet(w: dict) -> dict:
-    cur = w
-    while "prior_candidate" in cur and cur.get("evidence", "").startswith(PACKET_REL):
-        cur = cur["prior_candidate"]
-    return cur
-
-
 def run_placement(root: Path, registry_path: Path) -> tuple[bytes, dict, dict, dict]:
     blob, secs, rela = parse_target(root)
     text, rodata, dr = secs[".text"], secs[".rodata"], secs[".data.rel.ro"]
@@ -451,7 +444,9 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, dict, dict, d
     for w in wins:
         if w.get("component") != "evm" or w.get("dependency"):
             continue
-        cur = unwrap_own_packet(w)
+        # Replay against the same census as phase 1, including windows
+        # subsequently linked by a different packet.
+        cur = unwrap_original_census_window(w)
         ev = cur.get("evidence", "")
         ev_name = ev.split("/")[-2] if "/" in ev else ""
         if ev_name not in ELIGIBLE_CENSUS_NAMES:

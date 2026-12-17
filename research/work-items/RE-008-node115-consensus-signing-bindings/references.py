@@ -143,7 +143,7 @@ def references(target, registry, selected):
     return bodies, operands
 
 
-def helpers(target, dests, write):
+def helpers(target, dests, write, selected):
     """Recheck registered complete extents. Freeze the intersection so later work may extend it."""
     pinned = {}
     hashes = {}
@@ -173,6 +173,14 @@ def helpers(target, dests, write):
             index[addr] = dict(active, comparison_mode="extent-mismatch",
                                id=f"node115-fp-consensus-signing-{addr:x}",
                                source=dict(body_sha256=digest, length=length))
+        # References above already checked these original consensus sections.
+        for row in selected:
+            addr = row["start"]
+            if pinned.get(hex(addr)) == row["id"]:
+                active = index[addr]
+                check(active["id"] == row["id"] and active["relocation_qualified"],
+                      "replacement consensus helper")
+                index[addr] = dict(active, source=row["source"])
         # Recheck original object sections when main has since placed the RELAs.
         sources = json.loads((HERE / "helper-sources.json").read_bytes())
         records = {}
@@ -225,14 +233,27 @@ def main():
     selected = [r for r in registry["windows"] if r["component"] == "consensus"
                 and "dependency" not in r and r.get("comparison_mode") != "extent-mismatch"]
     if not args.write:
-        pinned = {row.split("\t")[2] for row in (HERE / "windows.tsv").read_text().splitlines()[1:]}
-        selected = [r for r in selected if r["id"] in pinned]
+        pinned = {}
+        for line in (HERE / "windows.tsv").read_text().splitlines()[1:]:
+            _, _, key, _, digest, *_ = line.split("\t")
+            pinned[key] = digest
+        original = []
+        for active in selected:
+            if active["id"] not in pinned:
+                continue
+            row = active
+            while row["source"]["body_sha256"] != pinned[active["id"]]:
+                row = row["prior_candidate"]
+                for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                    check(row[key] == active[key], "replacement identity")
+            original.append(row)
+        selected = original
     check(len(selected) == 258 and sum(r["end"]-r["start"] for r in selected) == 92082, "scope")
     bodies, refs = references(target, registry, selected)
     external = imports(target)
     dests = {p: describe(target, external, p) for p in sorted({int(r[-1], 16) for r in refs})}
     check(len(refs) == 2467, "operand count")
-    helper_rows = helpers(target, dests, args.write)
+    helper_rows = helpers(target, dests, args.write, selected)
     for file, fields, rows in [
         ("helpers.tsv", "start length target_sha256 comparison id component source_sha256 source_length", helper_rows),
         ("windows.tsv", "start end id target_sha256 source_sha256 operands raw_equal comparable", bodies),
