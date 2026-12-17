@@ -49,7 +49,7 @@ show the current measurements and the registry’s recorded gate decisions.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**312 active Rust implementation areas · 289 top-level Cargo manifests · 6741 #115 research work items.**
+**312 active Rust implementation areas · 289 top-level Cargo manifests · 6747 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -72,7 +72,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 78,472/135,313 | 57.99295% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 312/312 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,624/6,741 | 98.26% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,630/6,747 | 98.27% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
