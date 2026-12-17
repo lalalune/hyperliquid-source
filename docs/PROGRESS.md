@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,816,645/4,858,280 (99.14%) | 7,690/10,644 (72.25%) | 10,644/10,644 (100.00%) |
 | node115 | rust-std | 440,253/452,865 (97.22%) | 553/1,021 (54.16%) | 1,021/1,021 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,848,829/11,089,316 (97.83%) | 34,671/42,483 (81.61%) | 42,483/42,483 (100.00%) |
+| node115 | vendored-crates | 10,849,119/11,089,606 (97.83%) | 34,673/42,485 (81.61%) | 42,485/42,485 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -82,9 +82,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,512,398/83,719,936 bytes (36.44580%). Raw-equal positions: 30,028,145/83,719,936 (35.86738%). Whole ELF reproduced: no.
+Compared .text: 30,512,688/83,719,936 bytes (36.44614%). Raw-equal positions: 30,028,435/83,719,936 (35.86772%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,129 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,131 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79236,5 +79236,7 @@ Of 135,313 node #115 unwind-index entries, 79,129 start at the address of a comp
 | [HyperEVM provider spec change and address replacement (0x3879900)](../research/work-items/RE-011-alt-provider-spec/linked-comparison.json) | `0x3879900..0x3879d1e` | first-party clean-room rebuild | 1,054/1,054 (100.00%) |
 | [Multisig payload signer (0x36c3180)](../research/work-items/RE-010-i3912-multisig-payload-match/records.json) | `0x36c3180..0x36c5348` | first-party clean-room rebuild | 8,561/8,648 (98.99%) |
 | [Multisig payload signer (0x3703e90)](../research/work-items/RE-010-i3912-multisig-payload-match/records.json) | `0x3703e90..0x3703ef9` | first-party clean-room rebuild | 102/105 (97.14%) |
+| [Bridge last pruned deposit block number field](../research/work-items/RE-011-node115-bridge-identity-batch-13/records.json) | `0x44f6710..0x44f67a1` | Rust 1.95.0 MessagePack unsigned field with independent ELF placement | 145/145 (100.00%) |
+| [Bridge last pruned deposit block number field](../research/work-items/RE-011-node115-bridge-identity-batch-13/records.json) | `0x5b6b0f0..0x5b6b181` | Rust 1.95.0 MessagePack unsigned field with independent ELF placement | 145/145 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
