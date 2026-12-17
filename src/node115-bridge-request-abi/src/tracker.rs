@@ -283,10 +283,19 @@ impl WithdrawalTracker {
         mode: u8,
         mut keccak: impl FnMut(&[u8]) -> [u8; 32],
     ) -> [u8; 33] {
+        Self::withdrawal_digest_from_request(keccak(encoded), contract, mode, keccak)
+    }
+
+    fn withdrawal_digest_from_request(
+        request: [u8; 32],
+        contract: &[u8; 20],
+        mode: u8,
+        mut keccak: impl FnMut(&[u8]) -> [u8; 32],
+    ) -> [u8; 33] {
         // 0x4526f31 flattens the resolved address and request digest.
         let mut pair = [0; 64];
         pair[12..32].copy_from_slice(contract);
-        pair[32..].copy_from_slice(&keccak(encoded));
+        pair[32..].copy_from_slice(&request);
         let connection = keccak(&pair);
 
         // 0x452704b selects the chain, but the source stays 'a'.
@@ -337,5 +346,43 @@ impl WithdrawalTracker {
             .get(&network)?
             .get(&u128::from_le_bytes(name))
             .copied()
+    }
+}
+
+impl WithdrawalTracker {
+    /// Tag-five caller with a stable contract registry and the fixed
+    /// Exchange/Agent schema. Supply Keccak-256 and initialized replies
+    /// from recovery and signer lookup. No signature operation runs here.
+    ///
+    /// # Panics
+    /// After the amount guard and request hash, a missing contract reaches
+    /// the Option unwrap at 0x45270af. Only modes 0..=3 are supported.
+    #[allow(clippy::too_many_arguments)]
+    pub fn process_registered_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        mode: u8,
+        registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
+        mut keccak: impl FnMut(&[u8]) -> [u8; 32],
+        recover: impl FnOnce(&[u8; 72], &[u8; 32]) -> [u8; 21],
+        second: impl FnOnce() -> [u8; 112],
+        active: (&WithdrawalHistory, u64),
+        output: &mut [u8; 112],
+    ) -> Option<TrackResult> {
+        self.process_converted_withdrawal(
+            input,
+            expected,
+            |encoded| {
+                let request = keccak(encoded);
+                let contract = Self::withdrawal_contract(mode, registry).unwrap();
+                Self::withdrawal_digest_from_request(request, &contract, mode, keccak)
+            },
+            |_| unreachable!("fixed schema conversion succeeded"),
+            recover,
+            second,
+            active,
+            output,
+        )
     }
 }
