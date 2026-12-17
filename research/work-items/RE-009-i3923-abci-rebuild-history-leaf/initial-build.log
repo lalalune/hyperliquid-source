@@ -1,0 +1,10 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-009-i3923-abci-rebuild-history-leaf/replay.py", line 91, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/3/research/work-items/RE-009-i3923-abci-rebuild-history-leaf/replay.py", line 84, in main
+    assert hashes[0]==hashes[1],hashes
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['bdf854508f0b68d4db02738ab5bd38b73b2a82a45494a3b25dc582c73d36d511', '114b8644ee63bc2ebbff1b209ebaa4929627f2597c310646630ac8061450d59d']
