@@ -20,7 +20,7 @@
 
 ```sh
 python3 -B research/work-items/RE-011-node115-fee-history-block-entries/verify.py
-cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test fee_history_block_native
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
 (cd research/work-items/RE-011-node115-fee-history-block-entries && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -105,11 +105,33 @@ three direct and four indirect call sites.
   `block_fee_entry`, `blob_base_fee`, `fake_exponential` (512-bit, saturating, u64
   numerator), `calc_next_block_base_fee`, `next_block_excess_blob_gas`, `next_block_fees`,
   `BaseFeeParams` and `TailPanic`, with the native panics returned as values.
-- `src/evm-rpc/tests/fee_history_block_native.rs` (4 tests): all 266 body entries (NaN
-  payloads compared as NaN), all 225 tail outcomes including the 23 panic classes, and all
+- `src/evm-rpc/tests/fee_history_block_native.rs` (5 tests): all 266 body entries (NaN
+  payloads compared as NaN), all 225 tail outcomes including the 23 panics, and all
   119 helper results equal the model. Five near-miss models are each rejected by at least one
-  vector: the zero-guarded ratio of the current handler, a 393216 blob divisor, a u128-width
+  vector: the zero-guarded ratio of the former handler, a 393216 blob divisor, a u128-width
   series, a next excess without the base-fee requirement and a u64-truncated elasticity.
+- Reward window: `block_reward_percentiles` applies the row rule of the reward-row
+  constructor `0x2355610..0x23558f1` and orders the rows. It then selects with the crate's
+  existing `select_weighted_rewards`. A fifth test matches all 508 interpreted cases of
+  [reward emulation](../RE-011-node115-fee-history-reward-emulation/README.md) (472 returns,
+  36 cumulative-gas underflow panics with their row index). `src/evm-rpc` cannot depend on
+  `node115-fee-history-reward`. The `RE-011-node115-storage-selector-parse-boundary`
+  hash reference builds `src/evm-rpc` under its own committed `Cargo.lock`.
+- Handler: `handle_fee_history` (`src/evm-rpc/src/handlers.rs`) now pushes `block_fee_entry` for
+  each stored block, including the unguarded ratio and the blob fee and blob ratio. Rewards come
+  from `block_reward_percentiles`. After the loop it pushes `next_block_fees` of the range's
+  last block, using `InMemoryEvmRpcBackend::base_fee_params` (default
+  `BaseFeeParams::FALLBACK`). `RpcBlock` gains `blob_gas_used` and `excess_blob_gas`. Before
+  this change the handler zero-guarded the ratio and returned a constant reward fixture
+  (`priority_fee_wei`). It also took the next base fee from `gas_price_quote` over the newest
+  non-big block in the backend and pushed no blob entries.
+  `src/evm-rpc/tests/fee_history_handler.rs` (3 tests) drives `eth_feeHistory` end to end.
+  It checks body `zero-limit-used` (null ratio) and `blob-used-max`, tail `blob-over-target`
+  (`0x64`, `0x60cb`), reward `rounding-29` (`[2, 3, 3]`) and tail `increase-overflow`.
+  Handler assumptions: stored blocks always carry a base fee. The single stored transaction
+  price is supplied as a prefix-0 cap, so the reward equals the native one when that price is
+  the effective gas price. A native panic becomes internal error -32603; the node's actual
+  response to that panic is not reconstructed.
 
 **Negative controls.** Nine interpreter configurations must each change at least one native
 outcome (all do; [offline.log](offline.log)): gas ratio numerator read from `+0x228`, blob
@@ -121,7 +143,9 @@ and the local `0f a5` form run as a right shift.
 
 Metrics: 610 cases; 266/266 body, 225/225 tail and 119/119 helper outcomes equal between the
 interpreted #115 code and the Rust model; 0 mismatches; 9/9 code controls and 5/5 model near
-misses detected; 2,732 distinct target instructions reached.
+misses detected; 2,732 distinct target instructions reached. The composed reward path matches
+508/508 reward-window cases. All 3 handler tests reproduce their named native cases through
+`eth_feeHistory`.
 
 Limits: `tools/x86_115.py` models x86-64 and is not hardware. The local `shld` decode, the
 panic and import stubs replace target code. Inputs are synthetic, and HyperEVM blocks may never
@@ -129,10 +153,13 @@ carry blob fields. The chain-spec lookup that supplies the base-fee parameters
 (`0x2a212d6..0x2a21414`: constant parameters at chain-spec `+0x700`, or the per-fork list
 searched in reverse by timestamp) is not interpreted. Which parameters the node uses is
 therefore unresolved. `BaseFeeParams::FALLBACK` (8, 2) is only the empty-list fallback. The
-`src/evm-rpc` handler still has the three differences listed in the next question. No byte
-comparison, build identity or progress gate is requested.
+in-memory transaction record has no transaction type or EIP-1559 caps. Native prefix values
+are not mapped to transaction variants
+([reward source](../RE-011-node115-fee-history-reward-source/README.md)). Blocks missing from a
+requested range are still skipped, as before; that behaviour is not established from the
+target. No byte comparison, build identity or progress gate is requested.
 
-Next question: change `handle_fee_history` in `src/evm-rpc/src/handlers.rs` to push
-`block_fee_entry` per block and `next_block_fees` after the loop. This needs blob fields and an
-optional base fee in `RpcBlock`. Its rewards should come from `block_rewards` over transaction
-fee fields and receipt cumulative gas. Then resolve the chain-spec base-fee parameters.
+Next question: interpret the chain-spec base-fee parameter lookup `0x2a212d6..0x2a21414` on a
+synthetic chain spec. That covers the constant kind at `+0x700..0x718` and the variable kind:
+the reverse fork search through `0x2692260` and the fallback to the first entry or (8, 2).
+Then set `base_fee_params` from the HyperEVM chain spec.

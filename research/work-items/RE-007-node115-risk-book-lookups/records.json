@@ -1,0 +1,122 @@
+{
+ "work_item": "RE-007-node115-risk-book-lookups",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-book-lookups",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_book",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 533,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 1,
+  "raw_equal_bytes": 181,
+  "relocation_bytes": 16,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-book-row-px-3c07530",
+   "function": "row_px",
+   "component": "risk",
+   "role": "row lookup (IndexMap<u64, Row> at self+0x90, error 0x04) mapped to the f64 at Row+0x70, Result<f64, E>",
+   "attribution": "Same map, error code and inlined lookup as the registered 0x3c068c0 and 0x3c06c10; placement next to the risk spot functions is the only risk attribution.",
+   "start": 62944560,
+   "end": 62944755,
+   "start_hex": "0x3c07530",
+   "end_hex": "0x3c075f3",
+   "target_fde_bytes": 195,
+   "built_bytes": 195,
+   "source_offset": 0,
+   "source_body_sha256": "3a651f46096678215c1a69e45ebab68353f16ebe27857ddc43391ac9c3180ca4",
+   "target_body_sha256": "5e35ab35e8c53d007b374f8ffacb2871230f90a21ee0d7c12169344c7fcddc9c",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3328ed5746850468E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h4345de5fbe3ca0faE",
+     "resolved": "0x3ed2280"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4672d11772ee7b84ca06df75c0a63a17.2",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 191,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 195,
+   "raw_equal_bytes": 181,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 179,
+   "equal_non_relocation_bytes": 179,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-book-side-of-3c087b0",
+   "function": "side_of",
+   "component": "risk",
+   "role": "id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B)",
+   "attribution": "Combines the id map shape of the registered 0x3c048f0 (24-byte bucket, value at +0x10, hasher at +0x38) at self+0 with the row map at self+0x90 of 0x3c068c0; placement next to the risk spot functions is the only risk attribution.",
+   "start": 62949296,
+   "end": 62949634,
+   "start_hex": "0x3c087b0",
+   "end_hex": "0x3c08902",
+   "target_fde_bytes": 338,
+   "built_bytes": 341,
+   "source_offset": 195,
+   "source_body_sha256": "83bb452233bb10b90529b3df5c207de26cbcbb4ddc1121a04481981030996115",
+   "target_body_sha256": "5a27ae0348eef21ec1ddb94b134c663820dee1842445f89a153c95743f187453",
+   "status": "unmatched-extent",
+   "relocations": null
+  }
+ ]
+}

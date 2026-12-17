@@ -60,23 +60,23 @@ fn first_timestamp_strict_deadline_rollback_and_saturation() {
     let mut cadence = Registry::new(1).cadence;
     let start = NaiveDateTime::default() - TimeDelta::nanoseconds(1);
     let boundary = start + TimeDelta::seconds(60);
-    assert!(cadence.tick(&start));
+    assert!(cadence.tick(Sample(start)));
     for t in [
         start,
         start - TimeDelta::days(1),
         boundary - TimeDelta::nanoseconds(1),
         boundary,
     ] {
-        assert!(!cadence.tick(&t));
-        assert_eq!(cadence.last, Some(start));
+        assert!(!cadence.tick(Sample(t)));
+        assert_eq!(cadence.last, Some(Sample(start)));
     }
     let after = boundary + TimeDelta::nanoseconds(1);
-    assert!(cadence.tick(&after));
-    assert!(!cadence.tick(&(after + TimeDelta::seconds(60))));
+    assert!(cadence.tick(Sample(after)));
+    assert!(!cadence.tick(Sample(after + TimeDelta::seconds(60))));
     let almost_max = NaiveDateTime::MAX - TimeDelta::seconds(1);
-    assert!(cadence.tick(&almost_max));
-    assert!(!cadence.tick(&NaiveDateTime::MAX));
-    assert_eq!(cadence.last, Some(almost_max));
+    assert!(cadence.tick(Sample(almost_max)));
+    assert!(!cadence.tick(Sample(NaiveDateTime::MAX)));
+    assert_eq!(cadence.last, Some(Sample(almost_max)));
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn wrapped_ring_and_tree_prune_only_the_exact_limit() {
     for tree in [false, true] {
         let mut registry = Registry::new(2);
         let t = NaiveDateTime::default();
-        assert!(registry.cadence.tick(&t));
+        assert!(registry.cadence.tick(Sample(t)));
         let mut ring = VecDeque::with_capacity(8);
         // Keep the first real key in the ring while advancing the head.
         for _ in 0..5 {
@@ -245,4 +245,31 @@ fn native_permits_have_independent_lifetimes_and_two_error_tags() {
     );
     drop(sem);
     drop(permits);
+}
+
+// 0x47710e0 and the closure body 0x4771660 pass threshold 1.0 to 0x1548bb0,
+// then write Some(0.8) or Some(0.5) at +0 and set the flag at +0x25c.
+#[test]
+fn profile_observers_match_the_constructor_and_compute_closure() {
+    let sem = IpSemaphore::new("gossip_rpc", 16, 2);
+    let per_ip = &sem.0.per_ip_semaphores;
+    #[cfg(feature = "tokio-permits")]
+    let acquire = per_ip.profile.acquire.lock().clone();
+    #[cfg(not(feature = "tokio-permits"))]
+    let acquire = per_ip.profile.acquire.lock().unwrap().clone();
+    let expected = |name: &str, secondary| Observer {
+        name: name.to_owned(),
+        threshold: 1.0,
+        secondary: Some(secondary),
+        alert: true,
+    };
+    assert_eq!(
+        acquire,
+        expected("profiled_mutex/gossip_rpc_ip_semaphore/acquire_all", 0.8)
+    );
+    assert_eq!(
+        per_ip.compute_observer("prune"),
+        expected("profiled_mutex/gossip_rpc_ip_semaphore/compute/prune", 0.5)
+    );
+    assert!(per_ip.profile.enabled);
 }

@@ -94,7 +94,21 @@ def _sec_of(smap: dict[str, dict], va: int) -> str:
     return "?"
 
 
+def _unlinked_view(rec: dict) -> dict:
+    cur = rec
+    while isinstance(cur.get("prior_candidate"), dict) and "source" in cur["prior_candidate"]:
+        cur = cur["prior_candidate"]
+    if cur is rec:
+        return rec
+    merged = dict(rec)
+    merged["source"] = cur["source"]
+    merged["relocations"] = cur.get("relocations")
+    merged["evidence"] = cur.get("evidence", rec.get("evidence"))
+    return merged
+
+
 def _load_relocs(repo_root: Path, rec: dict, cache: dict[str, object]) -> list[dict]:
+    rec = _unlinked_view(rec)
     ri = rec.get("relocations")
     if not ri:
         return []
@@ -110,6 +124,7 @@ def _load_relocs(repo_root: Path, rec: dict, cache: dict[str, object]) -> list[d
 
 
 def _load_source_bytes(repo_root: Path, rec: dict) -> bytes:
+    rec = _unlinked_view(rec)
     src = rec["source"]
     n = rec["end"] - rec["start"]
     path = repo_root / src["path"]
@@ -193,7 +208,8 @@ def run_placement(
     dynstr = smap[".dynstr"]
     text_sec = smap[".text"]
 
-    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    reg_rel = str(registry_path.resolve().relative_to(repo_root.resolve()))
+    reg = bp.load_registry(repo_root, reg_rel)
     rows = reg["windows"]
     reloc_cache: dict[str, object] = {}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -306,8 +322,8 @@ def run_placement(
     _require(len(round_disp_hits) == 1, f"expected unique Round::Display, got {round_disp_hits}")
     fn_round_display = next(iter(round_disp_hits))
 
-    # Held-out non-transport ser3 crate-band witnesses.
-    ser3_other = [r for r in non_tr if r.get("evidence") == SER3_EVIDENCE]
+    # Held-out non-transport ser3 crate-band witnesses (unwrap prior_candidate if upgraded).
+    ser3_other = [r for r in non_tr if _unlinked_view(r).get("evidence") == SER3_EVIDENCE]
 
     def build_ser3_band(lo: int, hi: int) -> dict[str, int | None]:
         peers = [r for r in ser3_other if lo <= r["start"] < hi]
@@ -684,38 +700,62 @@ def run_placement(
     return placed_bytes, rejected_bytes, comparison, comp_bytes, delta
 
 
+def _mini_registry(repo_root: Path, reg: dict, windows: list[dict], extra_ev: dict[str, str] | None = None) -> dict:
+    needed_paths: set[str] = set()
+    for w in windows:
+        for p in (w.get("evidence"), (w.get("source") or {}).get("path")):
+            if p:
+                needed_paths.add(p)
+        ri = w.get("relocations")
+        if isinstance(ri, dict) and ri.get("path"):
+            needed_paths.add(ri["path"])
+    ev_sha = {}
+    reg_ev = reg.get("evidence_sha256", {})
+    for p in sorted(needed_paths):
+        if extra_ev and p in extra_ev:
+            ev_sha[p] = extra_ev[p]
+        elif p in reg_ev:
+            ev_sha[p] = reg_ev[p]
+        else:
+            ev_sha[p] = bp.digest((repo_root / p).read_bytes())
+    return {
+        "schema_version": reg["schema_version"],
+        "targets": reg["targets"],
+        "evidence_sha256": ev_sha,
+        "windows": windows,
+    }
+
+
 def stage_check(repo_root: Path, delta: dict) -> dict:
     comps = json.loads((repo_root / "research/components.json").read_text(encoding="utf-8"))[
         "components"
     ]
-    reg_path = repo_root / "research/byte-windows.json"
-    reg = json.loads(reg_path.read_text(encoding="utf-8"))
-    before = bp.load_coverage(repo_root, "research/byte-windows.json", comps)
-
-    staged = copy.deepcopy(reg)
-    staged.setdefault("evidence_sha256", {}).update(delta["evidence_sha256"])
+    reg = bp.load_registry(repo_root, "research/byte-windows.json")
     by_id = {w["id"]: w for w in delta["windows"]}
-    replaced = 0
-    for i, w in enumerate(staged["windows"]):
-        if w["id"] in by_id:
-            staged["windows"][i] = by_id[w["id"]]
-            replaced += 1
-    _require(replaced == len(delta["windows"]), f"expected {len(delta['windows'])} replacements, got {replaced}")
+    prior_wins = [copy.deepcopy(w) for w in reg["windows"] if w["id"] in by_id]
+    _require(len(prior_wins) == len(delta["windows"]), f"expected {len(delta['windows'])} prior windows, got {len(prior_wins)}")
+    after_wins = [by_id[w["id"]] for w in prior_wins]
+
+    before_reg = _mini_registry(repo_root, reg, prior_wins)
+    after_reg = _mini_registry(repo_root, reg, after_wins, delta["evidence_sha256"])
 
     stage_dir = repo_root / "work/i3911"
     stage_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
-    ) as tf:
-        json.dump(staged, tf)
-        tf.flush()
-        rel_stage = str(Path(tf.name).relative_to(repo_root))
-        after = bp.load_coverage(repo_root, rel_stage, comps)
+    with (
+        tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_b,
+        tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_a,
+    ):
+        json.dump(before_reg, tf_b)
+        tf_b.flush()
+        json.dump(after_reg, tf_a)
+        tf_a.flush()
+        before = bp.load_coverage(repo_root, str(Path(tf_b.name).relative_to(repo_root)), comps)
+        after = bp.load_coverage(repo_root, str(Path(tf_a.name).relative_to(repo_root)), comps)
 
     tr_before = before["components"]["transport"]
     tr_after = after["components"]["transport"]
     return {
-        "replaced_windows": replaced,
+        "replaced_windows": len(after_wins),
         "before_raw_equal_bytes": tr_before["raw_equal_bytes"],
         "after_raw_equal_bytes": tr_after["raw_equal_bytes"],
         "raw_equal_gain_bytes": tr_after["raw_equal_bytes"] - tr_before["raw_equal_bytes"],

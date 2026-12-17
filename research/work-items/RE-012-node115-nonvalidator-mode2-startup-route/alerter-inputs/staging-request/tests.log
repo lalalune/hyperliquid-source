@@ -1,0 +1,49 @@
+Baseline 668c13ddd998bc0e9db55a06ccbda615a52929d4, constant-only regression, exit 101
+running 1 test
+test staging_directory_includes_for_use ... FAILED
+
+failures:
+
+---- staging_directory_includes_for_use stdout ----
+
+thread 'staging_directory_includes_for_use' (2897647) panicked at tests/time_lock_request.rs:5:5:
+assertion `left == right` failed
+  left: 23
+ right: 31
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    staging_directory_includes_for_use
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_request`
+Patched source with publisher condition inverted, exit 101
+running 2 tests
+test staging_directory_includes_for_use ... ok
+test alerter_selects_the_remote_active_path_independently_of_local_indices ... FAILED
+
+failures:
+
+---- alerter_selects_the_remote_active_path_independently_of_local_indices stdout ----
+
+thread 'alerter_selects_the_remote_active_path_independently_of_local_indices' (2919958) panicked at tests/time_lock_request.rs:26:17:
+assertion `left == right` failed
+  left: 58
+ right: 38
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    alerter_selects_the_remote_active_path_independently_of_local_indices
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_request`
+Patched source restored, exit 0
+running 2 tests
+test alerter_selects_the_remote_active_path_independently_of_local_indices ... ok
+test staging_directory_includes_for_use ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -217,6 +217,126 @@ pub fn quantity_text(value: f64) -> String {
     text
 }
 
+/// The 0x30-byte status at +8 of a successful 0x70-byte order item (word
+/// 0x1a2 at +0). Tags 0 and 1 are written only by the four status writers
+/// `0x2d3abc0`, `0x2d3aeb0` and their timed copies `0x5a22c10`, `0x5a22910`;
+/// 18 call sites place their output in an item. Floating-point fields
+/// compare by bit pattern, the way `0x420ca80` copies them.
+/// Evidence: `research/work-items/RE-010-node115-order-status-writers`.
+#[derive(Clone, Copy, Debug)]
+pub enum OrderStatus {
+    /// Tag 0: `totalSz` at +0x18, `avgPx` at +0x20 and the order ID at +0x28.
+    Filled {
+        total_size: f64,
+        average_price: f64,
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+    },
+    /// Tag 1: the order ID at +0x18.
+    Resting {
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+    },
+    /// Tag 2, stored directly by the order consumers.
+    WaitingForFill,
+    /// Tag 3, stored directly by the order consumers.
+    WaitingForTrigger,
+}
+
+impl OrderStatus {
+    /// The writers' tag choice: tag 0 when the placement has a fill summary
+    /// (`totalSz`, `avgPx`), otherwise tag 1 with the order ID alone. Both
+    /// copy the 17-byte optional client order ID from placement +0x40.
+    pub fn placed(
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+        fill: Option<(f64, f64)>,
+    ) -> Self {
+        match fill {
+            Some((total_size, average_price)) => Self::Filled {
+                total_size,
+                average_price,
+                order_id,
+                client_order_id,
+            },
+            None => Self::Resting {
+                order_id,
+                client_order_id,
+            },
+        }
+    }
+
+    /// The tag byte at +8 of the item.
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::Filled { .. } => 0,
+            Self::Resting { .. } => 1,
+            Self::WaitingForFill => 2,
+            Self::WaitingForTrigger => 3,
+        }
+    }
+
+    fn key(&self) -> (u8, u64, u64, u64, Option<[u8; 16]>) {
+        match *self {
+            Self::Filled {
+                total_size,
+                average_price,
+                order_id,
+                client_order_id,
+            } => (
+                0,
+                total_size.to_bits(),
+                average_price.to_bits(),
+                order_id,
+                client_order_id,
+            ),
+            Self::Resting {
+                order_id,
+                client_order_id,
+            } => (1, order_id, 0, 0, client_order_id),
+            Self::WaitingForFill => (2, 0, 0, 0, None),
+            Self::WaitingForTrigger => (3, 0, 0, 0, None),
+        }
+    }
+}
+
+impl PartialEq for OrderStatus {
+    fn eq(&self, other: &Self) -> bool {
+        self.key() == other.key()
+    }
+}
+
+impl Eq for OrderStatus {}
+
+impl From<OrderStatus> for OrderStatusReply {
+    /// `0x420ca80` on a successful item: it copies the tag and, for tags 0
+    /// and 1, the client order ID and the fields at +0x20..+0x38 to +0x18.
+    fn from(status: OrderStatus) -> Self {
+        match status {
+            OrderStatus::Filled {
+                total_size,
+                average_price,
+                order_id,
+                client_order_id,
+            } => Self::Filled {
+                total_size,
+                average_price,
+                order_id,
+                client_order_id,
+            },
+            OrderStatus::Resting {
+                order_id,
+                client_order_id,
+            } => Self::Resting {
+                order_id,
+                client_order_id,
+            },
+            OrderStatus::WaitingForFill => Self::WaitingForFill,
+            OrderStatus::WaitingForTrigger => Self::WaitingForTrigger,
+        }
+    }
+}
+
 /// One order item reply, a 0x30-byte slot written by `0x420ca80`. The
 /// optional client order ID of tags 0 and 1 is the tag byte at +1 and 16
 /// bytes at +2, copied from +9 of the item result.
@@ -310,6 +430,15 @@ impl SuccessReply {
             HandlerResult::OrderRejected(tag) => Self::Order(vec![OrderStatusReply::Error(
                 static_error_reply(*tag, flag)?,
             )]),
+            HandlerResult::Orders(items) => Self::Order(
+                items
+                    .iter()
+                    .map(|item| match item {
+                        Ok(status) => Some(OrderStatusReply::from(*status)),
+                        Err(tag) => static_error_reply(*tag, flag).map(OrderStatusReply::Error),
+                    })
+                    .collect::<Option<_>>()?,
+            ),
             HandlerResult::VaultCreated(address) => Self::VaultCreated(*address),
             HandlerResult::SubAccountCreated(address) => Self::SubAccountCreated(*address),
             HandlerResult::TwapCancelRejected(tag) => {

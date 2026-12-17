@@ -230,7 +230,8 @@ def run_placement(
     text_sec = smap[".text"]
     dr_sec = smap[".data.rel.ro"]
 
-    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    rel_reg = str(registry_path.resolve().relative_to(repo_root.resolve()))
+    reg = bp.load_registry(repo_root, rel_reg)
     rows = reg["windows"]
     reloc_cache: dict[str, object] = {}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)

@@ -1,0 +1,2862 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-assets-relocations-wave2",
+  "component": "assets",
+  "issue": 3908,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "excluded_wave1_packet": "research/work-items/RE-004-i3908-assets-relocations/comparison.json",
+  "excluded_wave1_count": 140,
+  "candidates": [
+    {
+      "id": "node115-fp-w3-exp-246-tuple-struct-sidemap-22f56c0",
+      "label": "serde Visitor::expecting (tuple struct SideMap) (0x22f56c0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 36656832,
+      "end": 36656857,
+      "target_body_sha256": "3c8b7dad6bcc1478e0cc8d6307fc64714f916284b80efc4ddf8bed2c6960b017",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137399,
+        "body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          966,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-22f5c80",
+      "label": "assets PerpMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 36658304,
+      "end": 36658653,
+      "target_body_sha256": "c5455fbb33654144719356ff78b5aabcb963ba1603bc0399095a34c1a8465934",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 1658,
+        "body_sha256": "c15f3b8d44315796ece4c7410886601ae4bade6af02b0614053c82ddd5ff0347"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-22f5de0",
+      "label": "assets SpotMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 36658656,
+      "end": 36659016,
+      "target_body_sha256": "ad2259902b29ee7d427bf8da254f89ad6bb2e240fdb7791a8c23ec39c126070e",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 2007,
+        "body_sha256": "091ddf44abd531b35a3562f9da85b30fa049ea32eb91f28fbb8feefc3197c808"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w4-241e280",
+      "label": "&Perp::fmt",
+      "component": "assets",
+      "target": "node115",
+      "start": 37872256,
+      "end": 37872552,
+      "target_body_sha256": "7f57e94c32696aad7a855b9262899f67011f6bd6290723e8324e59a3494d2b52",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 34966,
+        "body_sha256": "60e21e583fcce5bd47ff5693b2933428fb4fd42b43d32c2af5ca31e97d08db4f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-006-node115-stream-e1-thinlto-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+        "pointer": [
+          "records",
+          89,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-237-tuple-struct-ntli-25eb7e0",
+      "label": "serde Visitor::expecting (tuple struct Ntli) (0x25eb7e0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 39761888,
+      "end": 39761913,
+      "target_body_sha256": "762fb93042be6c62ed65d06530243263c9e2d825fb78c215a963dbd4420cbd58",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136724,
+        "body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          939,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-254-tuple-struct-usdcntli-25eb880",
+      "label": "serde Visitor::expecting (tuple struct UsdcNtli) (0x25eb880)",
+      "component": "assets",
+      "target": "node115",
+      "start": 39762048,
+      "end": 39762073,
+      "target_body_sha256": "7b0876a42e9996248026b1bf5000e4cd711d5da3e501d2dcdb44364024adaddc",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137999,
+        "body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          990,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-252-tuple-struct-usdcntl-25eb920",
+      "label": "serde Visitor::expecting (tuple struct UsdcNtl) (0x25eb920)",
+      "component": "assets",
+      "target": "node115",
+      "start": 39762208,
+      "end": 39762233,
+      "target_body_sha256": "a649d5a38e2c7f21ab142e34e2c34bd8a35e91df5cb7a369bf73df653ecddaa9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137849,
+        "body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          984,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-236-tuple-struct-ntl-25eba00",
+      "label": "serde Visitor::expecting (tuple struct Ntl) (0x25eba00)",
+      "component": "assets",
+      "target": "node115",
+      "start": 39762432,
+      "end": 39762457,
+      "target_body_sha256": "5dea671d9b1b1f5d5da0e9d25c2f9079ced66bd6fa939a667d7aedb8076737f3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136649,
+        "body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          936,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-247-tuple-struct-sz-26a1450",
+      "label": "serde Visitor::expecting (tuple struct Sz) (0x26a1450)",
+      "component": "assets",
+      "target": "node115",
+      "start": 40506448,
+      "end": 40506473,
+      "target_body_sha256": "6ab825b15d50095a53a89795835ccef06b6b87ef3bb441956b7ea9255fc26d73",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137474,
+        "body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          969,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-255-tuple-struct-usdcpx-26a19d0",
+      "label": "serde Visitor::expecting (tuple struct UsdcPx) (0x26a19d0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 40507856,
+      "end": 40507881,
+      "target_body_sha256": "5f644b6bb068a76942dcb8e02cc12b4eadf062f10c83b214ea6daa9305ccf7ab",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 138074,
+        "body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          993,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-242-tuple-struct-px-26a1cb0",
+      "label": "serde Visitor::expecting (tuple struct Px) (0x26a1cb0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 40508592,
+      "end": 40508617,
+      "target_body_sha256": "6cbe98776b23612e791d813e98db2ebaba249948c9dec3e28a731e26a9ff168d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137099,
+        "body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          954,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-2891cb0",
+      "label": "qtys::apply_relative_diff_checked (SpotMeta CGU; RE-004 i3908-b1 reconstruction)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42540208,
+      "end": 42540534,
+      "target_body_sha256": "6d6772e7ba4f6623d312fb6f0ec1565e91d6255723a1a86b786589da8c69da73",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0455e0a5c0d7bc58af107f54cc6bb64f56cafec9cf4f447885d80bca35f8e9df"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-2891e00",
+      "label": "qtys::apply_relative_diff_checked (PerpMeta CGU; RE-004 i3908-b1 reconstruction)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42540544,
+      "end": 42540870,
+      "target_body_sha256": "49924d491ac991d41480b4834a60bd8ce592f3981da3010d4ab8512bbcd98520",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0455e0a5c0d7bc58af107f54cc6bb64f56cafec9cf4f447885d80bca35f8e9df"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-28dd260",
+      "label": "assets struct serialize PerpAssetMeta (0x28dd260)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42848864,
+      "end": 42849226,
+      "target_body_sha256": "6e07e8481e2f52ca583b0b618dad3e57065dae0c3be3036b668b795c2896cf8c",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 9739,
+        "body_sha256": "23ff4446c7f81d17fb5d048d6a8f45571ba82ac411586704d9acc3954492d49f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          12,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-28dd9a0",
+      "label": "assets struct serialize PerpAssetMeta (0x28dd9a0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42850720,
+      "end": 42851081,
+      "target_body_sha256": "7fae2baf3a998a602fad79f1453e7fb1d75d555e2f1ece8321a3af104b41913d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 10101,
+        "body_sha256": "c8e2cc426124900d04a73ab05cbe0004905c16d3ce2db35951b4599cdce6d88c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-2924270",
+      "label": "assets struct serialize PerpMetaSnapshot (0x2924270)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43139696,
+      "end": 43140076,
+      "target_body_sha256": "0967457b406109a842390032103472984df5fb3824d06caab0c83ee913df9e09",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 24471,
+        "body_sha256": "ebbaf6f3a8ffe389f10bbd9f00e337828c2b6b78a12efb649027a2c38be0bb2a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          39,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-2925f90",
+      "label": "assets struct serialize SpotMeta (0x2925f90)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43147152,
+      "end": 43147908,
+      "target_body_sha256": "13c3c1363e53b15f4a7fb520bf8cd677365429290d37f9028ec4af11bd646108",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 11324,
+        "body_sha256": "912437b6c4920256ee641f31ec70c85a6e0b4869a2423e81b3e464067dcff259"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-2927ac0",
+      "label": "assets struct serialize TokenDecimalsMeta (0x2927ac0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43154112,
+      "end": 43154438,
+      "target_body_sha256": "e0cd19bd047825d4421e6da29315ec70d0cd3124ba1e1ac9a3544bee97239ece",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 25919,
+        "body_sha256": "decd1f50039c5b97d0838df4b076e3558b25a84d9b9ca42a41a7293d27d5afa1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          56,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-2927c10",
+      "label": "assets struct serialize TokenDecimalsMeta (0x2927c10)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43154448,
+      "end": 43155000,
+      "target_body_sha256": "1bad880133e7b842c9bf5dbe797ee1966c0d54a1262f6e6e6257280695b15dda",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 26245,
+        "body_sha256": "39f814b4b9ebe65303d985843f9b797d4b417584cec3fbf3b57b6626f7d65a29"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          57,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-29ae8c0",
+      "label": "assets SpotMeta::px_from_wire (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43706560,
+      "end": 43706872,
+      "target_body_sha256": "0aac2b2ba6b20e4168945007ccd7456721e8c7c598fb57489eb252081d8d2d90",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 11969,
+        "body_sha256": "52120fcbcacafc7100f622aa00b7ec765711d94631a40978d7bf62c6bb022979"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          50,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-29aea00",
+      "label": "assets SpotMeta::sz_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43706880,
+      "end": 43707122,
+      "target_body_sha256": "ad12e0445c331b820425b34899b27c07e3ce51f1805270914169b5b435b7e5cf",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 666,
+        "body_sha256": "21b61189339908b9abd47c629c9c674fa1966b8a75af8dbab264762560889c41"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-w20-fp-l1-assets-29dfea0",
+      "label": "dex::total_user_ntl::{{closure}} (Wave-20 fp-l1 reconstruction; lead l1/src/qtys)",
+      "component": "assets",
+      "target": "node115",
+      "start": 43908768,
+      "end": 43908862,
+      "target_body_sha256": "394f3abbc363ce773d3b6165a9a09e0ecfaec8d82640c23e659b428b1e277005",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 518,
+        "body_sha256": "1d67406891418718ca61c9e9bbd1dcc9beed2f715ff33ed3acb359dc33f2a44b"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (Wave-20 fp-l1)",
+      "evidence": "research/work-items/RE-004-node115-wave20-fp-l1-census/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser5-assets-2bb10b0",
+      "label": "assets struct serialize SpotQuoteTrackerRmp (0x2bb10b0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 45813936,
+      "end": 45814441,
+      "target_body_sha256": "8d2de433f9c07d33c76aaf6788522c34801a3d71d235ba0110d71264ae9dd298",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 6368,
+        "body_sha256": "755cca97d5bbb0241ac302adf8262c1fc71a60380902cf0002cb89341085eb97"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser5-assets-2bb12b0",
+      "label": "assets struct serialize SpotQuoteTracker (0x2bb12b0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 45814448,
+      "end": 45815118,
+      "target_body_sha256": "010c1d9e11712cfad0fc057c467d900f6dece9f02dfdabbd905f39376ec55ee6",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 6873,
+        "body_sha256": "ab3a9e45a0bbd4103fe2686c64b431be5dcdc818a4be7b81bf73cc6e0f6daf67"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          10,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-2bde660",
+      "label": "assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 45999712,
+      "end": 45999891,
+      "target_body_sha256": "3126bce504668f5f96459bb26b503ff1e92f37010c5a1a67a58303f8199c4447",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 908,
+        "body_sha256": "bdd2606d3a1cd0bb5d304e8b362b1b7783bae7361d62b421c8d85527728cf3ca"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w9-assets-2c54260",
+      "label": "assets SpotMeta::register_evm_contract (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 46482016,
+      "end": 46482325,
+      "target_body_sha256": "12976de4dab48c3a8a0c92f7e4e854529cebfa1456bf38811f630e1a72d06043",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 28433,
+        "body_sha256": "9806b7b26108619ce284a3d004ca2a2fbe207718d2df69bb0440ca85a12c52e3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+        "pointer": [
+          "records",
+          44,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-2c58880",
+      "label": "assets SpotMeta::set_deployer_trading_fee_share_a (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 46499968,
+      "end": 46500167,
+      "target_body_sha256": "6e91696c5c36cdf286a26c2b6a29ea0f11edcea3b2f4230ee877be660f38658f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 12559,
+        "body_sha256": "0ba4bca29f6ea91a45b846f597ce9aca15d2fe08a6c92526c4e9d90b2645751a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          53,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-sub256-borrow-2ccdd80",
+      "label": "l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)",
+      "component": "assets",
+      "target": "node115",
+      "start": 46980480,
+      "end": 46980529,
+      "target_body_sha256": "ddc8e1d31bf3e406e23cd98cc4d8f38975b0d0d0a54b4db2dedbbe9dfa7fdb91",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 199,
+        "body_sha256": "ddc8e1d31bf3e406e23cd98cc4d8f38975b0d0d0a54b4db2dedbbe9dfa7fdb91"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-2d3b1b0",
+      "label": "assets struct serialize PerpAssetInfo (0x2d3b1b0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 47428016,
+      "end": 47428494,
+      "target_body_sha256": "bfcf92ee9d92f2bbff31c7a2b9f952b8675146bf7e1435d405a3ffe7fa7aa8e5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 32169,
+        "body_sha256": "c16a1a297657f8424005408bdf087ae4986e04c9658eb2107da2c77421243c77"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          52,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w4-2d48bf0",
+      "label": "&Spot::fmt",
+      "component": "assets",
+      "target": "node115",
+      "start": 47483888,
+      "end": 47484184,
+      "target_body_sha256": "83285fad78539c5565deacbf9fe6a49b1a2fff86d4b09d8d6e3020b5e04b68d1",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 64312,
+        "body_sha256": "60e21e583fcce5bd47ff5693b2933428fb4fd42b43d32c2af5ca31e97d08db4f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-006-node115-stream-e1-thinlto-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+        "pointer": [
+          "records",
+          222,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-2ee3e00",
+      "label": "assets struct serialize TokenEvmExtraDecimals (0x2ee3e00)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49167872,
+      "end": 49168156,
+      "target_body_sha256": "7dae2a05be4b22fa830f5bb1038c139bf47370cc4eb1cc79fe80f294022b312f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 33846,
+        "body_sha256": "385979ee5fe96c2c2750e1ad251106feee36d0ba3f0f1783b76e109db75c1242"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          75,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-2f05b70",
+      "label": "assets struct serialize TokenDecimalsMeta (0x2f05b70)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49306480,
+      "end": 49306806,
+      "target_body_sha256": "498a742921531c77545a45673430769c1004cea9d895f132b95c754b805c6e72",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 34130,
+        "body_sha256": "decd1f50039c5b97d0838df4b076e3558b25a84d9b9ca42a41a7293d27d5afa1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          76,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-2f05f60",
+      "label": "assets struct serialize TokenDetailsApi (0x2f05f60)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49307488,
+      "end": 49308072,
+      "target_body_sha256": "1fc79a0902f891d1748d2801a4ac4df67346c29bb6273aeefc530814effc0ac4",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 18351,
+        "body_sha256": "b18940e7ae7b9a61bbec6d97052b20d36f9dbc568c332efa66b6a9d934ce0905"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          27,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-2f0e770",
+      "label": "assets struct serialize SpotTokenBalance (0x2f0e770)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49342320,
+      "end": 49342646,
+      "target_body_sha256": "c0a506996d003e8eb1cd594fcec3e30e6d675dafb47cbbef215d1cb8117d868e",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 35021,
+        "body_sha256": "8ace8640f1b4e68484d6deb8b5bafa3a71252e2f85da928f650964f3a85fb24e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          79,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-2f18e80",
+      "label": "assets struct serialize TokenDeployerInfoApi (0x2f18e80)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49385088,
+      "end": 49385369,
+      "target_body_sha256": "5d6068c491d576897a53e94a4adcc584251c400bfc660e0e5f5fa8b09cf571f5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 37953,
+        "body_sha256": "2f80405359e69cb2188df285a3c515c7e09b89b542c96a386be66cfc1861daa5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          67,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-2f18fa0",
+      "label": "assets struct serialize SpotPairMetaApi (0x2f18fa0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49385376,
+      "end": 49385711,
+      "target_body_sha256": "c171a9441c45ea801f4bab1abc7e137e8cf6d4479f03cd01590a92b8287b12ca",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 38234,
+        "body_sha256": "4e44bef81233d1c6b74f86d96a874e913256f4c192faaad1f85170540c8cc661"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          68,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-2f190f0",
+      "label": "assets struct serialize SpotMetaUniverseTokens (0x2f190f0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 49385712,
+      "end": 49385996,
+      "target_body_sha256": "5fb0b391857da1abb360acd0e3f0f05ebd1d3d58676cfad31c6e8f853417f9c3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 38391,
+        "body_sha256": "742a1c1937104fcf2943976aad625b8a97722d9103325d27b0924dfc2fc7097a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          90,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w4-38db4d0",
+      "label": "&Perp::fmt",
+      "component": "assets",
+      "target": "node115",
+      "start": 59618512,
+      "end": 59618808,
+      "target_body_sha256": "9c9866e5e020aca0204bd106327b38ce138189eeb2d58ae1f6aa68e00e1ab13d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 69989,
+        "body_sha256": "60e21e583fcce5bd47ff5693b2933428fb4fd42b43d32c2af5ca31e97d08db4f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-006-node115-stream-e1-thinlto-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+        "pointer": [
+          "records",
+          252,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser5-assets-3c03df0",
+      "label": "assets struct serialize SpotQuoteTrackerCompact (0x3c03df0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62930416,
+      "end": 62930781,
+      "target_body_sha256": "bf8d07f3ba7e0e4a81d4032a2f9d99f16cec95ac4af23dac496c82c8a7efe0d9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 10069,
+        "body_sha256": "63123b2bca68c11dfea4a318e4af76cd41bff2ce283b6790096a5bc2ad57f1ec"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-assets-admission-class_token-3c07600",
+      "label": "Asset metadata for action admission class_token at 0x3c07600",
+      "component": "assets",
+      "target": "node115",
+      "start": 62944768,
+      "end": 62945184,
+      "target_body_sha256": "c2dce066f8dc4999c19ef30213ef60712762e278af05458725d0c03541a35934",
+      "source": {
+        "path": "research/work-items/RE-010-node115-admission-spot-classes/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "1d10838dd1983725ee98becf71129fa4f66a35a4a127f8aec598784497b32085"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section called by check 0x2c206b0. The pair path retains l1/src/spot_meta.rs:590, and both paths use the same token tables. External callees are opaque.",
+      "evidence": "research/work-items/RE-010-node115-admission-spot-classes/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-admission-spot-classes/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w9-assets-3c43300",
+      "label": "assets SpotMeta::token_ledger_entry (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63189760,
+      "end": 63190068,
+      "target_body_sha256": "47c00249ce17f7afd28086e12a8ec0fba0011b9c54b7790584c55a2c3fbc63a6",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 30628,
+        "body_sha256": "a48822b49b18c86faf7e7af49db9a0a94d2fd3d73414d246a549ca71e6ebd594"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+        "pointer": [
+          "records",
+          52,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser5-assets-3c43ae0",
+      "label": "assets struct serialize SpotMetaCompact (0x3c43ae0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63191776,
+      "end": 63192547,
+      "target_body_sha256": "fb305b24a32e48e05ab20d2e8115b388dcfbe2239d1ff9d09ef2018eb4b19568",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 13356,
+        "body_sha256": "98dfa2a38355baeba886713abe79ae9b45da055fc3c9ce6a6791271d15435878"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          20,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-3c44b90",
+      "label": "assets struct serialize TokenDecimalsMeta (0x3c44b90)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63196048,
+      "end": 63196600,
+      "target_body_sha256": "d6814d686dc82d5694c074f576800cba0a89496154098841563698eee71e0a67",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 55345,
+        "body_sha256": "39f814b4b9ebe65303d985843f9b797d4b417584cec3fbf3b57b6626f7d65a29"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          121,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-assets-first-spot-for-token-3c47660",
+      "label": "l1/spot_meta SpotMeta::first_spot_for_token (0x3c47660)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63207008,
+      "end": 63207066,
+      "target_body_sha256": "a411277f9ace609c44e38336156ddf8c2ccb74b984f5e09479911b2109cbb972",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 120823,
+        "body_sha256": "2409b0bafcb4ade3cad06b05fbd0c6c88ce044435c19c4d347f0635638003d5d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          331,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-assets-spot-for-quote-3c47ae0",
+      "label": "l1/spot_meta SpotMeta::spot_for_quote (0x3c47ae0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63208160,
+      "end": 63208281,
+      "target_body_sha256": "782dc177988edfb7f2d54805c049652eb67fa78ae14dd8ba6a59e9f1388cbb67",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 120881,
+        "body_sha256": "9e5dcb7bb0bf65d7f9ad057e89aacf5628444cb20c6615aafc293dd44988762a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          332,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-3c49220",
+      "label": "spot_meta::SpotMeta::token_scale_clamped (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63214112,
+      "end": 63214417,
+      "target_body_sha256": "8eaaa859ad85f502d5c340a46655cc2d0135279f1acd4c5db47e515a2ea1f9b3",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 326,
+        "body_sha256": "57383bf27919cb8bcc8e4c95465665bb19822f90dc36bc4e06c491009589d26c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-3c49360",
+      "label": "assets SpotMeta::usdc_wei_per_base_sz (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63214432,
+      "end": 63214643,
+      "target_body_sha256": "3cba201a579f7c81dc4e376af95ddfc2715beba4f1daa86d7865540d56eaefea",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 2908,
+        "body_sha256": "2fe35e2655861f2972bfbce28eb88ba57e5041ef8182b79cf49c539ba4c218c9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w8-assets-3c49440",
+      "label": "assets SpotMeta::is_user_frozen (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63214656,
+      "end": 63214911,
+      "target_body_sha256": "3681b15176c0762a1a58e557a9787d3e9d0154568f94e5d96ca973847b317fc9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 32198,
+        "body_sha256": "bea883534888b5fd538d33a03d996d9b33cc93a8305734b8324464e83f29a283"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+        "pointer": [
+          "records",
+          82,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-3c49540",
+      "label": "spot_meta::SpotMeta::token_id_to_token (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63214912,
+      "end": 63215358,
+      "target_body_sha256": "4d67da5e994934aa1de8af9e88c6fcb375af5361e0761534c1f7f15538510738",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 631,
+        "body_sha256": "197be2917af5362fbd5a58585133565f6858b3a083c9b250dff06f87c89b500c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-w20-fp-l1-assets-3c49700",
+      "label": "spot_token_name (Wave-20 fp-l1 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63215360,
+      "end": 63215550,
+      "target_body_sha256": "aafb3ae8fac4d5daf068feb9263aeccfa007d104c19c247aa80edad9bf95378d",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1404,
+        "body_sha256": "02b391cad03bad22d0a3fce2a4802f7b1f0dcbc654af57eeb24372311d8e2d4f"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (Wave-20 fp-l1)",
+      "evidence": "research/work-items/RE-004-node115-wave20-fp-l1-census/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/windows.json",
+        "pointer": [
+          "relocations",
+          6
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w9-assets-3c49df0",
+      "label": "assets SpotMeta::token_usdc_spot (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63217136,
+      "end": 63217258,
+      "target_body_sha256": "f11b85dd8f58d8e0601f26cd01ecbd4eae92a942adb639980eb3cd70e23a99f3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 30936,
+        "body_sha256": "611b2f3078db5907d652a8d33450fbe543d45cd6a8eaee5c99e457f31d73c51d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+        "pointer": [
+          "records",
+          53,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-assets-admission-class_pair-3c49e70",
+      "label": "Asset metadata for action admission class_pair at 0x3c49e70",
+      "component": "assets",
+      "target": "node115",
+      "start": 63217264,
+      "end": 63217726,
+      "target_body_sha256": "6f1cdac76989b0d2d5059cc6435970379a3b82b22fd170982804f911dc615176",
+      "source": {
+        "path": "research/work-items/RE-010-node115-admission-spot-classes/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 416,
+        "body_sha256": "061dd154886e6c89744848858c7a7e302ec0c39cc3058262d4ace0e7819b9e99"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section called by check 0x2c206b0. The pair path retains l1/src/spot_meta.rs:590, and both paths use the same token tables. External callees are opaque.",
+      "evidence": "research/work-items/RE-010-node115-admission-spot-classes/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-admission-spot-classes/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-3c4a040",
+      "label": "spot_meta::SpotMeta::quote_token_scale (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63217728,
+      "end": 63218059,
+      "target_body_sha256": "86999c2de0d99ad31084065b5e0d9678ede84e57c1ed07405bfb21506496a591",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 1077,
+        "body_sha256": "9c0c615eff0cdcb989da138fa96e80405e5701a42fe6ff3cae18b56b92fe3c54"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w9-assets-3c4a190",
+      "label": "assets SpotMeta::set_quote_tokens (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63218064,
+      "end": 63218267,
+      "target_body_sha256": "bbf618a86ddb21db564f5e3e61e7ea5ec62718dcacceb6862f3e45ac2cb26ee1",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 31058,
+        "body_sha256": "edc4c949a6880130a279fc9460d9cbc411ff2dd6a92ca6015106ffbfc8d9cdfd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+        "pointer": [
+          "records",
+          54,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-assets-checked-sz-to-wei-3c4b1a0",
+      "label": "l1/spot_meta SpotMeta::checked_sz_to_wei (0x3c4b1a0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63222176,
+      "end": 63222388,
+      "target_body_sha256": "85a2983661d50c88874d08b480e94a16f8922016ad9fd1f453a8cc796674975b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 121086,
+        "body_sha256": "a51d153c8fa532b1b81cf99494c652c6fc8a82e375b97b78d44ce8c9fd8fcdbf"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          334,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-assets-token-wei-per-sz-3c4b280",
+      "label": "l1/spot_meta TokenSpec::wei_per_sz (0x3c4b280)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63222400,
+      "end": 63222540,
+      "target_body_sha256": "2a3a9dc6817623acd003888cd96fe4c06c04d0a971aa3be83a60448df7c24652",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 120683,
+        "body_sha256": "38de53fab17002955e84b752f60d6c1ebc7472e447a9eb31772ef84edd622154"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          330,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-assets-perp-px-decimals-3d19800",
+      "label": "l1/perp_meta PerpMeta::px_decimals (0x3d19800)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64067584,
+      "end": 64067688,
+      "target_body_sha256": "9b311473fd0324d7d7d4d3dcb103ca562f8abb3ddb5d4db24110dfbc843fe85f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 121298,
+        "body_sha256": "99c97e0c1388deef713d6325ee080ce4634d32d0e49434725ab767774bf1811c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          335,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-assets-quote-name-pair-3d1a2c0",
+      "label": "l1/spot_meta SpotMeta::quote_name_pair (0x3d1a2c0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64070336,
+      "end": 64070420,
+      "target_body_sha256": "8ec2c61d342b062fd74469cb6621c18e28ed351396e8dc7c3aba362816d87dfb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 121002,
+        "body_sha256": "ed73b733e92326684fdab74f638982152182d720abde2d8ccbd05a3dc6e48f7c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          333,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-3d4e450",
+      "label": "spot_meta::SpotMeta::base_token_class (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64283728,
+      "end": 64283992,
+      "target_body_sha256": "50ecf709da1bc82d3c36fa05225fe4c4eff8904d09f4d1592812596328ac0016",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 1408,
+        "body_sha256": "b9d93c02576c19ce8a37cac719981cfe917e2df03047f5f2cba757cdfebab4bf"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          5
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-242-tuple-struct-px-3f14730",
+      "label": "serde Visitor::expecting (tuple struct Px) (0x3f14730)",
+      "component": "assets",
+      "target": "node115",
+      "start": 66144048,
+      "end": 66144073,
+      "target_body_sha256": "aaab13995dadf075a9b9303283c8f4bf01c77d02dfe359ee5b2499bcf4dd475c",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137124,
+        "body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          955,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-255-tuple-struct-usdcpx-3f14750",
+      "label": "serde Visitor::expecting (tuple struct UsdcPx) (0x3f14750)",
+      "component": "assets",
+      "target": "node115",
+      "start": 66144080,
+      "end": 66144105,
+      "target_body_sha256": "bb57ae03882fe46f44f0aa00032098daafba11e7506e3979b27c6b48eb31222f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 138099,
+        "body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          994,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re004-wireqty-assets-41c57f0",
+      "label": "wire_qty: i64 1e-8 quantity -> rust_decimal normalize -> String (RE-004 reconstruction; lead l1/src/wire_qty.rs:29:48)",
+      "component": "assets",
+      "target": "node115",
+      "start": 68966384,
+      "end": 68967299,
+      "target_body_sha256": "697cfe8a1ab3360ab1777aff851cd9f4f65ba39e47eb842845d075831ac84483",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wire-qty-decimal-string/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0ebbcae26e1752d71bf0d77d3f316f120174cd5a67c3b9f5d3ae9c826c41447a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-wire-qty-decimal-string)",
+      "evidence": "research/work-items/RE-004-node115-wire-qty-decimal-string/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wire-qty-decimal-string/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w8-assets-4215880",
+      "label": "assets qtys::net_balance (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 69294208,
+      "end": 69294398,
+      "target_body_sha256": "8b4852be3c0e0537fd68b9487f22d44f63ebef9982e21fbf8079c4f2e710f84a",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 32453,
+        "body_sha256": "2e20aecf7efcea4c9b1e53abf27880b1293e1584219840382cc2856bf5433a9d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+        "pointer": [
+          "records",
+          83,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-assets-leg-rounded-4217e60",
+      "label": "Spot metadata rounded conversion called by the exchange leg check (Rust layout probe)",
+      "component": "assets",
+      "target": "node115",
+      "start": 69303904,
+      "end": 69304203,
+      "target_body_sha256": "fac2fd655fcc96694793222711d0fce86e6f5a46a74f0960a4cd03b8eeb59575",
+      "source": {
+        "path": "research/work-items/RE-010-node115-exchange-leg/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "1df9d8268896b53ff4cf76cb228ffb8b961f512c7a6b79ca0a2661ac18d32e1c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 299-byte FDE and Rust FUNC, guard call at 0x3693b8e, three indirect calls and two spot metadata locations",
+      "evidence": "research/work-items/RE-010-node115-exchange-leg/bindings.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-exchange-leg/bindings.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-247-tuple-struct-sz-4228f90",
+      "label": "serde Visitor::expecting (tuple struct Sz) (0x4228f90)",
+      "component": "assets",
+      "target": "node115",
+      "start": 69373840,
+      "end": 69373865,
+      "target_body_sha256": "75533b36259584257f304720829ab1a44b5e0fd9cc5658e0efa2a6f58a47c789",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137499,
+        "body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          970,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-claim-entry-434f660",
+      "label": "ClaimRewards spot entry notional conversion",
+      "component": "assets",
+      "target": "node115",
+      "start": 70579808,
+      "end": 70580105,
+      "target_body_sha256": "1eec3bfa5c1768fb17ea8c340eb64e771d5c4173e63db689671674beebfe4a19",
+      "source": {
+        "path": "research/work-items/RE-010-node115-claim-settlement/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "b595c115874910b254385e4a9c4e19ec33a6de0d760747b7e43f8c80684bc574"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-claim-settlement",
+      "evidence": "research/work-items/RE-010-node115-claim-settlement/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-claim-settlement/records.json",
+        "pointer": [
+          "builds",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-claim-value-434f790",
+      "label": "ClaimRewards wide spot account value conversion",
+      "component": "assets",
+      "target": "node115",
+      "start": 70580112,
+      "end": 70580481,
+      "target_body_sha256": "0929c3bc21a049c48aef024cf8ceb3c6bc43f66d93558ca6950b0e9b96299300",
+      "source": {
+        "path": "research/work-items/RE-010-node115-claim-settlement/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 297,
+        "body_sha256": "f64a40851c0a672f6691bac36f287f0b279ce9d28d282d85169692defc7ea070"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-claim-settlement",
+      "evidence": "research/work-items/RE-010-node115-claim-settlement/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-claim-settlement/records.json",
+        "pointer": [
+          "builds",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-assets-exchange-signed-scaler-434f910",
+      "label": "Exchange signed-exponent U256 scaling (Rust ABI probe)",
+      "component": "assets",
+      "target": "node115",
+      "start": 70580496,
+      "end": 70580949,
+      "target_body_sha256": "9dc153ed94aeaae1a62b9681d1be89ecad53825511c986d1aa75dfeb2c4abde6",
+      "source": {
+        "path": "research/work-items/RE-010-node115-exchange-wide/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "8a2a81890a12a6a33415510da7212ec32bcd4affc56c74ffd67076f2bd79f8c6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 453-byte FDE and Rust FUNC, entry slot 0x64e7ec0, bound direct product call and GOT division call",
+      "evidence": "research/work-items/RE-010-node115-exchange-wide/bindings.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-exchange-wide/bindings.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-sub256-borrow-43be060",
+      "label": "l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71032928,
+      "end": 71032977,
+      "target_body_sha256": "ddc8e1d31bf3e406e23cd98cc4d8f38975b0d0d0a54b4db2dedbbe9dfa7fdb91",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 248,
+        "body_sha256": "ddc8e1d31bf3e406e23cd98cc4d8f38975b0d0d0a54b4db2dedbbe9dfa7fdb91"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-w20-fp-l1-assets-4482740",
+      "label": "xfer::Ledger::move_excess (Wave-20 fp-l1 reconstruction; lead l1/src/qtys)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71837504,
+      "end": 71837737,
+      "target_body_sha256": "c2566c12428f8bb7f46aed8f2d6425ed353aaebb47fb82a143786f0e0e8c8cd6",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1594,
+        "body_sha256": "1351dcb46b9c0aff633e1bfeb7899b579eedd1c9d92bb6ae3a7a501dd093285b"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (Wave-20 fp-l1)",
+      "evidence": "research/work-items/RE-004-node115-wave20-fp-l1-census/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/windows.json",
+        "pointer": [
+          "relocations",
+          7
+        ]
+      }
+    },
+    {
+      "id": "node115-w20-fp-l1-assets-4482830",
+      "label": "xfer::LedgerB::release_excess (Wave-20 fp-l1 reconstruction; lead l1/src/qtys)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71837744,
+      "end": 71838020,
+      "target_body_sha256": "4b2b30023332ebdf5b84f373d0b45133b438c934fbce4a2cb4db8df0eb1eef0b",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1827,
+        "body_sha256": "fea5e5ee0ef23e1b4393ea6beb55b1017bbbcd4ffc06dd9f6402baf184ede004"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (Wave-20 fp-l1)",
+      "evidence": "research/work-items/RE-004-node115-wave20-fp-l1-census/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wave20-fp-l1-census/windows.json",
+        "pointer": [
+          "relocations",
+          8
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-44a5f70",
+      "label": "assets struct serialize PerpAssetInfo (0x44a5f70)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71982960,
+      "end": 71983438,
+      "target_body_sha256": "01f7928807f19b9b19601fbd15b63fdf34c84d2168e8427c3f47300d68d81c79",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 62353,
+        "body_sha256": "c16a1a297657f8424005408bdf087ae4986e04c9658eb2107da2c77421243c77"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          106,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-46a6aa0",
+      "label": "assets qtys::scale_nonneg_i64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74082976,
+      "end": 74083146,
+      "target_body_sha256": "30eb97b6ea1dedd6bb468d3e74294e432c4f812c16257e0826b2c3ce32f24b08",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 24640,
+        "body_sha256": "fa0b3ab704f56ab814f3c8c4da869266be028a710dd8c196edab5df485a458ff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          105,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-246-tuple-struct-sidemap-46dd8f0",
+      "label": "serde Visitor::expecting (tuple struct SideMap) (0x46dd8f0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74307824,
+      "end": 74307849,
+      "target_body_sha256": "0ecf88fa483ed2ed4bc09116d0f39ef642ae25bde405a2f8a208bc73b5c72db3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137424,
+        "body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          967,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-252-tuple-struct-usdcntl-46dd970",
+      "label": "serde Visitor::expecting (tuple struct UsdcNtl) (0x46dd970)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74307952,
+      "end": 74307977,
+      "target_body_sha256": "2372fca728741a5ff12dfb39bb5a5c1f831a3f5dd08a299f45a23b95d8268233",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137874,
+        "body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          985,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-254-tuple-struct-usdcntli-46ddcf0",
+      "label": "serde Visitor::expecting (tuple struct UsdcNtli) (0x46ddcf0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74308848,
+      "end": 74308873,
+      "target_body_sha256": "2946678e7e3c12ca7607c02f9cbebff085d7229d5c692509657752e08c0034eb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 138024,
+        "body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          991,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-236-tuple-struct-ntl-46de1b0",
+      "label": "serde Visitor::expecting (tuple struct Ntl) (0x46de1b0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74310064,
+      "end": 74310089,
+      "target_body_sha256": "2355e218331765deb4c1b38e614989c36bf5bba430009554ca92a8eb58814cbb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136674,
+        "body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          937,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-237-tuple-struct-ntli-46de390",
+      "label": "serde Visitor::expecting (tuple struct Ntli) (0x46de390)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74310544,
+      "end": 74310569,
+      "target_body_sha256": "5ae93845e4b31f4f9dafd4449909d8c2f7cc6ac5399553eae49431b6dfd36d04",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136749,
+        "body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          940,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-46dfab0",
+      "label": "assets SpotMeta::pair_unique_quote_tokens (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 74316464,
+      "end": 74316678,
+      "target_body_sha256": "9df2ce489e1e111955c554114ceb8ec8af8031dd75d1e9da74627c5d788165bb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 3766,
+        "body_sha256": "7a33dd7a655c82162223bf5a31b636090332ae8c1184c779a767a4a6d3d5afba"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser5-assets-4d7a560",
+      "label": "assets struct serialize SpotQuoteTrackerRmp (0x4d7a560)",
+      "component": "assets",
+      "target": "node115",
+      "start": 81241440,
+      "end": 81241945,
+      "target_body_sha256": "df5e4cea106a1961d6e0cb1b5ac34db66cdff2d05a9dfa6a01c489b2a23d3dc0",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 17666,
+        "body_sha256": "755cca97d5bbb0241ac302adf8262c1fc71a60380902cf0002cb89341085eb97"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          27,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser5-assets-4d7a760",
+      "label": "assets struct serialize SpotQuoteTracker (0x4d7a760)",
+      "component": "assets",
+      "target": "node115",
+      "start": 81241952,
+      "end": 81242622,
+      "target_body_sha256": "6a78bbd4cf53c3874ed757f129e004e466db6dbf9356d9aa732b4bb6632f35f3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 18171,
+        "body_sha256": "ab3a9e45a0bbd4103fe2686c64b431be5dcdc818a4be7b81bf73cc6e0f6daf67"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          28,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-dbg-w1-assets-4d9b0a0",
+      "label": "assets <&Spot as Debug>::fmt (0x4d9b0a0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 81375392,
+      "end": 81375688,
+      "target_body_sha256": "10839f5d00b390eb59e4eac570152c6215e1d40de45fd813df84aa6f10da44a1",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 3121,
+        "body_sha256": "60e21e583fcce5bd47ff5693b2933428fb4fd42b43d32c2af5ca31e97d08db4f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+        "pointer": [
+          "windows",
+          541,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-236-tuple-struct-ntl-50d8d10",
+      "label": "serde Visitor::expecting (tuple struct Ntl) (0x50d8d10)",
+      "component": "assets",
+      "target": "node115",
+      "start": 84774160,
+      "end": 84774185,
+      "target_body_sha256": "52725445a0e32940ab06b086a64427330f46e3a796c4931c9c0759f742095ad6",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136699,
+        "body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          938,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-252-tuple-struct-usdcntl-50d8e70",
+      "label": "serde Visitor::expecting (tuple struct UsdcNtl) (0x50d8e70)",
+      "component": "assets",
+      "target": "node115",
+      "start": 84774512,
+      "end": 84774537,
+      "target_body_sha256": "adc5d53f158ab9e0d5779913cf9b52057b38e0fa4ae1aaefe6dd0e549d0d8fe1",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137899,
+        "body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          986,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-246-tuple-struct-sidemap-50d8e90",
+      "label": "serde Visitor::expecting (tuple struct SideMap) (0x50d8e90)",
+      "component": "assets",
+      "target": "node115",
+      "start": 84774544,
+      "end": 84774569,
+      "target_body_sha256": "43e30302509f8dfd19951245a3f629d0223610af76998a244a03f4bbc8db8143",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137449,
+        "body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          968,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-237-tuple-struct-ntli-50d8f30",
+      "label": "serde Visitor::expecting (tuple struct Ntli) (0x50d8f30)",
+      "component": "assets",
+      "target": "node115",
+      "start": 84774704,
+      "end": 84774729,
+      "target_body_sha256": "865ea37bad759a2fc229be3e659ceb94f51d43b92eeddbca3013b1b20ddd4762",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136774,
+        "body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          941,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-50e9be0",
+      "label": "assets PerpMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 84843488,
+      "end": 84843837,
+      "target_body_sha256": "669dfcbf79993b8b34f8297013ec5ae0592fa21c88cc0ad7d8f8f308720f43c4",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 31485,
+        "body_sha256": "c15f3b8d44315796ece4c7410886601ae4bade6af02b0614053c82ddd5ff0347"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          132,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-50e9d40",
+      "label": "assets SpotMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 84843840,
+      "end": 84844200,
+      "target_body_sha256": "f55ceae0bdc00afa9a486618d2a79f81e0ad7b5ca24febb501647dff4024ff11",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 31834,
+        "body_sha256": "091ddf44abd531b35a3562f9da85b30fa049ea32eb91f28fbb8feefc3197c808"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          133,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-537fa70",
+      "label": "assets struct serialize PerpAssetInfo (0x537fa70)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87554672,
+      "end": 87555150,
+      "target_body_sha256": "e02594c74510776a6b402d3af370a2c3bfe720192b17ac6984b19abb912d01e0",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 95020,
+        "body_sha256": "c16a1a297657f8424005408bdf087ae4986e04c9658eb2107da2c77421243c77"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          171,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-53a6d70",
+      "label": "assets struct serialize PerpAssetMeta (0x53a6d70)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87715184,
+      "end": 87715545,
+      "target_body_sha256": "9f2b9af3d74e9f57e2e5826a99fbf693926acd8adb1e3277303f2c14b1a1b406",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 37758,
+        "body_sha256": "c8e2cc426124900d04a73ab05cbe0004905c16d3ce2db35951b4599cdce6d88c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          57,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-53a76b0",
+      "label": "assets struct serialize PerpAssetMeta (0x53a76b0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87717552,
+      "end": 87717914,
+      "target_body_sha256": "964237151942f8b001456a6c7a76a44c3f503ce18d5ecb1802aee36269dcc791",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 38119,
+        "body_sha256": "23ff4446c7f81d17fb5d048d6a8f45571ba82ac411586704d9acc3954492d49f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          58,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w4-53d5490",
+      "label": "&Perp::fmt",
+      "component": "assets",
+      "target": "node115",
+      "start": 87905424,
+      "end": 87905720,
+      "target_body_sha256": "e8c30f9e5d98231f2d34407fc8218d0a4e1742b966c1a279601bc15d4ccf0cac",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 98018,
+        "body_sha256": "60e21e583fcce5bd47ff5693b2933428fb4fd42b43d32c2af5ca31e97d08db4f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-006-node115-stream-e1-thinlto-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json",
+        "pointer": [
+          "records",
+          405,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-54a70a0",
+      "label": "assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 88764576,
+      "end": 88764755,
+      "target_body_sha256": "a36ee1d32277a65b6f4a43b543fadaf8954fac169721abf560e1e63c1ab047eb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 5312,
+        "body_sha256": "bdd2606d3a1cd0bb5d304e8b362b1b7783bae7361d62b421c8d85527728cf3ca"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          22,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w9-assets-55c5f40",
+      "label": "assets SpotMeta::register_evm_contract (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89939776,
+      "end": 89940085,
+      "target_body_sha256": "a1781de9ae2d7118fb2b52b4ecbbeb4881c47cab047e33df409735e8b0aef1b9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 38516,
+        "body_sha256": "9806b7b26108619ce284a3d004ca2a2fbe207718d2df69bb0440ca85a12c52e3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+        "pointer": [
+          "records",
+          72,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w9-assets-55c6080",
+      "label": "assets SpotMeta::register_evm_contract (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89940096,
+      "end": 89940405,
+      "target_body_sha256": "9d8fca74f3e35167a9e227c92e90869e81c19fe3aa5be7522fd6235f67e115bd",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 38825,
+        "body_sha256": "9806b7b26108619ce284a3d004ca2a2fbe207718d2df69bb0440ca85a12c52e3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave9-consolidation/census.json",
+        "pointer": [
+          "records",
+          73,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-55cec80",
+      "label": "assets SpotMeta::set_deployer_trading_fee_share_a (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89975936,
+      "end": 89976135,
+      "target_body_sha256": "0fa8f480993f4accaf0ad59f471ac093bd8c240153671532dc4abfd036253d49",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 32783,
+        "body_sha256": "0ba4bca29f6ea91a45b846f597ce9aca15d2fe08a6c92526c4e9d90b2645751a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          136,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-55ced50",
+      "label": "assets SpotMeta::set_deployer_trading_fee_share_b (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89976144,
+      "end": 89976343,
+      "target_body_sha256": "07ce80449b283717fea37847ef34452f62be84700222d438c3caba9901609169",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 32982,
+        "body_sha256": "630bd807454162a35bc7fc93fb85e25a7ee5c54a3e275d6c8e1a1bbcf6c34e64"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          137,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-sub256-borrow-564c830",
+      "label": "l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)",
+      "component": "assets",
+      "target": "node115",
+      "start": 90490928,
+      "end": 90490977,
+      "target_body_sha256": "ddc8e1d31bf3e406e23cd98cc4d8f38975b0d0d0a54b4db2dedbbe9dfa7fdb91",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 297,
+        "body_sha256": "ddc8e1d31bf3e406e23cd98cc4d8f38975b0d0d0a54b4db2dedbbe9dfa7fdb91"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-247-tuple-struct-sz-57d1890",
+      "label": "serde Visitor::expecting (tuple struct Sz) (0x57d1890)",
+      "component": "assets",
+      "target": "node115",
+      "start": 92084368,
+      "end": 92084393,
+      "target_body_sha256": "530c2873ac4d7de4510a274a1b1423854d6eb712432bcfa66cd1da54163f0601",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137524,
+        "body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          971,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-255-tuple-struct-usdcpx-57d1a10",
+      "label": "serde Visitor::expecting (tuple struct UsdcPx) (0x57d1a10)",
+      "component": "assets",
+      "target": "node115",
+      "start": 92084752,
+      "end": 92084777,
+      "target_body_sha256": "0a3418e36b5b207729ba640d38f9a2614418789e0a43b1c1e12297750bb6fd04",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 138124,
+        "body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          995,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w3-exp-242-tuple-struct-px-57d1af0",
+      "label": "serde Visitor::expecting (tuple struct Px) (0x57d1af0)",
+      "component": "assets",
+      "target": "node115",
+      "start": 92084976,
+      "end": 92085001,
+      "target_body_sha256": "f2f346666d853db97a84fbd4cc89c6305b2a4c3752948645b27dadfa6f1ad378",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 137149,
+        "body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          956,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w5-assets-593d7e0",
+      "label": "assets SpotMeta::px_from_wire (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 93575136,
+      "end": 93575448,
+      "target_body_sha256": "d6721ab3a80a86e4444fbcfc6131b8be53d63898157f1e254f22bf38e17d06be",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 33789,
+        "body_sha256": "52120fcbcacafc7100f622aa00b7ec765711d94631a40978d7bf62c6bb022979"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": [
+          "records",
+          141,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-593d920",
+      "label": "assets PerpMeta::px_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 93575456,
+      "end": 93575728,
+      "target_body_sha256": "dbee0c3d93c0692153abda70a19da967b06dcfbec50f7131fe9693907cf696c8",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 7975,
+        "body_sha256": "1a0de0361e9f73b43f40df82c82524f93fb932bbe8e44a8cd1cd29df47d7a427"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          27,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-w7-assets-593da30",
+      "label": "assets SpotMeta::sz_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)",
+      "component": "assets",
+      "target": "node115",
+      "start": 93575728,
+      "end": 93575970,
+      "target_body_sha256": "6b9cf5fb68b6a31de53420601137dc7d057c7b06065107481615c40daf1d5461",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 8247,
+        "body_sha256": "21b61189339908b9abd47c629c9c674fa1966b8a75af8dbab264762560889c41"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches",
+      "evidence": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json",
+        "pointer": [
+          "records",
+          28,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-5a00e70",
+      "label": "qtys::apply_relative_diff_saturating (PerpMeta CGU; RE-004 i3908-b1 reconstruction)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94375536,
+      "end": 94375857,
+      "target_body_sha256": "ab105bb94dfda529287c03ebc17f15c8874f04098ca1986011b0bb2f272ac0f1",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 1672,
+        "body_sha256": "f755ae71bec13e514e92fac5c34dcce57239aece08edf64aa1dd456bbc0601fc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          6
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-b1-assets-5a00fc0",
+      "label": "qtys::apply_relative_diff_saturating (SpotMeta CGU; RE-004 i3908-b1 reconstruction)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94375872,
+      "end": 94376193,
+      "target_body_sha256": "97294e90fd7c29695e44386f63bb0783cdb55de8e0bdcf342dad94daf16d7818",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/bodies.bin",
+        "encoding": "binary",
+        "offset": 1672,
+        "body_sha256": "f755ae71bec13e514e92fac5c34dcce57239aece08edf64aa1dd456bbc0601fc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-spot-meta-and-px-diff)",
+      "evidence": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json",
+        "pointer": [
+          "relocations",
+          7
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser3-assets-5a26740",
+      "label": "assets struct serialize PerpMetaSnapshot (0x5a26740)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94529344,
+      "end": 94529724,
+      "target_body_sha256": "ceffce208d2fc2bad636ff5a869f4f2d666234aec565badcfb5033e40b9f5bb7",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 102316,
+        "body_sha256": "ebbaf6f3a8ffe389f10bbd9f00e337828c2b6b78a12efb649027a2c38be0bb2a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "pointer": [
+          "records",
+          184,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser4-assets-5a28080",
+      "label": "assets struct serialize SpotMeta (0x5a28080)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94535808,
+      "end": 94536564,
+      "target_body_sha256": "6908f2829bf099cce1c3ee4e88812732285c77ba8d3ca202ebdc1aa91e1f4a4b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 46351,
+        "body_sha256": "912437b6c4920256ee641f31ec70c85a6e0b4869a2423e81b3e464067dcff259"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 4 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/records.json",
+        "pointer": [
+          "records",
+          68,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-5a29b10",
+      "label": "assets struct serialize TokenDecimalsMeta (0x5a29b10)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94542608,
+      "end": 94542934,
+      "target_body_sha256": "d125843b9c5cef322b8895711de19675e4ffcdfcc466052af2acae29d0c4116b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 86710,
+        "body_sha256": "decd1f50039c5b97d0838df4b076e3558b25a84d9b9ca42a41a7293d27d5afa1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          187,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-ser2-assets-5a29c60",
+      "label": "assets struct serialize TokenDecimalsMeta (0x5a29c60)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94542944,
+      "end": 94543496,
+      "target_body_sha256": "83b82c64233ca9d320c3a665a33ac50e05a5455d829f3f1974bc7d1d6a98cdd3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 87036,
+        "body_sha256": "39f814b4b9ebe65303d985843f9b797d4b417584cec3fbf3b57b6626f7d65a29"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 2 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave2-census/records.json",
+        "pointer": [
+          "records",
+          188,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

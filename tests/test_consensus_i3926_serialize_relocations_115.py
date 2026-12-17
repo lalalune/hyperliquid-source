@@ -68,7 +68,8 @@ class ConsensusI3926SerializeRelocations115Tests(unittest.TestCase):
         delta["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = hashlib.sha256(comp_bytes).hexdigest()
         delta["evidence_sha256"][f"{PACKET_REL}/placed.bin"] = hashlib.sha256(placed_raw).hexdigest()
 
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         by_id = {w["id"]: w for w in delta["windows"]}

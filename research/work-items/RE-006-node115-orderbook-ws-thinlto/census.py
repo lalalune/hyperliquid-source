@@ -248,6 +248,15 @@ def verify(rebuild=False, doc=None, bodies=None, quiet=False):
     return len(ws), total, raw
 
 
+def shard_rows(reg):
+    return [w for x in reg.get('shards', []) for w in json.loads((ROOT / x).read_text(encoding='utf-8'))['windows']]
+
+
+def registry_rows():
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
+    return [w for w in reg['windows'] + shard_rows(reg) if w['target'] == 'node115']
+
+
 def register():
     path = ROOT / 'research/byte-windows.json'
     text = path.read_text(encoding='utf-8')
@@ -261,11 +270,16 @@ def register():
     if ascii_only is None:
         raise SystemExit('registry round trip differs; refusing to rewrite')
     doc = json.loads((HERE / 'windows.json').read_text())
-    reg['windows'] = [w for w in reg['windows'] if not w['id'].startswith(PREFIX)] + doc['windows']
+    reg['windows'] = [w for w in reg['windows'] if not w['id'].startswith(PREFIX)]
+    # Skip windows that a shard or another packet already covers.
+    held = reg['windows'] + shard_rows(reg)
+    rows = [w for w in doc['windows'] if not any(r['target'] == w['target'] and r['start'] < w['end']
+                                                 and w['start'] < r['end'] for r in held)]
+    reg['windows'] += rows
     for name in PINNED:
         reg['evidence_sha256'][f'{REL}/{name}'] = sha((HERE / name).read_bytes())
     path.write_text(dump(reg, ascii_only), encoding='utf-8')
-    print(f'registered {len(doc["windows"])} windows under {PREFIX}*')
+    print(f'registered {len(rows)} of {len(doc["windows"])} windows under {PREFIX}*')
 
 
 def main():

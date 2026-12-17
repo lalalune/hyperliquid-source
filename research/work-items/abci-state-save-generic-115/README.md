@@ -128,3 +128,27 @@ requested.
 
 Next question: reconstruct the normaliser/component iterator at 0x5CAB560 (it is called from all four bodies and
 carries the tag bytes 6..9 used above) together with its callee 0x5C8E790.
+
+## Correction (2026-12-17, RE-009 storage lane)
+
+The text above is kept as first published. Later byte evidence contradicts the role names it gave three
+stubbed callees of 0x15024A0; the flows, case counts, call orders and mutation verdicts above are unaffected,
+because every run stubs these callees and never depended on their names. `correction_check.py` re-derives the
+facts below from the pinned image (13 instructions, 4 data blobs and 4 exact FDEs, through the reader of
+[restore publication staging](../RE-009-node115-restore-publication-staging/README.md), whose `verify.py` holds
+the wider closure).
+
+- 0x1502DA0 is not a rename. After the metadata of the staged path (slot 0x64E0930 -> 0x5C9C810) it passes three
+  slices, `mv` (0x465A0C, length 2 at 0x1502E13), the staged path and the destination, to the command renderer
+  0x15B0450 (0x1502E49), and runs the result through slot 0x64E0A20 -> 0x1535FD0 (0x1502E91), which waits for
+  the shell child at 0x15362FA. None of 0x15024A0, 0x1502DA0 or 0x1502F90 calls a `rename`, `renameat`,
+  `renameat2`, `fsync`, `fdatasync`, `sync_file_range` or `syncfs` import; the restore-publication packet finds
+  none reachable from 0x15024A0 within its recorded bound. The `rename` labels and `rename_err` columns in
+  `calls.tsv`, `cases.tsv` and `tools/abci_state_save_generic_115.py` name this external-`mv` helper.
+- 0x1502F90 does not join a temporary sibling. It formats `{base}/tmp/{relative}` (0x440E47, `tmp` at 0x465A0E)
+  with base = global 0x64F06C0 + 0x18 (slot 0x64E0918, 0x1502FCF/0x1502FE2) and relative =
+  `fu_write_string_to_file_tmp/{name}` (0x44B7F0), and falls back to `/tmp/{primary}` (0x438859) only when the
+  primary's parent cannot be prepared. The staged file lives below the configured base, not beside the
+  destination, and the `tmpname` callee 0x1501360 supplies a generated name, not a sibling name.
+- "Atomic writer" therefore means at most what the external `mv` provides (a rename within one filesystem, copy
+  and unlink across filesystems). The node does not sync the staged file or either directory.

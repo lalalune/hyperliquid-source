@@ -40,6 +40,11 @@ The verifier builds the locked bridge crate offline in two fresh directories
 and emits the probe object with the flags in [records.json](records.json).
 It compares the entire .text.withdraw section and checks every target
 displacement against the observed VAs separately from the byte mask.
+Relocation symbol names are recorded with their build hashes masked
+(`17h<hash>E`, `.Lanon.<hash>.`). Those hashes follow the absolute
+checkout path through cargo's crate metadata: the same sources at two
+paths gave `insert` hashes 836d46cdc0ff165b and 4c4d46ad381dabc1, while
+body.bin, offsets, types, addends and destinations stayed identical.
 
 ```sh
 p=research/work-items/RE-011-node115-bridge-identity-batch-1

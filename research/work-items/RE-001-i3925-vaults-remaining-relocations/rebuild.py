@@ -48,6 +48,7 @@ REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
+import vaults_registry_i3925 as vreg
 from elf_index import sections  # noqa: E402
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -55,6 +56,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 TARGET_SIZE = 105_896_032
 PACKET_REL = "research/work-items/RE-001-i3925-vaults-remaining-relocations"
 LATER_PACKET_EVIDENCE = "research/work-items/RE-001-i3925-sub-account-lookup-relocations/comparison.json"
+DEBUG_LITERALS_EVIDENCE = "research/work-items/RE-001-i3925-vaults-debug-literals/comparison.json"
 
 # Exact 20 remaining pre-Batch-2 masked vaults windows on main (after Batch 1 `3b1c4fc0b`).
 TARGET_WINDOW_IDS = [
@@ -607,7 +609,7 @@ def run_placement(root: Path, reg_path: Path):
     blob, secs, rela_rel, glob_dat = parse_target_elf(root)
     text = secs[".text"]
     tva, toff = text["address"], text["offset"]
-    reg = load_json_retry(reg_path)
+    reg = vreg.load(reg_path)
 
     # Check if already integrated; if so, pull prior_candidate from previous.json or registry
     prev_path = PACKET_DIR / "previous.json"
@@ -615,7 +617,7 @@ def run_placement(root: Path, reg_path: Path):
     target_ws = []
     for wid in TARGET_WINDOW_IDS:
         w = by_id[wid]
-        while w.get("evidence") in (f"{PACKET_REL}/comparison.json", LATER_PACKET_EVIDENCE) and w.get("prior_candidate"):
+        while w.get("evidence") in (f"{PACKET_REL}/comparison.json", LATER_PACKET_EVIDENCE, DEBUG_LITERALS_EVIDENCE) and w.get("prior_candidate"):
             w = copy.deepcopy(w["prior_candidate"])
         target_ws.append(copy.deepcopy(w))
 
@@ -828,22 +830,17 @@ def main() -> None:
 
     if args.apply:
         reg_path = REPO_ROOT / "research/byte-windows.json"
-        reg = load_json_retry(reg_path)
-        by_id = {w["id"]: i for i, w in enumerate(reg["windows"])}
-        applied = 0
-        for w in delta["windows"]:
-            cur = reg["windows"][by_id[w["id"]]]
-            if cur.get("evidence") == LATER_PACKET_EVIDENCE:
-                continue
-            reg["windows"][by_id[w["id"]]] = w
-            applied += 1
-        reg.setdefault("evidence_sha256", {}).update(delta["evidence_sha256"])
-        reg_path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+        reg = vreg.load(reg_path)
+        by_id = {w["id"]: w for w in reg["windows"]}
+        new = [w for w in delta["windows"]
+               if by_id[w["id"]].get("evidence") not in (LATER_PACKET_EVIDENCE, DEBUG_LITERALS_EVIDENCE)]
+        vreg.replace_windows(new, delta["evidence_sha256"])
+        applied = len(new)
         print(f"applied {applied} windows")
 
     st_msg = ""
     if args.stage_check:
-        reg = load_json_retry(REPO_ROOT / "research/byte-windows.json")
+        reg = vreg.load(REPO_ROOT / "research/byte-windows.json")
         comps = load_json_retry(REPO_ROOT / "research/components.json")["components"]
         by_id = {w["id"]: i for i, w in enumerate(reg["windows"])}
         for w in delta["windows"]:

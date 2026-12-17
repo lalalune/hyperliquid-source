@@ -26,3 +26,7 @@ Variant key: A inline floor in slice, B prefix test first, C named format args, 
 Prefix-slice variants (2026-12-16, work/cb/v2.py, same build): &s[0..a] and &s.as_str()[..a] identical to ctrl
 (11 differing instructions incl. relocations); s.get(..a).unwrap() len 379; get_unchecked len 353; manual
 decrementing floor loop len 438. Embedded rustc commit in #115 is 59807616e (1.95.0), matching the toolchain.
+Order variants (same build): suffix slice bound first len 373; b computed before a len 372; loop-break suffix
+search and a separate prefix binding identical to ctrl. Observation: the two slice-panic Locations are
+liner.rs 269:33 and 269:50, 17 columns apart; the committed source's two slices are 9 apart, so the original
+slice expressions are longer than s[..a] (names or form unknown; names alone do not change codegen).

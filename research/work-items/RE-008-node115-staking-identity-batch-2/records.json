@@ -1,0 +1,648 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pie"
+ ],
+ "rustc": "1.95.0",
+ "crates": {
+  "equivalent": {
+   "version": "1.0.2",
+   "src_sha256": "76f75e44de3fb01f3590a86d53d98ec92d68f7e44785418570ee496d81c5c0dc"
+  },
+  "hashbrown": {
+   "version": "0.15.4",
+   "src_sha256": "41fe4bde3395a10884618412844d01a04b128eb081650952e63c677f1659f4e4"
+  },
+  "indexmap": {
+   "version": "2.10.0",
+   "src_sha256": "039ed3c0595049216799634a9f122707806b718fed45fe7ab88463f51f34293d"
+  }
+ },
+ "jump_tables": {
+  "admit_narrow": [
+   78,
+   202,
+   140,
+   228
+  ],
+  "admit_wide": [
+   78,
+   202,
+   140,
+   228
+  ]
+ },
+ "records": [
+  {
+   "name": "admit_narrow",
+   "start": 81332160,
+   "end": 81332643,
+   "source_offset": 0,
+   "source_body_sha256": "a551c6812a883c41d834ff753788f559a450e291ec41b4fe5721d5c154289331",
+   "target_body_sha256": "518002ccc949491cb89791053f99f56196b8560f327da6ac35765b5f6cb6e09d",
+   "relocations": [
+    {
+     "offset": 42,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 65,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 458,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 474,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 42,
+     "target": "0x64e7860",
+     "role": "signer class getter"
+    },
+    {
+     "offset": 65,
+     "target": "0x914e98",
+     "role": "class jump table"
+    },
+    {
+     "offset": 92,
+     "target": "0x64e4e38",
+     "role": "active validator lookup"
+    },
+    {
+     "offset": 131,
+     "target": "0x64dfff8",
+     "role": "chain 3 set"
+    },
+    {
+     "offset": 152,
+     "target": "0x55fedb0",
+     "role": "known-user stage"
+    },
+    {
+     "offset": 324,
+     "target": "0x64e0000",
+     "role": "other chains' set"
+    },
+    {
+     "offset": 369,
+     "target": "0x64dfff8",
+     "role": "chain 3 set height"
+    },
+    {
+     "offset": 378,
+     "target": "0x64e0000",
+     "role": "other chains' set height"
+    },
+    {
+     "offset": 395,
+     "target": "0x149e4b0",
+     "role": "B-tree search (contract)"
+    },
+    {
+     "offset": 451,
+     "target": "0x64a7f68",
+     "role": "initialiser closure vtable"
+    },
+    {
+     "offset": 458,
+     "target": "0x64a7f90",
+     "role": "Once::call_once_force source location"
+    },
+    {
+     "offset": 474,
+     "target": "0x64df9f0",
+     "role": "std Once::call"
+    }
+   ],
+   "comparison": {
+    "bytes": 483,
+    "raw_equal_bytes": 436,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 435,
+    "equal_non_relocation_bytes": 435,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     65,
+     66,
+     67,
+     68,
+     92,
+     93,
+     94,
+     95,
+     131,
+     132,
+     133,
+     134,
+     152,
+     153,
+     154,
+     324,
+     325,
+     326,
+     327,
+     369,
+     370,
+     371,
+     372,
+     378,
+     379,
+     380,
+     381,
+     395,
+     396,
+     397,
+     398,
+     451,
+     452,
+     453,
+     454,
+     458,
+     459,
+     460,
+     461,
+     474,
+     475,
+     476,
+     477
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "admit_wide",
+   "start": 81332656,
+   "end": 81333139,
+   "source_offset": 483,
+   "source_body_sha256": "ea30103ac9f4fbdc7e8b3b43809f647f4447b2ff54dbb3cc7dbcf514d5544dfd",
+   "target_body_sha256": "05ab86ebda42720c9b3f6c6d0f1a4bc7a4560de85c708a2725100f303e144317",
+   "relocations": [
+    {
+     "offset": 42,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 65,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 458,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 474,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 42,
+     "target": "0x64e7860",
+     "role": "signer class getter"
+    },
+    {
+     "offset": 65,
+     "target": "0x914ea8",
+     "role": "class jump table"
+    },
+    {
+     "offset": 92,
+     "target": "0x64e4e38",
+     "role": "active validator lookup"
+    },
+    {
+     "offset": 131,
+     "target": "0x64dfff8",
+     "role": "chain 3 set"
+    },
+    {
+     "offset": 152,
+     "target": "0x55feb90",
+     "role": "known-user stage"
+    },
+    {
+     "offset": 324,
+     "target": "0x64e0000",
+     "role": "other chains' set"
+    },
+    {
+     "offset": 369,
+     "target": "0x64dfff8",
+     "role": "chain 3 set height"
+    },
+    {
+     "offset": 378,
+     "target": "0x64e0000",
+     "role": "other chains' set height"
+    },
+    {
+     "offset": 395,
+     "target": "0x149e4b0",
+     "role": "B-tree search (contract)"
+    },
+    {
+     "offset": 451,
+     "target": "0x64a7f68",
+     "role": "initialiser closure vtable"
+    },
+    {
+     "offset": 458,
+     "target": "0x64a7f90",
+     "role": "Once::call_once_force source location"
+    },
+    {
+     "offset": 474,
+     "target": "0x64df9f0",
+     "role": "std Once::call"
+    }
+   ],
+   "comparison": {
+    "bytes": 483,
+    "raw_equal_bytes": 436,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 435,
+    "equal_non_relocation_bytes": 435,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     65,
+     66,
+     67,
+     68,
+     92,
+     93,
+     94,
+     95,
+     131,
+     132,
+     133,
+     134,
+     152,
+     153,
+     154,
+     324,
+     325,
+     326,
+     327,
+     369,
+     370,
+     371,
+     372,
+     378,
+     379,
+     380,
+     381,
+     395,
+     396,
+     397,
+     398,
+     451,
+     452,
+     453,
+     454,
+     458,
+     459,
+     460,
+     461,
+     474,
+     475,
+     476,
+     477
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "known_user_narrow",
+   "start": 90172848,
+   "end": 90173380,
+   "source_offset": 966,
+   "source_body_sha256": "cd409c67d4b41201dcc2ef7af12bd3ea0a430c6a0f8993670d9495edfa221f9f",
+   "target_body_sha256": "16ed83a7fbf1b507810637b7996356f612e1ada19a18d2571f128933ed5182ef",
+   "relocations": [
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 415,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 53,
+     "target": "0x4716b00",
+     "role": "IndexMap::get, agents"
+    },
+    {
+     "offset": 148,
+     "target": "0x4717440",
+     "role": "IndexMap::hash, row members"
+    },
+    {
+     "offset": 192,
+     "target": "0x3ee6740",
+     "role": "RawTable::find, row members"
+    },
+    {
+     "offset": 367,
+     "target": "0x4717440",
+     "role": "IndexMap::hash, second map"
+    },
+    {
+     "offset": 415,
+     "target": "0x3ee69c0",
+     "role": "RawTable::find, second map"
+    }
+   ],
+   "comparison": {
+    "bytes": 532,
+    "raw_equal_bytes": 512,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 512,
+    "equal_non_relocation_bytes": 512,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     53,
+     54,
+     55,
+     56,
+     148,
+     149,
+     150,
+     151,
+     192,
+     193,
+     194,
+     195,
+     367,
+     368,
+     369,
+     370,
+     415,
+     416,
+     417,
+     418
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "known_user_wide",
+   "start": 90172304,
+   "end": 90172836,
+   "source_offset": 1498,
+   "source_body_sha256": "853664f896b6b202c00dae9cc119f92482b7690cca1070851caa8fec5b688427",
+   "target_body_sha256": "ece16b18e47ccceda152048479739fc3891cc091823188bc3f5e88369d1d35fd",
+   "relocations": [
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 415,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 53,
+     "target": "0x4716b00",
+     "role": "IndexMap::get, agents"
+    },
+    {
+     "offset": 148,
+     "target": "0x4717440",
+     "role": "IndexMap::hash, row members"
+    },
+    {
+     "offset": 192,
+     "target": "0x3ee6740",
+     "role": "RawTable::find, row members"
+    },
+    {
+     "offset": 367,
+     "target": "0x4717440",
+     "role": "IndexMap::hash, second map"
+    },
+    {
+     "offset": 415,
+     "target": "0x3ee69c0",
+     "role": "RawTable::find, second map"
+    }
+   ],
+   "comparison": {
+    "bytes": 532,
+    "raw_equal_bytes": 512,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 512,
+    "equal_non_relocation_bytes": 512,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     53,
+     54,
+     55,
+     56,
+     148,
+     149,
+     150,
+     151,
+     192,
+     193,
+     194,
+     195,
+     367,
+     368,
+     369,
+     370,
+     415,
+     416,
+     417,
+     418
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

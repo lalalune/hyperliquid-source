@@ -1,0 +1,289 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "94a216950d02af15a985fd3deb3648e1aba961beda65cec79aec1d38e5f63c85",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--crate-type=lib",
+    "-O",
+    "--emit=obj",
+    "batch_lookup.rs",
+    "-o",
+    "lookup.o"
+  ],
+  "object_sha256": "3b20059f2ed9b5f59f56247e14670655644357b82b83b320ab6165fd68aad7c5",
+  "records": [
+    {
+      "start": 48363328,
+      "end": 48363941,
+      "source_section": ".text._ZN12batch_lookup10BatchStore6lookup17hf3de5df7f103d358E",
+      "source_body_sha256": "bf3d8e46e9d3c1f6c48b7113dc2750fafa5ecc983f7dd821079630f999595cbf",
+      "target_body_sha256": "85596d1536d4ecd744b511eb7cce18f746aca217fc61b7ac068e9920b05dccd7",
+      "prediction_sha256": "85596d1536d4ecd744b511eb7cce18f746aca217fc61b7ac068e9920b05dccd7",
+      "comparison": {
+        "bytes": 613,
+        "raw_equal_bytes": 597,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 597,
+        "equal_non_relocation_bytes": 597,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          77,
+          78,
+          79,
+          80,
+          248,
+          249,
+          250,
+          251,
+          371,
+          372,
+          373,
+          374,
+          527,
+          528,
+          529,
+          530
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 77,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 248,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 371,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 527,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "sites": [
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": ".text._ZN12batch_lookup6search17h276af15e86b8ab40E",
+          "destination": 38569936
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": ".text._ZN12batch_lookup6search17hd045e3686fe95bf7E",
+          "destination": 38555536
+        }
+      ],
+      "source_offset": 0
+    }
+  ],
+  "search_controls": [
+    {
+      "start": 38569936,
+      "end": 38570391,
+      "source_section": ".text._ZN12batch_lookup6search17h276af15e86b8ab40E",
+      "source_body_sha256": "ee9076fafca60d9557e38823287108851ee2eb60f8e5846199a35de042588819",
+      "target_body_sha256": "ee8001589d7903ee354c84921f47161d8f3f4d4fd4871e4f4dbbc85a6dc8e8e7",
+      "prediction_sha256": "ee8001589d7903ee354c84921f47161d8f3f4d4fd4871e4f4dbbc85a6dc8e8e7",
+      "comparison": {
+        "bytes": 455,
+        "raw_equal_bytes": 435,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 435,
+        "equal_non_relocation_bytes": 435,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          68,
+          69,
+          70,
+          71,
+          224,
+          225,
+          226,
+          227,
+          266,
+          267,
+          268,
+          269,
+          365,
+          366,
+          367,
+          368,
+          408,
+          409,
+          410,
+          411
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 68,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 224,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 266,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 365,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 408,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "sites": [
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        }
+      ]
+    },
+    {
+      "start": 38555536,
+      "end": 38555991,
+      "source_section": ".text._ZN12batch_lookup6search17hd045e3686fe95bf7E",
+      "source_body_sha256": "1ba7878ccdb52683f38ccff183a9131ab16964ff00d6214404b2e9aa468ed27c",
+      "target_body_sha256": "6bbfa0e2ab2c6802de897dce04d1ccb3d944c46ebd976221553c6bd93fcc9458",
+      "prediction_sha256": "6bbfa0e2ab2c6802de897dce04d1ccb3d944c46ebd976221553c6bd93fcc9458",
+      "comparison": {
+        "bytes": 455,
+        "raw_equal_bytes": 435,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 435,
+        "equal_non_relocation_bytes": 435,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          68,
+          69,
+          70,
+          71,
+          224,
+          225,
+          226,
+          227,
+          266,
+          267,
+          268,
+          269,
+          365,
+          366,
+          367,
+          368,
+          408,
+          409,
+          410,
+          411
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 68,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 224,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 266,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 365,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 408,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "sites": [
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        },
+        {
+          "symbol": "memcmp",
+          "destination": 105773904
+        }
+      ]
+    }
+  ]
+}

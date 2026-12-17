@@ -339,6 +339,7 @@ pub use l1::{Aqav2Role, BorrowLendOperation, L1Action};
 
 pub mod nested;
 pub mod orders;
+pub mod outcome;
 
 mod signed;
 pub use signed::{SignedAction, SignedActionError};

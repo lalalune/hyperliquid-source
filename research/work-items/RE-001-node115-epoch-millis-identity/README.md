@@ -55,7 +55,14 @@ Inferences:
 
 Registration: 0x1567990 is already registered as
 node115-fp-foundation-time-unix-millis by RE-001-node115-foundation-utc-time;
-this replay rechecks it but registers only 0x3d4f3e0 and 0x469b7e0, 385 bytes.
+this replay rechecks it. The two new windows, 0x3d4f3e0..0x3d4f488 and
+0x469b7e0..0x469b8b9 (385 bytes), are registered in
+research/byte-windows/fp-foundation.json as node115-fp-foundation-epoch-millis-3d4f3e0
+and node115-fp-foundation-epoch-millis-469b7e0 (source offsets 0 and 168 into
+bodies.bin), with evidence_sha256 pins for bodies.bin and windows.json in
+research/byte-windows.json. offline.log is the replay output on the committed
+tree; Rust symbol hashes change with unrelated edits to src/node115-base, the
+body bytes and digests do not.
 
 Unknowns and limits: these are FDE-bounded leaf bodies only. Callers, the
 original crate and module paths, the GOT/relocation records and their build

@@ -157,3 +157,8 @@ metadata failure, version equality, rollback, retry at one nanosecond
 past the deadline, zero as a valid loaded multiplier and the first
 charge after reset. The next question is how the target's diagnostic
 wrapper and lazy global affect the remaining reload and charge bodies.
+
+## Later source change
+
+The reload check now passes its sample to the gate [by value](../RE-012-node115-utc-cadence-order/README.md).
+The [replay](replay.py) prints the same report for both versions of the source.

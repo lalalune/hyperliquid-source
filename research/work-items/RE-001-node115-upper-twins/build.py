@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Assemble the upper-half masked-twin packet from a pinned twin list.
 
-Input: twins.json ([twin_start, length, sibling_window_id, component,
-attribution_basis] rows) and edges.json (code/data references per twin).
-Every source body is copied byte-for-byte from the sibling window's registered,
-digest-pinned source excerpt; every relocation row is the sibling's own
-recorded source-object relocation row. Nothing is rebuilt or invented.
+Input: twins.json (twin start/length, the sibling window id and start, the
+sibling's registered source excerpt and relocation reference as pinned when
+this packet was registered, dependency, component and attribution basis) and
+edges.json (code/data references per twin). Every source body is copied
+byte-for-byte from the sibling's digest-pinned source excerpt; every relocation
+row is the sibling's own recorded source-object relocation row. Nothing is
+rebuilt or invented, and the live registry is not consulted.
 """
 import hashlib, json, struct, sys
 from pathlib import Path
@@ -65,20 +67,19 @@ def site_values(start, body, relocs):
 
 
 def main():
-    reg = dict((w["id"], w) for w in json.loads((ROOT / "research/byte-windows.json").read_text())["windows"])
     rows = json.loads((HERE / "twins.json").read_text())
     edges = json.loads((HERE / "edges.json").read_text())
     blob = bytearray(); at = dict(); recs = []
-    for start, length, sid, comp, basis in rows:
-        w = reg[sid]
-        assert w["end"] - w["start"] == length and "comparison_mode" not in w
-        S = sib_source(w["source"], length); R = sib_relocs(w.get("relocations"))
+    for row in rows:
+        start, length, sid = row["start"], row["length"], row["sibling"]
+        sstart, comp, basis = row["sibling_start"], row["component"], row["attribution_basis"]
+        S = sib_source(row["sibling_source"], length); R = sib_relocs(row["sibling_relocations"])
         if sid not in at:
             at[sid] = len(blob); blob += S
         T = text(start, start + length)
         c = compare(S, T, R)
         assert c["relocation_qualified"], hex(start)
-        sv = site_values(w["start"], text(w["start"], w["end"]), R)
+        sv = site_values(sstart, text(sstart, sstart + length), R)
         tv = site_values(start, T, R)
         e = edges[str(start)]
         assert e["code"] or e["data"], hex(start)
@@ -86,10 +87,9 @@ def main():
             assert edge_ok(site, kind, start), (hex(site), hex(start))
         for slot in e["data"]:
             assert struct.unpack_from("<Q", BIN, slot - DATA_DELTA)[0] in (0, start)
-        rec = dict(start=start, end=start + length, sibling=sid, sibling_start=w["start"],
-                   sibling_source=dict((k, w["source"][k]) for k in ("path", "encoding", "offset", "length", "body_sha256") if k in w["source"]),
-                   sibling_relocations=w.get("relocations"),
-                   component=comp, dependency=w.get("dependency"), attribution_basis=basis,
+        rec = dict(start=start, end=start + length, sibling=sid, sibling_start=sstart,
+                   sibling_source=row["sibling_source"], sibling_relocations=row["sibling_relocations"],
+                   component=comp, dependency=row["dependency"], attribution_basis=basis,
                    source_offset=at[sid], source_length=length, source_body_sha256=sha(S),
                    target_body_sha256=sha(T), relocations=R,
                    site_values=[[o, a, b] for (o, a), (_, b) in zip(sv, tv)],

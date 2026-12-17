@@ -1,0 +1,15 @@
+[package]
+name = "node115_collector_rayon"
+version = "0.0.0"
+edition = "2021"
+[lib]
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+[dependencies]
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

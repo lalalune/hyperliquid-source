@@ -17,9 +17,19 @@ pub(crate) fn maybe_block_in_place<R>(f: impl FnOnce() -> R, blocking: bool) -> 
     }
 }
 
+// At 0x58619e0 the closure captures the address of the reference slot.
+// Keep this boundary local to the writer so typed reads can inline it.
+#[inline(never)]
+fn encode_in_place<E: Encode>(
+    value: &&E,
+    blocking: bool,
+) -> Result<Vec<u8>, bincode_fork::EncodeError> {
+    maybe_block_in_place(|| encode_to_vec_sized(value, standard()), blocking)
+}
+
 fn encode<E: Encode>(value: &E, blocking: bool, _description: &str) -> Vec<u8> {
     let start = Instant::now();
-    let result = maybe_block_in_place(|| encode_to_vec_sized(value, standard()), blocking);
+    let result = encode_in_place(&value, blocking);
     let _elapsed = start.elapsed();
     if blocking {
         let _ = node115_base::build_mode::cached_arguments();
@@ -28,7 +38,13 @@ fn encode<E: Encode>(value: &E, blocking: bool, _description: &str) -> Vec<u8> {
     // copying the error out of the local Result slot.
     match result {
         Ok(bytes) => bytes,
-        Err(_) => Vec::new(),
+        Err(error) => {
+            // The direct rejection path indexes an eight-entry cleanup table.
+            if !blocking {
+                debug_assert!(error.tag() < 8);
+            }
+            Vec::new()
+        }
     }
 }
 

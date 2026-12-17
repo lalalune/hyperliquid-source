@@ -167,7 +167,7 @@ def build(compiled):
     data = (ROOT / BASE.TARGET).read_bytes()
     require(sha(data) == BASE.TARGET_SHA, 'Target SHA-256 mismatch')
     elf = Elf(data)
-    labels = {w['start']: w['label'] for w in json.loads((ROOT / REGISTRY).read_bytes())['windows']}
+    labels = {w['start']: w['label'] for w in BASE.load_registry(ROOT)['windows']}
     windows = {key: masked_matches(elf, compiled[key]) for key in FUNCTIONS}
     require(all(windows.values()), 'A function has no match')
     operands = check_operands(elf, labels, windows, compiled)

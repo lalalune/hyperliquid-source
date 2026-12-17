@@ -1,0 +1,29 @@
+$ cargo test --test market_restart --test orderbook_and_spot_api   # new tests on the base sources
+test each_market_change_moves_the_root_and_undoing_it_moves_it_back ... FAILED
+test altered_markets_are_refused ... ok
+test a_restarted_node_trades_like_one_that_kept_running ... FAILED
+thread 'each_market_change_moves_the_root_and_undoing_it_moves_it_back' panicked at tests/market_restart.rs:169:5:
+thread 'a_restarted_node_trades_like_one_that_kept_running' panicked at tests/market_restart.rs:147:5:
+  left: (None, None)
+ right: (Some(Px(995)), Some(Px(1010)))
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test market_restart`
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... FAILED
+thread 'orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards' panicked at tests/orderbook_and_spot_api.rs:200:9:
+order lost on restart: {"activeTriggers":1,"activeTwaps":0,"height":0,"orders":[],"type":"openOrders","user":"0x1111111111111111111111111111111111111111"}
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test orderbook_and_spot_api`
+error: 2 targets failed:
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # with the change
+passed 112 failed 0
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test every_ledger_change_moves_the_root ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test account_state_continues_after_a_restart ... ok
+test altered_missing_or_foreign_ledgers_are_refused ... ok
+test each_market_change_moves_the_root_and_undoing_it_moves_it_back ... ok
+test a_restarted_node_trades_like_one_that_kept_running ... ok
+test altered_markets_are_refused ... ok
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... ok

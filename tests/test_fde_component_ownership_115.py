@@ -10,6 +10,10 @@ SPEC = importlib.util.spec_from_file_location('fde_component_ownership_115', PAC
 ownership = importlib.util.module_from_spec(SPEC)
 sys.modules['fde_component_ownership_115'] = ownership
 SPEC.loader.exec_module(ownership)
+sys.modules['ownership'] = ownership  # share one decoded graph with compare_census
+CSPEC = importlib.util.spec_from_file_location('compare_census_115', PACKET / 'compare_census.py')
+compare_census = importlib.util.module_from_spec(CSPEC)
+CSPEC.loader.exec_module(compare_census)
 
 
 class FdeComponentOwnership115(unittest.TestCase):
@@ -38,6 +42,26 @@ class FdeComponentOwnership115(unittest.TestCase):
                              ('src/node115-quantity-source', '0x446bdd0')):
             self.assertIn(crate, assets['implementation_paths'])
             self.assertEqual(tuple(self.graph['label'][start]), ('anchored', 'assets'))
+
+    def test_caller_rule_is_weaker_than_the_location_rule(self):
+        recorded = json.loads((PACKET / 'census-comparison.json').read_text())
+        live = compare_census.compare()
+        self.assertLessEqual(live['mapped_differently'].items(), recorded['mapped_differently'].items())
+
+        def precision(rule):
+            row = live['hold_out'][rule]
+            return row['correct'] / sum(row.values())
+        self.assertGreater(precision('location: one component'), 0.8)
+        self.assertLess(precision('callers: one component'), 0.5)
+
+    def test_caller_rule_propagates_only_from_complete_agreeing_callers(self):
+        # 1 and 2 are seeds; 3 is called by 1, 4 by both, 5 by 1 and unknown 9.
+        incoming = {3: {1}, 4: {1, 2}, 5: {1, 9}}
+        outgoing = compare_census.collections.defaultdict(set, {1: {3, 4, 5}, 2: {4}, 9: {5}})
+        label = compare_census.predict({1: 'risk', 2: 'fees'}, {}, {}, incoming, outgoing)
+        self.assertEqual(label[3], ('callers', {'risk'}))
+        self.assertNotIn(4, label)
+        self.assertNotIn(5, label)
 
 
 if __name__ == '__main__':

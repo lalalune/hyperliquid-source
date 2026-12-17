@@ -44,6 +44,8 @@ FUNCTIONS = {
     "ensure_dirs_error": (0x1500B90, 0x1500C03),
     "evm_slow_hub": (0x16929B0, 0x1692AAE),
     "fs_write": (0x5CA5110, 0x5CA53A1),
+    "runner": (0x1535FD0, 0x153661E),
+    "wait": (0x5C94A80, 0x5C94BB0),
 }
 
 TEXT = "text"
@@ -87,6 +89,7 @@ FACTS = {
     0x1505B04: (TEXT, "mov dword ptr [rsp + 0x48], 0x1ff"),
     0x1505B0C: (TEXT, "mov byte ptr [rsp + 0x4c], 1"),
     0x1505B1C: ("slot", 0x64E0940, 0x5C8F4C0),
+    0x1505B25: (TEXT, "jne 0x1505b5a"),
     0x1505B27: (TEXT, "mov edi, 1"),
     0x1505B2C: (TEXT, "xor esi, esi"),
     0x1505B37: ("slot", 0x64E09E8, 0x15024A0),
@@ -160,8 +163,20 @@ FACTS = {
     0x1502FE2: (TEXT, "add r14, 0x18"),
     0x1503022: ("lea", "rsi", 0x440E47),
     0x1503033: ("slot", 0x64DF6E8, 0x141E3A0),
+    0x15030B8: (TEXT, "cmp dword ptr [rsp + 8], 1"),
+    0x15030E7: (TEXT, "mov dword ptr [rsp + 0x70], 0x1ff"),
+    0x15030EF: (TEXT, "mov byte ptr [rsp + 0x74], 1"),
     0x150312D: ("lea", "rsi", 0x438859),
     0x1503143: ("slot", 0x64DF6E8, 0x141E3A0),
+    0x15031BB: (TEXT, "cmp dword ptr [rsp + 8], 1"),
+    0x15031E6: (TEXT, "mov dword ptr [rsp + 0x70], 0x1ff"),
+    0x15031EE: (TEXT, "mov byte ptr [rsp + 0x74], 1"),
+    # Both preparations failed: drop the second error and the fallback,
+    # then the first error, and return the primary.
+    0x1503211: ("call", 0x1500B90),
+    0x150321C: (TEXT, "call qword ptr [rcx]"),
+    0x1503239: (TEXT, "call qword ptr [rax]"),
+    0x150323B: (TEXT, "mov rax, qword ptr [rsp + 0x60]"),
     0x16929BE: ("load", "r14", 0x64E0918, 0x64F06C0),
     0x16929D1: (TEXT, "add r14, 0x18"),
     0x16929E6: ("lea", "rsi", 0x44D722),
@@ -178,6 +193,12 @@ FACTS = {
     0x5CA514B: (TEXT, "mov byte ptr [rbp - 0x2f], 1"),
     0x5CA514F: (TEXT, "mov byte ptr [rbp - 0x2c], 1"),
     0x5CA5153: (TEXT, "mov byte ptr [rbp - 0x2d], 1"),
+    # Runner 0x1535fd0: wait, then a nonzero status selects the failure text.
+    0x15362FA: ("call", 0x5C94A80),
+    0x15363B6: (TEXT, "mov ebx, dword ptr [rsp + 0x24]"),
+    0x1536403: (TEXT, "test ebx, ebx"),
+    0x1536405: (TEXT, "jne 0x15364f5"),
+    0x1536511: ("lea", "rdi", 0x4345C9),
 }
 
 DATA = {
@@ -195,6 +216,7 @@ DATA = {
     0x44D722: b"\xc0\x11/hyperliquid_data\x00",
     0x43DDE9: b"\xc0\x10/evm_db_hub_slow\x00",
     0x648B888: struct.pack("<Q", 20),
+    0x4345C9: b"\x1fShell::wait_inner failed, cmd: \xc0\x00",
 }
 
 # Templates rendered with symbolic arguments (compact records: 0xc0 is the
@@ -209,6 +231,7 @@ TEMPLATES = {
     0x43AA84: ["{home}", "cp_checkpoint_height"],
     0x44D722: ["{base}"],
     0x43DDE9: ["{base}/hyperliquid_data"],
+    0x4345C9: ["{cmd}"],
 }
 
 SYNC_RENAME = ("fsync", "fdatasync", "sync_file_range", "syncfs", "sync",
@@ -390,6 +413,7 @@ def check_facts(img):
     require(rendered[hex(0x440E47)] == "{base}/tmp/{relative}", "primary path")
     require(rendered[hex(0x438859)] == "/tmp/{primary}", "fallback path")
     require(rendered[hex(0x446B0F)] == "mv {staged}", "metadata error")
+    require(rendered[hex(0x4345C9)] == "Shell::wait_inner failed, cmd: {cmd}", "runner status error")
     return controls, equivalent, observed, rendered
 
 
@@ -412,6 +436,10 @@ def calls(img):
     core = [d for _, d in out["touch"]]
     require(core == ["0x1500d20", "0x5cab560", "0x5c8e8c0", "0x16815e0", "0x1500a60", "0x5c8f4c0",
                      "0x15024a0", "0x1500b90"], "touch call order")
+    # The runner's wait 0x5c94a80 is std's child wait through waitpid.
+    out["wait"] = [[hex(i.address), img.describe(i)] for i in img.sweep(FUNCTIONS["wait"][0])
+                   if i.mnemonic == "call"]
+    require(["0x5c94aee", "import:waitpid"] in out["wait"], "runner wait uses waitpid")
     return out
 
 

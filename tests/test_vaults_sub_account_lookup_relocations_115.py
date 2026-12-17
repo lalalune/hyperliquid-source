@@ -9,6 +9,9 @@ import sys
 import unittest
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import vaults_registry_i3925 as vreg  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-i3925-sub-account-lookup-relocations'
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -44,7 +47,7 @@ class SubAccountLookupRelocationsTest(unittest.TestCase):
         self.assertEqual(len(ev['location']['candidates']), 5)
 
     def test_windows_raw_equal_and_registered(self):
-        reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        reg = vreg.load()
         by = {w['id']: w for w in reg['windows']}
         for r in self.comp['records']:
             w = by[r['id']]

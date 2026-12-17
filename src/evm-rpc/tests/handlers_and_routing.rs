@@ -85,6 +85,8 @@ fn seeded_server() -> EvmRpcServer {
         gas_limit: SMALL_BLOCK_GAS_LIMIT,
         gas_used: 1_500_000,
         base_fee_per_gas: 200_000_000,
+        blob_gas_used: None,
+        excess_blob_gas: None,
         tx_hashes: vec![tx_hash],
         system_transactions: vec![RpcTransaction {
             hash: sys_hash,
@@ -103,6 +105,8 @@ fn seeded_server() -> EvmRpcServer {
         gas_limit: BIG_BLOCK_GAS_LIMIT,
         gas_used: 15_000_000,
         base_fee_per_gas: 300_000_000,
+        blob_gas_used: None,
+        excess_blob_gas: None,
         tx_hashes: vec![],
         system_transactions: vec![],
     });

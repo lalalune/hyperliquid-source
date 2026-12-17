@@ -13,29 +13,29 @@
   },
   "ownership_reconciliation": {
     "components_count": 23,
-    "src_top_level_dirs": 313,
-    "src_cargo_top_level_dirs": 289,
-    "src_bare_rs_dirs": 24,
-    "registered_src_dirs": 313,
+    "src_top_level_dirs": 316,
+    "src_cargo_top_level_dirs": 316,
+    "src_bare_rs_dirs": 0,
+    "registered_src_dirs": 316,
     "unlisted_src_dirs": [],
     "missing_component_src_paths": []
   },
   "manifest_inventory": {
-    "total_cargo_manifests": 382,
-    "top_level_manifests": 289,
-    "nested_subcrate_manifests": 39,
-    "vendored_manifests": 54,
+    "total_cargo_manifests": 411,
+    "top_level_manifests": 316,
+    "nested_subcrate_manifests": 38,
+    "vendored_manifests": 57,
     "first_party_license_counts": {
-      "MIT": 328
+      "MIT": 354
     },
     "vendored_license_counts": {
       "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
-      "Apache-2.0 OR MIT": 2,
+      "Apache-2.0 OR MIT": 4,
       "BSD-2-Clause OR Apache-2.0 OR MIT": 1,
       "BSD-3-Clause": 1,
       "CC0-1.0": 2,
       "MIT": 9,
-      "MIT OR Apache-2.0": 36,
+      "MIT OR Apache-2.0": 37,
       "Unlicense OR MIT": 2
     },
     "first_party_missing_explicit_license_count": 0,
@@ -44,261 +44,114 @@
     "vendored_non_permissive_licenses": []
   },
   "hl_node_workspace": {
-    "cargo_toml_sha256": "8f0ffbc7decfe63671f2d07d1e64774ff821994478b84a9fbcba09d329cb3578",
-    "cargo_lock_sha256": "9ea2bca7a48c1e80c9612a68cc8f98aa7d175a555f076e8c961292815a9b6c68",
-    "direct_dependencies_count": 28,
+    "cargo_toml_sha256": "3a57708c3c2fc078ac3cbe9c6d9cd518befa84034319a0524d74c212fb3649f9",
+    "cargo_lock_sha256": "290176f6f7d4556e8de83bc936d0f4781178faadca5aad4b3b56466edb169a9b",
+    "direct_dependencies_count": 85,
     "patched_crates_io_count": 22,
-    "lock_packages_total": 274,
+    "lock_packages_total": 332,
     "lock_external_sources": [],
-    "lock_top_level_first_party_count": 237,
+    "lock_top_level_first_party_count": 295,
     "lock_nested_first_party_count": 10,
     "lock_vendored_third_party_count": 27,
     "lock_unresolved_packages": [],
-    "unlinked_top_level_crates_count": 51,
+    "unlinked_top_level_crates_count": 21,
     "unlinked_top_level_crates": [
       {
-        "path": "src/node115-abstraction-kind-decoder",
-        "name": "node115-abstraction-kind-decoder",
+        "path": "src/node115-decimal96-normalize",
+        "name": "node115-decimal96-normalize",
+        "components": [
+          "assets"
+        ]
+      },
+      {
+        "path": "src/node115-exchange-freeze-prelude",
+        "name": "node115-exchange-freeze-prelude",
         "components": [
           "exchange"
         ]
       },
       {
-        "path": "src/node115-asset-metadata-encoder",
-        "name": "node115-asset-metadata-encoder",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-bole-entry-prefix",
-        "name": "node115-bole-entry-prefix",
-        "components": [
-          "exchange"
-        ]
-      },
-      {
-        "path": "src/node115-book-order-unlink",
-        "name": "node115-book-order-unlink",
-        "components": [
-          "orderbook"
-        ]
-      },
-      {
-        "path": "src/node115-bulk-path-tree",
-        "name": "node115-bulk-path-tree",
-        "components": [
-          "node-runtime"
-        ]
-      },
-      {
-        "path": "src/node115-checked-read32-projection",
-        "name": "node115-checked-read32-projection",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-client-blocks-error",
-        "name": "node115-client-blocks-error",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-context-encoder",
-        "name": "node115-context-encoder",
-        "components": [
-          "abci"
-        ]
-      },
-      {
-        "path": "src/node115-evm-rpc-field-identifier-expecting",
-        "name": "node115-evm-rpc-field-identifier-expecting",
-        "components": [
-          "evm-rpc"
-        ]
-      },
-      {
-        "path": "src/node115-evm-scaled-precompile-selector",
-        "name": "node115-evm-scaled-precompile-selector",
-        "components": [
-          "evm"
-        ]
-      },
-      {
-        "path": "src/node115-execution-publication",
-        "name": "node115-execution-publication",
+        "path": "src/node115-execution-projection",
+        "name": "node115-execution-projection",
         "components": [
           "consensus"
         ]
       },
       {
-        "path": "src/node115-finite-ratio-clamp",
-        "name": "node115-finite-ratio-clamp",
-        "components": [
-          "risk"
-        ]
-      },
-      {
-        "path": "src/node115-first-party-byte-census",
-        "name": "node115-first-party-byte-census",
-        "components": [
-          "foundation"
-        ]
-      },
-      {
-        "path": "src/node115-fixed20-record-encoder",
-        "name": "node115-fixed20-record-encoder",
+        "path": "src/node115-four-word-prefix",
+        "name": "node115-four-word-prefix",
         "components": [
           "serialization"
         ]
       },
       {
-        "path": "src/node115-gossip-response-composed",
-        "name": "node115-gossip-response-composed",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-gossip-response-record",
-        "name": "node115-gossip-response-record",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-gossip-response-v2-envelope",
-        "name": "node115-gossip-response-v2-envelope",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-gossip-rpc-request",
-        "name": "node115-gossip-rpc-request",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-info-request-value",
-        "name": "node115-info-request-value",
-        "components": [
-          "info-api"
-        ]
-      },
-      {
-        "path": "src/node115-latency-pair",
-        "name": "node115-latency-pair",
-        "components": [
-          "foundation"
-        ]
-      },
-      {
-        "path": "src/node115-liquidity-bucket",
-        "name": "node115-liquidity-bucket",
-        "components": [
-          "foundation"
-        ]
-      },
-      {
-        "path": "src/node115-msgpack-number-identifier",
-        "name": "node115-msgpack-number-identifier",
-        "components": [
-          "action-wire"
-        ]
-      },
-      {
-        "path": "src/node115-noop-preimage",
-        "name": "node115-noop-preimage",
-        "components": [
-          "action-wire"
-        ]
-      },
-      {
-        "path": "src/node115-octet-record-encoder",
-        "name": "node115-octet-record-encoder",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-packed-date-difference",
-        "name": "node115-packed-date-difference",
-        "components": [
-          "foundation"
-        ]
-      },
-      {
-        "path": "src/node115-peer-queue",
-        "name": "node115-peer-queue",
+        "path": "src/node115-gossip-reload",
+        "name": "node115-gossip-reload",
         "components": [
           "node-runtime"
         ]
       },
       {
-        "path": "src/node115-peers-response-set",
-        "name": "node115-peers-response-set",
+        "path": "src/node115-indirect-triplet-insert",
+        "name": "node115-indirect-triplet-insert",
         "components": [
-          "node-runtime"
+          "consensus"
         ]
       },
       {
-        "path": "src/node115-perp-tier-selector",
-        "name": "node115-perp-tier-selector",
+        "path": "src/node115-ipv6-groups",
+        "name": "node115-ipv6-groups",
         "components": [
-          "assets"
+          "transport"
         ]
       },
       {
-        "path": "src/node115-portfolio-split-entries",
-        "name": "node115-portfolio-split-entries",
+        "path": "src/node115-l1-block-number-precompile",
+        "name": "node115-l1-block-number-precompile",
+        "components": [
+          "evm"
+        ]
+      },
+      {
+        "path": "src/node115-limb-add-family",
+        "name": "node115-limb-add-family",
+        "components": [
+          "foundation"
+        ]
+      },
+      {
+        "path": "src/node115-margin-row",
+        "name": "node115-margin-row",
         "components": [
           "risk"
         ]
       },
       {
-        "path": "src/node115-position-integer",
-        "name": "node115-position-integer",
+        "path": "src/node115-packed-millis",
+        "name": "node115-packed-millis",
         "components": [
-          "info-api"
+          "foundation"
         ]
       },
       {
-        "path": "src/node115-raw-hex-decoder",
-        "name": "node115-raw-hex-decoder",
-        "components": [
-          "evm-rpc"
-        ]
-      },
-      {
-        "path": "src/node115-raw-response-translation",
-        "name": "node115-raw-response-translation",
-        "components": [
-          "evm-rpc"
-        ]
-      },
-      {
-        "path": "src/node115-replay-completed-payload",
-        "name": "node115-replay-completed-payload",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-replay-forward-frame",
-        "name": "node115-replay-forward-frame",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-ring-span",
-        "name": "node115-ring-span",
+        "path": "src/node115-quantity-change",
+        "name": "node115-quantity-change",
         "components": [
           "assets"
+        ]
+      },
+      {
+        "path": "src/node115-quantity-preparation",
+        "name": "node115-quantity-preparation",
+        "components": [
+          "assets"
+        ]
+      },
+      {
+        "path": "src/node115-raw-threshold",
+        "name": "node115-raw-threshold",
+        "components": [
+          "fees"
         ]
       },
       {
@@ -309,137 +162,49 @@
         ]
       },
       {
-        "path": "src/node115-rlp-flag-pair",
-        "name": "node115-rlp-flag-pair",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-rmp-ring-slices",
-        "name": "node115-rmp-ring-slices",
-        "components": [
-          "serialization"
-        ]
-      },
-      {
-        "path": "src/node115-rpc-flat-materializer",
-        "name": "node115-rpc-flat-materializer",
-        "components": [
-          "consensus"
-        ]
-      },
-      {
-        "path": "src/node115-scale-zero-caller",
-        "name": "node115-scale-zero-caller",
+        "path": "src/node115-risk-spot-hold-release",
+        "name": "node115-risk-spot-hold-release",
         "components": [
           "risk"
         ]
       },
       {
-        "path": "src/node115-scheduled-factor",
-        "name": "node115-scheduled-factor",
+        "path": "src/node115-snapshot-selectors",
+        "name": "node115-snapshot-selectors",
         "components": [
-          "constants"
+          "storage"
         ]
       },
       {
-        "path": "src/node115-signed-bound-kernel",
-        "name": "node115-signed-bound-kernel",
+        "path": "src/node115-spot-decimal",
+        "name": "node115-spot-decimal",
         "components": [
           "assets"
         ]
       },
       {
-        "path": "src/node115-slice20-equal",
-        "name": "node115-slice20-equal",
+        "path": "src/node115-symbol-prefix",
+        "name": "node115-symbol-prefix",
         "components": [
-          "l1-shared"
+          "exchange"
         ]
       },
       {
-        "path": "src/node115-sponge-permutation",
-        "name": "node115-sponge-permutation",
+        "path": "src/node115-u64-key-hash",
+        "name": "node115-u64-key-hash",
         "components": [
           "foundation"
         ]
       },
       {
-        "path": "src/node115-stake-count-gate",
-        "name": "node115-stake-count-gate",
+        "path": "src/node115-weighted-fastfold",
+        "name": "node115-weighted-fastfold",
         "components": [
           "consensus"
-        ]
-      },
-      {
-        "path": "src/node115-stake-cursor",
-        "name": "node115-stake-cursor",
-        "components": [
-          "exchange"
-        ]
-      },
-      {
-        "path": "src/node115-staking-field-visitors",
-        "name": "node115-staking-field-visitors",
-        "components": [
-          "staking"
-        ]
-      },
-      {
-        "path": "src/node115-sub256-borrow",
-        "name": "node115-sub256-borrow",
-        "components": [
-          "assets"
-        ]
-      },
-      {
-        "path": "src/node115-tree-next",
-        "name": "node115-tree-next",
-        "components": [
-          "consensus"
-        ]
-      },
-      {
-        "path": "src/node115-user-admission-prefix",
-        "name": "node115-user-admission-prefix",
-        "components": [
-          "exchange"
-        ]
-      },
-      {
-        "path": "src/node115-varint-size-state",
-        "name": "node115-varint-size-state",
-        "components": [
-          "serialization"
         ]
       }
     ],
-    "bare_rs_dirs_list": [
-      "node115-adjacent-last",
-      "node115-bootstrap-range",
-      "node115-decimal96-normalize",
-      "node115-exchange-freeze-prelude",
-      "node115-execution-projection",
-      "node115-fee-active-scaling",
-      "node115-fee-window-scan",
-      "node115-four-word-prefix",
-      "node115-gossip-reload",
-      "node115-indirect-triplet-insert",
-      "node115-ipv6-groups",
-      "node115-limb-add-family",
-      "node115-margin-row",
-      "node115-mixed-tuple-threshold",
-      "node115-packed-millis",
-      "node115-quantity-change",
-      "node115-quantity-preparation",
-      "node115-raw-threshold",
-      "node115-snapshot-selectors",
-      "node115-spot-decimal",
-      "node115-symbol-prefix",
-      "node115-u64-key-hash",
-      "node115-weighted-fastfold",
-      "node115-wrapped-u64-search"
-    ],
+    "bare_rs_dirs_list": [],
     "dockerfile_sha256": "2ff133c1a21b199ae63aca66b88f226e429e6e02320f28d5195fff739d16c4d7",
     "dockerfile_froms": [
       "FROM --platform=linux/amd64 rust:1.95.0-bookworm@sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1 AS builder",
@@ -1087,6 +852,42 @@
       ],
       "in_hl_node_lock": true,
       "manifest_sha256": "4328ba632874f6bdea89bc93ddfd432f635361578c76cdd4e1820818cd32cc3e"
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.2",
+      "path": "src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2",
+      "license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "92fcf6d8b32d99f40a5053b9026e417c958d6f5f19581c632d675211b7eeb9f9"
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.4",
+      "path": "src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "80ac792fa0ecb536fab4f54298c1fa8c7441ca75f8cc1d7e0e543ec91b10942e"
+    },
+    {
+      "name": "indexmap",
+      "version": "2.10.0",
+      "path": "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0",
+      "license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "b573d8f957c22b9b1684bea94ccc44c685741766c599a355b89ba0549cd99f0b"
     }
   ],
   "external_dep_specifiers_in_src": [
@@ -1406,6 +1207,74 @@
       "spec": "=0.21.0"
     },
     {
+      "manifest": "src/node115-l1-block-number-precompile/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "alloy-primitives",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=1.7.3",
+        "default-features": false
+      }
+    },
+    {
+      "manifest": "src/node115-l1-block-number-precompile/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "alloy-sol-types",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=1.7.3",
+        "default-features": false
+      }
+    },
+    {
+      "manifest": "src/node115-l1-block-number-precompile/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "bytes",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=1.11.1",
+        "default-features": false
+      }
+    },
+    {
+      "manifest": "src/node115-l1-block-number-precompile/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": "=0.6.0"
+    },
+    {
+      "manifest": "src/node115-risk-spot-hold-release/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "indexmap",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=2.10.0"
+    },
+    {
+      "manifest": "src/node115-transient-rollback-branches/physical/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "foldhash",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": false,
+      "spec": {
+        "version": "=0.2.0",
+        "features": [
+          "std"
+        ]
+      }
+    },
+    {
       "manifest": "src/node115-transient-rollback-branches/physical/Cargo.toml",
       "section": "dependencies",
       "dependency": "hashbrown",
@@ -1438,11 +1307,14 @@
         "code": "let sample = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
       }
     ],
-    "forbid_unsafe_code_files": 161,
-    "prod_unsafe_files_count": 14,
+    "forbid_unsafe_code_files": 202,
+    "prod_unsafe_files_count": 17,
     "prod_unsafe_files": [
       "src/node115-buffer-hash32/src/lib.rs",
       "src/node115-fixed20-record-encoder/src/probe.rs",
+      "src/node115-hip3-disabled-record/comparison/resume_bytes.rs",
+      "src/node115-latency-ema-projection/key_input.rs",
+      "src/node115-latency-ema-projection/release.rs",
       "src/node115-newline-requests/src/lib.rs",
       "src/node115-nonce-ring/src/lib.rs",
       "src/node115-nonce-text/src/lib.rs",
