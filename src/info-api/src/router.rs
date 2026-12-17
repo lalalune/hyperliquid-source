@@ -1,14 +1,18 @@
-//! HTTP endpoint, timing, localhost access, future-resume state, and snapshot-guard
-//! invariants observed in node #115 `info_server`:
+//! HTTP endpoint, per-IP weighted rate limiter (`handle_request_rate_limiter`),
+//! `user_ip` extractor, `/info` HTTP router, timing, localhost access,
+//! future-resume state, and snapshot-guard invariants observed in node #115 `info_server`:
 //! - `/info` & `Web /info` (`0x605aec`, `0x2aedea1`)
 //! - `0x2e3ed10..0x2e414d3` (`router.rs`, `handler.rs`, `handle_request.rs`, `user_ip.rs`)
+//! - 55-entry per-request weight table verified in `RE-015-node115-info-api-identity-batch-10`
 //! - `0x2979780` (Info API future resume state byte `+0x18`)
 //! - `0x29698d0` (conditional second-query tag dispatch)
 //! - `0x2a52620` & `0x2a3ceb0` (per-query `S+0x6a8` snapshot reader-count guard)
 
+use std::collections::{BTreeMap, VecDeque};
 use std::net::IpAddr;
 
-use crate::request::InfoRequestKind;
+use crate::handler::{InfoApiServer, InfoHttpResponse, RateLimiterMetricSample};
+use crate::request::{parse_info_request_kind, InfoRequestKind};
 
 /// HTTP POST route path observed at `.rodata` `0x605aec`.
 pub const INFO_HTTP_PATH: &str = "/info";
@@ -19,9 +23,85 @@ pub const WEB_INFO_SERVICE_LABEL: &str = "Web /info";
 /// Rate-limiter metric cell label observed at `.rodata` `0x644408` and passed in `0x2e3fd4b`.
 pub const HANDLE_REQUEST_RATE_LIMITER: &str = "handle_request_rate_limiter";
 
-/// HTTP status codes explicitly materialized in `0x2e3ed10..0x2e414d3`.
+/// HTTP status codes materialized by the `/info` router and handler.
 pub const HTTP_STATUS_OK: u16 = 200;
+pub const HTTP_STATUS_NOT_FOUND: u16 = 404;
+pub const HTTP_STATUS_METHOD_NOT_ALLOWED: u16 = 405;
+pub const HTTP_STATUS_TOO_MANY_REQUESTS: u16 = 429;
 pub const HTTP_STATUS_INTERNAL_ERROR: u16 = 500;
+
+/// Default sliding-window weight budget per IP per 60-second window.
+pub const DEFAULT_RATE_LIMIT_WEIGHT_BUDGET: u64 = 1_200;
+
+/// Default sliding-window duration in milliseconds (60 seconds).
+pub const DEFAULT_RATE_LIMIT_WINDOW_MS: u64 = 60_000;
+
+/// Exact 55-entry base request weight table indexed by `InfoRequestKind::discriminant()`
+/// (`0..=54`), authenticated directly from node #115 `.rodata`
+/// (`RE-015-node115-info-api-identity-batch-9` / `batch-10`).
+pub const INFO_REQUEST_WEIGHTS: [u64; 55] = [
+    60, // 0: fileSnapshot
+    20, // 1: webData2
+    60, // 2: webData3
+    20, // 3: meta
+    20, // 4: spotMeta
+    20, // 5: outcomeMeta
+    20, // 6: outcomeDeployerLimits
+    2,  // 7: clearinghouseState
+    2,  // 8: spotClearinghouseState
+    20, // 9: openOrders
+    2,  // 10: exchangeStatus
+    20, // 11: frontendOpenOrders
+    20, // 12: activeAssetData
+    20, // 13: maxMarketOrderNtls
+    20, // 14: vaultSummaries
+    20, // 15: userVaultEquities
+    20, // 16: leadingVaults
+    2,  // 17: extraAgents
+    20, // 18: subAccounts
+    20, // 19: subAccounts2
+    20, // 20: userFees
+    20, // 21: userRateLimit
+    20, // 22: spotDeployState
+    20, // 23: spotPairDeployAuctionStatus
+    20, // 24: perpDeployAuctionStatus
+    20, // 25: votes
+    20, // 26: delegations
+    20, // 27: delegatorSummary
+    20, // 28: maxBuilderFee
+    20, // 29: userToMultiSigSigners
+    60, // 30: userRole
+    20, // 31: perpsAtOpenInterestCap
+    20, // 32: perpDexLimits
+    60, // 33: validatorL1Votes
+    20, // 34: marginTable
+    60, // 35: perpDexs
+    20, // 36: allPerpMetas
+    20, // 37: userDexAbstraction
+    20, // 38: perpDexStatus
+    20, // 39: borrowLendUserState
+    20, // 40: borrowLendReserveState
+    60, // 41: allBorrowLendReserveStates
+    20, // 42: userAbstraction
+    20, // 43: perpAnnotation
+    20, // 44: perpCategories
+    20, // 45: perpConciseAnnotations
+    20, // 46: tokenAnnotation
+    20, // 47: tokenConciseAnnotations
+    20, // 48: settledOutcome
+    20, // 49: settledQuestion
+    20, // 50: approvedBuilders
+    20, // 51: gossipPriorityAuctionStatus
+    60, // 52: outcomeTemplates
+    20, // 53: aqav2InterestHistory
+    20, // 54: userStarState
+];
+
+/// Return the node #115 base weight (`2`, `20`, or `60`) for `kind`.
+#[must_use]
+pub const fn request_weight(kind: InfoRequestKind) -> u64 {
+    INFO_REQUEST_WEIGHTS[kind.discriminant() as usize]
+}
 
 /// Dormant inner-future sleep duration (`0x3f8cac083126e979`, `0.014` seconds) stored at
 /// `0x2e3fd79` in `0x2e3ed10`. In node #115 the gating flag `bpl` at `0x2e3fd51` is always 0.
@@ -38,6 +118,239 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
         0.0
     } else {
         elapsed_secs
+    }
+}
+
+/// Client IP extractor modeling `info_server/src/user_ip.rs`.
+///
+/// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, falling back to
+/// the TCP socket peer address if neither header carries a valid IP address.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub struct UserIp(pub IpAddr);
+
+impl UserIp {
+    /// Resolve the client IP from HTTP request headers and socket `peer_ip`.
+    #[must_use]
+    pub fn from_headers<'a>(
+        peer_ip: IpAddr,
+        headers: impl IntoIterator<Item = (&'a str, &'a str)>,
+    ) -> Self {
+        let mut cf_ip: Option<IpAddr> = None;
+        let mut xff_ip: Option<IpAddr> = None;
+        for (name, value) in headers {
+            if name.eq_ignore_ascii_case("cf-connecting-ip") {
+                if let Ok(ip) = value.trim().parse::<IpAddr>() {
+                    cf_ip = Some(ip);
+                }
+            } else if name.eq_ignore_ascii_case("x-forwarded-for") && xff_ip.is_none() {
+                if let Some(first) = value.split(',').next() {
+                    if let Ok(ip) = first.trim().parse::<IpAddr>() {
+                        xff_ip = Some(ip);
+                    }
+                }
+            }
+        }
+        Self(cf_ip.or(xff_ip).unwrap_or(peer_ip))
+    }
+
+    #[must_use]
+    pub const fn ip(self) -> IpAddr {
+        self.0
+    }
+
+    /// True iff the resolved address is exactly `127.0.0.1` or `::1` (`0x2976aaf`).
+    #[must_use]
+    pub fn is_localhost(self) -> bool {
+        crate::service::is_localhost(self.0)
+    }
+}
+
+/// Decision returned by [`InfoRequestRateLimiter::check_and_record`] when a request is admitted.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RateLimitAdmitted {
+    pub user_ip: UserIp,
+    pub weight: u64,
+    pub used_weight: u64,
+    pub remaining_weight: u64,
+    pub metric: RateLimiterMetricSample,
+}
+
+/// Rejection returned by [`InfoRequestRateLimiter::check_and_record`] when a client IP exceeds
+/// its sliding-window weight budget.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RateLimitExceeded {
+    pub user_ip: UserIp,
+    pub weight: u64,
+    pub used_weight: u64,
+    pub budget: u64,
+}
+
+/// Per-IP sliding-window weighted rate limiter wired under `handle_request_rate_limiter`
+/// (`0x644408`) using node #115's 55-entry weight table ([`INFO_REQUEST_WEIGHTS`]).
+#[derive(Clone, Debug)]
+pub struct InfoRequestRateLimiter {
+    budget: u64,
+    window_ms: u64,
+    entries: BTreeMap<IpAddr, VecDeque<(u64, u64)>>,
+    last_metric: Option<RateLimiterMetricSample>,
+}
+
+impl Default for InfoRequestRateLimiter {
+    fn default() -> Self {
+        Self::new(DEFAULT_RATE_LIMIT_WEIGHT_BUDGET, DEFAULT_RATE_LIMIT_WINDOW_MS)
+    }
+}
+
+impl InfoRequestRateLimiter {
+    /// Construct a per-IP weighted limiter with `budget` weight units per `window_ms` milliseconds.
+    #[must_use]
+    pub fn new(budget: u64, window_ms: u64) -> Self {
+        Self {
+            budget,
+            window_ms: window_ms.max(1),
+            entries: BTreeMap::new(),
+            last_metric: None,
+        }
+    }
+
+    #[must_use]
+    pub const fn budget(&self) -> u64 {
+        self.budget
+    }
+
+    #[must_use]
+    pub const fn window_ms(&self) -> u64 {
+        self.window_ms
+    }
+
+    #[must_use]
+    pub const fn last_metric(&self) -> Option<RateLimiterMetricSample> {
+        self.last_metric
+    }
+
+    fn prune_and_sum(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
+        let q = self.entries.entry(ip).or_default();
+        if let Some(cutoff) = now_ms.checked_sub(self.window_ms) {
+            while let Some(&(ts, _)) = q.front() {
+                if ts <= cutoff {
+                    q.pop_front();
+                } else {
+                    break;
+                }
+            }
+        }
+        q.iter().map(|&(_, w)| w).fold(0u64, u64::saturating_add)
+    }
+
+    /// Current weight consumed by `ip` within the active sliding window at `now_ms`.
+    #[must_use]
+    pub fn used_weight(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
+        self.prune_and_sum(ip, now_ms)
+    }
+
+    /// Check whether `user_ip` has sufficient budget for `kind` at `now_ms`, charge its
+    /// `#115` weight, and record a sanitized `handle_request_rate_limiter` timing sample.
+    pub fn check_and_record(
+        &mut self,
+        user_ip: UserIp,
+        kind: InfoRequestKind,
+        now_ms: u64,
+        elapsed_secs: f64,
+    ) -> Result<RateLimitAdmitted, RateLimitExceeded> {
+        let weight = request_weight(kind);
+        let used = self.prune_and_sum(user_ip.0, now_ms);
+        let metric = RateLimiterMetricSample {
+            metric_label: HANDLE_REQUEST_RATE_LIMITER,
+            kind,
+            sanitized_elapsed_secs: sanitize_elapsed_secs(elapsed_secs),
+        };
+        self.last_metric = Some(metric);
+        let next = used.saturating_add(weight);
+        if next > self.budget {
+            return Err(RateLimitExceeded {
+                user_ip,
+                weight,
+                used_weight: used,
+                budget: self.budget,
+            });
+        }
+        self.entries
+            .entry(user_ip.0)
+            .or_default()
+            .push_back((now_ms, weight));
+        Ok(RateLimitAdmitted {
+            user_ip,
+            weight,
+            used_weight: next,
+            remaining_weight: self.budget - next,
+            metric,
+        })
+    }
+}
+
+/// Offline pure-std `/info` HTTP router wiring `user_ip`, `handle_request_rate_limiter`,
+/// localhost gating (`fileSnapshot`), and all 55 `InfoRequestKind` variants via [`InfoApiServer`].
+#[derive(Clone, Debug)]
+pub struct InfoHttpRouter {
+    pub server: InfoApiServer,
+    pub rate_limiter: InfoRequestRateLimiter,
+}
+
+impl InfoHttpRouter {
+    #[must_use]
+    pub fn new(server: InfoApiServer, rate_limiter: InfoRequestRateLimiter) -> Self {
+        Self {
+            server,
+            rate_limiter,
+        }
+    }
+
+    /// Route a single HTTP request (`method`, `path`, headers, raw JSON `body`) with
+    /// caller-supplied `peer_ip`, `now_ms`, and `elapsed_secs`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn route<'a>(
+        &mut self,
+        method: &str,
+        path: &str,
+        peer_ip: IpAddr,
+        headers: impl IntoIterator<Item = (&'a str, &'a str)>,
+        body: &[u8],
+        now_ms: u64,
+        elapsed_secs: f64,
+    ) -> InfoHttpResponse {
+        if path != INFO_HTTP_PATH {
+            return InfoHttpResponse {
+                status: HTTP_STATUS_NOT_FOUND,
+                body: r#"{"error":"not found"}"#.to_string(),
+            };
+        }
+        if method != "POST" {
+            return InfoHttpResponse {
+                status: HTTP_STATUS_METHOD_NOT_ALLOWED,
+                body: r#"{"error":"method not allowed"}"#.to_string(),
+            };
+        }
+        let user_ip = UserIp::from_headers(peer_ip, headers);
+        let kind = match parse_info_request_kind(body) {
+            Ok(k) => k,
+            Err(_) => {
+                // Delegate parse error formatting to InfoApiServer for consistent 422 responses.
+                return self.server.handle_post(user_ip.ip(), body, elapsed_secs);
+            }
+        };
+        if let Err(rej) = self
+            .rate_limiter
+            .check_and_record(user_ip, kind, now_ms, elapsed_secs)
+        {
+            return InfoHttpResponse {
+                status: HTTP_STATUS_TOO_MANY_REQUESTS,
+                body: format!(
+                    r#"{{"error":"rate limit exceeded","metric":"{HANDLE_REQUEST_RATE_LIMITER}","weight":{},"usedWeight":{},"budget":{}}}"#,
+                    rej.weight, rej.used_weight, rej.budget
+                ),
+            };
+        }
+        self.server.handle_post(user_ip.ip(), body, elapsed_secs)
     }
 }
 

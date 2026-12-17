@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-behavior-emulation",
+  "component": "evm",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "total_vectors": 208,
+  "emulated_fdes": [
+    "0x46a0eb0",
+    "0x38e3b40",
+    "0x38be030",
+    "0x3897560",
+    "0x3897340",
+    "0x5be2560",
+    "0x5be0720",
+    "0x2b93030",
+    "0x36a08b0"
+  ],
+  "native_helper_callees": [
+    "0x38f9750",
+    "0x63efec0"
+  ],
+  "vectors_by_family": {
+    "scaled_precompile": 35,
+    "l1_block_number": 28,
+    "read_dispatch": 33,
+    "decode_received": 24,
+    "decode_transfer": 24,
+    "mode13_gas": 48,
+    "bole_utilization": 16
+  },
+  "vectors_tsv_sha256": "1844572a3a4f7bac27253e46ba3355d8913c5bb42ab650101b432126fc33a430",
+  "byte_patch_controls": 8
+}
