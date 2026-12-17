@@ -1,0 +1,26 @@
+$ date -u; uname -m
+Thu Dec 17 09:39:47 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-eip712-struct-hash-bytes/build.sh work/i3912/eip712-param-drops-build
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.17s
+40
+40
+Both offline builds ran under work/i3912/eip712-param-drops-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-eip712-param-drops/verify.py --generate work/i3912/eip712-param-drops-build --self-test
+drop_in_place<ParamType> 0x44e1fd0: rebuilt 268 B vs target 268 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 3]> 0x44ddd50: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 4]> 0x44ddde0: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 5]> 0x44dde70: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 6]> 0x44ddf00: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 7]> 0x44ddf90: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 8]> 0x44de020: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 10]> 0x44de0b0: rebuilt 132 B vs target 132 B, relocation_qualified=True
+drop_in_place<[(String, ParamType); 12]> 0x44de140: rebuilt 132 B vs target 132 B, relocation_qualified=True
+generated 9 records; 1 already registered elsewhere, 8 new windows (1192 B)
+PASS: 9/9 drop-glue FDEs relocation-qualified (1324 B); new 8 FDEs, 1192 B; 9/9 single-byte mutations rejected
+$ overlaps.py  (swarm overlap checker after registering the 8 windows; empty output = no overlap)
+
+(exit status 0)
