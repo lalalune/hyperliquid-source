@@ -29,3 +29,48 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_revm_alloy_wave18_censu
 ```
 
 Note (2026-12-17): after 7df172994 sharded the registry this guard reads `byte_progress.load_registry()` (8be0f24ea). The 32 rows of RE-002-i3929-wave20-sysroot-peer-relocations (962b2cb3e) place relocations in this packet's own bodies under the same ids (0x1427730..0x1427782: unlinked 440b7d97..., 62 -> 74 raw-equal bytes), and the guard counted them as foreign. `repeats_own_window()` skips a peer row only at an extent the registry assigns to this packet under the same id, with any stated target digest equal to the registered one, and either that id naming this packet's compiled body as `unlinked_sha256` (a relocation placement in the same body) or no id and the identical body hash (an identical rebuild). Every other row at these extents still counts.
+
+## RE-002 #3929 · archived decoder references
+
+The original Wave 18 pass above predates the RE-005 reuse audit.
+At `0d23d4e2f7` its frozen `first-decoder-record.json` blocked both the
+disjointness check and the complete ELF replay. That snapshot is the
+RE-010 decoder comparison from `a39a24faf90ceb1e2a60eca98df4c661724e9c31`,
+preserved by `6fb624844a`. Its rows store a source index. The old check
+looked for a digest on each row and counted three references to source
+1296 as competing claims.
+
+The [offline replay](decoder-replay.log) binds those references to the
+85-byte `serde_core::de::Visitor::visit_byte_buf` template. The original
+1,452,405 bytes of the decoder pack survive as the exact prefix of the
+current pack. Its slice at 1,310,971 equals the Wave 18 slice at 7,108.
+The four 32-bit fields at offsets 23, 42, 73 and 81 have matching kinds
+and addends. The three live records retain the original candidates.
+
+| #115 FDE, end exclusive | Wave 18 row | Placement row | Direct call at +22 |
+| --- | ---: | ---: | --- |
+| `0x295fe20..0x295fe75` | 277 | 385 | `0x299d7f0` |
+| `0x45b5be0..0x45b5c35` | 549 | 751 | `0x468bc30` |
+| `0x5334ba0..0x5334bf5` | 663 | 873 | `0x53541d0` |
+
+Each original comparison has 70/85 raw and 69/69 unmasked equal bytes.
+Each vendor placement has 82/85 raw and 81/81 unmasked equal bytes.
+The operand at +23 remains zero in each placed body. Its decoded
+fallthrough in the log is a placeholder. Different direct destinations
+leave callee identity open. The other operands resolve to the same slot
+at `0x64df4a0` twice and the unwind PLT entry at `0x63f0a50`.
+These references establish no extra coverage or first-party ownership.
+
+The guard resolves source 1296 only for that exact path and snapshot hash.
+It checks the historical prefix, both source slices, relocation fields,
+registry file pins, prior and current owners, evidence pointers and
+placement record. Unproven rows stay occupied. Run the original
+`--verify` and unittest commands above to repeat. The comparison needs
+no Git history. To independently reproduce the historic prefix check
+with history available, compare these two SHA-256 outputs.
+
+```sh
+p=research/work-items/RE-010-alt-action-deserializers
+git show a39a24faf90ceb1e2a60eca98df4c661724e9c31:"$p/bodies.bin" | sha256sum
+head -c 1452405 "$p/bodies.bin" | sha256sum
+```

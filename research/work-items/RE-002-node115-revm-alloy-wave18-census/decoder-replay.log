@@ -1,0 +1,91 @@
+RE-002 #3929 · archived decoder overlap, Linux x86-64 node #115
+Original 0d23d4e2f78d0642b2cd155041dedd533d704337. Absolute checkout prefix replaced with $ROOT.
+python3 -B -m unittest -v tests.test_revm_alloy_wave18_census_115
+test_disjoint_from_registry_and_peers (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_disjoint_from_registry_and_peers) ... FAIL
+test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ERROR
+test_peer_row_repeats_own_window_only_with_the_same_body (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_peer_row_repeats_own_window_only_with_the_same_body) ... ok
+test_signal_placement_needs_the_same_body_and_pinned_file (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_signal_placement_needs_the_same_body_and_pinned_file) ... ok
+
+======================================================================
+ERROR: test_packet_verifies_manifest_and_forbid_unsafe (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_packet_verifies_manifest_and_forbid_unsafe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$ROOT/tests/test_revm_alloy_wave18_census_115.py", line 38, in test_packet_verifies_manifest_and_forbid_unsafe
+    self.mod.verify()
+    ~~~~~~~~~~~~~~~^^
+  File "$ROOT/research/work-items/RE-002-node115-revm-alloy-wave18-census/census.py", line 684, in verify
+    raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+SystemExit: Window node115-revm-w18-295fe20 (0x295fe20..0x295fe75) overlaps occupied windows
+
+======================================================================
+FAIL: test_disjoint_from_registry_and_peers (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_disjoint_from_registry_and_peers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$ROOT/tests/test_revm_alloy_wave18_census_115.py", line 100, in test_disjoint_from_registry_and_peers
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        self.mod.overlaps_any(occupied, w['start'], w['end']),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"overlap at {hex(w['start'])}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : overlap at 0x295fe20
+
+----------------------------------------------------------------------
+Ran 5 tests in 54.401s
+
+FAILED (failures=1, errors=1)
+Independent .text and .eh_frame replay. Read file offsets as VA - .text VA + .text file offset.
+Compare the historical slice, census slice, and current placement against each complete FDE.
+Each operand equals start + offset + 4 + signed little-endian i32. A zero field gives fallthrough.
+Flip bit 0 in each source byte. The original masks accept 108 changes in fields and reject 657 outside fields.
+node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prefix equal 1452405 29adbdb9d0015a0ce9248fa7f0fb4a693ef7878b96731f123d6e09381897a2b4 of 2403559 f620622f18f673e9cf08c025fb62bf49470dd084f75253116a3887ef40bfee3e
+snapshot 30b445bf23d8cb93bae9291111affe0a0fc19bf28b2af3e3defd7e5d142e94ba
+source _ZN10serde_core2de7Visitor14visit_byte_buf 1310971 7f74fb3f6fd6b88c251511e3d93f1c5cfb05f10d4964ab93e5da781da07e49bf
+original, placement evidence df785fc8764955987133ae83b1817838a1933d2d640e14fd69030b0a241640f7 92a0a62f73a7d37223c2b43ebefc835de1ad0582d0196328566a76d518793fae
+unlinked, placed packs ab486b934ef5b1bc1f51a0f11e826719f323fe80312e0e5305957f6bad960d7d 470b20b3b86df477e9c827ad49f4d3bc38219b1088d1cfd0f15323008bd93386
+0x295fe20 0x295fe75 file 0x295ee20 fde 0x115cebc cie 0x103d604 lsda 0x245728 census 277 placed 385
+target 4f66844750ad64dfa3595b8ac24fd60532ccf98c8d73b7a1321a26ed2a7a8ae0 placed 2b5796b52553a3c94aa004e15baeb2783cd2e5002c02b2c1ae52957916fbc900
+archived raw 70 of 85 qualified 69 of 69 differences [23, 24, 25, 42, 43, 44, 45, 73, 74, 75, 76, 81, 82, 83, 84]
+census raw 70 of 85 qualified 69 of 69 differences [23, 24, 25, 42, 43, 44, 45, 73, 74, 75, 76, 81, 82, 83, 84]
+placed raw 82 of 85 qualified 81 of 81 differences [23, 24, 25]
+target operands 0x299d7f0 0x64df4a0 0x64df4a0 0x63f0a50 placed operands 0x295fe3b 0x64df4a0 0x64df4a0 0x63f0a50
+0x45b5be0 0x45b5c35 file 0x45b4be0 fde 0x12b45e8 cie 0x103d604 lsda 0x343be4 census 549 placed 751
+target 12d7ad7095364769fa8cbdd9b199e7950f38ade5a25fdfbc4eff2c53dd672abb placed 3c2bdb2505fdb6a8f88e87eda4674dc6c6112bdd464be5e8e305a69ac1b04948
+archived raw 70 of 85 qualified 69 of 69 differences [23, 24, 25, 42, 43, 44, 45, 73, 74, 75, 76, 81, 82, 83, 84]
+census raw 70 of 85 qualified 69 of 69 differences [23, 24, 25, 42, 43, 44, 45, 73, 74, 75, 76, 81, 82, 83, 84]
+placed raw 82 of 85 qualified 81 of 81 differences [23, 24, 25]
+target operands 0x468bc30 0x64df4a0 0x64df4a0 0x63f0a50 placed operands 0x45b5bfb 0x64df4a0 0x64df4a0 0x63f0a50
+0x5334ba0 0x5334bf5 file 0x5333ba0 fde 0x1344a8c cie 0x103d604 lsda 0x3a372c census 663 placed 873
+target 33782bf8698dd142a289df66129d858097c37753912f8bdd07271a439188ffff placed b2b4187b3cf706b800db4501b304aa7d40a21684aa9405ec60b7938681c2ba43
+archived raw 70 of 85 qualified 69 of 69 differences [23, 24, 25, 42, 43, 44, 45, 73, 74, 75, 76, 81, 82, 83, 84]
+census raw 70 of 85 qualified 69 of 69 differences [23, 24, 25, 42, 43, 44, 45, 73, 74, 75, 76, 81, 82, 83, 84]
+placed raw 82 of 85 qualified 81 of 81 differences [23, 24, 25]
+target operands 0x53541d0 0x64df4a0 0x64df4a0 0x63f0a50 placed operands 0x5334bbb 0x64df4a0 0x64df4a0 0x63f0a50
+all 27 individually omitted fields failed. All 765 individual byte changes distinguished by masks. No target call identity inferred from a template.
+load_occupied_intervals in a temporary registry of these three real rows with their pinned files.
+Only the named fixture changes. An empty result means no competing row at the three original FDEs.
+intact occupied []
+byte-identical snapshot under a different path occupied ['0x295fe20', '0x45b5be0', '0x5334ba0']
+other source index occupied ['0x295fe20', '0x45b5be0', '0x5334ba0']
+foreign matching extent occupied ['0x295fe20']
+partial overlap occupied ['0x45b5be0']
+abutting neighbor occupied []
+changed archived template occupied ['0x295fe20', '0x45b5be0', '0x5334ba0']
+Scratch replay on d088d9fd4d813dd354b617950c942b646b3d6485 with the verifier and test adjustment. No Cargo rebuild.
+python3 -B -m unittest -v tests.test_revm_alloy_wave18_census_115
+test_archived_decoder_references_need_bound_source_and_placement (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_archived_decoder_references_need_bound_source_and_placement) ... ok
+test_disjoint_from_registry_and_peers (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+test_peer_row_repeats_own_window_only_with_the_same_body (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_peer_row_repeats_own_window_only_with_the_same_body) ... ok
+test_signal_placement_needs_the_same_body_and_pinned_file (tests.test_revm_alloy_wave18_census_115.RevmAlloyWave18Census115Tests.test_signal_placement_needs_the_same_body_and_pinned_file) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 44.552s
+
+OK
+PASS: 767/767 relocation-qualified & Location-audited, 85,390 B (80,432/85,390 = 94.19% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False

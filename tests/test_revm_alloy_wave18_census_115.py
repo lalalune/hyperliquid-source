@@ -94,6 +94,45 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
         self.assertFalse(repeats(placed, mine, None))
         self.assertFalse(repeats(placed, mine, dict(registered, id='another-window')))
 
+    def test_archived_decoder_references_need_bound_source_and_placement(self):
+        from copy import deepcopy
+
+        snapshot = (ROOT / self.mod.DECODER_AUDIT).read_bytes()
+        registry = byte_progress.load_registry(ROOT)
+        pins = registry['evidence_sha256']
+        keys = {(a, a + 85) for a in (0x295fe20, 0x45b5be0, 0x5334ba0)}
+        mine, live = [{(w['start'], w['end']): w for w in table['windows']
+                       if (w['start'], w['end']) in keys} for table in (self.census, registry)]
+        repeats = self.mod.archived_decoder_repeats
+        self.assertEqual(repeats(snapshot, mine, live, pins), keys)
+        changed = json.loads(snapshot)
+        row = next(r for r in changed['records'] if r['start'] == 0x295fe20)
+        row['source'] += 1
+        self.assertFalse(repeats(json.dumps(changed).encode(), mine, live, pins))
+        first = (0x295fe20, 0x295fe75)
+        current = live[first]
+        for path in (current['source']['path'], current['evidence'],
+                     current['prior_candidate']['evidence'], current['prior_candidate']['source']['path'],
+                     'research/work-items/RE-010-alt-action-deserializers/bodies.bin'):
+            with self.subTest(pin=path):
+                self.assertFalse(repeats(snapshot, mine, live, {**pins, path: '0' * 64}))
+        for keys_changed, value in ((('id',), 'unrelated'), (('end',), first[1] + 1),
+                                    (('target_body_sha256',), '0' * 64),
+                                    (('prior_candidate', 'source', 'body_sha256'), '0' * 64),
+                                    (('prior_candidate', 'relocations', 'pointer'), ['windows', 549, 'relocations']),
+                                    (('source', 'offset'), current['source']['offset'] + 1),
+                                    (('relocations', 'pointer'), ['records', 751, 'relocations'])):
+            with self.subTest(path=keys_changed):
+                changed = deepcopy(live)
+                container = changed[first]
+                for k in keys_changed[:-1]:
+                    container = container[k]
+                container[keys_changed[-1]] = value
+                self.assertEqual(repeats(snapshot, mine, changed, pins), keys - {first})
+        changed = deepcopy(mine)
+        changed[first]['relocations'][0]['offset'] += 1
+        self.assertEqual(repeats(snapshot, changed, live, pins), keys - {first})
+
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:

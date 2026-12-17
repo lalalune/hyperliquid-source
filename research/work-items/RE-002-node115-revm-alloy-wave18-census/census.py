@@ -327,6 +327,77 @@ def repeats_own_window(row, mine, registered):
     return row.get('source_body_sha256') == body
 
 
+DECODER_AUDIT = 'research/work-items/RE-005-node115-reuse-callee-audit/first-decoder-record.json'
+
+
+def archived_decoder_repeats(snapshot, mine, registered, pins):
+    """Resolve the three source-1296 references in the frozen RE-010 comparison."""
+    if sha(snapshot) != '30b445bf23d8cb93bae9291111affe0a0fc19bf28b2af3e3defd7e5d142e94ba':
+        return set()
+    doc = json.loads(snapshot)
+    source = doc['sources'][1296]
+    # The replacement decoder pack retains the original a39a24faf9 pack as a prefix.
+    decoder = 'research/work-items/RE-010-alt-action-deserializers/bodies.bin'
+    vendor = 'research/work-items/RE-002-i3929-vendor-peer-relocations/'
+    packet = 'research/work-items/' + HERE.name + '/'
+    files = {}
+    for name in (decoder, packet + 'bodies.bin', packet + 'census.json',
+                 vendor + 'placed.bin', vendor + 'comparison.json'):
+        if name not in pins or not (ROOT / name).is_file():
+            return set()
+        files[name] = (ROOT / name).read_bytes()
+        if sha(files[name]) != pins[name]:
+            return set()
+    original = files[decoder][:1452405]
+    if sha(original) != '29adbdb9d0015a0ce9248fa7f0fb4a693ef7878b96731f123d6e09381897a2b4':
+        return set()
+    report = json.loads(files[vendor + 'comparison.json'])
+    if doc['target_sha256'] != TARGET_SHA256 or report['target_sha256'] != TARGET_SHA256:
+        return set()
+    indices = {w['id']: i for i, w in enumerate(json.loads(files[packet + 'census.json'])['windows'])}
+    repeats = set()
+    for row in doc['records']:
+        if row['source'] != 1296:
+            continue
+        key = row['start'], row['end']
+        own, live = mine.get(key), registered.get(key)
+        if not repeats_own_window(source, own, live):
+            continue
+        if any((r['start'], r['end']) != key for r in (own, live)):
+            continue
+        prior = live.get('prior_candidate', {})
+        if any(prior.get(k) != live.get(k) for k in ('id', 'start', 'end', 'target_body_sha256')):
+            continue
+        if (any(r.get('target') != 'node115' or r.get('component') != 'evm' for r in (prior, live))
+                or prior.get('evidence') != packet + 'census.json'
+                or prior.get('relocations') != dict(path=packet + 'census.json',
+                                                    pointer=['windows', indices.get(own['id']), 'relocations'])
+                or live.get('evidence') != vendor + 'comparison.json'):
+            continue
+        off, n = own['source_body_offset'], key[1] - key[0]
+        body = files[packet + 'bodies.bin'][off:off+n]
+        rels = [dict(offset=r['offset'], width=r['width'], kind=r['type'], addend=r['addend'])
+                for r in own['relocations']]
+        start = source['source_offset']
+        if (prior.get('source') != dict(path=packet + 'bodies.bin', encoding='binary', offset=off,
+                                       body_sha256=own['source_body_sha256'])
+                or sha(body) != source['source_body_sha256'] or body != original[start:start+n]
+                or rels != source['relocations']):
+            continue
+        for i, placed in enumerate(report['records']):
+            if (placed['start'], placed['end']) != key or not repeats_own_window(placed, own, live):
+                continue
+            pos = placed['source_offset']
+            digest = sha(files[vendor + 'placed.bin'][pos:pos+n])
+            if (digest == placed['source_body_sha256'] and
+                    live.get('source') == dict(path=vendor + 'placed.bin', encoding='binary',
+                                              offset=pos, length=n, body_sha256=digest) and
+                    live.get('relocations') == dict(path=vendor + 'comparison.json',
+                                                   pointer=['records', i, 'relocations'])):
+                repeats.add(key)
+    return repeats
+
+
 def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
@@ -349,7 +420,8 @@ def load_occupied_intervals():
         if p.parent.name == own_dir_name or p.name == 'licenses.json':
             continue
         try:
-            d = json.loads(p.read_text())
+            data = p.read_bytes() if p == ROOT / DECODER_AUDIT else p.read_text()
+            d = json.loads(data)
         except Exception:
             continue
         rows = None
@@ -362,6 +434,8 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        archived = (archived_decoder_repeats(data, mine, registered, bw['evidence_sha256'])
+                    if p == ROOT / DECODER_AUDIT else set())
         for w in rows:
             if is_target_disassembly(w):
                 continue
@@ -377,6 +451,8 @@ def load_occupied_intervals():
                 if (p, w.get('id'), s, e, w.get('sha256')) in placements:
                     continue
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
+                    continue
+                if (s, e) in archived and w.get('source') == 1296:
                     continue
                 intervals.append((s, e))
     intervals.sort()
