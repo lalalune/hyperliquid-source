@@ -30,24 +30,36 @@ pub const OVERRIDE_GOSSIP_CONFIG_FILENAME: &str = "override_gossip_config.json";
 /// at 0x92a7f5, where the slow ABCI read counter's timing label starts.
 /// `reserved_peer_ips` (+0x28) is a set in #115: its Debug impl 0x5431a50
 /// prints `{..}` over a B-tree and its drop 0x5249e80 frees 0x38/0x98-byte
-/// nodes (RE-012-node115-gossip-config-field-types).
+/// nodes (RE-012-node115-gossip-config-field-types). `root_node_ips` (+0x10)
+/// keeps the four-byte `Ip(..)` entries, and `n_gossip_peers` (+0x0) stays an
+/// Option: startup stores tag 0 at 0x5645408/0x5645b75, and only admission
+/// applies the 8 (RE-012-node115-gossip-peer-count-option).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GossipConfigInner {
-    pub root_node_ips: Vec<Ipv4Addr>,
+    pub root_node_ips: Vec<RootNodeIp>,
     pub try_new_peers: bool,
     pub chain: Chain,
     pub reserved_peer_ips: BTreeSet<Ipv4Addr>,
-    pub n_gossip_peers: usize,
+    pub n_gossip_peers: Option<usize>,
     pub split_client_blocks: bool,
 }
 
 impl GossipConfigInner {
     pub const DEFAULT_GOSSIP_PEERS: usize = 8;
 
-    /// Connection admission clamps the configured count at 0x5a62b6f.
-    /// Keep the original value for file reloads and diagnostics.
+    /// Connection admission reads the Option at 0x5a62b6f: tag 0 stores 8
+    /// (0x5a62c23), otherwise the payload is clipped to 8..=100. The config
+    /// keeps the original value for file reloads and diagnostics.
     pub fn effective_peer_limit(&self) -> usize {
-        self.n_gossip_peers.clamp(Self::DEFAULT_GOSSIP_PEERS, 100)
+        self.n_gossip_peers
+            .map_or(Self::DEFAULT_GOSSIP_PEERS, |count| {
+                count.clamp(Self::DEFAULT_GOSSIP_PEERS, 100)
+            })
+    }
+
+    /// The root addresses in configuration order, duplicates included.
+    pub fn root_ips(&self) -> impl ExactSizeIterator<Item = Ipv4Addr> + Clone + '_ {
+        self.root_node_ips.iter().map(|&RootNodeIp::Ip(ip)| ip)
     }
 
     /// Validate invariants enforced in `node/src/gossip_config.rs`
@@ -70,13 +82,15 @@ impl GossipConfigInner {
         Ok(cfg)
     }
 
+    /// The fixed startup value built at 0x5645408..0x5645435: no count,
+    /// discovery on, no split, no reserved peers.
     fn for_roots(chain: Chain, root_node_ips: Vec<Ipv4Addr>) -> Self {
         Self {
-            root_node_ips,
+            root_node_ips: root_node_ips.into_iter().map(RootNodeIp::Ip).collect(),
             try_new_peers: true,
             chain,
             reserved_peer_ips: BTreeSet::new(),
-            n_gossip_peers: Self::DEFAULT_GOSSIP_PEERS,
+            n_gossip_peers: None,
             split_client_blocks: false,
         }
     }

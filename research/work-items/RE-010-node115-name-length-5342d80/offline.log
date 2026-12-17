@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-name-length-5342d80/verify.py
+{"placed_equal": ["0x5342d80"], "raw_equal_unplaced": [169]}
+exit=0
+$ python3 research/work-items/RE-010-node115-name-length-5342d80/verify.py --negative
+{"variant": "a.name.len() > 100", "size": 173, "placed_equal": false, "differing_bytes": 2}
+exit=0
+$ python3 -c (records summary)
+{"start": "0x5342d80", "end": "0x5342e2d", "sha256": "fd3722c8d13430a50f2b2957a97a47e6d27a51c9ee0e4dee64690f0c1fb91f03", "got_slot": "0x64e6a38", "got_slot_function": "0x3c193d0", "callee_fde": ["0x3c193d0", "0x3c1a24b"], "router_call": "0x55fb1ad", "router": "timed 0x55faa80", "raw_equal_unplaced": 169, "placed_equal": true, "bit_flips_rejected": 1384, "call_free_prefix_len": 66, "call_free_prefix_hits_in_image": 1}
+{"symbol": "_ZN2nl19name_length_handler17h5da1c1be826e69f4E", "size": 173, "sha256": "380aa282dac33d92a539957908fcbd290d3731e48b8637ef0644358ac746931f", "relocations": [{"offset": 67, "kind": 9, "symbol": "_ZN3ext8set_name17hac8613f83a40d9c3E", "addend": -4}]}
+$ python3 -m pytest -q tests/test_action_dispatch_name_length_115.py
+...                                                                      [100%]
+3 passed in 1.42s
+exit=0

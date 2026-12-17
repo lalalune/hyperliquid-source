@@ -21,6 +21,14 @@ use vaults::deposit::PROTECTED_VAULT_SET_A;
 
 #[derive(Clone, Debug, Default)]
 pub struct SpotOrderState {
+    pub volumes: crate::spot_credit::SpotVolumes,
+    /// Exchange +0xa72. The shortfall check precedes account preparation.
+    pub cancel_on_shortfall: bool,
+    /// Token +0x58/+0x60, in native order. Only read on the indexed path.
+    pub token_pairs: BTreeMap<Token, Vec<SpotAsset>>,
+    /// +8 and +0x30 of the same user row returned from the +0x968 index.
+    pub request_counts: BTreeMap<crate::Address, u64>,
+    pub request_times: BTreeMap<crate::Address, crate::clock::ExchangeTime>,
     /// Exchange +0x378, indexed by quote. A missing entry halts trading.
     pub quote_halted: BTreeMap<Token, bool>,
     /// Keys in the placement table at +0x3fc8. Only the keys are read here.
@@ -29,6 +37,12 @@ pub struct SpotOrderState {
     pub classified: BTreeSet<Token>,
     /// +0xd8, reverse index for the outcome rows in AccountState.
     pub token_outcomes: BTreeMap<Token, u64>,
+    /// Exchange +0x248. Required only by class two at 0x3c11e42.
+    pub outcome_fee_multiplier: Option<f64>,
+    /// Outcome row +0x70, keyed by the outcome ID at +0x98.
+    pub outcome_fee_shares: BTreeMap<u64, f64>,
+    /// Token +0x143 recipient and +0x118 share in units of 1/100,000.
+    pub deployer_shares: BTreeMap<Token, (crate::Address, u64)>,
     pub books: BTreeMap<SpotAsset, Book>,
 }
 

@@ -3,6 +3,7 @@ consumer 0x2c28f20:
   arms by grouping 0..3: {'perp': ['0x2c29666', '0x2c29894', '0x2c29953', '0x2c29666'], 'spot': ['0x2c2956b', '0x2c29cfe', '0x2c29ddf', '0x2c2956b']}
   direct tag-3 stores: ['0x2c29a4d', '0x2c29ee6']
   xor al, 3 (source byte, slot): ['0x2c2b42f [rsp+0x360] -> [rsp+0x2f0]', '0x2c2b7fb [rsp+0x2f0] -> [rsp+0x168]']
+  empty-group word 0x6e stores: ['0x2c292bc', '0x2c2991b', '0x2c29d7a', '0x2c2a267', '0x2c2a852']
 consumer 0x5561980:
   arms by grouping 0..3: {'perp': ['0x55620e6', '0x556231d', '0x5562411', '0x55620e6'], 'spot': ['0x5561fe4', '0x55627d8', '0x55628bf', '0x5561fe4']}
   direct tag-3 stores: ['0x5562510', '0x55629df']
@@ -11,7 +12,7 @@ consumer 0x55650b0:
   arms by grouping 0..3: {'perp': ['0x5565816', '0x5565a4d', '0x5565b41', '0x5565816'], 'spot': ['0x5565714', '0x5565f08', '0x5565fef', '0x5565714']}
   direct tag-3 stores: ['0x5565c40', '0x556610f']
   xor al, 3 (source byte, slot): ['0x5567152 [rsp+0x1a0] -> [rsp+0x290]', '0x55675ff [rsp+0x38] -> [rsp+0x1a0]']
-vectors: 26 rows (13 cases x perp, spot)
+vectors: 40 rows (20 cases x perp, spot)
 control perp xor al, 2 at 0x2c2b42f                             rejected: parent,ok:2,ok:2
 control spot xor al, 2 at 0x2c2b7fb                             rejected: parent,ok:3,ok:3
 control perp parent byte +0x50 at 0x2c2a66b                     rejected: parent,ok:89,ok:89
@@ -19,4 +20,9 @@ control spot parent byte +0x50 at 0x2c2ac40                     rejected: parent
 control perp direct tag 2 at 0x2c29a4d                          rejected: ok:2,ok:2
 control spot direct tag 2 at 0x2c29ee6                          rejected: ok:2,ok:2
 control perp jne -> je after positionTpsl placement 0x2c29c83   rejected: ok:90
-controls 7 rejected 0 accepted
+control perp jne -> je after the parent placement 0x2c2a54f     rejected: stops (unmodelled call to 0x2753a70 at 0x2c2a5c2)
+control spot jne -> je after the parent placement 0x2c2ab2d     rejected: stops (unmodelled call to 0x2d3aeb0 at 0x2c2abaf)
+control perp empty-group word 0x6f at 0x2c2991b                 rejected: err:6f
+control spot first-row tag check cmp 3 at 0x2c29d6f             rejected: stops (more placements than planned)
+control spot positionTpsl empty-group word 0x6f at 0x2c2a852    rejected: err:6f
+controls 12 rejected 0 accepted

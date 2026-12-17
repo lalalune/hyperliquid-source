@@ -17,6 +17,8 @@ pub mod diagnostic;
 pub mod expected;
 pub mod named_checkpoint;
 pub mod read;
+mod publication;
+pub use publication::{SnapshotPublisher, publish_snapshot};
 pub mod restore;
 pub mod save_link;
 

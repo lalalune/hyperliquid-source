@@ -1,0 +1,20 @@
+# Node #115 info-api identity harness: independently authored Rust whose
+# compiled function bodies are byte-compared against info_server FDEs of
+# artifacts/node/115/hl-node (SHA-256 a6e2897c...b5301). Not a member of the
+# hl-node workspace: the profile below is the comparison recipe.
+[workspace]
+members = ["model", "handlers"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+cc = { path = "../../node115-consensus/vendor/cc-1.12.0" }
+find-msvc-tools = { path = "../../node115-db/vendor/find-msvc-tools-0.1.17" }
+libc = { path = "../../net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../../node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

@@ -1,0 +1,156 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Crelocation-model=pie",
+  "--crate-type=rlib",
+  "--emit=obj"
+ ],
+ "records": [
+  {
+   "function": "addr_sig",
+   "start": 38097776,
+   "end": 38098204,
+   "bytes": 428,
+   "raw_equal_bytes": 428,
+   "target_body_sha256": "c3f4609c74cb6517a113128b03d672eb88b6a512b173a8da00ffbf55e3326c5e",
+   "compiled_body_sha256": "4921668a69ea9cf4a2c6e775bb30398ab070eca65e6e3806b97e561d04c785f2",
+   "source_offset": 0,
+   "source_length": 428,
+   "body_sha256": "c3f4609c74cb6517a113128b03d672eb88b6a512b173a8da00ffbf55e3326c5e",
+   "calls": [
+    {
+     "offset": 24,
+     "callee": "0x2cd7d20",
+     "rule": "FDE body equal to compiled decode_u8_array::<20> outside its relocation fields",
+     "target_copies": [
+      "0x2cd7d20"
+     ]
+    },
+    {
+     "offset": 96,
+     "callee": "0x2cd7830",
+     "rule": "registered window labelled <Signature as Decode>::decode",
+     "target_copies": [
+      "0x2cd7830",
+      "0x5821020"
+     ]
+    }
+   ]
+  },
+  {
+   "function": "addr_sig",
+   "start": 38699248,
+   "end": 38699676,
+   "bytes": 428,
+   "raw_equal_bytes": 428,
+   "target_body_sha256": "2639cd6b6b946fbcfd4fe1adfdca6130607d8030b13dadd60f9e78fb609e7320",
+   "compiled_body_sha256": "4921668a69ea9cf4a2c6e775bb30398ab070eca65e6e3806b97e561d04c785f2",
+   "source_offset": 428,
+   "source_length": 428,
+   "body_sha256": "2639cd6b6b946fbcfd4fe1adfdca6130607d8030b13dadd60f9e78fb609e7320",
+   "calls": [
+    {
+     "offset": 24,
+     "callee": "0x2cd7d20",
+     "rule": "FDE body equal to compiled decode_u8_array::<20> outside its relocation fields",
+     "target_copies": [
+      "0x2cd7d20"
+     ]
+    },
+    {
+     "offset": 96,
+     "callee": "0x2cd7830",
+     "rule": "registered window labelled <Signature as Decode>::decode",
+     "target_copies": [
+      "0x2cd7830",
+      "0x5821020"
+     ]
+    }
+   ]
+  },
+  {
+   "function": "addr_sig",
+   "start": 43210672,
+   "end": 43211100,
+   "bytes": 428,
+   "raw_equal_bytes": 428,
+   "target_body_sha256": "49672909a12cdd1b5289e0cd4dddb62dde79eb8c7946f98ef83ed5d28211276e",
+   "compiled_body_sha256": "4921668a69ea9cf4a2c6e775bb30398ab070eca65e6e3806b97e561d04c785f2",
+   "source_offset": 856,
+   "source_length": 428,
+   "body_sha256": "49672909a12cdd1b5289e0cd4dddb62dde79eb8c7946f98ef83ed5d28211276e",
+   "calls": [
+    {
+     "offset": 24,
+     "callee": "0x2cd7d20",
+     "rule": "FDE body equal to compiled decode_u8_array::<20> outside its relocation fields",
+     "target_copies": [
+      "0x2cd7d20"
+     ]
+    },
+    {
+     "offset": 96,
+     "callee": "0x2cd7830",
+     "rule": "registered window labelled <Signature as Decode>::decode",
+     "target_copies": [
+      "0x2cd7830",
+      "0x5821020"
+     ]
+    }
+   ]
+  },
+  {
+   "function": "addr_u64_sig",
+   "start": 43211104,
+   "end": 43211479,
+   "bytes": 375,
+   "raw_equal_bytes": 375,
+   "target_body_sha256": "97bcec69c4fe205d2d03044be77faf261437140a1e5fe20cb6138a9bab5bc280",
+   "compiled_body_sha256": "739d5a78bac95a6c1d4b34f665289c5e49bf4ca93ff3340d215fb232781944ee",
+   "source_offset": 1284,
+   "source_length": 375,
+   "body_sha256": "97bcec69c4fe205d2d03044be77faf261437140a1e5fe20cb6138a9bab5bc280",
+   "calls": [
+    {
+     "offset": 24,
+     "callee": "0x2cd7d20",
+     "rule": "FDE body equal to compiled decode_u8_array::<20> outside its relocation fields",
+     "target_copies": [
+      "0x2cd7d20"
+     ]
+    },
+    {
+     "offset": 81,
+     "callee": "0x2cd7ac0",
+     "rule": "registered window labelled <u64 as Decode>::decode",
+     "target_copies": [
+      "0x2cd7ac0",
+      "0x5821250"
+     ]
+    },
+    {
+     "offset": 108,
+     "callee": "0x2cd7830",
+     "rule": "registered window labelled <Signature as Decode>::decode",
+     "target_copies": [
+      "0x2cd7830",
+      "0x5821020"
+     ]
+    }
+   ]
+  }
+ ],
+ "total": {
+  "windows": 4,
+  "bytes": 1659,
+  "raw_equal_bytes": 1659
+ }
+}

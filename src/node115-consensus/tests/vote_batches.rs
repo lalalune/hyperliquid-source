@@ -1,4 +1,6 @@
-use node115_consensus::round_progression::{PACKED_UNIX_EPOCH, PackedDateTime};
+use node115_consensus::round_progression::{
+    PACKED_UNIX_EPOCH, PackedDateTime, packed_from_unix_nanos,
+};
 use node115_consensus::{
     Address, BlockProposerProvider, GENESIS_HASH, HotStuffVoteState, MAX_BLOCK_TX_BYTES,
     PendingBlockHeader, RoundState, TryVoteOutcome,
@@ -40,7 +42,7 @@ fn chain() -> HotStuffVoteState {
             parent_round: round - 1,
             block_round: round,
             validator_set_round: 0,
-            timestamp_nanos: round,
+            time: packed_from_unix_nanos(round),
             tx_hashes: vec![],
         };
         state.pending_blocks.insert(block.block_hash, block);
@@ -195,11 +197,8 @@ fn timestamps_must_increase_on_every_uncommitted_edge() {
     for (child, parent_time) in [(3, 3), (3, 4), (2, 2), (2, 3)] {
         let mut state = chain();
         let mut rounds = round_state();
-        state
-            .pending_blocks
-            .get_mut(&[child - 1; 32])
-            .unwrap()
-            .timestamp_nanos = parent_time;
+        state.pending_blocks.get_mut(&[child - 1; 32]).unwrap().time =
+            packed_from_unix_nanos(parent_time);
         assert_eq!(
             vote(&mut state, &mut rounds),
             TryVoteOutcome::NonIncreasingTimestamp
@@ -221,11 +220,7 @@ fn committed_header_is_compared_but_its_parent_is_ignored() {
     let mut genesis = chain();
     let mut genesis_rounds = round_state();
     genesis.committed_round = 0;
-    genesis
-        .pending_blocks
-        .get_mut(&[1; 32])
-        .unwrap()
-        .timestamp_nanos = 0;
+    genesis.pending_blocks.get_mut(&[1; 32]).unwrap().time = PACKED_UNIX_EPOCH;
     assert_eq!(
         vote(&mut genesis, &mut genesis_rounds),
         TryVoteOutcome::NonIncreasingTimestamp
@@ -275,16 +270,12 @@ fn availability_precedes_time_on_the_same_header_only() {
     let mut rounds = round_state();
     let parent = state.pending_blocks.get_mut(&[3; 32]).unwrap();
     parent.tx_hashes = vec![[12; 32], [11; 32]];
-    parent.timestamp_nanos = 4;
+    parent.time = packed_from_unix_nanos(4);
     assert_eq!(
         vote(&mut state, &mut rounds),
         TryVoteOutcome::NonIncreasingTimestamp
     );
-    state
-        .pending_blocks
-        .get_mut(&[3; 32])
-        .unwrap()
-        .timestamp_nanos = 2;
+    state.pending_blocks.get_mut(&[3; 32]).unwrap().time = packed_from_unix_nanos(2);
     assert_eq!(
         vote(&mut state, &mut rounds),
         TryVoteOutcome::MissingTxBatch([12; 32])

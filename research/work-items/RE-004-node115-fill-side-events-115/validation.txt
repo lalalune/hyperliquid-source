@@ -1,0 +1,17 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+static: {"byte_facts": 123, "fdes": 16, "side_slot_refs": 8, "slot_refs": {"0x64e5b40": ["0x2419ee5", "0x593ae60", "0x593b9b0"], "0x64e5b48": ["0x2419fc8", "0x593af11", "0x593ba61"], "0x64e5b50": ["0x2419fde", "0x593af29", "0x593ba79"]}, "slots": 3}
+interpreted pairs: 0x276d4d0->0x2419810, 0x5b02270->0x593a7a0, 0x5b02270->0x593b2f0 | cases: 3 | writer calls: 30
+coverage (distinct instructions executed): {"0x2419810": 303, "0x276d4d0": 453, "0x593a7a0": 299, "0x593b2f0": 299, "0x5b02270": 459}
+controls: 10/10 changed at least one case; 1 masked control(s) changed nothing
+  0x276d4d0->0x2419810 0x276dd45 01->00: 0x276dd3e stores side 0 for the second tag-8 event -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x276db0f 08->07: 0x276db07 tags the side-0 event 7 -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x276dd7a 08->07: 0x276dd72 tags the side-1 event 7 -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x276da4e 64->65: 0x276da4b writes the side-0 marker to fill +0x275 -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x276db54 34->35: 0x276db50 stages the side-1 marker from clone +0x275 -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x2419c30 ea->e9: 0x2419c2b reads the side from payload +0x281 -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x2419e3c 84->85: 0x2419e3b inverts the word-0 == 2 writer skip -> 2 failing case(s)
+  0x5b02270->0x593a7a0 0x5b02e9d 01->00: 0x5b02e96 stores side 0 for the second tag-8 event -> 2 failing case(s)
+  0x5b02270->0x593a7a0 0x593abb0 ea->e9: 0x593abab reads the side from payload +0x281 -> 2 failing case(s)
+  0x5b02270->0x593b2f0 0x593b700 ea->e9: 0x593b6fb reads the side from payload +0x281 -> 2 failing case(s)
+  0x276d4d0->0x2419810 0x276dcbf 64->65: 0x276dcbc writes the side-1 marker to fill +0x275 -> masked, records identical
+records.json matches; 1.5 s

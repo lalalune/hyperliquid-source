@@ -1,0 +1,14 @@
+[package]
+name = "node115-evm-rpc-expensive-call-limiter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+description = "Node #115 evm_rpc expensive-call limiter semaphore refresh (expensive_call_limiter.rs:107, 0x175d250), byte-compared against the target"
+publish = false
+
+[dependencies]
+node115-evm-rpc-base-log-stub = { path = "base-log-stub" }
+tokio = { version = "=1.44.2", default-features = false, features = ["sync", "parking_lot"] }
+
+[workspace]

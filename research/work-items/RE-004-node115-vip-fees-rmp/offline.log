@@ -1,0 +1,16 @@
+$ python3 verify.py
+node115-fees-vip-fees-rmp-5496770 0x5496770 {'bytes': 418, 'raw_equal_bytes': 376, 'relocation_qualified': True} 12 relocations bound, 418 one-bit corruptions rejected
+node115-fees-vip-fees-rmp-2764f60 0x2764f60 {'bytes': 418, 'raw_equal_bytes': 370, 'relocation_qualified': True} 12 relocations bound, 418 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 windows, 836 bytes relocation-qualified
+$ python3 verify.py --build
+built _ZN23hl_node115_fee_tier_rmp3vip1_94_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fee_tier_rmp..vip..VipFees$GT$9serialize17he73ab0dc7d0739cdE 418 bytes 12 relocations
+negative control (ntl_cutoff as plain u64) VipFees::serialize sizes: [3, 420, 848]
+node115-fees-vip-fees-rmp-5496770 0x5496770 {'bytes': 418, 'raw_equal_bytes': 376, 'relocation_qualified': True} 12 relocations bound, 418 one-bit corruptions rejected
+node115-fees-vip-fees-rmp-2764f60 0x2764f60 {'bytes': 418, 'raw_equal_bytes': 370, 'relocation_qualified': True} 12 relocations bound, 418 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 windows, 836 bytes relocation-qualified
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+3905dc2f5579986a8a039115cd7382c110603ef3224e4305e0bd0a4e6b0d724e  harness/Cargo.lock
+8d88de1c1f5d19ab0a52f61a348edae063dadae09d9a2610b4f131aa58ad8c9d  harness/Cargo.toml
+6eda8f098a5569553c6129329467e36ce983c934341005bdf58eafe5310c05bb  harness/src/main.rs

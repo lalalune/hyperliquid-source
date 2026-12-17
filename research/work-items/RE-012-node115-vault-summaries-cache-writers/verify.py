@@ -179,6 +179,12 @@ CLAIMS = {
         (0x2AED990, "mov ecx, 0x22"),
         (0x2AED995, "mov rdi, r12"),
         (0x2AED998, "call 0x2504af0"),
+        # ArcInner move chain (operands are derived, not listed): X constructor, three field copies and the bulk
+        # copy through r13 = memcpy, allocation, copy into the allocation, strong-count increment, landing-pad drop.
+        (0x2AEDBF1, "call 0x25034f0"), (0x2AEDC14, "call r13"), (0x2AEDC2B, "call r13"), (0x2AEDC43, "call r13"),
+        (0x2AEDC6E, "call r13"), (0x2AEDC76, "call qword ptr [rip->0x64df480]"),
+        (0x2AEDC98, "call qword ptr [rip->0x64df508]"), (0x2AEDCA6, "lock inc qword ptr [r14]"),
+        (0x2AEF359, "call 0x2a966c0"),
     ]),
     # Copy 2 (same layout; Ready output at rsp + 0x730).
     0x2CB6500: (0x2CBBBDF, [
@@ -203,7 +209,17 @@ CLAIMS = {
         (0x2CB8FB0, "mov ecx, 0x22"),
         (0x2CB8FB5, "mov rdi, r14"),
         (0x2CB8FB8, "call 0x2504af0"),
+        (0x2CB91DB, "call 0x25034f0"), (0x2CB91FE, "call r13"), (0x2CB9215, "call r13"), (0x2CB922D, "call r13"),
+        (0x2CB9258, "call r13"), (0x2CB9260, "call qword ptr [rip->0x64df480]"),
+        (0x2CB9282, "call qword ptr [rip->0x64df508]"), (0x2CB9290, "lock inc qword ptr [r14]"),
+        (0x2CBA91D, "call 0x2c84910"),
     ]),
+    # Drop of the info-handler state ArcInner image (one per copy): user-role cache, C and X drop glue.
+    0x2A966C0: (0x2A96723, [(0x2A966CB, "call 0x2aa1fe0"), (0x2A966D7, "call 0x2a9d3c0"), (0x2A966ED, "jmp 0x2a9da10")]),
+    0x2C84910: (0x2C84973, [(0x2C8491B, "call 0x2c8dee0"), (0x2C84927, "call 0x2c8a8e0"), (0x2C8493D, "jmp 0x2c8abe0")]),
+    # vaultSummaries handler stage: O = [[future + 8] + 8], C = O + 0x708 (cache-read packet).
+    0x2969340: (0x29698C1, [(0x29695C6, "mov rax, qword ptr [rbx + 8]"), (0x29695CA, "mov rdi, qword ptr [rax + 8]"),
+                            (0x29695CE, "lea rax, [rdi + 0x708]")]),
     # The inner compute future reaches the compute payload.
     0x2979C10: (0x2979CA6, [(0x2979C5C, "call 0x29b1d20")]),
     0x29B1D20: (0x29B26ED, [(0x29B1D99, "call 0x2a58040"), (0x29B25A2, "call 0x2a58040")]),
@@ -365,8 +381,11 @@ SLOTS = {  # RELATIVE slot: target
     0x64DF480: 0x6355830, 0x64DF498: 0x141E264, 0x64E1078: 0x154C700, 0x64E5C00: 0x47721F0, 0x64E5BF8: 0x64FDC1C,
     0x64DF4A0: 0x635DE30, 0x64E1000: 0x5BB35F0, 0x64E1028: 0x1562120,
 }
-LOCK_WORD, CACHE_IN_OWNER, ARC_HEADER = 0x6A8, 0x708, 0x10
+LOCK_WORD, ARC_HEADER = 0x6A8, 0x10  # C's lock word; strong and weak counts in front of an ArcInner's data
 WRITER_FLAG_OF_C, ELEMENT_DROP = 0x6C8, 0x23297E0
+# Info-handler state: the init futures move the user-role cache, C and X into one ArcInner image and box it.
+X_CONSTRUCTOR, USER_ROLE_CONSTRUCTOR, ARC_DROPS = 0x25034F0, 0x25055D0, (0x2A966C0, 0x2C84910)
+MEMCPY_SLOT, ALLOC_SLOT, SELF_SPILL = 0x64DF508, 0x64DF480, 0x10
 UPDATE, UPDATE_WRAPPER, HANDLER = 0x2A5C2E0, 0x29D5AE0, 0x2969340
 CONSTRUCTOR, INIT_FUTURES, DROPS = 0x2504AF0, (0x2AEAEF0, 0x2CB6500), (0x2A9D3C0, 0x2C8A8E0)
 LOC_GET, LOC_GET_MUT = 0x648B990, 0x648B9A8
@@ -480,7 +499,8 @@ def definition(t, reg):
         return None
     if mn in ("mul", "div", "idiv", "cqo", "cdq", "cdqe", "cwde") or (mn == "imul" and len(ops) == 1):
         return ("def", "implicit " + mn) if reg in ("rax", "rdx") else None
-    if mn.startswith(("rep", "movs", "stos", "lods", "cmps", "scas")):
+    if mn.startswith("rep") or (re.fullmatch(r"(?:movs|stos|lods|cmps|scas)[bwdq]", mn) and not any(
+            o.startswith(("xmm", "ymm")) for o in ops)):  # string instructions, not movsx/movsxd/SSE movsd
         return ("def", "implicit " + mn) if reg in ("rdi", "rsi", "rcx", "rax") else None
     if mn == "cmpxchg":
         return ("def", "cmpxchg") if reg == "rax" else None
@@ -547,6 +567,10 @@ class Flow:
             self.preds.setdefault(dst, []).append(src)
 
     def reaching(self, k, reg, limit=4000):
+        return {d for d, _ in self.reaching_sites(k, reg, limit)}
+
+    def reaching_sites(self, k, reg, limit=4000):
+        """reaching() with the row index of each defining instruction (None at entry or when unresolved)."""
         out, seen, work = set(), set(), [(k, reg, 0)]
         while work:
             i, r, add = work.pop()
@@ -556,21 +580,21 @@ class Flow:
             if not preds:
                 if i > 0 and self.rows[i][3] in ("nop", "int3"):
                     continue  # alignment padding after an unconditional jump: unreachable
-                out.add(("argument %s at entry" % r + (" + %#x" % add if add else "")) if i == 0 else
-                        "no predecessor at %#x for %s" % (self.rows[i][0], r))
+                out.add((("argument %s at entry" % r + (" + %#x" % add if add else "")) if i == 0 else
+                         "no predecessor at %#x for %s" % (self.rows[i][0], r), None))
                 continue
             for p in preds:
                 if (p, r, add) in seen:
                     continue
                 seen.add((p, r, add))
                 if len(seen) > limit:
-                    out.add("search limit")
+                    out.add(("search limit", None))
                     return out
                 a, _, t, mn = self.rows[p]
                 d = definition(t, r)
                 if d is None:
                     if mn == "call" and r in VOLATILE64:
-                        out.add("clobbered by call at %#x" % a)
+                        out.add(("clobbered by call at %#x" % a, p))
                     else:
                         work.append((p, r, add))
                 elif d[0] == "copy":
@@ -578,7 +602,7 @@ class Flow:
                 elif d[0] == "add":
                     work.append((p, r, add + d[1]))
                 else:
-                    out.add(d[1] + (" + %#x" % add if add else ""))
+                    out.add((d[1] + (" + %#x" % add if add else ""), p))
         return out
 
 
@@ -651,8 +675,9 @@ def writer_features(dec, img, fde, acquire_va):
             "calls_summary_element_drop": drops}
 
 
-def slow_path_census(img, dec, refs, writers):
-    """Lock address in rdi at every call or tail call of the exclusive slow path (slot 0x64e0ff0 or 0x5bb2440)."""
+def slow_path_census(img, dec, refs, writers, containers):
+    """Lock address in rdi at every call or tail call of the exclusive slow path (slot 0x64e0ff0 or 0x5bb2440). An
+    address on C's lock word as seen from a container of C (`containers`) is rejected outright."""
     slot, target = 0x64E0FF0, SLOTS[0x64E0FF0]
     sites = [s for s in refs["%#x" % slot] + refs["%#x" % target] if re.match(r"0x[0-9a-f]+ (call|jmp) ", s)]
     out = []
@@ -663,6 +688,8 @@ def slow_path_census(img, dec, refs, writers):
         k = next(i for i, r in enumerate(rows) if r[0] == va)
         defs = Flow(img, rows).reaching(k, "rdi")
         cls = address_class(defs, LOCK_WORD)
+        if any(address_class(defs, d).startswith("on ") for d in containers):
+            raise AssertionError("exclusive slow path at %#x on a container-relative C lock word %r" % (va, defs))
         if cls != "other address" and "%#x" % lo not in writers:
             raise AssertionError("exclusive slow path at %#x (%s %r) outside the writers" % (va, cls, defs))
         out.append({"site": "%#x" % va, "fde": "%#x" % lo, "rdi": sorted(defs), "class": cls})
@@ -924,6 +951,118 @@ def no_writes(dec, start, stop, reg):
             raise AssertionError("%s is written at %#x (%s) inside %#x..%#x" % (reg, a, t, start, stop))
 
 
+def self_pointer_defs(flow, rows, fut):
+    """An init future keeps its self pointer (rdi at entry) in rbx and in the spill [rsp + 0x10]. The spill must be
+    stored exactly once, from the entry rdi; then a register defined by either is the self pointer."""
+    at = {r[0]: i for i, r in enumerate(rows)}
+    spill = list(stack_stores(rows, SELF_SPILL, SELF_SPILL + 8))
+    if len(spill) != 1 or spill[0][1] != "mov qword ptr [rsp + %#x], rdi" % SELF_SPILL or flow.reaching(
+            at[spill[0][0]], "rdi") != {"argument rdi at entry"}:
+        raise AssertionError("self-pointer spill of %#x: %r" % (fut, spill))
+    return {"argument rdi at entry", "load [rsp + %#x]" % SELF_SPILL}
+
+
+def frame_operand(flow, k, reg, self_defs):
+    """`reg` before row k as ("self", d) for lea [self + d], ("rsp", d), ("const", n) or ("other", description)."""
+    out = set()
+    for d, p in flow.reaching_sites(k, reg):
+        m = re.fullmatch(r"lea \[(r\w+) \+ (0x[0-9a-f]+)\]", d)
+        c = re.fullmatch(r"const (0x[0-9a-f]+)", d)
+        if m and m.group(1) == "rsp":
+            out.add(("rsp", int(m.group(2), 16)))
+        elif m and p is not None and flow.reaching(p, SUB[m.group(1)]) and flow.reaching(
+                p, SUB[m.group(1)]) <= self_defs:
+            out.add(("self", int(m.group(2), 16)))
+        elif c:
+            out.add(("const", int(c.group(1), 16)))
+        else:
+            out.add(("other", d))
+    return out
+
+
+def one(values, what):
+    if len(values) != 1:
+        raise AssertionError("%s is not unique: %r" % (what, sorted(values)))
+    return next(iter(values))
+
+
+def arc_inner_chain(img, flow, rows, k_from, k_to, self_defs):
+    """Moves between the X constructor call (row k_from) and the strong-count increment (row k_to): field copies
+    into a staging area, two header words, the bulk copy behind them, the allocation and the copy into it."""
+    if img.glob_dat.get(MEMCPY_SLOT) != "memcpy":
+        raise AssertionError("slot %#x is not memcpy" % MEMCPY_SLOT)
+    copies, allocs = [], []
+    for k in range(k_from + 1, k_to):
+        a, _, t, mn = rows[k]
+        if mn != "call":
+            continue
+        m = re.fullmatch(r"call qword ptr \[rip->(0x[0-9a-f]+)\]", t)
+        mr = re.fullmatch(r"call (r\w+)", t)
+        slot = int(m.group(1), 16) if m else None
+        if mr:
+            via = one(flow.reaching(k, SUB[mr.group(1)]), "callee register at %#x" % a)
+            slot = int(re.fullmatch(r"load \[rip->(0x[0-9a-f]+)\]", via).group(1), 16)
+        if slot == MEMCPY_SLOT:
+            copies.append({"va": a, **{n: one(frame_operand(flow, k, r, self_defs), "%s at %#x" % (n, a))
+                                       for n, r in (("dst", "rdi"), ("src", "rsi"), ("size", "rdx"))}})
+        elif slot == ALLOC_SLOT:
+            allocs.append({"va": a, "size": one(frame_operand(flow, k, "rdi", self_defs), "size at %#x" % a)})
+        else:
+            raise AssertionError("unexpected call at %#x in the ArcInner move chain: %s" % (a, t))
+    if len(copies) != 5 or len(allocs) != 1:
+        raise AssertionError("ArcInner move chain: %d copies, %d allocations" % (len(copies), len(allocs)))
+    fields, bulk, final, alloc = copies[:3], copies[3], copies[4], allocs[0]
+    staging = fields[0]["dst"]
+    offset = 0
+    for f in fields:
+        if f["dst"] != ("rsp", staging[1] + offset) or f["size"][0] != "const":
+            raise AssertionError("ArcInner move chain: staging copies are not contiguous: %r" % fields)
+        offset += f["size"][1]
+    image = bulk["dst"][1] - ARC_HEADER
+    window = rows[k_from + 1:k_to]
+    header = {(a, t) for a, t in stack_stores(window, image, image + ARC_HEADER)}
+    want_header = {"mov qword ptr [rsp + %#x], 1" % (image + 8 * i) for i in range(2)}
+    others = [(a, t) for a, t in list(stack_stores(window, image, image + ARC_HEADER + offset))
+              + list(stack_stores(window, staging[1], staging[1] + offset)) if t not in want_header]
+    clobbered = ("other", "clobbered by call at %#x" % alloc["va"])
+    if (bulk["src"] != staging or bulk["size"] != ("const", offset) or bulk["dst"][0] != "rsp"
+            or {t for _, t in header} != want_header or others
+            or alloc["size"] != ("const", ARC_HEADER + offset) or final["dst"] != clobbered
+            or final["src"] != ("rsp", image) or final["size"] != alloc["size"]
+            or one(flow.reaching(k_to, "r14"), "r14 at the increment") != clobbered[1]):
+        raise AssertionError("ArcInner move chain: bulk %r, header %r, other stores %r, allocation %r, final %r" % (
+            bulk, sorted(header), others, alloc, final))
+    return {"image": image, "staging": staging[1], "allocation": alloc, "final_copy": final["va"],
+            "fields": [{"src": f["src"], "size": f["size"][1], "arc_offset": ARC_HEADER + f["dst"][1] - staging[1],
+                        "copy": f["va"]} for f in fields]}
+
+
+def drop_fields(img, dec, drop):
+    """(offset from the argument, callee) of every call or tail jump of drop glue whose rdi is the entry rdi plus a
+    constant; calls reached only from landing pads (no predecessor) are skipped."""
+    rows = dec.rows(drop)
+    lo, hi = rows[0][0], rows[-1][0] + rows[-1][1]
+    flow, out = Flow(img, rows), set()
+    for k, (a, _, t, mn) in enumerate(rows):
+        m = re.fullmatch(r"(?:call|jmp) (0x[0-9a-f]+)", t)
+        if not m or not leaves(t, mn, lo, hi):
+            continue
+        offs = set()
+        for d, p in flow.reaching_sites(k, "rdi"):
+            me = re.fullmatch(r"argument rdi at entry(?: \+ (0x[0-9a-f]+))?", d)
+            ml = re.fullmatch(r"lea \[(r\w+) \+ (0x[0-9a-f]+)\]", d)
+            if me:
+                offs.add(int(me.group(1) or "0", 16))
+            elif ml and p is not None and flow.reaching(p, SUB[ml.group(1)]) == {"argument rdi at entry"}:
+                offs.add(int(ml.group(2), 16))
+            else:
+                offs.add(None)
+        if offs == {None}:
+            continue
+        out.add((one(offs, "drop argument at %#x" % a), int(m.group(1), 16)))
+    return sorted(out)
+
+
 def derive(img, census=True, emulation=True):
     dec = Decoder(img)
     for start, (end, claims) in CLAIMS.items():
@@ -955,20 +1094,47 @@ def derive(img, census=True, emulation=True):
 
     # 2. Startup construction in the two info-handler state futures. Reaching definitions follow every path into the
     #    call, including the resume dispatch (jump tables) that re-enters before the poll.
-    starts = []
-    for fut, (ctor_o, poll, out_off, copy_va, call) in zip(INIT_FUTURES, [
-            (0x2AED84B, 0x2AED8CC, 0x3E0, 0x2AED958, 0x2AED998),
-            (0x2CB8E6B, 0x2CB8EEC, 0x730, 0x2CB8F78, 0x2CB8FB8)]):
+    starts, c_in_arc = [], set()
+    arc_drop_refs = references(img, dec, ARC_DROPS)
+    obj_flags = constructor_flags(dec, [USER_ROLE_CONSTRUCTOR, CONSTRUCTOR, X_CONSTRUCTOR])
+    for n, (fut, (ctor_u, poll, out_off, copy_va, call, ctor_x, inc_va)) in enumerate(zip(INIT_FUTURES, [
+            (0x2AED84B, 0x2AED8CC, 0x3E0, 0x2AED958, 0x2AED998, 0x2AEDBF1, 0x2AEDCA6),
+            (0x2CB8E6B, 0x2CB8EEC, 0x730, 0x2CB8F78, 0x2CB8FB8, 0x2CB91DB, 0x2CB9290)])):
         rows = dec.rows(fut)
         flow = Flow(img, rows)
         idx = {r[0]: i for i, r in enumerate(rows)}
+        self_defs = self_pointer_defs(flow, rows, fut)
         args = {r: sorted(flow.reaching(idx[call], r)) for r in ("rdi", "rsi", "rdx", "rcx", "r8")}
-        owner = sorted(flow.reaching(idx[ctor_o], "rdi"))
         poll_args = {r: sorted(flow.reaching(idx[poll], r)) for r in ("rdi", "rax")}
-        c_off = {int(re.fullmatch(r"lea \[rbx \+ (0x[0-9a-f]+)\]", d).group(1), 16) for d in args["rdi"]}
-        o_off = {int(re.fullmatch(r"lea \[rbx \+ (0x[0-9a-f]+)\]", d).group(1), 16) for d in owner}
-        if len(c_off) != 1 or len(o_off) != 1 or c_off.pop() - o_off.pop() != CACHE_IN_OWNER:
-            raise AssertionError("cache object is not owner + %#x in %#x: %r %r" % (CACHE_IN_OWNER, fut, args, owner))
+        # The three objects the future builds, as offsets from its self pointer or its stack frame.
+        built = {"user-role cache": one(frame_operand(flow, idx[ctor_u], "rdi", self_defs), "user-role cache"),
+                 "C": one(frame_operand(flow, idx[call], "rdi", self_defs), "C"),
+                 "X": one(frame_operand(flow, idx[ctor_x], "rdi", self_defs), "X")}
+        if built["C"][0] != "self" or built["user-role cache"][0] != "self":
+            raise AssertionError("C or the user-role cache is not inside the future in %#x: %r" % (fut, built))
+        # They move into one ArcInner image {strong = 1, weak = 1, data}, which is copied into an allocation.
+        chain = arc_inner_chain(img, flow, rows, idx[ctor_x], idx[inc_va], self_defs)
+        by_src = {f["src"]: f for f in chain["fields"]}
+        if set(by_src) != set(built.values()):
+            raise AssertionError("ArcInner fields of %#x come from %r, the objects are built at %r" % (
+                fut, sorted(by_src), built))
+        layout = {name: by_src[src]["arc_offset"] for name, src in built.items()}
+        sizes = {name: by_src[src]["size"] for name, src in built.items()}
+        # The same image is what the ArcInner drop receives (landing pad), and its field drops sit at those offsets.
+        site = [s for s in arc_drop_refs["%#x" % ARC_DROPS[n]] if img.fde(int(s.split()[0], 16))[0] == fut]
+        if len(site) != 1 or len(arc_drop_refs["%#x" % ARC_DROPS[n]]) != 1:
+            raise AssertionError("callers of the ArcInner drop %#x: %r" % (ARC_DROPS[n], arc_drop_refs))
+        drop_arg = one(frame_operand(flow, idx[int(site[0].split()[0], 16)], "rdi", self_defs), "drop argument")
+        fields_dropped = drop_fields(img, dec, ARC_DROPS[n])
+        if drop_arg != ("rsp", chain["image"]) or [o for o, _ in fields_dropped] != sorted(layout.values()) or dict(
+                (o, c) for o, c in fields_dropped)[layout["C"]] != DROPS[n]:
+            raise AssertionError("ArcInner drop %#x of %r: %r, layout %r" % (ARC_DROPS[n], drop_arg, fields_dropped,
+                                                                            layout))
+        # Each object's flag byte is its last field: flag offset + 8 is the copied size.
+        ctor_of = {"user-role cache": USER_ROLE_CONSTRUCTOR, "C": CONSTRUCTOR, "X": X_CONSTRUCTOR}
+        if any(len(obj_flags[ctor_of[k]]) != 1 or int(obj_flags[ctor_of[k]][0], 16) + 8 != sizes[k] for k in sizes):
+            raise AssertionError("constructor flags %r against copied sizes %r" % (obj_flags, sizes))
+        c_in_arc.add(layout["C"])
         if poll_args["rdi"] != ["lea [rsp + %#x]" % out_off]:
             raise AssertionError("poll output in %#x: %r" % (fut, poll_args))
         stored = [j for j, r in enumerate(rows) if r[2] == "mov qword ptr [rbx + 0x13f0], rax"]
@@ -986,13 +1152,36 @@ def derive(img, census=True, emulation=True):
             raise AssertionError("Ready output copy in %#x: %r" % (fut, copy))
         if args["rsi"] != ["lea [rsp + %#x]" % offs[3]]:
             raise AssertionError("constructor argument in %#x: %r" % (fut, args["rsi"]))
+        where = lambda o: "%s + %#x" % o
         starts.append({"future": "%#x" % fut, "constructor_call": "%#x" % call,
-                       "constructor_args": args, "owner_constructor_rdi": owner, "C_minus_O": "%#x" % CACHE_IN_OWNER,
-                       "poll_call": "%#x" % poll, "poll_rdi": poll_args["rdi"], "poll_rax": poll_args["rax"],
+                       "constructor_args": args, "poll_call": "%#x" % poll, "poll_rdi": poll_args["rdi"],
+                       "poll_rax": poll_args["rax"],
                        "vtable_stores_at_rbx_0x13f0": ["%#x" % rows[j][0] for j in stored],
                        "vtable_stored": sorted(vt), "inner_poll": "%#x" % img.relative[0x6442AC0 + 0x18],
-                       "ready_output": "rsp + %#x (i64::MIN = Pending), copied at %#x" % (out_off, copy_va)})
+                       "ready_output": "rsp + %#x (i64::MIN = Pending), copied at %#x" % (out_off, copy_va),
+                       "built_in_future": {k: where(v) for k, v in sorted(built.items())},
+                       "arc_inner": {
+                           "image": "rsp + %#x: strong = 1, weak = 1, data from rsp + %#x" % (
+                               chain["image"], chain["image"] + ARC_HEADER),
+                           "staging": "rsp + %#x" % chain["staging"],
+                           "fields": [{"object": next(k for k, v in built.items() if v == f["src"]),
+                                       "from": where(f["src"]), "size": "%#x" % f["size"],
+                                       "arc_offset": "%#x" % f["arc_offset"], "copy": "%#x" % f["copy"]}
+                                      for f in chain["fields"]],
+                           "allocation": "%#x bytes at %#x (slot %#x -> %#x)" % (
+                               chain["allocation"]["size"][1], chain["allocation"]["va"], ALLOC_SLOT,
+                               img.relative[ALLOC_SLOT]),
+                           "copy_into_allocation": "%#x" % chain["final_copy"], "strong_increment": "%#x" % inc_va},
+                       "arc_drop": {"fde": "%#x" % ARC_DROPS[n], "call": site[0], "argument": where(drop_arg),
+                                    "fields": ["+%#x -> %#x" % fd for fd in fields_dropped]},
+                       "constructor_flags": {k: obj_flags[ctor_of[k]][0] for k in sorted(ctor_of)}})
+    # The handler stage reaches C at O + 0x708 with O = [[future + 8] + 8]; the ArcInner holds C at that offset.
+    handler_c = int(re.fullmatch(r"lea rax, \[rdi \+ (0x[0-9a-f]+)\]", dec.text_at(0x29695CE)).group(1), 16)
+    if c_in_arc != {handler_c}:
+        raise AssertionError("C at %r in the ArcInner, handler adds %#x" % (sorted(c_in_arc), handler_c))
     rec["startup_construction"] = starts
+    rec["handler_C"] = {"load": "O = [[future + 8] + 8] (0x29695c6, 0x29695ca)",
+                        "C": "O + %#x (0x29695ce)" % handler_c, "C_in_arc_inner": "%#x" % handler_c}
 
     # 2b. The .data byte copied into C + 0x6c8 by setne: its value and every reference through its RELATIVE slot.
     refs_flag = references(img, dec, [FLAG_STATIC, SLOT_FLAG_PTR])
@@ -1080,8 +1269,9 @@ def derive(img, census=True, emulation=True):
         refs = references(img, dec, [UPDATE, UPDATE_WRAPPER, CONSTRUCTOR, *INIT_FUTURES, *DROPS, 0x64E0FF0,
                                      SLOTS[0x64E0FF0]])
         rec["references"] = {k: v for k, v in refs.items() if k not in ("0x64e0ff0", "0x5bb2440")}
-        ops = {d: lock_ops(img, dec, d) for d in (LOCK_WORD, CACHE_IN_OWNER + LOCK_WORD,
-                                                  ARC_HEADER + CACHE_IN_OWNER + LOCK_WORD)}
+        c_arc = one(c_in_arc, "C offset in the ArcInner")
+        containers = (c_arc - ARC_HEADER + LOCK_WORD, c_arc + LOCK_WORD)  # from &data and from the ArcInner pointer
+        ops = {d: lock_ops(img, dec, d) for d in (LOCK_WORD,) + containers}
         summary = {}
         for d, rows_ in ops.items():
             groups = {}
@@ -1091,9 +1281,9 @@ def derive(img, census=True, emulation=True):
         rec["lock_census"] = summary
         on = [o for o in ops[LOCK_WORD] if o["target"] == "on +0x6a8"]
         odd = [o for o in on if not o["kind"].startswith(("exclusive_", "shared_acquire"))]
-        if odd or any(o["target"].startswith("on ") for d in (CACHE_IN_OWNER + LOCK_WORD,
-                                                              ARC_HEADER + CACHE_IN_OWNER + LOCK_WORD) for o in ops[d]):
-            raise AssertionError("unclassified lock operations on the lock word: %r" % odd[:4])
+        held = [o for d in containers for o in ops[d] if o["target"].startswith("on ")]
+        if odd or held:
+            raise AssertionError("unclassified lock operations on the lock word: %r" % (odd + held)[:4])
         acquires = {}
         for o in on:
             if o["kind"] == "exclusive_acquire":
@@ -1114,7 +1304,7 @@ def derive(img, census=True, emulation=True):
         if match != ["%#x" % UPDATE] or same_flag != match or drops != match or any(
                 f["entry_flag_offset"] is None for f in feats):
             raise AssertionError("writers consistent with C: %r / %r / %r" % (match, same_flag, feats))
-        rec["slow_path_census"] = slow_path_census(img, dec, refs, writers)
+        rec["slow_path_census"] = slow_path_census(img, dec, refs, writers, containers)
         flags = constructor_flags(dec, [int(x, 16) for x in rec["flag_static"]["reader_fdes"]])
         rec["constructor_flags"] = {"%#x" % k: f for k, f in sorted(flags.items())}
         sixc8 = [k for k, f in sorted(flags.items()) if "%#x" % WRITER_FLAG_OF_C in f]
@@ -1209,6 +1399,19 @@ CONTROLS = [
     ("vault amount spot map +0x370 -> +0x378", False, [(0x44A94AD, "bf70030000", "bf78030000")]),
     ("expanded writer scl +0x80 -> +0x88", False, [(0x5481AFE, "498db780000000", "498db788000000")]),
     ("expanded writer key vlt -> vlu", False, ("data", 0x929390, b"u")),
+    # Containers of C: its lock word seen from the ArcInner data (+0xda0) and from the ArcInner pointer (+0xdb0). An
+    # unrelated RwLock (FDE 0x5ce7380, word at +0x130) is moved onto each; the lock census must reject both.
+    ("FDE 0x5ce7380 lock word [rdi + 0x130] -> [rdi + 0xda0]", True, [
+        (0x5CE74B0, "4c0fb1a730010000", "4c0fb1a7a00d0000"), (0x5CE74C9, "4c0fb1bf30010000", "4c0fb1bfa00d0000"),
+        (0x5CE7517, "4c0fb1bf30010000", "4c0fb1bfa00d0000"), (0x5CE74D3, "488d8730010000", "488d87a00d0000"),
+        (0x5CE74EF, "488d8730010000", "488d87a00d0000")]),
+    ("FDE 0x5ce7380 lock word [rdi + 0x130] -> [rdi + 0xdb0]", True, [
+        (0x5CE74B0, "4c0fb1a730010000", "4c0fb1a7b00d0000"), (0x5CE74C9, "4c0fb1bf30010000", "4c0fb1bfb00d0000"),
+        (0x5CE7517, "4c0fb1bf30010000", "4c0fb1bfb00d0000"), (0x5CE74D3, "488d8730010000", "488d87b00d0000"),
+        (0x5CE74EF, "488d8730010000", "488d87b00d0000")]),
+    # ArcInner move chain and its drop: operands carry no obligation.
+    ("init copy 1 user-role cache copy 0x6f8 -> 0x700 bytes", False, [(0x2AEDC0C, "baf8060000", "ba00070000")]),
+    ("ArcInner drop 0x2a966c0 C field +0x708 -> +0x710", False, [(0x2A966D0, "488dbb08070000", "488dbb10070000")]),
 ]
 
 

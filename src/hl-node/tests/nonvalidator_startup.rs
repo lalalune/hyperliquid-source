@@ -117,10 +117,7 @@ mod ready {
                 };
                 assert_eq!(cfg.chain, chain);
                 assert_eq!(
-                    cfg.root_node_ips
-                        .iter()
-                        .map(|ip| ip.octets())
-                        .collect::<Vec<_>>(),
+                    cfg.root_ips().map(|ip| ip.octets()).collect::<Vec<_>>(),
                     octets
                 );
             }
@@ -160,7 +157,10 @@ mod ready {
         let GossipStartup::Override(file) = ready.gossip else {
             panic!("expected override")
         };
-        assert_eq!(file.current().root_node_ips[0].octets(), [192, 0, 2, 3]);
+        assert_eq!(
+            file.current().root_ips().next().unwrap().octets(),
+            [192, 0, 2, 3]
+        );
         let mismatch =
             br#"{"root_node_ips":[{"Ip":"192.0.2.3"}],"try_new_peers":false,"chain":"Sandbox"}"#;
         for (text, wrong_chain) in [(b"{".as_slice(), false), (mismatch.as_slice(), true)] {
@@ -522,11 +522,7 @@ mod checkpoint {
             panic!("missing state did not enter catch-up");
         };
         assert_eq!(
-            config
-                .root_node_ips
-                .iter()
-                .map(|ip| ip.octets())
-                .collect::<Vec<_>>(),
+            config.root_ips().map(|ip| ip.octets()).collect::<Vec<_>>(),
             [[13, 231, 133, 202], [54, 249, 160, 165]]
         );
         for (height, fork) in [(20091, 91), (20090, 92), (20090, 91)] {
@@ -593,8 +589,7 @@ mod checkpoint {
         };
         assert_eq!(
             config
-                .root_node_ips
-                .iter()
+                .root_ips()
                 .map(|ip| ip.octets()[3])
                 .collect::<Vec<_>>(),
             [4, 9, 7, 4]

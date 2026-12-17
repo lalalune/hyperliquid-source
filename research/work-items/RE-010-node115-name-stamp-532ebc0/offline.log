@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-name-stamp-532ebc0/verify.py
+{"placed_equal": ["0x532ebc0"], "raw_equal_unplaced": [177]}
+exit=0
+$ python3 research/work-items/RE-010-node115-name-stamp-532ebc0/verify.py --negative
+{"variant": "pub struct Stamp { pub secs: u64, pub nanos: u32 }", "size": 181, "placed_equal": false, "differing_bytes": 14}
+exit=0
+$ python3 -c (records summary)
+{"start": "0x532ebc0", "end": "0x532ec75", "sha256": "a4d7a46e5582ad36c809bdc87f239a72565e182b2de13142699f7d7a5320bbec", "got_slot": "0x64e50b0", "got_slot_function": "0x3c17590", "callee_fde": ["0x3c17590", "0x3c17fb9"], "router_call": "0x55fb771", "router": "timed 0x55faa80", "raw_equal_unplaced": 177, "placed_equal": true, "bit_flips_rejected": 1448, "call_free_prefix_len": 74, "call_free_prefix_hits_in_image": 1}
+{"symbol": "_ZN2ns18name_stamp_handler17hba4540547cff8968E", "size": 181, "sha256": "b1c44b06064e3e80e5a00295f7a7e92bb41e951f31d3c8691ba6755a72724279", "relocations": [{"offset": 75, "kind": 9, "symbol": "_ZN3ext12set_name_ref17hcda041cbc62cfc11E", "addend": -4}]}
+$ python3 -m pytest -q tests/test_action_dispatch_name_stamp_115.py
+...                                                                      [100%]
+3 passed in 1.13s
+exit=0

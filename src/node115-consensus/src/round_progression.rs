@@ -438,15 +438,6 @@ fn unix_day_time(nanos: u64) -> (i64, u32, u32) {
     )
 }
 
-/// [`packed_duration_since`] from the packed `clock` to a time held as nanoseconds after
-/// 1970-01-01 00:00:00, as `0x2e07a00` measures a block time against `state+0xb9c`.
-pub fn unix_duration_since(nanos: u64, clock: PackedDateTime) -> i128 {
-    day_time_since(
-        unix_day_time(nanos),
-        (packed_day_number(clock.0), clock.1, clock.2),
-    )
-}
-
 /// The packed form of a time held as nanoseconds after 1970-01-01 00:00:00, for callers that
 /// keep Unix time; it is not a target routine. Year flags follow chrono: bit 3 set in common
 /// years, and in the low three bits the dominical letter of January 1 (A=5, B=4, C=3, D=2,

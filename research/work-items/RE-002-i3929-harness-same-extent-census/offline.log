@@ -108,3 +108,20 @@ unmatched examples (lowest selection ratio):
 0x27148a0 165 ratio=0.8882 mn_equal=True _ZN10serde_core2de7Visitor14visit_byte_buf17h6e7d4cbd9f8164a9E
 0x2844a40 165 ratio=0.8882 mn_equal=True _ZN10serde_core2de7Visitor14visit_byte_buf17h6e7d4cbd9f8164a9E
 0x1d9f7c0 240 ratio=0.8894 mn_equal=True _ZN4core3ptr152drop_in_place$LT$core..result..Result$LT$indexmap..map..IndexMap$LT$hl_i3929_hi_lib..
+
+== 2026-12-17T08:59:29Z supersession (audit lane, #3929), while landing PR 11216 ==
+12 hse windows had the exact extents of PR 11216 raw-equal tokio-runtime-helpers / tokio-socket-helpers windows. Kept the raw-equal windows (one candidate per interval) and removed these 12 relocation-qualified hse windows from the registry:
+node115-i3929-hse-152b580
+node115-i3929-hse-15ae1e0
+node115-i3929-hse-15df220
+node115-i3929-hse-16f3e80
+node115-i3929-hse-174fda0
+node115-i3929-hse-24b2580
+node115-i3929-hse-26b65c0
+node115-i3929-hse-2ab87b0
+node115-i3929-hse-2abcb20
+node115-i3929-hse-2ac8b40
+node115-i3929-hse-2e6b220
+node115-i3929-hse-2e6b2f0
+$ python3 -B research/work-items/RE-002-i3929-harness-same-extent-census/census.py --verify
+VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 12 superseded by same-extent windows

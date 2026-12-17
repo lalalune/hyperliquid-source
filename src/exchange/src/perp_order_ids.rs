@@ -65,10 +65,10 @@ pub enum PerpInsertion<T = PerpBookOrder> {
 }
 
 // Only the entries reached by ordinary limit admission at 0x5ee480.
-fn rejection_status(error: OrderError) -> Result<u8, OrderError> {
+pub(crate) fn rejection_status(error: OrderError) -> Result<u8, OrderError> {
     let code = match error {
         OrderError::Market { reason, .. } => reason ^ (1 << 63),
-        OrderError::PerpMinimum { .. } => 1,
+        OrderError::PerpMinimum { .. } | OrderError::MinimumNotional { .. } => 1,
         OrderError::PostOnlyCross { .. } => 6,
         _ => return Err(error),
     };
@@ -79,7 +79,7 @@ fn rejection_status(error: OrderError) -> Result<u8, OrderError> {
         8 => 23,
         11..=13 => code as u8 + 15,
         14..=17 => 29,
-        19 | 21..=26 => code as u8 + 12,
+        18..=26 => code as u8 + 12,
         _ => return Err(error),
     })
 }

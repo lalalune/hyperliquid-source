@@ -1,0 +1,343 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "harness": "harness/src/main.rs",
+  "harness_sha256": "6eda8f098a5569553c6129329467e36ce983c934341005bdf58eafe5310c05bb",
+  "toolchain": "rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps",
+  "crates": "serde 1.0.229, rmp-serde 1.3.0, tikv-jemallocator 0.6.0 (harness/Cargo.lock)",
+  "negative_control": {
+    "change": "ntl_cutoff as plain u64 instead of a derived newtype",
+    "sizes": [
+      3,
+      420,
+      848
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-fees-vip-fees-rmp-5496770",
+      "start": 88696688,
+      "end": 88697106,
+      "source_offset": 0,
+      "target_body_sha256": "0d8fa36e2db7112eabe5f5e7001000e8cf0fa5e41d50de1199241841544e31a6",
+      "source_body_sha256": "554bf89906897f3ea9533cfc3f63654e31f89210c8fdfb265c923e08df5e8025",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_map_len",
+          "symbol_va": 92070144
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_array_len",
+          "symbol_va": 92072864
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "ntl_cutoff",
+          "symbol_va": 9608055
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_uint",
+          "symbol_va": 92078256
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "rates",
+          "symbol_va": 9605014
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "FeeRateMapSerde",
+          "symbol_va": 9608166
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "serialize_newtype_struct",
+          "symbol_va": 87001312
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "staking_keep_frac_for_referrer",
+          "symbol_va": 9608065
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496
+        }
+      ],
+      "comparison": {
+        "bytes": 418,
+        "raw_equal_bytes": 376,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 370,
+        "equal_non_relocation_bytes": 370,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          97,
+          98,
+          99,
+          121,
+          122,
+          123,
+          124,
+          134,
+          135,
+          136,
+          159,
+          160,
+          161,
+          187,
+          188,
+          189,
+          190,
+          200,
+          201,
+          202,
+          235,
+          236,
+          237,
+          238,
+          256,
+          257,
+          258,
+          259,
+          288,
+          289,
+          290,
+          291,
+          307,
+          308,
+          309,
+          327,
+          328,
+          329,
+          330
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fees-vip-fees-rmp-2764f60",
+      "start": 41308000,
+      "end": 41308418,
+      "source_offset": 0,
+      "target_body_sha256": "ebb213b7d5a266a13a43d3c19cedcd746650716a450d15d23445b512022df156",
+      "source_body_sha256": "554bf89906897f3ea9533cfc3f63654e31f89210c8fdfb265c923e08df5e8025",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_map_len",
+          "symbol_va": 39745136
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_array_len",
+          "symbol_va": 39745856
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "ntl_cutoff",
+          "symbol_va": 6254694
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 39749456
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_uint",
+          "symbol_va": 39754864
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "rates",
+          "symbol_va": 6252468
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 39749456
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "FeeRateMapSerde",
+          "symbol_va": 6254805
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "serialize_newtype_struct",
+          "symbol_va": 36091920
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "staking_keep_frac_for_referrer",
+          "symbol_va": 6254704
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 39749456
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 39749024
+        }
+      ],
+      "comparison": {
+        "bytes": 418,
+        "raw_equal_bytes": 370,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 370,
+        "equal_non_relocation_bytes": 370,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          53,
+          97,
+          98,
+          99,
+          100,
+          121,
+          122,
+          123,
+          124,
+          134,
+          135,
+          136,
+          137,
+          159,
+          160,
+          161,
+          162,
+          187,
+          188,
+          189,
+          190,
+          200,
+          201,
+          202,
+          203,
+          235,
+          236,
+          237,
+          238,
+          256,
+          257,
+          258,
+          259,
+          288,
+          289,
+          290,
+          291,
+          307,
+          308,
+          309,
+          310,
+          327,
+          328,
+          329,
+          330
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

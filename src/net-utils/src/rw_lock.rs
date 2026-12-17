@@ -3,6 +3,8 @@
 
 #[cfg(feature = "profiled-lock")]
 pub mod minute;
+#[cfg(feature = "profiled-lock")]
+mod profiles;
 
 use crate::ip_semaphore::Cadence;
 use node115_base::{
@@ -118,18 +120,6 @@ pub enum ReadSite {
     Named(&'static str),
 }
 
-impl ReadSite {
-    /// Owned key for the drained delay report. Distinct sites can render alike,
-    /// so keep the original site as the accumulator key.
-    pub fn report_key(self) -> String {
-        // 0x477cc06 and 0x477cf4b format only the caller variant.
-        match self {
-            Self::Caller(CodeLocation { fln, line }) => format!("{fln}:{line}").replace('/', ":"),
-            Self::Named(name) => name.to_owned(),
-        }
-    }
-}
-
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct WriterDelay {
     pub count: u64,
@@ -239,6 +229,8 @@ pub struct ProfiledRwLock<T> {
     tracking: Option<Tracking>,
     #[cfg(feature = "profiled-lock")]
     minute: minute::MinuteCounter,
+    #[cfg(feature = "profiled-lock")]
+    profiles: profiles::Profiles,
     read_acquisitions: AtomicU64,
     write_acquisitions: AtomicU64,
     blocked_writers: AtomicU64,
@@ -247,8 +239,41 @@ pub struct ProfiledRwLock<T> {
 impl<T> ProfiledRwLock<T> {
     /// Both observed ABCI constructors put the disabled sentinel at +0x128.
     pub fn new(name: impl Into<String>, value: T) -> Self {
+        let name = name.into();
+        #[cfg(feature = "profiled-lock")]
+        let profiles = profiles::Profiles::new(&name, None, None, true);
+        Self::from_parts(
+            name,
+            value,
+            #[cfg(feature = "profiled-lock")]
+            profiles,
+        )
+    }
+
+    /// Both maps use the complete compute key. The enable byte is captured
+    /// once by the constructor (0x5649864), separately from either profile.
+    #[cfg(feature = "profiled-lock")]
+    pub fn with_thresholds(
+        name: impl Into<String>,
+        value: T,
+        primary: Option<Limits>,
+        secondary: Option<Limits>,
+        sample_timing: bool,
+    ) -> Self {
+        let name = name.into();
+        let profiles = profiles::Profiles::new(&name, primary, secondary, sample_timing);
+        Self::from_parts(name, value, profiles)
+    }
+
+    fn from_parts(
+        name: String,
+        value: T,
+        #[cfg(feature = "profiled-lock")] profiles: profiles::Profiles,
+    ) -> Self {
         Self {
-            name: format!("profiled_rw_lock/{}", name.into()),
+            name: format!("profiled_rw_lock/{name}"),
+            #[cfg(feature = "profiled-lock")]
+            profiles,
             inner: RwLock::new(value),
             tracking: None,
             #[cfg(feature = "profiled-lock")]
@@ -308,6 +333,9 @@ impl<T> ProfiledRwLock<T> {
             let result = read(&guard);
             drop(guard);
             #[cfg(feature = "profiled-lock")]
+            self.profiles
+                .finish(Access::Read, crate::ip_semaphore::sample_one_in);
+            #[cfg(feature = "profiled-lock")]
             self.minute.increment();
             return result;
         };
@@ -318,6 +346,9 @@ impl<T> ProfiledRwLock<T> {
         let writer = t.writer.load(Ordering::SeqCst);
         let delay = (writer != 0).then(|| overlap(start, writer, t.now()));
         drop(guard);
+        #[cfg(feature = "profiled-lock")]
+        self.profiles
+            .finish(Access::Read, crate::ip_semaphore::sample_one_in);
         if let Some(delay) = delay {
             t.lock_samples()
                 .by_reader
@@ -334,6 +365,9 @@ impl<T> ProfiledRwLock<T> {
     /// Return the drained report to the caller after releasing the writer.
     pub fn compute_write<R>(&self, write: impl FnOnce(&mut T) -> R) -> (R, Option<Delays>) {
         let result = write(&mut self.write());
+        #[cfg(feature = "profiled-lock")]
+        self.profiles
+            .finish(Access::Write, crate::ip_semaphore::sample_one_in);
         let report = self
             .tracking
             .as_ref()
@@ -364,3 +398,15 @@ impl<T> ProfiledRwLock<T> {
 
 #[cfg(test)]
 mod tests;
+
+impl ReadSite {
+    /// Owned key for the drained delay report. Distinct sites can render alike,
+    /// so keep the original site as the accumulator key.
+    pub fn report_key(self) -> String {
+        // 0x477cc06 and 0x477cf4b format only the caller variant.
+        match self {
+            Self::Caller(CodeLocation { fln, line }) => format!("{fln}:{line}").replace('/', ":"),
+            Self::Named(name) => name.to_owned(),
+        }
+    }
+}

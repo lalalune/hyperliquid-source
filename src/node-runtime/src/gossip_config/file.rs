@@ -79,22 +79,18 @@ impl GossipConfigFile {
         Ok(runtime)
     }
 
-    /// The successful file tracker branch at 0x57d311e moves the decoded
-    /// fields directly, without repeating startup's root and chain checks.
+    /// The successful file tracker branch at 0x57d311e moves all 0x48
+    /// decoded bytes (0x57d3148..0x57d3178), without repeating startup's root
+    /// and chain checks. An absent count stays absent.
     pub(super) fn into_snapshot(self) -> GossipConfigInner {
-        let roots = self
-            .root_node_ips
-            .into_iter()
-            .map(|RootNodeIp::Ip(ip)| ip)
-            .collect();
-        let mut runtime = GossipConfigInner::for_roots(self.chain, roots);
-        runtime.try_new_peers = self.try_new_peers;
-        runtime.reserved_peer_ips = self.reserved_peer_ips;
-        if let Some(limit) = self.n_gossip_peers {
-            runtime.n_gossip_peers = limit;
+        GossipConfigInner {
+            root_node_ips: self.root_node_ips,
+            try_new_peers: self.try_new_peers,
+            chain: self.chain,
+            reserved_peer_ips: self.reserved_peer_ips,
+            n_gossip_peers: self.n_gossip_peers,
+            split_client_blocks: self.split_client_blocks,
         }
-        runtime.split_client_blocks = self.split_client_blocks;
-        runtime
     }
 }
 

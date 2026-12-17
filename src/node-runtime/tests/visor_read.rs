@@ -151,6 +151,6 @@ fn read_timing_name_is_outside_the_six_gossip_fields() {
     );
     assert_eq!(
         format!("{resolved:?}"),
-        "GossipConfigInner { root_node_ips: [127.0.0.1], try_new_peers: true, chain: Local, reserved_peer_ips: {}, n_gossip_peers: 8, split_client_blocks: false }"
+        "GossipConfigInner { root_node_ips: [Ip(127.0.0.1)], try_new_peers: true, chain: Local, reserved_peer_ips: {}, n_gossip_peers: None, split_client_blocks: false }"
     );
 }

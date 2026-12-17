@@ -45,7 +45,7 @@ FIRST_PARTY_PREFIXES = (
 )
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -448,6 +448,12 @@ def verify():
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
     occupied = load_occupied_intervals()
+    registered, held = {}, {}
+    for w in load_registry(ROOT)["windows"]:
+        if w.get("target") == "node115":
+            registered.setdefault(w["id"], (w["start"], w["end"]))
+            held.setdefault((w["start"], w["end"]), set()).add(w["id"])
+    superseded = 0
     try:
         import capstone  # noqa: F401
         have_cs = True
@@ -462,7 +468,12 @@ def verify():
         assert s >= prev_end and s < TEXT_MID
         prev_end = e
         assert fde_by_start.get(s) == e, f"not an exact FDE at {s:#x}"
-        assert not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
+        if r["id"] in registered:
+            assert registered[r["id"]] == (s, e), f"registered extent differs at {s:#x}"
+            assert not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
+        else:
+            assert held.get((s, e)), f"record at {s:#x} is neither registered nor superseded"
+            superseded += 1
         assert classify_symbol(r["source_symbol"]) == (r["dependency"], r["crate"])
         body = bodies[r["source_offset"]:r["source_offset"] + r["bytes"]]
         assert len(body) == e - s and sha(body) == r["source_body_sha256"]
@@ -481,7 +492,7 @@ def verify():
     assert total == doc["total_bytes"] and raw == doc["raw_equal_bytes"]
     assert len(doc["records"]) == doc["window_count"] and rq == doc["relocation_qualified_windows"]
     n = len(doc["records"])
-    print(f"VERIFIED: {n} same-extent windows, {total:,} B, {rq} relocation-qualified, {raw:,} raw-equal B")
+    print(f"VERIFIED: {n} same-extent windows, {total:,} B, {rq} relocation-qualified, {raw:,} raw-equal B; {superseded} superseded by same-extent windows")
 
 
 def main():
