@@ -50,7 +50,7 @@ class ExchangeThreeBodies(unittest.TestCase):
         self.check("RE-010-i3919-exchange-begin-block-l1map-collect", [0x2cfc3e0], 354)
 
     def test_begin_block_keyset_collect(self):
-        self.check("RE-010-i3919-exchange-begin-block-keyset-collect", [0x22c06b0, 0x294c650], 869)
+        self.check("RE-010-i3919-exchange-begin-block-keyset-collect", [0x22c06b0, 0x26d2df0, 0x294c650], 983)
 
     def check(self, name, starts, size):
         packet = ITEMS / name
