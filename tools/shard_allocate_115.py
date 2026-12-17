@@ -194,15 +194,29 @@ class ShardAllocator:
         self.global_locked = False
         self.calls = []
 
-    def _refresh_snapshots(self):
-        self.snap_remaining = self.member_remaining
-        self.snap_940 = self.member_940
-        self.snap_counter = self.member_counter
+    def _snapshot_values(self):
+        # The snapshot copy (this + 0x958/0x960/0x968 <-
+        # this + 0x930/0x940/0x918) moves qwords: exact-read all
+        # three member fields before assigning any snapshot, so a
+        # bool/float spelling refuses and a wide value wraps,
+        # exactly as the refill arm exact-reads the snapshot and
+        # gate fields it consumes.
+        return (_exact(self.member_remaining, "member remaining"),
+                _exact(self.member_940, "member field +0x940"),
+                _exact(self.member_counter, "member counter"))
+
+    def _apply_snapshots(self, values):
+        (self.snap_remaining, self.snap_940,
+         self.snap_counter) = values
 
     def allocate_global(self, rounded, quantum, logger):
         """Global-lock path: allocate, snapshot, unlock, return."""
         rounded = _exact(rounded, "rounded size")
         quantum = _exact(quantum, "quantum")
+        # Refuse a malformed member field before the callee runs:
+        # the snapshot copy after it must not be the first place
+        # a bool/float spelling is noticed.
+        self._snapshot_values()
         self.global_locked = True
         try:
             # Same callee, same qword result as the shard refill:
@@ -214,8 +228,12 @@ class ShardAllocator:
             self.global_locked = False
             raise
         self.calls.append(("arena", 0x60, rounded, quantum, logger))
-        self._refresh_snapshots()
-        self.global_locked = False
+        try:
+            # Re-read after the callee, as the window copies the
+            # member fields only once AllocateAligned returns.
+            self._apply_snapshots(self._snapshot_values())
+        finally:
+            self.global_locked = False
         return result
 
     def allocate_shard(self, shard, size, logger):
@@ -267,8 +285,16 @@ class ShardAllocator:
                 shard.locked = False
                 return result
             grow = grow_size(self.field40, snap_remaining)
+            # Same member-qword gate as the global path, before
+            # the callee: this arm refreshes the snapshots from
+            # the member fields once the fresh block lands.
+            self._snapshot_values()
             block = _exact(self.arena_allocate(0x60, grow, 0, 0),
                            "allocated block")
+            # Re-read after the callee, before any state moves,
+            # so a member field the callee left malformed still
+            # refuses with the shard and snapshots untouched.
+            snapshot = self._snapshot_values()
         except Exception:
             self.global_locked = False
             raise
@@ -277,7 +303,7 @@ class ShardAllocator:
         self.calls.append(("arena", 0x60, grow, 0, 0))
         shard.cursor = block
         shard.remaining = grow
-        self._refresh_snapshots()
+        self._apply_snapshots(snapshot)
         self.global_locked = False
         # Bump from the fresh block, literally (wrap if grow < size).
         result = shard.cursor
