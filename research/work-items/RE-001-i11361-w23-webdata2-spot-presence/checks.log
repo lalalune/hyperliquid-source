@@ -1,0 +1,33 @@
+RE-001 / #11361 / #3929; node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor: exit 0 (Ghidra unavailable; static Capstone analysis used)
+make verify: exit 0
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9661 evidence-packet manifests and 70604 entries (1 grandfathered rows reference no committed file).
+make reproduce: exit 0
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 -B research/work-items/RE-001-i11361-w23-webdata2-spot-presence/replay.py: exit 0
+
+running 1 test
+test tests::errors_propagate_at_every_output_byte ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fixtures": 3456,
+  "wire_bytes": 2573712,
+  "wire_sha256": "a0e8ffdd64d0b860ab7f968c2a44eb54566720ebc27599fcba22abd813327830",
+  "static_fdes": 20,
+  "instruction_anchors": 61,
+  "parent_fields": 17,
+  "spot_fields": 7,
+  "escrow_fields": 3,
+  "rust_tests": 1,
+  "wire_mutation_controls": 3,
+  "static_instruction_mutation_controls": 1,
+  "captured_binary_executed": false,
+  "comparison": "authored Rust vs independent Python expectations grounded in static instructions; not target differential execution"
+}
+
