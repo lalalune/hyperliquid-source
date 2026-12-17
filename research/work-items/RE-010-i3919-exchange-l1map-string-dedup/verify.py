@@ -89,6 +89,21 @@ def reject(reason, func, *args):
     raise ValueError("missed corruption " + reason)
 
 
+def check_registration(body, target, masks):
+    archive = HERE.parent / "RE-001-node115-exact-copy-registration/strict.json"
+    row, = [r for r in json.loads(archive.read_text())["records"] if r["start"] == START]
+    require(row["end"] == END and row["target_body_sha256"] == digest(target), "copy target")
+    require((row["component"], row["dependency"]) == ("exchange", "rust-alloc"), "copy attribution")
+    source = row["source"]
+    require(source["encoding"] == "hex" and source["length"] == len(body), "copy extent")
+    data = bytes.fromhex((ROOT / source["path"]).read_text())
+    off = source["offset"]
+    require(data[off:off+len(body)] == body and source["body_sha256"] == digest(body), "copy source")
+    require(row["relocations"] == masks, "copy RELA")
+    require(row["referents"] == [[i, "d", slot, slot] for i, _, slot in SITES], "copy slots")
+    print("Confirmed exact-copy source, target, RELA and GOT destinations for", hex(START))
+
+
 def main(save):
     print(HERE.name, TARGET)
     version = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
@@ -112,6 +127,7 @@ def main(save):
     offset = image.offset(START)
     target = image.blob[offset:offset+END-START]
     masks, metrics = check(body, ops, target)
+    check_registration(body, target, masks)
     print("Two clean builds agree", symbol, metrics)
     fields = {off+j for off, _, _ in SITES for j in range(4)}
     for at in range(len(target)):

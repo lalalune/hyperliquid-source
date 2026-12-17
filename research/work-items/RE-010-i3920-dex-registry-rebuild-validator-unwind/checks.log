@@ -1,0 +1,47 @@
+Linux static-only #115 validator unwind checks
+7dfaa46d0402c5a6bd3d2ae1e29447ee24c78c67
+3.12.3
+capstone 5.0.7
+pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+
+work/worker38-doctor-verify.log
+Verified 39 imported files and all pinned source repositories.
+Verified 9659 evidence-packet manifests and 70591 entries (1 grandfathered rows reference no committed file).
+
+work/worker38-unwind/reproduce.log
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+work/worker38-unwind/crate-tests.log
+warning: unused import: `BTreeMap`
+warning: `dex-registry` (test "oi_caps_apply_emulated") generated 1 warning (run `cargo fix --test "oi_caps_apply_emulated" -p dex-registry` to apply 1 suggestion)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+Initial LSDA corruption check rejected a changed type-table offset with unchanged call-site rows. Fixed the checker to compare declared type metadata too; final replay passes.
+Exploratory fat-LTO public-input object: 314 versus 312 bytes, unmatched; no identity credit.
+Full repository suite/catalogue deferred to coordinator by assignment.
+
+Final make doctor verify: exit 0
+Verified 9660 evidence-packet manifests and 70596 entries (1 grandfathered rows reference no committed file).
+Final fetch retry temporarily failed with .git/shallow.lock while the earlier fetch was outstanding; no lock was removed.
+Final fetch completed; reviewed origin/main b2e0fbe83da214435193396931804cbf71e77480 before commit. No new overlapping validator unwind packet/test.

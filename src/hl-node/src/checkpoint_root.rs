@@ -4,11 +4,21 @@
 //! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
 //! A missing input must never become an empty or omitted capture in the fold.
 
-use std::fmt;
+mod address_sets;
+mod auctions;
+mod bucket_guards;
+mod clocks;
+mod funding_error;
+mod hil;
+mod initial_balance;
+mod pmi;
+mod risk_settings;
+
+use std::{collections::BTreeMap, fmt};
 
 use crate::engine::NodeEngine;
 use node115_abci::abci_hash::{
-    CaptureSlot, ROOT_CAPTURE_SLOT_COUNT,
+    CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode, ReductionRow, blake3_hash,
     compact_exchange::{FragmentError, compact_exchange_rows},
 };
 
@@ -117,8 +127,34 @@ impl Node115RootReport {
     /// height, before startup rewriting. This does not decode a serialized file,
     /// authenticate that object or associate it with a running engine.
     pub fn from_compact_exchange(image: &[u8], height: u64) -> Result<Self, FragmentError> {
+        Self::from_compact_exchange_with_address_nodes(image, height, &BTreeMap::new())
+    }
+
+    /// Also inspect slots 7 and 44 using borrowed B-tree node images. A key
+    /// is a fixture ID matching the corresponding stored pointer word. No
+    /// pointer is followed. Missing or inconsistent node images leave just
+    /// that set unavailable. An empty set requires no external bytes.
+    pub fn from_compact_exchange_with_address_nodes(
+        image: &[u8],
+        height: u64,
+        nodes: &BTreeMap<u64, &[u8]>,
+    ) -> Result<Self, FragmentError> {
         let mut slots = std::array::from_fn(|_| None);
-        for row in compact_exchange_rows(image, height)? {
+        // The checked compact decoder validates extent, height and tags
+        // before any additional offset is read from this image.
+        let rows = compact_exchange_rows(image, height)?;
+        for row in rows
+            .into_iter()
+            .chain(bucket_guards::rows(image))
+            .chain(clocks::rows(image))
+            .chain(funding_error::rows(image))
+            .chain(initial_balance::rows(image))
+            .chain(pmi::rows(image))
+            .chain(risk_settings::rows(image))
+            .chain(hil::rows(image))
+            .chain(auctions::rows(image))
+            .chain(address_sets::rows(image, nodes))
+        {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
             let slot = &mut slots[row.index as usize];
@@ -171,4 +207,19 @@ impl fmt::Display for Node115RootReport {
         }
         Ok(())
     }
+}
+
+/// A present payload always precedes marker 1. An absent payload leaves
+/// only the original marker index 1, with an eight-byte zero preimage.
+fn optional(value: Option<ReductionNode>) -> ReductionNode {
+    let mut rows = Vec::with_capacity(2);
+    let marker = u64::from(value.is_some());
+    if let Some(value) = value {
+        rows.push(ReductionRow { index: 0, value });
+    }
+    rows.push(ReductionRow {
+        index: 1,
+        value: ReductionNode::Leaf(blake3_hash(&marker.to_le_bytes())),
+    });
+    ReductionNode::Nested(rows)
 }

@@ -1,4 +1,5 @@
 """Verification and negative controls for RE-002-i3929-http-h2-hyper-tls-census."""
+import copy
 import hashlib
 import importlib.util
 import json
@@ -63,6 +64,67 @@ class HttpH2HyperTlsCensus115Tests(unittest.TestCase):
             self.assertEqual(r["component"], "foundation")
             self.assertNotIn("drop_in_place", r["source_symbol"])
             self.assertNotIn("hl_i3929_h2_", r["source_symbol"])
+
+    def test_reviewed_replays_are_pinned_and_extent_specific(self):
+        wi = ROOT / "research/work-items"
+        counts = []
+        for rel in self.mod.REVIEWED_REPLAYS:
+            path = wi / rel
+            raw = path.read_bytes()
+            with self.subTest(packet=rel):
+                accepted = self.mod.reviewed_replay_rows(path, raw, self.doc["records"])
+                counts.append(len(accepted))
+                self.assertTrue(accepted)
+                self.assertFalse(self.mod.reviewed_replay_rows(
+                    wi / "unrelated/records.json", raw, self.doc["records"]))
+                # Any evidence drift keeps the packet occupied, including fields
+                # outside the target extent that establish source provenance.
+                proof = json.loads(raw)
+                bad = copy.deepcopy(proof)
+                bad["target_sha256"] = "0" * 64
+                self.assertFalse(self.mod.reviewed_replay_rows(
+                    path, json.dumps(bad).encode(), self.doc["records"]))
+                for field, value in (("start", 0), ("end", 0),
+                                     ("source_body_sha256", "0" * 64),
+                                     ("dependency", "first-party")):
+                    bad = copy.deepcopy(proof)
+                    bad["records"][0][field] = value
+                    self.assertFalse(self.mod.reviewed_replay_rows(
+                        path, json.dumps(bad).encode(), self.doc["records"]))
+                for field in ("start", "end", "target_body_sha256", "id"):
+                    altered = copy.deepcopy(self.doc["records"])
+                    for r in altered:
+                        r[field] = 0 if field in ("start", "end") else "wrong"
+                    remaining = self.mod.reviewed_replay_rows(path, raw, altered)
+                    # The independent RPC record has no ID; extent and digest
+                    # binding remain mandatory for it, as for the Tokio rows.
+                    if field != "id" or "tokio" in rel:
+                        self.assertFalse(remaining)
+                for start, end, digest in accepted:
+                    self.assertEqual(self.fde_by_start[start], end)
+                    off = self.text["offset"] + start - self.text["address"]
+                    target = self.target[off:off + end - start]
+                    self.assertEqual(hashlib.sha256(target).hexdigest(), digest)
+                    row = next(r for r in proof["records"] if r["start"] == start)
+                    if "builds" in row:
+                        packed = (path.parent / "linked-code.bin").read_bytes()
+                        self.assertEqual(hashlib.sha256(packed).hexdigest(), proof["code_sha256"])
+                        body = packed[row["offset"]:row["offset"] + end - start]
+                        self.assertEqual(body, target)
+                    else:
+                        packed = (path.parent / "bodies.bin").read_bytes()
+                        body = packed[row["source_offset"]:row["source_offset"] + end - start]
+                        self.assertEqual(hashlib.sha256(body).hexdigest(), row["source_body_sha256"])
+                        self.assertEqual(byte_progress.compare(body, target, row["relocations"]),
+                                         row["comparison"])
+                        altered = bytes([body[0] ^ 1]) + body[1:]
+                        with self.assertRaisesRegex(ValueError, "Unequal/empty comparison extent"):
+                            byte_progress.compare(body[:-1], target, row["relocations"])
+                        for candidate, rels in ((altered, row["relocations"]),
+                                                (body, row["relocations"][1:])):
+                            self.assertFalse(byte_progress.compare(
+                                candidate, target, rels)["relocation_qualified"])
+        self.assertEqual(counts, [1, 12, 25, 12, 6, 1])
 
     def test_negative_controls_rejected(self):
         self.assertIsNone(self.mod.classify_symbol("_ZN4core3ptr13drop_in_place17h0000000000000000E"))
