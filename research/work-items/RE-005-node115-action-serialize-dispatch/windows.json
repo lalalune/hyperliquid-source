@@ -9,12 +9,6 @@
   },
   "already_registered": [
     {
-      "record": "node115-fp-re005-action-serialize-36b1600",
-      "registered_id": "node115-fde-comptwin-36b1600",
-      "start": 57349632,
-      "end": 57360253
-    },
-    {
       "record": "node115-fp-re005-validator-l1-stream-36ab7f0",
       "registered_id": "node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0",
       "start": 57325552,
@@ -22,6 +16,32 @@
     }
   ],
   "windows": [
+    {
+      "id": "node115-fp-re005-action-serialize-36b1600",
+      "label": "action-wire Action MessagePack Serialize::serialize, 92-arm internally tagged dispatcher (0x36b1600)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 57349632,
+      "end": 57360253,
+      "target_body_sha256": "7724c009fab41f48fdbcdb5c12dc5e3d4419846270bbec2bb6df83ff5ba4c9df",
+      "source": {
+        "path": "research/work-items/RE-005-node115-action-serialize-dispatch/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ec7903d7b98869d37a3393b4d92519448b5da066c72aea5d97706a4c2b6e7953"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE (no LSDA) matched by independent rustc 1.95.0 ThinLTO rebuild (two deterministic builds) with verified rodata literal, jump-table and callee bindings",
+      "evidence": "research/work-items/RE-005-node115-action-serialize-dispatch/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-005-node115-action-serialize-dispatch/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
     {
       "id": "node115-re005-serde-tagged-unit-struct-471c040",
       "label": "serde (1.0.229) TaggedSerializer<&mut rmp_serde::Serializer>::serialize_unit_struct (0x471c040)",

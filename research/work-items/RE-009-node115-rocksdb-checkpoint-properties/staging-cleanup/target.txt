@@ -1,0 +1,261 @@
+RE-009 #3910 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+00000000064c9690  0000000000000008 R_X86_64_RELATIVE                         5e4b620 DBImpl20DisableFileDeletions
+00000000064e20e0  0000000000000008 R_X86_64_RELATIVE                         5d341d0 rocksdb_checkpoint_object_create
+00000000064e20d0  0000000000000008 R_X86_64_RELATIVE                         5d342b0 rocksdb_checkpoint_create
+00000000064d7d30  0000000000000008 R_X86_64_RELATIVE                         61e6b70 CheckpointImpl16CreateCheckpoint
+00000000064ed610  0000000000000008 R_X86_64_RELATIVE                         5e49de0 EnvWrapper10FileExists
+00000000064ed618  0000000000000008 R_X86_64_RELATIVE                         5e49ef0 EnvWrapper11GetChildren
+00000000064ed588  0000000000000008 R_X86_64_RELATIVE                         5d4b210 EnvWrapper10DeleteFile
+00000000064ed5a0  0000000000000008 R_X86_64_RELATIVE                         5d4b900 EnvWrapper9DeleteDir
+00000000064ed830  0000000000000008 R_X86_64_RELATIVE                         5f37ef0 EnvWrapper9CreateDir
+0x1698c00 0x1698d08 11109149d99aa6899c84940ecd2201b11d322584a00b4247fefa5a3713568694
+0x1697060 0x16971ab 86d19be513371cfb5694cf794f2f260f1dcc093c9822321ae88d2699e97255bd
+0x1696e00 0x1697060 1936b76b45dacb42d1c78057c564ab26d21fa0c2be29b31b2c619469fa8c3a30
+0x61e05a0 0x61e05ed c328afebd9d2caa9b8a3a6cec99c8e2c0593924249429830f4380121174cc947
+0x61e16b0 0x61e21a0 2ff907b63f4e687345d3700d9297e8d5a72c00311c7d088edab1f35837f636e6
+0x61cf670 0x61cf767 df6847eff21ad076ea2c8a614664324a4166fd3ad99371fc1d16742463ca1b5a
+0x5d2e0e0 0x5d2e150 ccb4618414ca0f72f3142f87abc6f1546e7969a948fa97fdb80c1e28ea61202b
+0x5e4b620 0x5e4b751 c238c8dd43aaf3068a5d41f51306aa8bbc1f5a7f7a4304642adf3f0363b4c667
+0x5d341d0 0x5d3427c 23b10fb9957ac45a667d387479e15c93d5e64704a4d208f5ffead0dcfd015d6d
+0x5d342b0 0x5d34368 56d8706ef64a7b4081548b8da9c31ced890f0d6fd2a837d70d017b10741baa07
+0x61e6b70 0x61e7c68 e2a3bfe4eb6fa8799368ec122ccd977915688122faabce5e72f85179e1963a07
+0x5e49de0 0x5e49eec d3daa508200cf6db99573c9b53f722994201c68543f0b59e6391c9b49f7d72a8
+0x5e49ef0 0x5e49ffc e4fd97ba777c14084f86d41d189788b60470152894699d70d1320daa9a96f00b
+0x5d4b210 0x5d4b31c 573f877985e6e2a5a9f2dee62cb46c3d0951a12fea4d3c4d374f4c548ca3bb87
+0x5d4b900 0x5d4ba0c 30c0286209a8a9b736d86faee1c6f8a8811e1e9e4d7ca207e2796512048f20b9
+0x5f37ef0 0x5f37ffc dde4e8fbd8b4cbf8e7daae9ece952f977c52fa91a15b1152bc02b97ca89afe58
+0x448942 b'Directory exists'
+0x95cb70 b'invalid checkpoint directory name'
+0x434352 b'.tmp'
+0x43709d b'/'
+0x95ead0 b'utilities/checkpoint/checkpoint_impl.cc'
+0x962828 b'[%s:109] Snapshot process -- using temporary directory %s'
+0x43fc3b b'[%s:56] File exists %s -- %s'
+0x4455da b'[%s:63] Delete file %s -- %s'
+0x44a660 b'[%s:69] Delete dir %s -- %s'
+0x963cb8 b'[%s:183] Snapshot failed -- %s'
+1696f0c 4c89fe mov    rsi,r15
+1696f0f 31d2 xor    edx,edx
+1696f11 ff15b9b1e404 call   QWORD PTR [rip+0x4e4b1b9]        # 64e20d0
+1696f17 4c8b642438 mov    r12,QWORD PTR [rsp+0x38]
+1696f1c 4d85e4 test   r12,r12
+1696f1f 7456 je     1696f77
+169707f ff155bb0e404 call   QWORD PTR [rip+0x4e4b05b]        # 64e20e0
+1698c15 e846e4ffff call   1697060
+1698c42 742c je     1698c70
+1698c5e e8cd88ecff call   1561530
+1698c6e ff11 call   QWORD PTR [rcx]
+1698c80 e87be1ffff call   1696e00
+1698c94 750d jne    1698ca3
+1698cb9 e862d4ffff call   1696120
+5d341fd e89ec34a00 call   61e05a0
+5d34261 488b542408 mov    rdx,QWORD PTR [rsp+0x8]
+5d34266 488910 mov    QWORD PTR [rax],rdx
+5d342c8 4c8b2f mov    r13,QWORD PTR [rdi]
+5d342e3 498b4500 mov    rax,QWORD PTR [r13+0x0]
+5d342ea 4c8b38 mov    r15,QWORD PTR [rax]
+5d342ed e84ee6ffff call   5d32940
+5d342f8 4889da mov    rdx,rbx
+5d342fb 4c89ee mov    rsi,r13
+5d34301 41ffd7 call   r15
+5d34304 803c2400 cmp    BYTE PTR [rsp],0x0
+5d34308 740b je     5d34315
+5d34310 e8cb9dffff call   5d2e0e0
+61e05bb 488d155e772f00 lea    rdx,[rip+0x2f775e]        # 64d7d20
+61e05c6 4883c210 add    rdx,0x10
+61e05ca 4c896008 mov    QWORD PTR [rax+0x8],r12
+61e05ce 488910 mov    QWORD PTR [rax],rdx
+61e16ba 4989f7 mov    r15,rsi
+61e16fc ff90c0020000 call   QWORD PTR [rax+0x2c0]
+61e1708 488d15d186c6ff lea    rdx,[rip+0xffffffffffc686d1]        # 5e49de0
+61e170f 488b80e8000000 mov    rax,QWORD PTR [rax+0xe8]
+61e1805 ff90e8000000 call   QWORD PTR [rax+0xe8]
+61e1815 4c89fa mov    rdx,r15
+61e181d ffd0 call   rax
+61e181f 807c244001 cmp    BYTE PTR [rsp+0x40],0x1
+61e1824 0f849e070000 je     61e1fc8
+61e1860 488d0d69d277fa lea    rcx,[rip+0xfffffffffa77d269]        # 95ead0
+61e1867 488d15cde325fa lea    rdx,[rip+0xfffffffffa25e3cd]        # 43fc3b
+61e18aa ff90c0020000 call   QWORD PTR [rax+0x2c0]
+61e18b6 488b80f0000000 mov    rax,QWORD PTR [rax+0xf0]
+61e18bd 483b0554bd3000 cmp    rax,QWORD PTR [rip+0x30bd54]        # 64ed618
+61e1995 488d442460 lea    rax,[rsp+0x60]
+61e199f 4c89fa mov    rdx,r15
+61e19a7 4889c1 mov    rcx,rax
+61e19b2 ff90f0000000 call   QWORD PTR [rax+0xf0]
+61e19da 41ffd0 call   r8
+61e19e8 0fb7442450 movzx  eax,WORD PTR [rsp+0x50]
+61e19f5 89542440 mov    DWORD PTR [rsp+0x40],edx
+61e1a34 0fb6442440 movzx  eax,BYTE PTR [rsp+0x40]
+61e1a39 84c0 test   al,al
+61e1a3b 0f85bb020000 jne    61e1cfc
+61e1a41 488b442468 mov    rax,QWORD PTR [rsp+0x68]
+61e1a46 488b6c2460 mov    rbp,QWORD PTR [rsp+0x60]
+61e1a50 4839c5 cmp    rbp,rax
+61e1a53 0f84a3020000 je     61e1cfc
+61e1a70 4d8b6708 mov    r12,QWORD PTR [r15+0x8]
+61e1a74 498b07 mov    rax,QWORD PTR [r15]
+61e1acb e870f42000 call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+61e1ae8 ba01000000 mov    edx,0x1
+61e1aed 488d35a95525fa lea    rsi,[rip+0xfffffffffa2555a9]        # 43709d
+61e1af7 e844f42000 call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+61e1afc 488b5508 mov    rdx,QWORD PTR [rbp+0x8]
+61e1b00 488b7500 mov    rsi,QWORD PTR [rbp+0x0]
+61e1b22 e819f42000 call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+61e1b95 4c8da42480000000 lea    r12,[rsp+0x80]
+61e1ba0 ff90c0020000 call   QWORD PTR [rax+0x2c0]
+61e1bac 488b8000010000 mov    rax,QWORD PTR [rax+0x100]
+61e1bb3 483b05ceb93000 cmp    rax,QWORD PTR [rip+0x30b9ce]        # 64ed588
+61e1c0e 4c89e2 mov    rdx,r12
+61e1c14 ff9000010000 call   QWORD PTR [rax+0x100]
+61e1c1a 8b442450 mov    eax,DWORD PTR [rsp+0x50]
+61e1c2d 89442440 mov    DWORD PTR [rsp+0x40],eax
+61e1c53 4885ff test   rdi,rdi
+61e1c56 7414 je     61e1c6c
+61e1c62 4885ff test   rdi,rdi
+61e1c65 7405 je     61e1c6c
+61e1c74 e857e2feff call   61cfed0
+61e1c97 488d153c3926fa lea    rdx,[rip+0xfffffffffa26393c]        # 4455da
+61e1ca3 e8f8d0deff call   5fceda0
+61e1cb0 4c39ef cmp    rdi,r13
+61e1cb3 7411 je     61e1cc6
+61e1cd3 4839c7 cmp    rdi,rax
+61e1cd6 0f84d4020000 je     61e1fb0
+61e1ce4 4883c520 add    rbp,0x20
+61e1cf1 48396c2430 cmp    QWORD PTR [rsp+0x30],rbp
+61e1cf6 0f8574fdffff jne    61e1a70
+61e1d03 ff90c0020000 call   QWORD PTR [rax+0x2c0]
+61e1d0f 488b8020010000 mov    rax,QWORD PTR [rax+0x120]
+61e1d16 483b0583b83000 cmp    rax,QWORD PTR [rip+0x30b883]        # 64ed5a0
+61e1ddc 4c89fa mov    rdx,r15
+61e1de2 ff9020010000 call   QWORD PTR [rax+0x120]
+61e1df8 ffd1 call   rcx
+61e1e77 488d15e28726fa lea    rdx,[rip+0xfffffffffa2687e2]        # 44a660
+61e1e7e e81dcfdeff call   5fceda0
+61e1f24 c3 ret
+61e1f48 ffd0 call   rax
+61e1f60 ffd1 call   rcx
+61e1fb0 4883c520 add    rbp,0x20
+61e1fb4 48396c2430 cmp    QWORD PTR [rsp+0x30],rbp
+61e1fb9 0f85b1faffff jne    61e1a70
+61e2047 ffd0 call   rax
+61e2058 ffd0 call   rax
+61e6b8a 4989d4 mov    r12,rdx
+61e6bc6 ff90e0020000 call   QWORD PTR [rax+0x2e0]
+61e6bd3 ff90c0020000 call   QWORD PTR [rax+0x2c0]
+61e6bdf 488b80e8000000 mov    rax,QWORD PTR [rax+0xe8]
+61e6be6 483b05236a3000 cmp    rax,QWORD PTR [rip+0x306a23]        # 64ed610
+61e6cb6 4c89e2 mov    rdx,r12
+61e6cbf ff90e8000000 call   QWORD PTR [rax+0xe8]
+61e6cc5 0fb68520fcffff movzx  eax,BYTE PTR [rbp-0x3e0]
+61e6ccc 84c0 test   al,al
+61e6cce 0f858a000000 jne    61e6d5e
+61e6cf1 488d054a1c26fa lea    rax,[rip+0xfffffffffa261c4a]        # 448942
+61e6d20 be04000000 mov    esi,0x4
+61e6d25 e84689feff call   61cf670
+61e6d4d ffd1 call   rcx
+61e6d4f 0fb68520fcffff movzx  eax,BYTE PTR [rbp-0x3e0]
+61e6d56 84c0 test   al,al
+61e6d58 0f847affffff je     61e6cd8
+61e6d5e 3c01 cmp    al,0x1
+61e6d60 7466 je     61e6dc8
+61e6d62 0fb78520fcffff movzx  eax,WORD PTR [rbp-0x3e0]
+61e6d69 668903 mov    WORD PTR [rbx],ax
+61e6d7c 48894308 mov    QWORD PTR [rbx+0x8],rax
+61e6dac c3 ret
+61e6dbd ffd0 call   rax
+61e6dbf eb8e jmp    61e6d4f
+61e6df7 48c7c2ffffffff mov    rdx,0xffffffffffffffff
+61e6dfe be2f000000 mov    esi,0x2f
+61e6e03 4c89e7 mov    rdi,r12
+61e6e06 e805a72000 call   63f1510 <_ZNKSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE16find_last_not_ofEcm@plt>
+61e6e0b 4883f8ff cmp    rax,0xffffffffffffffff
+61e6e0f 0f846b020000 je     61e7080
+61e6e15 498b542408 mov    rdx,QWORD PTR [r12+0x8]
+61e6e21 4883c001 add    rax,0x1
+61e6e33 4839d0 cmp    rax,rdx
+61e6e3d 480f46d0 cmovbe rdx,rax
+61e6e53 4989d6 mov    r14,rdx
+61e6e5d 4883fa0f cmp    rdx,0xf
+61e6e61 0f87110c0000 ja     61e7a78
+61e6e67 4883fa01 cmp    rdx,0x1
+61e6e6b 0f85ef0b0000 jne    61e7a60
+61e6e81 4c89b508fdffff mov    QWORD PTR [rbp-0x2f8],r14
+61e6eaf ba04000000 mov    edx,0x4
+61e6eb4 488d3597d424fa lea    rsi,[rip+0xfffffffffa24d497]        # 434352
+61e6ebb e880a02000 call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+61e6ed6 48898da0fcffff mov    QWORD PTR [rbp-0x360],rcx
+61e6ee9 48898da0fcffff mov    QWORD PTR [rbp-0x360],rcx
+61e6f18 488995a8fcffff mov    QWORD PTR [rbp-0x358],rdx
+61e6f4b 488d15d6b877fa lea    rdx,[rip+0xfffffffffa77b8d6]        # 962828
+61e6f57 4c8db5a0fcffff lea    r14,[rbp-0x360]
+61e6f71 4c89f6 mov    rsi,r14
+61e6f74 e837a7ffff call   61e16b0
+61e6f87 ff90c0020000 call   QWORD PTR [rax+0x2c0]
+61e6f93 488b8010010000 mov    rax,QWORD PTR [rax+0x110]
+61e6f9a 483b058f683000 cmp    rax,QWORD PTR [rip+0x30688f]        # 64ed830
+61e7066 4c89f2 mov    rdx,r14
+61e7076 ff9010010000 call   QWORD PTR [rax+0x110]
+61e7099 488d05d05a77fa lea    rax,[rip+0xfffffffffa775ad0]        # 95cb70
+61e70b2 e953fcffff jmp    61e6d0a
+61e70d1 4c89f2 mov    rdx,r14
+61e70d4 ffd0 call   rax
+61e70d6 8b9540fcffff mov    edx,DWORD PTR [rbp-0x3c0]
+61e70e5 0fb78540fcffff movzx  eax,WORD PTR [rbp-0x3c0]
+61e70f6 899520fcffff mov    DWORD PTR [rbp-0x3e0],edx
+61e7145 0fb68520fcffff movzx  eax,BYTE PTR [rbp-0x3e0]
+61e7157 84c0 test   al,al
+61e7159 0f84e1000000 je     61e7240
+61e7185 488d152ccb77fa lea    rdx,[rip+0xfffffffffa77cb2c]        # 963cb8
+61e71c7 4c89f6 mov    rsi,r14
+61e71ca e8e1a4ffff call   61e16b0
+61e71cf 8b8520fcffff mov    eax,DWORD PTR [rbp-0x3e0]
+61e71e6 8903 mov    DWORD PTR [rbx],eax
+61e720e 48894308 mov    QWORD PTR [rbx+0x8],rax
+61e7255 ff9028030000 call   QWORD PTR [rax+0x328]
+61e7a47 4c89f2 mov    rdx,r14
+61e7a54 ffd1 call   rcx
+61e7a88 e883932000 call   63f0e10 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_createERmm@plt>
+61e7aaf e8ac8f2000 call   63f0a60 <memcpy@plt>
+61e7ac2 e9baf3ffff jmp    61e6e81
+61e7b57 4c89f2 mov    rdx,r14
+61e7b64 ffd0 call   rax
+PASS 0x61e6b70 -> destination
+PASS 0x61e16b0 -> probe
+PASS 0x61e6cc5 -> slot_test
+PASS 0x61e6d4f -> register_test
+PASS 0x61e6dbf -> register_test
+PASS trim -> npos
+PASS append -> clean
+PASS clean -> create
+PASS create -> created
+PASS reclean -> result
+PASS result -> return
+PASS invalid -> return
+PASS propagate -> return
+PASS probe -> missing
+PASS list -> listed
+PASS file -> end
+PASS dir -> done
+PASS 0x61e6cce jne    61e6d5e EQ invalid NE nonzero
+REJECT 0x61e6cce 0f858a000000 -> 0f848a000000 0x61e6d5e: expected invalid, reached ['0x61e6d60']
+PASS 0x61e6d58 je     61e6cd8 EQ invalid NE nonzero
+REJECT 0x61e6d58 0f847affffff -> 0f857affffff 0x61e6d5e: expected invalid, reached ['0x61e6d60']
+PASS 0x61e6d60 je     61e6dc8 EQ trim NE propagate
+REJECT 0x61e6d60 7466 -> 7566 0x61e6d62: expected trim, reached ['0x61e6d62']
+PASS 0x61e6e0f je     61e7080 EQ invalid NE append
+REJECT 0x61e6e0f 0f846b020000 -> 0f856b020000 0x61e6e15: expected invalid, reached ['0x61e6ebb']
+PASS 0x61e1824 je     61e1fc8 EQ done NE list
+REJECT 0x61e1824 0f849e070000 -> 0f859e070000 0x61e182a: expected done, reached ['0x61e19b2', '0x61e19da', '0x61e2047']
+PASS 0x61e1a3b jne    61e1cfc EQ empty NE dir
+REJECT 0x61e1a3b 0f85bb020000 -> 0f84bb020000 0x61e1cfc: expected empty, reached ['0x61e1de2', '0x61e1df8', '0x61e2058']
+PASS 0x61e1a53 je     61e1cfc EQ dir NE file
+REJECT 0x61e1a53 0f84a3020000 -> 0f85a3020000 0x61e1a59: expected dir, reached ['0x61e1c14', '0x61e1f48', '0x61e1f60']
+PASS 0x61e1cf6 jne    61e1a70 EQ dir NE file
+REJECT 0x61e1cf6 0f8574fdffff -> 0f8474fdffff 0x61e1a70: expected dir, reached ['0x61e1c14', '0x61e1f48', '0x61e1f60']
+PASS 0x61e1fb9 jne    61e1a70 EQ dir NE file
+REJECT 0x61e1fb9 0f85b1faffff -> 0f84b1faffff 0x61e1a70: expected dir, reached ['0x61e1c14', '0x61e1f48', '0x61e1f60']
+PASS 0x61e7159 je     61e7240 EQ disable NE reclean
+REJECT 0x61e7159 0f84e1000000 -> 0f85e1000000 0x61e715f: expected disable, reached ['0x61e71ca']
+PASS prefix=15 via 0x61e6e67 -> append
+PASS prefix=16 via 0x61e7a78 -> append

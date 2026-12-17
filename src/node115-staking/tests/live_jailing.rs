@@ -182,3 +182,56 @@ fn two_voters_match_widened_crossing_and_sorted_median() {
         }
     }
 }
+
+#[test]
+fn vote_expiry_keeps_whole_targets_with_any_future_proposal() {
+    let mut s = node115_staking::JailingState::new();
+    let now = JailingTime::new(-1, 86_399, 17);
+    let past = JailingTime::new(-2, 86_399, 18);
+    let next = JailingTime::new(-1, 86_399, 18);
+    s.active_validators.extend([(signer(1), 1), (signer(2), 1)]);
+    s.jail_votes
+        .insert(signer(1), BTreeMap::from([(signer(2), now)]));
+    s.jail_votes.insert(signer(2), BTreeMap::new());
+    let mixed = BTreeMap::from([(signer(3), past), (signer(4), next)]);
+    s.jail_votes.insert(signer(5), mixed.clone());
+    s.expire_and_prune(now);
+    assert_eq!(s.jail_votes, BTreeMap::from([(signer(5), mixed)]));
+    s.expire_and_prune(next);
+    assert!(s.jail_votes.is_empty());
+}
+
+#[test]
+fn vote_expiry_changes_the_next_quorum_crossing() {
+    let mut s = pair();
+    let weights = BTreeMap::from([(signer(3), 1), (signer(4), 1), (signer(5), 1)]);
+    let later = NOW.add_seconds(1);
+    let vote = |state: &mut ValidatorLifecycleState, voter, target, jail_until| {
+        state
+            .apply_jailing_action(
+                signer(voter),
+                NOW,
+                VoteToJail {
+                    target: signer(target),
+                    jail_until,
+                },
+                Some(&weights),
+            )
+            .unwrap();
+    };
+    vote(&mut s, 3, 1, NOW);
+    vote(&mut s, 3, 2, NOW);
+    vote(&mut s, 4, 2, later);
+    s.prune_jail_votes(NOW);
+
+    // Target 1 lost its only vote. Two new votes reach exactly two thirds.
+    vote(&mut s, 4, 1, later);
+    vote(&mut s, 5, 1, later);
+    assert_eq!(s.jail_votes[&signer(1)].len(), 2);
+    assert!(!s.jailed_signers.contains(&signer(1)));
+
+    // Target 2 kept both votes. The third crosses quorum and drains it.
+    vote(&mut s, 5, 2, later);
+    assert!(!s.jail_votes.contains_key(&signer(2)));
+    assert_eq!(s.jailed_until[&signer(2)], later);
+}

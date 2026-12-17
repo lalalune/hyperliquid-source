@@ -3,7 +3,8 @@
 //! `0x51ca4e0` built from them, and the LedgerDelta serializer's field offsets. Also replays
 //! `RE-010-node115-vault-create-ledger-event/records.json`: the `vaultCreate` the three create bodies
 //! build on both fee tails, the flag test that picks the tail (its instruction and its real-byte runs for all
-//! 256 byte values), and `Vault::new`'s Ok tail.
+//! 256 byte values), `Vault::new`'s Ok tail, and the flag's domain on #115 ({0} on every entry, so only the
+//! 10000.0 tail is reachable; the 256-value tests are body-level properties).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -798,6 +799,10 @@ fn flag_zero_side(doc: &Json, body: &str) -> BTreeSet<u8> {
     zero
 }
 
+/// Body-level property: each body's code for all 256 flag values. Review correction 3 of the create
+/// packet shows #115 only ever passes 0 (`static.flag_domain`), so the xorpd (fee 0.0) tail and every
+/// value other than 0 cover an input domain #115 never supplies; see
+/// `vault_create_flag_domain_is_zero_on_every_entry`.
 #[test]
 fn vault_create_images_match_both_fee_tails_of_all_three_bodies() {
     let doc = create_doc();
@@ -990,7 +995,8 @@ fn vault_creation_records_vault_create_not_the_move_core_deposit() {
         deposit_events(&req, &accepted)[0].delta,
         LedgerDelta::VaultDeposit(_)
     ));
-    // Every flag byte, with the fee its real flag-test run selects; the three bodies agree.
+    // Every flag byte, with the fee its real flag-test run selects; the three bodies agree. A body-level
+    // property: #115 passes only 0 (vault_create_flag_domain_is_zero_on_every_entry).
     let zero_side = flag_zero_side(&doc, "inner_a");
     for body in ["inner_b", "arm"] {
         assert_eq!(flag_zero_side(&doc, body), zero_side, "{body}");
@@ -1022,4 +1028,86 @@ fn vault_creation_records_vault_create_not_the_move_core_deposit() {
     }
     let rejected = MoveOutcome::Rejected { reason: 0x2d };
     assert!(create_events(creator(), vault(), 0x2540be400, 0, &rejected).is_empty());
+}
+
+/// Review correction 3 of the create packet: every #115 entry into the three create bodies passes flag 0.
+/// `static.flag_domain` records the census (each body's only references are its wrapper's two calls, the
+/// wrapper's only reference is one call in an outer function) and the outer function's
+/// `mov byte [rsp+7],0`, whose address closure +0x88 carries to the body's entry read. So the fee is always
+/// 10000.0 and the xorpd tail is unreachable in #115.
+#[test]
+fn vault_create_flag_domain_is_zero_on_every_entry() {
+    let doc = create_doc();
+    let domain = doc.at("static").at("flag_domain");
+    let accepted = MoveOutcome::Accepted {
+        amount_usd: 10_000.0,
+        vault: vault(),
+        vault_equity_before: 0,
+        overflows: Vec::new(),
+    };
+    for body in ["inner_a", "inner_b", "arm"] {
+        let chain = domain.at("chains").at(body);
+        let outer = chain.at("outer");
+        let store = outer.at("store").arr();
+        assert_eq!(store[1].str(), "byte ptr [rsp + 7], 0", "{body}");
+        assert_eq!(store[2].str(), "c644240700", "{body}: mov byte [rsp+7], imm8 0");
+        assert_eq!(
+            outer.at("writes_to_flag_byte").arr(),
+            &[Json::Str(store[0].str().to_string())],
+            "{body}: the store is the only write to the flag byte"
+        );
+        assert_eq!(outer.at("pointer").arr()[2].str(), "closure +0x88", "{body}");
+        let entry = chain.at("body").at("entry").arr();
+        assert!(
+            entry[1].arr()[1].str().ends_with(" + 0x88]"),
+            "{body}: the body reads the flag through closure +0x88"
+        );
+        let census = domain.at("census").at(body);
+        assert_eq!(census.at("callers").arr().len(), 2, "{body}");
+        assert_eq!(census.at("wrapper_callers").arr().len(), 1, "{body}");
+        let values: BTreeSet<u8> = domain
+            .at("domain")
+            .at(body)
+            .arr()
+            .iter()
+            .map(|v| u8::try_from(v.uint()).unwrap())
+            .collect();
+        assert_eq!(values, BTreeSet::from([0]), "{body}");
+        // The domain is exactly the flag-0 side of the real-byte flag-test runs; every other value only
+        // reaches the xorpd tail, which no #115 entry supplies.
+        assert_eq!(flag_zero_side(&doc, body), values, "{body}");
+        let tail = domain.at("fee_tail").at(body).arr();
+        assert_eq!(
+            tail[0].str(),
+            doc.at("static").at("fee_branch").at(body).at("fee_load").arr()[0].str(),
+            "{body}"
+        );
+        match &tail[1] {
+            Json::Num(n) => assert_eq!(n.parse::<f64>().unwrap(), VAULT_CREATE_FEE, "{body}"),
+            other => panic!("{body}: {other:?}"),
+        }
+        for &flag in &values {
+            assert_eq!(
+                VaultCreate::from_frame(0x2540be400, flag, vault()).fee,
+                VAULT_CREATE_FEE
+            );
+            let events = create_events(creator(), vault(), 0x2540be400, flag, &accepted);
+            assert_eq!(
+                events,
+                vec![LedgerEvent {
+                    users: vec![creator(), vault()],
+                    delta: LedgerDelta::VaultCreate(VaultCreate {
+                        usdc: 10_000.0,
+                        fee: VAULT_CREATE_FEE,
+                        vault: vault(),
+                    }),
+                }],
+                "{body}"
+            );
+        }
+    }
+    // Vault::new is reached only through slot 0x64e7b90, called once from each body, so its r8 (the
+    // flag) is 0 at every call.
+    let new = domain.at("census").at("vault_new");
+    assert_eq!(new.at("slot_calls").arr().len(), 3);
 }

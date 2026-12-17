@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-book-amount-extend/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.50s
+$ python3 research/work-items/RE-004-node115-book-amount-extend/compare.py <tmp>/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h45483e1fe6f4f7b5E
+== target 0x37bfc90 compiled size 518 target size 518
+relocation_qualified True raw_equal_bytes 491 non_relocation_difference_bytes 0
+instructions target 123 compiled 123
+$ python3 research/work-items/RE-004-node115-book-amount-extend/census.py --generate <tmp>/x86_64-unknown-linux-gnu/release/deps
+Generated 1 windows (518 B, raw_equal=491 B, unique_bodies=1, bodies.bin=518 B)
+$ TWIN SCAN: committed bodies.bin vs every 518-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+$ python3 research/work-items/RE-004-node115-book-amount-extend/checks.py twins
+518-byte FDEs scanned 60 relocation-qualified ['0x37bfc90']
+$ NEGATIVE CONTROL: harness copy with one fused closure |i| { let a = meta.dex * 10000 + i; book.get(&a)... } and binary_search_by_key(k, |&(x, _)| x)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.60s
+$ python3 research/work-items/RE-004-node115-book-amount-extend/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+fold body 518 B (target 518 B) relocation_qualified False raw_equal_bytes 356 non_relocation_difference_bytes 134
+$ python3 research/work-items/RE-004-node115-book-amount-extend/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 35.88s
+Verified 1 complete first-party assets FDE(s) (518 B, raw_equal=491 B / 94.79%)

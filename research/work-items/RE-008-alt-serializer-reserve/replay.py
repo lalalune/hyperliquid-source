@@ -15,6 +15,35 @@ REPORT = str((HERE / "linked-comparison.json").relative_to(ROOT))
 CODE = str((HERE / "linked.bin").relative_to(ROOT))
 SCOPE = {"evm", "staking", "consensus"}
 
+# Parallel placements from the same predecessor. Pin the complete active
+# and replayed registry rows, in that order. Historical rows come from
+# 59d3a44318eb0aafe89ce3c78595dbe9487c269d.
+SIBLINGS = {
+    0x2e13c40: "89dbb37c919492cf1e37073335001f9e7260ef2f7400c42faf2645b743537032",
+    0x2e21c20: "f247bfb497fe8a1641354075d6bea5ce5513cecb2436b8001b62221439287f70",
+    0x2e21d40: "16203f441d981980efc0c5ae3984d161d0ba004f67ac33baab5d1a13308fcff8",
+    0x4d6d5c0: "96ac8193b810102d37e9ceb1c3b8eaed6e4cd94a7c70c18b982baebc7640d137",
+    0x4faea70: "45355949af5ca7aae8e96c225f33ec51cc52438247b2cd49bb0a0b669a295e64",
+}
+
+ABI = "research/work-items/RE-008-alt-serializer-abi/linked-comparison.json"
+PEER = "research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json"
+
+
+def predecessor(current, report, write):
+    check(not write, "cannot overwrite later serializer placements")
+    prior = current["prior_candidate"]
+    for name in ("id", "component", "target", "start", "end", "target_body_sha256"):
+        check(prior[name] == current[name], "replacement identity")
+    check(prior["evidence"] == report, "missing serializer candidate")
+    return prior
+
+
+def check_pair(current, rebuilt, pin):
+    check(current["prior_candidate"] == rebuilt["prior_candidate"], "parallel predecessor")
+    pair = json.dumps([current, rebuilt], sort_keys=True, separators=(",", ":")).encode()
+    check(sha(pair) == pin, "parallel placement drift")
+
 
 def candidates():
     result = {}
@@ -106,7 +135,7 @@ def replay(write):
     image = (ROOT / V["TARGET_REL"]).read_bytes()
     check(sha(image) == DIGEST, "wrong target")
     target = V["Target"](image)
-    registry = json.loads(M["REGISTRY"].read_bytes())
+    registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
     indices = {r["start"]: i for i, r in enumerate(windows)}
     sources = candidates()
@@ -116,14 +145,16 @@ def replay(write):
         r, code = sources[start]
         i = indices[start]
         current = windows[i]
-        if current["evidence"] == "research/work-items/RE-008-alt-serializer-abi/linked-comparison.json":
-            check(not write, "cannot overwrite later serializer placements")
-            prior = current["prior_candidate"]
-            for name in ("id", "component", "target", "start", "end", "target_body_sha256"):
-                check(prior[name] == current[name], "replacement identity")
-            check(prior["evidence"] == REPORT, "missing reserve candidate")
-            current = prior
-        old = current["prior_candidate"] if current["evidence"] == REPORT else current
+        if current["evidence"] == PEER:
+            current = predecessor(current, ABI, write)
+        if start not in SIBLINGS and current["evidence"] in (
+            ABI, "research/work-items/RE-008-i3926-consensus-serialize-relocations/comparison.json",
+            "research/work-items/RE-001-i3928-staking-serialize-relocations/comparison.json",
+        ):
+            current = predecessor(current, REPORT, write)
+        if start in SIBLINGS:
+            check(not write, "cannot overwrite parallel placement")
+        old = current["prior_candidate"] if current["evidence"] == REPORT or start in SIBLINGS else current
         check(old["source"]["body_sha256"] == sha(code) and r["component"] == old["component"], "registry")
         check(target.fde_extent(start) == (start, old["end"]) == (start, r["end"]), "extent")
         body = bytearray(code)
@@ -148,7 +179,9 @@ def replay(write):
         source = dict(path=CODE, encoding="binary", offset=len(linked), body_sha256=sha(body))
         ref = dict(path=REPORT, pointer=["records", len(results), "relocations"]) if residual else None
         new = dict(old, prior_candidate=old, source=source, evidence=REPORT, relocations=ref)
-        if write:
+        if start in SIBLINGS:
+            check_pair(current, new, SIBLINGS[start])
+        elif write:
             windows[i] = new
         else:
             check(new == current, "registration drift")

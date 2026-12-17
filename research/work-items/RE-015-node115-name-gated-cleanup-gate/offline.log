@@ -1,0 +1,141 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1563fc0 --stop-address=0x1564116 artifacts/node/115/hl-node | tail -n +7
+0000000001563fc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4470>:
+ 1563fc0:	push   r15
+ 1563fc2:	push   r14
+ 1563fc4:	push   rbx
+ 1563fc5:	sub    rsp,0x20
+ 1563fc9:	cmp    dil,0x2
+ 1563fcd:	jne    1563ff7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4439>
+ 1563fcf:	mov    rbx,QWORD PTR [rip+0x4f7c942]        # 64e0918 <__register_atfork@plt+0xeed88>
+ 1563fd6:	mov    eax,DWORD PTR [rbx+0x50]
+ 1563fd9:	test   eax,eax
+ 1563fdb:	jne    1564018 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4418>
+ 1563fdd:	movzx  eax,BYTE PTR [rbx+0x48]
+ 1563fe1:	cmp    rax,0x21
+ 1563fe5:	ja     1564059 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e43d7>
+ 1563fe7:	movabs rcx,0x2000800a1
+ 1563ff1:	bt     rcx,rax
+ 1563ff5:	jae    1564059 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e43d7>
+ 1563ff7:	mov    rax,QWORD PTR [rsi]
+ 1563ffa:	test   rax,rax
+ 1563ffd:	je     156400e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4422>
+ 1563fff:	mov    rdi,QWORD PTR [rsi+0x8]
+ 1564003:	mov    rsi,rax
+ 1564006:	xor    edx,edx
+ 1564008:	call   QWORD PTR [rip+0x4f7b492]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 156400e:	add    rsp,0x20
+ 1564012:	pop    rbx
+ 1564013:	pop    r14
+ 1564015:	pop    r15
+ 1564017:	ret
+ 1564018:	mov    r15,rsi
+ 156401b:	mov    QWORD PTR [rsp+0x8],rbx
+ 1564020:	lea    rax,[rsp+0x8]
+ 1564025:	mov    QWORD PTR [rsp+0x10],rax
+ 156402a:	lea    rdi,[rbx+0x50]
+ 156402e:	lea    rcx,[rip+0x4ead1eb]        # 6411220 <__register_atfork@plt+0x1f690>
+ 1564035:	lea    r8,[rip+0x4ead20c]        # 6411248 <__register_atfork@plt+0x1f6b8>
+ 156403c:	lea    rdx,[rsp+0x10]
+ 1564041:	mov    esi,0x1
+ 1564046:	call   QWORD PTR [rip+0x4f7b9a4]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 156404c:	mov    rsi,r15
+ 156404f:	movzx  eax,BYTE PTR [rbx+0x48]
+ 1564053:	cmp    rax,0x21
+ 1564057:	jbe    1563fe7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4449>
+ 1564059:	mov    rbx,QWORD PTR [rsi+0x8]
+ 156405d:	mov    r15,rsi
+ 1564060:	mov    r14,QWORD PTR [rsi+0x10]
+ 1564064:	mov    rdi,rbx
+ 1564067:	mov    rsi,r14
+ 156406a:	call   QWORD PTR [rip+0x4f7c8b8]        # 64e0928 <__register_atfork@plt+0xeed98>
+ 1564070:	test   al,al
+ 1564072:	je     15640a3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e438d>
+ 1564074:	mov    QWORD PTR [rsp+0x10],rbx
+ 1564079:	mov    QWORD PTR [rsp+0x18],r14
+ 156407e:	lea    rsi,[rip+0xfffffffffef01963]        # 4659e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e2a48>
+ 1564085:	lea    rdi,[rsp+0x10]
+ 156408a:	mov    edx,0xa
+ 156408f:	xor    ecx,ecx
+ 1564091:	call   1561530 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e6f00>
+ 1564096:	test   rax,rax
+ 1564099:	je     15640a3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e438d>
+ 156409b:	mov    rcx,QWORD PTR [rax]
+ 156409e:	mov    rdi,rax
+ 15640a1:	call   QWORD PTR [rcx]
+ 15640a3:	mov    eax,DWORD PTR [rip+0x4f8c12f]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 15640a9:	test   eax,eax
+ 15640ab:	mov    rsi,r15
+ 15640ae:	je     1563ff7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4439>
+ 15640b4:	lea    rax,[rip+0x4f8c105]        # 64f01c0 <__register_atfork@plt+0xfe630>
+ 15640bb:	mov    QWORD PTR [rsp+0x8],rax
+ 15640c0:	lea    rax,[rsp+0x8]
+ 15640c5:	mov    QWORD PTR [rsp+0x10],rax
+ 15640ca:	lea    rdi,[rip+0x4f8c107]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 15640d1:	lea    rcx,[rip+0x4e9a178]        # 63fe250 <__register_atfork@plt+0xc6c0>
+ 15640d8:	lea    r8,[rip+0x4e9a199]        # 63fe278 <__register_atfork@plt+0xc6e8>
+ 15640df:	lea    rdx,[rsp+0x10]
+ 15640e4:	mov    esi,0x1
+ 15640e9:	call   QWORD PTR [rip+0x4f7b901]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 15640ef:	mov    rsi,r15
+ 15640f2:	jmp    1563ff7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4439>
+ 15640f7:	mov    rbx,rax
+ 15640fa:	mov    rsi,QWORD PTR [r15]
+ 15640fd:	test   rsi,rsi
+ 1564100:	je     156410e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e4322>
+ 1564102:	mov    rdi,QWORD PTR [r15+0x8]
+ 1564106:	xor    edx,edx
+ 1564108:	call   QWORD PTR [rip+0x4f7b392]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 156410e:	mov    rdi,rbx
+ 1564111:	call   63f0a50 <_Unwind_Resume@plt>
+$ python3 research/work-items/RE-015-node115-name-gated-cleanup-gate/verify.py --build 2>&1 | grep -E '^(build|fn|  [+]|masked|location)'
+build: fn _ZN5store7cleanup17h67365fc83ec2513eE 342 B sha256 002694c376a54ea9d1e237671159939a17b34c378b2c94b5ab743ce15f53cc7d relocations 16
+fn 0x1563fc0..0x1564116 342 B relocation_fields=16 raw_equal_bytes=281 relocation_qualified=True internal_branches=2
+  +18 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +74 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +113 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +120 lea .data.rel.ro -> 0x6411248: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +136 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +172 call .got -> 0x1500a60: registered window node115-fp-storage-hub-1500a60 (storage)
+  +193 lea .rodata -> 0x4659e8: rodata 10 B equal to the harness: remove_dir
+  +210 call .text -> 0x1561530: direct call to the retry helper; registered window node115-fp-storage-retries-1561530 (storage)
+  +229 mov .data -> 0x64f01d8: second LazyLock static (.data section, Once at +0x18), local rip-relative
+  +247 lea .data -> 0x64f01c0: second LazyLock static (.data section, Once at +0x18), local rip-relative
+  +269 lea .data -> 0x64f01d8: second LazyLock static (.data section, Once at +0x18), local rip-relative
+  +276 lea .data.rel.ro -> 0x63fe250: second LazyLock force vtable/Location, RELATIVE slots ['0x1568980', '0x155fd80']
+  +283 lea .data.rel.ro -> 0x63fe278: second LazyLock force vtable/Location, RELATIVE slots ['0x44e31f']
+  +299 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +330 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +338 call .plt -> 0x63f0a50: PLT stub
+masked-equal twins: []
+location 0x6411248 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+location 0x63fe278 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+$ python3 research/work-items/RE-015-node115-name-gated-cleanup-gate/verify.py --check
+check: records.json reproduces
+fn 0x1563fc0..0x1564116 342 B relocation_fields=16 raw_equal_bytes=281 relocation_qualified=True internal_branches=2
+  +18 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +74 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +113 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +120 lea .data.rel.ro -> 0x6411248: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +136 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +172 call .got -> 0x1500a60: registered window node115-fp-storage-hub-1500a60 (storage)
+  +193 lea .rodata -> 0x4659e8: rodata 10 B equal to the harness: remove_dir
+  +210 call .text -> 0x1561530: direct call to the retry helper; registered window node115-fp-storage-retries-1561530 (storage)
+  +229 mov .data -> 0x64f01d8: second LazyLock static (.data section, Once at +0x18), local rip-relative
+  +247 lea .data -> 0x64f01c0: second LazyLock static (.data section, Once at +0x18), local rip-relative
+  +269 lea .data -> 0x64f01d8: second LazyLock static (.data section, Once at +0x18), local rip-relative
+  +276 lea .data.rel.ro -> 0x63fe250: second LazyLock force vtable/Location, RELATIVE slots ['0x1568980', '0x155fd80']
+  +283 lea .data.rel.ro -> 0x63fe278: second LazyLock force vtable/Location, RELATIVE slots ['0x44e31f']
+  +299 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +330 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +338 call .plt -> 0x63f0a50: PLT stub
+masked-equal twins: []
+location 0x6411248 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+location 0x63fe278 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+$ python3 research/work-items/RE-015-node115-name-gated-cleanup-gate/variants.py 2>&1 | grep size
+committed                          size 342/342 instructions-matched 87/87
+pub-static-other                   size 336/342 instructions-matched 84/87
+second-retry-caller-unreached      size 328/342 instructions-matched 84/87
+retry-path-not-escaping            size 313/342 instructions-matched 72/87
+$ python3 tools/byte_window_overlaps.py

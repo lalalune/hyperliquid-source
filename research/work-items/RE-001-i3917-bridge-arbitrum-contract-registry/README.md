@@ -1,4 +1,4 @@
-# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390 and its two conversion folds (relocation-qualified)
+# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390, its two conversion folds, both collects and the EvmChain Display (relocation-qualified)
 
 Linux x86-64 hl-node #115 SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -39,10 +39,31 @@ This packet rebuilds that function body and the two conversion folds it reaches 
 - Key enum: `Display` 0x1603620 jumps through a table at 0x46a0bc to 11 names: Localhost, Mainnet,
   Arbitrum, ArbitrumTestnet, Optimism, Base, HlUnitTest, HlLocal, HlSandbox, HlTestnet, HlMainnet.
   The registry inserts keys 2 and 3 and the overlay loop runs `0..=10`.
+- That `Display` (0x1603620..0x160371d, 253 B, one FDE) is rebuilt too: in [probe/ext/lib.rs](probe/ext/lib.rs)
+  `EvmChain` derives `strum::Display`, which writes `f.pad("Name")` per variant. The build gives 253 B
+  with 23 RELA fields and 0 non-relocation differences. The jump-table field resolves all 11 target
+  entries to the same arm offsets as the probe (`jump-table-equal:11`). The 11 name literals are
+  equal, and the 11 tail calls go through GOT slot 0x64df720, whose RELATIVE entry is 0x167fa70
+  (`Formatter::pad`).
 - Negative control [control/probe.rs](control/probe.rs) differs from the probe only in writing
   `if let Some(old) = res.insert(..)` without first binding `old`. It compiles to 5,612 B with 91
   fields and 118 non-relocation differences starting at 0x154e88c (one more landing pad that drops
   the parsed map).
+- Collects 0x1533700..0x15339f8 (760 B, per chain) and 0x1533a00..0x1533d31 (817 B, per row), one
+  FDE each: the [lto/](lto/) crate is [lto/lib.rs](lto/lib.rs), which includes the same
+  [probe/probe.rs](probe/probe.rs) and adds 40 `fill_N` functions to the root module. It is built as
+  an rlib linked into a small bin with cross-crate thin LTO at 4 codegen units. Its post-LTO objects hold
+  `BTreeMap<EvmChain, BTreeMap<Cid, H160>> as FromIterator>::from_iter` at 760 B (20 RELA fields) and
+  `BTreeMap<Cid, H160> as FromIterator>::from_iter` at 817 B (17 RELA fields), each with 0
+  non-relocation differences. All destinations pass the checks above. Each calls its stable sort as
+  a GOTPCREL call: slot 0x64e0e90 holds RELATIVE 0x152dd30 and slot 0x64e0e78 holds 0x152d9b0
+  (`driftsort_main` for each element type). They call the folds rebuilt above (0x155c8d0 and 0x155cd10).
+  The cdylib build of the same source (the `probe` build) does not reproduce them: there the bodies
+  are 478 B with 642 and 466 B with 717 non-relocation differences (`control` in records.json).
+- Attribution: the two collect windows are alloc `BTreeMap` `FromIterator` instances (collect, sort and
+  bulk build, with no first-party logic beyond the call to the fold), so they are registered with
+  `dependency: rust-alloc` and count in node #115 totals, not as first-party bridge code. The
+  registry function and the two folds (which inline the first-party closures) stay first-party.
 - [offline.log](offline.log) has the commands and outputs.
 
 ## Inferences
@@ -66,8 +87,14 @@ This packet rebuilds that function body and the two conversion folds it reaches 
 
 - The field destinations are read from the target and checked, not derived independently from
   symbols, so the window is registered as relocation-qualified, not raw-equal.
-- The two `BTreeMap::from_iter` bodies 0x1533700 (760 B) and 0x1533a00 (817 B) are not matched: at
-  16 codegen units the probe keeps the `Vec` collection out of line. The read_json monomorph and the
+- Likely cause of the GOT call (not tested beyond these builds): in an rlib the sort instance keeps
+  external linkage, so the call goes through the GOT. That the registry code sits in an rlib (a workspace
+  crate) linked into hl-node with thin LTO is an inference from this GOT call, not established.
+  The registry function and its folds come from the cdylib build at 16 codegen units, and the two
+  collects come from the rlib build at 4. So each build shows only that some partition gives that body.
+- The `fill_N` functions are not node code. They only change how codegen units merge (likely: with them, the
+  alloc btree-map and vec-collect instances share a unit apart from the registry function). Which
+  real neighbours produce that split in hl-node is not known. The read_json monomorph and the
   other callees are not rebuilt here. The exact source
   spelling, the outer error type and what the 0x64f01c0 lazy holds are not established.
 - The LSDA is not compared byte for byte, though the probe was tuned until its landing pads matched.

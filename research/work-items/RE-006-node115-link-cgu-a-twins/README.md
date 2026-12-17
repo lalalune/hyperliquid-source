@@ -1,7 +1,9 @@
 # RE-006 node #115: the cgu_a Slab::link twins 0x23cd2d0 / 0x23cd700 (partial, localizes)
 
 - Component: `orderbook` (RE-006). Status: partial localization packet. No bytes matched, no window
-  registered, no gate change.
+  registered, no gate change. **Answered since:** `RE-006-node115-orderbook-link-cgu-a-match`
+  matches both cgu_a FDEs (2,122 B). The cause is the event's drop glue, which does not capture its
+  argument in cgu_a. The text below is the state before that match.
 - Target: `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Question: the closure inventory (`RE-006-node115-orderbook-closure`) lists two copies of the slab
   insert-and-link routine, `BookOrders_slab_insert_and_link_cgu_a1/a2` (0x23cd2d0, 0x23cd700, 1,061 B)

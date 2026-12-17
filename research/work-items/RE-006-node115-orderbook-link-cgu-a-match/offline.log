@@ -1,0 +1,9 @@
+$ python3 research/work-items/RE-006-node115-orderbook-link-cgu-a-match/census.py --verify --rebuild --control
+PASS: 2 complete-FDE windows, 2122 B (1950 raw-equal), 0 non-relocation differences, rebuild=True
+PASS: without the overlay neither cgu_a target matches; both cgu_b twins do
+$ python3 -m unittest tests.test_orderbook_link_cgu_a_match_115
+......
+----------------------------------------------------------------------
+Ran 6 tests
+
+OK

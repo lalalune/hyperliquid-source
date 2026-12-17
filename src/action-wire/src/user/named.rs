@@ -292,6 +292,8 @@ pub(super) struct Reader<'a> {
     input: &'a [u8],
     pub(super) mode: ContainerMode,
     hex_data: Option<&'a mut [u8]>,
+    // Only standalone order decoding opts in. Positions count from the end of input.
+    pub(super) limit_px_keys: Option<Vec<usize>>,
 }
 
 impl<'a> Reader<'a> {
@@ -300,6 +302,7 @@ impl<'a> Reader<'a> {
             input,
             mode: ContainerMode::Map,
             hex_data: None,
+            limit_px_keys: None,
         }
     }
 
@@ -317,6 +320,7 @@ impl<'a> Reader<'a> {
             input,
             mode,
             hex_data,
+            limit_px_keys: None,
         }
     }
 
@@ -436,6 +440,15 @@ impl<'a> Reader<'a> {
         let n = self.structure()?.checked_sub(1)? as usize;
         self.key("type")?;
         Some((variant_by_wire_name(self.string()?)?, n))
+    }
+
+    pub(super) fn order_price<T: Decode<'a>>(&mut self) -> Option<T> {
+        if self.mode == ContainerMode::Map && self.input.starts_with(b"\xa7limitPx") {
+            self.limit_px_keys.as_mut()?.push(self.input.len());
+            self.field("limitPx")
+        } else {
+            self.field("p")
+        }
     }
 
     pub(super) fn field<T: Decode<'a>>(&mut self, key: &str) -> Option<T> {

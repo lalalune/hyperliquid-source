@@ -1,16 +1,26 @@
 //! Scalars and nested payload types of `Action`.
 //!
 //! Field order, keys, enum variants and container kinds follow the target's serializers.
-//! [`Rows`] is not modelled: it only reproduces size and alignment, so its wire form here says
-//! nothing about the target's.
 pub use crate::bytes::{Cloid, EvmBytes, Hash, H160, U256};
 pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection};
+use crate::vote_global::User;
 use serde::{Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::num::NonZeroU32;
 
 pub fn is_default<T: Default + PartialEq>(value: &T) -> bool {
     *value == T::default()
+}
+
+/// Number type that is written as its number. The target compiled its serializer apart from the
+/// structs that hold it, and a buffered copy shows no wrapper name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Plain<T>(pub T);
+
+impl<T: Serialize> Serialize for Plain<T> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        self.0.serialize(s)
+    }
 }
 
 macro_rules! newtype {
@@ -20,24 +30,11 @@ macro_rules! newtype {
     )*};
 }
 newtype!(Text String, DecimalString String, Nonce u64, Units u64, TokenIndex u64, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
-         Amount String, AgentName String, EthTxHash Hash);
+         Decibps u64, PriorityRate u32, Amount String, AgentName String, EthTxHash Hash);
 
 /// Account address. The target names this wrapper around its 20 bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct Address(pub H160);
-
-macro_rules! opaque {
-    ($($name:ident $words:literal),*) => {$(
-        pub struct $name(pub [u64; $words]);
-
-        impl Serialize for $name {
-            fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-                s.collect_seq(self.0.iter())
-            }
-        }
-    )*};
-}
-opaque!(Rows 3);
 
 /// Sorted map kept as a ring while small and as a tree when large; written as pairs.
 pub enum L1Map<K, V> {
@@ -45,37 +42,58 @@ pub enum L1Map<K, V> {
     Tree(BTreeMap<K, V>),
 }
 
-pub enum L1Iter<'a, K, V> {
-    Ring(std::collections::vec_deque::Iter<'a, (K, V)>),
-    Tree(std::collections::btree_map::Iter<'a, K, V>),
+/// One of two iterators over the same items.
+pub enum Either<L, R> {
+    Left(L),
+    Right(R),
 }
 
-impl<'a, K, V> Iterator for L1Iter<'a, K, V> {
-    type Item = (&'a K, &'a V);
+impl<L: Iterator, R: Iterator<Item = L::Item>> Iterator for Either<L, R> {
+    type Item = L::Item;
 
-    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         match self {
-            Self::Ring(rows) => rows.next().map(|(key, value)| (key, value)),
-            Self::Tree(rows) => rows.next(),
+            Self::Left(left) => left.next(),
+            Self::Right(right) => right.next(),
         }
     }
 
-    #[inline]
     fn size_hint(&self) -> (usize, Option<usize>) {
         match self {
-            Self::Ring(rows) => rows.size_hint(),
-            Self::Tree(rows) => rows.size_hint(),
+            Self::Left(left) => left.size_hint(),
+            Self::Right(right) => right.size_hint(),
         }
+    }
+}
+
+/// Iterator over either representation of a map.
+pub struct Rows<I>(I);
+
+impl<I: Iterator> Iterator for Rows<I> {
+    type Item = I::Item;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+impl<K, V> L1Map<K, V> {
+    pub fn iter(&self) -> impl Iterator<Item = (&K, &V)> {
+        Rows(match self {
+            Self::Ring(rows) => Either::Left(rows.iter().map(|(key, value)| (key, value))),
+            Self::Tree(rows) => Either::Right(rows.iter()),
+        })
     }
 }
 
 impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {
+    #[cfg_attr(feature = "inline-maps", inline)]
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.collect_seq(match self {
-            Self::Ring(rows) => L1Iter::Ring(rows.iter()),
-            Self::Tree(rows) => L1Iter::Tree(rows.iter()),
-        })
+        s.collect_seq(self.iter())
     }
 }
 
@@ -134,25 +152,11 @@ pub enum AddressEncoding {
     Base58,
 }
 
-pub enum DexOrSpot {
-    Dex(u64),
-    Spot,
-}
-
-impl Serialize for DexOrSpot {
-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        match self {
-            Self::Dex(index) => s.serialize_u64(*index),
-            Self::Spot => s.serialize_str("spot"),
-        }
-    }
-}
-
 #[derive(Serialize)]
 pub struct Signature {
     pub r: U256,
     pub s: U256,
-    pub v: u64,
+    pub v: u8,
 }
 
 #[allow(non_snake_case)]
@@ -182,13 +186,17 @@ pub enum OrderId {
 }
 
 #[derive(Serialize)]
-pub struct Modify {
+pub struct ModifyWire {
     pub oid: OrderId,
     pub order: Order,
 }
 
 /// Formats a price or size with eight implied decimals, without trailing zeros.
-pub fn decimal(value: u64) -> String {
+///
+/// Generic, so that it is compiled apart from this crate. As a plain function no order, trigger or
+/// TWAP serializer equals the target's.
+pub fn decimal<T: Into<u64>>(value: T) -> String {
+    let value = value.into();
     assert!(value <= i64::MAX as u64, "decimal overflow");
     let text = format!("{}.{:08}", value / 100_000_000, value % 100_000_000);
     text.trim_end_matches('0').trim_end_matches('.').to_owned()
@@ -210,13 +218,8 @@ pub enum Tpsl {
     Sl,
 }
 
-#[derive(Clone, Copy, Serialize)]
-pub struct Limit {
-    pub tif: Tif,
-}
-
-#[derive(Clone, Copy, Serialize)]
-#[serde(into = "TriggerWire")]
+#[derive(Clone, Serialize)]
+#[serde(into = "TriggerWireSerde")]
 pub struct Trigger {
     pub is_market: bool,
     pub trigger_px: u64,
@@ -225,92 +228,106 @@ pub struct Trigger {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct TriggerWire {
+pub struct TriggerWireSerde {
     pub is_market: bool,
     pub trigger_px: String,
     pub tpsl: Tpsl,
 }
 
-impl From<Trigger> for TriggerWire {
+impl From<Trigger> for TriggerWireSerde {
     fn from(trigger: Trigger) -> Self {
+        let Trigger {
+            is_market,
+            trigger_px,
+            tpsl,
+        } = trigger;
         Self {
-            is_market: trigger.is_market,
-            trigger_px: decimal(trigger.trigger_px),
-            tpsl: trigger.tpsl,
+            is_market,
+            trigger_px: decimal(trigger_px),
+            tpsl,
         }
     }
 }
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub enum OrderType {
-    Limit(Limit),
+pub enum OrderTypeWire {
+    Limit { tif: Tif },
     Trigger(Trigger),
 }
 
-#[derive(Clone, Copy, Serialize)]
-#[serde(into = "OrderWire")]
+#[derive(Clone, Serialize)]
+#[serde(into = "OrderWireSerde")]
 pub struct Order {
     pub asset: u32,
     pub is_buy: bool,
     pub limit_px: u64,
     pub sz: u64,
     pub reduce_only: bool,
-    pub order_type: OrderType,
+    pub order_type: OrderTypeWire,
     pub cloid: Option<Cloid>,
 }
 
 #[derive(Serialize)]
-pub struct OrderWire {
+pub struct OrderWireSerde {
     pub a: u32,
     pub b: bool,
     pub p: String,
     pub s: String,
     pub r: bool,
-    pub t: OrderType,
+    pub t: OrderTypeWire,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub c: Option<Cloid>,
 }
 
-impl From<Order> for OrderWire {
+impl From<Order> for OrderWireSerde {
     fn from(order: Order) -> Self {
+        let Order {
+            asset,
+            is_buy,
+            limit_px,
+            sz,
+            reduce_only,
+            order_type,
+            cloid,
+        } = order;
         Self {
-            a: order.asset,
-            b: order.is_buy,
-            p: decimal(order.limit_px),
-            s: decimal(order.sz),
-            r: order.reduce_only,
-            t: order.order_type,
-            c: order.cloid,
+            a: asset,
+            b: is_buy,
+            p: decimal(limit_px),
+            s: decimal(sz),
+            r: reduce_only,
+            t: order_type,
+            c: cloid,
         }
     }
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub enum Grouping {
+pub enum GroupingSerde {
     Na,
     NormalTpsl,
     PositionTpsl,
-    P(u32),
+    P(PriorityRate),
 }
 
 #[derive(Serialize)]
-pub struct BuilderShare {
-    pub b: Address,
-    pub s: Epoch,
+pub struct SubBuilder {
+    pub b: User,
+    pub s: Decibps,
 }
 
 #[derive(Serialize)]
-pub struct Builder {
-    pub b: Address,
-    pub f: Epoch,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub s: Option<Vec<BuilderShare>>,
+pub struct OrderBuilderInfo {
+    pub b: User,
+    pub f: Decibps,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub s: Vec<SubBuilder>,
 }
 
-#[derive(Clone, Copy, Serialize)]
-#[serde(into = "TwapWire")]
+#[derive(Clone, Serialize)]
+#[serde(into = "TwapWireSerde")]
 pub struct Twap {
     pub asset: u32,
     pub is_buy: bool,
@@ -321,7 +338,7 @@ pub struct Twap {
 }
 
 #[derive(Serialize)]
-pub struct TwapWire {
+pub struct TwapWireSerde {
     pub a: u32,
     pub b: bool,
     pub s: String,
@@ -330,28 +347,36 @@ pub struct TwapWire {
     pub t: bool,
 }
 
-impl From<Twap> for TwapWire {
+impl From<Twap> for TwapWireSerde {
     fn from(twap: Twap) -> Self {
+        let Twap {
+            asset,
+            is_buy,
+            sz,
+            reduce_only,
+            minutes,
+            randomize,
+        } = twap;
         Self {
-            a: twap.asset,
-            b: twap.is_buy,
-            s: decimal(twap.sz),
-            r: twap.reduce_only,
-            m: Index(twap.minutes),
-            t: twap.randomize,
+            a: asset,
+            b: is_buy,
+            s: decimal(sz),
+            r: reduce_only,
+            m: Index(minutes),
+            t: randomize,
         }
     }
 }
 
 #[derive(Serialize)]
-pub struct TwapTrigger {
+pub struct TwapTriggerWire {
     pub p: Text,
     pub a: bool,
 }
 
 #[derive(Serialize)]
-pub struct TwapDetails {
-    pub t: Option<TwapTrigger>,
+pub struct TwapDetailsWire {
+    pub t: Option<TwapTriggerWire>,
     pub s: Option<Text>,
 }
 
@@ -407,10 +432,10 @@ pub enum EthEventKind {
 
 #[derive(Serialize)]
 pub struct EthEventId {
-    pub b: Index,
-    pub t: Index,
+    pub b: u64,
+    pub t: u64,
     pub e: EthEventKind,
-    pub i: Index,
+    pub i: u64,
     pub h: Hash,
 }
 

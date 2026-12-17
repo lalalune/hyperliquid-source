@@ -94,3 +94,19 @@ Runtime logs: [Offline controls and comparisons](validation.txt).
 The harness catches the four expected panics. Synthetic single-owner
 fixtures leave races, error formatting, historical compatibility,
 native data identity and full component and ELF identity open.
+
+## Correction (2026-12-17, review)
+
+After merge ec8efcfac9, restore-copy reports a missing selected
+`EvmState` directory as NotADirectory with the text
+`copy_dir_with_options {row}/EvmState`. That is the #115 template at
+0x438840 (`copy_dir_with_options ` and one argument), loaded at 0x1502b04
+inside the source check of 0x15028f0..0x1502b78. The probe expected the
+earlier Rust-only text `checkpoint EvmState directory unavailable`, so it
+panicked at probe.rs:105 and check.sh failed. The probe now expects the
+#115 text. The outcome of that control is unchanged: no height write, the
+stale file is removed, the marker is kept and the lease is reacquired.
+Separately, 439de00070 (removal retry) changed the recorded source size of
+the preflight reference 0x38b3830 from 561 to 728 bytes; it is not a
+compared body. The three comparisons and rebuilt.hex are unchanged. The
+commit-by-commit reruns are in [validation.txt](validation.txt).

@@ -1,0 +1,85 @@
+artifacts/node/115/hl-node: OK
+0x1505b70	0x1505cd8	360	.text	0xcb14b0	0xca6ed8		1803
+0x155f8d0	0x155f9d2	258	.text	0x1051068	0x103d604	0x17a114	2729
+0x1564b30	0x1565355	2085	.text	0x1051674	0x103d604	0x17a610	2774
+0x1565360	0x156545f	255	.text	0x10516c8	0x103d604	0x17a680	2775
+0x1565460	0x1565e45	2533	.text	0x10516f8	0x103d604	0x17a694	2776
+0x1565f40	0x15677fe	6334	.text	0x105178c	0x103d604	0x17a758	2779
+0x1567c10	0x1568217	1543	.text	0x10517ec	0x103d604	0x17a8c0	2786
+0x15b8cd0	0x15b8e35	357	.text	0x1057a48	0x103d604	0x17f810	3358
+00000000063fe5e0  0000000000000008 R_X86_64_RELATIVE                         1565360
+00000000064e0a50  0000000000000008 R_X86_64_RELATIVE                         1505b70
+00000000064e1168  0000000000000008 R_X86_64_RELATIVE                         155f8d0
+00000000064e1170  0000000000000008 R_X86_64_RELATIVE                         1564b30
+00000000064e1178  0000000000000008 R_X86_64_RELATIVE                         1565f40
+00000000064e1250  0000000000000008 R_X86_64_RELATIVE                         1567c10
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 4677e1 2f746d 702f7a69 705f616e 645f7570 6c /tmp/zip_and_upl
+ 4677f1 6f6164 5f72656e                      oad_ren
+ 155f957:	ff 15 13 18 f8 04    	call   QWORD PTR [rip+0x4f81813]        # 64e1170 <__register_atfork@plt+0xef5e0>
+ 155f99f:	ff 15 d3 17 f8 04    	call   QWORD PTR [rip+0x4f817d3]        # 64e1178 <__register_atfork@plt+0xef5e8>
+ 156508b:	48 8d 05 26 95 e9 04 	lea    rax,[rip+0x4e99526]        # 63fe5b8 <__register_atfork@plt+0xca28>
+ 1565092:	48 89 41 60          	mov    QWORD PTR [rcx+0x60],rax
+ 15650ce:	48 c7 41 78 00 00 00 00 	mov    QWORD PTR [rcx+0x78],0x0
+ 15650d6:	c6 81 a9 00 00 00 00 	mov    BYTE PTR [rcx+0xa9],0x0
+ 1565395:	0f 10 05 45 24 f0 fe 	movups xmm0,XMMWORD PTR [rip+0xfffffffffef02445]        # 4677e1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e0c4f>
+ 156539c:	0f 11 00             	movups XMMWORD PTR [rax],xmm0
+ 156539f:	48 b9 6c 6f 61 64 5f 72 65 6e 	movabs rcx,0x6e65725f64616f6c
+ 15653a9:	48 89 48 0f          	mov    QWORD PTR [rax+0xf],rcx
+ 15653ad:	48 c7 03 00 00 00 00 	mov    QWORD PTR [rbx],0x0
+ 15653c8:	48 b8 00 00 00 00 00 20 9c 40 	movabs rax,0x409c200000000000
+ 15653d2:	48 89 43 20          	mov    QWORD PTR [rbx+0x20],rax
+ 1565405:	49 c7 46 10 01 00 00 00 	mov    QWORD PTR [r14+0x10],0x1
+ 1566875:	48 8b 40 60          	mov    rax,QWORD PTR [rax+0x60]
+ 1566881:	ff 50 28             	call   QWORD PTR [rax+0x28]
+ 15668e4:	4c 8d 60 28          	lea    r12,[rax+0x28]
+ 156691f:	f2 41 0f 10 44 24 f8 	movsd  xmm0,QWORD PTR [r12-0x8]
+ 1566926:	f2 0f 11 44 24 60    	movsd  QWORD PTR [rsp+0x60],xmm0
+ 1566b53:	4c 8b 7c 24 30       	mov    r15,QWORD PTR [rsp+0x30]
+ 1566ce5:	f2 49 0f 2a c0       	cvtsi2sd xmm0,r8
+ 1566cee:	f2 0f 5e 0d 5a 20 ef fe 	divsd  xmm1,QWORD PTR [rip+0xfffffffffeef205a]        # 458d50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef6e0>
+ 1566cf6:	f2 0f 58 c8          	addsd  xmm1,xmm0
+ 1566cfe:	f2 0f 5f c8          	maxsd  xmm1,xmm0
+ 1566d10:	41 80 bf a9 00 00 00 00 	cmp    BYTE PTR [r15+0xa9],0x0
+ 1566d18:	0f 85 a6 00 00 00    	jne    1566dc4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e166c>
+ 1566d1e:	49 8b 47 78          	mov    rax,QWORD PTR [r15+0x78]
+ 1566d22:	48 ff c0             	inc    rax
+ 1566d25:	48 89 c1             	mov    rcx,rax
+ 1566d28:	48 c7 c2 ff ff ff ff 	mov    rdx,0xffffffffffffffff
+ 1566d2f:	48 0f 44 ca          	cmove  rcx,rdx
+ 1566d33:	48 0f 45 c8          	cmovne rcx,rax
+ 1566d37:	48 83 f9 03          	cmp    rcx,0x3
+ 1566d3b:	b8 03 00 00 00       	mov    eax,0x3
+ 1566d40:	48 0f 43 c8          	cmovae rcx,rax
+ 1566d47:	f2 48 0f 2a c9       	cvtsi2sd xmm1,rcx
+ 1566d4c:	f2 0f 10 54 24 60    	movsd  xmm2,QWORD PTR [rsp+0x60]
+ 1566d52:	f2 0f 59 d1          	mulsd  xmm2,xmm1
+ 1566d56:	f2 0f 11 54 24 60    	movsd  QWORD PTR [rsp+0x60],xmm2
+ 1566dc7:	f2 0f 10 4c 24 60    	movsd  xmm1,QWORD PTR [rsp+0x60]
+ 1566dcd:	66 0f 2e c8          	ucomisd xmm1,xmm0
+ 1566dd1:	77 36                	ja     1566e09 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e1627>
+ 1566de0:	ff 15 6a a4 f7 04    	call   QWORD PTR [rip+0x4f7a46a]        # 64e1250 <__register_atfork@plt+0xef6c0>
+ 1566de6:	83 bc 24 b0 00 00 00 01 	cmp    DWORD PTR [rsp+0xb0],0x1
+ 1566dee:	0f 84 35 01 00 00    	je     1566f29 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e1507>
+ 1566df4:	f2 0f 10 84 24 b8 00 00 00 	movsd  xmm0,QWORD PTR [rsp+0xb8]
+ 1566dfd:	66 0f 2e 44 24 60    	ucomisd xmm0,QWORD PTR [rsp+0x60]
+ 1566e03:	0f 87 b7 01 00 00    	ja     1566fc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e1470>
+ 1566f29:	4c 89 64 24 70       	mov    QWORD PTR [rsp+0x70],r12
+ 1566f3e:	0f 85 61 02 00 00    	jne    15671a5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e128b>
+ 1566f91:	74 10                	je     1566fa3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e148d>
+ 1566fa8:	be 02 00 00 00       	mov    esi,0x2
+ 1566fad:	e8 ae e4 ff ff       	call   1565460 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e2fd0>
+ 1566fc0:	4c 89 64 24 70       	mov    QWORD PTR [rsp+0x70],r12
+ 1566fcd:	0f 85 15 02 00 00    	jne    15671e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e1248>
+ 1567020:	74 10                	je     1567032 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e13fe>
+ 1567037:	be 01 00 00 00       	mov    esi,0x1
+ 156703c:	e8 1f e4 ff ff       	call   1565460 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e2fd0>
+ 15671e3:	e9 5c fd ff ff       	jmp    1566f44 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e14ec>
+ 1567226:	e9 a8 fd ff ff       	jmp    1566fd3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e145d>
+ 1567c21:	83 3e 01             	cmp    DWORD PTR [rsi],0x1
+ 1567c24:	0f 85 84 02 00 00    	jne    1567eae <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e0582>
+ 1567ebc:	ff 15 8e 8b f7 04    	call   QWORD PTR [rip+0x4f78b8e]        # 64e0a50 <__register_atfork@plt+0xeeec0>
+ 15b8d05:	ff 15 5d 84 f2 04    	call   QWORD PTR [rip+0x4f2845d]        # 64e1168 <__register_atfork@plt+0xef5d8>

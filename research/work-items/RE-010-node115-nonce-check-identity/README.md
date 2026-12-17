@@ -8,6 +8,7 @@ SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The 
 `probe/src/main.rs`, built by `cargo +1.95.0 build --offline --locked --release` with the profile in
 `probe/Cargo.toml` (thin LTO, 16 codegen units, overflow checks on) against the repository copy of chrono 0.4.38
 (`src/node115-base/vendor/chrono-0.4.38`), reproduces three complete FDEs. Two builds are byte-identical.
+`body.bin` holds the three probe bodies with their six masked call fields zeroed (see "Probe link layout").
 
 | Window id | Target FDE | Bytes | Equal outside masks | Masks |
 | --- | --- | --- | --- | --- |
@@ -20,6 +21,26 @@ function of the same kind (`binary_search_by`, `try_fold`, `search_tree`, the 24
 two fold callees `0x35bd8a0` and `0x4555f40` are already registered by other packets
 (`node115-rust-vendor-w8-rust-alloc-35bd8a0`, `node115-foundation-map-search-4555f40`); an objdump instruction diff during development found no difference
 from the probe build (not rechecked by `verify.py`, not registered again here).
+
+## Probe link layout (correction after review of d1eb4132aa)
+
+- The linked probe has two layouts, and the clone path chooses one. Cargo hashes the absolute path of the chrono path
+  dependency (outside the probe workspace) into `-C metadata`. The resulting symbol hashes decide the order of the
+  probe's two `VecDeque::binary_search_by` monomorphs. One is the 272 B `u64` ring search (#115 `0x4551530`, FDE
+  272 B). The other is the 284 B search over 24-byte entries (the kind of #115 `0x4555f40`, FDE 284 B in a 288 B
+  slot). Layout A puts the 272 B search at probe `0x1ad10` and the 284 B one at `0x1ae20`. Layout B puts the 284 B
+  one at `0x1ad10` and the 272 B one at `0x1ae30`. The check (`0x1b1f0`) and the fold (`0x1b9f0`) stay in place.
+- Only the masked call fields differ. Check+0x194 reads -1656 in A and -1368 in B (+288). Fold+0xdf and +0x224 read
+  -3251/-3576 in A and -3523/-3848 in B (-272). Check+0x247 (1461) and fold+0x7b/+0x1bc (-2719/-3040) are the same
+  in both. All other bytes are identical.
+- d1eb4132aa stored the linked bodies of layout A. `verify.py` then failed with "drift in records.json" from every
+  layout-B path. In one clone that was 4 of 7 alternate roots. The layout-B source digests were check `1762e148...`
+  and fold `af47ada3...`; layout A gave check `ea2c0206...` and fold `04f3a9d7...`.
+- `verify.py` now zeroes the recorded call fields before comparing and recording, as they are in a relocatable
+  object before linking. `compare` masks those fields, so the comparisons outside them are unchanged (641/641,
+  272/272 raw equal, 796/796). Each stored body is now the target body with its masked fields zeroed, so it no
+  longer depends on the layout. New source digests: check `99c26820...`, fold `87bfc070...`; search is unchanged
+  (`a198e0eb...`). The run prints the linked displacements as `link_layout` before the result line.
 
 ## Observations
 
@@ -67,4 +88,6 @@ python3 research/work-items/RE-010-node115-nonce-check-identity/verify.py
 It checks the target digest, the three FDEs and every target call destination, builds the probe twice offline,
 resolves the probe callees through the probe call graph, compares each window with `tools/byte_progress.compare`
 and rejects single-byte instruction mutations and every dropped mask. `--write` regenerates `records.json` and `body.bin`; without it the run fails on drift.
-`offline.log` is the output of one run.
+`offline.log` is the output of one run (layout A). `tests/test_l1_shared_nonce_check_identity_115.py` also replays the
+packet from two fixed roots, `/tmp/hl-node115-i3914-nonce-layout/a` and `.../b`. With cargo +1.95.0 these link
+layouts A and B, and the test requires both layouts and the same result from each.

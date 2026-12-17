@@ -269,7 +269,7 @@ impl Decode<'_> for Order {
         Some(Self {
             asset: r.field("a")?,
             is_buy: r.field("b")?,
-            price: r.field("p")?,
+            price: r.order_price()?,
             size: r.field("s")?,
             reduce_only: r.field("r")?,
             order_type: r.field("t")?,
@@ -504,9 +504,12 @@ impl<'a> OrderAction<'a> {
         Ok(w.bytes)
     }
 
+    /// Accept the nested order price alias observed at #115 VA 0x205c2e8.
+    /// Named signing bodies still require the writer's short key.
     pub fn decode(bytes: &'a [u8]) -> Option<Self> {
         let mut r = Reader::body(bytes, None);
         let index = r.header()?.0.index;
+        r.limit_px_keys = Some(Vec::new());
         Self::read(index, &mut r, bytes)
     }
 
@@ -558,7 +561,21 @@ impl<'a> OrderAction<'a> {
             },
             _ => return None,
         };
-        (r.done() && value.encode(r.mode).ok()? == bytes).then_some(value)
+        if !r.done() {
+            return None;
+        }
+        // Compare all bytes except the exact key spans consumed by the order reader.
+        let encoded = value.encode(r.mode).ok()?;
+        let mut canonical = encoded.as_slice();
+        let mut input = bytes;
+        if let Some(keys) = &r.limit_px_keys {
+            for &remaining in keys {
+                let (prefix, key) = input.split_at_checked(input.len().checked_sub(remaining)?)?;
+                canonical = canonical.strip_prefix(prefix)?.strip_prefix(b"\xa1p")?;
+                input = key.strip_prefix(b"\xa7limitPx")?;
+            }
+        }
+        (canonical == input).then_some(value)
     }
 
     pub fn signing_digest(

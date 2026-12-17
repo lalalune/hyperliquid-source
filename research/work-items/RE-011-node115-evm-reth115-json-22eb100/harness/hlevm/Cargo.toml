@@ -1,0 +1,9 @@
+[package]
+name = "hlevm"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rethp = { path = "../rethp" }

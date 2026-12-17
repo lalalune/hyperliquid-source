@@ -1,0 +1,26 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x24888d0	0x2488950	128	.text	0xd133c8	0xca6ed8		21217
+0x24d2dd0	0x24d2f17	327	.text	0x1118d4c	0x103d604	0x222390	22019
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000024d2f0a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3875526>:
+ 24d2f0a:	e8 c1 59 fb ff       	call   24888d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38bfb60>
+ 24d2f0f:	48 89 df             	mov    rdi,rbx
+ 24d2f12:	e8 39 db f1 03       	call   63f0a50 <_Unwind_Resume@plt>
+target 2c4fd4d7fb77bfb1e1eae1151178f2e49269e1039058a9028e3fc5cb3266b00d
+node115-btl-24d2dd0 26eb7c20111bd8ae9bdc30ba9e0ed88851227e01dd08d5e41736bb51c1ee6803 mask offsets [100, 146, 202, 243, 262, 276, 315, 323]
+{'bytes': 327, 'raw_equal_bytes': 301, 'relocation_bytes': 32, 'non_relocation_bytes': 295, 'equal_non_relocation_bytes': 295, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [100, 101, 103, 146, 147, 149, 202, 203, 205, 243, 244, 246, 262, 263, 265, 276, 277, 279, 315, 316, 317, 318, 323, 324, 325, 326], 'non_relocation_difference_offsets': []}
+node115-rust-alloc-storage-archive-24d2dd0 26eb7c20111bd8ae9bdc30ba9e0ed88851227e01dd08d5e41736bb51c1ee6803 mask offsets [100, 146, 202, 243, 262, 276, 315, 323]
+{'bytes': 327, 'raw_equal_bytes': 301, 'relocation_bytes': 32, 'non_relocation_bytes': 295, 'equal_non_relocation_bytes': 295, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [100, 101, 103, 146, 147, 149, 202, 203, 205, 243, 244, 246, 262, 263, 265, 276, 277, 279, 315, 316, 317, 318, 323, 324, 325, 326], 'non_relocation_difference_offsets': []}
+node115-rust-alloc-storage-archive-24d2dd0 32d539837f3cc96c74fc87f13e0ed558f5d5c82027b982fc076bab3a2b95c86a mask offsets [315]
+{'bytes': 327, 'raw_equal_bytes': 323, 'relocation_bytes': 4, 'non_relocation_bytes': 323, 'equal_non_relocation_bytes': 323, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [315, 316, 317, 318], 'non_relocation_difference_offsets': []}
+rejected evidence in node115-rust-alloc-storage-archive-24d2dd0
+rejected evidence in node115-rust-alloc-storage-archive-24d2dd0
+rejected body_sha256 in research/work-items/RE-009-node115-archive-admission/rebuilt.hex
+rejected end in node115-rust-alloc-storage-archive-24d2dd0
+rejected target_body_sha256 in node115-btl-24d2dd0
+restored replay OK

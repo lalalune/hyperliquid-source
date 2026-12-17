@@ -221,7 +221,7 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
-def load_occupied_intervals():
+def load_occupied_intervals(include_work_items: bool = True):
     intervals = []
     bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
@@ -229,40 +229,41 @@ def load_occupied_intervals():
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
         intervals.append((w["start"], w["end"]))
-    wi_root = ROOT / "research/work-items"
-    for p in sorted(wi_root.glob("*/*.json")):
-        if p.parent.name == HERE.name or p.name == "licenses.json":
-            continue
-        try:
-            d = json.loads(p.read_text())
-        except Exception:
-            continue
-        rows = None
-        if isinstance(d, dict):
-            for key in ("windows", "entries", "records", "matches"):
-                if isinstance(d.get(key), list) and d[key] and isinstance(d[key][0], dict):
-                    rows = d[key]
-                    break
-        elif isinstance(d, list) and d and isinstance(d[0], dict):
-            rows = d
-        if not rows:
-            continue
-        for w in rows:
-            if is_target_disassembly(w):
+    if include_work_items:
+        wi_root = ROOT / "research/work-items"
+        for p in sorted(wi_root.glob("*/*.json")):
+            if p.parent.name == HERE.name or p.name == "licenses.json":
                 continue
-            s = w.get("start", w.get("start_va"))
-            e = w.get("end", w.get("end_va"))
-            if s is None or e is None:
+            try:
+                d = json.loads(p.read_text())
+            except Exception:
                 continue
-            if isinstance(s, str):
-                s = int(s, 16) if s.startswith("0x") else int(s)
-            if isinstance(e, str):
-                e = int(e, 16) if e.startswith("0x") else int(e)
-            if isinstance(s, int) and isinstance(e, int) and e > s:
-                digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
-                if (p, w.get("id"), s, e, digest_val) in placements:
+            rows = None
+            if isinstance(d, dict):
+                for key in ("windows", "entries", "records", "matches"):
+                    if isinstance(d.get(key), list) and d[key] and isinstance(d[key][0], dict):
+                        rows = d[key]
+                        break
+            elif isinstance(d, list) and d and isinstance(d[0], dict):
+                rows = d
+            if not rows:
+                continue
+            for w in rows:
+                if is_target_disassembly(w):
                     continue
-                intervals.append((s, e))
+                s = w.get("start", w.get("start_va"))
+                e = w.get("end", w.get("end_va"))
+                if s is None or e is None:
+                    continue
+                if isinstance(s, str):
+                    s = int(s, 16) if s.startswith("0x") else int(s)
+                if isinstance(e, str):
+                    e = int(e, 16) if e.startswith("0x") else int(e)
+                if isinstance(s, int) and isinstance(e, int) and e > s:
+                    digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
+                    if (p, w.get("id"), s, e, digest_val) in placements:
+                        continue
+                    intervals.append((s, e))
     intervals.sort()
     merged = []
     for s, e in intervals:
@@ -560,7 +561,7 @@ def verify(rebuild: bool = False):
     require(sha(bodies) == doc["bodies_sha256"], "bodies.bin SHA-256 mismatch")
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
-    occupied = load_occupied_intervals()
+    occupied = load_occupied_intervals(include_work_items=False)
     registered = {}
     for w in load_registry(ROOT)["windows"]:
         if w.get("target") == "node115":

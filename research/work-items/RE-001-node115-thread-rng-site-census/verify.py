@@ -737,6 +737,24 @@ def events_of(results):
                 yield start, event
 
 
+def base_writes(code, results):
+    """[fde, insn, text] of every recorded box write that covers any byte of the 8-byte base at +0x150
+    (bytes +0x150..+0x157).
+
+    The test is an overlap: a write that starts below +0x150 and reaches into it, or starts inside it,
+    counts. census() fills facts['base_writers'] with this function and controls 1, 2, 6 and 7 use it,
+    so the controls measure the rule that check() relies on."""
+    out = []
+    for start, event in events_of(results):
+        if event[0] != 'mem':
+            continue
+        _, at, what, off, size, acc = event
+        if what == 'box' and 'W' in acc and off is not None and off < BASE + 8 and off + size > BASE:
+            insns, index, _, _ = code.sweep(start)
+            out.append([h(start), h(at), text_of(insns[index[at]])])
+    return out
+
+
 def merge_ranges(rows):
     """Collapse (offset, size) pairs into sorted byte ranges."""
     spans = sorted((off, off + size) for off, size in rows)
@@ -831,7 +849,7 @@ def census(image, code):
 
     facts['dataflow'] = {'roots': len(roots), 'runs': runs, 'fdes': len(results),
                          'incomplete_sweeps': sorted(h(s) for s, (_, ok) in results.items() if not ok)}
-    rows, users, base_writers, unknown_writes, live_jumps, rsp, escapes, uses = [], {}, [], [], [], [], [], []
+    rows, users, unknown_writes, live_jumps, rsp, escapes, uses = [], {}, [], [], [], [], []
     for start, event in events_of(results):
         kind = event[0]
         insns, index, _, _ = code.sweep(start)
@@ -852,8 +870,6 @@ def census(image, code):
                 else:
                     user['writes'].append((off, size))
                     user['write_insns'].append(h(at))
-                    if off < BASE + 8 and off + size > BASE:
-                        base_writers.append([h(start), h(at), text])
             if 'R' in acc and off is not None:
                 user['reads'].append((off, size))
         elif kind == 'call' and event[4]:
@@ -886,7 +902,7 @@ def census(image, code):
     facts['untracked_callees_with_tracked_args'] = [
         [h(a), h(b), c, {k: sorted([t, 'var' if o is None else h(o)] for t, o in vals) for k, vals in d.items()}]
         for a, b, c, d in untracked]
-    facts['base_writers'] = base_writers
+    facts['base_writers'] = base_writes(code, results)
     facts['box_writes_at_unknown_offsets'] = unknown_writes
     facts['indirect_jumps_with_live_values'] = live_jumps
     facts['rsp_changes_with_live_values'] = rsp
@@ -927,11 +943,15 @@ def check(facts):
     assert {r['fde'] for r in refs['fork_counter'] if r['text'].startswith('mov')} == windows
 
 
-def controls(image, lsda):
+def controls(image, lsda, entries):
     """Byte patches that must change the census, re-derived on patched copies of the image.
 
-    A patched copy shares the section and FDE tables of the pinned image (no patch touches them)."""
+    A patched copy shares the section and FDE tables of the pinned image (no patch touches them). The
+    base-writer controls (1, 2, 6, 7) report the writers that base_writes() finds in the patched FDE."""
     out = []
+
+    def writers(code, start, records, complete):
+        return [w[1] for w in base_writes(code, {start: (records, complete)})]
 
     def patched(va, old, new):
         at = image.offset(va)
@@ -945,16 +965,15 @@ def controls(image, lsda):
     # 1. a window store to +0x158 retargeted to +0x150 becomes a second base writer
     img = patched(0x15013d8 + 3, bytes([0x58]), bytes([0x50]))
     code = Code(img, lsda)
-    records, _ = Flow(code, {LAZY: frozenset({('tp', TP_BOX)})}).run(0x1501360, {})
-    hit = [e for ev in records.values() for e in ev if e[0] == 'mem' and e[2] == 'box' and e[3] == BASE and 'W' in e[5]]
-    out.append(['0x15013db 58->50 (store +0x158 -> +0x150)', 'base writes in 0x1501360', len(hit)])
-    # 2. the constructor's base store moved to +0x148 leaves no base writer in 0x5bb9340
+    records, complete = Flow(code, {LAZY: frozenset({('tp', TP_BOX)})}).run(0x1501360, {})
+    out.append(['0x15013db 58->50 (store +0x158 -> +0x150)', 'base writers in 0x1501360',
+                writers(code, 0x1501360, records, complete)])
+    # 2. the constructor's base store moved to +0x148 (8 bytes, ends at +0x150) leaves no base writer
     img = patched(0x5bb952c + 3, bytes([0x50]), bytes([0x48]))
     code = Code(img, lsda)
-    records, _ = Flow(code, {}).run(LAZY, {'rdi': frozenset({('tp', TP_BOX)})})
-    hit = [e for ev in records.values() for e in ev if e[0] == 'mem' and e[2] == 'box' and e[3] is not None
-           and e[3] < BASE + 8 and e[3] + e[4] > BASE and 'W' in e[5]]
-    out.append(['0x5bb952f 50->48 (constructor base store -> +0x148)', 'base writes in 0x5bb9340', len(hit)])
+    records, complete = Flow(code, {}).run(LAZY, {'rdi': frozenset({('tp', TP_BOX)})})
+    out.append(['0x5bb952f 50->48 (constructor base store -> +0x148)', 'base writers in 0x5bb9340',
+                writers(code, LAZY, records, complete)])
     # 3. a consumer that no longer receives the handle: 0x4e36fed mov rdx, rsp -> mov rdx, rbx
     img = patched(0x4e36fed, bytes.fromhex('4889e2'), bytes.fromhex('4889da'))
     code = Code(img, lsda)
@@ -971,10 +990,25 @@ def controls(image, lsda):
     op = insn.operands[0]
     out.append(['none (0x5bb950b movups xmmword ptr [rax + 0x118], xmm0)', 'Capstone write flag / packet rule',
                 '%d/%d' % (bool(op.access & CS_AC_WRITE), 'W' in access(insn, 0, op))])
+    # 6. a write that starts below the base and reaches only its first byte: the reseed's 16-byte store at
+    #    box +0x140 (r14 = box + 0x120, the census entry state) moved to +0x141 covers bytes +0x141..+0x150;
+    #    an exact-start rule (off == BASE) or a stricter end test (off + size > BASE + 1) misses it
+    img = patched(0x5bb998b + 4, bytes([0x20]), bytes([0x21]))
+    code = Code(img, lsda)
+    records, complete = Flow(code, {}).run(RESEED, entries[RESEED])
+    out.append(['0x5bb998f 20->21 (reseed 16-byte store [r14 + 0x20] -> [r14 + 0x21], box +0x140 -> +0x141)',
+                'base writers in 0x5bb9850', writers(code, RESEED, records, complete)])
+    # 7. a write that starts at the base's last byte: the window's 8-byte store moved to +0x157 covers
+    #    bytes +0x157..+0x15e; a rule that needs off <= BASE or off < BASE + 7 misses it
+    img = patched(0x15013d8 + 3, bytes([0x58]), bytes([0x57]))
+    code = Code(img, lsda)
+    records, complete = Flow(code, {LAZY: frozenset({('tp', TP_BOX)})}).run(0x1501360, {})
+    out.append(['0x15013db 58->57 (store +0x158 -> +0x157)', 'base writers in 0x1501360',
+                writers(code, 0x1501360, records, complete)])
     return out
 
 
-EXPECTED_CONTROLS = [1, 0, 0, 8, '0/1']
+EXPECTED_CONTROLS = [['0x15013d8'], [], 0, 8, '0/1', ['0x5bb998b'], ['0x15013d8']]
 
 
 def main():
@@ -983,9 +1017,9 @@ def main():
     args = parser.parse_args()
     image = x.load_image()
     code = Code(image)
-    facts, rows, _, _ = census(image, code)
+    facts, rows, _, entries = census(image, code)
     check(facts)
-    facts['controls'] = controls(image, code.lsda)
+    facts['controls'] = controls(image, code.lsda, entries)
     assert [c[2] for c in facts['controls']] == EXPECTED_CONTROLS, facts['controls']
     document = {
         'binary': {'path': 'artifacts/node/115/hl-node', 'sha256': x.SHA256, 'bytes': len(image.blob)},

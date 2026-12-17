@@ -47,7 +47,13 @@ class ActionErrorDescribeTests(unittest.TestCase):
         self.assertTrue(any(c.startswith("jump table: 418 entries") for c in checks))
         self.assertEqual(sum("node115-fp-action-wire-display-46ef710" in c for c in checks), 2)
         self.assertEqual(sum(c == "STATIC_CONFIG LazyLock cell" for c in checks), 2)
-        self.assertTrue(any(c.startswith("unregistered 14-B FDE") for c in checks))
+        lookup, = [r for r in self.rec["operands"] if r["node_target"] == "0x64e5fa8"]
+        self.assertEqual(lookup["got_destination"], "0x46f3210")
+        self.assertEqual(lookup["check"], "registered window node115-action-wire-public-code-46f3210 (action-wire)")
+        self.assertEqual(lookup["public_codes"]["table"], "0x7de728")
+        self.assertEqual(lookup["public_codes"]["entries"], 418)
+        proof = json.loads((PACKET.with_name("RE-010-i3912-action-public-codes") / "record.json").read_bytes())
+        self.assertEqual(lookup["public_codes"]["sha256"], hashlib.sha256(bytes.fromhex(proof["table_hex"])).hexdigest())
 
     def test_twins_not_credited(self) -> None:
         for t in self.rec["twins"]:

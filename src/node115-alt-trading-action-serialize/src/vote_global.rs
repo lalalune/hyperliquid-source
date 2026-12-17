@@ -17,12 +17,14 @@ use std::num::NonZeroU64;
 pub struct User(pub Address);
 #[derive(Serialize)]
 pub struct Broadcaster(pub Address);
-#[derive(Serialize)]
+#[derive(PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct AssetWire(pub u32);
 #[derive(Serialize)]
-pub struct PerpCoin(pub Text);
+pub struct PerpCoin(pub String);
 #[derive(Serialize)]
-pub struct Token(pub Index);
+pub struct Token(pub u64);
+#[derive(Serialize)]
+pub struct TokenName(pub String);
 #[derive(Serialize)]
 pub struct DurationString(pub DecimalString);
 #[derive(Serialize)]
@@ -31,6 +33,9 @@ pub struct MaxLeverage(pub u8);
 pub struct MarginTableId(pub u32);
 #[derive(Serialize)]
 pub struct Title(pub String);
+/// Whole number that the target keeps apart from plain `u64`; what it counts is unknown.
+#[derive(PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct Quantity(pub u64);
 
 type Count = Option<Unvalidated<u64>>;
 type Decimal = Unvalidated<DecimalString>;
@@ -150,13 +155,13 @@ pub struct RegisterAsset {
 }
 
 #[derive(Serialize)]
-pub enum BridgeChange {
+pub enum SetUsdcEvmContract {
     #[serde(rename = "l")]
     Account { a: Address },
     #[serde(rename = "L")]
     Flag(bool),
     #[serde(rename = "i")]
-    Rows(L1Map<Address, u64>),
+    Rows(UnvalidatedCollection<L1Map<Address, u64>>),
     #[serde(rename = "d")]
     D,
     #[serde(rename = "b")]
@@ -174,15 +179,15 @@ pub enum Hip3CrossMarginTradingMode {
 }
 
 #[derive(Serialize)]
-pub enum OnlyD {
+pub enum GossipPriorityGasAuctionChange {
     D,
+    E { n: NonZeroU64, p: GasAuctionParams },
 }
 
 #[derive(Serialize)]
-pub enum AuctionSettings {
-    G(OnlyD),
+pub enum SetGossipPriority {
+    G(GossipPriorityGasAuctionChange),
     P { g: u64 },
-    E { n: NonZeroU64, p: GasAuctionParams },
 }
 
 #[derive(Serialize)]
@@ -190,7 +195,7 @@ pub struct GasAuctionParams {
     pub d: Option<NonZeroU64>,
     pub s: Option<u64>,
     pub i: Option<NonZeroU64>,
-    pub m: u64,
+    pub m: crate::types::Plain<u64>,
 }
 
 #[allow(non_snake_case)]
@@ -208,28 +213,18 @@ pub struct TokenChange {
 }
 
 #[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AlignedQuoteToken {
-    pub token: Index,
-    pub technical_staker: Address,
-    pub treasury_staker: Address,
-    pub treasury_evm_address: Address,
-    pub evm_rebalance_contract: Address,
-}
-
-#[derive(Serialize)]
-pub enum DeployerChange {
+pub enum ValidatorL1VoteAction {
     D(Text),
-    Q(Address, bool),
-    C(Text, Address),
-    P(Text, bool),
-    G(Text, bool),
+    Q(User, bool),
+    C(Unvalidated<TokenName>, User),
+    P(UnvalidatedString, bool),
+    G(Unvalidated<PerpCoin>, bool),
     O(OutcomeDeployOperation),
     #[serde(rename_all = "camelCase")]
     E {
-        token: Index,
-        technical_staker: Address,
-        treasury_staker: Address,
+        token: Unvalidated<Token>,
+        technical_staker: User,
+        treasury_staker: User,
         treasury_evm_address: Address,
         evm_rebalance_contract: Address,
     },
@@ -255,9 +250,13 @@ pub enum Mode {
     M(u64),
 }
 
+/// The target compiles `kkk` and `mmm` separately around one `Mode` serializer.
+#[derive(Serialize)]
+pub struct OtherMode(pub Mode);
+
 #[derive(Serialize)]
 pub struct Window {
-    pub n: u64,
+    pub n: crate::types::Plain<u64>,
     pub m: NonZeroU64,
 }
 
@@ -441,7 +440,7 @@ pub enum VoteGlobalAction {
     S {
         s: CSigner,
     },
-    T(u64),
+    T(Quantity),
     W(Index),
     X(u64),
     Y(bool),
@@ -473,9 +472,9 @@ pub enum VoteGlobalAction {
     #[serde(rename = "jj")]
     Jj_(u8),
     #[serde(rename = "kk")]
-    Kk_(u64),
+    Kk_(Quantity),
     #[serde(rename = "mm")]
-    Mm_(u64),
+    Mm_(Quantity),
     #[serde(rename = "nn")]
     Nn_ {
         t: Unvalidated<Token>,
@@ -526,7 +525,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "zz")]
     Zz_(bool),
     AA(bool),
-    BB(BridgeChange),
+    BB(SetUsdcEvmContract),
     CC(bool),
     DD(SetBole),
     EE(bool),
@@ -544,9 +543,9 @@ pub enum VoteGlobalAction {
     KK(bool),
     LL(OutcomeDeployOperation),
     OO(Text),
-    PP(AuctionSettings),
+    PP(SetGossipPriority),
     QQ(TokenChange),
-    RR(u64),
+    RR(Quantity),
     TT {
         d: UnvalidatedReferenceOracleConfigChange,
         o: UnvalidatedMap<Unvalidated<PerpCoin>, UnvalidatedReferenceOracleConfigChange>,
@@ -569,7 +568,7 @@ pub enum VoteGlobalAction {
         q: Decimal,
         i: Decimal,
     },
-    YY(Option<DeployerChange>),
+    YY(Option<ValidatorL1VoteAction>),
     ZZ(Text),
     #[serde(rename = "aaa")]
     Aaa_ {
@@ -591,7 +590,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "hhh")]
     Hhh_(Option<Text>),
     #[serde(rename = "iii")]
-    Iii_(L1Map<Text, Option<Text>>),
+    Iii_(L1Map<PerpCoin, Option<Text>>),
     #[serde(rename = "jjj")]
     Jjj_(bool),
     #[serde(rename = "kkk")]
@@ -602,13 +601,13 @@ pub enum VoteGlobalAction {
         e: bool,
     },
     #[serde(rename = "mmm")]
-    Mmm_(Mode),
+    Mmm_(OtherMode),
     #[serde(rename = "nnn")]
-    Nnn_(Option<u64>),
+    Nnn_(Option<Quantity>),
     #[serde(rename = "ooo")]
     Ooo_(NonZeroU64),
     #[serde(rename = "ppp")]
-    Ppp_(L1Map<Text, Option<Text>>),
+    Ppp_(L1Map<PerpCoin, Option<Text>>),
     #[serde(rename = "qqq")]
     Qqq_(Option<Window>),
     #[serde(rename = "rrr")]

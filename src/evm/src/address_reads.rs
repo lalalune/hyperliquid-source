@@ -4,6 +4,9 @@
 //!
 //! `0x080e` (`0x38e0100`) takes one asset and uses the same reader. Evidence:
 //! `research/work-items/RE-011-node115-evm-identity-batch-3`.
+//!
+//! `0x0801` (`0x38e4880`) takes an address and an asset. Evidence:
+//! `research/work-items/RE-011-node115-evm-identity-batch-6`.
 
 use crate::precompiles::{
     read_precompile_preflight_gas, read_precompile_total_gas, ReadPrecompileOutput,
@@ -129,6 +132,62 @@ pub fn execute_core_user_exists_precompile(
     address_read(input, gas_limit, |user| [u64::from(exists(&user))])
 }
 
+/// Asset error of `0x0801`, with its node error tag. The node turns it into text
+/// through `0x46de430`, which is not modelled here.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BalanceAssetError {
+    /// `0xfa`: the token index is not below the token count.
+    UnknownToken(u64),
+    /// `0x195`: an outcome asset resolved to a perp.
+    NotSpotAsset,
+}
+
+/// Decode the tuple `(address,uint64)`. Bytes after the second word are ignored.
+fn decode_address_u64(input: &[u8]) -> Option<([u8; 20], u64)> {
+    let word = input.get(32..64)?;
+    if word[..24] != [0; 24] {
+        return None;
+    }
+    let value = u64::from_be_bytes(*word.last_chunk()?);
+    Some((decode_address(input)?, value))
+}
+
+/// `0x0801`: total, hold and entry notional of one token balance.
+///
+/// An asset of at least 100,000,000 that fits in `u32` and whose offset ends in
+/// 0 or 1 goes through `resolve`, and selects `pair_tokens[index]`, the first
+/// token of the pair. Any other asset is the token index itself. A user without
+/// the token, or without an account, has three zeros.
+///
+/// # Panics
+/// Panics when a resolved pair is out of range, like the node's index at
+/// `l1/src/spot_meta.rs:590:25`.
+pub fn execute_spot_balance_precompile(
+    input: &[u8],
+    gas_limit: u64,
+    token_count: u64,
+    pair_tokens: &[u64],
+    resolve: impl FnOnce(u32) -> Result<Market, String>,
+    describe: impl FnOnce(BalanceAssetError) -> String,
+    balance: impl FnOnce(&[u8; 20], u64) -> Option<[u64; 3]>,
+) -> ReadPrecompileOutput {
+    const OUTCOMES: u32 = 100_000_000;
+    fixed_read(input, gas_limit, decode_address_u64, |(user, asset)| {
+        let outcome = u32::try_from(asset)
+            .ok()
+            .filter(|asset| *asset >= OUTCOMES && (asset - OUTCOMES) % 10 <= 1);
+        let token = match outcome {
+            Some(outcome) => match resolve(outcome)? {
+                Market::Spot(index) => pair_tokens[index],
+                Market::Perp(_) => return Err(describe(BalanceAssetError::NotSpotAsset)),
+            },
+            None if asset < token_count => asset,
+            None => return Err(describe(BalanceAssetError::UnknownToken(asset))),
+        };
+        Ok(balance(&user, token).unwrap_or_default())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -252,5 +311,74 @@ mod tests {
     #[should_panic(expected = "first DEX")]
     fn empty_dex_list_panics() {
         execute_withdrawable_precompile(&input(), u64::MAX, &[] as &[u64], |_, _| 0);
+    }
+
+    fn spot_balance(asset: u64, resolved: Result<Market, String>) -> ReadPrecompileOutput {
+        execute_spot_balance_precompile(
+            &[input(), word(asset)].concat(),
+            6280,
+            3,
+            &[2, 0],
+            |_| resolved,
+            |error| format!("{error:?}"),
+            |user, token| (*user == USER && token != 1).then_some([token, 10, 20]),
+        )
+    }
+
+    #[test]
+    fn spot_balance_selects_the_token() {
+        let ok = |values: [u64; 3]| Output {
+            gas_used: 6280,
+            bytes: values.map(word).concat(),
+        };
+        let unused = || Err("resolver was used".to_string());
+        assert_eq!(spot_balance(2, unused()), ok([2, 10, 20]));
+        assert_eq!(spot_balance(1, unused()), ok([0; 3]));
+        let resolved = spot_balance(100_000_011, Ok(Market::Spot(0)));
+        assert_eq!(resolved, ok([2, 10, 20]));
+        // The pair's token is not checked against the token count.
+        let resolved = spot_balance(100_000_010, Ok(Market::Spot(1)));
+        assert_eq!(resolved, ok([0, 10, 20]));
+    }
+
+    #[test]
+    fn spot_balance_rejects_other_assets() {
+        for asset in [3, 100_000_002, 99_999_999, (1 << 32) + 100_000_000] {
+            let expected = Error(format!("UnknownToken({asset})"));
+            assert_eq!(spot_balance(asset, Ok(Market::Spot(0))), expected);
+        }
+        let perp = spot_balance(100_000_000, Ok(Market::Perp(0)));
+        assert_eq!(perp, Error("NotSpotAsset".into()));
+        let failed = spot_balance(100_000_001, Err("resolver".into()));
+        assert_eq!(failed, Error("resolver".into()));
+    }
+
+    #[test]
+    fn spot_balance_rejects_malformed_input() {
+        let full = [input(), word(0)].concat();
+        let run = |input: &[u8]| {
+            let never = |_: &[u8; 20], _| panic!("state was read");
+            execute_spot_balance_precompile(
+                input,
+                u64::MAX,
+                1,
+                &[],
+                |_| unreachable!(),
+                |_| unreachable!(),
+                never,
+            )
+        };
+        assert_eq!(run(&full[..63]), Error("Invalid input".into()));
+        for at in (0..12).chain(32..56) {
+            let mut bad = full.clone();
+            bad[at] = 1;
+            assert_eq!(run(&bad), Error("Invalid input".into()), "byte {at}");
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "out of bounds")]
+    fn spot_balance_panics_on_a_missing_pair() {
+        spot_balance(100_000_000, Ok(Market::Spot(2)));
     }
 }

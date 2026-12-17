@@ -46,3 +46,134 @@ normalized instructions: target 46, model 47; differing lines:
   +je <local>
   -jmp <local>
   -mov r14, rax
+
+===== Follow-up: Writer {Disabled, Daily(DailyLiner), Pending} in a lib target (matches) =====
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-009-i3910-route-release-shape/compare.py --build <fresh>/build
+target releases (start, bytes, sha256):
+  0x5b0a510 153 5cf74e0bff564620bd4faf679da539ab1bc0710f78cdafb4ca482415e8030119
+  0x5b0d4b0 153 a158a6f641b9d8a82079c28b74f6b9780b3d575fb5d0de99e39d98d4cdfc2025
+  0x5b27940 153 1c2a5912c699c43adaf4262381ebcc22adeb590194b2145cb5055cc5a1aa68d2
+distinct normalized shapes among the three releases: 1
+router 0x57c5abd bytes 49bc0000000000000080 ok
+router 0x57c5b9b bytes 4c896348 ok
+None of the writer field at Route+0x48 is stored as 0x8000000000000000 (single niche value)
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd harness) RUSTFLAGS="-C save-temps -C codegen-units=16" cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 36.12s
+model _ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$5_usize$GT$$GT$17h71fa2e8c9aac98a6E in rt-451d13b48023537a: 153 bytes, 8 relocations
+  reloc +24 _rjem_sdallocx
+  reloc +44 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf99d20218807920fE
+  reloc +60 
+  reloc +85 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop
+  reloc +112 
+  reloc +135 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop
+  reloc +143 _Unwind_Resume
+  reloc +149 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+normalized instructions: target 46, model 46; differing lines:
+$ python3 -B research/work-items/RE-009-i3910-route-release-shape/match.py --object <fresh>/build/release/deps
+fresh objects equal route-rebuilt.bin and match.json relocations: True
+drop_in_place::<Route<4>> 0x5b0a510..0x5b0a5a9: 153 B, raw equal 127, masked 32, unmasked equal True, placed equal True, FDE ['0x5b0a510', '0x5b0a5a9']
+  + 24 type 9 _rjem_sdallocx -> 0x64df4a0 (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  + 44 type 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf99d20218807920 -> 0x64e20f0 (.rela.dyn RELATIVE to registered window node115-sysroot-storage-native-1697b60)
+  + 60 type 4 .text._ZN4core3ptr58drop_in_place$LT$node115_base..daily_lin -> 0x5b1f1c0 (registered window node115-fp-rejection-task-5b1f1c0)
+  + 85 type 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x5246b60 (registered window node115-rust-vendor-w5-rust-alloc-5246b60)
+  +112 type 4 .text._ZN4core3ptr58drop_in_place$LT$node115_base..daily_lin -> 0x5b1f1c0 (registered window node115-fp-rejection-task-5b1f1c0)
+  +135 type 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x5246b60 (registered window node115-rust-vendor-w5-rust-alloc-5246b60)
+  +143 type 4 _Unwind_Resume -> 0x63f0a50 (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +149 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 (.rela.dyn RELATIVE to registered window node115-std-1680cab)
+drop_in_place::<Route<8>> 0x5b0d4b0..0x5b0d549: 153 B, raw equal 127, masked 32, unmasked equal True, placed equal True, FDE ['0x5b0d4b0', '0x5b0d549']
+  + 24 type 9 _rjem_sdallocx -> 0x64df4a0 (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  + 44 type 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf99d20218807920 -> 0x64e20f0 (.rela.dyn RELATIVE to registered window node115-sysroot-storage-native-1697b60)
+  + 60 type 4 .text._ZN4core3ptr58drop_in_place$LT$node115_base..daily_lin -> 0x5b1f1c0 (registered window node115-fp-rejection-task-5b1f1c0)
+  + 85 type 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x524a160 (registered window node115-rsc-524a160)
+  +112 type 4 .text._ZN4core3ptr58drop_in_place$LT$node115_base..daily_lin -> 0x5b1f1c0 (registered window node115-fp-rejection-task-5b1f1c0)
+  +135 type 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x524a160 (registered window node115-rsc-524a160)
+  +143 type 4 _Unwind_Resume -> 0x63f0a50 (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +149 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 (.rela.dyn RELATIVE to registered window node115-std-1680cab)
+drop_in_place::<Route<8>> 0x5b27940..0x5b279d9: 153 B, raw equal 125, masked 32, unmasked equal True, placed equal True, FDE ['0x5b27940', '0x5b279d9']
+  + 24 type 9 _rjem_sdallocx -> 0x64df4a0 (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  + 44 type 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf99d20218807920 -> 0x64e20f0 (.rela.dyn RELATIVE to registered window node115-sysroot-storage-native-1697b60)
+  + 60 type 4 .text._ZN4core3ptr58drop_in_place$LT$node115_base..daily_lin -> 0x5b1f1c0 (registered window node115-fp-rejection-task-5b1f1c0)
+  + 85 type 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x524a160 (registered window node115-rsc-524a160)
+  +112 type 4 .text._ZN4core3ptr58drop_in_place$LT$node115_base..daily_lin -> 0x5b1f1c0 (registered window node115-fp-rejection-task-5b1f1c0)
+  +135 type 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x524a160 (registered window node115-rsc-524a160)
+  +143 type 4 _Unwind_Resume -> 0x63f0a50 (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +149 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 (.rela.dyn RELATIVE to registered window node115-std-1680cab)
+match.json reproduces: True
+$ python3 -B research/work-items/RE-009-i3910-route-release-shape/treemap.py <fresh>/build/release/deps   (model BTreeMap drop callee of each Route<N> drop vs target tree drops, relocation fields masked; differing byte count, first offsets)
+_ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$4_usize$GT$$GT$17h0790b38ad8 153 rt-451d13b48023537a.rt.606c9bf
+   tree op17h51e7dbcf0cb134dfE 0x5246b60 14 [67, 68, 69, 70, 72, 73, 74, 500, 501, 502, 503, 505] [(184, 72), (0, 137), (0, 223), (0, 184), (72, 0), (137, 0)]
+   tree op17h51e7dbcf0cb134dfE 0x524a160 102 [44, 45, 67, 68, 69, 70, 72, 73, 74, 92, 93, 163] [(112, 32), (1, 2), (184, 72), (0, 137), (0, 223), (0, 184)]
+_ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$5_usize$GT$$GT$17h71fa2e8c9a 153 rt-451d13b48023537a.rt.606c9bf
+   tree op17h6e3eac872d961949E 0x5246b60 61 [44, 67, 68, 69, 70, 72, 73, 74, 92, 163, 211, 218] [(152, 112), (184, 72), (0, 137), (0, 223), (0, 184), (72, 0)]
+   tree op17h6e3eac872d961949E 0x524a160 102 [44, 45, 67, 68, 69, 70, 72, 73, 74, 92, 93, 163] [(152, 32), (1, 2), (184, 72), (0, 137), (0, 223), (0, 184)]
+_ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$8_usize$GT$$GT$17h2b1579063a 153 rt-451d13b48023537a.rt.606c9bf
+   tree op17h722670a609cd048aE 0x5246b60 102 [44, 45, 67, 68, 69, 70, 72, 73, 74, 92, 93, 163] [(32, 112), (2, 1), (184, 72), (0, 137), (0, 223), (0, 184)]
+   tree op17h722670a609cd048aE 0x524a160 14 [67, 68, 69, 70, 72, 73, 74, 500, 501, 502, 503, 505] [(184, 72), (0, 137), (0, 223), (0, 184), (72, 0), (137, 0)]
+_ZN4core3ptr54drop_in_place$LT$rt..routes..Route$LT$14_usize$GT$$GT$17h02ff9228f 153 rt-451d13b48023537a.rt.606c9bf
+   tree op17h8c1696ca13a1f186E 0x5246b60 102 [44, 45, 67, 68, 69, 70, 72, 73, 74, 92, 93, 163] [(40, 112), (3, 1), (184, 72), (0, 137), (0, 223), (0, 184)]
+   tree op17h8c1696ca13a1f186E 0x524a160 102 [44, 45, 67, 68, 69, 70, 72, 73, 74, 92, 93, 163] [(40, 32), (3, 2), (184, 72), (0, 137), (0, 223), (0, 184)]
+$ python3 -B research/work-items/RE-009-i3910-route-release-shape/controls.py <fresh>/controls
+variant baseline exit 0
+  model _ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$5_usize$GT$$GT$17h71fa2e8c9aac98a6E in rt-451d13b48023537a: 153 bytes, 8 relocations
+  normalized instructions: target 46, model 46; differing lines:
+variant writer-data-variant-last exit 0
+  model _ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$5_usize$GT$$GT$17h71fa2e8c9aac98a6E in rt-451d13b48023537a: 158 bytes, 8 relocations
+  normalized instructions: target 46, model 47; differing lines:
+    --- target 0x5b0a510
+    +++ model
+    +push r15
+    -push rax
+    +movabs r15, 0x8000000000000002
+    -cmp qword ptr [rbx + 0x48], 0
+    -js <local>
+    +cmp qword ptr [rbx + 0x48], r15
+    +jl <local>
+    -add rsp, 8
+    +pop r15
+    -add rsp, 8
+    +pop r15
+    -cmp qword ptr [rbx + 0x48], 0
+    -js <local>
+    +jmp <local>
+    +mov r14, rax
+    +cmp qword ptr [rbx + 0x48], r15
+    +jl <local>
+    -jmp <local>
+    -mov r14, rax
+variant writer-option exit 0
+  model _ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$5_usize$GT$$GT$17h71fa2e8c9aac98a6E in rt-451d13b48023537a: 158 bytes, 8 relocations
+  normalized instructions: target 46, model 47; differing lines:
+    --- target 0x5b0a510
+    +++ model
+    +push r15
+    -push rax
+    +movabs r15, 0x8000000000000000
+    -cmp qword ptr [rbx + 0x48], 0
+    -js <local>
+    +cmp qword ptr [rbx + 0x48], r15
+    +je <local>
+    -add rsp, 8
+    +pop r15
+    -add rsp, 8
+    +pop r15
+    -cmp qword ptr [rbx + 0x48], 0
+    -js <local>
+    +jmp <local>
+    +mov r14, rax
+    +cmp qword ptr [rbx + 0x48], r15
+    +je <local>
+    -jmp <local>
+    -mov r14, rax
+variant bin-crate-only exit 0
+  model _ZN4core3ptr53drop_in_place$LT$rt..routes..Route$LT$5_usize$GT$$GT$17h2d101a0f7f4509c7E in rt-c5f710e9b34aa011: 152 bytes, 8 relocations
+  normalized instructions: target 46, model 46; differing lines:
+    --- target 0x5b0a510
+    +++ model
+    -call qword ptr [rip + <got>]
+    +call <rel>
+$ python3 tools/byte_window_overlaps.py   (no output = no overlapping node115 windows)
+exit 0

@@ -1,0 +1,44 @@
+equality
+    pending.retain(|_, votes| votes.values().any(|&until| until >= now));
+
+running 1 test
+vote_expiry_changes_the_next_quorum_crossing --- FAILED
+
+failures:
+
+---- vote_expiry_changes_the_next_quorum_crossing stdout ----
+
+thread 'vote_expiry_changes_the_next_quorum_crossing' (128465) panicked at tests/live_jailing.rs:230:28:
+no entry found for key
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    vote_expiry_changes_the_next_quorum_crossing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test live_jailing`
+exit=101
+per-voter
+    pending.retain(|_, votes| { votes.retain(|_, until| *until > now); !votes.is_empty() });
+
+running 1 test
+vote_expiry_changes_the_next_quorum_crossing --- FAILED
+
+failures:
+
+---- vote_expiry_changes_the_next_quorum_crossing stdout ----
+
+thread 'vote_expiry_changes_the_next_quorum_crossing' (128748) panicked at tests/live_jailing.rs:235:5:
+assertion failed: !s.jail_votes.contains_key(&signer(2))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    vote_expiry_changes_the_next_quorum_crossing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test live_jailing`
+exit=101
