@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 35);
+        assert_eq!(report.missing_slots().count(), 33);
         assert_eq!(
             report
                 .slots()
@@ -70,12 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 47,
-                50, 54, 55
+                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 37, 38, 42, 43, 45,
+                46, 47, 50, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 35/59 slots"));
+        assert!(text.contains("missing 33/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -308,10 +308,14 @@ fn each_guard_input_bit_changes_only_its_native_child() {
     }
     // The last guard is not the sixth consecutive 16-byte field.
     image[0x41a8..0x41d8].fill(0xff);
-    assert_eq!(
-        Node115RootReport::from_compact_exchange(&image, 41).unwrap(),
-        before
-    );
+    // Only the independently captured six-word settings field occupies that gap.
+    let after = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    let changed: Vec<_> = before
+        .slots()
+        .zip(after.slots())
+        .filter_map(|(a, b)| (a != b).then_some(a.index))
+        .collect();
+    assert_eq!(changed, [42]);
 }
 
 fn put_clock(image: &mut [u8], offset: usize, year: i32, day: i32, seconds: u32, fraction: u32) {
@@ -494,5 +498,65 @@ fn pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding() {
             captured(&observed, 54),
             captured(if tag == 1 { &present } else { &absent }, 54)
         );
+    }
+}
+
+#[test]
+fn partial_cooldown_uses_the_low_dword_and_preserves_signed_zero() {
+    let mut image = compact_image();
+    image[0x37e4..0x37f0].fill(0xff);
+    let absent = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    assert_eq!(captured(&absent, 37), &branch([(1, reference_word(0))]));
+    for tag in [1u32, 0x101, 0x10001, 0x1000001] {
+        image[0x37e0..0x37e4].copy_from_slice(&tag.to_le_bytes());
+        for bits in [0u64, 1 << 63] {
+            image[0x37e8..0x37f0].copy_from_slice(&bits.to_le_bytes());
+            let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            let expected = if tag == 1 {
+                branch([(0, reference_word(bits)), (1, reference_word(1))])
+            } else {
+                branch([(1, reference_word(0))])
+            };
+            assert_eq!(captured(&report, 37), &expected);
+        }
+    }
+}
+
+#[test]
+fn default_hip3_limits_order_is_not_memory_order() {
+    let mut image = guard_image();
+    let words = [37u64, 0, 1, 0x1020304050607080, u64::MAX, 1 << 63];
+    for (chunk, value) in image[0x41a8..0x41d8].chunks_exact_mut(8).zip(words) {
+        chunk.copy_from_slice(&value.to_le_bytes());
+    }
+    let before = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    assert_eq!(
+        captured(&before, 42),
+        &branch([
+            (0, reference_word(0)),
+            (1, reference_word(1)),
+            (2, reference_word(0x1020304050607080)),
+            (3, reference_word(u64::MAX)),
+            (4, reference_word(37)),
+            (5, reference_word(1 << 63))
+        ])
+    );
+    for bit in 0..384 {
+        let at = 0x41a8 + bit / 8;
+        image[at] ^= 1 << (bit % 8);
+        let after = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        image[at] ^= 1 << (bit % 8);
+        let (ReductionNode::Nested(a), ReductionNode::Nested(b)) =
+            (captured(&before, 42), captured(&after, 42))
+        else {
+            panic!("limits branch")
+        };
+        let changed: Vec<_> = a
+            .iter()
+            .zip(b)
+            .filter_map(|(x, y)| (x != y).then_some(x.index))
+            .collect();
+        assert_eq!(changed, [[4, 0, 1, 2, 3, 5][bit / 64]]);
+        assert_eq!(captured(&before, 43), captured(&after, 43));
     }
 }
