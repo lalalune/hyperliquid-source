@@ -19,7 +19,7 @@ class AbciThirdWriterFieldCopies115(unittest.TestCase):
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         data = json.loads((PACKET / "compiled.json").read_text())
         recs = data["records"]
-        self.assertEqual((len(recs), sum(r["end"] - r["start"] for r in recs)), (21, 1999))
+        self.assertEqual((len(recs), sum(r["end"] - r["start"] for r in recs)), (27, 3769))
         windows = dict((w["id"], w) for w in byte_progress.load_registry(REPO)["windows"])
         for i, rec in enumerate(recs):
             n = rec["end"] - rec["start"]
@@ -39,14 +39,18 @@ class AbciThirdWriterFieldCopies115(unittest.TestCase):
             self.assertEqual(node[ko:ko + len(rec["key"])], rec["key"].encode())
             twin = windows[rec["twin"]]
             self.assertEqual(twin["component"], "abci")
-            self.assertEqual(twin["source"]["body_sha256"], rec["source"]["body_sha256"])
+            while twin["source"]["path"].endswith("placed.bin"):
+                twin = twin["prior_candidate"]
+            self.assertEqual((twin["start"], twin["source"]), (int(rec["twin_start"], 16), rec["source"]))
             self.assertTrue(rec["caller_chain"])
             self.assertTrue(all(c == "abci" for p in rec["caller_chain"] for _, c in p["windows"]))
             self.assertTrue(all("0x3c13960" in p["path"] for p in rec["caller_chain"]))
             self.assertEqual(rec["rip_data_refs"], "key only")
+            self.assertFalse(rec["source"]["path"].endswith("placed.bin"))
+            self.assertEqual(len(rec["tier2_cross_check"]), sum(1 for p in rec["callee_pairs"] if p[2].startswith("tier-2")))
             own = windows["node115-fp-abci-third-writer-copy-%x" % rec["start"]]
             self.assertEqual((own["start"], own["end"], own["relocations"]["pointer"]), (rec["start"], rec["end"], ["records", i, "relocations"]))
-        self.assertEqual(len(data["rejected"]), 39)
+        self.assertEqual(len(data["rejected"]), 45)
 
 
 if __name__ == "__main__":
