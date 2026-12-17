@@ -1,0 +1,63 @@
+research/work-items/RE-012-i3911-b-write-sampling
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test rw_lock::profiles::tests::write_conversion_preserves_thresholds_and_resets_only_write_sites ... ok
+test result: ok. 141 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+CARGO_TARGET_DIR=work/w3 cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-write-sampling/Cargo.toml -- -Clink-arg=-Wl,--emit-relocs
+    Finished `release` profile [optimized] target(s) in 28.25s
+487568264d22ad78c51a6a3f1ebe268e67b3bb2ef32ee751619025da20644119  work/w3/release/write-sampling
+python3 -B research/work-items/RE-012-i3911-b-write-sampling/verify.py work/w3/release/write-sampling
+0x4784750 size 552 raw 496 relocations 16 LSDA rows 5
+0x47832b0 size 211 raw 189 relocations 6 LSDA rows 5
+0x4784980 size 56 raw 56 relocations 0 LSDA rows 0
+0x47835b0 size 188 raw 162 relocations 8 LSDA rows 4
+0x47837f0 size 131 raw 119 relocations 3 LSDA rows 2
+CARGO_TARGET_DIR=work/w4 cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-i3911-b-write-sampling/Cargo.toml -- -Clink-arg=-Wl,--emit-relocs
+    Finished `release` profile [optimized] target(s) in 25.95s
+487568264d22ad78c51a6a3f1ebe268e67b3bb2ef32ee751619025da20644119  work/w4/release/write-sampling
+python3 -B research/work-items/RE-012-i3911-b-write-sampling/verify.py work/w4/release/write-sampling
+0x4784750 size 552 raw 496 relocations 16 LSDA rows 5
+0x47832b0 size 211 raw 189 relocations 6 LSDA rows 5
+0x4784980 size 56 raw 56 relocations 0 LSDA rows 0
+0x47835b0 size 188 raw 162 relocations 8 LSDA rows 4
+0x47837f0 size 131 raw 119 relocations 3 LSDA rows 2
+python3 -B -m unittest -v tests/test_transport_b_write_sampling_115.py
+test_complete_comparisons_and_redirect_controls (tests.test_transport_b_write_sampling_115.WriteSampling.test_complete_comparisons_and_redirect_controls) ... ok
+test_factory_rejects_each_wrong_slot (tests.test_transport_b_write_sampling_115.WriteSampling.test_factory_rejects_each_wrong_slot) ... ok
+test_registry_excludes_preexisting_drop (tests.test_transport_b_write_sampling_115.WriteSampling.test_registry_excludes_preexisting_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.243s
+
+OK
+python3 tools/byte_window_overlaps.py
+exit 0

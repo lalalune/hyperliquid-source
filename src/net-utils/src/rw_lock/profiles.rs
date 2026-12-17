@@ -27,12 +27,33 @@ impl Profiles {
         }
     }
 
+    pub(super) fn without_write_sampling(mut self) -> Self {
+        self.write = self.write.without_sampling();
+        self
+    }
+
     pub(super) fn finish(&self, access: Access, draw: impl FnOnce(NonZeroUsize) -> bool) {
         let profile = match access {
             Access::Read => &self.read,
             Access::Write => &self.write,
         };
         profile.finish_sample(self.enabled, draw, ());
+    }
+}
+
+impl Profile {
+    // 0x4784750 takes ownership of the acquisition history and factory.
+    // The old site table is dropped even if it already contains observers.
+    #[inline(never)]
+    fn without_sampling(self) -> Self {
+        let acquire = self.acquire.into_inner().without_sampling();
+        let compute = self.compute;
+        Self {
+            acquire: parking_lot::Mutex::new(acquire),
+            sites: Default::default(),
+            compute: Box::new(move |action| compute(action).without_sampling()),
+            sample_timing: false,
+        }
     }
 }
 
@@ -94,6 +115,54 @@ mod tests {
     use crate::rw_lock::{APPLY_BLOCK, ProfiledRwLock, ReadSite, Rules};
     use std::collections::{BTreeMap, VecDeque};
     use std::mem::{align_of_val, offset_of, size_of_val};
+
+    #[test]
+    fn write_conversion_preserves_thresholds_and_resets_only_write_sites() {
+        use node115_base::lock_id::CodeLocation;
+
+        for enabled in [false, true] {
+            let key = CodeLocation {
+                fln: "example",
+                line: 42,
+            };
+            let primary = Limits::Large(BTreeMap::from([(APPLY_BLOCK, 0.05)]));
+            let lock = ProfiledRwLock::with_thresholds("gate", (), Some(primary), None, enabled);
+            for profile in [&lock.profiles.write, &lock.profiles.read] {
+                profile
+                    .sites
+                    .lock()
+                    .insert(key, (profile.compute)("old".into()));
+            }
+            lock.profiles.write.acquire.lock().day.count = 17;
+            let lock = lock.without_write_sampling();
+            let profiles = lock.profiles;
+            assert_eq!(profiles.enabled, enabled);
+            assert!(profiles.read.sample_timing);
+            assert!(profiles.read.acquire.lock().is_sampled_lock());
+            assert!(profiles.read.sites.lock()[&key].is_sampled_lock());
+
+            let write = profiles.write;
+            assert!(!write.sample_timing);
+            assert_eq!(write.sites.lock().capacity(), 0);
+            let acquire = write.acquire.lock();
+            assert!(!acquire.is_sampled_lock());
+            assert_eq!(acquire.day.count, 17);
+            assert_eq!(acquire.secondary, Some(0.25));
+            assert_eq!(size_of_val(&*write.compute), 16);
+            for (action, limit) in [("", 0.02), ("spawn_slow_abci_driver_apply_block", 0.05)] {
+                let obs = (write.compute)(action.into());
+                assert_eq!(
+                    obs.name,
+                    format!("profiled_rw_lock/gate/compute_write/{action}")
+                );
+                assert_eq!(obs.primary_input, limit);
+                assert_eq!(obs.secondary, Some(0.25));
+                assert!(!obs.is_sampled_lock());
+            }
+            profiles.read.finish_sample(enabled, |_| true, ());
+            write.finish_sample(true, |_| panic!("converted write sampled"), ());
+        }
+    }
 
     #[test]
     fn capture_and_profile_layout_and_acquisition_flags() {

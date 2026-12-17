@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-transport-b-write-sampling-4784750",
+      "label": "Write profile sampling conversion (0x4784750)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74991440,
+      "end": 74991992,
+      "target_body_sha256": "e0cea99ce8ebd689cc033fbbd4380bafd18a569199d08229aa6c914547f0fbcc",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 552,
+        "body_sha256": "690cef39bd16fa92b69adc565ec21d0a9e20425bf0d41e18695dcf3c2144ad32"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC with equal LSDA call sites. Rebuild link relocations, factory vtable and empty table checked by verify.py.",
+      "evidence": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-b-write-sampling-47832b0",
+      "label": "Write observer factory FnOnce shim (0x47832b0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74986160,
+      "end": 74986371,
+      "target_body_sha256": "c631566e2221bec94388694fd468e0ae517e588068e472286cd52185552f4f53",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 552,
+        "length": 211,
+        "body_sha256": "ba9b0398f93a224eec757d60d93d76ea05355332e0cedb31d7881aa898140e77"
+      },
+      "source_kind": "Rust core closure and drop glue",
+      "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC with equal LSDA call sites. Rebuild link relocations, factory vtable and empty table checked by verify.py.",
+      "evidence": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-transport-b-write-sampling-4784980",
+      "label": "Write observer factory Fn and FnMut (0x4784980)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74992000,
+      "end": 74992056,
+      "target_body_sha256": "0adcd550b4f978c7e7e2cdd2e28a56977d3827e6ae9c2efea9675f4253a727fd",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 763,
+        "length": 56,
+        "body_sha256": "0adcd550b4f978c7e7e2cdd2e28a56977d3827e6ae9c2efea9675f4253a727fd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC with equal LSDA call sites. Rebuild link relocations, factory vtable and empty table checked by verify.py.",
+      "evidence": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-transport-b-write-sampling-47835b0",
+      "label": "Write observer mutex cleanup (0x47835b0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74986928,
+      "end": 74987116,
+      "target_body_sha256": "269e6bdb52e4c734297df1b302e43ff4dac550453aec52873a32e6239548cde5",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 819,
+        "length": 188,
+        "body_sha256": "0b9e4deef74b6914f5554b76f85fa8f6da4c69189b621e0f8f9d7b37959d0056"
+      },
+      "source_kind": "Rust core closure and drop glue",
+      "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO STT_FUNC with equal LSDA call sites. Rebuild link relocations, factory vtable and empty table checked by verify.py.",
+      "evidence": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-b-write-sampling/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  ]
+}

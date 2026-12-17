@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,087,635 | 4,971 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 62,141 | 175 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,645 | 178 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,739,645/5,844,031 (98.21%) | 5,520/9,230 (59.80%) | 9,151/9,230 (99.14%) |
-| node115 | rust-core | 5,985,276/6,115,360 (97.87%) | 9,574/16,414 (58.33%) | 16,196/16,414 (98.67%) |
+| node115 | rust-core | 5,985,627/6,115,759 (97.87%) | 9,574/16,416 (58.32%) | 16,198/16,416 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,530,784/22,601,879 (95.26%) | 36,317/55,279 (65.70%) | 54,877/55,279 (99.27%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,161,622/83,719,936 bytes (65.88828%). Raw-equal positions: 53,139,112/83,719,936 (63.47247%). Whole ELF reproduced: no.
+Compared .text: 55,162,629/83,719,936 bytes (65.88948%). Raw-equal positions: 53,140,015/83,719,936 (63.47355%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,672 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,676 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -107044,6 +107044,10 @@ Of 135,313 node #115 unwind-index entries, 111,672 start at the address of a com
 | [z_forks/revm-precompile: kzg_point_evaluation/blst.rs:80:17 FnOnce::call_once vtable shim (0x5bee3b0)](../research/work-items/RE-002-i3929-zforks-byte-matches-wave5/records.json) | `0x5bee3b0..0x5bee48e` | independent pure-std rustc 1.95.0 private-fork rebuild | 196/222 (88.29%) |
 | [alloc::collections::btree::search::<&str, ForkCondition> (0x35bdb30)](../research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json) | `0x35bdb30..0x35bdc20` | independent pure-std rustc 1.95.0 private-fork rebuild | 236/240 (98.33%) |
 | [z_forks/reth-ethereum-forks: hardforks/mod.rs:150:20 ChainHardforks::insert (0x5bd51a0)](../research/work-items/RE-002-i3929-zforks-byte-matches-wave6/records.json) | `0x5bd51a0..0x5bd5668` | independent pure-std rustc 1.95.0 private-fork rebuild | 1,165/1,224 (95.18%) |
+| [Write profile sampling conversion (0x4784750)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x4784750..0x4784978` | first-party clean-room rebuild | 496/552 (89.86%) |
+| [Write observer factory FnOnce shim (0x47832b0)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x47832b0..0x4783383` | Rust core closure and drop glue | 189/211 (89.57%) |
+| [Write observer factory Fn and FnMut (0x4784980)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x4784980..0x47849b8` | first-party clean-room rebuild | 56/56 (100.00%) |
+| [Write observer mutex cleanup (0x47835b0)](../research/work-items/RE-012-i3911-b-write-sampling/records.json) | `0x47835b0..0x478366c` | Rust core closure and drop glue | 162/188 (86.17%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
