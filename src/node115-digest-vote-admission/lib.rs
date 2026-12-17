@@ -1,6 +1,7 @@
 //! Selected digest-candidate admission over valid logical snapshots.
 //! Membership eligibility is supplied from the caller's separate check.
 pub mod support;
+pub mod tracker;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub type Digest = [u8; 32];
@@ -14,9 +15,9 @@ pub struct Candidate {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HeightEntry {
+pub struct HeightEntry<C = Candidate> {
     pub selected: Option<Digest>,
-    pub candidates: BTreeMap<Digest, Candidate>,
+    pub candidates: BTreeMap<Digest, C>,
 }
 
 pub type Snapshot = BTreeMap<u64, HeightEntry>;
@@ -46,6 +47,19 @@ pub fn admission_for(
     voter: Voter,
     eligible: bool,
 ) -> Admission {
+    decide(snapshot, height, digest, eligible, |candidate| match voter {
+        Voter::Key32(key) => candidate.keys32.contains(&key),
+        Voter::Key20(key) => candidate.keys20.contains(&key),
+    })
+}
+
+fn decide<C>(
+    snapshot: &BTreeMap<u64, HeightEntry<C>>,
+    height: u64,
+    digest: Digest,
+    eligible: bool,
+    contains: impl Fn(&C) -> bool,
+) -> Admission {
     if !eligible {
         return Admission::NotEligible;
     }
@@ -63,10 +77,7 @@ pub fn admission_for(
             if entry.selected.as_ref() == Some(candidate_digest) {
                 continue;
             }
-            let present = match voter {
-                Voter::Key32(key) => candidate.keys32.contains(&key),
-                Voter::Key20(key) => candidate.keys20.contains(&key),
-            };
+            let present = contains(candidate);
             count = count.saturating_add(u64::from(present));
         }
     }
