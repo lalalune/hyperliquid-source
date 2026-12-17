@@ -1,7 +1,7 @@
-# RE-011 node 115: Reth115 wire block -> node EVM block 0x176cc20 and its tx collect 0x176ef00 (relocation-qualified match)
+# RE-011 node 115: Reth115 wire block -> node EVM block 0x176cc20, its tx collect 0x176ef00 and drop_in_place<EvmBlock> 0x176bf90 (relocation-qualified match)
 
-Target: node 115 (sha256 a6e2897c...5301), two complete .eh_frame FDEs:
-0x176cc20..0x176ce7d (605 B) and 0x176ef00..0x176f0ab (427 B). 0x176cc20 is the inverse of
+Target: node 115 (sha256 a6e2897c...5301), three complete .eh_frame FDEs:
+0x176cc20..0x176ce7d (605 B), 0x176ef00..0x176f0ab (427 B) and 0x176bf90..0x176bfe0 (80 B). 0x176cc20 is the inverse of
 0x176b890 (RE-011-node115-evm-block-wire-176b890): it turns the Reth115 wire block back into the node block.
 0x176ef00 is the `Vec<TransactionSignedWire> -> Vec<TransactionSigned>` collect it calls.
 
@@ -11,7 +11,8 @@ Target: node 115 (sha256 a6e2897c...5301), two complete .eh_frame FDEs:
 - `qualify.py --rebuild`: the post-ThinLTO object bodies (`object-blocknode.bin`, `object-txnode.bin`) equal the
   complete target FDEs outside the relocation fields:
   - 0x176cc20: 561 raw-equal bytes, 12 relocations (48 masked bytes), 0 unequal non-relocation bytes;
-  - 0x176ef00: 385 raw-equal bytes, 11 relocations (44 masked bytes), 0 unequal non-relocation bytes.
+  - 0x176ef00: 385 raw-equal bytes, 11 relocations (44 masked bytes), 0 unequal non-relocation bytes;
+  - 0x176bf90: 64 raw-equal bytes, 4 relocations (16 masked bytes), 0 unequal non-relocation bytes.
   Every exact relocation symbol decodes to one target destination and distinct symbols to distinct destinations.
   No data literals are referenced.
 - Reachability: 0x176cc20 has no direct caller; one `R_X86_64_RELATIVE` GOT slot 0x64e22d8 (addend 0x176cc20) is
@@ -21,7 +22,11 @@ Target: node 115 (sha256 a6e2897c...5301), two complete .eh_frame FDEs:
   panic_in_cleanup, `_Unwind_Resume`. Destinations of 0x176ef00: `From<TransactionSignedWire> for
   TransactionSigned` through GOT slot 0x64e22b8 (RELATIVE to 0x176d6c0), `IntoIter<TransactionSignedWire>::drop`
   0x1769c30, drop_in_place<Vec<TransactionSigned>> 0x176feb0, jemalloc malloc, memcpy, `handle_error`.
-- Negative controls (same log; blocknode = 0x176cc20, txnode = 0x176ef00, size / diff lines):
+- 0x176bf90 (drop_in_place<EvmBlock>: header `extra_data` Bytes vtable drop, then a tail jump to
+  drop_in_place<BlockBody> 0x176bde0) is the drop glue the same build emits; its one direct caller is 0x176b9fc, inside
+  0x176b890.
+- Negative controls (same log; blocknode = 0x176cc20, txnode = 0x176ef00, size / diff lines; the log also prints
+  blockdrop = 0x176bf90 for each control):
   `inline-reseal` (hash forced in `from_sealed_parts` itself) 599 B / 5 and 427 B / 0;
   `no-from-sealed-parts` 599 B / 11 and 427 B / 0; `nounwind-bytes-drop` (stand-in drops cannot unwind)
   539 B / 101 and 433 B / 3; `no-repr-c-block` 590 B / 20 and 427 B / 0; `system-alloc` 583 B / 8 and
@@ -51,7 +56,10 @@ Target: node 115 (sha256 a6e2897c...5301), two complete .eh_frame FDEs:
   `Bytes` with its vtable first at +0x40), `TransactionSigned` (0x150 B) and `TransactionSignedWire` (0x130 B) fix
   only the sizes, alignment and unwind behaviour these functions see. `CachedHeader`, `EvmBlock`,
   `from_sealed_parts` and `reseal` are model names; `EvmBlock` is pinned with `#[repr(C)]` as in the 0x176b890 packet.
-- One new window: 0x176cc20 (`node115-evm-block-node-176cc20`). 0x176ef00 is matched but already registered. Their callees (0x176d6c0, 0x176eca0, 0x176bde0, 0x176c350,
+- 0x176bf90 is compiler drop glue for the model layout; its window is tagged `dependency: rust-core` (component
+  foundation), not first-party evm credit.
+- New windows: 0x176bf90 (rust-core) and 0x176cc20 (`node115-evm-block-node-176cc20`). 0x176ef00 is matched but already
+  registered. The callees (0x176d6c0, 0x176eca0, 0x176bde0, 0x176c350,
   0x1769c30, 0x176feb0) and the GOT caller 0x41d5d90 are not claimed here.
 - The harness also contains the 0x176b890 forward conversion (same crate layout); it is not re-claimed.
 

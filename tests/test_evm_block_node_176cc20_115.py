@@ -18,6 +18,7 @@ UNITS = {
                       calls=["0x176ef00", "0x176eca0", "0x176bde0", "0x176c350", "0x63f0a50"]),
     "txnode": dict(start=0x176EF00, size=427, relocs=11, raw=385,
                    calls=["0x1769c30", "0x1769c30", "0x176feb0", "0x1769c30", "0x63f0a50"]),
+    "blockdrop": dict(start=0x176BF90, size=80, relocs=4, raw=64, calls=["0x176bde0", "0x63f0a50"]),
 }
 
 
@@ -77,7 +78,7 @@ class EvmBlockNode176cc20Test(unittest.TestCase):
 
     def test_wrong_body_rejected(self):
         with self.assertRaises(ValueError):
-            packet.facts(self.image, {"blocknode": self.bodies["blocknode"][:-1], "txnode": self.bodies["txnode"]})
+            packet.facts(self.image, dict(self.bodies, blocknode=self.bodies["blocknode"][:-1]))
 
 
 if __name__ == "__main__":

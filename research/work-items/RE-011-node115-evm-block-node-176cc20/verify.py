@@ -35,6 +35,8 @@ UNITS = {
                   "needle": "hlevm..EvmBlock$u20$as$u20$core..convert..From$LT$hlevm..SealedBlockWire"},
     "txnode": {"start": 0x176EF00, "bin": "built-txnode.bin",
                "needle": "spec_from_iter_nested..SpecFromIterNested"},
+    "blockdrop": {"start": 0x176BF90, "bin": "built-blockdrop.bin",
+                  "needle": "drop_in_place$LT$hlevm..EvmBlock$GT$"},
 }
 CRATE = "evm_block_node_176cc20"
 

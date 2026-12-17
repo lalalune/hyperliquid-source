@@ -1,6 +1,7 @@
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --rebuild
 blocknode rebuilt body equals committed: True
 txnode rebuilt body equals committed: True
+blockdrop rebuilt body equals committed: True
 {
  "blocknode": {
   "target": {
@@ -55,6 +56,33 @@ txnode rebuilt body equals committed: True
   ],
   "callers": [
    "0x176cc98"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ },
+ "blockdrop": {
+  "target": {
+   "start": "0x176bf90",
+   "size": 80,
+   "sha256": "1b202c61b4a5a5bc6423951825e1a83f380778b93799cb2946f6db689f85f74c"
+  },
+  "built_size": 80,
+  "byte_match": false,
+  "instructions": {
+   "target": 22,
+   "built": 22
+  },
+  "direct_calls": {
+   "target": 2,
+   "built": 2
+  },
+  "target_call_destinations": [
+   "0x176bde0",
+   "0x63f0a50"
+  ],
+  "callers": [
+   "0x176b9fc"
   ],
   "shape_diff_lines": 0,
   "target_only": [],
@@ -149,38 +177,74 @@ $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/qualify.p
   },
   "each_symbol_one_destination": true,
   "distinct_symbols_distinct_destinations": true
+ },
+ "blockdrop": {
+  "target": {
+   "start": "0x176bf90",
+   "size": 80,
+   "sha256": "1b202c61b4a5a5bc6423951825e1a83f380778b93799cb2946f6db689f85f74c"
+  },
+  "built_sha256": "8b07777f51a06b49bdce1d900a27483d843e29e9cf8b723bd77ea5c6977cd867",
+  "raw_equal_bytes": 64,
+  "masked_bytes": 16,
+  "unmasked_unequal_offsets": [],
+  "relocations": 4,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": [
+    "0x64df4c0"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+    "0x176bde0"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
  }
 }
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control inline-reseal
 control=inline-reseal blocknode built_size=599 shape_diff_lines=5
 control=inline-reseal txnode built_size=427 shape_diff_lines=0
+control=inline-reseal blockdrop built_size=80 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control no-from-sealed-parts
 control=no-from-sealed-parts blocknode built_size=599 shape_diff_lines=11
 control=no-from-sealed-parts txnode built_size=427 shape_diff_lines=0
+control=no-from-sealed-parts blockdrop built_size=80 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control nounwind-bytes-drop
 control=nounwind-bytes-drop blocknode built_size=539 shape_diff_lines=101
 control=nounwind-bytes-drop txnode built_size=433 shape_diff_lines=3
+control=nounwind-bytes-drop blockdrop not emitted as a separate function
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control no-repr-c-block
 control=no-repr-c-block blocknode built_size=590 shape_diff_lines=20
 control=no-repr-c-block txnode built_size=427 shape_diff_lines=0
+control=no-repr-c-block blockdrop built_size=78 shape_diff_lines=10
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control system-alloc
 control=system-alloc blocknode built_size=583 shape_diff_lines=8
 control=system-alloc txnode built_size=253 shape_diff_lines=108
+control=system-alloc blockdrop built_size=80 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 1
 cgu=1 blocknode built_size=1075 shape_diff_lines=247
 cgu=1 txnode not emitted as a separate function (inlined into its caller)
+cgu=1 blockdrop built_size=80 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 2
 cgu=2 blocknode built_size=1061 shape_diff_lines=240
 cgu=2 txnode not emitted as a separate function (inlined into its caller)
+cgu=2 blockdrop built_size=80 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 8
 cgu=8 blocknode built_size=605 shape_diff_lines=0
 cgu=8 txnode built_size=427 shape_diff_lines=0
+cgu=8 blockdrop built_size=80 shape_diff_lines=0
 exit=0
