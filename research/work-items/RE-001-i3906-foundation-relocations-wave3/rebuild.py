@@ -6,8 +6,8 @@ template families using 513 strictly disjoint held-out template-twin witnesses
 (`witness_vas ∩ target_vas == ∅`, `0` target `.text` reads during prediction).
 
 Pre-promotion and post-promotion idempotence:
-- Looks up each target `(start, end)` dynamically in `byte_progress.load_registry(ROOT)`
-  (never hardcodes mutable sibling array indices or mutable sibling JSON SHA-256s).
+- Looks up live spans in the registry. Eight retired partial matches use their
+  archived compiler inputs and the same masked-source SHA-256 checks.
 - Masks the predicted relocation slots to `0x00000000` and checks `masked_source_sha256`
   before writing the witness-derived `disp32` values, guaranteeing 100% bit-identical
   rebuilds both before and after Wave 10 sharded registration.
@@ -88,6 +88,20 @@ def parse_text_section(elf: bytes) -> tuple[int, int, int]:
     raise RuntimeError(".text section not found")
 
 
+# The eight retired partial twins keep their original compiler inputs for
+# historical replay. No target operands or placed output are used here.
+RETIRED_INPUTS = {
+    (0x14d3350, 0x14d3478): ('research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin', 64608),
+    (0x16a2490, 0x16a25b8): ('research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin', 64608),
+    (0x1717d20, 0x1717e48): ('research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin', 64608),
+    (0x17a6330, 0x17a6458): ('research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin', 64608),
+    (0x2290380, 0x2290545): ('research/work-items/RE-007-node115-dex-registry-identity-batch-2/bodies.bin', 2627),
+    (0x2823500, 0x28235bc): ('research/work-items/RE-009-node115-abci-tree-intoiter-drop/bodies.bin', 0),
+    (0x2a8d6e0, 0x2a8d808): ('research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin', 64608),
+    (0x2c7bfa0, 0x2c7c07d): ('research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin', 10764),
+}
+
+
 def run_once(elf: bytes, text_va: int, text_off: int, specs: dict[str, object]) -> tuple[dict[str, object], bytes]:
     reg = byte_progress.load_registry(REPO_ROOT)
     reg_by_span: dict[tuple[int, int], dict[str, object]] = {}
@@ -149,7 +163,11 @@ def run_once(elf: bytes, text_va: int, text_off: int, specs: dict[str, object]) 
             start = int(t["start"])
             end = int(t["end"])
             length = int(t["length"])
-            win = reg_by_span.get((start, end))
+            span = start, end
+            win = reg_by_span.get(span)
+            if span in RETIRED_INPUTS and t["id"] == f"node115-fde-twin-{start:x}":
+                path, offset = RETIRED_INPUTS[span]
+                win = {"source": {"path": path, "offset": offset}}
             if win is None:
                 raise RuntimeError(f"Target span [0x{start:x}, 0x{end:x}) missing from live registry")
             raw_src = bytearray(read_source_bytes(win, length))

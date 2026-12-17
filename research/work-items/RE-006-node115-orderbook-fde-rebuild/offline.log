@@ -617,3 +617,56 @@ REVIEW FIX (2026-12-17): the line "$ add sweep module (0x3d987f0) to lib_jem.rs"
 $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
 0x3d987f0 target 834 B, built _ZN6ob_jem5sweep17ob_sweep_t3d987f017h4bcd3ca3be1d5254E 834 B, 0 changed lines
 
+$ git rev-parse --short HEAD (base for the act module)
+81b9ef8562
+$ add act module, near miss for 0x2c6ad70, to lib_jem.rs; ExM/ExL fields at +0x7c0/+0xb58/+0x4278/+0x42ac (ExM), Book user map at +0x38, L1Err gains Oid 0xc9 and SpotOff 0x108; KEEP gains act::cancel_drive and act::drop_err
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c6ad70
+0x2c6ad70 target 1589 B, built _ZN6ob_jem3act29_$LT$impl$u20$ob_jem..ExM$GT$17ob_timed_t2c6ad7017h0dea3f966978ea31E 1589 B, 2 changed lines
+--- target
++++ built
+@@ -231,3 +231,2 @@
+ je 0x498
+-mov rax, qword ptr [r15 + 0x4280]
+ xor edx, edx
+@@ -235,2 +234,3 @@
+ setne dl
++mov rax, qword ptr [r15 + 0x4280]
+ lea rsi, [rsp + 0x20]
+exit 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+exit 0
+NEGATIVE AND INTERMEDIATE RESULTS, scratch builds of the act module (same toolchain and jem pool flags),
+built size / non-relocation differing bytes / changed lines of a normalized side-by-side
+(changed lines count relocation-only operand spellings too), vs target 0x2c6ad70 1589 B:
+  v1  closure with lets, on_book(b) generic, keys by reference              1658 B / 1360 B / 424
+  v2  keys by value, perp cancel key read-only                               1480 B / 1180 B / 382
+  v3  book fetched inside the generic helper                                 1480 B / 1176 B / 368
+  v4  validate<B> (book, oid, check) nested in on_book<B>, Ok((book, oid))   358 lines
+  v9  validate returns only the oid                                          1375 B / 1132 B / 198
+  v13 mode argument as three-variant enum (test dl,dl)                       197 lines
+  v14 closure copies its captured references to locals first                 1508 B / 1215 B / 81
+  v15 observer and counter inside the generic helper                         1587 B / 1278 B / 377
+  v16 failed = r.is_err() before the observer test                           1479 B / 1205 B / 34
+  v20 validate returns Result<u64, E>, L1Err::Oid built by the caller        34 lines
+  v22 perp cancel reads the key through str::from_utf8 (copy kept post-link) 1562 B / 961 B / 199
+  v23 static mut flag, plain write to the key under it (callee stays read-only pre-link)  34 lines
+  v24 pub static mut flag, escaping write (never folds)                      check read-only: 1589 B / 19 B (keys of check and cancel swapped); check mutable: 1562 B / 961 B / 197
+  v25 private static mut, unreferenced pub writer (folds post-link)          1589 B / 17 B / 18  (committed)
+  v26/w1/w2/w4 observer argument r.is_err() inline, counter on r              1589 B / 488 B / 81
+  v27 observer fat pointer read before failed                                1589 B / 569 B / 112
+  w3  match on the observer instead of if let                                1589 B / 17 B / 18
+  w5  counter as select instead of branch                                    1589 B / 156 B / 26
+  v32/v33 observer and counter in a per-arm finish helper                    1618 B / 1309 B / 376 and 1611 B / 1285 B / 377
+  observer as Option<&'static dyn _> instead of Box                         1589 B / 17 B (no change)
+  rlib with -C codegen-units=16 (v20 source)                                 967 B (different inlining), not pursued
+  bin step -C target-cpu x86-64-v2 / x86-64-v3 / haswell (v25 source)        1589 B / 17 B each (no change)
+  -C llvm-args=-enable-misched=false (diagnostic only)                       vtable load before setne as in the target, 50 B elsewhere
+  Pre-misched machine IR (print-before=machine-scheduler): CodeGenPrepare sinks the shared
+  compare of the result tag to the start of the observer block, so SETCC precedes the vtable
+  load; the target order needs the compare after the vtable load. Not resolved.

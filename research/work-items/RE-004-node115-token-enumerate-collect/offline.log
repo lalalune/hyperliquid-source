@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-token-enumerate-collect/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 25.87s
+$ python3 research/work-items/RE-004-node115-token-enumerate-collect/compare.py <tmp>/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hbd8484d6378f4c92E
+== target 0x2eddfa0 compiled size 519 target size 519
+relocation_qualified True raw_equal_bytes 476 non_relocation_difference_bytes 0
+instructions target 124 compiled 124
+$ python3 research/work-items/RE-004-node115-token-enumerate-collect/census.py --generate <tmp>/x86_64-unknown-linux-gnu/release/deps
+Generated 1 windows (519 B, raw_equal=476 B, unique_bodies=1, bodies.bin=519 B)
+$ TWIN SCAN: committed bodies.bin vs every 518-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+$ python3 research/work-items/RE-004-node115-token-enumerate-collect/checks.py twins
+519-byte FDEs scanned 61 relocation-qualified ['0x2eddfa0']
+$ NEGATIVE CONTROL: harness copy with one fused closure .map(|(i, t)| { let a = meta.dex * 10000 + i as u64; let t = Token { .. }; make(a, t, ctx) })
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 25.57s
+$ python3 research/work-items/RE-004-node115-token-enumerate-collect/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+fold body 519 B (target 519 B) relocation_qualified False raw_equal_bytes 472 non_relocation_difference_bytes 4
+$ python3 research/work-items/RE-004-node115-token-enumerate-collect/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 35.77s
+Verified 1 complete first-party assets FDE(s) (519 B, raw_equal=476 B / 91.71%)

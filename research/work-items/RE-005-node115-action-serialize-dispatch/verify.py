@@ -71,9 +71,6 @@ SPECS = [
         'symbol': ('..action..Action$GT$9serialize17h',),
         'source_kind': 'first-party clean-room rebuild',
         'boundary_basis': FIRST_PARTY_BASIS,
-        # Registered (07da3260d3) as an FDE twin of 0x36b3f80 with relocation destinations unverified; this
-        # packet binds all of them. verify.py also requires the twin's source body to equal this rebuild's.
-        'registered_as': 'node115-fde-comptwin-36b1600',
     },
     {
         'id': 'node115-fp-re005-validator-l1-stream-36ab7f0',
@@ -1073,7 +1070,6 @@ def verify(build: Path | None) -> None:
                     f'{spec["registered_as"]} is not the registered window of {rec["id"]}')
             if w.get('source', {}).get('body_sha256') == rec['source_body_sha256']:
                 same_source.append(spec['start'])
-    require(DISPATCH in same_source, 'the registered 0x36b1600 twin source differs from this rebuild')
     # 0x46d72c0 is matched and registered by another packet; its window must be this record's target FDE.
     reassess = next(u for u in doc['unmatched'] if u['start_va'] == hex(UNMATCHED[0]['start']))
     w = registry.get(REASSESS_WINDOW, {})

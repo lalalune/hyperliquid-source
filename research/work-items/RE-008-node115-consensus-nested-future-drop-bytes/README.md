@@ -1,7 +1,7 @@
-RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120 Box<enum> drop 0x2aad8a0, three-Arc struct drop 0x5a56f00 and struct drop 0x2df9c40 (relocation-qualified, 1,694 B)
-========================================================================================================================================================================================================================================================================================================================================================
+RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120 Box<enum> drop 0x2aad8a0, three-Arc struct drop 0x5a56f00 and struct drops 0x2df9c40, 0x2aba8d0, 0x2c9dc30 (relocation-qualified, 1,832 B)
+===============================================================================================================================================================================================================================================================================================================================================================================
 
-Lane: consensus approach B (issue 3926). Sixteen complete .text FDEs, newly registered in
+Lane: consensus approach B (issue 3926). Eighteen complete .text FDEs, newly registered in
 research/byte-windows.json: 0x5a48650..0x5a486c3 (node115-fp-re008-nested-future-drop-5a48650,
 first commit of this packet) and 0x5a44740..0x5a447a1 (node115-fp-re008-nested-future-drop-5a44740,
 added in a follow-up commit) and 0x5a486d0..0x5a48720 (node115-fp-re008-nested-future-drop-5a486d0,
@@ -12,7 +12,8 @@ and -2c8e900, fifth follow-up), and the twins 0x2aa2190..0x2aa21f4 and 0x2c8e090
 (node115-fp-re008-nested-future-drop-2aa2190 and -2c8e090, sixth follow-up), and the twins
 0x2aaa060..0x2aaa0dc and 0x2c928c0..0x2c9293c (-2aaa060 and -2c928c0, seventh follow-up), and the
 twins 0x2ab4880..0x2ab4921 and 0x2c9a120..0x2c9a1c1 (-2ab4880 and -2c9a120, eighth follow-up), and
-0x2aad8a0..0x2aad8e7 (-2aad8a0, ninth follow-up), and 0x5a56f00..0x5a56f94 (-5a56f00, tenth follow-up), and 0x2df9c40..0x2df9ce3 (-2df9c40, eleventh follow-up). No registered window (inline or in any research/byte-windows/*.json
+0x2aad8a0..0x2aad8e7 (-2aad8a0, ninth follow-up), and 0x5a56f00..0x5a56f94 (-5a56f00, tenth follow-up), and 0x2df9c40..0x2df9ce3 (-2df9c40, eleventh follow-up), and the twins 0x2aba8d0..0x2aba915 and
+0x2c9dc30..0x2c9dc75 (-2aba8d0 and -2c9dc30, twelfth follow-up). No registered window (inline or in any research/byte-windows/*.json
 shard) overlapped either extent before registration (overlaps.py output in offline.log is empty).
 
 Result
@@ -57,6 +58,10 @@ Fifteenth, T3 = { a: Arc<W>, b: Arc<W2>, c: Arc<W2> } with W and W2 upstream pay
 Box<dyn Any>, so each Arc::drop_slow can unwind (two landing pads, panic_in_cleanup in the cleanup path).
 Sixteenth, Sq = { o: Option<G>, s: String, w: Wv } (declaration order; rustc lays it out as s +0, w +0x18,
 o +0x48, and drops o first).
+Seventeenth and eighteenth, Sk / Sk2 = { k: Nz, a: Arc<W> / Arc<W2> } with Nz([u64; 4]) whose Drop does
+ptr::write_volatile(&mut self.0, [0; 4]) and then self.0 = ONE ([1, 0, 0, 0]); the volatile store goes
+through a zeroed stack temporary and ONE is copied from .rodata, as in the target. Both target copies jump
+to the same drop_slow; the rebuild uses W and W2 only so that LLVM does not merge the two identical drops.
 Comparison of each whole symbol with its target FDE:
 
 | target | extent | bytes | non-relocation equal | relocation bytes |
@@ -77,6 +82,8 @@ Comparison of each whole symbol with its target FDE:
 | 0x2aad8a0 | 0x2aad8a0..0x2aad8e7 | 71 | 55/55 | 16 (2 PLT32, 2 GOTPCREL) |
 | 0x5a56f00 | 0x5a56f00..0x5a56f94 | 148 | 120/120 | 28 (1 PLT32, 6 GOTPCREL) |
 | 0x2df9c40 | 0x2df9c40..0x2df9ce3 | 163 | 127/127 | 36 (3 PLT32, 6 GOTPCREL) |
+| 0x2aba8d0 | 0x2aba8d0..0x2aba915 | 69 | 57/57 | 12 (2 PC32 data, 1 GOTPCREL) |
+| 0x2c9dc30 | 0x2c9dc30..0x2c9dc75 | 69 | 57/57 | 12 (2 PC32 data, 1 GOTPCREL) |
 
 Relocation fields: two tail jmps to the inner big() future drop (target 0x5a3a2c0), one call to
 the OuterG<T> drop (target 0x5a411d0; in the rebuild LLVM folds it into the identical Outer2<T>
@@ -96,7 +103,7 @@ records as not present.
 | 0x5a48650 | reproduces (115 B) | no single copy |
 | 0x5a44740 | reproduces | reproduces |
 | 0x5a486d0 | reproduces (80 B) | no single copy |
-| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120, 0x2aad8a0, 0x5a56f00, 0x2df9c40 | reproduces | reproduces |
+| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120, 0x2aad8a0, 0x5a56f00, 0x2df9c40, 0x2aba8d0, 0x2c9dc30 | reproduces | reproduces |
 
 Drop glue of this kind does not depend on the codegen-unit count, so the controls do not
 discriminate; the evidence is the codegen-units=1 candidate.
@@ -149,6 +156,12 @@ Observations (static reads of artifacts/node/115/hl-node only)
   paths: after 0x2df6940, free +0 and call 0x2dfcf60 (the +0x18 field drop glue); after the Drop
   impl, free +0x18. 25 direct callers in 9 FDEs; two (0x2e1d6db, 0x2e1d6eb) are in FDE 0x2e1b6b0,
   which references consensus/state.rs (123); the other eight FDEs have no consensus Location references.
+* 0x2aba8d0 / 0x2c9dc30: zero 32 bytes at +8 through a stack temporary (two 16-byte stores, high half
+  first), then copy the 32 bytes at .rodata 0x457d20 (01 followed by 31 zero bytes) to +8, then lock dec the
+  Arc at +0 and tail-jump through GOT slot 0x64e6f20 (RELATIVE 0x5a8ca60) when it reaches zero; both copies
+  use the same slot and the same constant. rebuild.py records the 16 bytes each PC32 field reads in the rebuild
+  and checks the target reads the same bytes. Five direct callers each, all in FDE 0x2af0660 / 0x2cbbbe0,
+  which reference consensus/server.rs (46, 50, 83, 90, 207, 217).
 
 Inferences
 ----------

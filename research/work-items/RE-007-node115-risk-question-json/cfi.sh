@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 out=work/risk-question-json-cfi
 cargo +1.95.0 rustc --manifest-path src/node115-risk-question-json/Cargo.toml --offline --locked --release --bin risk_question_json --target-dir "$out" -q -- -C save-temps

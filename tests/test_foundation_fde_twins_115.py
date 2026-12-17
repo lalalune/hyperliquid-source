@@ -106,13 +106,9 @@ class FoundationFdeTwins(unittest.TestCase):
     def test_recompare_and_negative_controls(self):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
         total = 0
-        audit = json.loads((ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins/rule-h-audit.json').read_text())
-        pending = set(audit['sets'].get(self.RECORDS, dict()).get('canonical_not_registered', []))
-        self.assertEqual(pending, set(r['id'] for r in self.doc['records'] if r['canonical'] not in self.reg and r['id'] in self.reg))
+        # The earlier audit lists the 19 former associations. Replay every active row.
+        self.assertFalse([r['id'] for r in self.doc['records'] if r['canonical'] not in self.reg])
         for i, r in enumerate(self.doc['records']):
-            if r['id'] in pending:
-                total += r['end'] - r['start']
-                continue  # canonical retired; listed in rule-h-audit.json, retirement pending
             canon = self.chain(self.reg[r['canonical']])
             w = self.unlinked(self.reg[r['id']], lambda src: src in canon)
             c = self.unlinked(self.reg[r['canonical']], w['source'])
@@ -152,6 +148,9 @@ class DependencyFdeTwins(FoundationFdeTwins):
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
 
 
+FWD_DEP = ('174d300', '174d520', '174def0', '174e620', '174e670', '174f040', '174f360')
+
+
 class ComponentFdeTwins(FoundationFdeTwins):
     RECORDS, PREFIX = 'windows-component.json', 'node115-fde-comptwin-'
 
@@ -163,20 +162,90 @@ class ComponentFdeTwins(FoundationFdeTwins):
             self.assertNotEqual(c['component'], 'foundation')
             # serde_core Expected::fmt by symbol (RE-015-node115-constants-cgu-order); the
             # canonical was tagged after these records were written, and its twin follows it.
-            upstream = {'node115-fp-w4-17785b0': 'vendored-crates'}.get(r['canonical'])
+            # evm-rpc forwarder drop glue for http/hyper/h2/futures-channel types was re-tagged as
+            # vendored-crates after review (3922); its twins follow the canonical tag.
+            tagged = {'node115-fp-w4-17785b0'} | {'node115-fp-i3922-forwarder-drop-' + a for a in FWD_DEP}
+            upstream = 'vendored-crates' if r['canonical'] in tagged else None
             self.assertEqual(c.get('dependency'), upstream)
             self.assertNotIn('twin', c['id'])
             self.assertEqual(self.reg[r['id']].get('dependency'), upstream)
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
-            self.assertIn('relocation destinations unverified', self.reg[r['id']]['label'])
+            if 'prior_candidate' not in self.reg[r['id']]:  # promoted entries keep the label their promotion set
+                self.assertIn('every relocation destination equals the canonical one', self.reg[r['id']]['label'])
 
     def test_strict_components_keep_canonical_destinations(self):
         for r in self.doc['records']:
-            if self.reg[r['canonical']]['component'] in ('action-wire', 'abci'):
+            if True:  # rule (h) applies to every component canonical since the #3929 follow-up
                 self.assertTrue(all(d['same_destination'] for d in r['relocation_destinations']), r['id'])
         self.assertNotIn('node115-fde-comptwin-36b1600', self.reg)
         self.assertNotIn('node115-fde-comptwin-2bcbbf0', self.reg)
         self.assertNotIn('node115-fde-comptwin-14d3480', self.reg)
+
+
+class RetiredUpperCanonicals(unittest.TestCase):
+    def test_original_comparisons_and_six_destination_replacements(self):
+        image = ELF.read_bytes()
+        proof = json.loads((HERE / 'retired-canonicals.json').read_bytes())
+        self.assertEqual(sha256(image).hexdigest(), proof['target_sha256'])
+        self.assertEqual(proof['target_sha256'], TARGET)
+        registry = load_registry(ROOT)
+        live = {w['id']: w for w in registry['windows']}
+        active = {r['id']: r for r in json.loads((HERE / 'windows.json').read_bytes())['records']}
+        initial = json.loads((HERE / 'rule-h-audit.json').read_bytes())['sets']['windows.json']
+        self.assertEqual(set(initial['canonical_not_registered']), {p['record']['id'] for p in proof['originals']})
+        self.assertEqual(len(proof['originals']), 19)
+        self.assertEqual(len(proof['retired']), 16)
+        self.assertEqual(set(proof['reassigned']), {'0x27760e0', '0x2c87cd0', '0x2dda650'})
+        self.assertEqual(sha256((ROOT / proof['retirement']).read_bytes()).hexdigest(), proof['retirement_sha256'])
+        changed = 0
+        for original, audit in zip(proof['originals'], proof['comparisons'], strict=True):
+            r = original['record']
+            self.assertEqual(audit['id'], r['id'])
+            size = r['end'] - r['start']
+            self.assertEqual(r['start'], int(audit['start'], 16))
+            source = audit['compiler']
+            off = source['offset']
+            raw = (ROOT / source['path']).read_bytes()[off:off + size]
+            self.assertEqual(sha256(raw).hexdigest(), r['source_body_sha256'])
+
+            def replay(start, digest):
+                # The authenticated #115 .text mapping has VA minus file offset 0x1000.
+                body = image[start - 0x1000:start - 0x1000 + size]
+                self.assertEqual(sha256(body).hexdigest(), digest)
+                result = compare(raw, body, r['relocations'])
+                self.assertTrue(result['relocation_qualified'])
+                return [hex(start + f['offset'] + struct.unpack_from('<i', body, f['offset'])[0] - f['addend'])
+                        for f in r['relocations']]
+
+            lower = replay(r['start'], r['target_body_sha256'])
+            upper = replay(r['canonical_start'], audit['retired_target_sha256'])
+            sibling = replay(int(audit['sibling_start'], 16), audit['sibling_target_sha256'])
+            self.assertEqual((lower, upper, sibling),
+                             (audit['lower_destinations'], audit['retired_destinations'], audit['sibling_destinations']))
+            self.assertNotEqual(upper, sibling)
+            changed += sum(x != y for x, y in zip(lower, sibling, strict=True))
+            if lower != sibling:
+                self.assertIn(audit['start'], proof['retired'])
+                self.assertNotIn(r['id'], active)
+                self.assertNotIn(r['id'], live)
+                self.assertEqual(audit['same_destinations_live'], [])
+                continue
+            self.assertIn(audit['start'], proof['reassigned'])
+            row = active[r['id']]
+            self.assertEqual(row['canonical'], 'node115-fp-abci-batch-input-vector-drop-22fc7f0')
+            self.assertEqual(live[r['id']].get('prior_candidate', live[r['id']])['source'], source)
+            self.assertEqual([d['canonical_va'] for d in row['relocation_destinations']], sibling)
+            self.assertEqual(len(lower), 6)
+            self.assertTrue(all(d['same_destination'] for d in row['relocation_destinations']))
+            for i, f in enumerate(row['relocations']):
+                # A relocation-only mutation still passes the byte mask and must fail destination equality.
+                changed_body = bytearray(image[r['start'] - 0x1000:r['end'] - 0x1000])
+                j = f['offset']
+                changed_body[j] ^= 1
+                self.assertTrue(compare(raw, bytes(changed_body), row['relocations'])['relocation_qualified'])
+                actual = r['start'] + j + struct.unpack_from('<i', changed_body, j)[0] - f['addend']
+                self.assertNotEqual(hex(actual), sibling[i])
+        self.assertEqual(changed, 53)
 
 
 if __name__ == '__main__':

@@ -483,17 +483,67 @@ def run_negative_controls(
     }
 
 
-def validate_staged_delta(delta: dict) -> dict:
-    bw_path = REPO / "research/byte-windows.json"
+# The same monomorphizations were compiled in two RE-005 packets.
+SERIALIZATION = {
+    0x5824340: "node115-bincode-vec-5824340",
+    0x58258F0: "node115-bincode-vec-58258f0",
+    0x5825E60: "node115-fp-re005-vec-t96-5825e60",
+}
+
+
+def registration_windows(entries: list[dict], records: list[dict], bw: dict) -> list[dict]:
+    """Keep the five build results, registering only disjoint new ranges."""
+    pending = []
+    for entry, record in zip(entries, records, strict=True):
+        start, end = entry["start"], entry["end"]
+        overlaps = [
+            w for w in bw["windows"] if w["target"] == "node115"
+            and w["start"] < end and start < w["end"]
+        ]
+        if not overlaps:
+            pending.append(entry)
+            continue
+        if overlaps == [entry]:
+            continue  # An identical delta was already registered.
+        if len(overlaps) != 1:
+            raise ValueError(f"Multiple owners at {start:#x}")
+        owner = overlaps[0]
+        if not (
+            owner["id"] == SERIALIZATION.get(start)
+            and owner["component"] == "serialization" and "dependency" not in owner
+            and (owner["start"], owner["end"]) == (start, end)
+            and owner["target_body_sha256"] == entry["target_body_sha256"]
+            and owner["source"]["body_sha256"] == entry["source"]["body_sha256"]
+        ):
+            raise ValueError(f"Conflicting decoder range or body at {start:#x}")
+
+        ref = owner["relocations"]
+        path = (REPO / ref["path"]).resolve()
+        if not path.is_relative_to(REPO):
+            raise ValueError("External decoder evidence")
+        data = path.read_bytes()
+        if sha256(data) != bw["evidence_sha256"][ref["path"]]:
+            raise ValueError("Decoder comparison digest changed")
+        rels = json.loads(data)
+        for key in ref["pointer"]:
+            rels = rels[key]
+        for prior, rebuilt in zip(rels, record["relocations"], strict=True):
+            # RE-005 gives the field destination directly or records a GOT
+            # slot and the resolved function separately.
+            field = prior.get("slot", prior.get("destination", prior.get("target_field_destination")))
+            if (
+                any(prior[k] != rebuilt[k] for k in ("offset", "width", "addend"))
+                or prior["kind"] != rebuilt["type"]
+                or int(str(field), 0) != int(rebuilt["target_va"], 0)
+                or ("slot" in prior and prior["destination"] != int(rebuilt["got_relative_target"], 0))
+            ):
+                raise ValueError(f"Conflicting decoder relocation at {start:#x}")
+    return pending
+
+
+def validate_staged_delta(delta: dict, bw: dict) -> dict:
     comps = json.loads((REPO / "research/components.json").read_text())["components"]
-    bw = _load_sharded_registry(REPO, bw_path)
-    existing_ids = {w["id"] for w in bw["windows"]}
-    new_windows = []
-    for w in delta["windows"]:
-        if w["id"] in existing_ids:
-            bw["windows"] = [x for x in bw["windows"] if x["id"] != w["id"]]
-        new_windows.append(w)
-    bw["windows"].extend(new_windows)
+    bw["windows"].extend(delta["windows"])
     bw["evidence_sha256"].update(delta["evidence_sha256"])
     staged = REPO / "work/i3926/_tmp_b2_staged_bw.json"
     staged.parent.mkdir(parents=True, exist_ok=True)
@@ -691,6 +741,7 @@ def main() -> int:
             raise ValueError("Committed records.json does not match live deterministic build")
 
     neg = run_negative_controls(built_a, target_bodies, window_entries)
+    bw = _load_sharded_registry(REPO)
 
     delta = {
         "work_item": HERE.name,
@@ -699,15 +750,14 @@ def main() -> int:
             rel_records_path: sha256(records_bytes),
             rel_bodies_path: sha256(bodies_bytes),
         },
-        "windows": window_entries,
+        "windows": registration_windows(window_entries, records_list, bw),
     }
+    staged_summary = None
+    if not args.skip_staged:
+        staged_summary = validate_staged_delta(delta, bw)
     if args.delta_out is not None:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
         args.delta_out.write_text(json.dumps(delta, indent=2) + "\n")
-
-    staged_summary = None
-    if not args.skip_staged:
-        staged_summary = validate_staged_delta(delta)
 
     if args.write:
         manifest_files = [
@@ -718,6 +768,8 @@ def main() -> int:
             "consensus_vec_decoders.rs",
             "records.json",
             "verify.py",
+            "offline.log",
+            "registration.log",
         ]
         lines = []
         for fn in manifest_files:

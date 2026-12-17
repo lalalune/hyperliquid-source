@@ -1,0 +1,127 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ RE015_BPATH_TARGET_DIR=/tmp/re015-bpath-log python3 research/work-items/RE-015-node115-binary-path/verify.py --build
+build: fn _ZN4base11binary_path17h79136c79b2b2e24cE 699 B sha256 6fea9375d300afcbe7d5ac9cc3243e61a3d89e54ff4dbbd02dcef116005d2c9e relocations 30
+fn 0x1564870..0x1564b2b 699 B relocation_fields=30 raw_equal_bytes=586 relocation_qualified=True internal_branches=10
+  +99 lea .rodata -> 0x467722: rodata literal 'release' equal to the harness
+  +126 call .got -> 0x141e264: registered window node115-std-141e264 (foundation)
+  +133 lea .rodata -> 0x46771d: rodata literal 'debug' equal to the harness
+  +165 lea .text -> 0x15ebba0: code address; registered window node115-sysroot-storage-shard-15ebba0 (storage)
+  +192 lea .rodata -> 0x43aa84: rodata format template 5 B equal to the harness: c0012fc000
+  +208 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +225 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +253 lea .text -> 0x14fcb40: code address; registered window node115-foundation-restart-14fcb40 (foundation)
+  +280 lea .rodata -> 0x449a91: rodata format template 15 B equal to the harness: c00b2f6177735f6275696c642fc000
+  +296 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +344 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +366 call .got -> 0x6355830: registered window node115-native-w3-tls-0315 (foundation)
+  +393 call .got -> memcpy: GLOB_DAT import memcpy
+  +405 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +433 lea .text -> 0x155c6e0: code address; registered window node115-sysroot-storage-shard-155c6e0 (storage)
+  +445 lea .rodata -> 0x4366ce: rodata format template 19 B equal to the harness: c0102f636f64652f72756e2d636c69656e7400
+  +459 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +518 lea .data.rel.ro -> 0x63fc070: aws_build arm STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +525 lea .data.rel.ro -> 0x63fc008: aws_build arm force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +541 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +563 lea .text -> 0x156f110: code address, not a registered window
+  +575 lea .rodata -> 0x440ed2: rodata format template 38 B equal to the harness: 1a747269656420746f20676574206275696c645f646972206f6620c0082c2061206275673f00
+  +582 lea .data.rel.ro -> 0x63fe3c0: build_dir panic Location base/src/build_mode.rs:175:30
+  +593 call .got -> 0x1680e80: registered window node115-std-1680e80 (foundation)
+  +619 lea .data.rel.ro -> 0x63fe308: run-client arm STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +626 lea .data.rel.ro -> 0x63fe278: run-client arm force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +642 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +661 call .got -> 0x141e264: registered window node115-std-141e264 (foundation)
+  +687 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +695 call .plt -> 0x63f0a50: code address, not a registered window
+masked-equal twins: []
+
+$ python3 research/work-items/RE-015-node115-binary-path/verify.py --check
+check: records.json reproduces
+fn 0x1564870..0x1564b2b 699 B relocation_fields=30 raw_equal_bytes=586 relocation_qualified=True internal_branches=10
+  +99 lea .rodata -> 0x467722: rodata literal 'release' equal to the harness
+  +126 call .got -> 0x141e264: registered window node115-std-141e264 (foundation)
+  +133 lea .rodata -> 0x46771d: rodata literal 'debug' equal to the harness
+  +165 lea .text -> 0x15ebba0: code address; registered window node115-sysroot-storage-shard-15ebba0 (storage)
+  +192 lea .rodata -> 0x43aa84: rodata format template 5 B equal to the harness: c0012fc000
+  +208 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +225 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +253 lea .text -> 0x14fcb40: code address; registered window node115-foundation-restart-14fcb40 (foundation)
+  +280 lea .rodata -> 0x449a91: rodata format template 15 B equal to the harness: c00b2f6177735f6275696c642fc000
+  +296 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +344 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +366 call .got -> 0x6355830: registered window node115-native-w3-tls-0315 (foundation)
+  +393 call .got -> memcpy: GLOB_DAT import memcpy
+  +405 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +433 lea .text -> 0x155c6e0: code address; registered window node115-sysroot-storage-shard-155c6e0 (storage)
+  +445 lea .rodata -> 0x4366ce: rodata format template 19 B equal to the harness: c0102f636f64652f72756e2d636c69656e7400
+  +459 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +518 lea .data.rel.ro -> 0x63fc070: aws_build arm STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +525 lea .data.rel.ro -> 0x63fc008: aws_build arm force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +541 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +563 lea .text -> 0x156f110: code address, not a registered window
+  +575 lea .rodata -> 0x440ed2: rodata format template 38 B equal to the harness: 1a747269656420746f20676574206275696c645f646972206f6620c0082c2061206275673f00
+  +582 lea .data.rel.ro -> 0x63fe3c0: build_dir panic Location base/src/build_mode.rs:175:30
+  +593 call .got -> 0x1680e80: registered window node115-std-1680e80 (foundation)
+  +619 lea .data.rel.ro -> 0x63fe308: run-client arm STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +626 lea .data.rel.ro -> 0x63fe278: run-client arm force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +642 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +661 call .got -> 0x141e264: registered window node115-std-141e264 (foundation)
+  +687 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +695 call .plt -> 0x63f0a50: code address, not a registered window
+masked-equal twins: []
+
+$ rm -rf /tmp/re015-bpath-copy && mkdir -p /tmp/re015-bpath-copy && cp -r research/work-items/RE-015-node115-binary-path/harness /tmp/re015-bpath-copy/ && (cd /tmp/re015-bpath-copy/harness && CARGO_TARGET_DIR=/tmp/re015-bpath-copy/t RUSTFLAGS="-C link-arg=-Wl,--emit-relocs" cargo +1.95.0 build --release --offline --locked -q) && python3 -c "import sys; sys.path.insert(0, \"research/work-items/RE-015-node115-binary-path\"); import verify as v, hashlib; e=v.Elf(open(\"/tmp/re015-bpath-copy/t/release/app\",\"rb\").read()); va,n,s=e.symbol(v.SYM); print(\"copy at another path:\", s, n, hashlib.sha256(e.read(va,n)).hexdigest())"
+copy at another path: _ZN4base11binary_path17h79136c79b2b2e24cE 699 6fea9375d300afcbe7d5ac9cc3243e61a3d89e54ff4dbbd02dcef116005d2c9e
+
+$ python3 research/work-items/RE-015-node115-binary-path/variants.py
+committed                          size 699/699 instructions-matched 156/156
+payload-free-debug                 size 695/699 instructions-matched 135/156
+codegen-units-16                   size 699/699 instructions-matched 156/156
+non-generic-str-helper             size 706/699 instructions-matched 143/156
+aws-arm-in-base-crate              size 742/699 instructions-matched 98/156
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1564870 --stop-address=0x15648e0 artifacts/node/115/hl-node | tail -n +7
+0000000001564870 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e3bc0>:
+ 1564870:	push   r15
+ 1564872:	push   r14
+ 1564874:	push   r12
+ 1564876:	push   rbx
+ 1564877:	sub    rsp,0x78
+ 156487b:	mov    rbx,rdi
+ 156487e:	mov    QWORD PTR [rsp+0x58],rsi
+ 1564883:	mov    QWORD PTR [rsp+0x60],rdx
+ 1564888:	mov    eax,r8d
+ 156488b:	or     al,cl
+ 156488d:	je     15648de <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e3b52>
+ 156488f:	cmp    rdx,0xa
+ 1564893:	jne    15648b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e3b7a>
+ 1564895:	movabs rax,0x65696c632d6e7572
+ 156489f:	xor    rax,QWORD PTR [rsi]
+ 15648a2:	movzx  edx,WORD PTR [rsi+0x8]
+ 15648a6:	xor    rdx,0x746e
+ 15648ad:	or     rdx,rax
+ 15648b0:	je     1564a02 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e3a2e>
+ 15648b6:	mov    BYTE PTR [rsp+0x28],cl
+ 15648ba:	mov    BYTE PTR [rsp+0x29],r8b
+ 15648bf:	cmp    cl,0x1
+ 15648c2:	je     15648f2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e3b3e>
+ 15648c4:	movzx  eax,cl
+ 15648c7:	cmp    eax,0x2
+ 15648ca:	jne    1564a96 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e399a>
+ 15648d0:	lea    rax,[rip+0xfffffffffef02e4b]        # 467722 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e0d0e>
+ 15648d7:	mov    ecx,0x7
+ 15648dc:	jmp    15648fe <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47e3b32>
+ 15648de:	rex.W
+ 15648df:	.byte 0x85
+
+$ python3 research/work-items/RE-015-node115-binary-path/cgu_sensitivity.py
+codegen-units = 16: _ZN4base11binary_path17h8438458bc26fb651E 699 B (node 699 B)
+codegen-units line removed (default 16): _ZN4base11binary_path17h08061027666c0a1eE 691 B (node 699 B)
+
+$ grep -n codegen-units research/work-items/RE-015-node115-binary-path/harness/Cargo.toml
+9:codegen-units = 256
+

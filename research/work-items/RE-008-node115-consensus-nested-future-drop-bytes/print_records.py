@@ -6,7 +6,7 @@ for r in d['records']:
     print(hex(r['start']),hex(r['end']),r['source_symbol'])
     print(' fde',json.dumps(r['fde'])); print(' callers',[hex(c['pc']) for c in r['direct_callers']])
     for c in r['controls']: print(' control',c['name'],'present',c['present'],'length',c.get('source_length'),'qualified',(c.get('comparison') or {}).get('relocation_qualified'))
-    for x,s in zip(r['target_relocation_destinations'],r['source_relocation_symbols']): print(' reloc +%d'%x['offset'],'source',s,('target direct %s' % hex(x['direct_call'])) if 'direct_call' in x else ('target slot %s dyn %s' % (hex(x['got_slot']), x['dynamic_relocations'])))
+    for x,s in zip(r['target_relocation_destinations'],r['source_relocation_symbols']): print(' reloc +%d'%x['offset'],'source',s,('target direct %s' % hex(x['direct_call'])) if 'direct_call' in x else ('target data %s bytes %s' % (hex(x['data_ref']), x['target_bytes'])) if 'data_ref' in x else ('target slot %s dyn %s' % (hex(x['got_slot']), x['dynamic_relocations'])))
 for u in (4,16):
     nm=subprocess.run(['nm','-S','work/re008-nested-future-drop/cgu%d/release/nested-future-drop'%u],capture_output=True,text=True).stdout
     for l in nm.splitlines():

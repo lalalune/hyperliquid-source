@@ -1,0 +1,59 @@
+Linux x86_64
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+6143ad0801d9b8302fe0c18790eb0a8616a9711e
+640763eeaecf7454480331897555d515896559f6b1a3273067508d96d6f7e2ce  src/hl-node/src/cli.rs
+9b59cb5f9bc5096338194b5a2c6f5ac584e103b6477729654818336a288f1c03  src/hl-node/tests/nonvalidator_output.rs
+47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49  src/hl-node/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running tests/nonvalidator_output.rs (work/w7/aux/target/debug/deps/nonvalidator_output-bf0aa5514c154c0b)
+
+running 2 tests
+test policy_failure_prevents_writes_but_missing_roots_follow_writes ... ok
+test mode_two_opens_output_between_alerter_and_root_selection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+4b1299902ba8dfe68f89c7f159f158126de70016
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running tests/cli_and_workspace.rs (work/w7/aux/target/debug/deps/cli_and_workspace-a985c2505f760745)
+
+running 8 tests
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/nonvalidator_output.rs (work/w7/aux/target/debug/deps/nonvalidator_output-bf0aa5514c154c0b)
+
+running 2 tests
+test policy_failure_prevents_writes_but_missing_roots_follow_writes ... ok
+test mode_two_opens_output_between_alerter_and_root_selection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nonvalidator_startup.rs (work/w7/aux/target/debug/deps/nonvalidator_startup-d0b9c27829f73174)
+
+running 11 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

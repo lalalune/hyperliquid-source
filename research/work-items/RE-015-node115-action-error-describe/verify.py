@@ -158,14 +158,26 @@ def check_operand(node: Elf, data: bytes, meta: dict, reg: list, force_text: str
             row["check"] = "STATIC_CONFIG LazyLock cell"
             return row
         w = window_at(reg, dest)
-        if w is not None:
-            row["check"] = "registered window %s (%s)" % (w["id"], w["component"])
-            return row
-        oc = bytes.fromhex(meta["code_fn"]["hex"])
-        of = [x["field"] for x in operands(oc, 0)]
-        require(fde_end(data, dest) - dest == len(oc) and masked(node.read(dest, len(oc)), of) == masked(oc, of),
-                "unregistered GOT destination %s is not the harness code() shape" % hex(dest))
-        row["check"] = "unregistered %d-B FDE, equal to harness ErrorCode::code outside its table field" % len(oc)
+        require(w is not None, "unregistered GOT destination %s" % hex(dest))
+        row["check"] = "registered window %s (%s)" % (w["id"], w["component"])
+        if t == 0x64E5FA8:
+            require(dest == 0x46F3210 and w["id"] == "node115-action-wire-public-code-46f3210",
+                    "public code lookup")
+            # The original harness uses synthetic codes. Preserve its instruction check
+            # and verify the actual data against the separate exhaustive match.
+            oc = bytes.fromhex(meta["code_fn"]["hex"])
+            of = [x["field"] for x in operands(oc, 0)]
+            body = node.read(dest, len(oc))
+            require(fde_end(data, dest) - dest == len(oc) == 14 and of == [6] and
+                    masked(body, of) == masked(oc, of), "public code lookup shape")
+            ref, = operands(body, dest)
+            table = ref["target"]
+            proof = json.loads((HERE.with_name("RE-010-i3912-action-public-codes") / "record.json").read_bytes())
+            require(proof["target_sha256"] == TARGET_SHA256 and proof["target_body_sha256"] == sha(body)
+                    and table == proof["relocations"][0]["destination"] == 0x7DE728, "code table binding")
+            values = node.read(table, 4 * VARIANTS)
+            require(values.hex() == proof["table_hex"], "public code values")
+            row["public_codes"] = dict(table=hex(table), entries=VARIANTS, sha256=sha(values))
         return row
     if o["field"] == JT_FIELD:
         table = jump_table(node, FN_VA, t)
