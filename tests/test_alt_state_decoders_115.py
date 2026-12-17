@@ -147,5 +147,9 @@ class VaultOracleMeta(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-vault-oracle-meta'
 
 
+class OracleHip3Template(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-oracle-hip3-template'
+
+
 if __name__ == '__main__':
     unittest.main()
