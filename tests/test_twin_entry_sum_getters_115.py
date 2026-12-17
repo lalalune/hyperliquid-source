@@ -114,6 +114,34 @@ def test_fields_read_as_exact_integers():
     assert getter_b([{"f10": 0, "e50": (1 << 64) + 5}]) == 5
 
 
+def test_entries_and_outer_shapes_are_exact():
+    # entries is a list of entry dicts; a dict/str iterates keys or
+    # characters and used to crash with TypeError, not refuse.
+    for bad in ({"f10": 1}, "f10", ({"f10": 1, "e50": 2},), None):
+        for getter in (getter_a, getter_b):
+            try:
+                getter(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-list entries accepted: {bad!r}")
+    for bad_entry in ([1, 2], "f10", None):
+        try:
+            getter_a([bad_entry])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"non-dict entry accepted: {bad_entry!r}")
+    for bad_outer in (None, [], {"member788": []},
+                      {"member788": {"sub30": "x"}}):
+        try:
+            run_getter(getter_a, bad_outer)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"non-dict outer chain accepted: {bad_outer!r}")
+
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
