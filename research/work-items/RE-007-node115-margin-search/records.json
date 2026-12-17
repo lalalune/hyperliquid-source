@@ -1,0 +1,80 @@
+{
+  "work_item": "RE-007-node115-margin-search",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--crate-type=lib",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "--emit=obj",
+    "research/work-items/RE-007-node115-margin-search/probe.rs"
+  ],
+  "previous_wrapper": {
+    "fde": {
+      "fde": 15533776,
+      "cie": 13266648,
+      "start": 72707152,
+      "end": 72707435,
+      "lsda": null
+    },
+    "target_sha256": "9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2",
+    "source_sha256": "9fd0e5a79a9df350bd33b51f9f012647487bc65afea4a859d33f958310487422",
+    "source_bytes": 285,
+    "target_bytes": 283
+  },
+  "sources": {
+    "research/work-items/RE-007-node115-margin-search/probe.rs": "ad913b72ed37cd2e6aa0d908aee67bc83adbfaed152d3e1c4c868a1eefc842d4",
+    "src/clearinghouse/src/margin_tiers.rs": "759ca2d0a0816ec0b7fb9762b5a647e5209d67f0de520c65e01ea750e97fb825",
+    "src/clearinghouse/src/margin_resolver.rs": "060b98e4b92ea9ebc743bbbc22c959490dbf5e11700b0af9e6e593b3d1042502",
+    "src/clearinghouse/tests/margin_search.rs": "544729c90dbab30078f61f7029619cfa9bfcc1ac1b4733bf396226415d77cdc0"
+  },
+  "records": [
+    {
+      "start": 72707152,
+      "end": 72707435,
+      "fde": {
+        "fde": 15533776,
+        "cie": 13266648,
+        "start": 72707152,
+        "end": 72707435,
+        "lsda": null
+      },
+      "file_offset": 72703056,
+      "source_body_sha256": "9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2",
+      "target_body_sha256": "9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2",
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hf4218313097243a7E",
+      "source_fde_pc_offset": 32,
+      "relocations": [],
+      "caller": {
+        "fde": 15022396,
+        "cie": 13266648,
+        "start": 63189328,
+        "end": 63189748,
+        "lsda": null
+      },
+      "call": 63189548,
+      "call_hex": "e81f3a9100",
+      "rejected": [
+        "short body",
+        "wrap equality branch",
+        "wrong return",
+        "redirected search"
+      ],
+      "bytes": 283,
+      "raw_equal_bytes": 283,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 283,
+      "equal_non_relocation_bytes": 283,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
