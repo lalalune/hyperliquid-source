@@ -105,3 +105,30 @@ pub(super) fn probe<'a, const STRIDE: u64, const KEY: usize>(
     // A valid table has an empty lane. Bound malformed snapshots.
     Err(AccountIndex)
 }
+
+// Both 0x447c3b0 and 0x2f06639 use the same account index and lazy default.
+pub(super) fn select<'a>(
+    context: &[u8],
+    user: &[u8; 20],
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+    account_guard: u32,
+    default_account: u64,
+) -> Result<&'a [u8], CallerStop> {
+    use CallerStop::*;
+    let read = |addr| resolve(addr).filter(|_| addr != 0).ok_or(ContextSnapshot);
+    let hit = match word(context, 0x70)? {
+        0 => None,
+        1 => {
+            let entry = read(word(context, 0x68)?)?;
+            (entry.get(128..148).ok_or(ContextSnapshot)? == user).then_some(entry)
+        }
+        _ => indexed(&context[96..], user, resolve)?,
+    };
+    if account_guard != 0 {
+        return Err(AccountInitialization);
+    }
+    match hit {
+        Some(a) => Ok(a),
+        None => read(default_account),
+    }
+}

@@ -524,6 +524,26 @@ impl BaseFallback {
     pub fn convert_rows(
         &self,
         parameters: &[[u64; 12]],
+        report: impl FnMut(BaseOverflow),
+    ) -> Result<BaseTotals, BaseStop> {
+        self.fold_rows(parameters, None, report)
+    }
+
+    /// 0x446be39 selects flag zero and mode four. The cap applies only
+    /// to the requirement, never to the magnitude or signed product.
+    pub fn source_rows(
+        &self,
+        parameters: &[[u64; 12]],
+        cap: u8,
+        report: impl FnMut(BaseOverflow),
+    ) -> Result<BaseTotals, BaseStop> {
+        self.fold_rows(parameters, Some(cap), report)
+    }
+
+    fn fold_rows(
+        &self,
+        parameters: &[[u64; 12]],
+        source_cap: Option<u8>,
         mut report: impl FnMut(BaseOverflow),
     ) -> Result<BaseTotals, BaseStop> {
         let mut sums = BaseTotals {
@@ -533,6 +553,9 @@ impl BaseFallback {
             adjusted_start: self.start,
         };
         let mut visit = |key: u64, row: &[u64; 8]| {
+            if source_cap.is_some() && row[0] as u32 != 0 {
+                return Ok(());
+            }
             let index = (key % 10_000) as usize;
             let value = parameters.get(index).ok_or(BaseStop::Bounds {
                 index,
@@ -543,8 +566,10 @@ impl BaseFallback {
                 .and_then(|n| n.checked_mul(row[2] as i64))
                 .ok_or(BaseStop::InvalidProduct)?;
             let magnitude = product.unsigned_abs();
+            let divisor = row[0] >> 32;
+            let divisor = source_cap.map_or(divisor, |cap| divisor.min(u64::from(cap)));
             let quotient = magnitude
-                .checked_div(row[0] >> 32)
+                .checked_div(divisor)
                 .ok_or(BaseStop::ZeroDivisor)?;
             let (total, reserve, offset) = if row[0] as u32 == 1 {
                 let offset = row[1] as i64;

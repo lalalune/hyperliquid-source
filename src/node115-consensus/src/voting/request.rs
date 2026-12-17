@@ -1,7 +1,8 @@
 //! Offline projection of the 0x2e07f73 missing-batch path.
+pub mod state;
 use super::{
-    BlockProposerProvider, HotStuffVoteState, RoundState, TryVoteOutcome, VoteMembership,
-    batch_lookup::BatchStore,
+    BlockProposerProvider, HotStuffVoteState, ProposalStep, RoundState, TryVoteOutcome,
+    VoteMembership, batch_lookup::BatchStore,
 };
 
 /// Initialized prefix of a 0x178-byte action. The trailing union is opaque.
@@ -39,15 +40,26 @@ impl HotStuffVoteState {
             proposers,
             |_, key| store.lookup(key),
             |batch| resolve_size(batch.backing),
-            |hash| {
-                if let Some(word) = (requests.decide)(hash, 3) {
-                    requests.actions.push(RequestAction {
-                        tag: 0x8000_0000_0000_0007,
-                        hash,
-                        word,
-                    });
-                }
-            },
+            |hash| requests.submit(hash, 3),
         )
+    }
+}
+
+impl<F: FnMut([u8; 32], u8) -> Option<u64>> VoteRequests<'_, F> {
+    fn submit(&mut self, hash: [u8; 32], reason: u8) {
+        if let Some(word) = (self.decide)(hash, reason) {
+            self.actions.push(RequestAction {
+                tag: 0x8000_0000_0000_0007,
+                hash,
+                word,
+            });
+        }
+    }
+
+    /// Continue the proposal's missing ancestor branch at 0x2e1442d.
+    pub fn submit_proposal<E>(&mut self, step: &ProposalStep<E>) {
+        if let ProposalStep::RequestAncestor { hash, argument } = step {
+            self.submit(*hash, *argument as u8);
+        }
     }
 }

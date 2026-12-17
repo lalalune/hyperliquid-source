@@ -60,3 +60,20 @@ After rebase onto 202c6d6cc9cd5aa94214e39f89cde121ed4cfc26 the same
 117 tests passed with the updated consensus dependency. The lockfile
 hash and Rust log here reflect that replay. The parent input snapshot
 retains the earlier callers.rs hash. Current inputs are listed here.
+
+## Filled replies through the stream carrier
+
+At 1b28e22b6 the combined #3924 sources failed with E0277 at
+`callers.rs:177`. The updated success payload contains two f64 fields
+per fill. Commit 511b5187a6 restored the build by retaining only partial
+equality for StreamReply. This replay checks that integration.
+The [offline replay](filled.log) preserves the failure and passing tests.
+All 80 [quantity cases](../../RE-010-node115-order-cancel-replies/quantity-vectors.tsv)
+from 0x44a61d0 pass through a typed stream success and the existing JSON
+writer. Both NaN signs produce the text NaN and compare unequal to a
+second copy. The equality rule belongs to Rust. The target observation
+is the wire text. This test constructs the reply directly and makes no
+claim about constructing fills from live orders or matching caller bytes.
+The two static replays still reproduce static.log and caller.log exactly.
+The earlier inputs and Rust run are preserved in inputs-before-filled.sha256
+and rust.log. The four test targets above now pass 120 tests.

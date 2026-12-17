@@ -184,7 +184,7 @@ fn encode_oi_cap_pairs(caps: &BTreeMap<u64, u64>, out: &mut Vec<u8>) {
 
 /// The pair loop `0x2202220` with entry writer `0x22877f0`: an array header,
 /// then `0x92`, the key and the value of each entry, both unsigned integers.
-fn encode_uint_pairs(pairs: impl ExactSizeIterator<Item = (u64, u64)>, out: &mut Vec<u8>) {
+pub fn encode_uint_pairs(pairs: impl ExactSizeIterator<Item = (u64, u64)>, out: &mut Vec<u8>) {
     msgpack::write_array_len(out, pairs.len());
     for (key, value) in pairs {
         msgpack::write_array_len(out, 2);

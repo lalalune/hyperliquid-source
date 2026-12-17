@@ -248,3 +248,122 @@ pub fn read_locus_chain(
     (*cursor, *remaining) = (at, depth);
     Some(result)
 }
+
+/// Inspect the next Locus map entry. On success leave the opening quote
+/// (true) or closing brace (false) for the corresponding reader. Start
+/// with first=true and the budget inside the map. Syntax failures finish
+/// the container, preserving the scanner's peek position.
+pub fn next_map_key(
+    input: &[u8],
+    cursor: &mut usize,
+    first: &mut bool,
+    remaining: &mut Option<u8>,
+) -> Option<Result<bool, LocusError>> {
+    if *cursor > input.len() {
+        return None;
+    }
+    let mut at = skip(input, *cursor);
+    let mut initial = *first;
+    let result = match input.get(at) {
+        None => Err(3),
+        Some(b'}') => Ok(false),
+        Some(byte) if initial => {
+            initial = false;
+            if *byte == b'"' {
+                Ok(true)
+            } else {
+                Err(17)
+            }
+        }
+        Some(b',') => {
+            at = skip(input, at + 1);
+            match input.get(at) {
+                None => Err(5),
+                Some(b'"') => Ok(true),
+                Some(b'}') => Err(21),
+                _ => Err(17),
+            }
+        }
+        Some(_) => Err(8),
+    };
+    let outcome = match result {
+        Ok(has_key) => Ok(has_key),
+        Err(code) => {
+            let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
+            let error = LocusError::syntax(code, line, column);
+            finish_locus(Container::Map, input, &mut at, remaining, Err(error))?.map(|_| false)
+        }
+    };
+    (*cursor, *first) = (at, initial);
+    Some(outcome)
+}
+
+/// Partial Locus map state. Other field readers report successful reads
+/// in preceding (ctx through ust) and pdl before resuming this visitor.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MapProgress {
+    pub first: bool,
+    pub preceding: [bool; 5],
+    pub chain: Option<ChainName>,
+    pub pdl: bool,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum MapHandoff {
+    /// Key consumed, colon still pending. Tag 16 denotes an unknown field.
+    Field(u8),
+    /// End brace pending. The caller must validate fields after pdl.
+    Prefix(ChainName),
+}
+
+impl MapProgress {
+    /// Resume inside a map, consuming consecutive chain entries. Errors
+    /// finish the container once. Unsupported reads roll back this call.
+    pub fn resume(
+        &mut self,
+        input: &[u8],
+        cursor: &mut usize,
+        remaining: &mut Option<u8>,
+    ) -> Option<Result<MapHandoff, LocusError>> {
+        let (mut state, mut at, mut depth) = (*self, *cursor, *remaining);
+        let outcome = loop {
+            let error = match next_map_key(input, &mut at, &mut state.first, &mut depth)? {
+                Err(e) => break Err(e),
+                Ok(false) => match map_chain_prefix(state.preceding, state.chain, state.pdl) {
+                    Ok(name) => break Ok(MapHandoff::Prefix(name)),
+                    Err(message) => LocusError::message(message),
+                },
+                Ok(true) => {
+                    let (after, key) = super::quoted_text(input, at + 1, false)?;
+                    at = after;
+                    match key {
+                        Err(code) => {
+                            let (line, column) = reader_position(&input[..at]);
+                            LocusError::syntax(code, line, column)
+                        }
+                        Ok(key) => {
+                            let tag = super::locus_field(&mut [0; 2], &key)[1];
+                            if tag != 5 {
+                                break Ok(MapHandoff::Field(tag));
+                            }
+                            match read_locus_chain(
+                                ChainSite::Map(state.chain),
+                                input,
+                                &mut at,
+                                &mut depth,
+                            )? {
+                                Err(e) => break Err(e),
+                                Ok(name) => state.chain = Some(name),
+                            }
+                            continue;
+                        }
+                    }
+                }
+            };
+            break finish_locus(Container::Map, input, &mut at, &mut depth, Err(error))?
+                .map(MapHandoff::Prefix);
+        };
+        (*self, *cursor, *remaining) = (state, at, depth);
+        Some(outcome)
+    }
+}

@@ -532,3 +532,38 @@ impl PendingProducer {
         Some(count)
     }
 }
+
+/// Inputs at the normal return from 0x537b870. Only the first word
+/// and, for a live result, the last 32 bytes are interpreted.
+pub struct SingleVoteResult<'a> {
+    pub height: u64,
+    pub submitted: &'a Digest,
+    pub result: &'a [u8; 96],
+}
+
+impl PendingProducer {
+    /// Continue at 0x5afab94 with the already updated vote history.
+    /// Return the three initialized status bytes. An unequal digest
+    /// records tag 10 at the line 123 site and still advances the tracker.
+    /// Supply a stable state snapshot and the same force operation as
+    /// apply_selected_lazy. Local snapshot rejection returns None.
+    pub fn apply_single<T>(
+        &mut self,
+        heights: &mut BTreeMap<u64, T>,
+        state_key: u64,
+        now: Clock,
+        vote: SingleVoteResult<'_>,
+        record: impl FnOnce(u8),
+        force: impl Fn(),
+    ) -> Option<[u8; 3]> {
+        let marker = u64::from_le_bytes(vote.result[..8].try_into().unwrap());
+        let live = marker != 0x8000_0000_0000_0001;
+        if live {
+            if vote.result[64..] != *vote.submitted {
+                record(10);
+            }
+            self.apply_selected_lazy(heights, state_key, now, [vote.height], force)?;
+        }
+        Some([0xa2, 1, u8::from(live)])
+    }
+}

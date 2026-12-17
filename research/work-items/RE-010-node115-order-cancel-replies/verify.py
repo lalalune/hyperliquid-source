@@ -6,9 +6,10 @@ arms for reply tags 0 and 1 (0x36aec00), their item converters (0x3d72170 ->
 0x420ca80 and 0x3d72990 -> 0x3d3a360), and the serde_json writers that render
 a reply in its JSON form: envelope 0x59227c0, FActionSuccess 0x4d8e0a0, order
 statuses 0x51899c0 and cancel statuses 0x51837d0. The filled and resting
-order items, their quantity text helper 0x44a61d0 and the writer's buffer
-growth are emulated too. The ELF is read as data and the JSON writer is
-interpreted by tools/x86_115.py; the binary is not run.
+order items, their quantity text helper 0x44a61d0, the token, spot and
+validatorVote data and the writer's buffer growth are emulated too. The ELF
+is read as data and the JSON writer is interpreted by tools/x86_115.py; the
+binary is not run.
 
     python3 research/work-items/RE-010-node115-order-cancel-replies/verify.py
     python3 research/work-items/RE-010-node115-order-cancel-replies/verify.py --write
@@ -66,6 +67,8 @@ FDES = {  # role -> (FDE start, exclusive end)
     'filled_end': (0x5241950, 0x52419f9),
     'reserve': (0x5963a10, 0x5963a9e),
     'finish_grow': (0x5963650, 0x5963739),
+    'u64_data': (0x5079ee0, 0x507a0c6),
+    'vote_data': (0x5079cc0, 0x5079ed7),
 }
 SUCCESS_TABLE = 0x799db0
 COPY2 = 0x46de430  # second error reply converter copy, RE-010-node115-action-error-replies
@@ -382,6 +385,38 @@ def check_json(elf, facts):
     return writers, status_arms, (cs + 0x2b, cs + 0x98)
 
 
+# Success tags 8 (token), 9 (spot) and 10 (validatorVote): the step from the
+# reply to the data and the data writer. TOKEN_STEP and VOTE_TEST are the
+# instructions that the controls patch.
+SCALAR_ARMS = {8: ('add rbx, 8', 'u64_data'), 9: ('add rbx, 8', 'u64_data'), 10: ('inc rbx', 'vote_data')}
+U64_TEXT, TOKEN_STEP, VOTE_TEST = 0x4dfe400, 0x4d8e7e3, 0x5079d6c
+
+
+def check_scalars(elf, facts):
+    """Token and spot write the u64 at +8 in decimal; validatorVote writes bit 0 of the byte at +1."""
+    S = {k: v[0] for k, v in FDES.items()}
+    rows = body(elf, 'success_json')
+    t = texts(rows)
+    for tag, (step, role) in SCALAR_ARMS.items():
+        record = 'lea rcx, [%#x]' % (RECORD0 + RECORD_STRIDE * tag)
+        need(t.count(record) == 1, 'success arm %d record' % tag)
+        at = t.index(record)
+        hit = find(rows[at:at + 16], [step, 'lea rsi, [0x45a158]', 'lea rdi, [rsp + 8]', 'mov edx, 4', 'mov rcx, rbx',
+                                      'call %#x' % S[role]])
+        need(hit is not None, 'success arm %d passes the reply %s to %#x' % (tag, step, S[role]))
+        if tag == 8:
+            need(rows[at + hit]['va'] == TOKEN_STEP, 'token step at %#x' % TOKEN_STEP)
+    vote = body(elf, 'vote_data')
+    run(vote, 0x5079d47, ['movzx ebp, byte ptr [rbx]'], 'validatorVote reads the byte')
+    run(vote, VOTE_TEST, ['test bpl, 1', 'je +0xd7'], 'validatorVote tests bit 0')
+    run(vote, 0x5079d8a, ['mov dword ptr [rax + rsi], 0x65757274', 'add rsi, 4'], 'validatorVote writes true')
+    run(vote, 0x5079daf, ['mov byte ptr [rax + rsi + 4], 0x65', 'mov dword ptr [rax + rsi], 0x736c6166',
+                          'add rsi, 5'], 'validatorVote writes false')
+    need('call %#x' % U64_TEXT in texts(body(elf, 'u64_data')), 'u64 writer formats through %#x' % U64_TEXT)
+    facts['scalar_arms'] = dict(token='+8 -> %#x' % S['u64_data'], spot='+8 -> %#x' % S['u64_data'],
+                                validatorVote='+1 bit 0 -> %#x' % S['vote_data'])
+
+
 def check_items(elf, facts, status_arms):
     """Filled and resting items: field offsets, keys, the quantity helper and the allocator slots."""
     for va, text in ITEM_KEYS.items():
@@ -464,7 +499,9 @@ TEXT = {
     'masked': b'Unexpected error (code=356)',
     'length': b'Invalid input length',
     'escapes': b'quote " back \\ nl \n tab \t bell \x07 del \x7f utf8 \xc3\xa9',
-    're017': 'bad\n"price µ'.encode(),
+    're017': 'bad\n"price \u00b5'.encode(),
+    'ascii': bytes(range(0x80)) + '\u00e9\u20ac\U0001f600'.encode(),
+    'empty': b'',
 }
 
 
@@ -499,6 +536,15 @@ CASES = (  # name, reply tag, payload
                          ('filled', bits(1.0), bits(-2.0), 2, CLOID_MIX)]),
     ('order_oids', 0, [('resting', oid, None) for oid in OIDS]),
     ('order_quantities', 0, [('filled', bits(v), bits(v) ^ SIGN, k, None) for k, v in enumerate(QUANTITIES)]),
+    # Inputs that node115-replica-response-json also writes: errors, token,
+    # spot and validatorVote. Tags 8 and 9 carry 8 bytes at +8, tag 10 one
+    # byte at +1 (RE-010-node115-action-error-replies/success-arms.tsv).
+    ('error_ascii', 15, 'ascii'),
+    ('error_empty', 15, 'empty'),
+    ('token', 8, 2 ** 64 - 1),
+    ('spot', 9, SIGN),
+    ('validator_vote', 10, 1),
+    ('validator_vote_false', 10, 0),
 )
 
 
@@ -619,6 +665,10 @@ def run_case(machine, heap, name, tag, payload, grow):
         reply = bytes([15]) + bytes(7) + string(payload)
     elif tag == 14:
         reply = bytes([14]) + bytes(7)
+    elif tag in (8, 9):
+        reply = bytes([tag]) + b'\xa5' * 7 + q(payload)
+    elif tag == 10:
+        reply = bytes([tag, payload]) + b'\xa5' * 6
     else:
         if tag == 0:
             items = b''.join(order_slot(item, string) for item in payload)
@@ -694,6 +744,7 @@ def derive(data, base=None):
     check_converters(elf, facts)
     writers, status_arms, cancel_sites = check_json(elf, facts)
     check_items(elf, facts, status_arms)
+    check_scalars(elf, facts)
     lines = ['kind\tindex\tlabel\tat\tdata']
     for va, (_, label, k) in sorted(ENVELOPE_RECORDS.items(), key=lambda kv: kv[1][2]):
         lines.append('envelope\t%d\t%s\t%#x\t-' % (k, label, va))
@@ -729,6 +780,8 @@ def emulation_controls(elf, expected):
         ('emulated cloid always omitted', elf.data, {0x5189b1b: 0xeb}, ('order_re017',)),
         ('emulated resting oid offset 0x20', elf.data, {0x5189d62: 0x20}, ('order_oids',)),
         ('emulated growth keeps the old pointer', elf.data, {S['reserve'] + 0x72: 0x18}, ('order',)),
+        ('emulated token reads +0x10', elf.data, {TOKEN_STEP + 3: 0x10}, ('token',)),
+        ('emulated validatorVote tests bit 1', elf.data, {VOTE_TEST + 3: 0x02}, ('validator_vote',)),
     ]
     results = []
     for name, blob, patches, names in cases:
@@ -786,6 +839,7 @@ def controls(elf):
         ('quantity template precision 9', TEMPLATE + 5, b'\x09'),
         ('trim stop compares .1', S['quantity_text'] + 0x6d, b'\x31'),
         ('realloc call uses the malloc slot', *disp32(site('finish_grow', 'call qword ptr [0x64df588]'), 0x64df480)),
+        ('token arm step 0x10', TOKEN_STEP + 3, b'\x10'),
     ]
     results = []
     for name, va, new in cases:

@@ -1,15 +1,53 @@
 //! Binds the `vaultSummaries` writer to the observations re-derived from node #115 by
-//! `research/work-items/RE-012-node115-vault-summaries-response/verify.py`.
+//! `research/work-items/RE-012-node115-vault-summaries-response/verify.py`, and the cache read,
+//! builder and cutoff to the vectors that
+//! `research/work-items/RE-012-node115-vault-summaries-cache-read/verify.py` emulates from the
+//! target bytes.
 use std::collections::BTreeSet;
 
 use info_api::request::InfoRequestKind;
 use info_api::response::vault_summaries::{
-    write_vault_summaries, VaultRelationship, VaultSummary, VAULT_SUMMARY_FIELDS,
+    creation_cutoff, select_vault_summaries, write_vault_summaries, VaultRelationship,
+    VaultSummary, VaultSummarySource, RECENT_CREATION_WINDOW_MILLIS, TVL_SCALE,
+    VAULT_SUMMARY_FIELDS,
 };
 
 const RECORDS: &str = include_str!(
     "../../../research/work-items/RE-012-node115-vault-summaries-response/records.json"
 );
+const CACHE_READ: &str = include_str!(
+    "../../../research/work-items/RE-012-node115-vault-summaries-cache-read/records.json"
+);
+
+// The single JSON scalar that follows `"<name>": ` in the cache-read records.
+fn scalar(name: &str) -> &'static str {
+    let needle = format!("\"{name}\": ");
+    let mut hits = CACHE_READ.match_indices(&needle);
+    let (at, _) = hits.next().unwrap();
+    assert!(hits.next().is_none(), "{name} is not unique");
+    let rest = &CACHE_READ[at + needle.len()..];
+    rest[..rest.find([',', '\n']).unwrap()].trim_matches('"')
+}
+
+// The string items of the array that follows `"<name>": [` in the cache-read records.
+fn vectors(name: &str) -> Vec<&'static str> {
+    let needle = format!("\"{name}\": [");
+    let start = CACHE_READ.find(&needle).unwrap() + needle.len();
+    let body = &CACHE_READ[start..];
+    body[..body.find(']').unwrap()]
+        .lines()
+        .map(|line| line.trim().trim_end_matches(',').trim_matches('"'))
+        .filter(|line| !line.is_empty())
+        .collect()
+}
+
+fn address(hex: &str) -> [u8; 20] {
+    let mut out = [0; 20];
+    for (i, byte) in out.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap();
+    }
+    out
+}
 
 // Every JSON value that follows `"<name>": ` in the packet's records, in document order.
 fn values(name: &str) -> Vec<&'static str> {
@@ -101,4 +139,90 @@ fn parent_children_follow_the_btree_walk_order() {
         .map(|i| format!("0x{}", format!("{i:02x}").repeat(20)))
         .collect();
     assert_eq!(written, expected);
+}
+
+#[test]
+fn cutoff_matches_the_emulated_handler_window() {
+    assert_eq!(
+        scalar("window_millis"),
+        RECENT_CREATION_WINDOW_MILLIS.to_string()
+    );
+    let rows = vectors("cutoff_vectors");
+    assert_eq!(rows.len(), 9);
+    for row in rows {
+        let (now, cutoff) = row.split_once(' ').unwrap();
+        assert_eq!(
+            creation_cutoff(now.parse().unwrap()),
+            cutoff.parse::<u64>().unwrap(),
+            "{row}"
+        );
+    }
+}
+
+#[test]
+fn builder_matches_the_emulated_cache_builder() {
+    assert_eq!(scalar("tvl_divisor").parse::<f64>().unwrap(), TVL_SCALE);
+    let rows = vectors("builder_vectors");
+    assert_eq!(rows.len(), 9);
+    let relationship = VaultRelationship::Child;
+    for row in rows {
+        let fields: Vec<&str> = row.split(' ').collect();
+        let source = VaultSummarySource {
+            name: "v",
+            vault_address: [0xa0; 20],
+            leader: [0x80; 20],
+            is_closed: false,
+            relationship: &relationship,
+            create_time_millis: fields[1].parse().unwrap(),
+        };
+        let record = VaultSummary::from_source(&source, fields[0].parse().unwrap());
+        assert_eq!(
+            record.tvl.to_bits(),
+            u64::from_str_radix(fields[2], 16).unwrap(),
+            "{row}"
+        );
+        assert_eq!(
+            record.create_time_millis,
+            fields[3].parse::<u64>().unwrap(),
+            "{row}"
+        );
+    }
+}
+
+#[test]
+fn selection_matches_the_emulated_cache_read() {
+    assert_eq!(scalar("creation_compare"), "unsigned_ge");
+    assert_eq!(scalar("leader_match_skips_cutoff"), "true");
+    assert_eq!(scalar("leader_bytes"), "20");
+    let cache: Vec<VaultSummary> = vectors("select_records")
+        .iter()
+        .enumerate()
+        .map(|(i, row)| {
+            let (leader, created) = row.split_once(' ').unwrap();
+            VaultSummary {
+                name: format!("v{i}"),
+                vault_address: [0xa0 + i as u8; 20],
+                leader: address(leader),
+                tvl: i as f64 * 1.25 - 2.0,
+                is_closed: i % 2 == 1,
+                relationship: VaultRelationship::Normal,
+                create_time_millis: created.parse().unwrap(),
+            }
+        })
+        .collect();
+    assert_eq!(cache.len(), 6);
+    let rows = vectors("select_vectors");
+    assert_eq!(rows.len(), 10);
+    for row in rows {
+        let (query, chosen) = row.split_once(" :").unwrap();
+        let fields: Vec<&str> = query.split(' ').collect();
+        // Request tag 0 ignores the address bytes; only tag 1 (`Some`) compares them.
+        let leader = (fields[0] == "some").then(|| address(fields[1]));
+        let kept = select_vault_summaries(&cache, leader.as_ref(), fields[2].parse().unwrap());
+        let expected: Vec<VaultSummary> = chosen
+            .split_whitespace()
+            .map(|i| cache[i.parse::<usize>().unwrap()].clone())
+            .collect();
+        assert_eq!(kept, expected, "{row}");
+    }
 }

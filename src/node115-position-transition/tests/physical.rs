@@ -89,3 +89,37 @@ fn empty_source_does_not_demote() {
         .unwrap();
     assert!(matches!(same, Storage::Tree(t) if t==image));
 }
+
+#[test]
+fn source_keeps_nodes_until_demotion() {
+    use node115_position_transition::{physical::MergeSource, tree::bulk_from_sorted};
+    let rows = (0..64u64)
+        .map(|key| {
+            let mut row = [0; 64];
+            row[16..24].copy_from_slice(&key.to_le_bytes());
+            (key, row)
+        })
+        .collect::<Vec<_>>();
+    let image = bulk_from_sorted(&rows, 900).unwrap();
+    let mut source = MergeSource::try_from(Storage::Tree(image.clone())).unwrap();
+    for key in (0..64).step_by(2) {
+        assert_eq!(source.remove(key).unwrap().size, key as i64);
+    }
+    let MergeSource::Tree(t) = &source else {
+        panic!()
+    };
+    assert_eq!(t.image().len(), image.len());
+    assert_eq!(t.len(), 32);
+    assert_eq!(t.image()[32..40], image[32..40]);
+    assert!(source.remove(0).is_none());
+    assert_eq!(source.remove(11).unwrap().size, 11);
+    let MergeSource::Ring(r) = source else {
+        panic!()
+    };
+    assert_eq!(r.shape(), (31, 0, 31));
+    assert!(
+        r.visits()
+            .map(|e| e.row.size)
+            .eq((1..64).step_by(2).filter(|&k| k != 11))
+    );
+}

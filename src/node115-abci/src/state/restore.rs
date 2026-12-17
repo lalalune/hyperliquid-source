@@ -113,7 +113,6 @@ pub enum RootDispatch<'a> {
     MapExchange { remaining: u32 },
     ArrayExchange { remaining: u32 },
     DeferredKey { pairs: u32 },
-    DeferredIgnoredValue { remaining: u32 },
     Other(CheckpointPrefix<'a>),
 }
 
@@ -171,14 +170,7 @@ impl<'a> DecoderInput<'a> {
             Str(_) => prefix.string_rejection(store),
             Binary(_) => prefix.binary_rejection(store),
             Array(count) | Map(count) => {
-                let Self::Rmp { word_22, .. } = self else {
-                    unreachable!()
-                };
-                // Zero on entry takes the checked-subtraction panic path.
-                *word_22 = word_22.checked_sub(1).expect("checkpoint depth underflow");
-                if *word_22 == 0 {
-                    return Err(DecoderError::Rmp([8, 0, 0, 0]));
-                }
+                self.enter_container()?;
                 if *count != 0 {
                     return Ok(prefix);
                 }
@@ -194,8 +186,7 @@ impl<'a> DecoderInput<'a> {
     }
 
     /// Follow the root loop at 0x326670d up to the first Exchange value.
-    /// Skip unknown scalar and byte values through the same cursor rules
-    /// as 0x31d5e50. Leave nested and extension values at their marker.
+    /// Consume each unknown field with the ignored-value rules at 0x31d5e50.
     pub fn seek_exchange(
         &mut self,
         mut store: impl FnMut(String) -> u64,
@@ -217,14 +208,39 @@ impl<'a> DecoderInput<'a> {
                         pairs: remaining + 1,
                     });
                 }
-                RootKey::Unknown => {}
+                RootKey::Unknown => self.skip_ignored()?,
             }
+        }
+        Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
+    }
+
+    // Simulate the recursive calls with one counter per open container.
+    // A map reads two arbitrary values per pair, including the key.
+    fn skip_ignored(&mut self) -> Result<(), DecoderError> {
+        use CheckpointPrefix::*;
+        let mut parents = Vec::new();
+        let mut pending = 1u64;
+        loop {
+            if pending == 0 {
+                let Some(outer) = parents.pop() else {
+                    return Ok(());
+                };
+                // Only a completed loop restores depth (0x31d6031).
+                let Self::Rmp { word_22, .. } = self else {
+                    unreachable!()
+                };
+                *word_22 += 1;
+                pending = outer;
+                continue;
+            }
+            pending -= 1;
             if let Self::Rmp {
-                span_10: [0x80..=0x9f | 0xc7..=0xc9 | 0xd4..=0xd8 | 0xdc..=0xdf, ..],
+                span_10: [0xc7..=0xc9 | 0xd4..=0xd8, ..],
                 ..
             } = self
             {
-                return Ok(DeferredIgnoredValue { remaining });
+                self.skip_extension()?;
+                continue;
             }
             // Truncated scalar arguments in 0x14ba530 use a distinct
             // static IO descriptor, even though its text is identical.
@@ -235,9 +251,67 @@ impl<'a> DecoderInput<'a> {
                     ..
                 }
             );
-            self.read_prefix_with_eof(if numeric { 0x63f8470 } else { 0x64622f0 })?;
+            let eof = if numeric { 0x63f8470 } else { 0x64622f0 };
+            let children = match self.read_prefix_with_eof(eof)? {
+                Map(n) => 2 * u64::from(n),
+                Array(n) => u64::from(n),
+                Str(_) | Binary(_) | Scalar(_) => continue,
+                Deferred => unreachable!("uncached RMP marker after extension dispatch"),
+            };
+            self.enter_container()?;
+            parents.push(pending);
+            pending = children;
         }
-        Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
+    }
+
+    fn enter_container(&mut self) -> Result<(), DecoderError> {
+        let Self::Rmp { word_22, .. } = self else {
+            unreachable!()
+        };
+        *word_22 = word_22.checked_sub(1).expect("checkpoint depth underflow");
+        if *word_22 == 0 {
+            return Err(DecoderError::Rmp([8, 0, 0, 0]));
+        }
+        Ok(())
+    }
+
+    // 0x31d63be charges depth after the length but before the type byte.
+    // The type and body errors both restore it at 0x31d6420.
+    fn skip_extension(&mut self) -> Result<(), DecoderError> {
+        let Self::Rmp { span_10, .. } = self else {
+            unreachable!()
+        };
+        let (&marker, rest) = span_10.split_first().unwrap();
+        *span_10 = rest;
+        let size = match marker {
+            0xd4..=0xd8 => 1usize << (marker - 0xd4),
+            0xc7..=0xc9 => {
+                let width = 1usize << (marker - 0xc7);
+                let Some((length, tail)) = rest.split_at_checked(width) else {
+                    *span_10 = &rest[rest.len()..];
+                    return Err(DecoderError::Rmp([1, 0x64622f0, 0, 0]));
+                };
+                *span_10 = tail;
+                length.iter().fold(0usize, |n, &b| n << 8 | usize::from(b))
+            }
+            _ => unreachable!(),
+        };
+        self.enter_container()?;
+        let Self::Rmp {
+            span_10, word_22, ..
+        } = self
+        else {
+            unreachable!()
+        };
+        *word_22 += 1;
+        let (_, payload) = span_10
+            .split_first()
+            .ok_or(DecoderError::Rmp([1, 0x64622f0, 0, 0]))?;
+        *span_10 = payload;
+        *span_10 = payload
+            .get(size..)
+            .ok_or(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0]))?;
+        Ok(())
     }
 
     /// Read the next key of a nonempty root map (0x3266718). Leave the

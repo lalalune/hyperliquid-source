@@ -316,6 +316,11 @@ fn handle_info_request(
         );
     }
 
+    // The #115 request arm at 0x29763cf constructs its result without a state read.
+    if kind == InfoRequestKind::MaxMarketOrderNtls {
+        return (200, "OK", info_api::response::max_market_order_ntls_json());
+    }
+
     let eng = engine.read().expect("engine read lock");
     let wire_name = kind.as_wire_name();
     let (acc_cs, ctr_cs, stg_cs) = eng.lt_hashes().checksums();

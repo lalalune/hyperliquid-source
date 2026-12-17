@@ -6,6 +6,7 @@
 //! `lib.rs`, `de/decoder.rs`, `de/impls.rs`, `enc/write.rs`) alongside re-exports
 //! of the verified node #115 serialization micro-crates.
 
+mod calendar;
 pub mod config;
 pub mod de;
 pub mod enc;

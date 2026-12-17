@@ -1,0 +1,453 @@
+RE-007 #3920 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+Before Ord fix, cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml permissions_use_outer
+  left: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+ right: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 0, 1, 2, 3, 4, 5, 6, 7]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-2/verify.py
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-007-node115-dex-registry-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1095, 'raw_equal_bytes': 1022, 'relocation_bytes': 76, 'non_relocation_bytes': 1019, 'equal_non_relocation_bytes': 1019, 'windows': 5, 'raw_equal_windows': 0, 'relocation_qualified_windows': 5} 15 controls rejected
+cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 214) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 225) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+Asset caps follow-up #3920, base 325c11f29
+Before change, cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml schema_caps_are
+Array count 0: [97, a0, a0, d9, 2a, 30, 78, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, c0, c0, 80, 90]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+After change, cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src/lib.rs (src/dex-registry/target/debug/deps/dex_registry-c0b58bbfa77174af)
+
+running 1 test
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/dex-registry/target/debug/deps/integration-b36274f68e60fce5)
+
+running 6 tests
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test schema_caps_are_an_array_of_unsigned_pairs_in_both_modes ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs (src/dex-registry/target/debug/deps/quote_migration_state-fd2bd347ae21a93d)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dex_registry
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 226) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 237) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-2/verify.py
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.50s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.46s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-007-node115-dex-registry-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2340, 'raw_equal_bytes': 2233, 'relocation_bytes': 112, 'non_relocation_bytes': 2228, 'equal_non_relocation_bytes': 2228, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} 24 controls rejected
+python3 -B -m unittest tests.test_dex_registry_stage_writers_115 tests.test_dex_registry_container_writers_115 tests.test_hip3_subrecord_helpers_115 tests.test_dex_registry_closure_115
+.........................................................
+----------------------------------------------------------------------
+Ran 57 tests in 23.947s
+
+OK
+
+Integrated with 48a8f7ddd, reference 43b5cb13e
+cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests src/lib.rs (src/dex-registry/target/debug/deps/dex_registry-c0b58bbfa77174af)
+
+running 1 test
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/dex-registry/target/debug/deps/integration-b36274f68e60fce5)
+
+running 6 tests
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs (src/dex-registry/target/debug/deps/quote_migration_state-fd2bd347ae21a93d)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dex_registry
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 241) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 230) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-2/verify.py
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.48s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.50s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-007-node115-dex-registry-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2340, 'raw_equal_bytes': 2233, 'relocation_bytes': 112, 'non_relocation_bytes': 2228, 'equal_non_relocation_bytes': 2228, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} 24 controls rejected
+python3 -B research/work-items/RE-007-node115-hip3-oi-cap-pairs/verify.py --target artifacts/node/115/hl-node
+schema        copy 1 0x2bc17c0..0x2bc1bd5 1045 B 260 insns sha256 7c1af1def05b0999223904bba312d6293d579c0239e99136978ccbdd8005e407
+schema        copy 2 0x449ef90..0x449f3a5 1045 B 260 insns sha256 59a62ae6b66ae81a518510799b161322b4dcd196c1e993ade495d0410dddda49
+schema        copy 3 0x549c580..0x549c996 1046 B 257 insns sha256 414cb8a6f6f1af727e0ce6c9847fe7993531add1eb2d60270e53aa504f9695e7
+oi_field      copy 1 0x2ce96a0..0x2ce983f  415 B 113 insns sha256 f944455cc0907c92fbef15f6fac416f5026c149c298441aa7011d245d8e82845
+oi_field      copy 2 0x44f7950..0x44f7aef  415 B 113 insns sha256 d0f395ba5d735b09d269f277d83a44c06a423dba883f2cab77cf5ccf13204797
+oi_field      copy 3 0x5676d60..0x5676eff  415 B 113 insns sha256 400d445b5da8aa9a2502dfa8ec724c76e3b73d953f4269218e34b375cc0ed35e
+map_loop      copy 1 0x2202220..0x220254f  815 B 183 insns sha256 193f5c9204ae79688f2e9f3e071b9040ecdedfa1459dd0abe15ba827aacd49fd
+map_loop      copy 2 0x4151980..0x4151c9f  799 B 182 insns sha256 a51bd19816b9879a55113cea106905f7d9194a6e3e2dfe4ae63d2ac0105152a0
+map_loop      copy 3 0x52c5a70..0x52c5d9f  815 B 183 insns sha256 fae45e1bd56294d5f1aef079b3ec70dfa2de1f68af3beb44a8a29e56afcb5867
+array_header  copy 1 0x25e7c10..0x25e7d33  291 B  83 insns sha256 936ac59824f36520751eb99036269f16fe4dc45e1cd65576285957e875b250a3
+array_header  copy 2 0x3d50540..0x3d50663  291 B  83 insns sha256 bcd351b7daae75aeb38a0fb2f07249164eca15754d88f8d5afd8756ac4422528
+array_header  copy 3 0x57cee80..0x57cefa3  291 B  83 insns sha256 dfc1c26d9967012473b21ac999e66c88990c49ba0f3fd7967d1fb1b2b71e0d38
+normaliser    copy 1 0x25eab50..0x25eab9e   78 B  26 insns sha256 97a69885f4ce8f473e5c0139e173b3c35bbee945b4519ffa9ad5d7e5bdbe1aaa
+normaliser    copy 2 0x3d52310..0x3d5235e   78 B  26 insns sha256 97a69885f4ce8f473e5c0139e173b3c35bbee945b4519ffa9ad5d7e5bdbe1aaa
+normaliser    copy 3 0x57d0b20..0x57d0b6e   78 B  26 insns sha256 97a69885f4ce8f473e5c0139e173b3c35bbee945b4519ffa9ad5d7e5bdbe1aaa
+entry         copy 1 0x22877f0..0x2287928  312 B  85 insns sha256 3831a9f39c902a925820436c48d865b144b28c56da7981d1296b7430a00ebb83
+entry         copy 2 0x41bf660..0x41bf798  312 B  85 insns sha256 eb4dba0dc2a428717523b02ce7c751433a66cd7d6c5f3b0d5f0f60cb9d32ab33
+entry         copy 3 0x5315e20..0x5315f58  312 B  85 insns sha256 b65270ca59968080f887951c5346d75eab7a28cb0d1149363370d89d11a7699d
+key_stage     copy 1 0x2296160..0x229629f  319 B  87 insns sha256 92f09d06ab26779e136f8e2a9b512f5086590aef4a5dc2a8422ba28a1d1c0dd5
+key_stage     copy 2 0x41cfc10..0x41cfd4f  319 B  87 insns sha256 f1a4a582f2aaac5208335f52382186df30fd8217a09ec96301a63659e14835ff
+key_stage     copy 3 0x53206b0..0x53207ef  319 B  87 insns sha256 4731b110c2d904f290f2f82a1ae1053202fb7e6d272f2602f5a8bc2e34142d42
+value_stage   copy 1 0x2296fa0..0x22970df  319 B  87 insns sha256 82aa9856f3e2e47fe92d92b836881bc99d7b9f41f0b9c228950aff2cb51cb799
+value_stage   copy 2 0x41d06f0..0x41d082f  319 B  87 insns sha256 4ebb1c7e99373ffed9659ec28fea8aae8f6ff3dba02e24372e2e4900a8347ce9
+value_stage   copy 3 0x5320130..0x532026f  319 B  87 insns sha256 df0aa500a700537cde9c05b5b3ad9629c6711f272e63b791f6c2fc4317a31b56
+end_stage     copy 1 0x22999e0..0x2299b24  324 B  96 insns sha256 57e6c03d90494f92b511b831039c9aaba3a4f404294502de577f7ab85ec37c6d
+end_stage     copy 2 0x41d4150..0x41d4294  324 B  96 insns sha256 f5518c65117b44db07a391a1364b7e8e2b469ca7b3a1de37d4a2b47cf377749e
+end_stage     copy 3 0x5325140..0x5325284  324 B  96 insns sha256 2ec619ae2ca3701034ba78d47fdc449a3db15baecc47e32bc7b678184787d7ed
+uint          copy 1 0x25e9f10..0x25ea295  901 B 240 insns sha256 b0338053ae3e0ba94c5822ff4a24ce6c121e7db2b3781a4967d9bcb8870d3a9f
+uint          copy 2 0x3d51450..0x3d517d5  901 B 240 insns sha256 a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96
+uint          copy 3 0x57cfd20..0x57d00a5  901 B 240 insns sha256 87cb35043bdcbf4b393c93b321dc308100eb4ee02e3757120cddfa5abeea6716
+bodies 30, instructions 3776, facts 345, map-loop call sets 3
+corruption controls caught 348/348
+OK: #115 asset_to_oi_cap is an array of [uint key, uint value] pairs
+python3 -B -m unittest tests.test_first_party_byte_census_115 on 4fee6152f plus the 11 windows, before and after the ID and count assertions
+..........F..
+======================================================================
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_byte_census_115.py", line 45, in test_registry_registers_first_party_windows_separately_from_dependencies
+    self.assertEqual(len(fp_rows), 5337)
+AssertionError: 5348 != 5337
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.676s
+
+FAILED (failures=1)
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 10.230s
+
+OK
+python3 -B -m unittest tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies (67a27b0bc plus 11 windows)
+F
+======================================================================
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_byte_census_115.py", line 45, in test_registry_registers_first_party_windows_separately_from_dependencies
+    self.assertEqual(len(fp_rows), 5348)
+AssertionError: 5350 != 5348
+
+----------------------------------------------------------------------
+Ran 1 test in 5.661s
+
+FAILED (failures=1)
+python3 -B -m unittest tests.test_first_party_byte_census_115 (d36e30b19 plus combined assertions)
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 11.229s
+
+OK
+Shared encode_uint_pairs after 830f7c7ac
+cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s
+     Running unittests src/lib.rs (src/dex-registry/target/debug/deps/dex_registry-c0b58bbfa77174af)
+
+running 1 test
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/dex-registry/target/debug/deps/integration-b36274f68e60fce5)
+
+running 7 tests
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test main_oi_state_fields_match_node115_helpers ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs (src/dex-registry/target/debug/deps/quote_migration_state-fd2bd347ae21a93d)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dex_registry
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 282) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 271) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-2/verify.py
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.48s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.47s
+
+running 1 test
+test field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_tree_have_the_same_wire_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-007-node115-dex-registry-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2340, 'raw_equal_bytes': 2233, 'relocation_bytes': 112, 'non_relocation_bytes': 2228, 'equal_non_relocation_bytes': 2228, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} 24 controls rejected
+Incoming Main fixture on 32182e7b9, before and after the typed fixture correction
+$ cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+error[E0308]: mismatched types
+  --> tests/adversarial.rs:29:34
+   |
+29 |         asset_to_recent_oi: vec![0x80],
+   |                                  ^^^^ expected `(u64, i64)`, found integer
+   |
+   = note: expected tuple `(u64, i64)`
+               found type `{integer}`
+
+error[E0308]: mismatched types
+  --> tests/adversarial.rs:30:42
+   |
+30 |         override_max_oi_per_second: vec![0xc0],
+   |                                          ^^^^ expected `(u64, u64)`, found integer
+   |
+   = note: expected tuple `(u64, u64)`
+               found type `{integer}`
+
+error[E0308]: mismatched types
+  --> tests/adversarial.rs:31:39
+   |
+31 |         reset_recent_oi_bucket_guard: vec![0xc0],
+   |                                       ^^^^^^^^^^ expected `RecentOiBucketGuard`, found `Vec<{integer}>`
+   |
+   = note: expected struct `RecentOiBucketGuard`
+              found struct `Vec<{integer}>`
+
+error[E0308]: mismatched types
+  --> tests/adversarial.rs:32:38
+   |
+32 |         assets_at_open_interest_cap: vec![0x90],
+   |                                      ^^^^^^^^^^ expected `BTreeSet<u64>`, found `Vec<{integer}>`
+   |
+   = note: expected struct `BTreeSet<u64>`
+              found struct `Vec<{integer}>`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `dex-registry` (test "adversarial") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (src/dex-registry/target/debug/deps/dex_registry-c0b58bbfa77174af)
+
+running 1 test
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/dex-registry/target/debug/deps/adversarial-5ee60f9df4c71c3c)
+
+running 4 tests
+test duplicate_names_and_disabled_state_transitions_enforced ... ok
+test observed_node115_strides_and_pdi_bounds ... ok
+test sub_deployers_grant_revoke_and_dex_kind_rejections ... ok
+test register_asset_helper_prefix_stake_and_creation_class_gates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/dex-registry/target/debug/deps/integration-b36274f68e60fce5)
+
+running 7 tests
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
+test main_oi_state_fields_match_node115_helpers ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs (src/dex-registry/target/debug/deps/quote_migration_state-fd2bd347ae21a93d)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration_pair.rs (src/dex-registry/target/debug/deps/registration_pair-75841ec015218754)
+
+running 2 tests
+test asset_step_precedes_new_pair_commit ... ok
+test existing_pair_uses_stored_index_without_append ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dex_registry
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 271) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 282) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

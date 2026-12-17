@@ -1044,9 +1044,19 @@ fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
             &[],
         ),
         (
-            b"\x81\xa1x\x91\x01",
-            Ok(DeferredIgnoredValue { remaining: 0 }),
-            &[0x91, 1],
+            b"\x82\xa1x\xc7\x00\xff\xa8exchange!",
+            Ok(MapExchange { remaining: 0 }),
+            b"!",
+        ),
+        (
+            b"\x81\xa1x\xd5\xff!",
+            Err(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0])),
+            b"!",
+        ),
+        (
+            b"\x82\xa1x\x92\x81\x90\x01\x80\xa8exchange!",
+            Ok(MapExchange { remaining: 0 }),
+            b"!",
         ),
         (b"\x81\x01", Ok(DeferredKey { pairs: 1 }), &[1]),
     ] {
@@ -1060,6 +1070,38 @@ fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
                     unreachable!()
                 };
                 assert_eq!((span_10, word_22), (tail, 31));
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn ignored_child_failure_keeps_only_open_depth_charges() {
+    for (value, depth, error, tail) in [
+        (
+            &b"\x92\x90\x81\x01\xcd!"[..],
+            29,
+            [1, 0x63f8470, 0, 0],
+            &b""[..],
+        ),
+        (b"\x91\x81\xd5\xff!", 29, [1, 0x25_0000_0003, 0, 0], b"!"),
+        (b"\xdf\x80\x00\x00\x00", 30, [0, 0x64622f0, 0, 0], b""),
+    ] {
+        let bytes = [b"\x81\xa1x".as_slice(), value].concat();
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                assert_eq!(
+                    input.seek_exchange(|_| panic!()),
+                    Err(DecoderError::Rmp(error))
+                );
+                let DecoderInput::Rmp {
+                    span_10, word_22, ..
+                } = input
+                else {
+                    unreachable!()
+                };
+                assert_eq!((span_10, word_22), (tail, depth));
                 Ok(())
             })
             .unwrap();

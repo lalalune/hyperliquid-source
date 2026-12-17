@@ -94,25 +94,28 @@ fn main() {
             print!("D ")
         }
         let [key, marker, seed, halt] = std::array::from_fn(|_| w.next().unwrap());
+        let small = halt >= 8;
+        let halt = halt % 8;
         let mut book = IndexedVolumes::default();
         let mut rows = || {
             let n = w.next().unwrap();
-            VolumeIndex::Ring(
-                (0..n)
-                    .map(|_| {
-                        (
-                            std::num::NonZeroI32::new(w.next().unwrap() as i32).unwrap(),
-                            [w.next().unwrap(), w.next().unwrap()],
-                        )
-                    })
-                    .collect(),
-            )
+            let iter = (0..n).map(|_| {
+                (
+                    std::num::NonZeroI32::new(w.next().unwrap() as i32).unwrap(),
+                    [w.next().unwrap(), w.next().unwrap()],
+                )
+            });
+            if small {
+                VolumeIndex::Tree(iter.collect())
+            } else {
+                VolumeIndex::Ring(iter.collect())
+            }
         };
         for id in 1..=2 {
             book.users.insert(
                 [id; 20],
                 UserVolume {
-                    totals: [seed, id as u64],
+                    totals: [seed, if small { seed } else { id as u64 }],
                     rows: rows(),
                 },
             );
@@ -121,7 +124,13 @@ fn main() {
         assert_eq!(w.next(), None);
         match volume.apply(key as u32, marker as u8, &mut book, |kind, old| {
             print!("O{kind:?},{old} ");
-            if halt != 0 && matches!(kind, VolumeWord::AggregateScaled | VolumeWord::AggregateRaw) {
+            if matches!(
+                (halt, kind),
+                (1, VolumeWord::AggregateScaled | VolumeWord::AggregateRaw)
+                    | (2, VolumeWord::UserScaled)
+                    | (3, VolumeWord::UserRaw)
+                    | (4, VolumeWord::Key(_))
+            ) {
                 return Err(IndexStop::Diagnostic(kind));
             }
             Ok(())

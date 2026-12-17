@@ -79,7 +79,7 @@ fn decode(bytes: &[u8; 64]) -> Position {
     }
 }
 
-fn demote(image: &[u8], length: usize) -> Result<PositionRing, UpdateError> {
+fn collect_ring(image: &[u8], length: usize) -> Result<PositionRing, UpdateError> {
     let mut slots = Vec::with_capacity(length);
     tree::consume_order(image, |visit| {
         if let tree::Visit::Row { key, bytes, .. } = visit {
@@ -90,6 +90,10 @@ fn demote(image: &[u8], length: usize) -> Result<PositionRing, UpdateError> {
         }
     })?;
     PositionRing::from_slots(slots, 0, length).ok_or(UpdateError::InvalidImage)
+}
+
+fn demote(image: &[u8], length: usize) -> Result<PositionRing, UpdateError> {
+    collect_ring(image, length)
 }
 
 impl Storage {
@@ -192,13 +196,14 @@ impl Storage {
             }
         })?;
         status?;
-        if length < 32 && ring.is_none() && source.residuals().next().is_some() {
+        let mut residuals = source.residuals().peekable();
+        if length < 32 && ring.is_none() && residuals.peek().is_some() {
             ring = Some(demote(&image, length as usize)?);
         }
         if let Some(rows) = ring {
-            return rows.insert_residuals(source.residuals(), active);
+            return rows.insert_residuals(residuals, active);
         }
-        for entry in source.residuals() {
+        for entry in residuals {
             tree::upsert_growing(&mut image, 8, entry.key, payload(&entry.row))?;
             active = active.saturating_add(u64::from(entry.row.size != 0));
         }
@@ -207,12 +212,37 @@ impl Storage {
     }
 }
 
-/// Working source of the two-pass position merge. The caller observes
-/// returned rows and ordered residuals, not the source's allocation history.
+/// Source tree retains the supplied node layout until conversion or drain.
+#[derive(Debug)]
+pub struct SourceTree(tree::RemovalTree);
+
+impl SourceTree {
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+    pub fn image(&self) -> &[u8] {
+        self.0.image()
+    }
+}
+
+impl IntoIterator for SourceTree {
+    type Item = (u64, Position);
+    type IntoIter = std::iter::Map<tree::SourceCursor, fn((u64, [u8; 64])) -> Self::Item>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0
+            .into_cursor()
+            .map(|(key, bytes)| (key, decode(&bytes)))
+    }
+}
+
 #[derive(Debug)]
 pub enum MergeSource {
     Ring(PositionRing),
-    Tree(std::collections::BTreeMap<u64, Position>),
+    Tree(SourceTree),
 }
 
 impl TryFrom<Storage> for MergeSource {
@@ -221,54 +251,35 @@ impl TryFrom<Storage> for MergeSource {
     fn try_from(storage: Storage) -> Result<Self, Self::Error> {
         match storage {
             Storage::Ring { rows, .. } => Ok(Self::Ring(rows)),
-            Storage::Tree(image) => {
-                let mut rows = std::collections::BTreeMap::new();
-                let mut valid = true;
-                tree::consume_order(&image, |visit| {
-                    if let tree::Visit::Row { key, bytes, .. } = visit {
-                        valid &= rows.last_key_value().is_none_or(|(&last, _)| last < key)
-                            && bytes[..4] != 2u32.to_le_bytes();
-                        rows.insert(key, decode(&bytes));
-                    }
-                })?;
-                valid
-                    .then_some(Self::Tree(rows))
-                    .ok_or(UpdateError::InvalidImage)
-            }
+            Storage::Tree(image) => Ok(Self::Tree(SourceTree(tree::RemovalTree::new(image)?))),
         }
     }
 }
 
 impl MergeSource {
-    // Only one arm contributes. Both iterate in ascending unsigned order.
-    fn residuals(&self) -> impl Iterator<Item = crate::ring::Entry> + '_ {
+    // Both representations drain in ascending unsigned order.
+    fn residuals(self) -> impl Iterator<Item = crate::ring::Entry> {
         let (ring, tree) = match self {
             Self::Ring(rows) => (Some(rows), None),
             Self::Tree(rows) => (None, Some(rows)),
         };
-        ring.into_iter()
-            .flat_map(|rows| rows.visits().copied())
-            .chain(
-                tree.into_iter()
-                    .flatten()
-                    .map(|(&key, &row)| crate::ring::Entry { key, row }),
-            )
+        ring.into_iter().flat_map(PositionRing::into_visits).chain(
+            tree.into_iter()
+                .flatten()
+                .map(|(key, row)| crate::ring::Entry { key, row }),
+        )
     }
 
-    /// 0x3ce5cf0. A tree miss can also trigger conversion. A source
-    /// collection's active counter is not used by this operation.
+    /// 0x3ce5cf0 checks length even on misses and leaves active untouched.
     pub fn remove(&mut self, key: u64) -> Option<Position> {
         match self {
             Self::Ring(rows) => rows.remove(key),
             Self::Tree(rows) => {
-                let result = rows.remove(&key);
+                let result = rows.0.remove(key).map(|bytes| decode(&bytes));
                 let len = rows.len();
                 if len < 32 {
-                    let slots = std::mem::take(rows)
-                        .into_iter()
-                        .map(|(key, row)| crate::ring::Entry { key, row })
-                        .collect();
-                    *self = Self::Ring(PositionRing::from_slots(slots, 0, len).unwrap());
+                    *self =
+                        Self::Ring(collect_ring(rows.image(), len).expect("validated source tree"));
                 }
                 result
             }

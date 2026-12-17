@@ -468,3 +468,53 @@ fn request_uses_current_cursor_payload_and_preserves_existing_actions() {
         }
     }
 }
+
+#[test]
+fn proposal_and_vote_share_pending_entry_but_accumulate_distinct_reasons() {
+    use node115_consensus::voting::{
+        ProposalStep,
+        batch_lookup::{BatchMap, BatchStore},
+        request::{
+            VoteRequests,
+            state::{RequestBook, decide},
+        },
+    };
+    let mut state = chain();
+    let mut book = RequestBook::new();
+    let mut actions = Vec::new();
+    let hash = [4; 32];
+    let mut requests = VoteRequests {
+        actions: &mut actions,
+        decide: |key, reason| decide(&mut book, key, reason, (-1, 0, 4), 88, |_| unreachable!()),
+    };
+    requests.submit_proposal(&ProposalStep::<()>::NotScheduled);
+    requests.submit_proposal(&ProposalStep::<()>::RequestAncestor { hash, argument: 5 });
+    let result = state.try_vote_with_requests(
+        &RoundState::new([1; 20], 4),
+        4,
+        &BTreeSet::from([[1; 20]]),
+        &Leader,
+        &BatchStore {
+            prefix: [0; 57],
+            primary: BatchMap::Tree(Default::default()),
+            fallback: BatchMap::Tree(Default::default()),
+        },
+        |_| unreachable!(),
+        requests,
+    );
+    assert_eq!(result, TryVoteOutcome::MissingTxBatch(BATCH));
+    assert_eq!(book.len(), 1);
+    assert_eq!(book[&hash].reasons, BTreeSet::from([3, 5]));
+    assert_eq!(actions.len(), 1);
+    assert_eq!(
+        (actions[0].tag, actions[0].hash, actions[0].word),
+        ((1 << 63) + 7, hash, 88)
+    );
+    assert_eq!(
+        decide(&mut book, hash, 3, (2, 3, 4), 89, |_| unreachable!()),
+        None
+    );
+    assert_eq!(book[&hash].word, 88);
+    assert_eq!(book[&hash].requested_at, (-1, 0, 4));
+    assert_eq!(book[&hash].reasons.len(), 2);
+}

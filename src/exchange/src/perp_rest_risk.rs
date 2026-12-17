@@ -170,14 +170,19 @@ impl Exchange {
         if leverage == 0 {
             return Err(OrderError::InvalidLayout);
         }
-        let account = house
-            .margin
-            .leverage_index
-            .entry(user)
-            .or_insert_with(|| User {
-                assets: Default::default(),
-                aggregate: 0,
-            });
+        // 0x4487834 appends to the same +0xa8 user consulted for limits.
+        // Keep an existing funding snapshot even on an asset miss.
+        let index = if !house.margin.leverage_index.contains_key(&user)
+            && house.funding.leverage_users.contains_key(&user)
+        {
+            &mut house.funding.leverage_users
+        } else {
+            &mut house.margin.leverage_index
+        };
+        let account = index.entry(user).or_insert_with(|| User {
+            assets: Default::default(),
+            aggregate: 0,
+        });
         let row = account.assets.entry(asset.0).or_insert(Row {
             price,
             side_values: [0; 2],

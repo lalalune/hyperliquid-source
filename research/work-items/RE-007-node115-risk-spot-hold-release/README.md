@@ -19,9 +19,24 @@
 
 The build is `cargo rustc --offline --locked --release --bin spot_release
 -- --emit=obj` with `opt-level=3`, `codegen-units=1`,
-`overflow-checks=true` and the default PIE relocation model. The crates.io
-sources must be in the cargo cache (`CARGO_HOME`, default
-`/usr/local/cargo` on the reference box).
+`overflow-checks=true` and the default PIE relocation model.
+
+## RR-03 offline rebuild (#3916)
+
+At 5e5527f8c the locked test failed in a fresh Cargo home while resolving
+indexmap 2.10.0. The workspace now patches crates.io to three
+unmodified package trees in its vendor directory. The archive SHA-256 values
+below match Cargo.lock at d434afef9. Download URLs follow
+`https://static.crates.io/crates/{name}/{name}-{version}.crate`.
+
+    fe4cd85333e22411419a0bcae1297d25e58c9443848b11dc6a86fefe8c78a661  indexmap-2.10.0.crate
+    5971ac85611da7067dbfcabef3c70ebb5606018acd9e2a3903a0da507521e0d5  hashbrown-0.15.4.crate
+    877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f  equivalent-1.0.2.crate
+
+See [offline.log](offline.log) for the failure and clean rebuild on Linux
+x86-64 with rustc 1.95.0. Cargo tests compile the binary with zero unit tests.
+The packet comparator checks the full body and relocation records against
+the existing evidence. No new window or gate is claimed.
 
 ## Observations (binary)
 

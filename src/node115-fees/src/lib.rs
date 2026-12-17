@@ -20,6 +20,7 @@ pub mod spot;
 pub mod spot_books;
 pub mod spot_exclusion;
 pub mod spot_index;
+pub mod spot_levels;
 pub mod spot_members;
 pub mod spot_routes;
 pub mod tiers;

@@ -413,10 +413,15 @@ def make_delta(bodies: bytes, doc: dict) -> dict:
 def run_staged_coverage_check(delta: dict) -> dict:
     reg = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
     reg["evidence_sha256"].update(delta["evidence_sha256"])
-    existing_ids = {w["id"] for w in reg["windows"]}
     new_ids = {w["id"] for w in delta["windows"]}
-    if existing_ids & new_ids:
-        reg["windows"] = [w for w in reg["windows"] if w["id"] not in new_ids]
+    new_spans = [(w.get("target", "node115"), w["start"], w["end"]) for w in delta["windows"]]
+    def _overlaps_new(w: dict) -> bool:
+        if w["id"] in new_ids:
+            return True
+        wt = w.get("target", "node115")
+        ws, we = w["start"], w["end"]
+        return any(wt == nt and ws < ne and ns < we for nt, ns, ne in new_spans)
+    reg["windows"] = [w for w in reg["windows"] if not _overlaps_new(w)]
     reg["windows"].extend(delta["windows"])
     components = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
     stage_root = REPO_ROOT / "work/i3910"

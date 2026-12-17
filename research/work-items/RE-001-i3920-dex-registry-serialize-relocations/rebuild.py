@@ -587,7 +587,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "issue": 3920,
         "component": "dex-registry",
         "target": {"path": TARGET_REL, "size": TARGET_SIZE, "sha256": TARGET_SHA256},
-        "environment": {"python": platform.python_version(), "capstone": getattr(capstone, "__version__", "unknown")},
+        "environment": {"capstone": getattr(capstone, "__version__", "unknown")},
         "eligible_censuses": sorted(ELIGIBLE_CENSUSES),
         "totals": {
             "eligible_windows": len(raw_ser_windows),

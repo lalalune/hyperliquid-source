@@ -483,8 +483,27 @@ impl<'a> Transfer<'a> {
         self,
         map: &BTreeMap<[u8; 20], Value>,
         [allow_negative, bypass_share]: [bool; 2],
-        mut lookup: impl FnMut([u8; 20]) -> Result<i64, E>,
+        lookup: impl FnMut([u8; 20]) -> Result<i64, E>,
         available: impl FnOnce([u8; 20]) -> u64,
+        report: impl FnMut(AdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<E>> {
+        self.try_admit(
+            map,
+            [allow_negative, bypass_share],
+            lookup,
+            |key| Ok(available(key)),
+            report,
+        )
+    }
+
+    /// A source conversion can stop after the share gate but before the
+    /// requested amount is checked for negativity at 0x44aec06.
+    pub fn try_admit<E>(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        [allow_negative, bypass_share]: [bool; 2],
+        mut lookup: impl FnMut([u8; 20]) -> Result<i64, E>,
+        available: impl FnOnce([u8; 20]) -> Result<u64, E>,
         mut report: impl FnMut(AdmissionEvent),
     ) -> Result<Admitted<'a>, AdmissionStop<E>> {
         use AdmissionStop::*;
@@ -529,7 +548,7 @@ impl<'a> Transfer<'a> {
                 return Err(Rejected(2));
             }
         }
-        let capacity = available(self.source);
+        let capacity = available(self.source).map_err(Lookup)?;
         let requested = u64::try_from(self.delta).map_err(|_| NegativeAmountPanic)?;
         if capacity < requested {
             report(AdmissionEvent::Log(0x34));
@@ -734,5 +753,53 @@ impl BaseLedger {
         Ok(inputs
             .third
             .finish(&key, total, held, |e| report(IndexedOverflow::Amount(e))))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CapacityStop {
+    Position(amount::BaseStop),
+    RequirementOutOfRange,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CapacityOverflow {
+    Position(amount::BaseOverflow),
+    Difference,
+}
+
+impl BaseLedger {
+    /// 0x446bdd0. The reserve is the separate owner+0xa8 lookup, not
+    /// the held balance used by amount(). A true 0x421a520 predicate
+    /// skips this lookup. Missing rows contribute zero without insertion.
+    pub fn capacity(
+        &self,
+        source: [u8; 20],
+        parameters: &[[u64; 12]],
+        cap: u8,
+        exempt: impl FnOnce([u8; 20]) -> bool,
+        reserve: impl FnOnce([u8; 20]) -> Option<u64>,
+        mut report: impl FnMut(CapacityOverflow),
+    ) -> Result<u64, CapacityStop> {
+        let difference = match self.rows.get(&source) {
+            None => 0,
+            Some(row) => {
+                let sums = row
+                    .source_rows(parameters, cap, |e| report(CapacityOverflow::Position(e)))
+                    .map_err(CapacityStop::Position)?;
+                let requirement =
+                    i64::try_from(sums.reserve).map_err(|_| CapacityStop::RequirementOutOfRange)?;
+                sums.total.checked_sub(requirement).unwrap_or_else(|| {
+                    report(CapacityOverflow::Difference);
+                    i64::MIN
+                })
+            }
+        };
+        let withheld = if exempt(source) {
+            0
+        } else {
+            reserve(source).unwrap_or(0)
+        };
+        Ok((difference.max(0) as u64).saturating_sub(withheld))
     }
 }

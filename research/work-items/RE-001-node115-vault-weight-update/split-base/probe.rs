@@ -134,6 +134,7 @@ fn main() {
                     SplitOverflow::Row(Movement::Credit(k, _)) => format!("C{}", k[0]),
                     SplitOverflow::Row(Movement::Debit(k, _)) => format!("D{}", k[0]),
                     SplitOverflow::Counter(site) => format!("{site:?}"),
+                    SplitOverflow::Arithmetic(site) => panic!("unexpected {site:?}"),
                 })
             },
         };

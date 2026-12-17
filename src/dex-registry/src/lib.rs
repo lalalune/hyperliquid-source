@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod registry;
+pub mod scan;
 pub mod schema;
 pub mod sub_deployers;
 

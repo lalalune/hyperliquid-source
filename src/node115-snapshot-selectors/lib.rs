@@ -323,3 +323,151 @@ pub fn advance_selector(
     }
     SelectorOutcome::ConsumersCalled
 }
+
+/// Opaque three-word records, in little-endian stack order.
+pub type SnapshotRecord = [u64; 3];
+
+/// Initialized prefix at worker stack +0x200. The short form leaves
+/// sixteen trailing bytes unspecified.
+#[derive(Debug, PartialEq, Eq)]
+pub enum JoinInput {
+    Short {
+        marker: u64,
+        records: [SnapshotRecord; 2],
+    },
+    Full([SnapshotRecord; 3]),
+}
+
+pub trait JoinEffects: SelectorEffects {
+    /// Take the results saved by the preceding two consume calls.
+    fn consumer_results(&mut self) -> (SnapshotRecord, [SnapshotRecord; 3]);
+    fn transform(
+        &mut self,
+        va: u64,
+        input: SnapshotRecord,
+        flag: u8,
+        callback: u64,
+    ) -> SnapshotRecord;
+    /// Update the worker accumulator and save the helper result for cleanup.
+    /// Return its first word.
+    fn insert(&mut self, va: u64, first: SnapshotRecord, input: JoinInput) -> u64;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct JoinedSelector {
+    pub result_word: u64,
+    pub retained: Option<SnapshotRecord>,
+    pub worker: OuterPath,
+}
+
+/// Normal returns only. Earlier stops preserve advance_selector's outcome.
+pub fn join_selector(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+    effects: &mut impl JoinEffects,
+) -> Result<JoinedSelector, SelectorOutcome> {
+    let outcome = advance_selector(which, input, raw_mode, context_word, effects);
+    if outcome != SelectorOutcome::ConsumersCalled {
+        return Err(outcome);
+    }
+    let route = dispatch(which, input, raw_mode, context_word);
+    let worker = route.worker.unwrap();
+    let (transform, insert) = match route.outer.path {
+        OuterPath::Worker0 | OuterPath::Worker3 => (0x22b6070, 0x2dc2a60),
+        OuterPath::Worker1 | OuterPath::Worker2 => (0x22b6220, 0x2dc31b0),
+        OuterPath::Special => unreachable!(),
+    };
+    let (first, [a, b, c]) = effects.consumer_results();
+    let mut convert =
+        |record| effects.transform(transform, record, worker.flags[0], worker.callback_va);
+    let records = [convert(a), convert(b)];
+    let (payload, retained) = if worker.flags[1] == 0 {
+        (
+            JoinInput::Short {
+                marker: ALL,
+                records,
+            },
+            Some(c),
+        )
+    } else {
+        (JoinInput::Full([records[0], records[1], convert(c)]), None)
+    };
+    Ok(JoinedSelector {
+        result_word: effects.insert(insert, first, payload),
+        retained,
+        worker: route.outer.path,
+    })
+}
+
+/// The accumulator lives in the effect implementation. These arguments
+/// distinguish its two output envelopes and preserve wrapper RDX and RCX.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotOutput {
+    pub callee_va: u64,
+    pub descriptor_va: u64,
+    pub arguments: [u64; 2],
+    pub context: Option<u64>,
+}
+
+pub trait OutputEffects: JoinEffects {
+    fn discard_insert_result(&mut self, va: u64);
+    fn discard_field(&mut self, va: u64, address: u64);
+    fn release_pair(&mut self, bytes: u64, extra: u64);
+    fn output(&mut self, call: SnapshotOutput) -> u64;
+    /// Model the first indirect slot on a non-null output, without dereferencing it.
+    fn invoke_first_slot(&mut self, handle: u64);
+}
+
+/// Run one explicit selection up to accumulator cleanup. As in the worker,
+/// the retained record must describe a valid, bounded collection. Addresses
+/// are opaque tokens. Arithmetic follows the worker's 64-bit instructions.
+pub fn output_selector(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+    arguments: [u64; 2],
+    effects: &mut impl OutputEffects,
+) -> Result<(), SelectorOutcome> {
+    let joined = join_selector(which, input, raw_mode, context_word, effects)?;
+    let (discard, plain, contextual) = match joined.worker {
+        OuterPath::Worker0 | OuterPath::Worker3 => (0x22f9a90, 0x26a5100, 0x26a5f70),
+        OuterPath::Worker1 | OuterPath::Worker2 => (0x22fa360, 0x26a6650, 0x26a5890),
+        OuterPath::Special => unreachable!(),
+    };
+    if joined.result_word != SPECIAL {
+        effects.discard_insert_result(discard);
+    }
+    if let Some([capacity, base, len]) = joined.retained {
+        let mut field = base.wrapping_add(24);
+        for _ in 0..len {
+            effects.discard_field(0x230af10, field);
+            field = field.wrapping_add(200);
+        }
+        if capacity != 0 {
+            effects.release([base, capacity.wrapping_mul(200), 0]);
+        }
+    }
+    effects.release_pair(16, 0);
+    let context = dispatch(which, input, raw_mode, context_word)
+        .worker
+        .unwrap()
+        .mode_context;
+    let (callee_va, descriptor_va) = if context.is_some() {
+        (contextual, 0x642cd30)
+    } else {
+        (plain, 0x642cd18)
+    };
+    let handle = effects.output(SnapshotOutput {
+        callee_va,
+        descriptor_va,
+        arguments,
+        context,
+    });
+    if handle != 0 {
+        effects.invoke_first_slot(handle);
+    }
+    Ok(())
+}

@@ -65,6 +65,23 @@ fn seeded_info_server() -> InfoApiServer {
 }
 
 #[test]
+fn max_market_order_ntls_preserves_pair_order_and_amount_strings() {
+    let mut srv = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));
+    let request = br#"{"type":"maxMarketOrderNtls"}"#;
+    let expected = r#"[[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]]"#;
+    for height in [0, u64::MAX] {
+        srv.snapshot.height = height;
+        let response = srv.handle_post(peer, request, 0.0);
+        assert_eq!(response.status, 200);
+        assert_eq!(response.body, expected);
+        assert_eq!(srv.active_snapshot_readers(), 0);
+    }
+    let unknown = br#"{"type":"maxMarketOrderNtlS"}"#;
+    assert_eq!(srv.handle_post(peer, unknown, 0.0).status, 422);
+}
+
+#[test]
 fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
     let mut srv = seeded_info_server();
     let loopback = IpAddr::V4(Ipv4Addr::LOCALHOST);

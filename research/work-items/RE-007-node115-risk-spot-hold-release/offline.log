@@ -1,0 +1,32 @@
+RE-007 #3916 RR-03 Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Base 5e5527f8c, empty CARGO_HOME
+cargo test --manifest-path src/node115-risk-spot-hold-release/Cargo.toml --offline --locked
+error: no matching package named `indexmap` found
+location searched: crates.io index
+required by package `node115-risk-spot-hold-release v0.0.0 (work/src/node115-risk-spot-hold-release)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+exit 101
+With local patches, empty CARGO_HOME
+cargo test --manifest-path src/node115-risk-spot-hold-release/Cargo.toml --offline --locked
+   Compiling hashbrown v0.15.4 (src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4)
+   Compiling equivalent v1.0.2 (src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2)
+   Compiling node115-risk-spot-hold-release-ext v0.0.0 (src/node115-risk-spot-hold-release/ext)
+   Compiling indexmap v2.10.0 (src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling node115-risk-spot-hold-release v0.0.0 (src/node115-risk-spot-hold-release)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.80s
+     Running unittests src/main.rs (work/rr03-target/debug/deps/spot_release-f3c2378e2a890034)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-007-node115-risk-spot-hold-release/verify.py --rebuild
+RE-007-node115-risk-spot-hold-release: 1/1 complete FDEs relocation-qualified (0 raw-equal), 317 target bytes, 286 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical

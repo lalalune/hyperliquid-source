@@ -263,3 +263,46 @@ fn ethereum_reverts_use_bounded_abi_words_and_utf8_fallback() {
     }
     assert_eq!(count, 36);
 }
+
+#[test]
+fn typed_display_argument_sources_follow_the_native_writer() {
+    use ArgumentSource::*;
+
+    let mut expected = include_str!(
+        "../../../research/work-items/action-wire-error-display-115/template-args.tsv"
+    )
+    .lines()
+    .skip(1);
+    let mut counts = [0; 4];
+    for tag in 0..ACTION_SUCCESS_TAG {
+        for (index, arg) in arguments(tag).unwrap().iter().enumerate() {
+            let fields: Vec<_> = expected.next().unwrap().split('\t').collect();
+            assert_eq!(fields[0], tag.to_string());
+            assert_eq!(fields[1], index.to_string());
+            assert_eq!(fields[2], format!("{:#x}", arg.formatter_va));
+            let (kind, source) = match arg.source {
+                PayloadRef(at) => (0, ("sp", at.to_string())),
+                PayloadWord(at) => (1, ("sc", at.to_string())),
+                Immediate(bits) => (2, ("si", format!("{bits:#x}"))),
+                StaticWord(bits) => {
+                    let address = match bits {
+                        0x4059000000000000 => 4560024, // 100.0
+                        0x4014000000000000 => 4559824, // 5.0
+                        0x4024000000000000 => 4559848, // 10.0
+                        3 => 4561192,
+                        10 => 4560832,
+                        50 => 4561960,
+                        1000 => 4561920,
+                        _ => panic!("unexpected static word {bits:#x}"),
+                    };
+                    (3, ("va", address.to_string()))
+                }
+            };
+            assert_eq!(fields[3], source.0);
+            assert_eq!(fields[4], source.1);
+            counts[kind] += 1;
+        }
+    }
+    assert!(expected.next().is_none());
+    assert_eq!(counts, [79, 5, 4, 9]);
+}
