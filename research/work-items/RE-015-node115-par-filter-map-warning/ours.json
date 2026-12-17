@@ -2,7 +2,7 @@
  "fn": {
   "symbol": "_ZN3pfm24check_par_filter_map_res17h5c6b45e51a079b89E",
   "size": 383,
-  "sha256": "a6574a87746d4fb783bb8b8f0eca5dfe9cdb29af07d1899cb75e5355d7303b46",
+  "sha256": "0cf9c453cdbfa1acb387d90ab97d5548e8ec2053ae8d80cd287751d988f3e786",
   "relocations": [
    {
     "offset": 33,
@@ -23,7 +23,7 @@
     "width": 4,
     "kind": 2,
     "addend": -4,
-    "symbol": "_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E"
+    "symbol": "_ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E"
    },
    {
     "offset": 130,
@@ -58,7 +58,7 @@
     "width": 4,
     "kind": 2,
     "addend": -4,
-    "symbol": "_ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511"
+    "symbol": "_ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.5414108165290600171"
    },
    {
     "offset": 272,
@@ -118,8 +118,174 @@
    }
   ],
   "data": {
-   "33": "6c61726765207061725f66696c7465725f6d617020726573000000d562020062650200506602007c650200506602006f65020050660200506602005066020050",
+   "33": "6c61726765207061725f66696c7465725f6d617020726573000000816302000e660200fc66020028660200fc6602001b660200fc660200fc660200fc660200fc",
    "130": "c00e204040205b7265735f6c656e3a20c00f5d2040205b6f7269675f6c656e3a20c0015d002f727573742f646570732f72757374632d64656d616e676c652d30"
+  }
+ },
+ "callees": {
+  "_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE": {
+   "size": 120,
+   "code": "4883ec28488974240848c74424101027000048897c2418488b0572ef08004889442420488d35fe830800488d151788fdff488d7c2408488d4c2418ff15dfed080089c1b00184c9752a48837c241000740731c04883c428c3488b442408488b38488b4008488d3545ccfdffba05000000ff50184883c428c3",
+   "relocations": [
+    {
+     "offset": 26,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXs8_NtCsgEmfK2I1SDS_4core3fmtNtB5_9ArgumentsNtB5_7Display3fmt"
+    },
+    {
+     "offset": 38,
+     "width": 4,
+     "kind": 2,
+     "addend": 4916,
+     "symbol": ""
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.e14efc795ae42015465fd1a4ffaf8d8c.1"
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 2,
+     "addend": 21596,
+     "symbol": ""
+    }
+   ],
+   "data": {
+    "45": "c0000160c00660206f722060c00160002f72757374632f353938303736313665316661323534303732346266626163313464373937366437653461333836302f",
+    "103": "5b2e2e2e5d6c61726765207061725f66696c7465725f6d617020726573000000816302000e660200fc66020028660200fc6602001b660200fc660200fc660200"
+   }
+  },
+  "_ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E": {
+   "size": 120,
+   "code": "4883ec28488974240848c74424101027000048897c2418488d05420300004889442420488d357e840800488d159788fdff488d7c2408488d4c2418ff155fee080089c1b00184c9752a48837c241000740731c04883c428c3488b442408488b38488b4008488d35c5ccfdffba05000000ff50184883c428c3",
+   "relocations": [
+    {
+     "offset": 26,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE"
+    },
+    {
+     "offset": 38,
+     "width": 4,
+     "kind": 2,
+     "addend": 4916,
+     "symbol": ""
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.e14efc795ae42015465fd1a4ffaf8d8c.1"
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 2,
+     "addend": 21596,
+     "symbol": ""
+    }
+   ],
+   "data": {
+    "45": "c0000160c00660206f722060c00160002f72757374632f353938303736313665316661323534303732346266626163313464373937366437653461333836302f",
+    "103": "5b2e2e2e5d6c61726765207061725f66696c7465725f6d617020726573000000816302000e660200fc66020028660200fc6602001b660200fc660200fc660200"
+   }
+  },
+  "_RNvXs8_NtCsgEmfK2I1SDS_4core3fmtNtB5_9ArgumentsNtB5_7Display3fmt": {
+   "size": 23,
+   "code": "488b06488b7608488b17488b4f084889c7ff25d99e0900",
+   "relocations": [
+    {
+     "offset": 19,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+    }
+   ],
+   "data": {}
+  },
+  "_RNvNtCsgEmfK2I1SDS_4core3fmt5write": {
+   "size": 448,
+   "code": "554889e54157415641554154534883ec384889cb4989d54989fef6c3010f8568010000410fb6450084c00f847b010000488975b0488b4e1848894da848c745d000000000eb1a662e0f1f840000000000410fb604244d89e584c00f844b0100004d8d6501440fb6f884c078244c89f74c89e64c89faff55a884c00f852f0100004d01fcebcb66662e0f1f8400000000003c8074214181ffc0000000753f4c8b7dd04c89f848c1e00448c745c820000060e99d000000450fb77d01498d75034c89f74c89faff55a884c00f85e00000004f8d242f4983c403e974ffffffb920000060a801740b418b4d014983c5054d89eca802751931d24c8b7dd0a8047420410fb734244983c402a8087519eb20410fb714244983c4024c8b7dd0a80475e031f6a8087409450fb73c244983c402a8107549a820740b0fb7c6c1e0040fb77403084c89f848c1e004894dc8668955cc668975ce4c8975b8488b4db048894dc0488b3c03488d75b8ff54030884c0754149ffc74c897dd0e9d6feffff0fb7d2c1e2040fb7541308a82075acebb548d1eb488b46184c89f74c89ee4889da4883c4385b415c415d415e415f5dffe031c0eb02b0014883c4385b415c415d415e415f5dc3",
+   "relocations": [],
+   "data": {}
+  },
+  "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE": {
+   "size": 421,
+   "code": "534883ec20488b078b4e10f7c1000000020f8502010000f7c1000000040f85290100004c8b00b814000000488d3d6cacfdff4c89c24981f8e8030000726549b94b598638d6c56d344c89c10f1f4400004989c24889c849f7e148c1ea0b69c2102700004189cb4129c34169c37b140000c1e8136bd8644129db450fb7db0fb70447660f6ec066420fc4045f0166420f7e441408498d42fc4881f97f9698004889d177ad4883fa09762b89d1c1e9020fb7c969c97b140000c1e911446bc9644429ca0fb7d20fb71457668954040a4883c0fe4889ca4d85c074054885d2740f83e20f0fb64c5701884c040b48ffc841b9140000004929c14c8d04044983c00cba010000004889f7be0100000031c9ff150deb08004883c4205bc3488b004531c9488d0d2aa5fdff662e0f1f84000000000089c283e20f48c1e8040fb6140a4288540c1b49ffc94885c075e6eb2e488b004531c9488d0dc7a2fdff0f1f800000000089c283e20f48c1e8040fb6140a4288540c1b49ffc94885c075e64e8d040c4983c01c49f7d9488d151abcfdffb9020000004889f7be01000000ff1581ea08004883c4205bc3",
+   "relocations": [
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.147.llvm.5844774155465566772"
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral"
+    },
+    {
+     "offset": 290,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.1.llvm.5844774155465566772"
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.346.llvm.5844774155465566772"
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.334.llvm.5844774155465566772"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral"
+    }
+   ],
+   "data": {
+    "46": "30303031303230333034303530363037303830393130313131323133313431353136313731383139323032313232323332343235323632373238323933303331",
+    "290": "3031323334353637383961626364656601000000000000000100000000000000ff3f3f3f0000000000000000000000006361706163697479206f766572666c6f",
+    "341": "303132333435363738394142434445461e031e031e031e031e031e031e031e030101010101010101010101010101010100003043000030450000000000000000",
+    "392": "307866616c736552656643656c6c20616c726561647920626f72726f776564020202020202020202020200000000000000000000000000000000000000000000"
+   }
   }
  }
 }

@@ -1,13 +1,15 @@
-# RE-009 · abci: third Exchange-writer copies of field serializers (27 windows, 3,769 B)
+# RE-009 · abci: third Exchange-writer copies of field serializers (29 windows, 4,419 B)
 
-Status: **matches** at relocation qualification for 27 copies (3,769 B), each by reusing the committed build body of an
-already registered abci twin. 45 other same-shape copies in the same tree are **not registered** (reasons listed in
+Status: **matches** at relocation qualification for 29 copies (4,419 B), each by reusing the committed build body of an
+already registered abci twin. 69 other same-shape copies in the same trees are **not registered** (reasons listed in
 compiled.json rejected and in offline.log). Raw log: [offline.log](offline.log).
 
 ## Observations (node 115)
 
-- The unregistered 7,009 B Exchange writer copy 0x3c13960 is called only from abci window 0x422ed40. Its two-level direct
-  callee tree has 272 functions; per-CGU copies of rmp_serde serialize_field helpers are among them.
+- The unregistered 7,009 B Exchange writer copy 0x3c13960 is called only from abci window 0x422ed40. The two-level direct
+  callee trees of 0x3c13960 and of the abci writers 0x422ed40, 0x5480950 and 0x5481900 have 473 functions; per-CGU
+  copies of rmp_serde serialize_field helpers are among them. 27 registered copies sit under 0x3c13960 or 0x422ed40;
+  0x56761a0 (user_to_display_name) sits under 0x5480950/0x5481900.
 - For every registered copy (record.py checks, all required):
   - same FDE size and instruction shape as the twin (branch/call targets and rip displacements masked);
   - same key bytes (first rip-relative lea, length from mov edx imm); the key is the only rip-relative data reference
@@ -20,7 +22,7 @@ compiled.json rejected and in offline.log). Raw log: [offline.log](offline.log).
   - the twin build source body is relocation-qualified against the copy under that build relocation list. Since
     2f18821a6e many twin windows point at relocations-wave2 placed.bin bodies (policy hold); record.py walks the
     prior_candidate chain to the first non-placed build source and never uses a placed.bin body;
-  - every direct caller path (e8/e9, up to four levels) ends in an abci window, through 0x3c13960 (caller_chain).
+  - every direct caller path (e8/e9, up to four levels) ends in an abci window, (caller_chain).
 
 ## Source
 
@@ -33,7 +35,7 @@ serializers, wave3 struct and prim serializers, wave8 rmp-serde serializers), pr
   other registered L1Map twin value callees that also pass tier 2: the 1,131 B callees of validator_to_staged_rewards
   (0x4142870) and user_to_evm_to_l1_wei_remaining (0x418bc00) each also pass against the other twin callee, so for those
   two the callee binding does not separate the two row types; the key bytes and the caller chain still bind the field.
-- 4 of the 27 copies use tier 2 (keys token_to_first_time_enabled_as_quote, validator_to_staged_rewards,
+- 4 of the 29 copies use tier 2 (keys token_to_first_time_enabled_as_quote, validator_to_staged_rewards,
   user_to_evm_to_l1_wei_remaining, token_fees_collected).
 - Most other copies have a same-key twin whose value callee (often a collect_seq or struct writer copy in another CGU) is not
   shape-equal, so the callee identity is not proven by this check; they may still be the same source.

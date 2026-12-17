@@ -9,4 +9,8 @@ mod layouts;
 operations! {
     sv40: Three => (Vec<String>, [u64; 40]);
     sm40: Three => (L1Map<u64, u64>, [u64; 40]);
+    b16v0: Bytes<16> => (Vec<String>, [u64; 0]);
+    b16m0: Bytes<16> => (L1Map<u64, u64>, [u64; 0]);
+    b16v1: Bytes<16> => (Vec<String>, [u64; 1]);
+    b16m1: Bytes<16> => (L1Map<u64, u64>, [u64; 1]);
 }

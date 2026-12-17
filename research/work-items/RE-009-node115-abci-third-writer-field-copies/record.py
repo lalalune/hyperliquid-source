@@ -1,7 +1,7 @@
 """Static RE-009 census of the third Exchange-writer copies of abci field serializers (node #115).
 
-The unregistered 7,009 B Exchange writer copy 0x3c13960 is called only from abci window 0x422ed40. Its two-level direct
-callee tree holds per-CGU copies of rmp_serde serialize_field helpers whose earlier copies are registered abci windows,
+The unregistered 7,009 B Exchange writer copy 0x3c13960 is called only from abci window 0x422ed40. The two-level direct
+callee trees of 0x3c13960 and of the abci writers 0x422ed40, 0x5480950 and 0x5481900 hold per-CGU copies of rmp_serde serialize_field helpers whose earlier copies are registered abci windows,
 each matched by a committed clean-room build. A copy here reuses its twin window source bytes only when all of these hold:
 the FDE body has the twin size and instruction shape (branch/call targets and rip displacements masked); the key literal
 (first rip-relative lea, length from mov edx imm) has the same bytes; every call destination is either a known CGU copy of
@@ -37,6 +37,7 @@ _pspec.loader.exec_module(_ptc)
 abci_chain = _ptc.abci_chain
 
 WRITER = 0x3C13960
+ROOTS = (0x3C13960, 0x422ED40, 0x5480950, 0x5481900)
 WRITE_STR = (0x57CF860, 0x25E8750, 0x41C6110)
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 OWN_PREFIX = "node115-fp-abci-third-writer-copy-"
@@ -119,7 +120,7 @@ def audit(write):
         i = bisect.bisect_right(starts, a) - 1
         return windows[i] if i >= 0 and windows[i]["start"] <= a < windows[i]["end"] else None
 
-    seen, frontier = set(), [WRITER]
+    seen, frontier = set(), list(ROOTS)
     for _ in range(2):
         nxt = []
         for f in frontier:
@@ -134,7 +135,7 @@ def audit(write):
             twins_by_size.setdefault(w["end"] - w["start"], []).append(w)
     twin_values = dict((w["id"], [x for x in info(target, w["start"])[1] if x not in WRITE_STR and x in target.fdes])
                        for ws in twins_by_size.values() for w in ws if w["end"] - w["start"] in (280, 286, 289, 295, 298))
-    print("writer", hex(WRITER), len(target.body(WRITER)), "B, two-level callee tree", len(seen), "functions")
+    print("roots", [(hex(r), len(target.body(r))) for r in ROOTS], "two-level callee tree", len(seen), "functions")
     records, rejected = [], []
     for c in sorted(seen):
         if own(c):
@@ -213,7 +214,7 @@ def audit(write):
     for r in rejected:
         print("not registered", r)
     print("registered", len(records), "copies", sum(r["end"] - r["start"] for r in records), "B; rejected", len(rejected))
-    data = (json.dumps(dict(target_sha256=sha(target.data), writer=hex(WRITER), records=records, rejected=rejected),
+    data = (json.dumps(dict(target_sha256=sha(target.data), writer=hex(WRITER), roots=[hex(r) for r in ROOTS], records=records, rejected=rejected),
                        indent=1) + "\n").encode()
     path = HERE / "compiled.json"
     if write:

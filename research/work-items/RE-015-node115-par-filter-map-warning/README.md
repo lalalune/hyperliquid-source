@@ -1,10 +1,10 @@
-# RE-015: node #115 large par_filter_map result warning 0x46dc2d0 (relocation-qualified rebuild)
+# RE-015: node #115 large par_filter_map result warning 0x46dc2d0 and its usize field formatter 0x41ca780 (relocation-qualified rebuild)
 
 - Issue: #3909 (RE-015 constants lane; STATIC_CONFIG consumer from the lane census). Component allocation: `foundation`
   (inferred: a parallel-collection helper diagnostic; no direct `call rel32` caller was found, so the owning crate is
   not observed). It is not credited to constants.
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Scope: one complete `.eh_frame` FDE, `[0x46dc2d0, 0x46dc44f)`, 383 B. Static analysis only; the node was never executed.
+- Scope: two complete `.eh_frame` FDEs, `[0x46dc2d0, 0x46dc44f)` (383 B) and `[0x41ca780, 0x41ca7f8)` (120 B). Static analysis only; the node was never executed.
 
 # Result
 
@@ -15,15 +15,22 @@ fields** (`byte_progress.compare` reports `relocation_qualified`). No other FDE 
 (no twins). [records.json](records.json) lists every external operand and how it was checked:
 
 - `.rodata` literal `large par_filter_map res` and the 37-byte rustc 1.95 format template
-  (`{} @@ [res_len: {}] @ [orig_len: {}]`) are byte-equal to the harness;
+  (`{} @@ [res_len: {:?}] @ [orig_len: {:?}]`; the trait is not encoded in the template) are byte-equal to the harness;
 - STATIC_CONFIG cell `0x64f06c0`, force vtable `0x6411220` (listed in RE-015 static-config-force-instances) and force
   Location (std `once.rs:219:20`), each used twice;
 - `.bss` byte `0x64ffe80`, bound to the harness crate-private `AtomicBool` symbol;
 - `alloc::fmt::format_inner`, `Once::call` and `sdallocx` are registered windows; `_Unwind_Resume` is the PLT import;
-- the two argument formatters: `0x41ca900` (registered, abci window) and `0x41ca780` (not registered).
-  [formatters.py](formatters.py) shows that the harness `LimitedDisplay<fmt::Arguments>` and `LimitedDisplay<&usize>`
-  monomorphs are each masked-equal (5 operand fields) to exactly one of them. This is an observation only;
-  `0x41ca780` is not credited here.
+- the two argument formatters (callee chain checked by `verify.py`, not hidden by the relocation mask):
+  `0x41ca900` (registered, abci window) is masked-equal to the harness `<LimitedDisplay<fmt::Arguments> as Display>::fmt`;
+  `0x41ca780` is masked-equal to the harness `<LimitedDisplay<&usize> as Debug>::fmt`, and its inner callee
+  `0x46dcde0` (registered rust-core window) is masked-equal to the harness `<&usize as Debug>::fmt` (421 B).
+  [formatters.py](formatters.py) repeats the formatter comparison for both monomorphs.
+
+`0x41ca780` itself is credited from the same link: `formatter.bin` (the harness Debug monomorph, 120 B) is **102/120
+bytes raw-equal, every other byte inside its 5 relocation fields**. Its inner format template (`c000`) and the `[...]`
+suffix literal are equal to the harness; its writer vtable `0x6482698` binds `write_str`/`write_char`/`write_fmt` to
+three registered windows (recorded in `records.json`). 86 other 120-byte FDEs are masked-equal to it but call other
+inner formatters; they are listed as siblings and are not credited.
 
 Reconstructed shape (function, crate, predicate and flag names are labels chosen here):
 
@@ -36,8 +43,9 @@ pub fn should_log() -> bool {
 }
 pub fn check_par_filter_map_res(res_len: usize, orig_len: usize) {
     if res_len > 20_000 {
-        let msg = format!("{} @@ [res_len: {}] @ [orig_len: {}]",
+        let msg = format!("{} @@ [res_len: {:?}] @ [orig_len: {:?}]",
             LimitedDisplay(format_args!("large par_filter_map res")), LimitedDisplay(&res_len), LimitedDisplay(&orig_len));
+        // the lengths use the LimitedDisplay Debug impl (0x41ca780, inner 0x46dcde0)
         if should_log() {}
         drop(msg);
     }
@@ -61,8 +69,12 @@ pub fn check_par_filter_map_res(res_len: usize, orig_len: usize) {
   `aws_name` once gives a single force path (322 B, 43/89). `codegen-units = 16` gives the same instructions.
   [variants.py](variants.py) rebuilds these negative results; [offline.log](offline.log) records them.
 - The source probably used a logging macro whose output is compiled out; its exact spelling and names are not observed.
-- This packet credits one newly registered window: `node115-foundation-par-filter-map-warning-46dc2d0` in
-  `research/byte-windows/fp-foundation.json`.
+- This packet credits two windows in `research/byte-windows/fp-foundation.json`:
+  `node115-foundation-par-filter-map-warning-46dc2d0` (first landed in d1ce1d9dd9) and the newly registered
+  `node115-foundation-limited-display-debug-usize-41ca780`.
+- Correction to d1ce1d9dd9: that version formatted the lengths with `{}` (Display, inner `<&usize as Display>::fmt`).
+  The 0x46dc2d0 body was still masked-equal, but its `+103` callee was a different function from the node one.
+  The `{:?}` spelling makes the whole callee chain equal, and `verify.py` now checks it.
 
 # Replay
 
