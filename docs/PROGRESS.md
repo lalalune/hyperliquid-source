@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,139,410 | 2,767 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 393,060 | 478 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 220,466 | 408 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 239,560 | 532 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 253,263 | 553 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 203,437 | 631 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 208,024 | 429 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 152,142 | 232 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 52,356,780/83,719,936 bytes (62.53801%). Raw-equal positions: 50,524,581/83,719,936 (60.34952%). Whole ELF reproduced: no.
+Compared .text: 52,370,483/83,719,936 bytes (62.55438%). Raw-equal positions: 50,537,469/83,719,936 (60.36492%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 108,142 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 108,163 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -15654,6 +15654,27 @@ Of 135,313 node #115 unwind-index entries, 108,142 start at the address of a com
 | [m_5171440::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_str)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x5171440..0x5171537` | first-party rebuild | 239/247 (96.76%) |
 | [m_5171cc0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_str)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x5171cc0..0x5171dd6` | first-party rebuild | 270/278 (97.12%) |
 | [book_58ec480::set_field (RE-006 order-book reconstruction; lead Book_set_order_field_e8)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x58ec480..0x58ec4ed` | first-party rebuild | 99/109 (90.83%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 1 (0x24043a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x24043a0..0x2404640` | first-party rebuild | 634/672 (94.35%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 2 (0x2404640)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2404640..0x24048e0` | first-party rebuild | 634/672 (94.35%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 3 (0x4218340)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x4218340..0x42185e0` | first-party rebuild | 639/672 (95.09%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 4 (0x42185e0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x42185e0..0x4218880` | first-party rebuild | 639/672 (95.09%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 5 (0x591d300)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d300..0x591d5a0` | first-party rebuild | 639/672 (95.09%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 6 (0x591d5a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d5a0..0x591d840` | first-party rebuild | 639/672 (95.09%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 1 (0x24040a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x24040a0..0x240421f` | first-party rebuild | 346/383 (90.34%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 2 (0x2404220)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2404220..0x240439f` | first-party rebuild | 346/383 (90.34%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 3 (0x42181c0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x42181c0..0x421833f` | first-party rebuild | 339/383 (88.51%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 4 (0x4218ab0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x4218ab0..0x4218c2f` | first-party rebuild | 339/383 (88.51%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 5 (0x591d180)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d180..0x591d2ff` | first-party rebuild | 339/383 (88.51%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 6 (0x591d840)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d840..0x591d9bf` | first-party rebuild | 339/383 (88.51%) |
+| [l1/book DbOrderWithPriority::serialize owned Vec<u8> rmp_serde (0x23f7170)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x23f7170..0x23f73c2` | first-party rebuild | 564/594 (94.95%) |
+| [l1/book DbOrderWithPriority::serialize borrowed &mut Vec<u8> rmp_serde (0x23f73d0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x23f73d0..0x23f75bd` | first-party rebuild | 459/493 (93.10%) |
+| [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde local-map copy (0x2d296a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2d296a0..0x2d29ad2` | first-party rebuild | 1,026/1,074 (95.53%) |
+| [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 1 (0x38c8100)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x38c8100..0x38c8532` | first-party rebuild | 1,036/1,074 (96.46%) |
+| [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 2 (0x5a0c6a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x5a0c6a0..0x5a0cad2` | first-party rebuild | 1,026/1,074 (95.53%) |
+| [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde local-map copy (0x2d28e70)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2d28e70..0x2d2916e` | first-party rebuild | 722/766 (94.26%) |
+| [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 1 (0x38c7bd0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x38c7bd0..0x38c7ece` | first-party rebuild | 731/766 (95.43%) |
+| [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 2 (0x38c8540)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x38c8540..0x38c883e` | first-party rebuild | 730/766 (95.30%) |
+| [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 3 (0x5a0d240)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x5a0d240..0x5a0d53e` | first-party rebuild | 722/766 (94.26%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
