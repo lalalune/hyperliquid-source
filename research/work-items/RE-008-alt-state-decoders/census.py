@@ -191,6 +191,22 @@ def expecting(t, vtable):
     return out
 
 
+def helper_texts(t, fn, start):
+    """`expecting` texts behind the error helpers a target reader calls: each names the record being read."""
+    out, ro = [], t.sec['.data.rel.ro']
+    for o, k, _, _ in fn[2]:
+        if k not in PC or t.read(start + o - 1, 1) not in (b'\xe8', b'\xe9'):
+            continue
+        h = start + o + 4 + struct.unpack('<i', t.read(start + o, 4))[0]
+        if h not in t.fde or not 60 <= t.fde[h] - h <= 180:
+            continue
+        for m in re.finditer(rb'\x48\x8d[\x05\x0d\x15\x35\x3d](....)', t.read(h, t.fde[h] - h), re.S):
+            at = h + m.end() + struct.unpack('<i', m[1])[0]
+            if ro[0] <= at < ro[0] + ro[2]:
+                out += [x for x in expecting(t, at) if x.startswith((b'struct ', b'tuple ', b'enum '))]
+    return out
+
+
 def rows_for(fn):
     return [{'offset': o, 'type': k, 'addend': a, 'symbol': s.name or 'section'} for o, k, s, a in fn[2]]
 
@@ -227,7 +243,7 @@ def candidates(t, objdir, crate):
 
 
 def attribution(symbol, plan, text):
-    """(component, dependency). First-party credit needs the record's own names in the operands."""
+    """(component, dependency). First-party credit needs the record's own names in the operands or error texts."""
     for item in plan['records']:
         if re.search(r'\b' + item['type'] + r'(<_(, _)*>)? as serde_core::de::Deserialize>', symbol) \
                 and any(n.encode() in x or (len(x) == 16 and x.rstrip(b'\0') and x.rstrip(b'\0') in n.encode())
@@ -279,7 +295,7 @@ def write(objdir):
             counts, bad, text = operand_check(t, obj, fn, a)
             if bad:
                 continue
-            comp, dep = attribution(names[fn[0]], plan, text)
+            comp, dep = attribution(names[fn[0]], plan, text + helper_texts(t, fn, a))
             if comp and (best is None or (dep is None and best[3] is not None)):
                 best = (fn, counts, comp, dep)
         if best is None:
@@ -311,27 +327,6 @@ def write(objdir):
     print('windows', len(windows), 'bytes', total, dict(rejected))
 
 
-STAND_IN_KIND = 'published-crate generic instantiated over packet stand-in types (first-party owner unconfirmed)'
-
-
-def row_label(w, uses):
-    """Registry label; a body matched at several addresses says that only its layout is shown."""
-    label = f"{w['symbol'][:180]} (0x{w['start']:x})"
-    if uses > 1:
-        label += (f' [body matched at {uses} addresses; layout-equivalent stand-in types, original node type unknown;'
-                  ' relocation destinations checked as FDE starts only]')
-    return label
-
-
-def row_source_kind(w, crate):
-    """First-party, plain sysroot/published-crate, or a published generic that inlines stand-in code."""
-    if not w['dependency']:
-        return 'first-party clean-room rebuild'
-    if w['dependency'] == 'vendored-crates' and re.search(r'\b' + crate + r'::', w['symbol']):
-        return STAND_IN_KIND
-    return 'sysroot and published-crate rebuild'
-
-
 def register():
     """Add the saved windows to the sharded registry (idempotent for this packet's prefix)."""
     plan, doc = json.loads((HERE / 'plan.json').read_text()), json.loads((HERE / 'census.json').read_text())
@@ -341,18 +336,17 @@ def register():
     def dump(path, value):
         path.write_text(json.dumps(value, separators=(',', ':')) + '\n', encoding='utf-8')
     add = collections.defaultdict(list)
-    uses = collections.Counter(w['body_sha256'] for w in doc['windows'])
     for i, w in enumerate(doc['windows']):
         stem = f"dep-{w['dependency']}" if w['dependency'] else f"fp-{w['component']}"
         shard = [s for s in index['shards'] if re.fullmatch(stem + r'(-\d+)?\.json', s.rsplit('/', 1)[1])][-1]
-        row = {'id': f"{plan['prefix']}{w['start']:x}", 'label': row_label(w, uses[w['body_sha256']]),
+        row = {'id': f"{plan['prefix']}{w['start']:x}", 'label': f"{w['symbol'][:180]} (0x{w['start']:x})",
                'component': w['component']}
         if w['dependency']:
             row['dependency'] = w['dependency']
         row.update(target='node115', start=w['start'], end=w['end'], target_body_sha256=w['target_body_sha256'],
                    source={'path': rel + '/bodies.bin', 'encoding': 'binary', 'offset': w['offset'],
                            'length': w['end'] - w['start'], 'body_sha256': w['body_sha256']},
-                   source_kind=row_source_kind(w, doc['crate']),
+                   source_kind='first-party clean-room rebuild' if not w['dependency'] else 'sysroot and published-crate rebuild',
                    boundary_basis='Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length',
                    evidence=rel + '/census.json',
                    relocations={'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']})

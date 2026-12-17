@@ -33,7 +33,10 @@ use crate::router::{
     HTTP_STATUS_OK,
 };
 
-/// Exact error prefix emitted when a non-loopback peer invokes `fileSnapshot` (`.rodata` `0x4359a1`).
+/// Tail of the node's log line for a skipped `fileSnapshot` write (`.rodata` `0x4359a1`).
+///
+/// This server answers such a request with status 403 and this text. The node does not: it logs the
+/// line and sends its normal reply, whose encoding is unresolved. See [`crate::service::file_snapshot`].
 pub const NOT_FROM_LOCALHOST_PREFIX: &str = "not from localhost: ";
 
 /// Perp universe asset descriptor served by `meta` / `allPerpMetas`.
@@ -41,7 +44,10 @@ pub const NOT_FROM_LOCALHOST_PREFIX: &str = "not from localhost: ";
 pub struct PerpMetaEntry {
     pub name: String,
     pub sz_decimals: u8,
-    pub max_leverage: u32,
+    pub max_leverage: u8,
+    pub margin_table_id: u32,
+    pub only_isolated: bool,
+    pub is_delisted: bool,
 }
 
 /// Per-user open order summary served by `openOrders` / `frontendOpenOrders`.
@@ -740,11 +746,20 @@ impl InfoApiServer {
             }
             let _ = write!(
                 out,
-                r#"{{"name":{},"szDecimals":{},"maxLeverage":{}}}"#,
-                json_quote(&a.name),
+                r#"{{"szDecimals":{},"name":{},"maxLeverage":{},"marginTableId":{}"#,
                 a.sz_decimals,
-                a.max_leverage
+                json_quote(&a.name),
+                a.max_leverage,
+                a.margin_table_id
             );
+            // #115 0x2f187bb..0x2f18821 skips each false flag independently.
+            if a.only_isolated {
+                out.push_str(r#","onlyIsolated":true"#);
+            }
+            if a.is_delisted {
+                out.push_str(r#","isDelisted":true"#);
+            }
+            out.push('}');
         }
         let _ = write!(
             out,

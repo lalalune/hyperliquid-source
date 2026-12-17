@@ -27,4 +27,10 @@ fn main() {
     black_box(node::others::writes::w4 as *const ());
     black_box(node::others::writes::w5 as *const ());
     black_box(node::others::other_drops as *const ());
+    #[cfg(feature = "encoders")]
+    {
+        black_box(node::others::encoders::e0 as *const ());
+        black_box(node::others::encoders::e1 as *const ());
+        black_box(node::others::encoders::e2 as *const ());
+    }
 }

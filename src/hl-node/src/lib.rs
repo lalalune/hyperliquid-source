@@ -139,6 +139,7 @@ pub use node115_tree_next;
 pub use node115_user_admission_prefix;
 pub use node115_varint_size_state;
 pub use node115_alt_chain_fields;
+pub use node115_alt_trading_action_deserialize;
 pub use node115_alt_trading_action_serialize;
 pub use node115_alt_trading_first_party;
 pub use node115_entropy_provider;

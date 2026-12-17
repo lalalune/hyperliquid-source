@@ -1,0 +1,30 @@
+$ CARGO_HOME=<empty> python3 -B verify.py --build work/vgp1 --write
+{"functions": 6, "bytes": 2620, "raw_equal": 2484, "relocations": 34}
+calls 18 all from 0x28cd7a0, 0x538cd30, 0x5397b50
+registered 6
+exit 0
+$ CARGO_HOME=<empty> python3 -B verify.py --build work/vgp2
+{"functions": 6, "bytes": 2620, "raw_equal": 2484, "relocations": 34}
+calls 18 all from 0x28cd7a0, 0x538cd30, 0x5397b50
+exit 0
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path Cargo.toml
+test tests::a_decimal_without_a_float_value_is_error_0xaf ... ok
+test tests::numbers_are_parsed ... ok
+test tests::length_limit_is_100_bytes ... ok
+test tests::parse_errors_keep_their_payload ... ok
+test tests::only_the_optional_number_treats_zero_as_absent ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B tests/test_vote_global_number_parsers_115.py -v
+test_bounds_and_source_are_checked (__main__.NumberParsers.test_bounds_and_source_are_checked) ... ok
+test_every_changed_byte_is_rejected (__main__.NumberParsers.test_every_changed_byte_is_rejected) ... ok
+test_every_destination_is_checked (__main__.NumberParsers.test_every_destination_is_checked) ... ok
+test_only_the_three_executors_call_them (__main__.NumberParsers.test_only_the_three_executors_call_them) ... ok
+test_replay (__main__.NumberParsers.test_replay) ... ok
+test_windows_come_from_the_records (__main__.NumberParsers.test_windows_come_from_the_records) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in Xs
+
+OK

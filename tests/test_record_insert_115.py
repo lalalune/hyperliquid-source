@@ -525,6 +525,36 @@ def main():
     check(seen["size"] == model.key_total(b"key", b"val", 8),
           "slot 0 asked for the key total")
 
+    # A malformed out status is refused before any phase
+    # mutates the owner: a short bytearray would silently
+    # grow under the tail slice stores (2 bytes -> 14, still
+    # short of the 16-byte struct), a list would take the
+    # zero bytes as ints, and an immutable out would only
+    # fault after the counters/bloom/min-install ran.
+    for bad_out in (bytearray(b"\xaa\xaa"), bytearray(15),
+                    bytearray(17), [0] * 16, bytes(16), None):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        owner["products"][0xA58] = canonical_product()
+        snapshot = None if bad_out is None else bytes(bad_out) \
+            if isinstance(bad_out, (bytes, bytearray)) \
+            else list(bad_out)
+        try:
+            model.record_insert(owner, bad_out, **insert_args())
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "malformed out accepted: %r" % (bad_out,))
+        check(owner["a70"] == 0 and owner["a68"] == 0,
+              "malformed out refused before owner counters")
+        if snapshot is not None:
+            after = bytes(bad_out) \
+                if isinstance(bad_out, (bytes, bytearray)) \
+                else list(bad_out)
+            check(after == snapshot,
+                  "malformed out left untouched")
+
     print("ALL %d CHECKS PASSED" % CHECKS[0])
 
 

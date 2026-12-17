@@ -1,0 +1,64 @@
+s/> 9/>= 9/
+running 2 tests
+. 1/2
+count_must_stay_strictly_below_limit --- FAILED
+
+failures:
+
+---- count_must_stay_strictly_below_limit stdout ----
+
+thread 'count_must_stay_strictly_below_limit' (139016) panicked at tests/oracle_update.rs:36:9:
+assertion failed: counted
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    count_must_stay_strictly_below_limit
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test oracle_update`
+s/>= limit/> limit/
+running 2 tests
+. 1/2
+count_must_stay_strictly_below_limit --- FAILED
+
+failures:
+
+---- count_must_stay_strictly_below_limit stdout ----
+
+thread 'count_must_stay_strictly_below_limit' (139204) panicked at tests/oracle_update.rs:37:9:
+assertion `left == right` failed: class=9, 0 + 0, limit=0
+  left: Ok(())
+ right: Err(221)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    count_must_stay_strictly_below_limit
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test oracle_update`
+s/saturating_add/wrapping_add/
+running 2 tests
+. 1/2
+count_must_stay_strictly_below_limit --- FAILED
+
+failures:
+
+---- count_must_stay_strictly_below_limit stdout ----
+
+thread 'count_must_stay_strictly_below_limit' (139400) panicked at tests/oracle_update.rs:37:9:
+assertion `left == right` failed: class=0, 18446744073709551613 + 3, limit=18446744073709551615
+  left: Ok(())
+ right: Err(221)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    count_must_stay_strictly_below_limit
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test oracle_update`

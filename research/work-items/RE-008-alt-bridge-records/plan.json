@@ -1,0 +1,395 @@
+{
+ "crate": "alt_state_decode",
+ "prefix": "node115-alt-decode6-",
+ "records": [
+  {
+   "type": "ValidatorState",
+   "component": "staking",
+   "names": [
+    "total_delegated",
+    "delegator_to_epoch_delegation",
+    "delegations",
+    "hot_user",
+    "cold_user"
+   ]
+  },
+  {
+   "type": "EpochDelegation",
+   "component": "staking",
+   "names": [
+    "current",
+    "lazy_min",
+    "lazy_epoch_round"
+   ]
+  },
+  {
+   "type": "Staking",
+   "component": "staking",
+   "names": [
+    "epoch_states",
+    "cur_epoch_state"
+   ]
+  },
+  {
+   "type": "EpochState",
+   "component": "staking",
+   "names": [
+    "validator_states",
+    "start_time"
+   ]
+  },
+  {
+   "type": "CValidatorProfile",
+   "component": "staking",
+   "names": [
+    "node_ip",
+    "commission_bps"
+   ]
+  },
+  {
+   "type": "CValidatorStakes",
+   "component": "staking",
+   "names": [
+    "validator_to_stake",
+    "max_n_validators"
+   ]
+  },
+  {
+   "type": "CValidatorState",
+   "component": "staking",
+   "names": [
+    "last_signer_change_time"
+   ]
+  },
+  {
+   "type": "RetiredSigner",
+   "component": "staking",
+   "names": [
+    "last_epoch_round"
+   ]
+  },
+  {
+   "type": "EpochValues",
+   "component": "staking",
+   "names": [
+    "initial_round",
+    "round_to_val"
+   ]
+  },
+  {
+   "type": "EpochTracker",
+   "component": "staking",
+   "names": [
+    "epoch_values",
+    "current_round"
+   ]
+  },
+  {
+   "type": "PendingWithdrawals",
+   "component": "staking",
+   "names": [
+    "user_to_total_withdrawal"
+   ]
+  },
+  {
+   "type": "CValidatorAction",
+   "component": "staking",
+   "names": [
+    "disable_delegations",
+    "initial_wei"
+   ]
+  },
+  {
+   "type": "Vote",
+   "component": "staking",
+   "names": [
+    "choice",
+    "weight"
+   ]
+  },
+  {
+   "type": "VoteChoice",
+   "component": "staking",
+   "names": [
+    "abstain"
+   ]
+  },
+  {
+   "type": "ProposalCategory",
+   "component": "staking",
+   "names": [
+    "constitutional",
+    "ecosystem"
+   ]
+  },
+  {
+   "type": "Proposal",
+   "component": "staking",
+   "names": [
+    "proposer",
+    "quorum"
+   ]
+  },
+  {
+   "type": "BucketGuardInner",
+   "component": "foundation",
+   "names": [
+    "last_bucket",
+    "bucket_millis"
+   ]
+  },
+  {
+   "type": "BucketGuard",
+   "component": "foundation",
+   "names": [
+    "last_bucket",
+    "bucket_millis"
+   ]
+  },
+  {
+   "type": "WeiPriv",
+   "component": "assets",
+   "names": [
+    " for WeiPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "SzPriv",
+   "component": "assets",
+   "names": [
+    " for SzPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "NtlPriv",
+   "component": "assets",
+   "names": [
+    " for NtlPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "BigNtlPriv",
+   "component": "assets",
+   "names": [
+    " for BigNtlPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "VoteTrackerInner",
+   "component": "foundation",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "VoteTracker",
+   "component": "foundation",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "UniqueKeyState",
+   "component": "foundation",
+   "names": [
+    "qst",
+    "vts"
+   ]
+  },
+  {
+   "type": "ValueState",
+   "component": "foundation",
+   "names": [
+    "vks",
+    "hvs"
+   ]
+  },
+  {
+   "type": "HashSignatureTracker",
+   "component": "abci",
+   "names": [
+    "highest_quorum_height",
+    "qrs"
+   ]
+  },
+  {
+   "type": "SignatureTracker",
+   "component": "abci",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "EpochVote",
+   "component": "staking",
+   "names": [
+    "eti",
+    "vtr",
+    "qre",
+    "sta"
+   ]
+  },
+  {
+   "type": "Standing",
+   "component": "staking",
+   "names": [
+    "vas",
+    "qsf"
+   ]
+  },
+  {
+   "type": "StakingLink",
+   "component": "staking",
+   "names": [
+    "staking_user",
+    "trading_user"
+   ]
+  },
+  {
+   "type": "LockedWei",
+   "component": "staking",
+   "names": [
+    "locked_until"
+   ]
+  },
+  {
+   "type": "CStaking",
+   "component": "staking",
+   "names": [
+    "validator_to_profile",
+    "jailed_signers",
+    "stakes_decay_bucket_guard"
+   ]
+  },
+  {
+   "type": "EvmContract",
+   "component": "evm",
+   "names": [
+    "evm_extra_wei_decimals"
+   ]
+  },
+  {
+   "type": "Hardfork",
+   "component": "consensus",
+   "names": [
+    "version",
+    "round"
+   ]
+  },
+  {
+   "type": "DelayedActionId",
+   "component": "abci",
+   "names": [
+    "tx_index",
+    "height"
+   ]
+  },
+  {
+   "type": "ErrDurGuard",
+   "component": "foundation",
+   "names": [
+    "err_duration",
+    "last_err_time"
+   ]
+  },
+  {
+   "type": "DeterministicEma",
+   "component": "foundation",
+   "names": [
+    "decay_duration",
+    "last_sample_time"
+   ]
+  },
+  {
+   "type": "LatestValue",
+   "component": "foundation",
+   "names": [
+    "struct LatestValue"
+   ]
+  },
+  {
+   "type": "GasAuction",
+   "component": "assets",
+   "names": [
+    "start_gas_wei",
+    "initial_gas_to_last_auction_gas_ratio"
+   ]
+  },
+  {
+   "type": "TwapHeapKey",
+   "component": "exchange",
+   "names": [
+    "next_slice_time",
+    "twap_id"
+   ]
+  },
+  {
+   "type": "Bridge2",
+   "component": "bridge",
+   "names": [
+    "eth_id_to_deposit_votes",
+    "finished_deposits_data",
+    "withdrawal_signatures",
+    "withdrawal_finalized_votes",
+    "finished_withdrawal_to_time",
+    "validator_set_signatures",
+    "validator_set_finalized_votes",
+    "last_pruned_deposit_block_number"
+   ]
+  },
+  {
+   "type": "EthEventId",
+   "component": "bridge",
+   "names": [
+    "block_number",
+    "event_type",
+    "event_index",
+    "tx_hash"
+   ]
+  },
+  {
+   "type": "Context",
+   "component": "l1-shared",
+   "names": [
+    "hardfork_height",
+    "initial_height",
+    "consensus_round",
+    "use_system_nonce",
+    "next_twap_id"
+   ]
+  },
+  {
+   "type": "MainAgent",
+   "component": "l1-shared",
+   "names": [
+    "validUntil"
+   ]
+  },
+  {
+   "type": "ExtraAgent",
+   "component": "l1-shared",
+   "names": [
+    "validUntil"
+   ]
+  },
+  {
+   "type": "MultiSigSigners",
+   "component": "l1-shared",
+   "names": [
+    "authorizedUsers",
+    "authorized_users"
+   ]
+  },
+  {
+   "type": "MultiSigTracker",
+   "component": "l1-shared",
+   "names": [
+    "user_to_multi_sig_signers"
+   ]
+  }
+ ]
+}
