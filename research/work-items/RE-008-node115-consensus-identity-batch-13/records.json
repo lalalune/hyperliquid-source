@@ -1,0 +1,258 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    [
+      "rustc",
+      "+1.95.0",
+      "--target=x86_64-unknown-linux-gnu",
+      "--edition=2021",
+      "-Copt-level=3",
+      "-Coverflow-checks=yes",
+      "-Clto=thin",
+      "-Ccodegen-units=1",
+      "--crate-type=rlib",
+      "--crate-name=hardfork",
+      "-o",
+      "libhardfork.rlib",
+      "hardfork.rs"
+    ],
+    [
+      "rustc",
+      "+1.95.0",
+      "--target=x86_64-unknown-linux-gnu",
+      "--edition=2021",
+      "-Copt-level=3",
+      "-Coverflow-checks=yes",
+      "-Clto=thin",
+      "-Ccodegen-units=1",
+      "--crate-type=cdylib",
+      "--crate-name=consensus_types",
+      "-Csave-temps",
+      "--extern",
+      "hardfork=libhardfork.rlib",
+      "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+      "--out-dir=thin",
+      "consensus_types.rs"
+    ]
+  ],
+  "object_sha256": "4d0d6c83bbdf78eb1fa3290594e9e7033e1e8ad0ac3cc576f5198dddbb460cbf",
+  "source_sha256": {
+    "consensus_types.rs": "30dd0a834f6ffa0db557ff03bc672c1661355e174b6efd870267b19c32e06159",
+    "hardfork.rs": "f11da491bba748258fb7f37194935615c0ef2df6660666bddf1c97ff3112a146"
+  },
+  "got": {
+    "0x64e64b0": "0x595e5c0",
+    "0x64e8780": "0x595bc40",
+    "0x64e64b8": "0x57e8bd0",
+    "0x64df4c0": "0x1680cab"
+  },
+  "callers": {
+    "verify": [
+      93715875,
+      93716123
+    ],
+    "equality": [
+      93716080
+    ]
+  },
+  "records": [
+    {
+      "start": 93714560,
+      "end": 93715735,
+      "symbol": "_ZN15consensus_types2Qc17verify_signatures17h98232a97f80c195eE",
+      "source_body_sha256": "9a6e6f71a70903499999ca45f33cebab63f696b71c861a7b490fedb7f258db3e",
+      "target_body_sha256": "addaeb1b8d2a0f3f98ab78d9ad7d14f4d31e45a4a68578d7293133d5b7c8f44c",
+      "prediction_sha256": "addaeb1b8d2a0f3f98ab78d9ad7d14f4d31e45a4a68578d7293133d5b7c8f44c",
+      "comparison": {
+        "bytes": 1175,
+        "raw_equal_bytes": 1140,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 1135,
+        "equal_non_relocation_bytes": 1135,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          41,
+          42,
+          43,
+          72,
+          73,
+          74,
+          75,
+          133,
+          134,
+          135,
+          745,
+          746,
+          747,
+          748,
+          886,
+          887,
+          888,
+          1047,
+          1048,
+          1049,
+          1050,
+          1111,
+          1112,
+          1113,
+          1114,
+          1157,
+          1158,
+          1159,
+          1160,
+          1165,
+          1166,
+          1167,
+          1171,
+          1172,
+          1173
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 41,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 72,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 133,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 745,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 886,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1047,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1111,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1157,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1165,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 1171,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "sites": [
+        {
+          "symbol": "stakes_for",
+          "destination": 105800880
+        },
+        {
+          "symbol": ".text._ZN15consensus_types15collect_signers17hf30a1b9f175aa764E",
+          "destination": 81789280
+        },
+        {
+          "symbol": "has_quorum",
+          "destination": 105809792
+        },
+        {
+          "symbol": ".text._ZN15consensus_types10next_large17h56f7c7cb98ddf3e0E",
+          "destination": 85176832
+        },
+        {
+          "symbol": "verify_signature",
+          "destination": 105800888
+        },
+        {
+          "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd5b1f0f2af50d08E",
+          "destination": 85836912
+        },
+        {
+          "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd5b1f0f2af50d08E",
+          "destination": 85836912
+        },
+        {
+          "symbol": ".text._ZN4core3ptr93drop_in_place$LT$alloc..collections..btree..set..BTreeSet$LT$$u5b$u8$u3b$$u20$20$u5d$$GT$$GT$17h39ad885f94ac5716E",
+          "destination": 86254864
+        },
+        {
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "source_offset": 0
+    },
+    {
+      "start": 81823856,
+      "end": 81824281,
+      "symbol": "_ZN76_$LT$consensus_types..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17ha1a6f67a26e9067dE",
+      "source_body_sha256": "2082bebaea697c01a262909d56a59e04aca25ca4d4bc1b2d42d10e44b7b0dd6a",
+      "target_body_sha256": "f7f76503cbc926c4dea28507a4ea173864a98b86971fee9c2b58d41a1a577e1d",
+      "prediction_sha256": "f7f76503cbc926c4dea28507a4ea173864a98b86971fee9c2b58d41a1a577e1d",
+      "comparison": {
+        "bytes": 425,
+        "raw_equal_bytes": 422,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 421,
+        "equal_non_relocation_bytes": 421,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          412,
+          413,
+          414
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 412,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "sites": [
+        {
+          "symbol": ".text._ZN4core4iter6traits8iterator8Iterator5eq_by17h93b22f98846a59b6E",
+          "destination": 82137312
+        }
+      ],
+      "source_offset": 1175
+    }
+  ]
+}

@@ -12,7 +12,7 @@ use crate::{
 };
 use action_dispatch::schedule_cancel::Volumes;
 use dex_registry::{registry::Pdi, schema::DexMetadata};
-use node115_assets::{PerpAsset, Px, Side};
+use node115_assets::{PerpAsset, Px, Side, Sz};
 use node115_fees::{open_order_limit, ScaledVlm, BASE_OPEN_ORDER_CAP};
 use node115_orderbook::would_cross;
 use std::{collections::BTreeMap, time::Duration};
@@ -128,6 +128,45 @@ impl Exchange {
         Ok(!dual || within(side, price, mark()?, config.secondary.unwrap_or(2.0)))
     }
 
+    /// After exhausting crossing levels, return the candidate for resting risk.
+    /// The caller supplies the live size and whether the sweep recorded any fills.
+    /// None closes the order. Earlier forced stops are outside this path.
+    pub fn perp_remainder_entry(
+        &self,
+        mut entry: PerpMatchEntry,
+        remaining: Sz,
+        has_fills: bool,
+        context: &OrderContext,
+    ) -> Result<Option<PerpMatchEntry>, OrderError> {
+        let order = &mut entry.pending.order;
+        if context.user != order.user || remaining.0 > order.lots {
+            return Err(OrderError::InvalidLayout);
+        }
+        // 0x23ee2c3, 0x23ee302 and 0x23ee3b5 test the record count,
+        // independently of the live quantity at rsp+0x758.
+        let close = |reason| {
+            if has_fills {
+                Ok(None)
+            } else {
+                Err(order.asset.rejection((1_u64 << 63) | reason))
+            }
+        };
+        if order.immediate || remaining.0 == 0 {
+            return close(8);
+        }
+        if !self.open_orders.allows_rest(order.user, order.reduce_only) {
+            return close(24);
+        }
+        entry.price = Px(order.price);
+        if !self.perp_price_allowed(order.asset, order.side, entry.price, context)? {
+            return close(19);
+        }
+        // 0x23edfd1..0x23edfe9 keeps the original request in the second lane.
+        order.crosses = false;
+        order.lots = remaining.0;
+        Ok(Some(entry))
+    }
+
     /// Stop just before the first maker step or the resting risk call.
     /// No fills or resting writes have taken place at this boundary.
     pub fn enter_perp_match(
@@ -151,30 +190,122 @@ impl Exchange {
                 Side::Bid => ask,
                 Side::Ask => bid,
             };
-            let limit = Px(order.price);
-            let price = if would_cross(order.side, limit, opposite) {
-                opposite.ok_or(OrderError::InvalidLayout)?
-            } else {
-                if !ex.open_orders.allows_rest(order.user, order.reduce_only) {
-                    return Err(order.asset.rejection((1 << 63) | 24));
-                }
-                limit
-            };
-            if !ex.perp_price_allowed(order.asset, order.side, price, inputs.context)? {
-                return Err(order.asset.rejection((1 << 63) | 19));
-            }
-            let requested_lots = if request.order.lots == 0 {
-                order.lots
-            } else {
-                request.order.lots
-            };
-            let entry = PerpMatchEntry {
+            let mut entry = PerpMatchEntry {
                 pending,
-                price,
-                requested_lots,
+                price: Px(order.price),
+                requested_lots: if request.order.lots == 0 {
+                    order.lots
+                } else {
+                    request.order.lots
+                },
             };
+            if would_cross(order.side, entry.price, opposite) {
+                entry.price = opposite.ok_or(OrderError::InvalidLayout)?;
+                if !ex.perp_price_allowed(order.asset, order.side, entry.price, inputs.context)? {
+                    return Err(order.asset.rejection((1 << 63) | 19));
+                }
+            } else {
+                entry = ex
+                    .perp_remainder_entry(entry, Sz(order.lots), false, inputs.context)?
+                    .ok_or(OrderError::InvalidLayout)?;
+            }
             check(ex, &entry)?;
             Ok(entry)
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{orchestrator::PerpDexClearinghouse, perp_pretrade::PerpRiskOrder};
+    use node115_orderbook::tif_name_codec::Tif;
+
+    #[test]
+    fn remainder_after_last_level_uses_fill_presence_and_original_limit() {
+        let mut ex = Exchange::new();
+        let user = [7; 20];
+        let asset = PerpAsset(0);
+        let now = ExchangeTime::from_words([0x7fff_d6de, 0, 0]).unwrap();
+        let context = OrderContext {
+            user,
+            markets: BTreeMap::new(),
+            band: 0.25,
+            account_mode: 2,
+            now,
+            activation_time: now,
+            activation_counter: 0,
+            counter: 0,
+            base_counter: 0,
+        };
+        let mut entry = PerpMatchEntry {
+            pending: PerpBookOrder {
+                oid: 777,
+                order: PerpRiskOrder {
+                    asset,
+                    user,
+                    lots: 10,
+                    price: 125,
+                    side: Side::Bid,
+                    immediate: true,
+                    crosses: true,
+                    risk_flag: false,
+                    reduce_only: true,
+                    tif: Tif::Ioc,
+                    timestamp: 0,
+                    client_id: None,
+                    bid: 0,
+                },
+            },
+            price: Px(100),
+            requested_lots: 15,
+        };
+        let decide = |ex: &Exchange, entry, left, filled| {
+            ex.perp_remainder_entry(entry, Sz(left), filled, &context)
+        };
+        let rejected = |reason| Err(asset.rejection((1_u64 << 63) | reason));
+        assert_eq!(decide(&ex, entry, 10, false), rejected(8));
+        assert_eq!(decide(&ex, entry, 4, false), rejected(8));
+        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+
+        entry.pending.order.immediate = false;
+        entry.pending.order.tif = Tif::Gtc;
+        assert_eq!(decide(&ex, entry, 0, true), Ok(None));
+        ex.open_orders.counts.insert(user, 1000);
+        assert_eq!(decide(&ex, entry, 10, false), rejected(24));
+        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        ex.open_orders.counts.insert(user, 999);
+        // A missing local input is never a target rejection.
+        assert_eq!(decide(&ex, entry, 4, true), Err(OrderError::InvalidLayout));
+
+        let mut house = PerpDexClearinghouse::default();
+        house.order_caps.reference_prices.insert(asset, 100);
+        house.match_bands.insert(
+            asset,
+            MatchBands {
+                normal: Some(0.25),
+                ..Default::default()
+            },
+        );
+        ex.dex_registry
+            .register_main(
+                DexMetadata::Main {
+                    asset_to_recent_oi: vec![],
+                    override_max_oi_per_second: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
+                },
+                house,
+            )
+            .unwrap();
+        let mut expected = entry;
+        expected.pending.order.crosses = false;
+        expected.pending.order.lots = 4;
+        expected.price = Px(125);
+        assert_eq!(decide(&ex, entry, 4, true), Ok(Some(expected)));
+        assert_eq!(decide(&ex, entry, 11, true), Err(OrderError::InvalidLayout));
+        entry.pending.order.price = 126;
+        assert_eq!(decide(&ex, entry, 10, false), rejected(19));
+        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
     }
 }

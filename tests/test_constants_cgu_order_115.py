@@ -35,6 +35,19 @@ class ConstantsCguOrder115(unittest.TestCase):
         self.assertEqual(s["own_in_node_order"], "36/36")
         self.assertEqual(s["shared_unplaced"], 4)
 
+    def test_positional_order_reproduced(self):
+        s = self.v.check_committed()
+        self.assertEqual(s["positional_equal"], "40/40")
+        self.assertEqual(s["intra_cgu_refs_consistent"], "85/85")
+        self.assertEqual(self.rec["positional"]["harness_fdes_in_region"], 40)
+
+    def test_positional_swap_is_rejected(self):
+        rec = json.loads(json.dumps(self.rec))
+        rows = rec["positional"]["rows"]
+        rows[3]["our_va"], rows[4]["our_va"] = rows[4]["our_va"], rows[3]["our_va"]
+        with self.assertRaises(AssertionError):
+            self.v.check_committed(rec)
+
     def test_identity_kept(self):
         i = self.rec["identity"]
         self.assertEqual(i["cgu_fdes_relocation_qualified"], "40/40")

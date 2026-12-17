@@ -228,37 +228,14 @@ impl PriorityLevelQueue {
         let Some(rec) = slab.get_mut(slot) else {
             return Ok(false);
         };
-        let old_sz = rec.sz;
-        if new_sz == old_sz {
-            return Ok(false);
-        }
-        if (rec.limit_px.raw() as i64) < 0 {
-            return Err(SlabError::NegativePriceKey);
-        }
-        rec.sz = new_sz;
-        let oid = rec.oid;
-        let user = rec.user;
-        let side = rec.side;
-        let px = rec.limit_px;
-
-        diffs.push(LevelDiffEvent::OrderSizeModified {
-            oid,
-            user,
-            side,
-            px,
-            old_sz,
+        Ok(rec.modify_sz(
             new_sz,
             timestamp,
-        });
-
-        // Exact `#115` `0x25da2cb..0x25da395`: subtract old_sz then add new_sz with overflow sink.
-        *book_total = book_total.sat_sub(old_sz, sink).sat_add(new_sz, sink);
-        self.level.total_sz = self
-            .level
-            .total_sz
-            .sat_sub(old_sz, sink)
-            .sat_add(new_sz, sink);
-        Ok(true)
+            book_total,
+            Some(&mut self.level),
+            diffs,
+            sink,
+        ))
     }
 
     /// Remove `slot` from the slab, level doubly-linked list, and `priority_orders` map
@@ -289,5 +266,46 @@ impl PriorityLevelQueue {
             sz: res.removed.sz,
         });
         Ok(Some(res))
+    }
+}
+
+impl OrderRecord {
+    /// Apply the #115 size change at 0x25da200 to an occupied record.
+    ///
+    /// # Panics
+    /// With no level, a changed size and a sign-set price reach the unwrap
+    /// at 0x25da397 after the record, diff and book total have been updated.
+    pub fn modify_sz(
+        &mut self,
+        new_sz: Sz,
+        timestamp: u64,
+        book_total: &mut Sz,
+        level: Option<&mut Level>,
+        diffs: &mut Vec<LevelDiffEvent>,
+        sink: &mut impl OverflowSink,
+    ) -> bool {
+        let old_sz = self.sz;
+        if new_sz == old_sz {
+            return false;
+        }
+        self.sz = new_sz;
+        diffs.push(LevelDiffEvent::OrderSizeModified {
+            oid: self.oid,
+            user: self.user,
+            side: self.side,
+            px: self.limit_px,
+            old_sz,
+            new_sz,
+            timestamp,
+        });
+
+        if let Some(level) = level {
+            level.replace_size(book_total, old_sz, new_sz, sink);
+        } else {
+            *book_total = book_total.sat_sub(old_sz, sink).sat_add(new_sz, sink);
+            // Only null r9 reaches the signed comparison at 0x25da35e.
+            u64::try_from(self.limit_px.raw() as i64).unwrap();
+        }
+        true
     }
 }

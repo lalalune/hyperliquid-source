@@ -1,4 +1,4 @@
-"""Unwind records of 52 registered node #115 serialization windows. Nothing captured executes."""
+"""Unwind records of 65 registered node #115 serialization windows. Nothing captured executes."""
 import json
 from pathlib import Path
 import runpy
@@ -17,16 +17,16 @@ class UnwindRecords(unittest.TestCase):
 
     def test_every_record_equals_the_target(self):
         res = self.v["check_records"](self.target, self.rows)
-        self.assertEqual(52, len(res))
+        self.assertEqual(65, len(res))
         for r in res:
             self.assertTrue(r["range_equal"] and r["program_equal"] and r["cie_equal"] and r["hdr_entry"], r)
-        self.assertEqual(12858, sum(r["size"] for r in res))
-        self.assertEqual(1268, sum(r["program_bytes"] for r in res))
+        self.assertEqual(14549, sum(r["size"] for r in res))
+        self.assertEqual(1460, sum(r["program_bytes"] for r in res))
 
     def test_controls_are_rejected(self):
         ctl = self.v["controls"](self.target, self.rows)
         self.assertEqual(ctl["controls"], ctl["rejected"])
-        self.assertEqual(27, ctl["distinct_programs"])
+        self.assertEqual(30, ctl["distinct_programs"])
 
     def test_a_changed_program_is_rejected(self):
         rows = json.loads(json.dumps(self.rows))

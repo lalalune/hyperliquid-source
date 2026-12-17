@@ -12,6 +12,7 @@ pub mod bucket_guard;
 pub mod build_mode;
 pub mod cgroup_v2;
 pub mod cadence;
+pub mod calendar_hour;
 pub mod cid;
 pub mod fod_age;
 pub mod daily_liner;

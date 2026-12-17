@@ -18,3 +18,4 @@ impl Drop for Error { fn drop(&mut self) { drop_error(self) } }
 /**/ #[no_mangle] pub fn batch(actions: &[Signed], chain: u8) -> Vec<Item> {
     actions.par_iter().map(|a| process(&a.action, chain, Context { vault: a.vault, expiry: a.expiry, nonce: a.nonce }, &a.signature)).collect()
 }
+mod galloc { use tikv_jemallocator::Jemalloc; #[global_allocator] static GLOBAL: Jemalloc = Jemalloc; }

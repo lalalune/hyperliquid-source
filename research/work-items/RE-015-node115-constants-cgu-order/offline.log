@@ -37,7 +37,16 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --reb
  "inversions_all": 50,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 0,
- "own_in_node_order": "36/36"
+ "own_in_node_order": "36/36",
+ "positional": {
+  "our_region": [
+   "0x45a70",
+   "0x4b330"
+  ],
+  "harness_fdes_in_region": 40,
+  "positional_equal": "40/40",
+  "intra_cgu_refs_consistent": "85/85"
+ }
 }
 [exit 0]
 
@@ -76,7 +85,16 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --reb
  "inversions_all": 50,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 0,
- "own_in_node_order": "36/36"
+ "own_in_node_order": "36/36",
+ "positional": {
+  "our_region": [
+   "0x45a70",
+   "0x4b330"
+  ],
+  "harness_fdes_in_region": 40,
+  "positional_equal": "40/40",
+  "intra_cgu_refs_consistent": "85/85"
+ }
 }
 [exit 0]
 
@@ -108,7 +126,23 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py
  "inversions_all": 50,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 0,
- "own_in_node_order": "36/36"
+ "own_in_node_order": "36/36",
+ "positional_equal": "40/40",
+ "intra_cgu_refs_consistent": "85/85"
+}
+[exit 0]
+
+== candidate build: unwind and reference-census packets re-derived on it
+$ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --siblings work/re015-cgu-order/target/release/app
+{
+ "unwind": {
+  "keys": 11,
+  "differing_keys": []
+ },
+ "census": {
+  "keys": 17,
+  "differing_keys": []
+ }
 }
 [exit 0]
 
@@ -148,7 +182,16 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --reb
  "inversions_all": 59,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 9,
- "own_in_node_order": "0/36"
+ "own_in_node_order": "0/36",
+ "positional": {
+  "our_region": [
+   "0x45a70",
+   "0x4b330"
+  ],
+  "harness_fdes_in_region": 40,
+  "positional_equal": "31/40",
+  "intra_cgu_refs_consistent": "69/72"
+ }
 }
 [exit 0]
 
@@ -188,7 +231,16 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --reb
  "inversions_all": 45,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 0,
- "own_in_node_order": "0/36"
+ "own_in_node_order": "0/36",
+ "positional": {
+  "our_region": [
+   "0x45a60",
+   "0x4b450"
+  ],
+  "harness_fdes_in_region": 39,
+  "positional_equal": "12/40",
+  "intra_cgu_refs_consistent": "3/9"
+ }
 }
 [exit 0]
 
@@ -228,7 +280,16 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --reb
  "inversions_all": 49,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 0,
- "own_in_node_order": "0/36"
+ "own_in_node_order": "0/36",
+ "positional": {
+  "our_region": [
+   "0x45c70",
+   "0x4c410"
+  ],
+  "harness_fdes_in_region": 40,
+  "positional_equal": "37/40",
+  "intra_cgu_refs_consistent": "85/85"
+ }
 }
 [exit 0]
 
@@ -270,7 +331,16 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --app
  "inversions_all": 28,
  "shared_unplaced": 4,
  "inversions_excluding_shared": 25,
- "own_in_node_order": "0/36"
+ "own_in_node_order": "0/36",
+ "positional": {
+  "our_region": [
+   "0x34340",
+   "0x43d50"
+  ],
+  "harness_fdes_in_region": 160,
+  "positional_equal": "1/40",
+  "intra_cgu_refs_consistent": "0/0"
+ }
 }
 [exit 0]
 

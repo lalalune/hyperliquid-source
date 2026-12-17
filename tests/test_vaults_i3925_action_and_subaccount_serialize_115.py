@@ -10,6 +10,17 @@ import time
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = ROOT / "research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize"
 BYTE_WINDOWS = ROOT / "research/byte-windows.json"
@@ -59,7 +70,7 @@ class VaultsI3925ActionAndSubAccountSerializeTests(unittest.TestCase):
 
         for _ in range(10):
             try:
-                bw = json.loads(BYTE_WINDOWS.read_text())
+                bw = _load_sharded_registry(ROOT, BYTE_WINDOWS)
                 break
             except Exception:
                 time.sleep(0.3)

@@ -1,0 +1,1174 @@
+{
+  "schema_version": 1,
+  "issue": 3924,
+  "component": "action-dispatch",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "compiler_flags": [
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1"
+  ],
+  "source_path": "research/work-items/RE-010-i3924-action-dispatch-admission-keys-wave1/admission_keys.rs",
+  "source_sha256": "c276e89a178fd9ee60daf02208dfe8ddd7c07fa49869c90f18b511268285a2be",
+  "elf_anchors": {
+    "unwind_resume_plt": 104794704,
+    "panic_in_cleanup_got": 105772224,
+    "panic_in_cleanup_target": 23596203
+  },
+  "summary": {
+    "fdes_matched": 23,
+    "total_bytes": 2812,
+    "raw_equal_bytes": 2638,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 46,
+    "surviving_relocations": 46,
+    "families": {
+      "outcome_insert": 3,
+      "dex0_insert": 12,
+      "outcome_insert_entry": 3,
+      "dex0_insert_entry": 5
+    }
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 23,
+    "start_shift_rejected": 23,
+    "reloc_shift_tested": 46,
+    "reloc_shift_rejected": 46,
+    "bitflip_tested": 23,
+    "bitflip_rejected": 23
+  },
+  "records": [
+    {
+      "id": "node115-i3924-adm-key-4fea550",
+      "label": "action-dispatch outcome_insert admission key builder at 0x4fea550",
+      "family": "outcome_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 83797328,
+      "end": 83797437,
+      "bytes": 109,
+      "target_body_sha256": "b157a1b0ae0301b39bbcb0c178ed55b61aa18c2e87741923f25d02450b741e6d",
+      "source_offset": 0,
+      "source_body_sha256": "d1dd6a3273567c24782840430333577e99458846499d53e00159e8edf85ba6b2",
+      "raw_equal_bytes": 103,
+      "non_reloc_equal_bytes": 101,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 99,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 20997273
+        },
+        {
+          "offset": 105,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 21974787
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-567dc10",
+      "label": "action-dispatch outcome_insert admission key builder at 0x567dc10",
+      "family": "outcome_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 90692624,
+      "end": 90692733,
+      "bytes": 109,
+      "target_body_sha256": "4cb4fac9aea5d595df24b5cc2df66b9a08805b09d18e214d5d849ff72b080d05",
+      "source_offset": 109,
+      "source_body_sha256": "20bbed9540c43ad77937aca609c200c8486d21f950b1c9b976fce9d4244f598b",
+      "raw_equal_bytes": 101,
+      "non_reloc_equal_bytes": 101,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 99,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14101977
+        },
+        {
+          "offset": 105,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 15079491
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-59f7360",
+      "label": "action-dispatch outcome_insert admission key builder at 0x59f7360",
+      "family": "outcome_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 94335840,
+      "end": 94335949,
+      "bytes": 109,
+      "target_body_sha256": "955eafc66335e16a9534c1f24e21728b447ce1c173a284c7d72b82750a744b13",
+      "source_offset": 218,
+      "source_body_sha256": "255debf815ba0b4705d74bd7807b323b7456b78592857a56632b4848854cf728",
+      "raw_equal_bytes": 101,
+      "non_reloc_equal_bytes": 101,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 99,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 10458761
+        },
+        {
+          "offset": 105,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 11436275
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-2398c40",
+      "label": "action-dispatch dex0_insert admission key builder at 0x2398c40",
+      "family": "dex0_insert",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 37325888,
+      "end": 37326006,
+      "bytes": 118,
+      "target_body_sha256": "39ab2188e77955010f967c00297dcaccde5f6fd4ac19a0944f041089a36fed4b",
+      "source_offset": 327,
+      "source_body_sha256": "2f2490503095f1f612b54cf69b3d41e77d08d01c34916d2398bc7f219fc42e84",
+      "raw_equal_bytes": 112,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 67468704
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 68446218
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-23995b0",
+      "label": "action-dispatch dex0_insert admission key builder at 0x23995b0",
+      "family": "dex0_insert",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 37328304,
+      "end": 37328422,
+      "bytes": 118,
+      "target_body_sha256": "53ed4187ba7a6c7d9c3731900357b609e503771a048b55e4e209135b5e6de3b9",
+      "source_offset": 445,
+      "source_body_sha256": "136f90abdba24e9b235dc8f583c40f42b345653b7357125e4bffb052d41b96e2",
+      "raw_equal_bytes": 112,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 67466288
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 68443802
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-239da20",
+      "label": "action-dispatch dex0_insert admission key builder at 0x239da20",
+      "family": "dex0_insert",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 37345824,
+      "end": 37345942,
+      "bytes": 118,
+      "target_body_sha256": "0efbaa26df316c75fb479db4c31dca9897aca30a739fae1cb46b6f1824cce64e",
+      "source_offset": 563,
+      "source_body_sha256": "00b70293c91975103154400dd6b6ec518a5db4c686a48471c7bae6047d04fb76",
+      "raw_equal_bytes": 112,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 67448768
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 68426282
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-246cdd0",
+      "label": "action-dispatch dex0_insert admission key builder at 0x246cdd0",
+      "family": "dex0_insert",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 38194640,
+      "end": 38194758,
+      "bytes": 118,
+      "target_body_sha256": "fc563bee39abd179fc7672ceedcad018098823555bbeae65308f3772d5ca247e",
+      "source_offset": 681,
+      "source_body_sha256": "2bce72c27377a0f8c393e96a1facdeca8a2478d600e57321a6060bff2aedef31",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 66599952
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 67577466
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-523f770",
+      "label": "action-dispatch dex0_insert admission key builder at 0x523f770",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 86243184,
+      "end": 86243302,
+      "bytes": 118,
+      "target_body_sha256": "ac475ec1482b5791543bb25c2e5f36806bbb63b12e420f9a23498292bd04a3ee",
+      "source_offset": 799,
+      "source_body_sha256": "60222adfd71c28196de34dd1e5730aec0f29d091cdbe29e8ae62fc12a2820d1a",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 18551408
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 19528922
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-532ead0",
+      "label": "action-dispatch dex0_insert admission key builder at 0x532ead0",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 87222992,
+      "end": 87223110,
+      "bytes": 118,
+      "target_body_sha256": "3703d948338e2e5cf7e3307a505afce505a77e389b22f08e79d166e9a07ab938",
+      "source_offset": 917,
+      "source_body_sha256": "37bc27ce05974798382800cac41be4c53f7eeea9ddf45c7999258dd343ea5a7d",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17571600
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18549114
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-532ed40",
+      "label": "action-dispatch dex0_insert admission key builder at 0x532ed40",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 87223616,
+      "end": 87223734,
+      "bytes": 118,
+      "target_body_sha256": "010b2375383ad9a51e003f037f66b6cb906c0a95353992dadac94332954d3f47",
+      "source_offset": 1035,
+      "source_body_sha256": "304561bd7e0e32591ec3eb3b51bca39d9f8bf4f95b0beec2043256aebb167491",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17570976
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18548490
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-532fb00",
+      "label": "action-dispatch dex0_insert admission key builder at 0x532fb00",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 87227136,
+      "end": 87227254,
+      "bytes": 118,
+      "target_body_sha256": "dff2737a9e278a7d341c553a1a27a453d30b553d27b89ca71115b5219037b4cb",
+      "source_offset": 1153,
+      "source_body_sha256": "34cae046ee636694fb35379e9888df17f6cd648329dce0459f056c370aa7bdf7",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17567456
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18544970
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-534ac70",
+      "label": "action-dispatch dex0_insert admission key builder at 0x534ac70",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 87338096,
+      "end": 87338214,
+      "bytes": 118,
+      "target_body_sha256": "f8e206023b9288929f4a9ca6e7f7adc854edb4d81933ca6d209006c3dddac074",
+      "source_offset": 1271,
+      "source_body_sha256": "8a59ff76b6c4a0296b5a28025152e8dc832e8b4bd7850966d52ec8cf8e165295",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17456496
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18434010
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-534b410",
+      "label": "action-dispatch dex0_insert admission key builder at 0x534b410",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 87340048,
+      "end": 87340166,
+      "bytes": 118,
+      "target_body_sha256": "608c55cb5ab79329291ecab92e85a93a5f0f46523e0ce381c451503203571867",
+      "source_offset": 1389,
+      "source_body_sha256": "f9eab851af536628c4098a13ee284bd8c72e2f847e86286a011579e78237e760",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17454544
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18432058
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-58c1260",
+      "label": "action-dispatch dex0_insert admission key builder at 0x58c1260",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 93065824,
+      "end": 93065942,
+      "bytes": 118,
+      "target_body_sha256": "bd911bcb4c6465d6ac6d149b2a199977faa31ed490e8f00c1df7968b7256f705",
+      "source_offset": 1507,
+      "source_body_sha256": "eeb324a5ce37ebfbe0dd6dd0eef9cd712c9373cd33badf4597ee3a052ee31907",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 11728768
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 12706282
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-59da560",
+      "label": "action-dispatch dex0_insert admission key builder at 0x59da560",
+      "family": "dex0_insert",
+      "caller_group": "0x4e0fd10/0x4e10080",
+      "component": "action-dispatch",
+      "start": 94217568,
+      "end": 94217686,
+      "bytes": 118,
+      "target_body_sha256": "aea8730c4470d2356a61d4042957d05b842719795e9b60567734fb7ed815cb8f",
+      "source_offset": 1625,
+      "source_body_sha256": "9824c12a987c3528a9129b9c1f238e14cc0ccf0d4c2feacf06bc5f26ec164b00",
+      "raw_equal_bytes": 110,
+      "non_reloc_equal_bytes": 110,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 108,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 10577024
+        },
+        {
+          "offset": 114,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 11554538
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-26683f0",
+      "label": "action-dispatch outcome_insert_entry admission key builder at 0x26683f0",
+      "family": "outcome_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 40272880,
+      "end": 40273008,
+      "bytes": 128,
+      "target_body_sha256": "1802cc818346353896fc23346c2478abccc5cc465c23845630e4a4910b82b557",
+      "source_offset": 1743,
+      "source_body_sha256": "92b973dc4b524d802b707b0171bbfd65b4651a896ccdb87bc47570b800d5b60f",
+      "raw_equal_bytes": 121,
+      "non_reloc_equal_bytes": 120,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 118,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 64521702
+        },
+        {
+          "offset": 124,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 65499216
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-283bfa0",
+      "label": "action-dispatch outcome_insert_entry admission key builder at 0x283bfa0",
+      "family": "outcome_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 42188704,
+      "end": 42188832,
+      "bytes": 128,
+      "target_body_sha256": "7b4ec2eb04947db2c013fb91c09889525889befb4cb01dbf9eb5ff68a6233a22",
+      "source_offset": 1871,
+      "source_body_sha256": "15a2eb9f47334f94cf01582da3a6836505c5defcf1750c4b55e5f5d76adac727",
+      "raw_equal_bytes": 120,
+      "non_reloc_equal_bytes": 120,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 118,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 62605878
+        },
+        {
+          "offset": 124,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 63583392
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-283c630",
+      "label": "action-dispatch outcome_insert_entry admission key builder at 0x283c630",
+      "family": "outcome_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 42190384,
+      "end": 42190512,
+      "bytes": 128,
+      "target_body_sha256": "4872512a3c3a816d2dea7e287a2a8e410329dea064f5c75dd866d0a7b5b1ee7f",
+      "source_offset": 1999,
+      "source_body_sha256": "058bdb5a768f3ed6bf3b23fd3f98f776b635e1a4ebdfa41d1dd18d4622dffe50",
+      "raw_equal_bytes": 120,
+      "non_reloc_equal_bytes": 120,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 118,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 62604198
+        },
+        {
+          "offset": 124,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 63581712
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-262bb70",
+      "label": "action-dispatch dex0_insert_entry admission key builder at 0x262bb70",
+      "family": "dex0_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 40024944,
+      "end": 40025081,
+      "bytes": 137,
+      "target_body_sha256": "009cec3c2673b2f44be142d6a745acbc38c3a85898dfdbf3c1533d729d3584e5",
+      "source_offset": 2127,
+      "source_body_sha256": "e507dc052b9bb9702bd380965398314f704ee60ed752fdce40a00ba143e7caf2",
+      "raw_equal_bytes": 130,
+      "non_reloc_equal_bytes": 129,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 127,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 64769629
+        },
+        {
+          "offset": 133,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 65747143
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 74,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-273fd20",
+      "label": "action-dispatch dex0_insert_entry admission key builder at 0x273fd20",
+      "family": "dex0_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 41155872,
+      "end": 41156009,
+      "bytes": 137,
+      "target_body_sha256": "23d0b317f611d0cf0e25a10ef4f97c7eddfe0186e18b908b5c3f6b464b3ebb84",
+      "source_offset": 2264,
+      "source_body_sha256": "93772c8f715160a9744779d94e9a262de12a4a67ba54fabffa292bd677b2171c",
+      "raw_equal_bytes": 129,
+      "non_reloc_equal_bytes": 129,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 127,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 63638701
+        },
+        {
+          "offset": 133,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 64616215
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 74,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-283b490",
+      "label": "action-dispatch dex0_insert_entry admission key builder at 0x283b490",
+      "family": "dex0_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 42185872,
+      "end": 42186009,
+      "bytes": 137,
+      "target_body_sha256": "89b36949577cd5c0a33dfe11b29c8cd5df1730db243603b558fdd9dc5891608f",
+      "source_offset": 2401,
+      "source_body_sha256": "84d6758243f6a56445d7169c3111be2dcaae74f909c163084a637f4ee0b59e0c",
+      "raw_equal_bytes": 129,
+      "non_reloc_equal_bytes": 129,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 127,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 62608701
+        },
+        {
+          "offset": 133,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 63586215
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 74,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-283c020",
+      "label": "action-dispatch dex0_insert_entry admission key builder at 0x283c020",
+      "family": "dex0_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 42188832,
+      "end": 42188969,
+      "bytes": 137,
+      "target_body_sha256": "4bd0ba27f489335b6801ae962fe164074f5447cde64975df63b44a1ddb17f62d",
+      "source_offset": 2538,
+      "source_body_sha256": "331bc5c7f3bedf3c60ccd27bcaeaf07b09b75511232f5a6b13b40c8fe8493d65",
+      "raw_equal_bytes": 129,
+      "non_reloc_equal_bytes": 129,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 127,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 62605741
+        },
+        {
+          "offset": 133,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 63583255
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 74,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-adm-key-283c770",
+      "label": "action-dispatch dex0_insert_entry admission key builder at 0x283c770",
+      "family": "dex0_insert_entry",
+      "caller_group": "0x2bdb5b0",
+      "component": "action-dispatch",
+      "start": 42190704,
+      "end": 42190841,
+      "bytes": 137,
+      "target_body_sha256": "9653e15dbefecb74937bf8c052528bf5f488564a8666ae30c63104242b5ad748",
+      "source_offset": 2675,
+      "source_body_sha256": "618db917a7ecbd7ca171480363ee316c76c09ca2818f98f1a61d2ed76e45a0f9",
+      "raw_equal_bytes": 129,
+      "non_reloc_equal_bytes": 129,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 127,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 62603869
+        },
+        {
+          "offset": 133,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 63581383
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 74,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    }
+  ]
+}

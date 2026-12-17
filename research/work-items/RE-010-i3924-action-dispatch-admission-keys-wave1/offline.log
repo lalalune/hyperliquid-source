@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-010-i3924-action-dispatch-admission-keys-wave1/verify.py --double-build --rust-tests --stage-check
+
+running 2 tests
+test tests::outcome_and_dex0_builders_return_exact_singleton_sets ... ok
+test tests::type_layouts_match_node115_admission_abi ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+CHECK PASS: {'fdes_matched': 23, 'total_bytes': 2812, 'raw_equal_bytes': 2638, 'non_reloc_mismatch_bytes': 0, 'placed_relocations': 46, 'surviving_relocations': 46, 'families': {'outcome_insert': 3, 'dex0_insert': 12, 'outcome_insert_entry': 3, 'dex0_insert_entry': 5}}
+STAGE CHECK PASS: action-dispatch windows=234 bytes=191265 raw_equal_bytes=184203 relocation_bytes=7552
+
+$ python3 -O -m unittest -v tests/test_action_dispatch_i3924_admission_keys_wave1_115.py
+
+running 2 tests
+test tests::outcome_and_dex0_builders_return_exact_singleton_sets ... ok
+test tests::type_layouts_match_node115_admission_abi ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_committed_artifacts_match_fresh_double_build (tests.test_action_dispatch_i3924_admission_keys_wave1_115.ActionDispatchAdmissionKeysWave1Tests.test_committed_artifacts_match_fresh_double_build) ... ok
+test_negative_controls_all_rejected (tests.test_action_dispatch_i3924_admission_keys_wave1_115.ActionDispatchAdmissionKeysWave1Tests.test_negative_controls_all_rejected) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_action_dispatch_i3924_admission_keys_wave1_115.ActionDispatchAdmissionKeysWave1Tests.test_staged_byte_progress_load_coverage_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.964s
+
+OK

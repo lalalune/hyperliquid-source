@@ -50,7 +50,7 @@ class AssetsI3908SpotMetaAndPxDiffTest(unittest.TestCase):
             self.assertEqual(w['source_kind'], 'first-party clean-room rebuild')
 
     def test_no_overlap_with_registry_or_self(self):
-        reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['windows']
+        reg = byte_progress.load_registry(ROOT)['windows']
         occ = sorted(
             (w['start'], w['end'])
             for w in reg
@@ -98,7 +98,7 @@ class AssetsI3908SpotMetaAndPxDiffTest(unittest.TestCase):
 
     def test_staged_byte_progress_load_coverage(self):
         components = json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']
-        base = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
+        base = byte_progress.load_registry(ROOT)
         rel = PACKET.relative_to(ROOT).as_posix()
         ev = dict(base['evidence_sha256'])
         for name in ('README.md', 'bodies.bin', 'windows.json'):

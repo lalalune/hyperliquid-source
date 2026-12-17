@@ -15,3 +15,21 @@ $ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --r
 $ python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py
 [('text: different source bodies', 944), ('text: neither registered', 589), ('non-text', 499), ('text: twin dest unregistered', 233), ('text: same source body', 102), ('text: canonical dest unregistered', 38)]
 records with differing dests 989 all text dests same-body 28
+
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register   (summary JSON follows)
+{
+ "twins": 116,
+ "bytes": 17077,
+ "raw_equal_bytes": 15075,
+ "raw_equal_windows": 0,
+ "canonical_windows": 46,
+ "relocation_fields": 528,
+ "relocation_fields_same_destination_as_canonical": 321,
+ "rejected_candidate_trials": {
+  "non-relocation byte difference": 257
+ }
+}
+$ python3 -m unittest tests/test_foundation_fde_twins_115.py
+Ran 7 tests in 2.536s
+
+OK

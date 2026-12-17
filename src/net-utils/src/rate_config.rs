@@ -2,6 +2,7 @@
 //! The optional floating-point alert at 0x59db525 is independent.
 
 use crate::{ip_semaphore::Cadence, rate_limiter::LimitSource};
+use node115_base::limited_display::LimitedDisplay;
 use node115_base::time::{NaiveDateTime, Sample, from_unix_millis};
 use std::fmt::{self, Debug, Display};
 
@@ -10,6 +11,21 @@ pub mod file;
 
 const DEFAULT_MULTIPLIER: u64 = 100;
 const CHECK_SECONDS: f64 = 5.0;
+
+/// The empty fields written at 0x57d3370..0x57d3381, before the message. One
+/// pointer-sized niche is absent and six single bytes are zero. Their names
+/// and meanings are unknown.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(C)]
+pub struct LogFields(
+    pub Option<&'static str>,
+    pub u8,
+    pub u8,
+    pub u8,
+    pub u8,
+    pub u8,
+    pub u8,
+);
 
 /// Boundary of the observed clock, metadata, configuration and logging calls.
 /// The caller selects the path and supplies any storage or diagnostics.
@@ -22,6 +38,17 @@ pub trait MultiplierStore {
     fn load(&self, path: &str) -> Result<u64, Self::Error>;
     #[track_caller]
     fn report(&self, message: fmt::Arguments<'_>);
+    /// Fields written before the message is formatted.
+    #[inline(always)]
+    fn log_fields(&self) -> LogFields {
+        LogFields::default()
+    }
+    /// Report with the structured fields. The default drops them.
+    #[track_caller]
+    fn report_with(&self, fields: LogFields, message: fmt::Arguments<'_>) {
+        let _ = fields;
+        self.report(message);
+    }
 }
 
 /// Per-limiter state at +0x28. With a stateless store and a one-word optional
@@ -87,30 +114,39 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
         if !self.checks.tick(Sample(self.store.now())) {
             return false;
         }
-        let Ok(stamp) = self.store.modified(&self.path) else {
+        // One borrow of the path serves both calls (0x57d32dd, 0x57d3355).
+        let path = self.path.as_str();
+        // The result outlives the body: its tag is tested again at 0x57d3459.
+        let result = self.store.modified(path);
+        let Ok(stamp) = result else {
             return false;
         };
-        if stamp <= self.modified {
-            return false;
-        }
-        match self.store.load(&self.path) {
-            Ok(value) => {
-                self.factor = value;
-                self.modified = stamp;
-                self.error = None;
-                // 0x57d344f checks the argument cache after the old error drops.
-                let _ = node115_base::build_mode::cached_arguments();
-                true
+        if stamp > self.modified {
+            match self.store.load(path) {
+                Ok(value) => {
+                    self.factor = value;
+                    self.modified = stamp;
+                    self.error = None;
+                    // 0x57d344f checks the argument cache after the old error drops.
+                    let _ = node115_base::build_mode::cached_arguments();
+                    return true;
+                }
+                Err(error) => {
+                    self.store.report_with(
+                        self.store.log_fields(),
+                        format_args!(
+                            "{}",
+                            LimitedDisplay(format_args!(
+                                "Error updating FileModTimeTracker for {}: {error}",
+                                self.path
+                            ))
+                        ),
+                    );
+                    self.error = Some(error);
+                }
             }
-            Err(error) => {
-                self.store.report(format_args!(
-                    "Error updating FileModTimeTracker for {}: {error}",
-                    self.path
-                ));
-                self.error = Some(error);
-                false
-            }
         }
+        false
     }
 }
 

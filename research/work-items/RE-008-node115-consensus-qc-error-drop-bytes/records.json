@@ -1,0 +1,106 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=1 (control: 16), tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place<QcError>",
+   "start": 93665744,
+   "end": 93665836,
+   "target_body_sha256": "efbdabe4cca9b444eab5b72a90f1493de2a33d98043acadde113bc33df7075e7",
+   "source_symbol": "_ZN4core3ptr43drop_in_place$LT$qc_error_drop..QcError$GT$17h10796a0ad91d866eE",
+   "source_va": 192560,
+   "source_offset": 0,
+   "source_length": 92,
+   "source_body_sha256": "97ac28096bdbced721a710d978d6dad0fe4764be0d313ecb9383450ba14e4260",
+   "relocations": [
+    {
+     "offset": 42,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 69,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_rjem_sdallocx",
+    "_rjem_sdallocx"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 42,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 69,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 92,
+    "raw_equal_bytes": 86,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 84,
+    "equal_non_relocation_bytes": 84,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     69,
+     70,
+     71
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "control": {
+    "codegen_units": 16,
+    "source_length": 101,
+    "source_body_sha256": "673ecceee36c3d0a3185eede96faf6c2471c76f72843c71a7b16e561ed920c62",
+    "same_length": false
+   },
+   "direct_callers": [
+    {
+     "pc": 92679352,
+     "opcode": 232
+    },
+    {
+     "pc": 93716480,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 93665744,
+     "end": 93665836,
+     "lsda": null,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

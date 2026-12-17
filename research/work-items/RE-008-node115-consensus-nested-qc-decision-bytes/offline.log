@@ -36,3 +36,15 @@ ctx_readonly length 736 target 749
 if_let_ok length 765 target 749
 match_verify length 765 target 749
 no_layout_probe length 759 target 749
+
+$ python3 -B research/work-items/RE-008-node115-consensus-nested-qc-decision-bytes/cgu_probe.py
+packet codegen-units 16: 749 B (target 749 B); raw equal prefix outside relocation fields 52 B; normalized instructions: leading equal 32, matched 150 of 169 source / 168 target; relocations 15
+packet codegen-units 1: 808 B (target 749 B); raw equal prefix outside relocation fields 62 B; normalized instructions: leading equal 32, matched 151 of 180 source / 168 target; relocations 17
+bada_string codegen-units 16: 742 B (target 749 B); raw equal prefix outside relocation fields 52 B; normalized instructions: leading equal 32, matched 149 of 167 source / 168 target; relocations 15
+bada_string codegen-units 1: 787 B (target 749 B); raw equal prefix outside relocation fields 70 B; normalized instructions: leading equal 47, matched 158 of 175 source / 168 target; relocations 17
+$ nm -S --defined-only work/re008-nested-qc-cgu/bada_string-cgu1/release/qc-decide | grep drop_in_place.LT.qc_decide..Qc.GT
+0000000000030090 000000000000037d t _ZN4core3ptr34drop_in_place$LT$qc_decide..Qc$GT$17h5cbd1ef41d476defE
+$ python3 -B (capstone: call and jmp instructions in #115 drop_in_place<Qc> FDE 0x5953240, 171 B)
+0x595325f jmp qword ptr [rip + 0xb8c23b]
+0x59532a8 jmp 0x59532ae
+0x59532d6 call 0x51dda90

@@ -16,6 +16,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
@@ -242,7 +253,7 @@ def verify_mutations(target: Target, body: bytes, rels: list[dict]) -> dict:
 
 
 def stage_validate(delta: dict) -> dict:
-    base = json.loads((REPO / "research/byte-windows.json").read_text(encoding="utf-8"))
+    base = _load_sharded_registry(REPO)
     comps = json.loads((REPO / "research/components.json").read_text(encoding="utf-8"))["components"]
     merged = copy.deepcopy(base)
     merged["evidence_sha256"].update(delta["evidence_sha256"])

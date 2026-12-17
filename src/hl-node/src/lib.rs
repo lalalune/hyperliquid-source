@@ -13,6 +13,7 @@ pub mod loopback_sync;
 #[cfg(unix)]
 pub mod offline;
 pub mod peer_loopback;
+pub mod perp_ledger;
 pub mod wiring;
 
 pub use action_dispatch;

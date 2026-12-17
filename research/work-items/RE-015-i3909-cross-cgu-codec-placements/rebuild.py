@@ -26,6 +26,17 @@ import sys
 
 import capstone as cs
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 PACKETS = HERE.parent
 ROOT = PACKETS.parents[1]
@@ -261,7 +272,7 @@ def build_plan_and_link(
     registry_path: Path,
 ) -> tuple[dict, dict, bytes, list[dict]]:
     """Construct complete non-circular placement plan BEFORE checking target displacements, then verify."""
-    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    reg = _load_sharded_registry(ROOT, registry_path)
     target_windows = sorted(
         [
             w
