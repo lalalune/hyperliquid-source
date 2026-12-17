@@ -24,6 +24,12 @@
 //!   `token <= 195 && chain == 3` one-time init from `0` and no-reset-to-zero rule).
 
 mod relative;
+mod fixed_tick;
+pub use fixed_tick::FixedTickIndex;
+
+// Shared MIT reconstruction of the eight-byte hash at 0x47172c0.
+#[path = "../../node115-u64-key-hash/lib.rs"]
+mod token_hash;
 
 use crate::pdi::{Pdi, PerpAsset, SpotAsset, Token};
 use crate::qtys::{MAX_PERP_SZ_DECIMALS, POW10_F64, Px, SPOT_PRICE_DIVISORS};
@@ -106,6 +112,8 @@ pub const fn update_deployer_trading_fee_share(
 /// Errors produced by `#115` perp/spot metadata lookup and decimal scaling checks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MetaError {
+    InvalidTickTable,
+    TickEntryOutOfBounds { index: usize, len: usize },
     PdiMismatch { expected: Pdi, actual: Pdi },
     PerpOutOfBounds { index: u64, len: usize },
     InvalidPerpSzDecimals(u8),
