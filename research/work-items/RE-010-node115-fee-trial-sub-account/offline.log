@@ -1,0 +1,24 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+start_fee_trial 0x2385530..0x23856b7 raw 375/391, 4 operands placed
+sub_account_modify 0x285d1a0..0x285d2d2 raw 291/306, 4 operands placed
+sub_account_modify 0x4d52680..0x4d527b2 raw 290/306, 4 operands placed
+start_fee_trial 0x51336a0..0x5133827 raw 375/391, 4 operands placed
+4 FDEs 1394 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_fee_trial_sub_account_115
+test_all_functions (tests.test_action_dispatch_fee_trial_sub_account_115.FeeTrialSubAccount.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_fee_trial_sub_account_115.FeeTrialSubAccount.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_fee_trial_sub_account_115.FeeTrialSubAccount.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_fee_trial_sub_account_115.FeeTrialSubAccount.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.106s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
