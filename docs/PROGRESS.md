@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 378,504 | 447 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 37,909 | 129 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 146,710 | 411 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 40,577 | 49 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 42,186 | 50 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 36,372 | 47 |
 
 Accepted full-scope gates: **69/92**.
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,516,532/83,719,936 bytes (56.75653%). Raw-equal positions: 46,001,890/83,719,936 (54.94735%). Whole ELF reproduced: no.
+Compared .text: 47,518,141/83,719,936 bytes (56.75845%). Raw-equal positions: 46,003,355/83,719,936 (54.94910%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 103,761 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 103,762 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8736,6 +8736,7 @@ Of 135,313 node #115 unwind-index entries, 103,761 start at the address of a com
 | [evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)](../research/work-items/RE-011-i3922-evm-rpc-relocations-wave1-115/comparison.json) | `0x174d2a0..0x174d2fe` | upstream dependency drop glue (http 0.2 / hyper 0.14 / h2 / futures-channel / tokio / bytes / serde_json types) instantiated by a first-party MIT stand-in crate; reached from evm-rpc code but not first-party evm-rpc credit | 94/94 (100.00%) |
 | [evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174d8d0..0x174d9b2` | upstream dependency drop glue (http 0.2 / hyper 0.14 / h2 / futures-channel / tokio / bytes / serde_json types) instantiated by a first-party MIT stand-in crate; reached from evm-rpc code but not first-party evm-rpc credit | 196/226 (86.73%) |
 | [evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174f7f0..0x174f8d9` | upstream dependency drop glue (http 0.2 / hyper 0.14 / h2 / futures-channel / tokio / bytes / serde_json types) instantiated by a first-party MIT stand-in crate; reached from evm-rpc code but not first-party evm-rpc credit | 193/233 (82.83%) |
+| [evm-rpc evm_store.rs:225 block transaction-count future poll (0x2a0c2d0)](../research/work-items/RE-011-i3922-store-block-tx-count/records.json) | `0x2a0c2d0..0x2a0c919` | first-party clean-room rebuild | 1,465/1,609 (91.05%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 294/294 (100.00%) |
