@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
+import struct
 import unittest
 from pathlib import Path
 
@@ -20,6 +22,7 @@ class NodeConfigWatcherTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.computed = verify.analyze()
+        cls.elf = verify.Elf((verify.ROOT / verify.TARGET_REL).read_bytes())
 
     def test_manifest(self) -> None:
         lines = [x for x in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if x.strip()]
@@ -61,12 +64,140 @@ class NodeConfigWatcherTests(unittest.TestCase):
         self.assertEqual(sum(1 for x in log.splitlines() if 'insns-matched(stack masked)' in x), 24)
 
     def test_sibling_format_args_from_node(self) -> None:
-        e = verify.Elf((verify.ROOT / verify.TARGET_REL).read_bytes())
+        e = self.elf
         t = e.read(0x43EC01, 33)
         self.assertEqual((t[:3], t[3:26], t[26:28], t[28:33]), (bytes.fromhex('c0c017'), b'/file_mod_time_tracker/', bytes.fromhex('c005'), b'.json'))
         self.assertEqual(e.read(0x453AA0, 16), (1).to_bytes(8, 'little') + bytes(8))
         self.assertEqual(e.relative[0x63FC0F8], 0x4659BF)
         self.assertEqual(e.read(0x4659BF, 12), b'firewall_ips')
+
+    def test_node_callers_supply_locations(self) -> None:
+        # Four source sites, each emitted twice. Distinct Location addresses
+        # and both copies of each call are part of the observation.
+        e = self.elf
+        sites = [
+            (0x2ae6d70, 0x2ae6f9b, 0x6447e00, 376, 9),
+            (0x2aeaef0, 0x2aeb602, 0x6447ef0, 444, 17),
+            (0x2af0660, 0x2af08a7, 0x6447f50, 77, 13),
+            (0x2af0660, 0x2af0c62, 0x6447fc8, 101, 17),
+            (0x2cb2570, 0x2cb279b, 0x644e1a0, 376, 9),
+            (0x2cb6500, 0x2cb6c22, 0x644e290, 444, 17),
+            (0x2cbbbe0, 0x2cbbeb3, 0x644e2f0, 77, 13),
+            (0x2cbbbe0, 0x2cbc267, 0x644e368, 101, 17),
+        ]
+        _, va, size, offset, _ = next(s for s in e.secs if s[0] == '.text')
+        text = e.data[offset:offset + size]
+        calls = {}
+        for match in re.finditer(b'\xe8', text[:-4]):
+            pos = match.start()
+            dest = va + pos + 5 + struct.unpack_from('<i', text, pos + 1)[0]
+            if dest in (verify.FN_VA, verify.SIB_VA):
+                calls[va + pos] = dest
+        self.assertEqual(set(calls), {row[1] for row in sites})
+        def targets(code, begin):
+            loc, out, edge = verify.MD.disasm(code, begin)
+            self.assertEqual((loc.mnemonic, loc.op_str.split(',')[0]), ('lea', 'rsi'))
+            self.assertEqual(out.mnemonic, 'lea')
+            self.assertTrue(out.op_str.startswith('rdi, [rsp + '))
+            self.assertEqual(edge.mnemonic, 'call')
+            return verify.rip_target(loc), verify.rip_target(edge)
+
+        for start, call, location, line, col in sites:
+            ins = list(verify.MD.disasm_lite(e.fn(start), start))
+            i = next(i for i, row in enumerate(ins) if row[0] == call)
+            begin = ins[i - 2][0]
+            code = e.read(begin, call + 5 - begin)
+            target = verify.FN_VA if line in (444, 101) else verify.SIB_VA
+            self.assertEqual(targets(code, begin), (location, target))
+            self.assertEqual(calls[call], target)
+            # Keep the opcodes valid but independently change each rel32.
+            for index, offset in enumerate((3, len(code) - 4)):
+                bad = bytearray(code)
+                bad[offset] ^= 1
+                self.assertNotEqual(targets(bad, begin)[index], (location, target)[index])
+            path = b'node/src/hl_node.rs' if line in (376, 444) else b'node/src/startup.rs'
+            self.assertEqual(struct.unpack('<QII', e.read(location + 8, 16)), (len(path), line, col))
+            self.assertEqual(e.read(e.relative[location], len(path)), path)
+
+    def test_location_forwarded_to_both_loaders(self) -> None:
+        for start, site, loader in ((verify.FN_VA, 0x2c7ef53, 0x26a3270),
+                                    (verify.SIB_VA, 0x2c7f1e2, 0x26a3cb0)):
+            ins = list(verify.MD.disasm(self.elf.fn(start), start))
+            i = next(i for i, x in enumerate(ins) if x.address == site)
+            writes = [(x.mnemonic, x.op_str) for x in ins[:i]
+                      if any(x.reg_name(reg).startswith('r13') for reg in x.regs_access()[1])]
+            self.assertEqual(writes, [('mov', 'r13, rsi')])
+            self.assertEqual((ins[i - 1].mnemonic, ins[i - 1].op_str), ('mov', 'rcx, r13'))
+            self.assertEqual((ins[i].mnemonic, verify.rip_target(ins[i])), ('call', loader))
+
+    def test_error_fields(self) -> None:
+        e = self.elf
+
+        reload_fn = 0x2c7e9d0
+        self.assertEqual(e.fde_end[reload_fn], 0x2c7ee87)
+        code = {start: {a: m + ' ' + ops for a, _, m, ops in verify.MD.disasm_lite(e.fn(start), start)}
+                for start in (0x2aeaef0, verify.FN_VA, verify.SIB_VA, reload_fn)}
+
+        def at(start, va, expected):
+            self.assertEqual(code[start][va], expected)
+
+        def dest(va):
+            ins = next(verify.MD.disasm(e.read(va, 15), va))
+            return verify.rip_target(ins)
+
+        at(verify.FN_VA, 0x2c7f006, 'mov qword ptr [rbx + 0x68], 0')
+        at(verify.SIB_VA, 0x2c7f1e7, 'movabs rcx, 0x8000000000000000')
+        at(verify.SIB_VA, 0x2c7f1fb, 'lea rsi, [rcx + 1]')
+        at(verify.SIB_VA, 0x2c7f1ff, 'cmp rdx, rsi')
+        at(verify.SIB_VA, 0x2c7f202, 'jne 0x2c7f224')
+        at(verify.SIB_VA, 0x2c7f281, 'mov qword ptr [rbx + 0x50], 0')
+
+        # The node_config success path copies +0x60..+0x70 from rsp+0x3e0
+        # to rsp+0x3210. Its +0x68 word feeds the failed-load report.
+        at(0x2aeaef0, 0x2aeb5fa, 'lea rdi, [rsp + 0x3e0]')
+        at(0x2aeaef0, 0x2aeb62f, 'movups xmm0, xmmword ptr [rsp + 0x440]')
+        at(0x2aeaef0, 0x2aeb637, 'movaps xmmword ptr [rsp + 0x3270], xmm0')
+        at(0x2aeaef0, 0x2aeb6a7, 'cmp qword ptr [rsp + 0x3278], 0')
+        at(0x2aeaef0, 0x2aeb6b0, 'je 0x2aeb768')
+        at(0x2aeaef0, 0x2aeb6b6, 'lea rax, [rsp + 0x3278]')
+        at(0x2aeaef0, 0x2aeb6be, 'mov qword ptr [rsp + 0x278], rax')
+        at(0x2aeaef0, 0x2aeb6e7, 'lea rax, [rsp + 0x278]')
+        at(0x2aeaef0, 0x2aeb6ef, 'mov qword ptr [rsp + 0x1bd0], rax')
+        self.assertEqual(dest(0x2aeb6f7), 0x29b0270)
+        self.assertEqual(dest(0x2aeb706), 0x443c67)
+        self.assertEqual(dest(0x29b0276), 0x1456ae0)
+        self.assertEqual(e.relative[dest(0x2aeb762)], 0x150b310)
+        self.assertEqual(e.read(0x443c67, 43), b'(Last load of FileModTimeTracker failed: \xc0\x00')
+        # The firewall reload uses the same loader, checks its distinct
+        # failure niche and replaces a nullable, drop-bearing error word.
+        self.assertEqual(e.relative[dest(0x2c7e9ff)], 0x154ce40)
+        self.assertEqual(e.relative[dest(0x2c7ea20)], 0x15027d0)
+        at(reload_fn, 0x2c7e9e7, 'lea r12, [rdi + 0x38]')
+        at(reload_fn, 0x2c7ea5a, 'cmp eax, dword ptr [rbx + 0x58]')
+        at(reload_fn, 0x2c7ea96, 'call 0x26a3cb0')
+        at(reload_fn, 0x2c7ea9b, 'movabs rax, 0x8000000000000000')
+        at(reload_fn, 0x2c7eaa5, 'lea rcx, [rax + 1]')
+        at(reload_fn, 0x2c7eaa9, 'cmp qword ptr [rsp + 0xa8], rcx')
+        at(reload_fn, 0x2c7eab1, 'jne 0x2c7eb83')
+        at(reload_fn, 0x2c7eab7, 'mov rax, qword ptr [rsp + 0xb0]')
+        at(reload_fn, 0x2c7eabf, 'mov qword ptr [rsp + 0x20], rax')
+        self.assertEqual(dest(0x2c7eb03), 0x432625)
+        self.assertEqual(e.read(0x432625, 45), b'&Error updating FileModTimeTracker for \xc0\x02: \xc0\x00')
+        self.assertEqual(e.relative[dest(0x2c7eaf7)], 0x1457050)
+        self.assertEqual(dest(0x1457053), 0x1456ae0)
+        self.assertEqual(e.relative[dest(0x2c7eb50)], 0x150b310)
+        at(reload_fn, 0x2c7eb56, 'mov r15, qword ptr [rsp + 0x20]')
+        at(reload_fn, 0x2c7eb69, 'mov qword ptr [rbx + 0x50], r15')
+        at(reload_fn, 0x2c7ed41, 'mov dword ptr [rbx + 0x58], eax')
+        at(reload_fn, 0x2c7ed48, 'mov dword ptr [rbx + 0x5c], eax')
+        at(reload_fn, 0x2c7ed4f, 'mov dword ptr [rbx + 0x60], eax')
+        at(reload_fn, 0x2c7ed60, 'mov qword ptr [rbx + 0x50], 0')
+        for site in (0x2c7eb5b, 0x2c7ed52):
+            at(reload_fn, site, 'mov rdi, qword ptr [rbx + 0x50]')
+            at(reload_fn, site + 4, 'test rdi, rdi')
+            at(reload_fn, site + 7, f'je {site + 14:#x}')
+            at(reload_fn, site + 9, 'mov rax, qword ptr [rdi]')
+            at(reload_fn, site + 12, 'call qword ptr [rax]')
 
     def test_libcrate_log_and_sources(self) -> None:
         log = (PACKET / 'offline.log').read_text(encoding='utf-8')

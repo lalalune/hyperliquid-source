@@ -82,3 +82,49 @@ that has no uses. Its source is unknown. No window is registered: neither functi
     python3 research/work-items/RE-015-node115-node-config-watcher/verify.py --check
     python3 -m unittest tests.test_constants_node_config_watcher_115
     with cargo +1.95.0 and the offline cache: verify.py --build, then variants.py, then libcrate.py
+
+## Caller locations and the failed-load fields (#3909, RE-015)
+
+Static follow-up on Linux x86-64 #115 at `ad04c39896`. The earlier
+`reloads` layout label and `tag` probe parameter remain in the original
+controls. The following evidence supersedes those interpretations.
+
+The .text E8 scan yielded eight calls. Decoding from the enclosing FDE
+starts confirms each instruction boundary. Each site loads RSI from a
+distinct RIP-relative Rust Location and RDI with its stack result slot.
+The Location path resolves through R_X86_64_RELATIVE.
+
+| Caller Location | Call sites | Constructor | Loader |
+| --- | --- | --- | --- |
+| node/src/hl_node.rs:376:9 | 0x2ae6f9b, 0x2cb279b | 0x2c7f100 | 0x26a3cb0 |
+| node/src/hl_node.rs:444:17 | 0x2aeb602, 0x2cb6c22 | 0x2c7ee90 | 0x26a3270 |
+| node/src/startup.rs:77:13 | 0x2af08a7, 0x2cbbeb3 | 0x2c7f100 | 0x26a3cb0 |
+| node/src/startup.rs:101:17 | 0x2af0c62, 0x2cbc267 | 0x2c7ee90 | 0x26a3270 |
+
+This extends the [single caller edge](../RE-001-node115-loc-edge-2aeb5f3/README.md).
+On successful metadata lookup both constructors pass the saved RSI via
+R13 to RCX at the loader call. The register contains a Location pointer.
+The original source annotation and whether the loader uses that pointer
+remain unknown. Direct references identify node-runtime callers only.
+
+The node-config result starts at rsp+0x3e0 in the first hl_node.rs:444
+copy. Instructions 0x2aeb62f and 0x2aeb637 copy its +0x60 block to
+rsp+0x3270. A nonzero +0x68 word there (rsp+0x3278) supplies a reference
+to the failed-load report at 0x2aeb6a7..0x2aeb768. The template at
+0x443c67 says "Last load of FileModTimeTracker failed".
+
+A second FDE, 0x2c7e9d0..0x2c7ee87, shares the firewall loader, its failure
+niche (i64::MIN + 1), the +0x38 cadence and +0x58 timestamp. On failure
+it reports the error payload and replaces +0x50 at 0x2c7eb69. On success
+it clears +0x50 at 0x2c7ed60 after storing the new timestamp. Both paths
+invoke the old non-null pointer's drop entry. The two report formatters
+0x29b0270 and 0x1457050 tail-call 0x1456ae0 at different reference depths.
+
+This supports a nullable previous-error field in each layout, consistent
+with [TrackedFile](../../../src/node115-base/src/file_mod_time_tracker.rs).
+Its epoch-seeded constructor does not implement these initial file reads.
+The exact Rust types, indirect callers, owner of the generic code, and
+a complete source rebuild remain open. No masks, windows or gates change.
+
+[Offline checks](callers.log) include both displacement mutations at each
+caller. Repeat with `python3 -B -m unittest discover -s tests -p test_constants_node_config_watcher_115.py -v`.
