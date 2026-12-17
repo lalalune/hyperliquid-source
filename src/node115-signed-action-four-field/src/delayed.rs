@@ -18,6 +18,47 @@ fn write_array_len(out: &mut Vec<u8>, len: u32) {
     }
 }
 
+// The two iterators have eleven key slots, then parent index and length.
+// A null root suppresses both the height and total length loads in this adapter.
+fn write_vault_set(
+    out: &mut Vec<u8>,
+    descriptor: &[u8],
+    width: usize,
+    base: u64,
+    snapshot: &[u8],
+) -> Option<()> {
+    let word = |at: usize| {
+        Some(u64::from_le_bytes(
+            descriptor.get(at..at + 8)?.try_into().ok()?,
+        ))
+    };
+    let root = word(0)?;
+    if root == 0 {
+        write_array_len(out, 0);
+        return Some(());
+    }
+    let count = u32::try_from(word(16)?).ok()?;
+    if word(8)? != 0 || count > 11 {
+        return None;
+    }
+    let size = 12 + 11 * width;
+    root.checked_add(size as u64)?;
+    let offset = usize::try_from(root.checked_sub(base)?).ok()?;
+    let node = snapshot.get(offset..)?.get(..size)?;
+    if u32::from(u16::from_le_bytes(node[size - 2..].try_into().ok()?)) != count {
+        return None;
+    }
+    write_array_len(out, count);
+    for key in node[8..].chunks_exact(width).take(count as usize) {
+        if width == 20 {
+            write_str(out, &address_hex(key.try_into().ok()?));
+        } else {
+            write_u64(out, u32::from_le_bytes(key.try_into().ok()?).into());
+        }
+    }
+    Some(())
+}
+
 fn cancel_batch(
     prefix: &[u8],
     mode: ContainerMode,
@@ -205,6 +246,19 @@ fn action_with_format(
             }
             return Some(out);
         }
+        0x93 => {
+            let map = mode == ContainerMode::Map;
+            let mut out = prefix.to_vec();
+            out.push(if map { 0x83 } else { 0x93 });
+            field_str(&mut out, mode, "type", b"NetChildVaultPositionsAction");
+            for (at, width, name) in [(8, 20, "childVaultAddresses"), (32, 4, "assets")] {
+                if map {
+                    write_str(&mut out, name.as_bytes());
+                }
+                write_vault_set(&mut out, record.get(at..)?, width, snapshot_base, snapshot)?;
+            }
+            return Some(out);
+        }
         0x98 => b"scheduleCancel",
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
@@ -344,6 +398,27 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn vault_sets_distinguish_absent_roots_and_initialized_leaves() {
+        let mut r = [0u8; 56];
+        r[0] = 147;
+        let encode =
+            |r: &[u8], pool: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 1, pool);
+        let empty = b"\x93\xbcNetChildVaultPositionsAction\x90\x90";
+        assert_eq!(encode(&r[..40], &[]).unwrap(), empty);
+        r[32] = 1;
+        let mut leaf = [0; 56];
+        assert_eq!(encode(&r, &leaf).unwrap(), empty);
+        leaf[54] = 1;
+        assert_eq!(encode(&r, &leaf), None);
+        r[48] = 1;
+        leaf[8] = 128;
+        assert_eq!(&encode(&r, &leaf).unwrap()[30..], b"\x90\x91\xcc\x80");
+        leaf[54] = 12;
+        r[48] = 12;
+        assert_eq!(encode(&r, &leaf), None);
+    }
 
     #[test]
     fn send_to_evm_data_precedes_nonce_in_tuple() {
