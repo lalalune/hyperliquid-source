@@ -91,7 +91,37 @@ def fixtures():
                     for i,value in enumerate(logical):physical[(head+i)%capacity]=value
                     yield 'layouts',physical,head,count
 
-def verify(rustc,output):
+# This exact addition is the only delta from the original measured source.
+ARRAY_EXPORT = b'\nmod array_prefix;\npub use array_prefix::{ArrayPrefix, read_array_prefix};\n'
+
+def measured_inputs():
+    files = {n: (CRATE/n).read_bytes() for n in
+             ('Cargo.toml','Cargo.lock','src/lib.rs','src/array_prefix.rs')}
+    if hashlib.sha256(files['src/array_prefix.rs']).hexdigest() != (
+            '5c5c6e9c7cdb2ed33ed5f2fdfc728df813b9ba206a9240c746fdde6f5626be73'):
+        raise ValueError('Changed array_prefix module')
+    source = files['src/lib.rs']
+    if not source.endswith(ARRAY_EXPORT):
+        raise ValueError('Unexpected nonce-ring module boundary')
+    scalar = source[:-len(ARRAY_EXPORT)]
+    measured = json.loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
+    for name, data in (('src/lib.rs',scalar),('Cargo.toml',files['Cargo.toml']),('Cargo.lock',files['Cargo.lock'])):
+        if hashlib.sha256(data).hexdigest()!=measured[name]:
+            raise ValueError('Changed measured input: '+name)
+    return files, scalar
+
+def check_live_section(data, body):
+    # The additional module has its own text and relocations. Never pass the
+    # multi-function object to own_machine or relax that entry point.
+    image = engine.Image(data)
+    name = '.text.node115_nonce_ring_is_ordered'
+    if any(prefix+name in image.sec for prefix in ('.rel','.rela')):
+        raise ValueError('Relocated live ring predicate')
+    _,offset,size = image.section(name)
+    if data[offset:offset+size]!=body:
+        raise ValueError('Live and isolated Rust ring predicates differ')
+
+def verify(rustc,output,*,live_195=False):
     rustc=Path(rustc).resolve();output=Path(output).resolve()
     # A captured image must never be launched as a mistaken compiler path.
     captured={'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f',
@@ -100,20 +130,31 @@ def verify(rustc,output):
     if rustc.is_relative_to(native.ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in captured:
         raise ValueError('Captured artifact cannot be a compiler')
     version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
-    if not version.startswith('rustc 1.94.1 '):raise ValueError('Direct Rust 1.94.1 required')
+    release = '1.95.0' if live_195 else '1.94.1'
+    if not version.startswith(f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
     output.mkdir(parents=True,exist_ok=False)
-    source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+    inputs, scalar = measured_inputs()
+    source = scalar.decode('utf8')
     flags=['--crate-name','node115_nonce_ring','--edition=2024','--crate-type=lib','--emit=obj',
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=2','-C','panic=abort',
            '-C','codegen-units=1','-C','debuginfo=0','-C','lto=off']
-    def build(name,text):
+    def build(name,text,*,full=False):
         folder=output/name;folder.mkdir();path=folder/'lib.rs'
-        path.write_text(text,encoding='utf8',newline='\n');obj=folder/'nonce-ring.o'
+        if full:
+            (folder/'array_prefix.rs').write_bytes(inputs['src/array_prefix.rs'])
+        path.write_bytes(text.encode('utf8') + (ARRAY_EXPORT if full else b''))
+        obj=folder/'nonce-ring.o'
         subprocess.run([str(rustc),*flags,str(path),'-o',str(obj)],check=True,capture_output=True)
         return obj
     first=build('first',source);second=build('independent',source)
     if first.read_bytes()!=second.read_bytes():raise ValueError('Repeated own objects differ')
     machine,body,instructions=own_machine(first)
+    live=build('live',source,full=True).read_bytes()
+    if live!=build('live-independent',source,full=True).read_bytes():
+        raise ValueError('Repeated live objects differ')
+    check_live_section(live,body)
+    if hashlib.sha256(body).hexdigest()!=json.loads((PACKET/'migration-validation.json').read_bytes())['own_code_sha256']:
+        raise ValueError('Changed compiled predicate')
     original,params=bind_native(native.TARGET.read_bytes())
     started=time.monotonic();counts={'exhaustive':0,'layouts':0};max_steps=0
     for group,values,head,count in fixtures():
@@ -140,10 +181,14 @@ def verify(rustc,output):
         ('wrap','previous >= current','index != 0 && previous >= current',[0,1],1,2),
         ('first_pair','count - 1','count - 2',[2,1],0,2)):
         if source.count(old)!=1:raise ValueError('Review changed source and controls')
-        changed=source.replace(old,new);obj=build(name,changed);mutant,_,_=own_machine(obj)
+        changed=source.replace(old,new);obj=build(name,changed);mutant,mutant_body,_=own_machine(obj)
+        full_mutant=build(name+'-live',changed,full=True).read_bytes()
+        check_live_section(full_mutant,mutant_body)
         expected=native.ordered(params,values,head,count);actual=evaluate(mutant,values,head,count)
         if expected==actual:raise ValueError('Compiled source control was not detected')
-        controls.append(dict(control=name,source_sha256=hashlib.sha256(changed.encode()).hexdigest(),
+        controls.append(dict(control=name,live_object_sha256=hashlib.sha256(full_mutant).hexdigest(),
+                             live_source_sha256=hashlib.sha256(changed.encode()+ARRAY_EXPORT).hexdigest(),
+                             source_sha256=hashlib.sha256(changed.encode()).hexdigest(),
                              object_sha256=hashlib.sha256(obj.read_bytes()).hexdigest(),
                              values=values,head=head,count=count,expected=expected,actual=actual,rejected=True))
     # The checker must not silently fill missing synthetic storage with zero.
@@ -156,8 +201,11 @@ def verify(rustc,output):
         if 'unset memory' not in str(error):raise
     else:raise ValueError('Uninitialized synthetic storage was accepted')
     record=dict(target_sha256=native.SHA,native_record=original,
-                source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest()
+                source_sha256={n:hashlib.sha256(scalar if n=='src/lib.rs' else inputs[n]).hexdigest()
                                for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},
+                live_source_sha256={n:hashlib.sha256(data).hexdigest() for n,data in inputs.items()},
+                live_object_sha256=hashlib.sha256(live).hexdigest(),live_object_reproducible=True,
+                live_code_equal=True,
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 native_binder_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),
                 native_spec_sha256=native.SPEC_SHA,
@@ -181,5 +229,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--out-dir',type=Path,required=True)
-    args=parser.parse_args();record=verify(args.rustc,args.out_dir)
+    parser.add_argument('--live-195',action='store_true',help='use direct Rust 1.95.0 for the separate live replay')
+    args=parser.parse_args();record=verify(args.rustc,args.out_dir,live_195=args.live_195)
     print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}))
