@@ -229,8 +229,6 @@ def derive() -> tuple[dict, str]:
     boundary_partition = {v for v, r in partition.items() if r["owner"] != "serialization"}
     owned = (set(reg_ser) | set(cgu) | set(VARINT_SLOW) | set(VARINT_WAVE2) | set(U64X4_EXCLUDED)
              | owned_partition | set(s["cross_matched"]) | set(s["loc_only"]) | set(s["src_cited"]) | s["bracketed"])
-    # a caller-crate composite that the registry gives to another component is a boundary row, not owned
-    owned_missing_from_partition = sorted(v for v in owned if v in boundary_partition)
     union_vas = sorted(owned | boundary_partition)
 
     rows = ["start_va\tend_va\tsize\tscope\tin_registry\tin_cgu\tin_varint\tin_partition\tin_cross_matched\tin_loc_only\tin_src_cited\tin_bracket\tlabel"]
@@ -251,7 +249,13 @@ def derive() -> tuple[dict, str]:
             "src": va in s["src_cited"],
             "br": va in s["bracketed"],
         }
-        scope = "caller_crate_composite_boundary" if (va in boundary_partition and va not in owned) else "serialization"
+        other = va_to_comp.get(va)
+        if other not in (None, "serialization"):
+            scope = f"registered_elsewhere:{other}"
+        elif va in boundary_partition and va not in owned:
+            scope = "caller_crate_composite_boundary"
+        else:
+            scope = "serialization"
         if va in reg_ser:
             label = reg_ser[va]["label"]
         elif va in cgu:
@@ -285,7 +289,9 @@ def derive() -> tuple[dict, str]:
 
     tsv = "\n".join(rows) + "\n"
     own_e = [e for e in entries if e[3] == "serialization"]
-    bnd_e = [e for e in entries if e[3] != "serialization"]
+    bnd_e = [e for e in entries if e[3] == "caller_crate_composite_boundary"]
+    other_e = [e for e in entries if e[3].startswith("registered_elsewhere:")]
+    other_by_comp = collections.Counter(e[3].split(":", 1)[1] for e in other_e)
     records = {
         "schema_version": 1,
         "work_item": HERE.name,
@@ -311,6 +317,9 @@ def derive() -> tuple[dict, str]:
             "serialization_owned_total_bytes": sum(e[2] for e in own_e),
             "caller_crate_composite_boundary_fdes": len(bnd_e),
             "caller_crate_composite_boundary_bytes": sum(e[2] for e in bnd_e),
+            "registered_to_other_component_fdes": len(other_e),
+            "registered_to_other_component_bytes": sum(e[2] for e in other_e),
+            "registered_to_other_component_by_component": dict(sorted(other_by_comp.items())),
             "unified_distinct_fdes": len(entries),
             "unified_total_bytes": sum(e[2] for e in entries),
         },
@@ -435,6 +444,7 @@ def main() -> int:
             f"PASS: unified={sc['unified_distinct_fdes']} FDEs ({sc['unified_total_bytes']:,} B), "
             f"serialization_owned={sc['serialization_owned_distinct_fdes']} ({sc['serialization_owned_total_bytes']:,} B), "
             f"caller_composite_boundary={sc['caller_crate_composite_boundary_fdes']} ({sc['caller_crate_composite_boundary_bytes']:,} B), "
+            f"registered_elsewhere={sc['registered_to_other_component_fdes']} ({sc['registered_to_other_component_bytes']:,} B), "
             f"registered={sc['registered_serialization_windows']}, cgu={sc['bincode_fork_cgu_fdes']}, "
             f"bracketed={sc['bracketed_residual_fdes']}, data_tables=13 IntegerType+18 DecodeError arms, "
             f"controls={len(controls)}/7 rejected"

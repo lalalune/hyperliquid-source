@@ -31,9 +31,12 @@ Proof of change: [verify.py](verify.py) re-derives the inventory from the target
 | FDEs RE-001 attributes only to `serialization` by `Location` | 91 |
 | FDEs cited by address in the serialization crates and unowned or `serialization` | 49 |
 | Uncompared FDEs strictly bracketed between serialization FDEs | 2 |
-| **Serialization-owned distinct FDEs** | **234 (96,717 B)** |
-| Caller-crate composite boundary rows (9 `tokio` runtime composites, owned elsewhere) | 9 (14,459 B) |
+| **Serialization-owned distinct FDEs** (not registered to another component) | **209 (86,536 B)** |
+| Boundary rows registered to another component (`consensus` 20, `transport` 8, `node-runtime` 4, `foundation` 1; `foundation` is the wave-2 `varint_encode_u64` `0x29360e0`) | 33 (22,628 B) |
+| Boundary rows with no window, a `tokio` runtime composite (`0x26ff830`) | 1 (2,012 B) |
 | **Unified distinct FDEs** | **243 (111,176 B)** |
+
+Of the 209 owned FDEs, 181 hold a registered `serialization` window and 28 hold none. The 28 are the byte-match frontier for `identity`.
 
 The three residuals bracketed in `RE-001-node115-identity-readiness` (`0x5821720`, `0x5821940`, `0x5821aa0`) are registered `serialization` windows and are checked.
 
@@ -51,7 +54,7 @@ The three residuals bracketed in `RE-001-node115-identity-readiness` (`0x5821720
 
 - An FDE in this inventory is not a byte match. The byte claims stay in the work items that registered the windows.
 - The bracket rule finds uncompared FDEs between serialization FDEs. It does not prove that they belong to `serialization`.
-- The 9 boundary rows are listed so that the caller-crate split is visible. They are not counted as serialization-owned.
+- The 34 boundary rows reference `bincode_fork` panic `Location`s or `bincode_fork` symbols but are registered to, or used by, another component. They are listed so that the split is visible and are not counted as serialization-owned.
 - No claim of full `.text` coverage or identity is made.
 
 ## Reproduce
