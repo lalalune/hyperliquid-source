@@ -95,7 +95,7 @@ use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
-const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115CP";
+const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115C2";
 
 /// Account state stored beside `checkpoint.bin`. Older checkpoints lack it.
 const LEDGERS_FILE: &str = "ledgers.bin";
@@ -161,9 +161,6 @@ pub struct CheckpointRecord {
     pub round: u64,
     pub blocks_digest: [u8; 32],
     pub evm_kvs_digest: [u8; 32],
-    pub orderbook_digest: [u8; 32],
-    pub staking_digest: [u8; 32],
-    pub bridge_digest: [u8; 32],
     pub abci_state_root: [u8; 32],
     pub lt_accounts_bytes: Vec<u8>,
     pub lt_accounts_count: u64,
@@ -186,9 +183,6 @@ impl Encode for CheckpointRecord {
         encoder.write_u64(self.round)?;
         encoder.write_bytes(&self.blocks_digest)?;
         encoder.write_bytes(&self.evm_kvs_digest)?;
-        encoder.write_bytes(&self.orderbook_digest)?;
-        encoder.write_bytes(&self.staking_digest)?;
-        encoder.write_bytes(&self.bridge_digest)?;
         encoder.write_bytes(&self.abci_state_root)?;
         ByteVec(self.lt_accounts_bytes.clone()).encode(encoder)?;
         encoder.write_u64(self.lt_accounts_count)?;
@@ -230,9 +224,6 @@ impl Decode for CheckpointRecord {
         let round = decoder.read_u64()?;
         let blocks_digest = read_array::<32, _>(decoder)?;
         let evm_kvs_digest = read_array::<32, _>(decoder)?;
-        let orderbook_digest = read_array::<32, _>(decoder)?;
-        let staking_digest = read_array::<32, _>(decoder)?;
-        let bridge_digest = read_array::<32, _>(decoder)?;
         let abci_state_root = read_array::<32, _>(decoder)?;
         let lt_accounts_bytes = ByteVec::decode(decoder)?.0;
         let lt_accounts_count = decoder.read_u64()?;
@@ -261,9 +252,6 @@ impl Decode for CheckpointRecord {
             round,
             blocks_digest,
             evm_kvs_digest,
-            orderbook_digest,
-            staking_digest,
-            bridge_digest,
             abci_state_root,
             lt_accounts_bytes,
             lt_accounts_count,
@@ -1878,8 +1866,9 @@ impl NodeEngine {
         Ok(root)
     }
 
-    fn compute_slot_digests(&self) -> ([u8; 32], [u8; 32], [u8; 32], [u8; 32]) {
-        // Slot 1: EVM KVS deterministic BTreeMap + homomorphic `LtHashes` checksums
+    fn compute_evm_kvs_digest(&self) -> [u8; 32] {
+        // Local integrity input: deterministic EVM KVS bytes and LtHash checksums.
+        // This is not the native hyper_evm subtree at #115 slot 31.
         let (acc_cs, ctr_cs, stg_cs) = self.lt_hashes.checksums();
         let mut evm_buf = Vec::new();
         evm_buf.extend_from_slice(&(evm::LT_HASH_LANES as u64).to_le_bytes());
@@ -1892,43 +1881,13 @@ impl NodeEngine {
             evm_buf.extend_from_slice(&(v.len() as u64).to_le_bytes());
             evm_buf.extend_from_slice(v);
         }
-        let evm_kvs_digest = blake3_hash(&evm_buf);
-
-        // Slot 2: Orderbook + clearinghouse + exchange invariants
-        let scale = clearinghouse::position_risk::asset_decimal_scale(8, 2).unwrap_or(1);
-        let scaled_sample = exchange::token_scaling::scaled_mul_div(100, 0, 5, &[])
-            .ok()
-            .flatten()
-            .unwrap_or(0);
-        let mut ob_buf = Vec::new();
-        // Always zero. Books are in the ledger leaf, and a count here would move
-        // the root of every earlier checkpoint.
-        ob_buf.extend_from_slice(&0u64.to_le_bytes());
-        ob_buf.extend_from_slice(&scale.to_le_bytes());
-        ob_buf.extend_from_slice(&scaled_sample.to_le_bytes());
-        let orderbook_digest = blake3_hash(&ob_buf);
-
-        // Slot 3: Staking & consensus invariants
-        let mut st_buf = Vec::new();
-        st_buf.extend_from_slice(&(node115_staking::admission::ACTION_CLASS_TABLE.len() as u64).to_le_bytes());
-        st_buf.extend_from_slice(&node115_consensus::timeout_flow::TAG_FIRST_TIMER.to_le_bytes());
-        st_buf.extend_from_slice(&self.latest_round().to_le_bytes());
-        let staking_digest = blake3_hash(&st_buf);
-
-        // Slot 4: Bridge + constants invariants
-        let mut br_buf = Vec::new();
-        br_buf.extend_from_slice(&(bridge::BRIDGE2_SERIALIZED_FIELD_COUNT as u64).to_le_bytes());
-        br_buf.push(chain_to_u8(self.chain));
-        let bridge_digest = blake3_hash(&br_buf);
-
-        (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest)
+        blake3_hash(&evm_buf)
     }
 
-    /// Hash this engine's state with the #115 BLAKE3 reduction tree. The leaves
-    /// are local, so the result is not comparable with a #115 state root.
+    /// Hash actual local block, EVM and ledger state with the #115 reduction-tree
+    /// encoder. These three local integrity leaves have no #115 slot meanings.
+    /// Use `Node115RootReport::compute_state_root` for the fail-closed 59-slot API.
     pub fn compute_state_root(&self) -> Result<[u8; 32], EngineError> {
-        let (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest) =
-            self.compute_slot_digests();
         let mut rows = vec![
             ReductionRow {
                 index: 0,
@@ -1936,25 +1895,13 @@ impl NodeEngine {
             },
             ReductionRow {
                 index: 1,
-                value: ReductionNode::Leaf(evm_kvs_digest),
-            },
-            ReductionRow {
-                index: 2,
-                value: ReductionNode::Leaf(orderbook_digest),
-            },
-            ReductionRow {
-                index: 3,
-                value: ReductionNode::Leaf(staking_digest),
-            },
-            ReductionRow {
-                index: 4,
-                value: ReductionNode::Leaf(bridge_digest),
+                value: ReductionNode::Leaf(self.compute_evm_kvs_digest()),
             },
         ];
         let ledgers = self.ledgers.encode();
         if !ledgers.is_empty() {
             rows.push(ReductionRow {
-                index: 5,
+                index: 2,
                 value: ReductionNode::Leaf(blake3_hash(&ledgers)),
             });
         }
@@ -1970,17 +1917,13 @@ impl NodeEngine {
     /// Persist a verifiable checkpoint (`checkpoint.bin` + `lt_hashes.json`) under
     /// `DbHome::checkpoint_dir_for_height(self.latest_height)`.
     pub fn persist_checkpoint(&self) -> Result<PathBuf, EngineError> {
-        let (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest) =
-            self.compute_slot_digests();
+        let evm_kvs_digest = self.compute_evm_kvs_digest();
         let rec = CheckpointRecord {
             chain_id: chain_to_u8(self.chain),
             height: self.latest_height(),
             round: self.latest_round(),
             blocks_digest: self.blocks_digest,
             evm_kvs_digest,
-            orderbook_digest,
-            staking_digest,
-            bridge_digest,
             abci_state_root: self.abci_state_root,
             lt_accounts_bytes: self.lt_hashes.accounts_hash.hash.to_vec(),
             lt_accounts_count: self.lt_hashes.accounts_hash.n_elements,
