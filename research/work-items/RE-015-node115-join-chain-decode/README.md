@@ -211,6 +211,30 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
    - **Stack arguments.** The depth scan bounds the stack-argument reads of every direct target. It
      resolves the probe loop of `0x49da420`, which reads none. Only the import call `0x141e4be` (in
      `0x141e3a0`) and the register call `0x4df4861` (in `0x4df4820`) get the 0x30-byte default.
+9. **The other `0x478c610` caller decodes the gossip config.** `records.json`
+   (`gossip_config_chain`) holds the results.
+   - **Type.** `0x48d0280` builds six field names as error `&str` values (`lea rax, [rip + name]`,
+     then the pointer and length at `[rsp+0x10]`/`[rsp+0x18]`):
+
+     | Field | Site | String |
+     | --- | --- | --- |
+     | `root_node_ips` | `0x48d1169` | `0x90f957` |
+     | `try_new_peers` | `0x48d154a` | `0x90f964` |
+     | `chain` | `0x48d15b0` | `0x90e9a5` |
+     | `reserved_peer_ips` | `0x48d206b` | `0x90f971` |
+     | `n_gossip_peers` | `0x48d2113` | `0x90f982` |
+     | `split_client_blocks` | `0x48d2017` | `0x90f990` |
+
+     The `.rodata` text right after `split_client_blocks` is `struct GossipConfigInner`.
+   - **Chain arms.** The named arm checks its duplicate slot (`cmp byte ptr [rsp+0x40], 4` at
+     `0x48d068d`) before `call 0x478c610` at `0x48d06a0`. The positional arm calls it at
+     `0x48d18f4`.
+   - **Callers.** `0x48d0280` is entered only from `0x50dbf7b` in `0x50dbcb0`. `0x50dbcb0` is entered
+     only from `0x57d263d` in `0x57d25e0` and `0x57d304d` in `0x57d2f80`.
+   - **Outside the join path.** Neither `0x48d0280` nor `0x50dbcb0` is in the closure of `0x4d99190`
+     (29,954 functions), the join helper `0x56467d0` (4,946) or the builder `0x3c13610` (3,924).
+   - **Positive control.** The same walk from `0x57d25e0` (905 functions) and from `0x57d2f80`
+     (1,233) reaches `0x48d0280` and `0x478c610`.
 
 ## Inferences
 
@@ -224,6 +248,9 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
   `[packet+0x18]`, and the builder and `0x3c2e860` copying `in[0..0x1108]`.
 - The `0x2f35c20` copy is not on this path. All of its callers sit below `0x422e410`, which the
   joined thread never reaches and `0x56467d0` does not reference.
+- The node's gossip configuration has its own `chain` field (`GossipConfigInner`), decoded by the
+  same copy `0x478c610`. It is a separate input. Within direct and RELATIVE-slot calls, it cannot
+  reach the byte that `0x5646ba8` compares.
 - On the whole corpus, `0x478c610` and `0x2f35c20` give the same result tag, chain tag, consumed
   count and error payload. `decode_chain_msgpack` therefore models the decoder on the join path as
   well.
@@ -282,8 +309,10 @@ in a separate process with another seed reproduces `records.json` exactly.
 - **Map visitor `0x4827e70`.** The verifier does not trace its internal flow: its Locus at
   `rsp+0xbf8` from `0x48284dc` to its result +0xb9a. The Exchange map-arm result starts from that
   function's output.
-- **Other unexamined parts.** The two `0x478c610` calls in `0x48d0280`, and which encoding (map or
-  array) peers send.
+- **Other unexamined parts.** Which encoding (map or array) peers send. Where the decoded
+  `GossipConfigInner` and its `chain` byte go after `0x50dbcb0`, and whether they feed another chain
+  check (observation 9 shows only that they cannot reach the join compare through direct or
+  RELATIVE-slot calls).
 - **Shared builder.** `0x3c13610` also runs from `0x3c13520` (after a `0x422e410` read), `0x2adce40`
   and `0x2cc1120`. Whether those file-based paths feed another chain check is not examined.
 - **Path cap.** The 48-state cap can only lose taint; it cannot invent taint.
