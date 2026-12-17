@@ -88,6 +88,12 @@ pub struct PriorityRingEntry {
 
 /// Logical projection of L4 book-level diff records emitted by `0x58df360` (`0x2b8` B)
 /// and `0x25da200` (`0x2c8` B).
+///
+/// `asset` is the book's `asset` field (`Book + 0x110`, serde field 4 of
+/// `struct Book with 8 elements`). The caller passes it to the insert (`0x58df360`, RDX) and to
+/// the unlink (`0x58dff20`, RCX), and both store it at record `+0x28`. The insert record has no
+/// timestamp, and the removal record has no size
+/// (`RE-006-node115-modify-replace-slot-reuse`, section (c)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LevelDiffEvent {
     OrderInserted {
@@ -97,7 +103,7 @@ pub enum LevelDiffEvent {
         px: Px,
         sz: Sz,
         insert_before_oid: Option<u64>,
-        timestamp: u64,
+        asset: u64,
     },
     OrderSizeModified {
         oid: u64,
@@ -113,7 +119,7 @@ pub enum LevelDiffEvent {
         user: UserAddress,
         side: Side,
         px: Px,
-        sz: Sz,
+        asset: u64,
     },
 }
 
@@ -188,6 +194,10 @@ impl PriorityLevelQueue {
     }
 
     /// Insert a resting order with optional `priority`, matching `#115` `0x5911890` -> `0x58df360`.
+    ///
+    /// `asset` is the owning book's `asset` (`[book+0x110]`). Ring append loads it at `0x59118c5`
+    /// and the insert stores it at record `+0x28` (`0x58df4b2`). `timestamp` only feeds the
+    /// priority ring entry.
     #[allow(clippy::too_many_arguments)]
     pub fn insert_resting(
         &mut self,
@@ -195,6 +205,7 @@ impl PriorityLevelQueue {
         order: OrderRecord,
         priority: Option<u32>,
         timestamp: u64,
+        asset: u64,
         book_total: &mut Sz,
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
@@ -222,7 +233,7 @@ impl PriorityLevelQueue {
                     px,
                     sz,
                     insert_before_oid: None,
-                    timestamp,
+                    asset,
                 });
                 Ok(slot)
             }
@@ -260,7 +271,7 @@ impl PriorityLevelQueue {
                     px,
                     sz,
                     insert_before_oid,
-                    timestamp,
+                    asset,
                 });
                 Ok(slot)
             }
@@ -298,11 +309,17 @@ impl PriorityLevelQueue {
 
     /// Remove `slot` from the slab, level doubly-linked list, and `priority_orders` map
     /// (when `priority = Some(p)`), matching `#115` `0x58dfbc0`.
+    ///
+    /// `asset` is the owning book's `asset` (`[book+0x110]`). Both unlink twins store their RCX
+    /// argument at record `+0x28`. For `0x58dff20`, the removal `0x58e2a80` passes `[book+0x110]`
+    /// (`0x58e314b`), and the store is at `0x58e0017`. The record has no size field.
+    #[allow(clippy::too_many_arguments)]
     pub fn remove_order(
         &mut self,
         slab: &mut OrderSlab,
         slot: SlabIndex,
         priority: Option<u32>,
+        asset: u64,
         book_total: &mut Sz,
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
@@ -321,7 +338,7 @@ impl PriorityLevelQueue {
             user: res.removed.user,
             side: res.removed.side,
             px: res.removed.limit_px,
-            sz: res.removed.sz,
+            asset,
         });
         Ok(Some(res))
     }
