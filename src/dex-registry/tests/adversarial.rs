@@ -3,7 +3,7 @@
 // node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301).
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use dex_registry::{
     date_time_display::{Date, Time},
@@ -13,7 +13,7 @@ use dex_registry::{
         AssetRegistration, AssetRegistrationRoute, DexRegistry, OBSERVED_CLEARINGHOUSE_STRIDE,
         OBSERVED_PERP_DEX_STRIDE, Pdi, RegistryError,
     },
-    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
+    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State, RecentOiBucketGuard},
     sub_deployers::{Hip3DeployAction, SubDeployers},
 };
 
@@ -26,10 +26,10 @@ fn ts() -> Timestamp {
 
 fn sample_main() -> DexMetadata {
     DexMetadata::Main {
-        asset_to_recent_oi: vec![0x80],
-        override_max_oi_per_second: vec![0xc0],
-        reset_recent_oi_bucket_guard: vec![0xc0],
-        assets_at_open_interest_cap: vec![0x90],
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard::default(),
+        assets_at_open_interest_cap: BTreeSet::new(),
     }
 }
 
