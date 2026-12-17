@@ -10,7 +10,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import byte_progress
 import elf_index
 
-EXPECT = [(90660496, 'validator_to_state', 48, 298, ['0x52d60f0', '0x57cf860', '0x929516']), (90649584, 'user_states', 48, 298, ['0x52a2760', '0x57cf860', '0x9290e5']), (90651056, 'retired_signers', 56, 286, ['0x52e9950', '0x57cf860', '0x92944f']), (90663984, 'proposals', 160, 298, ['0x52a1d50', '0x57cf860', '0x9293f1'])]
+EXPECT = [(90660496, 'validator_to_state', 48, 298, ['0x52d60f0', '0x57cf860', '0x929516']), (90649584, 'user_states', 48, 298, ['0x52a2760', '0x57cf860', '0x9290e5']), (90651056, 'retired_signers', 56, 286, ['0x52e9950', '0x57cf860', '0x92944f']), (90663984, 'proposals', 160, 298, ['0x52a1d50', '0x57cf860', '0x9293f1']), (64184048, 'validator_to_state', 48, 298, ['0x418c940', '0x41c6110', '0x7ba13f']), (64154288, 'user_states', 48, 298, ['0x418fb70', '0x41c6110', '0x7b9caf']), (64171008, 'retired_signers', 56, 286, ['0x412c6c0', '0x41c6110', '0x7ba078']), (64162448, 'proposals', 160, 298, ['0x417d5a0', '0x41c6110', '0x7ba01a'])]
 
 
 class AbciRmpL1mapStakingWideRowSerializeFields115(unittest.TestCase):
@@ -37,6 +37,9 @@ class AbciRmpL1mapStakingWideRowSerializeFields115(unittest.TestCase):
             self.assertEqual([l["rodata"] for l in rec["links"] if "rodata" in l], [key])
             self.assertEqual(sorted(set(l["destination"] for l in rec["links"])), dests)
             self.assertTrue(all(c == "abci" for p in rec["caller_chain"] for _, c in p["windows"]))
+            if "copy_of" in rec:
+                self.assertTrue(rec["row_binding"])
+                self.assertTrue(all("0x3c13960" in p["path"] for p in rec["caller_chain"]))
             hits = [w["id"] for w in windows if w["start"] < rec["end"] and w["end"] > rec["start"]]
             self.assertEqual(hits, ["node115-fp-abci-rmp-l1map-%s-serialize-field-%x" % (key.replace("_", "-"), start)])
         self.assertEqual(len(data["controls"]), 3)
