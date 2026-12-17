@@ -13,6 +13,7 @@
 pub mod amount;
 pub mod deposit;
 pub mod distribute;
+pub mod followers;
 pub mod ledger_events;
 pub mod lifecycle;
 pub mod split;

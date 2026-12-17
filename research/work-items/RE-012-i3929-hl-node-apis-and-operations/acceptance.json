@@ -1,0 +1,235 @@
+{
+  "packet_id": "RE-012-i3929-hl-node-apis-and-operations",
+  "issue": "#3929",
+  "release_requirement": "RR-10",
+  "area": "APIs and operations",
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "offline_empty_cargo_home": true,
+  "remote_sources": 0,
+  "suite_count": 11,
+  "tests_passed": 30,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "suites": {
+    "http_load": {
+      "tests": [
+        {
+          "name": "idle_connections_do_not_delay_health",
+          "status": "ok"
+        },
+        {
+          "name": "incomplete_and_oversized_requests_never_reach_a_handler",
+          "status": "ok"
+        },
+        {
+          "name": "concurrent_readers_see_one_coherent_block_at_a_time",
+          "status": "ok"
+        },
+        {
+          "name": "connections_beyond_the_cap_are_refused_and_capacity_returns",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "offline_server_and_state_api": {
+      "tests": [
+        {
+          "name": "compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection",
+          "status": "ok"
+        },
+        {
+          "name": "domain_state_persists_across_restart_and_serves_info_and_evm_rpc",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "orderbook_and_spot_api": {
+      "tests": [
+        {
+          "name": "orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards",
+          "status": "ok"
+        }
+      ],
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "info_request": {
+      "tests": [
+        {
+          "name": "the_members_of_a_snapshot_request_are_read_too",
+          "status": "ok"
+        },
+        {
+          "name": "a_refused_body_is_data_or_syntax",
+          "status": "ok"
+        },
+        {
+          "name": "each_type_needs_the_members_that_node_115_needs",
+          "status": "ok"
+        },
+        {
+          "name": "a_refused_request_gets_the_status_and_text_of_node_115",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "info_state": {
+      "tests": [
+        {
+          "name": "spot_balances_are_answered_in_the_json_of_node_115",
+          "status": "ok"
+        },
+        {
+          "name": "requests_without_backing_state_fail_instead_of_reporting_zero",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "s7_bridge_evm_rpc_integration": {
+      "tests": [
+        {
+          "name": "info_api_server_from_live_node_engine_snapshot_and_new_mit_crates",
+          "status": "ok"
+        },
+        {
+          "name": "bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine",
+          "status": "ok"
+        },
+        {
+          "name": "evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit",
+          "status": "ok"
+        }
+      ],
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "evm_executor": {
+      "tests": [
+        {
+          "name": "node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects",
+          "status": "ok"
+        }
+      ],
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "evm_restart": {
+      "tests": [
+        {
+          "name": "altered_adapter_state_is_refused",
+          "status": "ok"
+        },
+        {
+          "name": "served_code_and_storage_survive_a_restart",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "ledger_restart": {
+      "tests": [
+        {
+          "name": "every_ledger_change_moves_the_root",
+          "status": "ok"
+        },
+        {
+          "name": "checkpoints_without_ledgers_keep_their_root",
+          "status": "ok"
+        },
+        {
+          "name": "account_state_continues_after_a_restart",
+          "status": "ok"
+        },
+        {
+          "name": "altered_missing_or_foreign_ledgers_are_refused",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "market_restart": {
+      "tests": [
+        {
+          "name": "each_market_change_moves_the_root_and_undoing_it_moves_it_back",
+          "status": "ok"
+        },
+        {
+          "name": "a_restarted_node_trades_like_one_that_kept_running",
+          "status": "ok"
+        },
+        {
+          "name": "altered_markets_are_refused",
+          "status": "ok"
+        }
+      ],
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "bridge_restart": {
+      "tests": [
+        {
+          "name": "member_votes_continue",
+          "status": "ok"
+        },
+        {
+          "name": "open_votes_continue",
+          "status": "ok"
+        },
+        {
+          "name": "finished_bridge_events_stay_finished",
+          "status": "ok"
+        },
+        {
+          "name": "altered_bridge_state_is_refused",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    }
+  },
+  "required_capabilities": {
+    "health_info_and_evm_apis_from_synchronized_state": true,
+    "persistence_across_restarts": true,
+    "http_connection_cap_503_and_body_limit_413": true,
+    "observable_failure_controls": true
+  },
+  "honest_non_claims": {
+    "public_mainnet_testnet_p2p_sync": false,
+    "whole_elf_equivalence": false,
+    "production_public_load_ops": false
+  }
+}
