@@ -1,0 +1,19 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+flags --crate-type=bin --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin
+node115-fp-action-dispatch-timed-wrapper-03-5531120 0x5531120..0x553189b 1915 B outside-relocations 1851/1851 raw 1861 relocations 16 (batch-handlers, route_3)
+node115-fp-action-dispatch-timed-wrapper-04-554d3d0 0x554d3d0..0x554db4b 1915 B outside-relocations 1851/1851 raw 1863 relocations 16 (batch-handlers, route_4)
+node115-fp-action-dispatch-timed-wrapper-52-5536770 0x5536770..0x5537059 2281 B outside-relocations 2209/2209 raw 2222 relocations 18 (fallible-handlers, route_52)
+node115-fp-action-dispatch-timed-wrapper-43-54fc190 0x54fc190..0x54fc9e5 2133 B outside-relocations 2061/2061 raw 2072 relocations 18 (account-wrappers, e2b_vault)
+node115-fp-action-dispatch-timed-wrapper-66-550f600 0x550f600..0x550fd78 1912 B outside-relocations 1852/1852 raw 1863 relocations 15 (account-wrappers, e2b_reserve)
+node115-fp-action-dispatch-recording-wrapper-03-5513df0 0x5513df0..0x551456b 1915 B outside-relocations 1851/1851 raw 1861 relocations 16 (batch-handlers, route_3)
+node115-fp-action-dispatch-recording-wrapper-04-5539010 0x5539010..0x553978b 1915 B outside-relocations 1851/1851 raw 1861 relocations 16 (batch-handlers, route_4)
+node115-fp-action-dispatch-recording-wrapper-52-551cb40 0x551cb40..0x551d429 2281 B outside-relocations 2209/2209 raw 2223 relocations 18 (fallible-handlers, route_52)
+node115-fp-action-dispatch-recording-wrapper-43-554ba70 0x554ba70..0x554c2c5 2133 B outside-relocations 2061/2061 raw 2074 relocations 18 (account-wrappers, e2b_vault)
+node115-fp-action-dispatch-recording-wrapper-66-5540b70 0x5540b70..0x55412e8 1912 B outside-relocations 1852/1852 raw 1864 relocations 15 (account-wrappers, e2b_reserve)
+controls (timed copy, central-wrapper source without the changes in this packet):
+batch-handlers route_3: length 2278 against 1915
+batch-handlers route_4: length 2327 against 1915
+fallible-handlers route_52: length 2233 against 2281
+account-wrappers e2b_vault: length 2150 against 2133
+account-wrappers e2b_reserve: length 1969 against 1912
+10 FDEs 20312 bytes: 19648 bytes outside relocations all equal, 664 relocation bytes bound to checked targets; 19764 bytes equal before linking
