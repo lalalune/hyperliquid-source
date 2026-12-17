@@ -83,6 +83,8 @@ bash "$p/layout.sh" ~/.cargo/registry/cache/*/librocksdb-sys-0.11.0+8.1.1.crate 
 git show 26d9986994d6cee8dc25f29b8c64a3141707d604:tools/downward_group_scan_115.py > "$d/before.py"
 python3 -B "$p/verify.py" --prior "$d/before.py" > "$d/comparison.log"
 cmp "$d/comparison.log" "$p/comparison.log"
+# The original checker and its census open this path. Keep existing inputs intact.
+test -e work/hl-node-115.bin || ln -s ../artifacts/node/115/hl-node work/hl-node-115.bin
 python3 -B research/work-items/RE-001-downward-group-scan-115/verify.py
 (cd "$p" && sha256sum --check MANIFEST.sha256)
 ```
