@@ -25,7 +25,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 test advance_round_matches_emulated_target ... FAILED
 thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:194:27:
   assertion `left == right` failed: A24
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == M6 clear the leader timer flag for another leader: exit 101
 test advance_round_matches_emulated_target ... FAILED
 thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:178:9:
@@ -55,7 +55,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 test advance_round_matches_emulated_target ... FAILED
 thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
   assertion `left == right` failed: A35: minimum vote time
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == M12 skip the seed copy into an unset shared mark: exit 101
 test advance_round_matches_emulated_target ... FAILED
 thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:184:9:
@@ -65,5 +65,30 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 test advance_round_matches_emulated_target ... FAILED
 thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:184:9:
   assertion `left == right` failed: A04: shared certified mark
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M14 advance the low flag bits without the 1..7 wrap: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A46: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M15 use the Julian leap rule: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A48: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M16 fall back on reaching the last valid year: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A50: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M17 treat every year as common: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A45: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M18 force the low flag bits to 4 in leap years: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A47: minimum vote time
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 OK
