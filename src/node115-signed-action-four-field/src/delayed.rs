@@ -123,6 +123,29 @@ pub fn encode_action_record(
             return Some(out);
         }
         0xc6 => b"reassessFees",
+        0xc8 => {
+            // 0x291876d counts the optional destination, whose data
+            // begins immediately after its selector at body offset 9.
+            let present = *record.get(16)?;
+            if present > 1 {
+                return None;
+            }
+            let mut out = prefix.to_vec();
+            out.push(
+                if mode == ContainerMode::Map {
+                    0x82
+                } else {
+                    0x92
+                } + present,
+            );
+            field_str(&mut out, mode, "type", b"reserveRequestWeight");
+            field_u64(&mut out, mode, "weight", word(8)?);
+            if present == 1 {
+                let address = address_hex(record.get(17..37)?.try_into().ok()?);
+                field_str(&mut out, mode, "destination", &address);
+            }
+            return Some(out);
+        }
         0xce => b"agentEnableDexAbstraction",
         _ => {
             return match FourFieldAction::from_record(record) {
@@ -234,6 +257,23 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weight_destination_has_no_alignment_gap() {
+        let mut r = [0u8; 37];
+        r[0] = 200;
+        let encode = |r: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(encode(&r[..17]).unwrap(), b"\x92\xb4reserveRequestWeight\0");
+        r[16] = 1;
+        r[36] = 0xaf;
+        assert_eq!(encode(&r[..36]), None);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb4reserveRequestWeight\0\xd9\x2a0x00000000000000000000000000000000000000af"
+        );
+        r[16] = 2;
+        assert_eq!(encode(&r), None);
+    }
 
     #[test]
     fn client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset() {
