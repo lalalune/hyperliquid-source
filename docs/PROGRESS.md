@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,465,951/5,552,789 (98.44%) | 5,500/8,678 (63.38%) | 8,488/8,678 (97.81%) |
-| node115 | rust-core | 5,566,146/5,654,645 (98.43%) | 9,440/14,660 (64.39%) | 14,364/14,660 (97.98%) |
+| node115 | rust-alloc | 5,466,451/5,553,353 (98.44%) | 5,500/8,681 (63.36%) | 8,491/8,681 (97.81%) |
+| node115 | rust-core | 5,571,228/5,660,287 (98.43%) | 9,440/14,688 (64.27%) | 14,392/14,688 (97.98%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 16,210,537/16,836,471 (96.28%) | 36,501/50,123 (72.82%) | 49,615/50,123 (98.99%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,252,343/83,719,936 bytes (51.66313%). Raw-equal positions: 42,008,201/83,719,936 (50.17706%). Whole ELF reproduced: no.
+Compared .text: 43,258,549/83,719,936 bytes (51.67055%). Raw-equal positions: 42,013,783/83,719,936 (50.18373%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,270 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -95505,6 +95505,37 @@ Of 135,313 node #115 unwind-index entries, 99,270 start at the address of a comp
 | [core (rustc 1.95.0) drop_in_place of a struct with two plain words and six optional byte buffers at 0x10, 0x28, 0x40, 0x58, 0x70 and 0x88 [layout-equivalent representative hl_sdg_bin::SF; type identity, owner and internal callees unverified]](../research/work-items/RE-001-node115-upper-struct-drop-glue/windows.json) | `0x5b250e0..0x5b251a2` | rustc 1.95.0 compiler object (layout-equivalent harness) | 176/194 (90.72%) |
 | [core (rustc 1.95.0) drop_in_place of a struct with a byte buffer at 0x0 and a buffer of 16-byte rows at 0x18 [layout-equivalent representative hl_sdg_bin::SC; type identity, owner and internal callees unverified]](../research/work-items/RE-001-node115-upper-struct-drop-glue/windows.json) | `0x5b251b0..0x5b251e4` | rustc 1.95.0 compiler object (layout-equivalent harness) | 46/52 (88.46%) |
 | [core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap drops) [layout-equivalent representative hl_sdg_bin::SB; type identity, owner and internal callees unverified]](../research/work-items/RE-001-node115-upper-struct-drop-glue/windows.json) | `0x5b25a20..0x5b25aed` | rustc 1.95.0 compiler object (layout-equivalent harness) | 176/205 (85.85%) |
+| [alloc (rustc 1.95.0 sysroot) Drop for vec::IntoIter of L1Map rows [stand-in types] (0x3d65550)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x3d65550..0x3d6560c` | sysroot-crate rebuild | 164/188 (87.23%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x3f32070)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x3f32070..0x3f3213a` | sysroot-crate rebuild | 183/202 (90.59%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x3f33aa0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x3f33aa0..0x3f33b6a` | sysroot-crate rebuild | 183/202 (90.59%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x4867670)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x4867670..0x486773a` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x486a510)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x486a510..0x486a5da` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x486b4e0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x486b4e0..0x486b5aa` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x486d4c0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x486d4c0..0x486d58a` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x4c2c650)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x4c2c650..0x4c2c71a` | sysroot-crate rebuild | 185/202 (91.58%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x4c2d310)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x4c2d310..0x4c2d3da` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x4df08b0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x4df08b0..0x4df097a` | sysroot-crate rebuild | 185/202 (91.58%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x4df1aa0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x4df1aa0..0x4df1b6a` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bac00)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bac00..0x51bacca` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bafc0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bafc0..0x51bb089` | sysroot-crate rebuild | 181/201 (90.05%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bb510)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bb510..0x51bb5d9` | sysroot-crate rebuild | 181/201 (90.05%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bbb50)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bbb50..0x51bbc19` | sysroot-crate rebuild | 181/201 (90.05%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bbc50)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bbc50..0x51bbd19` | sysroot-crate rebuild | 183/201 (91.04%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bbd20)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bbd20..0x51bbdea` | sysroot-crate rebuild | 184/202 (91.09%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bc270)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bc270..0x51bc339` | sysroot-crate rebuild | 181/201 (90.05%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bc760)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bc760..0x51bc829` | sysroot-crate rebuild | 181/201 (90.05%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51bdcb0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x51bdcb0..0x51bdd79` | sysroot-crate rebuild | 181/201 (90.05%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x52446a0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x52446a0..0x5244769` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5246900)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x5246900..0x52469c9` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5247b50)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x5247b50..0x5247c19` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x524c4d0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x524c4d0..0x524c599` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x524d630)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x524d630..0x524d6f9` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x524dfb0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x524dfb0..0x524e079` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5250060)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x5250060..0x5250129` | sysroot-crate rebuild | 177/201 (88.06%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x53d9b80)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x53d9b80..0x53d9c4a` | sysroot-crate rebuild | 183/202 (90.59%) |
+| [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x53da3d0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x53da3d0..0x53da49a` | sysroot-crate rebuild | 183/202 (90.59%) |
+| [alloc (rustc 1.95.0 sysroot) Drop for vec::IntoIter of L1Map rows [stand-in types] (0x59d2210)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x59d2210..0x59d22cc` | sysroot-crate rebuild | 168/188 (89.36%) |
+| [alloc (rustc 1.95.0 sysroot) Drop for vec::IntoIter of L1Map rows [stand-in types] (0x59d3c70)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x59d3c70..0x59d3d2c` | sysroot-crate rebuild | 168/188 (89.36%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
