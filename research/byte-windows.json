@@ -5393,7 +5393,9 @@
     "research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json": "61e7f75bf5bfd87d65cc3e90626ea45fc84ec600b4488089bfc7c78c05e4c16a",
     "research/work-items/RE-002-node115-alloc-p03-unit-splits/bodies.bin": "17ea36ca20c433b93aef2f112d6f31d8e144ea53c9ed64f799c7f2bc80a163f3",
     "research/work-items/RE-010-node115-action-wire-display-thunks/body.bin": "aa3e1f3f376a9ddc85769c94d1834d7ac9c6b32133918c9cbd61c7031115af57",
-    "research/work-items/RE-010-node115-action-wire-display-thunks/records.json": "30cec775eb33457c4918f88abf8050d63d7540910e49bf080134cec67e3fb6a4"
+    "research/work-items/RE-010-node115-action-wire-display-thunks/records.json": "30cec775eb33457c4918f88abf8050d63d7540910e49bf080134cec67e3fb6a4",
+    "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json": "e6225e391ba6ea9e2fdef37c06e52eb8ba334fe7191db394651c0ad64ef485c5",
+    "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin": "8f786a06596147a9b5f62147e902a5cdaa737c6b50b885c013d8faef91b6bf27"
   },
   "shards": [
     "research/byte-windows/abci-p02.json",
@@ -169904,6 +169906,209 @@
         "pointer": [
           "records",
           3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-2ec1920",
+      "component": "foundation",
+      "target": "node115",
+      "start": 49027360,
+      "end": 49027950,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json CompactFormatter, &str key, value a map written by collect_map at 0x2eaefc0 (map type not established) (0x2ec1920)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "098f2006585a6a1ae69dddfaaeff65e8714a077988b6e7c6432e6d854f5ea622",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 590,
+        "body_sha256": "b4fa014dd632664b546878b28426ffd2cea83cc2ddcda7ac5de6b4fd88592f24"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-464be20",
+      "component": "foundation",
+      "target": "node115",
+      "start": 73711136,
+      "end": 73712087,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x38ce3e0 (0x464be20)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "4fe31bf388ac71257625de750a5ccbf0aa4041cd0490c3942cf5d1dce8a5d8f6",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 951,
+        "body_sha256": "3c128bbeede69b4767f03974f8057e079f3217b48ccf5984553120e2740eb56d"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-464ccd0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 73714896,
+      "end": 73715847,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [T; 2] with T a 0x20-byte struct written by 0x3c05360 (not Levels; T not established) (0x464ccd0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "19781e55aff4bf213c42d31e5f2f9b55dd2ccf80f0b330b15b34c780417359b2",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 951,
+        "body_sha256": "3c128bbeede69b4767f03974f8057e079f3217b48ccf5984553120e2740eb56d"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-4654660",
+      "component": "foundation",
+      "target": "node115",
+      "start": 73746016,
+      "end": 73746967,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x38ce1d0 (0x4654660)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "1fe38c5c600e0cabeef04fb86dcc527f6c1560931e66fad9e922198416056d4a",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 951,
+        "body_sha256": "3c128bbeede69b4767f03974f8057e079f3217b48ccf5984553120e2740eb56d"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-507e2a0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 84402848,
+      "end": 84403799,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x5915930 (0x507e2a0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "f5f672ea0a17568dd2e76a3873d66c4dcbff44dc9f3787baabac6a5764de60d1",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 951,
+        "body_sha256": "3c128bbeede69b4767f03974f8057e079f3217b48ccf5984553120e2740eb56d"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-5087f20",
+      "component": "foundation",
+      "target": "node115",
+      "start": 84442912,
+      "end": 84443863,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [T; 2] with T a 0x20-byte struct written by 0x4d7b3c0 (not Levels; T not established) (0x5087f20)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "4ce41ea87981923207c1562373d1866b523a33d8e48d502446ed84477e02486f",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 951,
+        "body_sha256": "3c128bbeede69b4767f03974f8057e079f3217b48ccf5984553120e2740eb56d"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11389-halfs-5090450",
+      "component": "foundation",
+      "target": "node115",
+      "start": 84477008,
+      "end": 84477959,
+      "label": "serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x5915720 (0x5090450)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "3448bb4adb8509e37d153922e19f51733769be7e53c7a0caa04d871d7fd410db",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 590,
+        "length": 951,
+        "body_sha256": "3c128bbeede69b4767f03974f8057e079f3217b48ccf5984553120e2740eb56d"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11389-pretty-halfs-entry/census.json",
+        "pointer": [
+          "records",
+          6,
           "relocations"
         ]
       }
