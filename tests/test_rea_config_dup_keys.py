@@ -5,7 +5,7 @@ Sibling of #151 (harness_plan), #155 (elf_index) and #156
 pins the REA package version, the preferred Node, and the default
 target is loaded with plain json.loads, so a duplicated key is
 silently resolved to its last value — a config file carrying
-"version": "0.0.0" followed by "6.8.0" passes the version pin check
+"version": "0.0.0" followed by "7.2.0" passes the version pin check
 while also declaring the wrong version. The same silent resolution
 applies to default_target and preferred_node, which select the binary
 and runtime the launcher runs.
@@ -33,7 +33,7 @@ def _load_text(text):
 class ConfigDuplicateKeyTests(unittest.TestCase):
     def test_duplicate_version_rejected(self):
         with self.assertRaises(ValueError):
-            _load_text('{"version": "0.0.0", "version": "6.8.0"}')
+            _load_text('{"version": "0.0.0", "version": "7.2.0"}')
 
     def test_duplicate_default_target_rejected(self):
         with self.assertRaises(ValueError):
@@ -45,7 +45,7 @@ class ConfigDuplicateKeyTests(unittest.TestCase):
 
     def test_clean_config_still_loads(self):
         doc = rea.load_config(rea.ROOT / 'config/rea.json')
-        self.assertEqual(doc['version'], '6.8.0')
+        self.assertEqual(doc['version'], '7.2.0')
         self.assertEqual(doc['default_target'], '115')
 
 
