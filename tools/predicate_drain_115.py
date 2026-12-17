@@ -51,6 +51,9 @@ def _exact_int(value, name):
     return value
 
 
+_MISSING = object()
+
+
 def transfer(subtract_target, collection, payload, aggregate):
     """Transfer one payload; return True when the transfer happened.
 
@@ -100,6 +103,31 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
             break
         payload = obj["list2"].pop()
         obj["size"] -= 1
+        refcount_before = (payload.get("refcount", _MISSING)
+                           if type(payload) is dict else _MISSING)
+        try:
+            transfer(subtract_target, collection, payload, aggregate)
+        except Exception:
+            # A refused transfer (malformed count/target/aggregate
+            # return) must not strand the payload: it was popped
+            # before the refusal was known, so put it back with
+            # its size and refcount unless it actually landed in
+            # the collection.
+            buckets = ((collection.get("inline"),
+                        collection.get("vector"))
+                       if type(collection) is dict else ())
+            landed = any(
+                type(bucket) is list
+                and any(item is payload for item in bucket)
+                for bucket in buckets)
+            if not landed:
+                if type(payload) is dict:
+                    if refcount_before is _MISSING:
+                        payload.pop("refcount", None)
+                    else:
+                        payload["refcount"] = refcount_before
+                obj["list2"].append(payload)
+                obj["size"] += 1
+            raise
         popped = 1
-        transfer(subtract_target, collection, payload, aggregate)
     return popped
