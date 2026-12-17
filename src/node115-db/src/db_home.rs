@@ -155,12 +155,19 @@ impl DbHome {
     /// Exact-height and latest scans both format "{home}/checkpoint" before listing.
     /// Only the standalone candidates and find_checkpoint functions take the outer directory.
     pub fn discover_checkpoints(&self) -> io::Result<Vec<CheckpointCandidate>> {
-        candidates(&self.checkpoint_subdir())
+        match self.scan_checkpoints() {
+            Ok(rows) => Ok(rows),
+            Err(ScanError::Listing(error)) => Err(error),
+            Err(_) => Ok(Vec::new()),
+        }
     }
 
     pub fn find_checkpoint_at(&self, height: u64) -> Option<CheckpointCandidate> {
         exact::select(
-            || node115_checkpoint_discovery::scan_message(&self.checkpoint_subdir()),
+            || node115_checkpoint_discovery::scan_message_with_mode(
+                &self.checkpoint_subdir(),
+                crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+            ),
             height,
             crate::owned_db_home::OwnedDbDir::initialize_build_mode,
         )
@@ -218,7 +225,10 @@ impl DbHome {
 
     /// Complete result of the marker scan at 0x4468e30, before selection.
     pub fn scan_checkpoints(&self) -> Result<Vec<CheckpointCandidate>, ScanError> {
-        node115_checkpoint_discovery::scan(&self.checkpoint_subdir())
+        node115_checkpoint_discovery::scan_with_mode(
+            &self.checkpoint_subdir(),
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )
     }
 
     /// Select the first row satisfying the caller's optional payload check.
@@ -246,7 +256,7 @@ impl DbHome {
     ) -> Result<CheckpointCandidate, LoadLatestCheckpointError> {
         use LoadLatestCheckpointError as LoadError;
         let dir = self.checkpoint_subdir();
-        let rows = match node115_checkpoint_discovery::scan(&dir) {
+        let rows = match self.scan_checkpoints() {
             Ok(rows) => rows,
             Err(ScanError::Listing(e)) => return Err(LoadError::Io(e)),
             Err(ScanError::Missing(dir)) => return Err(LoadError::OuterDirDoesNotExist { dir }),
