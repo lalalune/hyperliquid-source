@@ -19,7 +19,7 @@ fn put(node: &mut [u8], at: usize, id: u64) {
     node[at..at + 8].copy_from_slice(&id.to_le_bytes());
 }
 
-/// IDs for the first paired tree write. Each split consumes one extra
+/// IDs for paired tree writes. Existing trees ignore their node arrays. Each split consumes one extra
 /// right sibling only when the selected leaf was full.
 #[derive(Clone, Copy)]
 pub struct TreeStorage {
@@ -132,9 +132,40 @@ impl Layout {
     }
 }
 
-/// Register from two valid 64-row deques or retry after a code collision, including early rejections.
-/// Only consumed IDs must be fresh. Missing split storage leaves both
-/// indexes unchanged. For a collision only address nodes are consumed.
+enum Pending {
+    Convert(Nodes, usize, Option<u64>),
+    Existing(branch::Write),
+}
+impl Pending {
+    fn apply(
+        self,
+        layout: &Layout,
+        h: &mut [u8],
+        memory: &mut BTreeMap<u64, Vec<u8>>,
+        row: &[u8],
+    ) -> Result<(), SnapshotError> {
+        match self {
+            Self::Convert(nodes, rank, split) => {
+                layout.build(h, memory, nodes, Some((rank, row, split)))
+            }
+            Self::Existing(write) => {
+                write.apply(h, memory);
+                Ok(())
+            }
+        }
+    }
+    fn collect(&self, ids: &mut Vec<u64>) {
+        match self {
+            Self::Convert(nodes, _, split) => {
+                ids.extend(nodes);
+                ids.extend(split)
+            }
+            Self::Existing(write) => ids.extend(write.extra),
+        }
+    }
+}
+/// Register at the deque threshold, after a collision, or with paired
+/// height-one trees. A required root split leaves both indexes intact.
 pub fn register_with_trees(
     state: &mut [u8],
     user: Address,
@@ -149,63 +180,71 @@ pub fn register_with_trees(
         return register_at_capacity(state, user, requested, reward, memory, storage.address);
     }
     let (a, b) = state[0xf8..].split_at_mut(32);
-    if word(b, 0)? == 1 << 63 || word(a, 24)? != 64 || word(b, 24)? != 64 {
+    let n = word(a, 24)?;
+    if n < 32 || n != word(b, 24)? {
         return Ok(Outcome::NeedsGrowthOrTree);
     }
     if word(a, 8)? == word(b, 8)? {
         return Err(InvalidLayout);
     }
-    let Entry::Vacant(y) = code(b, &view, requested)? else {
-        return Err(InvalidLayout);
-    };
-    let TreeStorage {
-        address,
-        code,
-        split,
-        copies,
-    } = storage;
+    let copies = storage.copies;
     let pair = rows(user, requested, 0, copies)?;
-    let mut ids = code.to_vec();
-    let mut rank = 0;
-    let pending = if word(a, 0)? == 1 << 63 {
-        let Some(write) = ADDRESS.stage(a, &view, &pair.referrer, split[0], |v| {
-            Ok(v[..20].cmp(&user))
-        })?
-        else {
-            return Ok(Outcome::NeedsGrowthOrTree);
-        };
-        ids.extend(write.extra);
-        Some(write)
-    } else {
-        let Entry::Vacant(x) = referrer(a, &view, &user)? else {
-            return Err(InvalidLayout);
-        };
-        rank = x;
-        ids.extend(address);
-        if x < 48 {
-            let Some(id) = split[0] else {
-                return Ok(Outcome::NeedsGrowthOrTree);
+    let prepare = |i: usize,
+                   h: &[u8],
+                   layout: &Layout,
+                   row: &[u8],
+                   nodes: Nodes|
+     -> Result<Option<Pending>, SnapshotError> {
+        let extra = storage.split[i];
+        if word(h, 0)? == 1 << 63 {
+            let Some(write) = layout.stage(h, &view, row, extra, |v| {
+                if i == 0 {
+                    Ok(v[..20].cmp(&user))
+                } else {
+                    super::super::compare_code(v, &view, requested)
+                }
+            })?
+            else {
+                return Ok(None);
             };
-            ids.push(id)
+            Ok(Some(Pending::Existing(write)))
+        } else {
+            if n != 64 {
+                return Ok(None);
+            }
+            let entry = if i == 0 {
+                referrer(h, &view, &user)?
+            } else {
+                code(h, &view, requested)?
+            };
+            let Entry::Vacant(rank) = entry else {
+                return Err(InvalidLayout);
+            };
+            if rank < 48 && extra.is_none() {
+                return Ok(None);
+            }
+            Ok(Some(Pending::Convert(
+                nodes,
+                rank,
+                extra.filter(|_| rank < 48),
+            )))
         }
-        None
     };
-    if y < 48 {
-        let Some(id) = split[1] else {
-            return Ok(Outcome::NeedsGrowthOrTree);
-        };
-        ids.push(id)
-    }
+    let Some(address) = prepare(0, a, &ADDRESS, &pair.referrer, storage.address)? else {
+        return Ok(Outcome::NeedsGrowthOrTree);
+    };
+    let Some(reverse) = prepare(1, b, &CODE, &pair.code, storage.code)? else {
+        return Ok(Outcome::NeedsGrowthOrTree);
+    };
+    let mut ids = Vec::new();
+    address.collect(&mut ids);
+    reverse.collect(&mut ids);
     if !requested.is_empty() {
         ids.extend([copies.key, copies.value]);
     }
     validate(&ids, &view)?;
-    if let Some(write) = pending {
-        write.apply(a, memory)
-    } else {
-        ADDRESS.build(a, memory, address, Some((rank, &pair.referrer, split[0])))?;
-    }
-    CODE.build(b, memory, code, Some((y, &pair.code, split[1])))?;
+    address.apply(&ADDRESS, a, memory, &pair.referrer)?;
+    reverse.apply(&CODE, b, memory, &pair.code)?;
     if !requested.is_empty() {
         for id in [copies.key, copies.value] {
             memory.insert(id, requested.as_bytes().to_vec());
