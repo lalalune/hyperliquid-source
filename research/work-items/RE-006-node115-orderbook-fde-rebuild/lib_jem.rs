@@ -487,6 +487,62 @@ pub mod pxctx {
         let b = &books[idx];
         best(&b.b, &b.a)
     }
+
+    #[derive(Clone, Copy)]
+    pub struct Lv(pub [u64; 2]);
+
+    unsafe extern "Rust" {
+        #[link_name = "ob_jem_px_levels"]
+        fn levels(m: &IdxMap<B1>, a: u64, idx: usize, books: &Vec<Bk>, metas: &Vec<Meta>) -> Option<[core::num::NonZeroU64; 2]>;
+        #[link_name = "ob_jem_px_fallback"]
+        fn fallback(b: &Bk) -> u64;
+    }
+
+    #[inline(never)]
+    pub fn col<I: Iterator<Item = u64>>(it: I) -> Vec<u64> {
+        it.collect()
+    }
+
+    #[inline(never)]
+    pub fn pick(v: &[u64]) -> u64 {
+        let v = black_box(v);
+        if black_box(v.len()) == 7 {
+            panic!()
+        }
+        black_box(0)
+    }
+
+    /// 0x3c11570: same live test as 0x3c11b90; when live, the GOT validator (slot 0x64e9620) Ok
+    /// payload (a, px) is handed with the first IndexMap to the GOT levels call (slot 0x64e9600),
+    /// whose Some([NonZeroU64; 2]) is chained after the doubled non-zero px words and collected
+    /// into a Vec<u64> (sysroot from_iter 0x3dd6950, kept out of line by col); the non-zero result
+    /// of 0x452aec0 over it is returned, else the GOT book fallback (slot 0x64e9558) over books[idx].
+    /// Names and the doubled-item closure are inferred from the collect iterator layout (0x90 B).
+    #[inline(never)]
+    pub fn ob_ctx_lv_t3c11570(ex: &Cx, idx: usize, books: &Vec<Bk>) -> u64 {
+        let live = {
+            let key = ex.metas[idx].0;
+            !ex.halted.contains(&key)
+                && match ex.m1.get(&key) {
+                    Some(&v) => ex.m2.get(&v).is_some(),
+                    None => false,
+                }
+        };
+        let r = if live {
+            (|| -> Option<core::num::NonZeroU64> {
+                let (a, px) = unsafe { validate(&ex.metas, idx, books) }.ok()?;
+                let lv = unsafe { levels(&ex.m1, a, idx, books, &ex.metas) }?;
+                let v: Vec<u64> = col(px.0.iter().flat_map(|&p| core::num::NonZeroU64::new(p)).flat_map(|p| [p, p]).chain(lv.iter().copied()).map(|n| n.get()));
+                core::num::NonZeroU64::new(pick(&v))
+            })()
+        } else {
+            None
+        };
+        match r {
+            Some(r) => r.get(),
+            None => unsafe { fallback(&books[idx]) },
+        }
+    }
 }
 
 /// Keeps the entry points reachable from the throwaway bin.
@@ -498,6 +554,7 @@ pub static KEEP: (
     fn(&mut ExM, u64) -> Result<(), L1Err>,
     fn(&mut ExM, u64) -> Result<(), L1Err>,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> pxctx::Out,
+    fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -506,4 +563,5 @@ pub static KEEP: (
     ExM::ob_quote_off_t55c46c0,
     ExM::ob_quote_off_t2c53550,
     pxctx::ob_ctx_px_t3c11b90,
+    pxctx::ob_ctx_lv_t3c11570,
 );

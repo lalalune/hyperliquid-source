@@ -132,3 +132,33 @@ NEGATIVE RESULTS (scratch, census comparator, target 0x3c11b90, 591 B; built siz
   Option<Out> helper containing the validator (3 call spellings): 593 B / 342
   validator (&metas, idx): 591 B / 15
   validator (&metas, idx, books): 591 B / 0
+
+$ git rev-parse --short HEAD (base)
+cc1322bd8
+$ add pxctx::ob_ctx_lv_t3c11570 to lib_jem.rs (0x3c11570, 871 B)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 17 windows / 9829 B (8943 raw-equal), 14 unique bodies, 0 unmatched attempts
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 17/17 complete-FDE windows relocation-qualified, 9829 B (8943/9829 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 17 windows / 9829 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ windows overlapping 0x3c11570..0x3c118d7 in byte-windows.json index + all shards, before register
+0
+$ candidates without any registered window (byte-windows.json index + all shards) after register, base cc1322bd8
+123 724228
+$ scratch layout dump (rustc 1.95.0 -O, size_of and word contents of candidate iterators; PX/PXE = px pair begin/end, X/XE = levels pair begin/end)
+A size 70: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:PX 58:PXE 60:PXE 68:XE 
+C size 90: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:2 58:PXE 60:2 68:XE 70:PX 78:PXE 80:PXE 88:XE 
+D size 90: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:0 58:PXE 60:0 68:XE 70:PX 78:PXE 80:PXE 88:XE 
+F size 90: 0:0 8:0 10:? 18:? 20:0 28:0 30:? 38:? 40:? 48:0 50:2 58:PXE 60:2 68:2 70:PX 78:PXE 80:PXE 88:XE 
+  target caller stores: size 0x90 (rsp+0x48..0xd8): +0x0=0 +0x28=0 +0x50=0 +0x60=0 +0x70=PX +0x78=PXE(=X) +0x80=X +0x88=XE -> D
+  (A = filter+flat_map [p,p]; C = flat_map then_some; D = flat_map NonZeroU64::new; F = map then_some + flatten)
+NEGATIVE RESULTS (scratch, census comparator, target 0x3c11570, 871 B; built size / non-relocation differences):
+  layout A, collect inlined, levels -> Option<tagged [u64; 2]>: 1479 B / 426
+  layout D, inline(never) col wrapper, key / result scopes not narrowed: 883 B / 580 (frame 0x108, no shared slots)
+  layout D, narrowed scopes + Option<NonZeroU64> closure result, pick using only len: 868 B / 199
+  same with pick reading the slice: 871 B / 47 (zero stores of +0x50/+0x60 before +0x0/+0x28)
+  plain .collect() (from_iter inlined): 1453 B / 378; filter_map + [p; 2]: 847 B / 220; levels by value into_iter: 880 B / 253
+  map(NonZeroU64::get) before the second flat_map, map+flatten spellings, tail bound first, head bound first,
+  Iterator::chain call form, inline col2 helper: 871 B / 47 or 51
+  NonZeroU64 items through the whole chain, .map(get) after .chain: 871 B / 0
