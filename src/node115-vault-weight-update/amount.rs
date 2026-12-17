@@ -115,13 +115,45 @@ pub fn lookup_amount(context: &impl AmountContext, key: [u8; 20]) -> i64 {
     let extra = context
         .third(&key)
         .extra(|store| context.convert_extra(store));
+    finish_amount(base, held, extra, |site| context.report(site))
+}
+
+/// Third context fields used by the amount caller after base and held
+/// have been resolved. The fallback is shared across address indices.
+pub struct ThirdAmounts<'a> {
+    pub factors: &'a AmountStore<22>,
+    pub addresses: &'a ThirdIndex,
+    pub fallback: &'a std::sync::OnceLock<ThirdValue>,
+}
+
+impl ThirdAmounts<'_> {
+    /// Finish 0x44a9430 from the two preceding amounts. Conversion errors
+    /// contribute zero and do not trigger the addition diagnostics.
+    pub fn finish(
+        &self,
+        key: &[u8; 20],
+        base: i64,
+        held: u64,
+        report: impl FnMut(AmountOverflow),
+    ) -> i64 {
+        let store = &self.addresses.lookup(key, self.fallback).store;
+        let extra = if store.zero().is_some() {
+            store.convert(self.factors, 0, false).unwrap_or(0)
+        } else {
+            0
+        };
+        finish_amount(base, held, extra, report)
+    }
+}
+
+fn finish_amount(base: i64, held: u64, extra: u64, mut report: impl FnMut(AmountOverflow)) -> i64 {
     let total = held.checked_add(extra).unwrap_or_else(|| {
-        context.report(AmountOverflow::UnsignedSum);
+        report(AmountOverflow::UnsignedSum);
         u64::MAX
     });
     // The quotient fits i64 even after unsigned saturation.
     base.checked_add((total / 100) as i64).unwrap_or_else(|| {
-        context.report(AmountOverflow::SignedTotal);
+        report(AmountOverflow::SignedTotal);
         i64::MAX
     })
 }
