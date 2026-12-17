@@ -98,7 +98,7 @@ unsafe extern "Rust" {
 }
 
 macro_rules! exchange {
-    ($ex:ident, $books:expr, $name:ident) => {
+    ($ex:ident, $books:expr) => {
         /// Exchange state: interior-mutable depth counter at +0x58 (so &Self is not read-only
         /// and the book vector is reloaded per iteration), meta at +0x90, the group vector at
         /// +0xa8, the spot books, and the Side object 0x210 B after them.
@@ -145,15 +145,26 @@ macro_rules! exchange {
                 }
                 black_box((ev, ex));
             }
+        }
+    };
+}
+exchange!(ExL, 0x4648);
+exchange!(ExM, 0x3ad8);
 
-            /// Validate (group, user); if all, cancel the user on every spot book listed by the
-            /// group (a copy of its index vector is iterated), one event batch per book.
+/// Validate (group, user); if all, cancel the user on every spot book listed by the group (a copy
+/// of its index vector, made with the given method, is iterated), one event batch per book.
+/// The node 115 copies differ only in how the index vector copy is lowered: 0x55c7b00 / 0x55c7e10
+/// carry the overflow-checked allocation of to_vec, 0x2c55040 the unchecked one with an
+/// early exit for an empty vector, which this rebuild gets from clone (a device, not recovered source).
+macro_rules! group_cancel {
+    ($ex:ident, $name:ident, $copy:ident) => {
+        impl $ex {
             #[inline(never)]
             pub fn $name(&self, group: usize, user: &[u8; 20], all: bool) -> Result<(), L1Err> {
                 // SAFETY: placeholder call boundary; never executed.
                 unsafe { validate(&self.meta, group, *user) }?;
                 if all {
-                    let ids: Vec<usize> = self.groups.get(group).unwrap().books.to_vec();
+                    let ids: Vec<usize> = self.groups.get(group).unwrap().books.$copy();
                     for id in ids {
                         let mut pending = Vec::new();
                         let book = self.spot_books.get(id).unwrap();
@@ -167,11 +178,13 @@ macro_rules! exchange {
         }
     };
 }
-exchange!(ExL, 0x4648, ob_cancel_user_books_t55c7b00);
-exchange!(ExM, 0x3ad8, ob_cancel_user_books_t55c7e10);
+group_cancel!(ExL, ob_cancel_user_books_t55c7b00, to_vec);
+group_cancel!(ExM, ob_cancel_user_books_t55c7e10, to_vec);
+group_cancel!(ExM, ob_cancel_user_books_t2c55040, clone);
 
-/// Keeps both entry points reachable from the throwaway bin.
+/// Keeps the entry points reachable from the throwaway bin.
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
-) = (ExL::ob_cancel_user_books_t55c7b00, ExM::ob_cancel_user_books_t55c7e10);
+    fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
+) = (ExL::ob_cancel_user_books_t55c7b00, ExM::ob_cancel_user_books_t55c7e10, ExM::ob_cancel_user_books_t2c55040);
