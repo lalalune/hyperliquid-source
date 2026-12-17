@@ -58,3 +58,10 @@ class ShortStringPlacement(unittest.TestCase):
         raw = bytes.fromhex(self.report["source_fde"])
         for fde, cie in [(0xcb5d39, 0xca6ed8), (0xcb5d38, 0xca6ed9)]:
             self.assertNotEqual(v["place_frame"](raw, fde, cie).hex(), self.report["target_fde"])
+
+    def test_padding_is_not_a_valid_frame_match(self):
+        cie = bytes.fromhex(self.report["source_cie"])
+        frame = bytes.fromhex(self.report["source_fde"])
+        single = len(frame).to_bytes(4, "little") + frame[4:] + bytes(4)
+        with self.assertRaisesRegex(ValueError, "FDE difference"):
+            v["closure"]["compare_unwind"](cie, single, cie, frame)

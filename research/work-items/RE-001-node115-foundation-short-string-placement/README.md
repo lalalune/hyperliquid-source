@@ -58,9 +58,24 @@ for ambiguous or missing destinations, bad addends and shifted frame
 addresses. Rust tests cover suffix indexing, zero extension, UTF-8 byte
 limits and both panic paths. The verifier compiles the production module
 with `--crate-type=rlib --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Clto=thin --remap-path-prefix=src/node115-base=base`.
-This is a prelink object comparison. No allocator or final executable
-is linked. The offline registry lacked tikv-jemallocator 0.6.0 for the
-full ThinLTO probe. The packer itself has no allocation reference.
-The local placement assumes the observed ELF layout. Reproducing the
-final link, panic runtime and the full intern caller at 0x1546aa0
-remains open. Neither captured executable runs.
+The original prelink object comparison did not link an allocator.
+With the locked allocator packages cached, run a second comparison:
+
+```sh
+python3 -B research/work-items/RE-001-node115-foundation-short-string-placement/linked.py
+```
+
+[linked.py](linked.py) uses the calendar replay lock to obtain
+tikv-jemallocator 0.6.0 and compiles the production module as an rlib
+with embedded bitcode. It links the [two roots](linked.rs) using
+edition 2021, opt-level 3, ThinLTO and checked overflow with save-temps.
+The post-ThinLTO ET_REL object reproduces every field of the original
+report, including the two panic records, the 28-byte FDE and the
+89 placed bytes. Retaining only the recursive function produces the
+same code but a 32-byte FDE with four trailing DW_CFA_nop bytes and a
+different length field. That variant fails exact frame identity. No
+padding is removed or added to either input.
+
+Both comparisons assume the observed ELF layout. Reproducing the final
+node link, panic runtime and the full intern caller at 0x1546aa0 remains
+open. Neither captured executable nor the locally linked probe runs.
