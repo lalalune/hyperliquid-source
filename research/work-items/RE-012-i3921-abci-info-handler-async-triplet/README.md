@@ -1,0 +1,71 @@
+# RE-012 (#3921): `abci_state_info_handler.rs:53:22` async triplet `0x2968810` / `0x2968b40` / `0x2968e70`
+
+- Component ID: `info-api` (`info_server/src/abci_state_info_handler.rs`)
+- Target: Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- Toolchain recorded in target `.comment`: `rustc 1.95.0 (59807616e 2026-04-14)`, `LLD 22.1.2`
+- Claim status: **partial**. Observation of the coroutine layout, the drop glue and the callees, plus an unmatched reproducer. **No byte window and no gate claim.**
+- Scope: the three 810-byte FDEs `0x2968810..0x2968b3a`, `0x2968b40..0x2968e6a` and `0x2968e70..0x296919a`. They are in the RE-015 closure
+  list of `info_server` Location-referencing FDEs without a byte window. Each references Location `0x6441aa8` (`abci_state_info_handler.rs:53:22`)
+  only from its two `async fn resumed after completion/panicking` panics (GOT `0x64e1360` / `0x64e1368`).
+
+## Observations (static disassembly of the authenticated ELF)
+
+- The three FDEs are `Future::poll` monomorphs of one async block. After RIP displacements and call/jump targets are normalized
+  (`cmp.py`), their instruction streams are **identical**: 194 instructions each. The only semantic difference is the inner vtable that is
+  stored at `[self+0x38]`: `0x6442e50`, `0x6442e30`, `0x6443450`.
+- Inner vtables (from `R_X86_64_RELATIVE`): all three have drop = `0x29e1040`, size `0x48`, align 8. Their polls are `0x297e360`, `0x29826c0`, `0x29820d0`.
+  The shared drop glue means the three inner futures have one layout; only their poll bodies differ.
+- Outer coroutine layout (`rsi` = `Pin<&mut Self>`): `Vec<u8>` at `+0x00` (cap, ptr, len), u64 at `+0x18`, 16 bytes at `+0x20`,
+  `Pin<Box<dyn Future>>` awaitee at `+0x30/+0x38`, state byte at `+0x40` (jump table `0x5ffef8`), and three saved drop flags at `+0x41`, `+0x42`, `+0x43`.
+- State 0: loads the captures, writes `word [+0x41]=0` and `byte [+0x43]=1`, then `cmp len,0x65 ; jb`. If the length is greater than 100 it frees the Vec
+  (jemalloc `sdallocx`-style `(ptr,size,flags)` GOT `0x64df4a0`), clears `+0x43`, and **reloads `+0x42`**; if it is 1, it frees `[+0x00]` again. Then it returns
+  output tag `0x158`. Otherwise it builds the 0x48-byte inner future **on the stack** (captures in place, state byte `+0x40 = 0`), allocates 0x48 bytes (GOT `0x64df480`),
+  copies it as 4 x 16 bytes + 8 bytes, stores the box/vtable and polls through `vtable+0x18`.
+- Output: a 0x70-byte, 16-aligned enum whose u16 tag is at `+0`. `Poll::Pending` uses the niche `0x1a3`, so the output type has exactly 419 valid tags
+  (`0..=0x1a2`), and the early-exit value is tag `0x158`. The Ready payload is forwarded as dword `+2`, word `+6`, qwords `+8..+0x18` and five 16-byte blocks `+0x20..+0x70`.
+- Outer drop glue is `0x29edd80`: state 0 frees the Vec; state 3 drops the boxed awaitee and then writes `[+0x43]=0`. **No code reads `+0x41` or `+0x43`.**
+  They are coroutine-saved drop flags whose reads were optimized away.
+- The inner future (`0x297e360`) is itself the same wrapper shape one level down. It has one flag at `+0x41`, writes its captures directly into a 0x38-byte box
+  (vtable `0x6442c80`) and awaits it.
+- Sibling `0x2968470` (913 B, same Location) is the same async block for a capture set with an extra u32 (state at `+0x44`, flags `+0x45..+0x47`,
+  inner future size 0x50, vtable `0x6443410`).
+
+## Inferences (not proven)
+
+- The outer block is an async-trait style wrapper (`if let Some(__ret) = None::<R> { return __ret; } let __ret: R = { .. }; __ret`), and R needs drop glue
+  (in the reproducer, a `String` variant). With that shell and a droppable R, rustc 1.95 emits a saved flag that is reloaded after the early-exit free and
+  guards a second free of `[+0x00]`. This is the target `+0x42` behaviour.
+- The length test is a by-value check `fn(Vec<u8>) -> Result<Vec<u8>, R>` matched as `Ok(v) => v, Err(e) => return e`. This shape alone produces the target
+  `cmp len,0x65 ; jb` order and the stack-built inner future. An in-place `if req.len() > 100` produces `cmp 0x64 ; jbe` and direct box writes.
+- The inner call is a non-async trait method that returns `Box::pin(async move { .. })` capturing `(Vec<u8>, u64, [u64;2])`, consistent with `#[async_trait]`.
+
+## Reproducer status (unmatched)
+
+`reproducer_main.rs` builds as `mybin` with the RE-015 wave-3 harness manifest (`opt-level=3`, `lto=thin`, `overflow-checks`, tikv-jemallocator 0.6.0)
+and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`. The function compared is the first `handle_info::{{closure}}` symbol.
+
+- Result: **194 target vs 163 reproducer instructions, 123 differing diff lines** (`comparison.diff`). Remaining differences:
+  1. only one saved flag (the target `+0x42` equivalent, emitted at `+0x41`); the target `+0x41` (never read) and `+0x43` (req, set 1 at entry, 0 on move/drop) are missing,
+     so the frame is 0xe0 vs 0xe8 and `r13` is not saved;
+  2. the stack temporary for the inner future sits at `rsp+0` instead of `rsp+0x20`, and the Ready payload is copied with unaligned 16-byte moves instead of
+     the target scalar + 5 x 16 forwarding into the merged exit block.
+- Negative results (each is worse than or equal to 130 lines): plain `async fn` parameters, real `async-trait 0.1.89` expansion, and explicit `let req = req;`
+  rebinding (all copy `req` into new coroutine storage at `+0x30`); destructured or field-captured request structs; `if/else` and `match` length tests;
+  `Option`-wrapped futures; and no-op `Drop` wrappers on the scalar captures (no flags).
+
+## Reproduce
+
+```sh
+cp -r research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness work/ia/a1
+cp research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproducer_main.rs work/ia/a1/mybin/src/main.rs
+(cd work/ia/a1 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_TARGET_DIR=$PWD/../tgt2 cargo +1.95.0 build --release --locked)
+S=$(nm work/ia/tgt2/release/mybin | grep handle_info | grep -v drop_in | head -1 | grep -o "17h[0-9a-f]*E")
+python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a work/ia/tgt2/release/mybin $S
+```
+
+## Results and limitations
+
+- Matched bytes: 0 / 2,430. No window was added and no gate is requested.
+- Next question: which source construct adds the two extra saved flags (`+0x41` dead, `+0x43` = req), probably a second droppable binding in the
+  async-trait shell, such as a by-value `self` or a droppable handler argument. After that, match the inner polls `0x297e360` / `0x29826c0` / `0x29820d0`
+  and the sibling `0x2968470`.
