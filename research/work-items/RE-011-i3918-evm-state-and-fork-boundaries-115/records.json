@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3918-evm-state-and-fork-boundaries-115",
+  "component": "evm",
+  "issue": 3918,
+  "target": {
+    "release": "node-115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "fdes": [
+    {
+      "name": "dual_block_gas_and_revm_fork_env",
+      "start": "0x433dc40",
+      "end": "0x433e79c",
+      "size": 2908,
+      "role": "Dual-block gas limits (3M/30M), revm SpecId schedule (Paris/Cancun/Prague/Osaka/Amsterdam), Osaka EIP-7825 16M tx gas cap, and 0.1 gwei base fee floor"
+    },
+    {
+      "name": "evm_db_load_lt_hashes_and_open_keyspaces",
+      "start": "0x38c2690",
+      "end": "0x38c2a3e",
+      "size": 942,
+      "role": "EvmDb loader reading /lt_hashes.json and opening keyspace prefixes 0x1a (Ea), 0x1b (Ec), 0x1c (Es)"
+    },
+    {
+      "name": "core_writer_raw_action_parser",
+      "start": "0x38bf120",
+      "end": "0x38c044c",
+      "size": 4908,
+      "role": "CoreWriter v1 RawAction(address,bytes) dispatcher over jump table 0x79e340 (action IDs 1..=17; 14 rejected at 0x38c0323)"
+    },
+    {
+      "name": "read_precompile_dispatcher",
+      "start": "0x38be030",
+      "end": "0x38be494",
+      "size": 1124,
+      "role": "HyperEVM 21-address read precompile dispatcher (0x0800..=0x0814)"
+    },
+    {
+      "name": "system_contracts_installer",
+      "start": "0x434bda0",
+      "end": "0x434cfe6",
+      "size": 4678,
+      "role": "Embedded HyperEVM system contracts installer (CoreWriter, HypeSystem, WHype)"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "dual_block_gas_limits",
+      "va": "0x433dd30",
+      "expected_hex": "b880c3c901b9c0c62d00480f45c8",
+      "meaning": "mov $0x1c9c380, %eax (30M); mov $0x2dc6c0, %ecx (3M); cmovne %rax, %rcx"
+    },
+    {
+      "name": "spec_id_cmp_0xe",
+      "va": "0x433df33",
+      "expected_hex": "4180ff0e",
+      "meaning": "cmp $0xe, %r15b (Cancun SpecId threshold 14)"
+    },
+    {
+      "name": "osaka_tx_gas_cap_16m",
+      "va": "0x433e0e1",
+      "expected_hex": "48c78424000100000100000048c784240801000000000001",
+      "meaning": "Option<u64> = Some(0x1000000) (16,777,216 EIP-7825 Osaka tx gas cap)"
+    },
+    {
+      "name": "base_fee_offsets_big_small",
+      "va": "0x433e583",
+      "expected_hex": "b978220000b8c81e0000480f45c1",
+      "meaning": "big-block +0x2278 vs small-block +0x1ec8 fee state offset selector"
+    },
+    {
+      "name": "base_fee_floor_0p1_gwei",
+      "va": "0x433e5d0",
+      "expected_hex": "483d01e1f505b900e1f505480f43c8",
+      "meaning": "cmp $0x5f5e101, %rax; mov $0x5f5e100, %ecx; cmovae %rax, %rcx (0.1 gwei floor)"
+    },
+    {
+      "name": "evm_db_keyspace_0x1a",
+      "va": "0x38c2842",
+      "expected_hex": "be1a000000",
+      "meaning": "mov $0x1a, %esi (EvmDb Accounts keyspace selector 26)"
+    },
+    {
+      "name": "evm_db_keyspace_0x1b",
+      "va": "0x38c2874",
+      "expected_hex": "be1b000000",
+      "meaning": "mov $0x1b, %esi (EvmDb Contracts keyspace selector 27)"
+    },
+    {
+      "name": "evm_db_keyspace_0x1c",
+      "va": "0x38c28a6",
+      "expected_hex": "be1c000000",
+      "meaning": "mov $0x1c, %esi (EvmDb Storage keyspace selector 28)"
+    },
+    {
+      "name": "rodata_hardfork_names",
+      "va": "0x45a5af",
+      "expected_hex": "506172697343616e63756e5072616775654f73616b61416d7374657264616d",
+      "meaning": ".rodata hardfork table ParisCancunPragueOsakaAmsterdam"
+    },
+    {
+      "name": "rodata_lt_hashes_json",
+      "va": "0x44f3cb",
+      "expected_hex": "2f6c745f6861736865732e6a736f6e",
+      "meaning": ".rodata /lt_hashes.json checkpoint path suffix"
+    },
+    {
+      "name": "core_writer_jt_entry14",
+      "va": "0x79e374",
+      "expected_hex": "e31f1203",
+      "meaning": "CoreWriter jump table 0x79e340 slot 13 (action_id=14) -> 0x38c0323 reject arm"
+    }
+  ],
+  "negative_controls": [
+    "NC1_corrupted_osaka_tx_gas_cap_rejected",
+    "NC2_corrupted_base_fee_floor_rejected",
+    "NC3_corrupted_evm_db_selector_rejected",
+    "NC4_corrupted_fde_bounds_rejected"
+  ]
+}
