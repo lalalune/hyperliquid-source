@@ -1,0 +1,190 @@
+{
+ "work_item": "RE-007-node115-risk-user-state-ntl",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-user-state-ntl",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "object",
+ "flags": {
+  "common": [
+   "--edition=2021",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes"
+  ],
+  "opaque": [
+   "--crate-type=rlib",
+   "--crate-name",
+   "opaque",
+   "-C",
+   "embed-bitcode=no"
+  ],
+  "main": [
+   "--crate-type=bin",
+   "--crate-name",
+   "recon",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=1",
+   "--emit=obj"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 626,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 571,
+  "relocation_bytes": 56,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-user-state-net-ntl-3beb700",
+   "function": "user_state_net_ntl",
+   "component": "risk",
+   "role": "UserState net notional for one asset or the whole account",
+   "attribution": "Its unreachable-code Location 0x6476570 is l1/src/clearinghouse/user_state.rs:89:60 and its row bounds-check Location 0x6476558 is l1/src/clearinghouse/oracle/oracle.rs:433:18.",
+   "start": 62830336,
+   "end": 62830962,
+   "start_hex": "0x3beb700",
+   "end_hex": "0x3beb972",
+   "target_fde_bytes": 626,
+   "built_bytes": 626,
+   "source_offset": 0,
+   "source_body_sha256": "4e6841c798724e727e38a421fd65405b6a0667dbae0222e3478cb973a3d1c627",
+   "target_body_sha256": "fea574e8264076e7e4fd7a71576f5c6444a209a270ff148aec8528713e8fe983",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque12user_summary17h44b0fb9702dd506cE",
+     "resolved": "0x64e6d20"
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.8",
+     "resolved": "0x64765a0"
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque16report_invariant17h6245c4644e41a5e0E",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 307,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon20position_ring_search17hc399653df7dfcbaaE",
+     "resolved": "0x455cb20"
+    },
+    {
+     "offset": 515,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque16position_summary17h5979467a12c67341E",
+     "resolved": "0x64e95d8"
+    },
+    {
+     "offset": 551,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.4d7a235ba5a3221c74a93df3356d34fa.5",
+     "resolved": "0x7bc44d"
+    },
+    {
+     "offset": 558,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.4",
+     "resolved": "0x6478138"
+    },
+    {
+     "offset": 565,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.7",
+     "resolved": "0x6476588"
+    },
+    {
+     "offset": 581,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "resolved": "0x64df6a0"
+    },
+    {
+     "offset": 588,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.4d7a235ba5a3221c74a93df3356d34fa.10",
+     "resolved": "0x7bad6b"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.11",
+     "resolved": "0x6476570"
+    },
+    {
+     "offset": 606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+     "resolved": "0x64df730"
+    },
+    {
+     "offset": 613,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.9",
+     "resolved": "0x6476558"
+    },
+    {
+     "offset": 622,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 626,
+   "raw_equal_bytes": 571,
+   "relocation_bytes": 56,
+   "non_relocation_bytes": 570,
+   "equal_non_relocation_bytes": 570,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -36,7 +36,8 @@ pub fn verify_client_batch<L: BlockProposerProvider>(
     )
 }
 
-fn verify_snapshot<L: BlockProposerProvider>(
+/// Use the same consensus admission for each proof reached by NvStream::forward_client_blocks.
+pub fn verify_snapshot<L: BlockProposerProvider>(
     batch: &[Client],
     last: u64,
     state: &peer_sync::NvExecution<L>,
@@ -149,5 +150,61 @@ pub fn verify_execution_batch(
         &state.context,
         &state.history,
         &BatchSchedule(state),
+    )
+}
+
+/// Borrow the two histories under the same lock as stake and quorum admission.
+/// The first lookup at 0x595cb67 can fail before the second at 0x595cbb5.
+pub struct ExecutionProposers<'a>(pub &'a peer_sync::NvExecution<peer_sync::NvProposers>);
+
+impl BlockProposerProvider for ExecutionProposers<'_> {
+    type Error = node115_consensus::ProposerError;
+
+    fn proposer_for_block(&self, selected: u64, query: u64) -> Result<[u8; 20], Self::Error> {
+        use node115_consensus::{
+            ProposerError::MissingHistory, jailed_validators_query_round,
+            nested_certificate::stake::StakeMap, select_proposer,
+        };
+
+        let stakes = &self.0.history;
+        let proposers = &self.0.proposers;
+        let (round, warn) =
+            jailed_validators_query_round(stakes.base, stakes.execution, proposers.base, query);
+        if warn {
+            stakes.warnings.set(stakes.warnings.get().wrapping_add(1));
+        }
+        let (_, jailed) = proposers
+            .jailed
+            .range(..=round)
+            .next_back()
+            .ok_or(MissingHistory)?;
+        let set = stakes.lookup(query).ok_or(MissingHistory)?;
+        let weights: Vec<_> = match &set.stakes {
+            StakeMap::Tree(map) => map.iter().map(|(&key, &weight)| (key, weight)).collect(),
+            StakeMap::Ring { rows, head, len } => (0..*len)
+                .map(|i| {
+                    let row = rows[(*head + i) % rows.len()];
+                    (row.key, row.weight)
+                })
+                .collect(),
+        };
+        let blocked: Vec<_> = jailed.iter().copied().collect();
+        let extra: Vec<_> = proposers.extra_members.iter().copied().collect();
+        select_proposer(&blocked, &extra, &weights, selected)
+    }
+}
+
+/// Verifier callback for forward_client_blocks paired with apply_execution_state.
+pub fn verify_execution(
+    batch: &[Client],
+    last: u64,
+    state: &peer_sync::NvExecution<peer_sync::NvProposers>,
+) -> Result<(), GossipBatchError<node115_consensus::ProposerError>> {
+    verify_client_batch(
+        batch,
+        last,
+        &state.context,
+        &state.history,
+        &ExecutionProposers(state),
     )
 }

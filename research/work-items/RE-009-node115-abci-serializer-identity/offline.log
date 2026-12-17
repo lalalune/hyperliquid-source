@@ -1,0 +1,360 @@
+RE-009 serializer, static node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3 with concurrent changes. Paths redacted.
+
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+
+$ make verify (initial)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6044 evidence-packet manifests and 41685 entries (0 grandfathered rows reference no committed file).
+
+$ Rust toolchain
+rustdoc 1.95.0 (59807616e 2026-04-14)
++ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ cargo +1.95.0 build --lib --release --locked --offline --manifest-path research/work-items/RE-009-node115-abci-serializer-identity/probe/Cargo.toml --target-dir work/abci-rem/codec -j2
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.228
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling anyhow v1.0.105
+   Compiling serde_json v1.0.154
+   Compiling rmp v0.8.15
+   Compiling itoa v1.0.19
+   Compiling iana-time-zone v0.1.65
+   Compiling memchr v2.8.4
+   Compiling chrono v0.4.38
+   Compiling rmp-serde v1.3.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling abci-serializer-probe v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-serializer-identity/probe)
+    Finished `release` profile [optimized] target(s) in 10m 00s
+
+$ python3 -B research/work-items/RE-009-node115-abci-serializer-identity/rebuild.py --out work/abci-rem/codec --write
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 1m 27s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x26a2c80 1518 788cd8b284e195604a1b83458ed11dcff0c7694bad906122e042c5fb9e3165b7
+_ZN8boundary6encode17hba57d03365d07055E 4e83bab04ed226751e7d00b83fba18c1970cc091273725b2d5ae11ca9c9fef92 raw 1315 outside RELA 1310 fields 52
+Bound all operands, verified four callee literals, rejected opcode and detected destination mutation
+Rejected same-size compact control at 0x26a2ddf source 0 target 1 d3c349ef25ad43e0d25772eb10aebe7b00b4f3ef4507e34af462e00daa691394
+bodies.bin 4e83bab04ed226751e7d00b83fba18c1970cc091273725b2d5ae11ca9c9fef92
+compact.bin d3c349ef25ad43e0d25772eb10aebe7b00b4f3ef4507e34af462e00daa691394
+compiled.json 21855ea6e1ba7f63f4192051a69e95b1b129019030997d2ed129802cab4d6c28
+
+$ python3 -B research/work-items/RE-009-node115-abci-serializer-identity/rebuild.py --out work/abci-rem/codec
+    Finished `release` profile [optimized] target(s) in 1m 00s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x26a2c80 1518 788cd8b284e195604a1b83458ed11dcff0c7694bad906122e042c5fb9e3165b7
+_ZN8boundary6encode17hba57d03365d07055E 4e83bab04ed226751e7d00b83fba18c1970cc091273725b2d5ae11ca9c9fef92 raw 1315 outside RELA 1310 fields 52
+Bound all operands, verified four callee literals, rejected opcode and detected destination mutation
+Rejected same-size compact control at 0x26a2ddf source 0 target 1 d3c349ef25ad43e0d25772eb10aebe7b00b4f3ef4507e34af462e00daa691394
+bodies.bin 4e83bab04ed226751e7d00b83fba18c1970cc091273725b2d5ae11ca9c9fef92
+compact.bin d3c349ef25ad43e0d25772eb10aebe7b00b4f3ef4507e34af462e00daa691394
+compiled.json 21855ea6e1ba7f63f4192051a69e95b1b129019030997d2ed129802cab4d6c28
+
+$ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check research/work-items/RE-009-node115-abci-serializer-identity/serializer.rs research/work-items/RE-009-node115-abci-serializer-identity/probe/src/lib.rs
+OK
+
+$ Registration with prior-file check
+Before [(5328, 1960254), (63785, 24608762), (144, 40582)]
+Added node115-fp-abci-state-serialize-dev-null-rmp-json-live-26a2c80 1518
+After [(5329, 1961772), (63785, 24608762), (145, 42100)]
+Updated pinned totals test_first_party_byte_census_115.py
+Updated pinned totals test_node115_catalogue.py
+
+$ PYTHONPATH=tools python3 -B work/abci-rem/scoped4.py (ABCI first-party rows with original evidence hashes via load_coverage)
+ABCI first-party replay from the registered rows and their original evidence hashes {'bytes': 42100, 'raw_equal_bytes': 36746, 'relocation_bytes': 5704, 'non_relocation_bytes': 36396, 'equal_non_relocation_bytes': 36396, 'windows': 145, 'raw_equal_windows': 0, 'relocation_qualified_windows': 145}
+node115-fp-abci-state-publish-snapshot-live-22ed1f0 1306 62ab7f4ded9c4346a53d9d67a188e7e90573eb090c41e04076ef1da8cd9c5e4b
+node115-fp-abci-state-publish-snapshot-slow-1-5485a60 1311 8b5974d4336d50147887c07620e07cfe5cabfaddc1663871fddb201df854b147
+node115-fp-abci-state-publish-snapshot-slow-2-5485f80 1311 82b029af57791165de5028016f93a72f1485b432886d427ad2abceeb3ebf4fe3
+node115-fp-abci-state-serialize-dev-null-rmp-json-live-26a2c80 1518 788cd8b284e195604a1b83458ed11dcff0c7694bad906122e042c5fb9e3165b7
+
+$ Read diagnostic rows in ranges.tsv against registered first-party starts
+145 42100
+all 41
+True 25 18012
+False 16 71218
+0x22ec9b0 state_exec_action_status_0x1a2_live
+0x27606d0 tracker_record_vote_live_l1
+0x2760bc0 tracker_record_vote_live_abci
+0x2ae41e0 state_restore_loader_init_live_1
+0x2cde430 state_restore_loader_init_live_2
+0x2d23610 engine_apply_block_live
+0x2d25620 engine_end_block_root_live
+0x38c40f0 engine_tar_daily_evm_checkpoints
+0x54848e0 state_exec_action_status_0x1a2_slow_1
+0x54851a0 state_exec_action_status_0x1a2_slow_2
+0x5a04e40 engine_apply_block_slow_1
+0x5a06600 engine_apply_block_slow_2
+0x5a07ec0 engine_end_block_root_slow_1
+0x5a08720 engine_end_block_root_slow_2
+0x5afa7f0 tracker_record_vote_slow_1
+0x5afadd0 tracker_record_vote_slow_2
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ PYTHONPATH=tests python3 -B -m unittest -v test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party test_first_party_byte_census_115 test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_local_exec_tls_displacements_in_generated_name (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_local_exec_tls_displacements_in_generated_name) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_panic_cleanup_tls_pair_in_supervised_thread (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_panic_cleanup_tls_pair_in_supervised_thread) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 17.481s
+
+OK
+
+$ make -k verify catalogue-check reproduce
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: tests/test_ttl_option_maps_115.py
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ CARGO_NET_OFFLINE=true make test (incomplete at capture, excerpts)
+python3 tools/run_tests.py
+
+[1/1815] test_abci_apply_block_guards_115.py
+ERROR: test_verify_packet_end_to_end (test_btree_once_wave2_census_115.TestBtreeOnceWave2Census115.test_verify_packet_end_to_end)
+SystemExit: Window node115-btree-once-w12-163c5a0 (0x163c5a0..0x163d2ae) overlaps occupied windows
+FAILED (errors=1)
+ERROR: test_changed_source_is_reauthenticated_on_next_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_changed_source_is_reauthenticated_on_next_invocation)
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+ERROR: test_repeated_source_is_authenticated_once_in_one_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_repeated_source_is_authenticated_once_in_one_invocation)
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+FAIL: test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected)
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+FAIL: test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected)
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+FAILED (failures=2, errors=2)
+ERROR: test_verify_packet_end_to_end (test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_verify_packet_end_to_end)
+SystemExit: Window node115-cu-w18-144d440 (0x144d440..0x144d4bf) overlaps occupied windows
+FAILED (errors=1)
+ERROR: test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+SystemExit: Window node115-coll-w12-14c6b40 (0x14c6b40..0x14c6c5e) overlaps occupied windows
+FAILED (errors=1)
+ERROR: test_verify_packet_end_to_end (test_concrete_crates_wave17_census_115.TestConcreteCratesWave17Census115.test_verify_packet_end_to_end)
+SystemExit: Window node115-conc-w17-1468ef0 (0x1468ef0..0x14691ad) overlaps occupied windows
+FAILED (errors=1)
+FAIL: test_live_verify_self_test (test_consensus_staking_logic_byte_matches_115.TestConsensusStakingLogicByteMatches115.test_live_verify_self_test)
+FAILED (failures=1)
+ERROR: setUpClass (test_const_name_flow_115.NameFlow115)
+ERROR: setUpClass (test_const_name_flow_115.NameFlowTables115)
+FAILED (errors=2)
+FAIL: test_committed_bodies_and_first_party_100pct_cgu_totals (test_constants_first_party_100pct_115.ConstantsFirstParty100PctByteMatches115Tests.test_committed_bodies_and_first_party_100pct_cgu_
+FAILED (failures=1)
+FAIL: test_committed_records_rebuild_and_match_node115 (test_constants_gate_closure_115.ConstantsGateClosure115Tests.test_committed_records_rebuild_and_match_node115)
+FAILED (failures=1)
+ERROR: test_registry_matches_compiler_attribution_and_excludes_siblings (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_registry_matches_compiler_attribution_and
+FAIL: test_committed_bodies_match_node115_and_cgu_totals (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_committed_bodies_match_node115_and_cgu_totals)
+FAILED (failures=1, errors=1)
+ERROR: test_helper_relocation_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_helper_relocation_corruption)
+ValueError: Invalid or unsupported ELF section table
+ERROR: test_instruction_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_instruction_corruption)
+ERROR: test_real_image_replay (test_context_hardfork_entry115.ContextHardforkEntry115.test_real_image_replay)
+ValueError: Wrong target SHA-256
+ERROR: test_signed_relative_table_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_signed_relative_table_corruption)
+ValueError: Invalid or unsupported ELF section table
+FAILED (errors=4)
+ERROR: setUpClass (test_context_values_115.ContextValuesTests)
+ValueError: Artifact size/SHA-256 mismatch: <repo>/artifacts/node/115/hl-node
+FAILED (errors=1)
+ERROR: setUpClass (test_counter_height_invariant_115.CounterHeightInvariantTests)
+ValueError: Artifact size/SHA-256 mismatch: <repo>/artifacts/node/115/hl-node
+FAILED (errors=1)
+FAIL: test_missing_release_entry_fails_closed (test_elf_index_manifest_lookup.ManifestLookupTests.test_missing_release_entry_fails_closed)
+ValueError: Invalid artifact record
+[389/1815] test_evm_l1_to_evm_transfer_115.py
+
+$ PYTHONPATH=tests CARGO_NET_OFFLINE=true python3 -B -m unittest -v test_byte_progress_snapshot test_context_values_115 test_counter_height_invariant_115 test_const_name_flow_115 test_constants_first_party_100pct_115 test_constants_gate_closure_115 test_constants_thinlto_byte_matches_115 test_context_hardfork_entry115 test_consensus_staking_logic_byte_matches_115
+test_changed_source_is_reauthenticated_on_next_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_changed_source_is_reauthenticated_on_next_invocation) ... ok
+test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected) ... FAIL
+test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected) ... FAIL
+test_repeated_source_is_authenticated_once_in_one_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_repeated_source_is_authenticated_once_in_one_invocation) ... ok
+test_committed_packet_matches (test_context_values_115.ContextValuesTests.test_committed_packet_matches) ... ok
+test_context_call_rejected (test_context_values_115.ContextValuesTests.test_context_call_rejected) ... ok
+test_ext_name_rejected (test_context_values_115.ContextValuesTests.test_ext_name_rejected) ... ok
+test_relocation_rejected (test_context_values_115.ContextValuesTests.test_relocation_rejected) ... ok
+test_round_slot_rejected (test_context_values_115.ContextValuesTests.test_round_slot_rejected) ... ok
+test_stub_length_rejected (test_context_values_115.ContextValuesTests.test_stub_length_rejected) ... ok
+test_stub_name_rejected (test_context_values_115.ContextValuesTests.test_stub_name_rejected) ... ok
+test_time_slot_rejected (test_context_values_115.ContextValuesTests.test_time_slot_rejected) ... ok
+test_time_store_rejected (test_context_values_115.ContextValuesTests.test_time_store_rejected) ... ok
+test_tx_nil_rejected (test_context_values_115.ContextValuesTests.test_tx_nil_rejected) ... ok
+test_tx_some_rejected (test_context_values_115.ContextValuesTests.test_tx_some_rejected) ... ok
+test_value_kinds (test_context_values_115.ContextValuesTests.test_value_kinds) ... ok
+test_committed_packet_matches (test_counter_height_invariant_115.CounterHeightInvariantTests.test_committed_packet_matches) ... ok
+test_counter_start_offset (test_counter_height_invariant_115.CounterHeightInvariantTests.test_counter_start_offset) ... ok
+test_counter_store (test_counter_height_invariant_115.CounterHeightInvariantTests.test_counter_store) ... ok
+test_height_load_becomes_store (test_counter_height_invariant_115.CounterHeightInvariantTests.test_height_load_becomes_store) ... ok
+test_height_stores_range_exact (test_counter_height_invariant_115.CounterHeightInvariantTests.test_height_stores_range_exact) ... ok
+test_result (test_counter_height_invariant_115.CounterHeightInvariantTests.test_result) ... ok
+test_wrapper_a_compare (test_counter_height_invariant_115.CounterHeightInvariantTests.test_wrapper_a_compare) ... ok
+test_wrapper_a_step_target (test_counter_height_invariant_115.CounterHeightInvariantTests.test_wrapper_a_step_target) ... ok
+test_wrapper_b_height_offset (test_counter_height_invariant_115.CounterHeightInvariantTests.test_wrapper_b_height_offset) ... ok
+test_wrapper_b_step_target (test_counter_height_invariant_115.CounterHeightInvariantTests.test_wrapper_b_step_target) ... ok
+test_wrapper_b_tag (test_counter_height_invariant_115.CounterHeightInvariantTests.test_wrapper_b_tag) ... ok
+test_a_return_immediate_flip_is_caught_by_exactly_its_name (test_const_name_flow_115.NameFlow115.test_a_return_immediate_flip_is_caught_by_exactly_its_name) ... ok
+test_all_white_space_gives_the_empty_slice_at_zero (test_const_name_flow_115.NameFlow115.test_all_white_space_gives_the_empty_slice_at_zero) ... ok
+test_boundary_names_have_the_recorded_indices (test_const_name_flow_115.NameFlow115.test_boundary_names_have_the_recorded_indices) ... ok
+test_code_mutants_are_detected (test_const_name_flow_115.NameFlow115.test_code_mutants_are_detected) ... ok
+test_corrupted_inputs_are_refused (test_const_name_flow_115.NameFlow115.test_corrupted_inputs_are_refused) ... ok
+test_end_check_accepts_exactly_the_four_ascii_bytes (test_const_name_flow_115.NameFlow115.test_end_check_accepts_exactly_the_four_ascii_bytes) ... ok
+test_end_check_frees_the_reader_scratch (test_const_name_flow_115.NameFlow115.test_end_check_frees_the_reader_scratch) ... ok
+test_end_check_starts_at_the_position_the_reader_left (test_const_name_flow_115.NameFlow115.test_end_check_starts_at_the_position_the_reader_left) ... ok
+test_every_family_agrees (test_const_name_flow_115.NameFlow115.test_every_family_agrees) ... ok
+test_every_name_both_classifiers (test_const_name_flow_115.NameFlow115.test_every_name_both_classifiers) ... ok
+test_every_white_space_point_and_its_neighbours (test_const_name_flow_115.NameFlow115.test_every_white_space_point_and_its_neighbours) ... ok
+test_generated_tables_match_the_committed_files (test_const_name_flow_115.NameFlow115.test_generated_tables_match_the_committed_files) ... ok
+test_generators_are_deterministic (test_const_name_flow_115.NameFlow115.test_generators_are_deterministic) ... ok
+test_jump_table_flip_is_caught (test_const_name_flow_115.NameFlow115.test_jump_table_flip_is_caught) ... ok
+test_length_buckets_cover_every_name (test_const_name_flow_115.NameFlow115.test_length_buckets_cover_every_name) ... ok
+test_measure_and_manifest_are_consistent (test_const_name_flow_115.NameFlow115.test_measure_and_manifest_are_consistent) ... ok
+test_missing_name_reader (test_const_name_flow_115.NameFlow115.test_missing_name_reader) ... ok
+test_near_misses_are_unknown_and_report_the_table (test_const_name_flow_115.NameFlow115.test_near_misses_are_unknown_and_report_the_table) ... ok
+test_python_strip_is_not_the_specification (test_const_name_flow_115.NameFlow115.test_python_strip_is_not_the_specification) ... ok
+test_quoted_reader_branches (test_const_name_flow_115.NameFlow115.test_quoted_reader_branches) ... ok
+test_read_window_and_guard_checks (test_const_name_flow_115.NameFlow115.test_read_window_and_guard_checks) ... ok
+test_reads_stay_inside_the_input (test_const_name_flow_115.NameFlow115.test_reads_stay_inside_the_input) ... ok
+test_static_reader_branches (test_const_name_flow_115.NameFlow115.test_static_reader_branches) ... ok
+test_static_reader_event_orders (test_const_name_flow_115.NameFlow115.test_static_reader_event_orders) ... ok
+test_two_arrays_hold_the_same_79_names (test_const_name_flow_115.NameFlow115.test_two_arrays_hold_the_same_79_names) ... ok
+test_unmodelled_call_halts (test_const_name_flow_115.NameFlow115.test_unmodelled_call_halts) ... ok
+test_white_space_table_matches_the_unicode_property (test_const_name_flow_115.NameFlow115.test_white_space_table_matches_the_unicode_property) ... ok
+test_wrong_digest_is_refused (test_const_name_flow_115.NameFlow115.test_wrong_digest_is_refused) ... ok
+test_wrong_models_disagree (test_const_name_flow_115.NameFlow115.test_wrong_models_disagree) ... ok
+test_cases_sample_names_only_known_families_and_outcomes (test_const_name_flow_115.NameFlowTables115.test_cases_sample_names_only_known_families_and_outcomes) ... ok
+test_every_document_value_through_the_static_reader (test_const_name_flow_115.NameFlowTables115.test_every_document_value_through_the_static_reader) ... ok
+test_every_spelling_through_the_missing_name_reader (test_const_name_flow_115.NameFlowTables115.test_every_spelling_through_the_missing_name_reader) ... ok
+test_every_spelling_through_the_quoted_reader (test_const_name_flow_115.NameFlowTables115.test_every_spelling_through_the_quoted_reader) ... ok
+test_names_table_has_unique_return_sites_inside_the_functions (test_const_name_flow_115.NameFlowTables115.test_names_table_has_unique_return_sites_inside_the_functions) ... ok
+test_outcomes_sum_to_the_case_count (test_const_name_flow_115.NameFlowTables115.test_outcomes_sum_to_the_case_count) ... ok
+test_serde_error_carries_the_length_for_every_length (test_const_name_flow_115.NameFlowTables115.test_serde_error_carries_the_length_for_every_length) ... ok
+test_slots_resolve_to_the_documented_targets (test_const_name_flow_115.NameFlowTables115.test_slots_resolve_to_the_documented_targets) ... ok
+test_trim_against_an_independent_regular_expression (test_const_name_flow_115.NameFlowTables115.test_trim_against_an_independent_regular_expression) ... ok
+test_unstepped_instructions_are_few_and_listed (test_const_name_flow_115.NameFlowTables115.test_unstepped_instructions_are_few_and_listed) ... ok
+test_variants_and_controls_files_report_only_detections (test_const_name_flow_115.NameFlowTables115.test_variants_and_controls_files_report_only_detections) ... ok
+test_all_four_negative_controls_are_rejected (test_constants_first_party_100pct_115.ConstantsFirstParty100PctByteMatches115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_bodies_and_first_party_100pct_cgu_totals (test_constants_first_party_100pct_115.ConstantsFirstParty100PctByteMatches115Tests.test_committed_bodies_and_first_party_100pct_cgu_totals) ... ok
+test_windows_strictly_disjoint_from_byte_windows_and_all_sibling_packets (test_constants_first_party_100pct_115.ConstantsFirstParty100PctByteMatches115Tests.test_windows_strictly_disjoint_from_byte_windows_and_all_sibling_packets) ... ok
+test_all_four_negative_controls_are_rejected (test_constants_gate_closure_115.ConstantsGateClosure115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_records_rebuild_and_match_node115 (test_constants_gate_closure_115.ConstantsGateClosure115Tests.test_committed_records_rebuild_and_match_node115) ... ok
+test_home_dir_getpwuid_r_fallback_when_home_unset (test_constants_gate_closure_115.ConstantsGateClosure115Tests.test_home_dir_getpwuid_r_fallback_when_home_unset) ... ok
+test_windows_disjoint_from_dependencies_and_peer_packets (test_constants_gate_closure_115.ConstantsGateClosure115Tests.test_windows_disjoint_from_dependencies_and_peer_packets) ... ok
+test_all_four_negative_controls_are_rejected (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_bodies_match_node115_and_cgu_totals (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_committed_bodies_match_node115_and_cgu_totals) ... ok
+test_registry_matches_compiler_attribution_and_excludes_siblings (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_registry_matches_compiler_attribution_and_excludes_siblings) ... ERROR
+test_cie_encoding_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_cie_encoding_corruption) ... ok
+test_continuation_whitespace_is_not_evidence (test_context_hardfork_entry115.ContextHardforkEntry115.test_continuation_whitespace_is_not_evidence) ... ok
+test_fde_extent_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_fde_extent_corruption) ... ok
+test_fresh_marker_table_denominator (test_context_hardfork_entry115.ContextHardforkEntry115.test_fresh_marker_table_denominator) ... ok
+test_helper_relocation_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_helper_relocation_corruption) ... ok
+test_identity_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_identity_corruption) ... ok
+test_instruction_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_instruction_corruption) ... ok
+test_real_image_replay (test_context_hardfork_entry115.ContextHardforkEntry115.test_real_image_replay) ... ok
+test_signed_relative_table_corruption (test_context_hardfork_entry115.ContextHardforkEntry115.test_signed_relative_table_corruption) ... ok
+test_live_verify_self_test (test_consensus_staking_logic_byte_matches_115.TestConsensusStakingLogicByteMatches115.test_live_verify_self_test) ... ok
+test_manifest_and_summary (test_consensus_staking_logic_byte_matches_115.TestConsensusStakingLogicByteMatches115.test_manifest_and_summary) ... ok
+
+======================================================================
+ERROR: test_registry_matches_compiler_attribution_and_excludes_siblings (test_constants_thinlto_byte_matches_115.ConstantsThinLtoByteMatches115Tests.test_registry_matches_compiler_attribution_and_excludes_siblings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_constants_thinlto_byte_matches_115.py", line 89, in test_registry_matches_compiler_attribution_and_excludes_siblings
+    self.assertEqual(w["dependency"], crate)
+                     ~^^^^^^^^^^^^^^
+KeyError: 'dependency'
+
+======================================================================
+FAIL: test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_byte_progress_snapshot.py", line 43, in test_duplicate_artifact_manifest_path_is_rejected
+    with self.assertRaisesRegex(ValueError,'Duplicate path in artifact manifest'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_byte_progress_snapshot.py", line 55, in test_duplicate_component_id_is_rejected
+    with self.assertRaisesRegex(ValueError,'Duplicate component id'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 88 tests in 93.642s
+
+FAILED (failures=2, errors=1)
+fields=tx_index,round,time,prev_time,system_nonce stubs=3
+step callers {'step_A': ['0x5a05fc9', '0x5a0901f'], 'step_B': ['0x5a077e1', '0x5a6c16a']}

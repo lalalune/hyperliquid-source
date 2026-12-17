@@ -1,0 +1,122 @@
+RE-012 #115 offline validation. Compiler roots only. No captured code execution.
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+Locked raw_value build. First attempt at two jobs failed during jemalloc compilation. Retry at one job.
+  include/jemalloc/internal/ql.h:31:8: internal compiler error: Segmentation fault
+    Finished `release` profile [optimized] target(s) in 11m 50s
+linked 0x476f920 poll 241 writer 592 7fd6e79d8f85b11b7b5aab158c0423288769b74b37fb2c96c5fa90eff52ad748 frame 377 636 31ef4c3681b05b654296d415b978610500939dfed97ccfb0973dd4d05ed3faf8
+linked 0x476f4a0 poll 254 writer 592 1c5138b56e22b43f43f5f8ee7fb120eabda7e9bb273b2c4b2339b8e7ad807589 frame 377 636 31ef4c3681b05b654296d415b978610500939dfed97ccfb0973dd4d05ed3faf8
+linked 0x476f710 poll 297 writer 496 b3b91326e03d64dc9fbae3c1679720dda84375d0c06164663948df18499b59b2 frame 361 1159 e02d76489e014492e78864df839ba9406387b16f5a18ccb98a4804ebd078825e
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records 0x476f920 621 621 (573, 569, 0) {'unmasked': 569, 'redirects': 13}
+records 0x476f4a0 621 621 (573, 569, 0) {'unmasked': 569, 'redirects': 13}
+supporting 0x476f710 521 521 (481, 477, 0) {'unmasked': 477, 'redirects': 11}
+supporting 0x1546570 387 387 (349, 347, 0) 
+supporting 0x4770570 213 213 (163, 161, 0) 
+supporting 0x14c3950 354 354 (316, 310, 0) 
+supporting 0x14c4d00 209 209 (189, 189, 0) 
+other 0x1629690 261 264 extent mismatch 
+other 0x14c3b30 342 263 extent mismatch 
+other 0x47742b0 555 547 extent mismatch 
+other 0x1533e80 346 325 extent mismatch 
+other 0x4774080 555 547 extent mismatch 
+other 0x4774800 1103 1069 extent mismatch 
+LSDA 0x476f4a0 5 36
+LSDA 0x476f710 3 24
+LSDA 0x476f920 5 36
+Second isolated build using report dependencies from the preceding array comparison
+Writer and child comparison results identical. Previous Cargo caller hashes differ for the two vector cases.
+linked 0x476f920 poll 241 writer 596 c15fcb65b246678b047d3b1004fd9ebd450f0fa338a103031b514edb6f4f40d3 frame 377 636 31ef4c3681b05b654296d415b978610500939dfed97ccfb0973dd4d05ed3faf8
+linked 0x476f4a0 poll 254 writer 596 aca1f6cfbb0822aa422b0c58d77ced3d604f248b5258e34eaf6bb78d0997913f frame 377 636 31ef4c3681b05b654296d415b978610500939dfed97ccfb0973dd4d05ed3faf8
+linked 0x476f710 poll 297 writer 496 b3b91326e03d64dc9fbae3c1679720dda84375d0c06164663948df18499b59b2 frame 361 1159 e02d76489e014492e78864df839ba9406387b16f5a18ccb98a4804ebd078825e
+Earlier Foundation debug run during the RecordWriter update
+unwinding the initial failure opened the file
+Reruns with the updated constructor
+base
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.59s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total passed 56
+base-release
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total passed 56
+default
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total passed 55
+tcp
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total passed 114
+all
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total passed 161
+release
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total passed 161
+census
+Ran 5 tests in 7.385s
+
+OK
+catalogue-tests
+Ran 14 tests in 118.762s
+
+OK
+transport-tests
+Ran 223 tests in 66.378s
+
+OK

@@ -247,3 +247,25 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
     let bad = Command::new(bin).arg("no-such-command").output().unwrap();
     assert_eq!(bad.status.code(), Some(2));
 }
+
+#[test]
+fn address_options_use_the_same_fixed_width_reader_as_the_runtime() {
+    let digits = "AbfEDa0012".repeat(4);
+    for (command, required, key) in [
+        ("delegate", "--wei=13", "validator"),
+        ("change-validator-profile", "--abci-state-fln=sample", "signer"),
+    ] {
+        for text in [digits.clone(), format!("0x00{digits}"), format!("0{digits}")] {
+            let flag = format!("--{key}");
+            let args = ["--chain=Local", command, required, &flag, &text];
+            assert!(matches!(parse_args(args), Ok(CliAction::Command(_))));
+            assert!(node_runtime::parse_args(&args).is_ok());
+        }
+        for text in ["f".repeat(39), format!("0X{digits}"), format!("1{digits}"), "x".repeat(40)] {
+            let flag = format!("--{key}={text}");
+            let args = ["--chain=Local", command, required, &flag];
+            assert_eq!(parse_args(args), Err(CliError::InvalidAddress { option: key, value: text }));
+            assert!(node_runtime::parse_args(&args).is_err());
+        }
+    }
+}

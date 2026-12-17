@@ -6,6 +6,10 @@ use node115_consensus::{
     nested_certificate::stake::{StakeMap, StakeSet},
 };
 
+#[cfg(unix)]
+#[path = "gossip_batch/worker.rs"]
+mod worker;
+
 struct Execution(Option<StakeSet>);
 impl StakeSetProvider for Execution {
     fn stake_set(&self, _: &Context, round: u64) -> Option<&StakeSet> {

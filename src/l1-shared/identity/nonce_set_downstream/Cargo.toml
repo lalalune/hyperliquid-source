@@ -1,0 +1,10 @@
+# Node #115 l1-shared identity harness (independently authored; MIT).
+# Rebuilt by research/work-items/RE-010-node115-l1-shared-nonce-set-downstream-identity/verify.py --rebuild.
+[workspace]
+members = ["l1", "user", "app"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

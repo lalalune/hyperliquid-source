@@ -1,0 +1,33 @@
+[workspace]
+
+[package]
+name = "tcp-reports"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "json-reports"
+path = "../RE-012-node115-tcp-reports/src/main.rs"
+
+[features]
+raw-value = ["dep:serde_json", "serde_json/raw_value"]
+number = ["dep:serde_json", "serde_json/arbitrary_precision"]
+
+[dependencies]
+serde_json = { version = "=1.0.154", optional = true }
+net-utils = { path = "../../../src/net-utils", features = ["tcp-reports"] }
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
+
+[patch.crates-io]
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 48
