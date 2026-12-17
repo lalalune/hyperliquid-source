@@ -169,6 +169,14 @@ def report(doc, reg):
     assert sorted(table.values()) == list(range(0x800, 0x814))
     for f in (0x38e06a0, 0x38e2e10):
         print("  %#x is HyperEVM read precompile %#06x" % (f, table[f]))
+    callers, files = scan()
+    names = lambda s: sorted(set(n.split("src/")[-1] for _, n in files[s] if first_party(n)))
+    owner = lambda s: reg.get(s, dict()).get("component", "-")
+    for f in (0x22b40c0, 0x5ace710, 0x5acf840, 0x2c425d0, 0x2c44900, 0x55a6f90, 0x2bc0050):
+        for c in sorted(callers[f] - set([None, f])):
+            up = sorted(callers[c] - set([None, c]))
+            print("  %#x <- %#x" % (f, c), owner(c), names(c),
+                  "<-", [("%#x" % u, owner(u), names(u)[:3]) for u in up])
     alone = [r for r in kept if r["callers"] and all(reg.get(c["start"], {}).get("component") in ("dex-registry",)
                                                     for c in r["callers"])]
     print("open functions called only from dex-registry windows:", len(alone))
