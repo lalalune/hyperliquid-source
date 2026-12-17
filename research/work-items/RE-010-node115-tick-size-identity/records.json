@@ -1,0 +1,188 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 15001496,
+    "cie": 13266648,
+    "start": 62794320,
+    "end": 62795127,
+    "lsda": null
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "profile": "[profile.release]\nlto = \"thin\"\ncodegen-units = 16\noverflow-checks = true\n\n[workspace]",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    {
+      "offset": 104,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x47172c0"
+    },
+    {
+      "offset": 118,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3ed2180"
+    },
+    {
+      "offset": 746,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64768d8"
+    },
+    {
+      "offset": 752,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df830"
+    },
+    {
+      "offset": 759,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476678"
+    },
+    {
+      "offset": 771,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df620"
+    },
+    {
+      "offset": 778,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476a30"
+    },
+    {
+      "offset": 784,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df848"
+    },
+    {
+      "offset": 791,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6493b30"
+    },
+    {
+      "offset": 803,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df620"
+    }
+  ],
+  "target_locations": [
+    [
+      "l1/src/spot_meta.rs",
+      119,
+      33
+    ],
+    [
+      "l1/src/spot_meta.rs",
+      590,
+      25
+    ],
+    [
+      "l1/src/spot_meta.rs",
+      1055,
+      9
+    ],
+    [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      762,
+      26
+    ]
+  ],
+  "probe_location_lines": [
+    [
+      59,
+      24
+    ],
+    [
+      3,
+      25
+    ],
+    [
+      64,
+      5
+    ],
+    [
+      762,
+      26
+    ]
+  ],
+  "target_body_sha256": "7d0558050ef217e7992b93838627886791b89c0d70877e899e586370fea5a24c",
+  "source_body_sha256": "fcb69a7640e68d353ac1855ebea6eba3eb362009a9ca4c2988e8ef1a812a529f",
+  "comparison": {
+    "bytes": 807,
+    "raw_equal_bytes": 767,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 767,
+    "equal_non_relocation_bytes": 767,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      104,
+      105,
+      106,
+      107,
+      118,
+      119,
+      120,
+      121,
+      746,
+      747,
+      748,
+      749,
+      752,
+      753,
+      754,
+      755,
+      759,
+      760,
+      761,
+      762,
+      771,
+      772,
+      773,
+      774,
+      778,
+      779,
+      780,
+      781,
+      784,
+      785,
+      786,
+      787,
+      791,
+      792,
+      793,
+      794,
+      803,
+      804,
+      805,
+      806
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "rejected_mutations": 15
+}

@@ -1,0 +1,18 @@
+test_windows_registered_and_qualified (__main__.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... FAIL
+
+======================================================================
+FAIL: test_windows_registered_and_qualified (__main__.SysrootResidualCensus115Tests.test_windows_registered_and_qualified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 182, in test_windows_registered_and_qualified
+    self.assertEqual({w['start'] for w in linked if w['evidence'] == proof}, transport)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+74838016
+Items in the second set but not the first:
+74838017
+
+----------------------------------------------------------------------
+Ran 1 test in 1.689s
+
+FAILED (failures=1)

@@ -1,0 +1,182 @@
+{
+ "crate": "alt_state_decode",
+ "prefix": "node115-alt-decode2-",
+ "records": [
+  {
+   "type": "ValidatorState",
+   "component": "staking",
+   "names": [
+    "total_delegated",
+    "delegator_to_epoch_delegation",
+    "delegations",
+    "hot_user",
+    "cold_user"
+   ]
+  },
+  {
+   "type": "EpochDelegation",
+   "component": "staking",
+   "names": [
+    "current",
+    "lazy_min",
+    "lazy_epoch_round"
+   ]
+  },
+  {
+   "type": "Staking",
+   "component": "staking",
+   "names": [
+    "epoch_states",
+    "cur_epoch_state"
+   ]
+  },
+  {
+   "type": "EpochState",
+   "component": "staking",
+   "names": [
+    "validator_states",
+    "start_time"
+   ]
+  },
+  {
+   "type": "CValidatorProfile",
+   "component": "staking",
+   "names": [
+    "node_ip",
+    "commission_bps"
+   ]
+  },
+  {
+   "type": "CValidatorStakes",
+   "component": "staking",
+   "names": [
+    "validator_to_stake",
+    "max_n_validators"
+   ]
+  },
+  {
+   "type": "CValidatorState",
+   "component": "staking",
+   "names": [
+    "last_signer_change_time"
+   ]
+  },
+  {
+   "type": "RetiredSigner",
+   "component": "staking",
+   "names": [
+    "last_epoch_round"
+   ]
+  },
+  {
+   "type": "EpochValues",
+   "component": "staking",
+   "names": [
+    "initial_round",
+    "round_to_val"
+   ]
+  },
+  {
+   "type": "EpochTracker",
+   "component": "staking",
+   "names": [
+    "epoch_values",
+    "current_round"
+   ]
+  },
+  {
+   "type": "PendingWithdrawals",
+   "component": "staking",
+   "names": [
+    "user_to_total_withdrawal"
+   ]
+  },
+  {
+   "type": "CValidatorAction",
+   "component": "staking",
+   "names": [
+    "disable_delegations",
+    "initial_wei"
+   ]
+  },
+  {
+   "type": "Vote",
+   "component": "staking",
+   "names": [
+    "choice",
+    "weight"
+   ]
+  },
+  {
+   "type": "VoteChoice",
+   "component": "staking",
+   "names": [
+    "abstain"
+   ]
+  },
+  {
+   "type": "ProposalCategory",
+   "component": "staking",
+   "names": [
+    "constitutional",
+    "ecosystem"
+   ]
+  },
+  {
+   "type": "Proposal",
+   "component": "staking",
+   "names": [
+    "proposer",
+    "quorum"
+   ]
+  },
+  {
+   "type": "BucketGuardInner",
+   "component": "foundation",
+   "names": [
+    "last_bucket",
+    "bucket_millis"
+   ]
+  },
+  {
+   "type": "BucketGuard",
+   "component": "foundation",
+   "names": [
+    "last_bucket",
+    "bucket_millis"
+   ]
+  },
+  {
+   "type": "WeiPriv",
+   "component": "assets",
+   "names": [
+    " for WeiPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "SzPriv",
+   "component": "assets",
+   "names": [
+    " for SzPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "NtlPriv",
+   "component": "assets",
+   "names": [
+    " for NtlPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "BigNtlPriv",
+   "component": "assets",
+   "names": [
+    " for BigNtlPriv"
+   ],
+   "visitor": true
+  }
+ ]
+}

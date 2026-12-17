@@ -1,5 +1,9 @@
 # RE-011: node #115 (uint32) decoder 0x3896ec0, localized to a codegen-unit layout (partial)
 
+> **Superseded (2026-12-17):** `RE-011-node115-evm-identity-batch-4` (commit d068191e8) matches `0x3896ec0` and the
+> failure helper `0x3897b10` relocation-qualified, as vendored `foundation` windows. Its harness keeps the tuple
+> checks in the callers' codegen unit and `const_hex` `encode_inner` in another. The partial analysis below is kept as history.
+
 Status: **partial, not matched.** No byte window is registered. The rebuilt tuple decoder is one
 instruction (3 bytes) longer than the target.
 

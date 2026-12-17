@@ -173,8 +173,15 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
             for field in ('start', 'end', 'target_body_sha256'):
                 self.assertEqual(active[field], prior[field])
             rows[active['start']] = prior
-        linked = [w for w in shared if w['relocations'] is None]
-        self.assertEqual({w['start'] for w in linked}, {0x5cdd0d0, 0x5cdd130, 0x5cdd190, 0x5cef8e0} | same_id)
+        # RE-012 bound the last relocation fields in nine overlapping
+        # transport bodies. The registry omits the mask for exact matches.
+        transport = {0x475f000, 0x47803a0, 0x4780400, 0x4780840, 0x47808f0,
+                     0x4783020, 0x4783080, 0x47831e0, 0x4783390}
+        proof = 'research/work-items/RE-012-i3911-transport-bound-relocations/comparison.json'
+        linked = [w for w in shared if w.get('relocations') is None]
+        self.assertEqual({w['start'] for w in linked if w['evidence'] == proof}, transport)
+        self.assertEqual({w['start'] for w in linked},
+                         {0x5cdd0d0, 0x5cdd130, 0x5cdd190, 0x5cef8e0} | same_id | transport)
         for active in linked:
             self.assertEqual(active['source']['body_sha256'], active['target_body_sha256'])
         # Check the unlinked census against the archived original entries.
@@ -398,7 +405,32 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual({int(va, 16): uid for va, uid in later.items()
                           if uid.startswith('node115-fde-deptwin-')},
                          {va: f'node115-fde-deptwin-{va:x}' for va in deptwins})
-        self.assertEqual(len(later), 62 + len(twins) + len(deptwins))
+        # RE-002 dependency copies and the #3929 sysroot sort census
+        # cover 27 further historical residuals without changing verdicts.
+        copies = {
+            0x29493a0, 0x2949440, 0x2949760, 0x2cecea0, 0x2cecf40, 0x2ced260,
+            0x355d070, 0x3d39850, 0x3d39b70, 0x3d39c10, 0x454b6a0, 0x4cb0b80,
+            0x5131e70, 0x5132190, 0x51ef230, 0x5257680, 0x5257a40, 0x543b2a0,
+            0x543b5c0, 0x567b710, 0x567ba30, 0x57ee8c0, 0x5ba7900, 0x5ba7c20,
+        }
+        sort_census = {0x14d8680, 0x424f3c0, 0x42edcb0}
+        # The root sets, staking decoders and priority range add 20 further observations.
+        roots = {
+            0x45070f0, 0x4507490, 0x450eda0, 0x450f180, 0x450f510, 0x450f8a0,
+            0x450fc30, 0x450ffc0, 0x45103a0, 0x4510730, 0x4510ac0, 0x4510ea0,
+            0x4511280, 0x4511660, 0x4511a40, 0x4511e20, 0x4512200,
+        }
+        additions = {
+            'node115-deps-wave-copies-': copies,
+            'node115-i3929-sv-': sort_census,
+            'node115-fp-elf-root-set-': roots,
+            'node115-alt-decode2-': {0x1d0dc30, 0x4d10080},
+            'node115-re006-prange-': {0x4e188f0},
+        }
+        for prefix, addresses in additions.items():
+            self.assertEqual({int(va, 16): uid for va, uid in later.items() if uid.startswith(prefix)},
+                             {va: f'{prefix}{va:x}' for va in addresses})
+        self.assertEqual(len(later), 62 + len(twins) + len(deptwins) + sum(map(len, additions.values())))
         counts = {k: sum(v['verdict'] == k for v in second.values()) for k in ('std', 'non-sysroot', 'undetermined')}
         self.assertEqual(counts, {'std': 1008, 'non-sysroot': 376, 'undetermined': 805})
 

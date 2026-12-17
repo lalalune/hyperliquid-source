@@ -190,6 +190,7 @@ def test_copy(packet):
         dst = Path(tmp)
         for name in ("Cargo.toml", "Cargo.lock", "lib.rs", "remove.rs"):
             (dst/name).write_bytes((r.S/name).read_bytes())
+        (dst/"vendor").symlink_to((r.S/"vendor").resolve())
         with (dst/"lib.rs").open("a") as f:
             f.write("\n"+(packet/"prefix.rs").read_text())
         print(r.run("cargo", "test", "--release", "--offline", "--locked",

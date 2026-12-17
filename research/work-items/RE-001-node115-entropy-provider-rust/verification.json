@@ -1,0 +1,140 @@
+{
+  "captured_binary_executed": false,
+  "compiled_mutants": {
+    "errno-0-not-floored": {
+      "failing_rows": [
+        "f-errno0",
+        "g-errno0",
+        "i-random-errno0",
+        "i-urandom-errno0"
+      ],
+      "models": "errno 0 is returned as status 0 instead of 0x80000001"
+    },
+    "fd-cache-full-width": {
+      "failing_rows": [
+        "f-fd-upper-bits"
+      ],
+      "models": "a cache word above 32 bits is treated as uninitialized"
+    },
+    "has-cache-only-1": {
+      "failing_rows": [
+        "g-cache-2"
+      ],
+      "models": "only cached 1, not any nonzero value, selects getrandom"
+    },
+    "no-recheck-under-lock": {
+      "failing_rows": [
+        "i-race"
+      ],
+      "models": "a descriptor published while waiting for the mutex is ignored"
+    },
+    "overcount-clamped": {
+      "failing_rows": [
+        "f-overcount",
+        "g-overcount",
+        "g-split-overcount"
+      ],
+      "models": "a return above the remaining length is clamped, not rejected"
+    },
+    "poll-eagain-not-retried": {
+      "failing_rows": [
+        "i-poll-eagain"
+      ],
+      "models": "poll retries only errno 4"
+    },
+    "poll-failure-keeps-fd": {
+      "failing_rows": [
+        "i-poll-enomem",
+        "i-poll-errno0"
+      ],
+      "models": "a failed poll does not close the /dev/random descriptor"
+    },
+    "probe-eperm-available": {
+      "failing_rows": [
+        "p-eperm"
+      ],
+      "models": "probe caches 1 after EPERM"
+    },
+    "probe-nonpositive-unavailable": {
+      "failing_rows": [
+        "p-errno0"
+      ],
+      "models": "probe caches 0 after errno <= 0"
+    },
+    "retry-errno-5": {
+      "failing_rows": [
+        "i-read-eio"
+      ],
+      "models": "fill loops retry errno 5 as well as 4"
+    },
+    "zero-length-early-return": {
+      "failing_rows": [
+        "p-len0",
+        "p-len0-enosys"
+      ],
+      "models": "an empty request returns before the probe and initialization"
+    }
+  },
+  "debug": {
+    "test_results": [
+      [
+        0,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "tests_ok": [
+      "corrupted_target_fields_are_detected",
+      "errno_policy_deviations_fail_target_rows",
+      "target_rows_replay_exactly"
+    ]
+  },
+  "limits": "Import bodies are scripted; kernel, libc, device behaviour, real concurrency and entropy quality are not established. The comparison is behavioural on interpreted target rows, not a compiled-byte match.",
+  "provider_fde": [
+    "0x17718f0",
+    "0x1771bdc"
+  ],
+  "release": {
+    "test_results": [
+      [
+        0,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "tests_ok": [
+      "corrupted_target_fields_are_detected",
+      "errno_policy_deviations_fail_target_rows",
+      "target_rows_replay_exactly"
+    ]
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "sources_sha256": {
+    "Cargo.lock": "3045a79c46afb30964ff2ad50a7620ce40f8ed32655b190f9c9bde7661fd6e2e",
+    "Cargo.toml": "9015bd8686e8da58f195a348fd1442cc585069c1d325e79808f45c833db939f8",
+    "src/lib.rs": "47565aefc559d9a564fb453c6bb2141c6e1f0f6405087fa668c6610d6ae7a91c",
+    "tests/target_vectors.rs": "f19e9db3452f9c1610a9d45d320119cc035373e5262ae00d14dd47b8c4e040e8"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vectors": {
+    "emulation_executed_instructions": 196,
+    "emulation_instructions": 202,
+    "path": "research/work-items/RE-001-node115-entropy-provider-emulation/vectors.tsv",
+    "rows": 47,
+    "sha256": "71def4b4a12c165f198454dfbca06cce65e098b1a90c1ffde191b839e1061b4f"
+  }
+}

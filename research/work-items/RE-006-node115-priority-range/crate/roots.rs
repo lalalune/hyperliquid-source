@@ -45,3 +45,6 @@ pub fn lremove(m: &mut L1Map<i64, Level>, k: &i64) -> Option<Level> {
 pub fn prange(m: &L1Map<PriorityKey, usize>, r: (Bound<PriorityKey>, Bound<PriorityKey>)) -> Range<'_, PriorityKey, usize> {
     m.range(r)
 }
+pub fn prange_next<'a>(r: &mut Range<'a, PriorityKey, usize>) -> Option<(&'a PriorityKey, &'a usize)> {
+    r.next()
+}

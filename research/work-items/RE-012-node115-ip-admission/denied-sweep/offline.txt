@@ -1,0 +1,72 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b0c0bbdb2ad2fb7751fad29be3b4577db0548d0a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+Each pair runs the following commands on a scratch copy.
+cargo +1.95.0 test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib ip_semaphore:: -- --test-threads=1
+cargo +1.95.0 test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib --features tokio-permits ip_semaphore:: -- --test-threads=1
+
+baseline = base
+oldrollback = base + rollback
+rollback = changed helper + rollback
+negative = changed helper + regression + rollback
+success = changed helper + regression
+
+baseline default
+RC=0
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+baseline tokio-permits
+RC=0
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+oldrollback default
+RC=0
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+oldrollback tokio-permits
+RC=0
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.01s
+rollback default
+RC=0
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+rollback tokio-permits
+RC=0
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+negative default
+RC=101
+test ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline ... FAILED
+---- ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline stdout ----
+thread 'ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline' panicked at src/ip_semaphore/tests.rs:319:5:
+assertion failed: registry.map.get(&ip(1)).is_some()
+    ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.02s
+error: test failed, to rerun pass `--lib`
+negative tokio-permits
+RC=101
+test ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline ... FAILED
+---- ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline stdout ----
+thread 'ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline' panicked at src/ip_semaphore/tests.rs:319:5:
+assertion failed: registry.map.get(&ip(1)).is_some()
+    ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--lib`
+success default
+RC=0
+test ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+success tokio-permits
+RC=0
+test ip_semaphore::tests::exhausted_ip_still_advances_the_sweep_deadline ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+40cc4cc1d0dd89975338efc02a94f57f0e76b05b7f63368ea183ee7c9a675816  src/net-utils/src/ip_semaphore.rs
+ea99bf8db9d4d8598c12933e50f643578fb97aa130d0038fd38da94f011b4515  src/net-utils/src/ip_semaphore/tests.rs
+7584e5712461d2fc4da039b0ffa9d0797a67d5c509b0bbaaea56420824d67950  src/node115-base/src/cadence.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+
+Non-test build, from research/work-items/RE-012-node115-ip-semaphore-constructor with a fresh CARGO_TARGET_DIR
+RUSTFLAGS="-Csave-temps --cfg node115_observer_layout" cargo +1.95.0 rustc --offline --locked --release --bin ip-semaphore-constructor -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 2m 12s
+RC=0
+Extracted STT_FUNC Profile::timed_acquire with nm -S and objcopy -O binary --only-section=.text.<symbol>. Compared with the timed-attempt packet and the target using readelf -Wr for the object and .rela.dyn for the target GOT.
+0x47849c0..0x4784cf9 target 825 bytes 10bb864b7e55fb6c7131367c41d73dc2c31eff66b5d305eb3bf518d464fa792d
+timed_acquire rebuilt 825 bytes 086e483394e24c5dd6a6d8af91da0310fa54352aee736c8dec2ee65703193b19
+raw 705/825, non-relocation 705/705, 30/30 bindings agree, 4/4 target pool excerpts agree

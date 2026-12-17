@@ -1,0 +1,107 @@
+RE-007 #3916 node115 add outcome to question, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-add/verify.py --write
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+RE-007-node115-risk-question-add: 1/1 complete FDEs relocation-qualified (0 raw-equal), 446 target bytes, 419 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-add/verify.py --rebuild --report
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+node115-risk-question-add-outcome-3c093d0 0x3c093d0..0x3c0958e status=relocation-qualified built=446 target=446
+  reloc +0x00c9 kind=4  addend=-4  built=00000000 target=23deb000 -> 0x47172c0 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h552a7fa60d943265E.llvm.10940068979547116421
+  reloc +0x00d9 kind=4  addend=-4  built=00000000 target=63962c00 -> 0x3ed2b10 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17haac03f86a793aa1fE
+  reloc +0x0141 kind=4  addend=-4  built=00000000 target=fb56b0ff -> 0x370ec10 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h6246d45321ae00bdE
+  reloc +0x015e kind=4  addend=-4  built=00000000 target=8eddb000 -> 0x47172c0 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h2d7b9dbfc698a28bE.llvm.10940068979547116421
+  reloc +0x0174 kind=4  addend=-4  built=00000000 target=985f2c00 -> 0x3ecf4e0 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$11insert_full17h48e307d3564f1ff5E
+  reloc +0x017f kind=4  addend=-4  built=00000000 target=8de51200 -> 0x3d37ae0 .text._ZN66_$LT$risk_question_add..Question$u20$as$u20$core..clone..Clone$GT$5clone17hbfd02a98f873a1cfE
+  reloc +0x01ab kind=2  addend=-4  built=00000000 target=c9a58802 -> 0x6493b48 anon.8e08a3801b7b1d40ade0cc7d12256e22.1.llvm.10940068979547116421
+  reloc +0x01ba kind=9  addend=-4  built=00000000 target=92608d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=446 raw_equal=419 relocation_field=32 non_relocation_differences=[]
+RE-007-node115-risk-question-add: 1/1 complete FDEs relocation-qualified (0 raw-equal), 446 target bytes, 419 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-add/cfi.sh
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+built FDE rows (pc ranges are section-relative)
+00000094 000000000000004c 00000098 FDE cie=00000000 pc=0000000000000000..00000000000001be
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+144  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000019d rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000019e rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001a0 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001a2 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001a4 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001a6 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001a7 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001a8 rsp+144  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+target FDE rows
+001a9838 000000000000004c 001a983c FDE cie=00000000 pc=0000000003c093d0..0000000003c0958e
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000003c093d0 rsp+8    u     u     u     u     u     u     c-8   
+0000000003c093d1 rsp+16   u     u     u     u     u     u     c-8   
+0000000003c093d3 rsp+24   u     u     u     u     u     u     c-8   
+0000000003c093d5 rsp+32   u     u     u     u     u     u     c-8   
+0000000003c093d7 rsp+40   u     u     u     u     u     u     c-8   
+0000000003c093d9 rsp+48   u     u     u     u     u     u     c-8   
+0000000003c093da rsp+56   u     u     u     u     u     u     c-8   
+0000000003c093de rsp+144  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0956d rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0956e rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c09570 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c09572 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c09574 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c09576 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c09577 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c09578 rsp+144  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-add/callers.py 0x3c093d0
+0x3c093d0 call/jmp rel32 sites 0 []
+0x3c093d0 R_X86_64_RELATIVE pointers 1 ['00000000064e7ac0']
+0x3c093d0 indirect call/jmp [rip] via 0x64e7ac0 3 [('0x2c220cc', '0x2c21ec0', 2245), ('0x555486c', '0x5554660', 2078), ('0x555508c', '0x5554e80', 2078)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-question-add/Cargo.toml --offline --locked -q
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-add/negatives.py
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+a) no second Question::clone caller: built 912 B, target 446 B: extent mismatch (not qualified)
+b) ids2 insert first: built 417 B, target 446 B: extent mismatch (not qualified)
+negative variants rejected: 2/2
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-add/cfi.sh | python3 research/work-items/RE-007-node115-risk-question-add/cfi_compare.py
+FDE size 0x1be: 16 rows, equal to target: True
+exit 0

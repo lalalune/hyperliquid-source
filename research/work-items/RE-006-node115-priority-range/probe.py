@@ -28,19 +28,21 @@ TARGETS = {
     "0x57f2e20": ("VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key)", "15partition_point17"),
     "0x57f30a0": ("VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key)", "15partition_point17"),
     "0x4dce580": ("L1Map<PriorityKey, usize>::range((Bound, Bound))", "5range17"),
+    "0x4e188f0": ("<l1_map::Range<PriorityKey, usize> as Iterator>::next", "Iterator$GT$4next17"),
 }
 
 
-def compare(tgt, body):
+def compare(tgt, body, rels=()):
     return {
         "raw_equal": tgt == body,
+        "relocation_qualified": tgt != body and bool(rels) and v.census.qualify(body, tgt, list(rels)) is not None,
         "exact_normalized_diff_lines": v.ndiff(v.norm(v.insns(tgt, 0), False), v.norm(v.insns(body, 0), False)),
         "structural_diff_lines": v.ndiff(v.norm(v.insns(tgt, 0), True), v.norm(v.insns(body, 0), True)),
     }
 
 
 def rank(c):
-    return (not c["raw_equal"], c["structural_diff_lines"], c["exact_normalized_diff_lines"])
+    return (not (c["raw_equal"] or c["relocation_qualified"]), c["structural_diff_lines"], c["exact_normalized_diff_lines"])
 
 
 def compile_crate(crate):
@@ -84,7 +86,7 @@ def key_u32():
 def build():
     out = compile_crate(HERE / "crate")
     data, text, ends = v.census.load_target()
-    bodies, rows, windows = bytearray(), [], []
+    bodies, rows, windows, relocs = bytearray(), [], [], []
     for key, (label, pat) in TARGETS.items():
         a = int(key, 16)
         tgt = v.census.tbytes(data, text, a, ends[a])
@@ -95,15 +97,20 @@ def build():
                 continue
             for syms, body, rels in v.census.object_functions(raw):
                 if any(pat in s for s in syms):
-                    c = compare(tgt, body)
+                    c = compare(tgt, body, rels)
                     if best is None or rank(c) < rank(best[0]):
-                        best = (c, body, sorted(syms)[0], len(rels))
-        c, body, sym, nrel = best
+                        best = (c, body, sorted(syms)[0], rels)
+        c, body, sym, rels = best
+        nrel = len(rels)
         row = dict(target=key, target_size=len(tgt), label=label, symbol=sym, offset=len(bodies),
-                   size=len(body), object_relocations=nrel, body_sha256=hashlib.sha256(body).hexdigest(),
+                   size=len(body), object_relocations=nrel, relocations=rels if c["relocation_qualified"] else [], body_sha256=hashlib.sha256(body).hexdigest(),
                    target_sha256=hashlib.sha256(tgt).hexdigest(), **c)
         rows.append(row)
-        if c["raw_equal"] and nrel == 0:
+        if (c["raw_equal"] and nrel == 0) or c["relocation_qualified"]:
+            reloc = None
+            if c["relocation_qualified"]:
+                reloc = {"path": PACKET + "/windows.json", "pointer": ["relocations", len(relocs)]}
+                relocs.append(rels)
             windows.append({
                 "id": "node115-re006-prange-%x" % a,
                 "label": label + " (RE-006 level priority range)",
@@ -114,18 +121,21 @@ def build():
                 "target_body_sha256": row["target_sha256"],
                 "source": {"path": PACKET + "/bodies.bin", "encoding": "binary", "offset": row["offset"],
                            "body_sha256": row["body_sha256"]},
-                "source_kind": "sysroot-crate rebuild",
-                "boundary_basis": "Complete .eh_frame .text FDE raw-equal to a rustc 1.95.0 ThinLTO probe instance "
-                                  "with no relocations (RE-006 priority range)",
+                "source_kind": "sysroot-crate rebuild" if label.startswith("VecDeque") else "first-party rebuild",
+                "boundary_basis": ("Complete .eh_frame .text FDE raw-equal to a rustc 1.95.0 ThinLTO probe instance "
+                                   "with no relocations (RE-006 priority range)") if reloc is None else
+                                  ("Complete .eh_frame .text FDE equal to a rustc 1.95.0 ThinLTO probe instance outside "
+                                   "its relocation fields, relocation-qualified (RE-006 priority range)"),
                 "evidence": PACKET + "/README.md",
-                "relocations": None,
-                "dependency": "rust-alloc",
+                "relocations": reloc,
             })
+            if label.startswith("VecDeque"):
+                windows[-1]["dependency"] = "rust-alloc"
         bodies += body
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "records.json").write_text(json.dumps({"rows": rows}, indent=1, sort_keys=True) + "\n")
     tsha = json.loads((ROOT / "research/byte-windows.json").read_text())["targets"]["node115"]["sha256"]
-    (HERE / "windows.json").write_text(json.dumps({"target": {"sha256": tsha}, "windows": windows},
+    (HERE / "windows.json").write_text(json.dumps({"target": {"sha256": tsha}, "windows": windows, "relocations": relocs},
                                                   indent=1) + "\n")
 
 
@@ -139,13 +149,13 @@ def check():
         a = int(r["target"], 16)
         tgt = v.census.tbytes(data, text, a, ends[a])
         body = bodies[r["offset"]:r["offset"] + r["size"]]
-        c = compare(tgt, body)
+        c = compare(tgt, body, r.get("relocations", []))
         good = (hashlib.sha256(body).hexdigest() == r["body_sha256"]
                 and hashlib.sha256(tgt).hexdigest() == r["target_sha256"]
                 and all(c[k] == r[k] for k in c))
         w = wins.get(a)
         if w is not None:
-            good &= (c["raw_equal"] and w["end"] == a + len(tgt) and w["source"]["offset"] == r["offset"]
+            good &= ((c["raw_equal"] or c["relocation_qualified"]) and w["end"] == a + len(tgt) and w["source"]["offset"] == r["offset"]
                      and w["source"]["body_sha256"] == r["body_sha256"])
         ok &= good
         print(r["target"], r["target_size"], "B", r["label"], "| probe", r["size"], "B", c,
@@ -153,7 +163,21 @@ def check():
     return 0 if ok else 1
 
 
+def diff(target):
+    import difflib
+    data, text, ends = v.census.load_target()
+    bodies = (HERE / "bodies.bin").read_bytes()
+    r = {r["target"]: r for r in json.loads((HERE / "records.json").read_text())["rows"]}[target]
+    a = int(target, 16)
+    t = v.norm(v.insns(v.census.tbytes(data, text, a, ends[a]), 0), True)
+    b = v.norm(v.insns(bodies[r["offset"]:r["offset"] + r["size"]], 0), True)
+    print("\n".join(difflib.unified_diff(t, b, "target", "probe", n=1, lineterm="")))
+
+
 if __name__ == "__main__":
+    if "--diff" in sys.argv:
+        diff(sys.argv[sys.argv.index("--diff") + 1])
+        sys.exit(0)
     if "--key-u32" in sys.argv:
         key_u32()
         sys.exit(0)

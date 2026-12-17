@@ -11,3 +11,97 @@ $ python3 research/work-items/RE-006-node115-priority-range/register.py
 register: 2 windows / 780 B under node115-re006-prange-* in research/byte-windows/fp-orderbook.json
 $ python3 -c <same overlap query after register.py>
 84450 registered windows; [('node115-re006-prange-57f2e20', 92220960, 92221350), ('node115-re006-prange-57f30a0', 92221600, 92221990)]
+
+$ python3 research/work-items/RE-006-node115-priority-range/probe.py   (static recheck after probe.py --build with the Iterator impl added, 2026-12-17)
+0x57f2e20 390 B VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key) | probe 390 B {'raw_equal': True, 'relocation_qualified': False, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+0x57f30a0 390 B VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key) | probe 390 B {'raw_equal': True, 'relocation_qualified': False, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+0x4dce580 554 B L1Map<PriorityKey, usize>::range((Bound, Bound)) | probe 529 B {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 126, 'structural_diff_lines': 72} no-window ok
+0x4e188f0 431 B <l1_map::Range<PriorityKey, usize> as Iterator>::next | probe 431 B {'raw_equal': False, 'relocation_qualified': True, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+$ python3 -c <overlap query before register.py: windows meeting 0x4e188f0..0x4e18a9f, 0x4dce580..0x4dce7aa>
+84903 registered windows; []
+$ python3 research/work-items/RE-006-node115-priority-range/register.py
+register: 3 windows / 1211 B under node115-re006-prange-* in research/byte-windows/fp-orderbook.json
+$ python3 -c <same overlap query after register.py>
+84904 registered windows; [('node115-re006-prange-4e188f0', 81889520, 81889951)]
+$ python3 research/work-items/RE-006-node115-priority-range/probe.py --key-u32   (negative control rerun on the current crate)
+priority: u32 0x57f2e20 {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 24, 'structural_diff_lines': 14}
+priority: u32 0x57f30a0 {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 24, 'structural_diff_lines': 14}
+
+$ python3 research/work-items/RE-006-node115-priority-range/probe.py   (static recheck after probe.py --build with the RangeBounds range form, 2026-12-17)
+0x57f2e20 390 B VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key) | probe 390 B {'raw_equal': True, 'relocation_qualified': False, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+0x57f30a0 390 B VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key) | probe 390 B {'raw_equal': True, 'relocation_qualified': False, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+0x4dce580 554 B L1Map<PriorityKey, usize>::range((Bound, Bound)) | probe 582 B {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 49, 'structural_diff_lines': 39} no-window ok
+0x4e188f0 431 B <l1_map::Range<PriorityKey, usize> as Iterator>::next | probe 431 B {'raw_equal': False, 'relocation_qualified': True, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+$ python3 research/work-items/RE-006-node115-priority-range/probe.py --diff 0x4dce580
+--- target
++++ probe
+@@ -6,3 +6,3 @@
+ push R
+-sub S, 0x38
++sub S, 0x68
+ mov R, R
+@@ -20,5 +20,10 @@
+ lea R, [R + 0x20]
++cmp R, 2
++jne T
++jmp T
++cmp R, 2
++je T
+ cmp R, 1
+ jne T
+-test R, R
++cmp R, 2
+ je T
+@@ -37,11 +42,2 @@
+ je T
+-jmp T
+-cmp R, 1
+-je T
+-test R, R
+-je T
+-cmp R, 1
+-jne T
+-test R, R
+-jne T
+ jmp T
+@@ -67,3 +63,2 @@
+ je T
+-lea R, [R + 8]
+ mov R, qword ptr [R + 0x10]
+@@ -76,5 +71,5 @@
+ mov R, S
++lea R, [S]
+ mov R, R
+ call T
+-mov qword ptr [R], 2
+ jmp T
+@@ -89,4 +84,14 @@
+ jmp T
+-mov qword ptr [R + 8], 0
+-mov qword ptr [R + 0x20], 0
++mov qword ptr [S], 0
++mov qword ptr [S], 0
++mov R, qword ptr [S]
++mov R, qword ptr [S + 8]
++mov R, qword ptr [S]
++mov R, qword ptr [S]
++movups xmm0, xmmword ptr [S]
++movups xmmword ptr [R + 0x28], xmm0
++mov qword ptr [R + 0x18], R
++mov qword ptr [R + 0x20], R
++mov qword ptr [R + 8], R
++mov qword ptr [R + 0x10], R
+ mov qword ptr [R], 2
+@@ -148,3 +153,2 @@
+ lea R, [R + R*8]
+-mov qword ptr [R], 1
+ mov qword ptr [R + 8], R
+@@ -153,4 +157,5 @@
+ mov qword ptr [R + 0x20], R
++mov qword ptr [R], 1
+ mov R, R
+-add S, 0x38
++add S, 0x68
+ pop R
+$ python3 research/work-items/RE-006-node115-priority-range/register.py
+register: 3 windows / 1211 B under node115-re006-prange-* in research/byte-windows/fp-orderbook.json

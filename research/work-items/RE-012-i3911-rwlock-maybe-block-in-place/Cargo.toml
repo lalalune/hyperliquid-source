@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "blocking"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full", "parking_lot"] }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

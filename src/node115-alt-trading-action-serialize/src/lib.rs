@@ -6,9 +6,12 @@
 #![forbid(unsafe_code)]
 pub mod bytes;
 pub mod hex;
+pub mod outcome;
 pub mod payloads;
 pub mod types;
 pub mod unvalidated;
+pub mod validator;
+pub mod vote_global;
 
 use payloads::*;
 use serde::Serialize;
@@ -112,6 +115,16 @@ pub enum Action {
     CDeposit2(CDepositAction2),
     Order(OrderAction),
     TwapOrder(TwapOrderAction),
+    #[serde(rename = "VoteGlobalAction")]
+    VoteGlobal(vote_global::VoteGlobalAction),
+    #[serde(rename = "CValidatorAction")]
+    CValidator(validator::CValidatorAction),
+}
+
+/// Compact JSON. The target's library crate holds such a writer: the `#[inline(never)]`
+/// generics it needs for buffered values are shared with the other copies.
+pub fn to_json(action: &Action) -> serde_json::Result<Vec<u8>> {
+    serde_json::to_vec(action)
 }
 
 #[cfg(test)]
@@ -213,6 +226,46 @@ mod tests {
         let bytes = |bytes| serde_json::to_string(&EvmBytes { bytes, shared: 0 }).unwrap();
         assert_eq!(bytes(vec![]), r#""0x""#);
         assert_eq!(bytes(vec![0, 0x1f]), r#""0x001f""#);
+    }
+
+    #[test]
+    fn votes_are_tagged_by_type_and_short_name() {
+        use crate::unvalidated::Unvalidated;
+        use crate::validator::{CSigner, NodeIp};
+        use crate::vote_global::{SetBole, User, VoteGlobalAction as Vote};
+        let vote = |vote| json(&Action::VoteGlobal(vote));
+        let address = || Address(H160([1; 20]));
+        let text = "01".repeat(20);
+        assert_eq!(vote(Vote::T_), r#"{"type":"VoteGlobalAction","t":null}"#);
+        assert_eq!(
+            vote(Vote::A(User(address()), true)),
+            format!(r#"{{"type":"VoteGlobalAction","A":["0x{text}",true]}}"#)
+        );
+        assert_eq!(
+            vote(Vote::S {
+                s: CSigner(address())
+            }),
+            format!(r#"{{"type":"VoteGlobalAction","S":{{"s":"0x{text}"}}}}"#)
+        );
+        assert_eq!(
+            vote(Vote::Z(crate::validator::CValidator(address()), false)),
+            format!(r#"{{"type":"VoteGlobalAction","Z":["0x{text}",false]}}"#)
+        );
+        assert_eq!(
+            vote(Vote::Aa_(NodeIp::Ip([10, 0, 0, 7].into()), false)),
+            r#"{"type":"VoteGlobalAction","aa":[{"Ip":"10.0.0.7"},false]}"#
+        );
+        assert_eq!(
+            vote(Vote::DD(SetBole::Pmu(3))),
+            r#"{"type":"VoteGlobalAction","DD":{"pmu":3}}"#
+        );
+        assert_eq!(
+            vote(Vote::Dd_(
+                Unvalidated(crate::vote_global::PerpCoin(Text("BTC".into()))),
+                Some(Unvalidated(5))
+            )),
+            r#"{"type":"VoteGlobalAction","dd":["BTC",5]}"#
+        );
     }
 
     #[test]

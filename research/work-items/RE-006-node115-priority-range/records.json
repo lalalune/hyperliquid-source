@@ -7,9 +7,11 @@
    "object_relocations": 0,
    "offset": 0,
    "raw_equal": true,
+   "relocation_qualified": false,
+   "relocations": [],
    "size": 390,
    "structural_diff_lines": 0,
-   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h074dba216bf1fef8E",
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h0accefca7e691870E",
    "target": "0x57f2e20",
    "target_sha256": "a38ddf462a30dc714e6711103fd8c9f14dada348e2fc1b8d20c164c3497210ff",
    "target_size": 390
@@ -21,26 +23,71 @@
    "object_relocations": 0,
    "offset": 390,
    "raw_equal": true,
+   "relocation_qualified": false,
+   "relocations": [],
    "size": 390,
    "structural_diff_lines": 0,
-   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h38f49411624aa29dE",
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h7d1dfe6d6881ffb3E",
    "target": "0x57f30a0",
    "target_sha256": "33b7b9df0d8c02bcd34ea89ee4abf934fd107b12cf9375f892a4ad85bbf55350",
    "target_size": 390
   },
   {
-   "body_sha256": "e6f841b7eb47156194f649aae0cdedeff54857cf18f06a044e48b86c4d262abb",
-   "exact_normalized_diff_lines": 130,
+   "body_sha256": "f5ed97498fc2883f26449d6a1322dc033239d8d1929d13a13908482712c10981",
+   "exact_normalized_diff_lines": 49,
    "label": "L1Map<PriorityKey, usize>::range((Bound, Bound))",
    "object_relocations": 7,
    "offset": 780,
    "raw_equal": false,
-   "size": 489,
-   "structural_diff_lines": 90,
-   "symbol": "_ZN21foundation_map_replay5mymap18L1Map$LT$K$C$V$GT$5range17h4b4ea9954e16e9b3E",
+   "relocation_qualified": false,
+   "relocations": [],
+   "size": 582,
+   "structural_diff_lines": 39,
+   "symbol": "_ZN21foundation_map_replay5mymap18L1Map$LT$K$C$V$GT$5range17ha83a5831b1c841e4E",
    "target": "0x4dce580",
    "target_sha256": "05cc1e299b7931f3be8478b1d874995779748f1aebde3c957f7cad8aa7e0f151",
    "target_size": 554
+  },
+  {
+   "body_sha256": "882f22581619057ffa8ae0519aa5393ba61054cd903e73ca31b6b43fcff23ef1",
+   "exact_normalized_diff_lines": 0,
+   "label": "<l1_map::Range<PriorityKey, usize> as Iterator>::next",
+   "object_relocations": 4,
+   "offset": 1362,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 404,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 410,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 419,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 425,
+     "width": 4
+    }
+   ],
+   "size": 431,
+   "structural_diff_lines": 0,
+   "symbol": "_ZN107_$LT$foundation_map_replay..mymap..Range$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17haac8e2b1fedf0bcaE",
+   "target": "0x4e188f0",
+   "target_sha256": "26aefbc4f673da2239ebf75eb8d02d481467ff73ef40af77024e3709a7418148",
+   "target_size": 431
   }
  ]
 }
