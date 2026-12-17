@@ -1,0 +1,13 @@
+make doctor: PASS
+make verify: PASS (base inputs/imports/manifests; raw verify.log)
+make reproduce: PASS
+No-argument replay: PASS; 720 comparisons, 3 Rust tests, 8 instruction mutants, 4 Rust mutants
+Two optimized Rust function builds: equal
+Full native/source comparison: extent mismatch, 488/368 bytes
+Final no-argument replay after export-format changes: PASS
+Staged git diff --check: PASS after removing one trailing disassembly space
+Development negative: changing the native null comparison 2 to 3 did not distinguish valid outputs and was not counted; the null-store mutation does distinguish them.
+Development harness correction: GOT calls use ELF relocation targets; initial unresolved-slot interpretation halted and was corrected before comparisons.
+Final make verify: PASS; 10600 packet manifests, 77010 entries
+Final packet sha256sum -c MANIFEST.sha256: PASS
+Final git diff --check and git diff --cached --check: PASS
