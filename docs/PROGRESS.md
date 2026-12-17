@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,739,645/5,844,031 (98.21%) | 5,520/9,230 (59.80%) | 9,151/9,230 (99.14%) |
-| node115 | rust-core | 5,988,677/6,119,157 (97.87%) | 9,574/16,438 (58.24%) | 16,220/16,438 (98.67%) |
+| node115 | rust-alloc | 5,740,401/5,844,835 (98.21%) | 5,520/9,232 (59.79%) | 9,153/9,232 (99.14%) |
+| node115 | rust-core | 5,989,139/6,119,657 (97.87%) | 9,574/16,440 (58.24%) | 16,222/16,440 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,217,901/83,719,936 bytes (65.95550%). Raw-equal positions: 53,191,513/83,719,936 (63.53506%). Whole ELF reproduced: no.
+Compared .text: 55,219,205/83,719,936 bytes (65.95706%). Raw-equal positions: 53,192,731/83,719,936 (63.53652%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,753 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,757 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22033,6 +22033,8 @@ Of 135,313 node #115 unwind-index entries, 111,753 start at the address of a com
 | [<alloc::vec::Vec<indexmap::Bucket<alt_state_decode::exch::SettledOutcome, alt_state_decode::exch::SettledOutcomeSpec>> as core::ops::drop::Drop>::drop (0x5b4ceb0)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5b4ceb0..0x5b4cf53` | sysroot and published-crate rebuild | 160/163 (98.16%) |
 | [<alloc::vec::Vec<indexmap::Bucket<alt_state_decode::exch::Question, alt_state_decode::exch::QuestionSpec>> as core::ops::drop::Drop>::drop (0x5b4d480)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5b4d480..0x5b4d534` | sysroot and published-crate rebuild | 152/180 (84.44%) |
 | [<alloc::vec::Vec<indexmap::Bucket<alt_state_decode::exch::Outcome, alt_state_decode::exch::OutcomeSpec>> as core::ops::drop::Drop>::drop (0x5b50690)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5b50690..0x5b5070b` | sysroot and published-crate rebuild | 120/123 (97.56%) |
+| [Spot order notional SpecFromIter for books +0x3ad8 (0x5b7db70)](../research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json) | `0x5b7db70..0x5b7dd02` | sysroot and published-crate rebuild | 378/402 (94.03%) |
+| [Spot order notional SpecFromIter for books +0x4648 (0x5b8b400)](../research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json) | `0x5b8b400..0x5b8b592` | sysroot and published-crate rebuild | 378/402 (94.03%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -34921,6 +34923,8 @@ Of 135,313 node #115 unwind-index entries, 111,753 start at the address of a com
 | [core::ptr::drop_in_place::<alloc::vec::Vec<alt_state_decode::spot_evm::AlloyLog>> (0x5be6100)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5be6100..0x5be61ef` | sysroot and published-crate rebuild | 220/239 (92.05%) |
 | [core::ptr::drop_in_place::<alloc::vec::Vec<alt_state_decode::spot_evm::AlloyLog>> (0x5be7160)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5be7160..0x5be724f` | sysroot and published-crate rebuild | 220/239 (92.05%) |
 | [core::ptr::drop_in_place::<alloc::vec::Vec<alt_state_decode::spot_evm::AlloyLog>> (0x5be7740)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5be7740..0x5be782f` | sysroot and published-crate rebuild | 220/239 (92.05%) |
+| [Spot order notional try_process for books +0x3ad8 (0x50f9bc0)](../research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json) | `0x50f9bc0..0x50f9cba` | sysroot and published-crate rebuild | 231/250 (92.40%) |
+| [Spot order notional try_process for books +0x4648 (0x50f90b0)](../research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json) | `0x50f90b0..0x50f91aa` | sysroot and published-crate rebuild | 231/250 (92.40%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
