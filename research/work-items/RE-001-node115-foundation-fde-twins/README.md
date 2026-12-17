@@ -53,6 +53,23 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
+## Public-library twins owned by other components (`--dependency`)
+
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register` runs the same search and acceptance rules with a different canonical set: registered offset-aligned windows that carry a public `dependency` tag (rust-core, rust-alloc, rust-std, vendored-crates, ...) but belong to a component other than foundation. Candidates are limited to FDEs below the `.text` midpoint `0x3c04e80`; FDEs at or above it are the `RE-001-node115-upper-twins` packet's scope. Foundation twins are registered first and block overlapping candidates. Records go to `windows-dependency.json`, windows to the shard `research/byte-windows/fde-twins-dependency.json` with ids `node115-fde-deptwin-*`. Each window inherits the canonical's component and dependency tag, as the upper-twin packet does; that is allocation by sibling, not caller-based ownership.
+
+| Metric | Value |
+| --- | ---: |
+| Accepted twins | 116 |
+| Bytes compared | 17,077 |
+| Raw-equal bytes | 15,075 |
+| Raw-equal whole windows | 0 |
+| Canonical windows reused | 46 |
+| Relocation fields | 528 |
+| Fields resolving to the canonical's own destination | 321 |
+| Rejected trials: non-relocation byte difference | 257 |
+
+The same limitation applies: fields with a different destination are unverified callee/data identity.
+
 ## Destination check (negative result)
 
 `python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py` classifies every relocation field whose destination differs from the canonical's. Result at 1,184 twins (989 with a differing destination):
