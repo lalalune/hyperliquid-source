@@ -8,14 +8,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,162,978 | 3,174 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,163,677 | 3,175 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,699 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 61,529 | 137 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 184,828 | 574 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 88,936 | 374 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,565 | 1,633 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 890,366 | 1,588 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 592,115 | 1,635 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 891,144 | 1,589 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 246,038 | 353 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,901 | 392 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 144,563 | 476 |
@@ -23,8 +23,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 132,415 | 389 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 103,303 | 225 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 458,655 | 263 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 105,673 | 229 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 459,808 | 264 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 610,597 | 520 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 210,846 | 402 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 31,253 | 122 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,258,549/83,719,936 bytes (51.67055%). Raw-equal positions: 42,013,783/83,719,936 (50.18373%). Whole ELF reproduced: no.
+Compared .text: 43,264,099/83,719,936 bytes (51.67718%). Raw-equal positions: 42,018,826/83,719,936 (50.18975%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,310 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -246,6 +246,7 @@ Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a comp
 | [abci DelayedActions rmp_serde SerializeStruct (CGU-1, 0x27551c0)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x27551c0..0x275562d` | first-party clean-room rebuild | 1,058/1,133 (93.38%) |
 | [abci struct serialize HeightTxIndex (0x2756230)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x2756230..0x275646d` | first-party clean-room rebuild | 529/573 (92.32%) |
 | [abci 1-field L1Map serializer (user_to_multi_sig_signers stride 0x38, copy 1)](../research/work-items/RE-009-i3923-abci-struct-serializers-wave4/records.json) | `0x27578f0..0x2757a93` | first-party clean-room rebuild | 399/419 (95.23%) |
+| [ABCI vote-tracker HardQuorum { q: f64, i: f64 } derive(Serialize) rmp_serde body 0x2757cd0](../research/work-items/RE-009-node115-abci-hard-quorum-rmp-serialize/compiled.json) | `0x2757cd0..0x2757de3` | first-party clean-room rebuild | 243/275 (88.36%) |
 | [abci struct serialize ValidatorL1VoteTracker (0x275d1c0)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x275d1c0..0x275d3f1` | first-party clean-room rebuild | 491/561 (87.52%) |
 | [abci 2-field serializer (address_to_txs L1Map stride 0x30, len: u64, copy 1)](../research/work-items/RE-009-i3923-abci-struct-serializers-wave4/records.json) | `0x275d6d0..0x275d8d4` | first-party clean-room rebuild | 484/516 (93.80%) |
 | [abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 1)](../research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json) | `0x275f130..0x275f352` | first-party clean-room rebuild | 477/546 (87.36%) |
@@ -1700,6 +1701,7 @@ Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a comp
 | [Root descriptor constructor for 2 child slots (0x586a060)](../research/work-items/RE-002-node115-elf-root-constructors/records.json) | `0x586a060..0x586a0ad` | Independent Rust 1.95.0 ThinLTO model with two allocator GOT placements | 77/77 (100.00%) |
 | [Root option, array or field visitor (0x586a0b0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x586a0b0..0x586a156` | Independent Rust 1.95.0 layout model | 154/166 (92.77%) |
 | [abci abci struct visit_bytes [height, abciDigest, signature] (0x58d9870)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x58d9870..0x58d99fa` | first-party clean-room rebuild | 394/394 (100.00%) |
+| [ABCI vote-tracker HardQuorum { q: f64, i: f64 } derive(Serialize) rmp_serde body 0x58dcc10](../research/work-items/RE-009-node115-abci-hard-quorum-rmp-serialize/compiled.json) | `0x58dcc10..0x58dcd23` | first-party clean-room rebuild | 243/275 (88.36%) |
 | [abci WithdrawalQueue rmp_serde SerializeStruct (CGU-2, 0x5940170)](../research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json) | `0x5940170..0x594040f` | first-party clean-room rebuild | 639/671 (95.23%) |
 | [serde Visitor::expecting (struct VoteAbciDigestAction) (0x5941e70)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5941e70..0x5941e89` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (unit struct NoopHardQuorumPolicy) (0x5942450)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x5942450..0x5942469` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
@@ -4991,6 +4993,10 @@ Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a comp
 | [EvmChain Display (strum derive): jump table over 11 chain names, Formatter::pad per arm, 0x1603620](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x1603620..0x160371d` | Rust 1.95.0 probe model of the base/src/cid.rs contract registry with opaque file_exists, read_json, key and parse boundaries and a strum-derived EvmChain Display, thin LTO, unlinked object | 161/253 (63.64%) |
 | [Contract registry per-chain collect, BTreeMap<EvmChain, BTreeMap<Cid, H160>> FromIterator with stable sort via GOT, 0x1533700](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x1533700..0x15339f8` | Rust 1.95.0 probe model of the base/src/cid.rs contract registry built as an rlib (with root-module filler functions) linked into a bin with cross-crate thin LTO (codegen-units 4), post-LTO unlinked object | 691/760 (90.92%) |
 | [Contract registry row collect, BTreeMap<Cid, H160> FromIterator with stable sort via GOT, 0x1533a00](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x1533a00..0x1533d31` | Rust 1.95.0 probe model of the base/src/cid.rs contract registry built as an rlib (with root-module filler functions) linked into a bin with cross-crate thin LTO (codegen-units 4), post-LTO unlinked object | 755/817 (92.41%) |
+| [Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683980](../research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/records.json) | `0x3683980..0x3683bc9` | Rust 1.95.0 probe: serde-derived VoteTrackerInner (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins | 549/585 (93.85%) |
+| [Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683bd0](../research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/records.json) | `0x3683bd0..0x3683e19` | Rust 1.95.0 probe: serde-derived VoteTrackerInner (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins | 549/585 (93.85%) |
+| [Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x36842c0](../research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/records.json) | `0x36842c0..0x3684518` | Rust 1.95.0 probe: serde-derived VoteTrackerInner (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins | 564/600 (94.00%) |
+| [Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x3685e30](../research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/records.json) | `0x3685e30..0x3686088` | Rust 1.95.0 probe: serde-derived VoteTrackerInner (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins | 564/600 (94.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -6249,6 +6255,7 @@ Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a comp
 | [CGU3 SerializeStruct::serialize_field::<Option<SendToEvmData>> (VecSerializer)](../research/work-items/RE-011-i3918-evm-send-to-evm-serializers-wave2-115/comparison.json) | `0x5b688a0..0x5b689b6` | first-party clean-room rebuild | 274/278 (98.56%) |
 | [evm L1ToEvmErc20 serde_json PrettyFormatter Serialize (token, system_address, contract, wei, user, send_to_evm_data) (0x22ea830)](../research/work-items/RE-011-node115-evm-json-pretty-22eab20/object.json) | `0x22ea830..0x22eab1a` | first-party clean-room rebuild | 661/746 (88.61%) |
 | [evm L1ToEvmNative serde_json PrettyFormatter Serialize (wei, user) (0x22eab20)](../research/work-items/RE-011-node115-evm-json-pretty-22eab20/object.json) | `0x22eab20..0x22eace5` | first-party clean-room rebuild | 401/453 (88.52%) |
+| [evm Reth115 block wrapper serde_json PrettyFormatter Serialize (header, body) (0x22eb100)](../research/work-items/RE-011-node115-evm-reth115-json-22eb100/object.json) | `0x22eb100..0x22eb581` | first-party clean-room rebuild | 1,042/1,153 (90.37%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -9838,6 +9845,7 @@ Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a comp
 | [foundation L1Map<[u8; 20], [32-byte nested L1Map of 96-byte plain rows]>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, built as L1Map<[u8; 32], [u64; 8]> with a context user of that map type; original node types unknown; callees are distinct same-size instances] (0x2db9660)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x2db9660..0x2db9a38` | first-party clean-room rebuild | 928/984 (94.31%) |
 | [foundation L1Map<[u8; 20], [32-byte nested L1Map of 96-byte plain rows]>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, built as L1Map<[u8; 32], [u64; 8]> with a context user of that map type; original node types unknown; callees are distinct same-size instances] (0x2dba200)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x2dba200..0x2dba5d8` | first-party clean-room rebuild | 928/984 (94.31%) |
 | [foundation L1Map<[u8; 20], [32-byte nested L1Map of 96-byte plain rows]>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, built as L1Map<[u8; 32], [u64; 8]> with a context user of that map type; original node types unknown; callees are distinct same-size instances] (0x3cd5840)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x3cd5840..0x3cd5c18` | first-party clean-room rebuild | 933/984 (94.82%) |
+| [foundation binary path selector (base/src/build_mode.rs): if build == Test(Base) { (name.to_string(), false) } else if name == "run-client" { (format!("{}/code/run-client", STATIC_CONFIG.cham_dir), false) } else { (aws_build_path(format!("{}/{}", build.build_dir(), name).as_str()), true) } (0x1564870)](../research/work-items/RE-015-node115-binary-path/records.json) | `0x1564870..0x1564b2b` | first-party clean-room rebuild | 586/699 (83.83%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -99402,5 +99410,6 @@ Of 135,313 node #115 unwind-index entries, 99,301 start at the address of a comp
 | [consensus drop_in_place of a struct { 32-byte value whose Drop zeroes it and stores [1, 0, 0, 0], Arc<A> } (first copy, 0x2aba8d0)](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2aba8d0..0x2aba915` | first-party clean-room rebuild | 57/69 (82.61%) |
 | [consensus drop_in_place of a struct { 32-byte value whose Drop zeroes it and stores [1, 0, 0, 0], Arc<A> } (second copy, 0x2c9dc30)](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c9dc30..0x2c9dc75` | first-party clean-room rebuild | 57/69 (82.61%) |
 | [Map<Map<Range<u64>, F1>, F2>::fold for Vec<u64>::extend (F1: asset id meta.dex * 10000 + i; F2: book.get(&id).copied().unwrap_or(0)): Map state {&meta, start, end, &st}, checked mul/add (l1/src/asset/pdi.rs:32:14); book at st+0xf0 = enum {Small(VecDeque<(u64, u64)>) via out-of-line binary_search_by, Large(BTreeMap<u64, u64>) with search_tree inlined}, niche = deque cap isize::MIN; writes through SetLenOnDrop (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-book-amount-extend/README.md) | `0x37bfc90..0x37bfe96` | first-party clean-room rebuild | 491/518 (94.79%) |
+| [action-wire subAccountSpotTransfer arm serializer (rmp, 0x46d8d10)](../research/work-items/RE-005-i3912-tagged-arm-sub-account-spot-transfer/records.json) | `0x46d8d10..0x46d901a` | first-party clean-room rebuild | 703/778 (90.36%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
