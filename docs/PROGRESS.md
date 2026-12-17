@@ -16,10 +16,10 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 294,921 | 683 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,982 | 212 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 116,466 | 525 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 56,334 | 259 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
@@ -76,12 +76,13 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP shared greeting encode wrapper (0x2700cc0) | transport | 901 | 689 | Unmatched; no aligned-byte comparison |
 | node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
+| node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 31,404,013/83,719,936 bytes (37.51079%). Raw-equal positions: 30,866,218/83,719,936 (36.86842%). Whole ELF reproduced: no.
+Compared .text: 31,405,147/83,719,936 bytes (37.51215%). Raw-equal positions: 30,867,280/83,719,936 (36.86969%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 80,985 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -416,6 +417,7 @@ Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a comp
 | [SetReferrer inner dispatch (0x23853b0)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x23853b0..0x2385465` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [SetReferrer inner dispatch (0x532ec80)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x532ec80..0x532ed35` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
+| [action-dispatch spot pair token freeze helper](../research/work-items/RE-010-node115-dispatch-admission/freeze/records.json) | `0x3c48920..0x3c48b31` | first-party clean-room rebuild | 505/529 (95.46%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
@@ -81086,5 +81088,7 @@ Of 135,313 node #115 unwind-index entries, 80,982 start at the address of a comp
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x04) returning Result<&V, E> (u8 error) (0x3c068c0)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c068c0..0x3c0697f` | first-party clean-room rebuild | 177/191 (92.67%) |
 | [IndexMap<u64, V>::get(&key).ok_or(E 0x18) returning Result<&V, E> (u8 error) (0x3c06b50)](../research/work-items/RE-007-node115-risk-indexmap-get-or-err/records.json) | `0x3c06b50..0x3c06c08` | first-party clean-room rebuild | 170/184 (92.39%) |
 | [rustc 1.95.0 std::env::home_dir (GOT 0x64e2410 from global_constants::static_config::home_dir)](../research/work-items/RE-015-node115-constants-cgu-reference-census/records.json) | `0x5c9abb0..0x5c9ad9a` | first-party clean-room rebuild (rustc 1.95.0 std, linked harness) | 447/490 (91.22%) |
+| [row lookup (IndexMap<u64, Row> at self+0x90, error 0x04) mapped to the f64 at Row+0x70, Result<f64, E> (0x3c07530)](../research/work-items/RE-007-node115-risk-book-lookups/records.json) | `0x3c07530..0x3c075f3` | first-party clean-room rebuild | 181/195 (92.82%) |
+| [bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a (0x3c09af0)](../research/work-items/RE-007-node115-risk-book-chain/records.json) | `0x3c09af0..0x3c09c8a` | first-party clean-room rebuild | 376/410 (91.71%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
