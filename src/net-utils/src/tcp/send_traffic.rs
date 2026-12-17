@@ -78,31 +78,26 @@ fn check(
 }
 
 #[test]
-fn interruption_and_short_write_reuse_one_charge() {
+fn short_write_reuses_one_charge() {
     let writer = Script {
-        steps: [Ok(2), Err(ErrorKind::Interrupted.into())].into(),
+        steps: [Ok(2)].into(),
         ..Script::default()
     };
-    check(writer, 3, 3999, &[8, 6, 6], None, 8);
+    check(writer, 3, 3999, &[8, 6], None, 8);
 }
 
 #[test]
-fn failed_retry_does_not_charge_unstarted_tail() {
+fn interruption_after_short_write_does_not_charge_unstarted_tail() {
     let writer = Script {
-        steps: [
-            Ok(2),
-            Err(ErrorKind::Interrupted.into()),
-            Err(ErrorKind::WouldBlock.into()),
-        ]
-        .into(),
+        steps: [Ok(2), Err(ErrorKind::Interrupted.into())].into(),
         ..Script::default()
     };
     check(
         writer,
         3_999_996,
         3999,
-        &[4_000_000, 3_999_998, 3_999_998],
-        Some(ErrorKind::WouldBlock),
+        &[4_000_000, 3_999_998],
+        Some(ErrorKind::Interrupted),
         4_000_000,
     );
 }
@@ -148,4 +143,22 @@ fn failed_flush_keeps_header_charge() {
         ..Script::default()
     };
     check(writer, 0, 3999, &[5], Some(ErrorKind::BrokenPipe), 5);
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn socket_write_preserves_errno_after_partial_header() {
+    for errno in [4, 11, 32] {
+        let mut writer = Script {
+            steps: [Ok(2), Err(io::Error::from_raw_os_error(errno))].into(),
+            ..Script::default()
+        };
+        let result = write_frame_with(&mut writer, b"abc", 3999, None);
+        assert_eq!(writer.requests, [8, 6], "errno {errno}, result {result:?}");
+        let Err(TcpError::Write(error)) = result else {
+            panic!("expected a socket error");
+        };
+        assert_eq!(error.raw_os_error(), Some(errno));
+        assert!(!writer.flushed);
+    }
 }

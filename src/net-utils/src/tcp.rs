@@ -323,9 +323,14 @@ pub fn write_frame<W: Write>(
     payload: &[u8],
     port: u16,
 ) -> Result<(usize, bool), TcpError> {
-    write_frame_with(writer, payload, port, None)
+    // Generic Write keeps write_all's Interrupted retry contract.
+    let (sender, compressed) = prepare_write(payload, port)?;
+    let written = sender.write_all(writer).map_err(TcpError::Write)?;
+    writer.flush().map_err(TcpError::Write)?;
+    Ok((written as usize, compressed))
 }
 
+// Socket path shared by metered and unmetered FramedTcpStream sends.
 fn write_frame_with<W: Write>(
     writer: &mut W,
     payload: &[u8],
@@ -338,7 +343,8 @@ fn write_frame_with<W: Write>(
             stats.outbound.record_block(raw, encoded);
         }
     })?;
-    let written = sender.write_all(writer).map_err(TcpError::Write)?;
+    // 0x5ab683b..54 propagates a send error even after a short write.
+    let written = sender.write_socket(writer).map_err(TcpError::Write)?;
     writer.flush().map_err(TcpError::Write)?;
     if let Some(stats) = stats {
         stats.outbound.frames = stats.outbound.frames.wrapping_add(1);
@@ -369,8 +375,8 @@ fn write_recorded<W: Write>(
     impl<W: Write> Write for Metered<'_, W> {
         fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
             // FrameSender offers the whole remaining chunk on each attempt.
-            // #115 0x2b7af90 charges before I/O. Short writes and retries
-            // re-enter below the add until the chunk is exhausted.
+            // #115 0x5ab6796 charges before I/O. Short writes loop
+            // below the add until the chunk is exhausted.
             if self.start_chunk {
                 self.traffic.record(Direction::Out, self.peer, buf.len());
                 self.start_chunk = false;

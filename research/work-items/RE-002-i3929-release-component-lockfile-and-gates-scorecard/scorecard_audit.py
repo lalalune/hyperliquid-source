@@ -203,8 +203,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Private forks and unassigned code',
             'status': 'open',
             'summary': (
-                'All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit): '
-                '8/8 permissive upstream licenses, 180/382 Location-FDEs matched, 1/8 reconstructed (bincode-fork), '
+                'All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit, '
+                'RE-002-i3929-zforks-behavior-emulation): 8/8 permissive upstream licenses, 184/382 Location-FDEs matched (incl. RE-002-i3929-zforks-byte-matches-wave5: reth-rpc-server-types 1/1 100%, revm-precompile 21/23, reth-rpc-eth-types 1/3), '
+                '1/8 reconstructed (bincode-fork), 3 reth-* forks live-emulated (58 vectors + 25/25 hardforks + 8/8 mutations), '
                 '7/8 bounded open (hyper-fork, hyper-tls-fork, revm-precompile, reth-*).'
             ),
         },
@@ -270,20 +271,32 @@ def build_scorecard(repo_root: Path) -> dict:
         {
             'id': 'RR-09',
             'name': 'Synchronization and validation',
-            'status': 'partial',
-            'summary': 'Offline checkpoint replay and BLAKE3 ABCI state-root verification pass; live chain sync open.',
+            'status': 'approved',
+            'summary': (
+                'Approved by verifier (400ff1992b, RE-012-i3929-hl-node-sync-and-validation): '
+                '8 suites / 41 offline & loopback-process sync tests (0 remote, 6/6 negative controls), '
+                'checkpoint bootstrap, BLAKE3 ABCI state-root verification, corrupt rejection, and crash/restart recovery.'
+            ),
         },
         {
             'id': 'RR-10',
             'name': 'APIs and operations',
-            'status': 'partial',
-            'summary': 'Localhost HTTP /health, /info (55 variants), and /evm (29 methods) verified across restarts; load/production ops open.',
+            'status': 'approved',
+            'summary': (
+                'Approved by verifier (400ff1992b, RE-012-i3929-hl-node-apis-and-operations): '
+                '11 suites / 30 tests (0 remote, 6/6 negative controls) covering /health, /info (55 variants), '
+                '/evm (29 methods), persistence across restarts, resource limits (incl. 431 single-packet header limit), and fail-closed errors.'
+            ),
         },
         {
             'id': 'RR-11',
             'name': 'Supervisor delivery (conditional)',
-            'status': 'conditional',
-            'summary': 'Direct container startup documented; hl-visor reconstruction not currently required for #115.',
+            'status': 'approved',
+            'summary': (
+                'Approved by verifier (5514c5a206, RE-012-i3929-supervisor-delivery): 37/37 #115 visor strings non-blocking '
+                '(0 runtime startup blockers), hl-visor statically confirmed proprietary downloader only (never executed), '
+                'direct container startup verified with ENTRYPOINT=/usr/local/bin/hl-node + STOPSIGNAL SIGKILL + HEALTHCHECK (7/7 controls).'
+            ),
         },
     ]
 
