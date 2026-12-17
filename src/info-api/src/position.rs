@@ -7,6 +7,8 @@
 use std::num::NonZeroI64;
 
 mod asset;
+mod margin;
+pub use margin::{position_margin, MarginAdjustment, MarginStop};
 mod descriptor;
 pub use descriptor::{scan_selected_tiers, TierScanStop};
 pub use asset::{scan_position, PositionScanStop, ScanInputs};
