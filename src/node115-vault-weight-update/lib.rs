@@ -1,4 +1,4 @@
-//! Selected normal snapshot and writeback continuation of node #115 0x44ad9e0.
+//! Selected amount prepass, snapshot and writeback of node #115 0x44ad9e0.
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,7 +41,49 @@ pub struct WeightChange {
     sum: i64,
 }
 
+/// Logical view of the owner fields read on a positive weight change.
+pub struct AmountOwner<'a> {
+    pub key: [u8; 20],
+    pub mode: u32,
+    /// None for an absent root. Otherwise supply all stored keys in tree order.
+    pub children: Option<&'a [[u8; 20]]>,
+}
+
+/// Distinct location records passed to the same reporting helper.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OverflowSite {
+    Total,
+    ChildAmount,
+}
+
 impl WeightChange {
+    /// Includes the amount calls preceding the snapshot. Assumes stable owner
+    /// fields and normal helper returns. Lookup effects may change the map
+    /// subsequently supplied to write_back.
+    pub fn prepare_with_lookups(
+        initial: i64,
+        delta: i64,
+        owner: AmountOwner<'_>,
+        mut amount: impl FnMut([u8; 20]) -> i64,
+        mut report: impl FnMut(OverflowSite),
+    ) -> Self {
+        let change = Self::prepare(initial, delta, || report(OverflowSite::Total));
+        if delta > 0 {
+            let mut aggregate = amount(owner.key);
+            if owner.mode == 2 {
+                for &key in owner.children.unwrap_or_default() {
+                    let next = amount(key);
+                    aggregate = aggregate.checked_add(next).unwrap_or_else(|| {
+                        report(OverflowSite::ChildAmount);
+                        aggregate.saturating_add(next)
+                    });
+                }
+            }
+            // At 0x44adcec the accumulator is overwritten before snapshot.
+        }
+        change
+    }
+
     /// Prepare before the prepass. The diagnostic at 0x44ae2c4 may return.
     /// The existing checked continuation remains available to stop on overflow.
     pub fn prepare(initial: i64, delta: i64, report_overflow: impl FnOnce()) -> Self {
@@ -188,5 +230,76 @@ fn returning_diagnostic_preserves_original_operands() {
         assert_eq!(map[&[2; 20]].ratio, expected[1]);
         assert_eq!(map[&[1; 20]].tail, [7; 40]);
         assert_eq!(&map[&[2; 20]].tail[16..], &[3; 24]);
+    }
+}
+
+#[test]
+fn prepass_effects_precede_snapshot_but_aggregate_is_discarded() {
+    let mut map = BTreeMap::new();
+    let mut keys = Vec::new();
+    let mut reports = Vec::new();
+    let owner = AmountOwner {
+        key: [9; 20],
+        mode: 2,
+        children: Some(&[[1; 20], [2; 20], [3; 20]]),
+    };
+    let change = WeightChange::prepare_with_lookups(
+        1_000_000,
+        1_000_000,
+        owner,
+        |key| {
+            keys.push(key[0]);
+            match key[0] {
+                9 => i64::MAX,
+                1 => 1,
+                2 => -1,
+                3 => {
+                    map.insert(
+                        key,
+                        Value {
+                            ratio: 0.5,
+                            tail: [8; 40],
+                        },
+                    );
+                    1
+                }
+                _ => unreachable!(),
+            }
+        },
+        |site| reports.push(site),
+    );
+    assert_eq!(keys, [9, 1, 2, 3]);
+    assert_eq!(reports, [OverflowSite::ChildAmount]);
+    change.write_back(&mut map, [1; 20], [0; 12]);
+    assert_eq!(map[&[3; 20]].ratio, 0.25);
+    assert_eq!(map[&[1; 20]].ratio, 0.5);
+}
+
+#[test]
+fn prepass_skips_nonpositive_delta_and_gates_children() {
+    for (delta, mode, children, calls) in [
+        (-1, 2, Some(&[[7; 20]][..]), 0),
+        (0, 2, Some(&[[7; 20]][..]), 0),
+        (1, 258, Some(&[[7; 20]][..]), 1),
+        (1, 2, None, 1),
+        (1, 2, Some(&[][..]), 1),
+        (1, 2, Some(&[[7; 20]][..]), 2),
+    ] {
+        let mut n = 0;
+        let _change = WeightChange::prepare_with_lookups(
+            5,
+            delta,
+            AmountOwner {
+                key: [7; 20],
+                mode,
+                children,
+            },
+            |_| {
+                n += 1;
+                0
+            },
+            |_| unreachable!(),
+        );
+        assert_eq!(n, calls);
     }
 }
