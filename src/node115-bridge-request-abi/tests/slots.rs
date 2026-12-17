@@ -95,3 +95,28 @@ fn conversion_is_only_for_misses() {
     );
     assert_eq!(rows[31].1, [u64::MAX; 9]);
 }
+
+#[test]
+fn full_ring_growth_preserves_target_split() {
+    use node115_bridge_request_abi::RingUpdate;
+    use std::collections::VecDeque;
+    let mut input = request();
+    input.tagged[1..].fill(0);
+    // Full eight-row rings with high segment longer, tied and shorter.
+    // Append avoids an additional head change after the growth operation.
+    for (head, split) in [(3, 9), (4, 4), (5, 3)] {
+        let mut rows = VecDeque::with_capacity(8);
+        for _ in 0..head {
+            rows.push_back(([0; 32], [0; 9]));
+            rows.pop_front();
+        }
+        for i in 0..8 {
+            rows.push_back(([i; 32], [0; 9]));
+        }
+        input.tagged[1] = 8;
+        assert_eq!(input.update_ring(&mut rows), Some(RingUpdate::Inserted(8)));
+        assert_eq!(rows.capacity(), 16);
+        assert_eq!(rows.as_slices().0.len(), split);
+        assert!(rows.iter().enumerate().all(|(i, row)| row.0[0] == i as u8));
+    }
+}
