@@ -11,18 +11,34 @@
 | | Functions | FDE bytes | Exception tables | Table bytes |
 | --- | ---: | ---: | ---: | ---: |
 | All FDEs of the node | 135,313 | 7,803,680 | 52,682 | 2,667,338 |
-| Registered as compared, one complete FDE | 111,227 | 6,035,252 | 38,408 | 1,657,925 |
-| Code rebuilt here and bound | 59,990 | 2,902,460 | 13,924 | 630,109 |
-| **Unwind record equal** | 59,954 | 2,899,784 | 13,896 | 629,194 |
-| Equal except for end-of-object padding | 36 | 2,676 | | 915 |
-| Any other difference | 0 | 0 | | 0 |
-| Equal, and the code is raw-equal in the registry | 41,597 | 1,734,296 | 4,047 | 87,164 |
-| Equal, with fewer than 8 code bytes outside relocation fields | 418 | 8,420 | 0 | 0 |
+| Registered as compared, one complete FDE | 112,264 | 6,099,744 | 38,910 | 1,676,346 |
+| Code rebuilt here and bound | 75,771 | 3,860,836 | 21,095 | 950,806 |
+| **Unwind record equal** | 75,662 | 3,852,780 | 21,013 | 948,006 |
+| Equal except for end-of-object padding | 101 | 7,464 | | 2,594 |
+| Any other difference | 8 | 592 | | 206 |
+| Equal, and the code is raw-equal in the registry | 49,112 | 2,161,284 | 6,294 | 168,700 |
+| Equal, with fewer than 8 code bytes outside relocation fields | 468 | 9,420 | 0 | 0 |
 
 `.eh_frame_hdr`: 1,082,516 of 1,082,516 bytes equal.
 
-No compiled record differs from the node in any other way: no call site, landing pad, action, type entry,
-personality or call frame instruction. [summary.json](summary.json) holds these numbers.
+"Padding" is explained below. [summary.json](summary.json) holds these numbers. No function differs in the call frame
+program, the CIE, the personality or the type entries. Every other difference is in the call-site ranges:
+
+### Where the exception table differs
+
+8 windows have no compiled candidate with the record of the node.
+In each one the code outside relocation fields and the set of landing pads are equal, but the call sites are cut
+differently. In the case examined so far, one side gives a landing pad to a call that the other side lists as unable
+to unwind. LLVM infers that from the callee: a call to a function that cannot unwind needs no landing pad. So the
+table tells apart callees that the caller's code does not.
+
+| Node function | Compiled call sites | Node call sites |
+| --- | --- | --- |
+| `BTreeMap::from_iter`, `0x23b29b0` (385 B), harness `rsc2_a1_ins` | `274+21` has pad 340 | `0+300` has none |
+
+For this code another harness gives the record of the node, so the function in the first harness is another instance
+with the same code. Windows with the result `call-site-ranges` in results.tsv have only such a candidate so far.
+The function compiled here is then not the one in the node, or it calls another instance. They are leads.
 
 ### `.eh_frame_hdr`
 
@@ -62,18 +78,22 @@ FDE take part. [results.tsv](results.tsv) has one row per window: start, result,
 number of distinct compiled records seen for that code, code bytes outside relocation fields, harness and symbol
 number ([harnesses.tsv](harnesses.tsv), [symbols.tsv](symbols.tsv)).
 
-Two changes make the crates build without a Linux C compiler: cargo gets an empty jemalloc library, and the linker is
-`/usr/bin/true`. No Rust object depends on either.
+Three changes make the crates build without a Linux C toolchain: cargo gets an empty jemalloc library, build scripts get
+stubs for the C compiler and `ar`, and the linker is `/usr/bin/true`. Only Rust objects are read.
+
+A harness name that ends in `@16` was built in the rematch run for uncompared functions, through the same `add_objects`
+code, with opt-level 3, thin LTO, overflow checks and 16 codegen units set through `CARGO_PROFILE_RELEASE_*`. Its
+ledger was added with `--merge`. All other crates use their own profile.
 
 ## What this proves, and what it does not
 
 - The binding is the code, not the call targets. The compiled function can be a twin of the registered source:
   another type, or another harness, with the same code. The table counts windows where only fewer than eight code
   bytes lie outside relocation fields; there the code identifies nothing and an equal record says little.
-- If the code matches, the unwind record was equal in every case here. This agrees with the earlier packets, and it
-  makes the record a weak extra test for a source whose code already matches. It is still needed for the section bytes.
-- No compiled function had two different exception tables for the same code, so the table did not choose between
-  candidates either.
+- If the code matches, the unwind record is almost always equal too. The record is therefore a weak extra test for
+  most functions. The exceptions above are the useful ones.
+- A window counts as equal if any compiled function with its code has its record. results.tsv gives the number of
+  distinct records seen for that code, mostly differing in padding only.
 - No code window is registered, and no acceptance gate changes. The registry schema has no place for these records yet;
   results.tsv is written so that a later change can import it.
 - FDE bytes in the table include the 4-byte CIE pointer, the 4-byte start and, with a table, the 4-byte LSDA
@@ -82,7 +102,7 @@ Two changes make the crates build without a Linux C compiler: cargo gets an empt
 ## Other unwind packets
 
 [prior.tsv](prior.tsv) lists the windows that other packets compared one by one. They are not added to the totals
-above. 564 windows from 13 packets. 237 of them were also rebuilt here, with the result 235 equal, 2 padding. The compiled bytes those packets committed (459 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
+above. 577 windows from 16 packets. 320 of them were also rebuilt here, with the result 318 equal, 2 padding. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
 
 ## Controls
 
@@ -94,9 +114,26 @@ the node record, and any other row must not.
 
 ## Not rebuilt
 
-This is the pilot: the sysroot objects and the first crates of [pilot.txt](pilot.txt). Compared functions without a
-rebuilt object are the windows of the registry that are absent from results.tsv. The largest group is native C and C++
-code (about 12,300 windows, mostly RocksDB and jemalloc), which needs the GCC and clang builds of its packets.
+[open.tsv](open.tsv) lists every compared window without a rebuilt function, grouped by the packet that holds its body, with
+record sizes. 
+
+| Reason | Windows | FDE bytes | Table bytes |
+| --- | ---: | ---: | ---: |
+| `build-failed` | 1,355 | 84,068 | 31,950 |
+| `native` | 12,329 | 614,724 | 140,625 |
+| `not-built` | 20,097 | 1,367,756 | 474,810 |
+| `other-build` | 2,712 | 172,360 | 78,155 |
+
+- `native`: C, C++ or assembly (RocksDB, snappy, jemalloc, zstd, BLST). It needs the GCC and clang builds of its
+  packets on Linux; this Mac has no such compiler.
+- `other-build`: a crate of the packet was compiled, but this function did not appear. Those packets combine several
+  codegen-unit counts or source variants, and one build has only part of the functions.
+- `build-failed`: the crate or file did not compile in this setup. harnesses.tsv has the first error.
+- `not-built`: nothing of the packet was compiled yet. Many are reference-placement packets that hold bodies of another
+  packet's build.
+
+The other functions of the node have no matched code. Their records are the difference between the first two rows
+of the table.
 
 ## Reproduce
 
