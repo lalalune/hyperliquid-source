@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 9966 #115 research work items.**
+**371 active Rust implementation areas · 369 top-level Cargo manifests · 9976 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -56,8 +56,8 @@ These inventory counts describe available work, not completed components.
 | First-party .text bytes compared | 16,745,662/83,719,936 | 20.00200% |
 | Indexed unwind starts with a comparison window at the same address | 120,193/135,313 | 88.82591% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 368/371 | 99.19% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,838/9,966 | 98.72% |
+| Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,848/9,976 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -66,7 +66,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**371 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**374 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 ### Existing open-source dependency comparisons
