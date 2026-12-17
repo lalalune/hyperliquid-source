@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+d23347930ae01fb87517ab60b458dde9d02b0493c17dd0d2522a332d76925ef1  research/work-items/RE-005-i3912-owned-send/encoding.rs
+75b19c9b46c9e424057aea0fe47babb5b75db7ea775744bd9868c430c0436ccd  work/send9a/src/types.rs
+0000000000914880 0000000000001214 t node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+bfec9ee32e908bd585acc4a19106dcfd5f492f25da3cdb3202389fd727f84cc5  work/send9a/src/bytes.rs
+384001b120bafa8770beb5a000d009273d88a36b7b05c5610fda14d5bdeef4b4  work/send9a/src/payloads.rs
+0000000000823536 0000000000001214 t node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+d23347930ae01fb87517ab60b458dde9d02b0493c17dd0d2522a332d76925ef1  research/work-items/RE-005-i3912-owned-send/encoding.rs
+75b19c9b46c9e424057aea0fe47babb5b75db7ea775744bd9868c430c0436ccd  work/send9b/src/types.rs
+0000000000914880 0000000000001214 t node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+bfec9ee32e908bd585acc4a19106dcfd5f492f25da3cdb3202389fd727f84cc5  work/send9b/src/bytes.rs
+384001b120bafa8770beb5a000d009273d88a36b7b05c5610fda14d5bdeef4b4  work/send9b/src/payloads.rs
+0000000000823536 0000000000001214 t node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1214 e5abea6dcd2e7bbb6951be62fe1379640731ce00b829ab8d0d2f3a17e9deb908
+SendToEvmWithData 0x44cac50 1105/1214 raw, 1098 non-relocation flips, 29 destination changes and short extent rejected, CFI OK
+Source controls: {'plain_sha256': 'e5abea6dcd2e7bbb6951be62fe1379640731ce00b829ab8d0d2f3a17e9deb908', 'plain_data_length': 174, 'plain_data_sha256': '572f60dbedd8991c0165f06ee5c2de5ab793c1ad2d5eae20cbdbc49766cfdbb5', 'derived_sha256': '57a1a70410fddac9d37e5a49572dbffc1171737466fc032aadef9972a47c4152', 'differences': [714, 715], 'derived': '498d97b4000000', 'inline': '418b97b4000000', 'target': '418b97b4000000'}
+0x467f2d0 Chain 689 B, CFI OK, object sizes [689]
+0x3ee76a0 serialize_uint 332 B, CFI OK, object sizes [332]
+0x44f77c0 serialize_field 133 B, CFI OK, object sizes [133, 133, 241]
+0x44fab50 serialize_field 133 B, CFI OK, object sizes [133, 240]
+0x44fb2f0 serialize_field 120 B, CFI OK, object sizes [120, 120]
+0x44fb0c0 serialize_field 560 B, CFI OK, object sizes [560]
+0x44fb870 serialize_field 243 B, CFI OK, object sizes [243]
+0x44f6e80 serialize_field 190 B, CFI OK, object sizes [190]
+0x41c6610 write_str 532 B, CFI OK, object sizes [532]
+0x43bd910 do_reserve_and_handle 142 B, CFI OK, object sizes [142]
+data writer 0xec6220 174/190 raw, Unvalidated and three code destinations checked

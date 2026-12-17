@@ -1,0 +1,62 @@
+RE-005 #3912 node #115
+GNU nm (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-i3912-tagged-order-arms/build.sh work/final-a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+bc5d3c5d72b086839301259daf8c449d1132a70a262240a47a91ed8ae35b76ce  research/work-items/RE-005-i3912-tagged-order-arms/driver.rs
+six
+0000000000000998 TrailingStopOrderAction
+0000000000000470 CreateVaultAction
+0000000000000480 CancelByCloidAction
+0000000000000877 LiquidateAction
+seven
+0000000000000998 TrailingStopOrderAction
+0000000000000485 CreateVaultAction
+0000000000000495 CancelByCloidAction
+0000000000000713 LiquidateAction
+shared
+0000000000000993 TrailingStopOrderAction
+0000000000000470 CreateVaultAction
+0000000000000480 CancelByCloidAction
+0000000000000877 LiquidateAction
+fewer
+0000000000000998 TrailingStopOrderAction
+0000000000000453 CreateVaultAction
+0000000000000480 CancelByCloidAction
+0000000000000877 LiquidateAction
+bash research/work-items/RE-005-i3912-tagged-order-arms/build.sh work/final-b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+bc5d3c5d72b086839301259daf8c449d1132a70a262240a47a91ed8ae35b76ce  research/work-items/RE-005-i3912-tagged-order-arms/driver.rs
+six
+0000000000000998 TrailingStopOrderAction
+0000000000000470 CreateVaultAction
+0000000000000480 CancelByCloidAction
+0000000000000877 LiquidateAction
+seven
+0000000000000998 TrailingStopOrderAction
+0000000000000485 CreateVaultAction
+0000000000000495 CancelByCloidAction
+0000000000000713 LiquidateAction
+shared
+0000000000000993 TrailingStopOrderAction
+0000000000000470 CreateVaultAction
+0000000000000480 CancelByCloidAction
+0000000000000877 LiquidateAction
+fewer
+0000000000000998 TrailingStopOrderAction
+0000000000000453 CreateVaultAction
+0000000000000480 CancelByCloidAction
+0000000000000877 LiquidateAction
+python3 -B research/work-items/RE-005-i3912-tagged-order-arms/census.py --builds work/final-a work/final-b
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 2661 995c5e32d067f29246290a2fe0e00404bc79879402979f98297359af853b28a1
+CreateVault 0x46c8ad0 412/470 raw, 410 non-relocation flips, 15 destination changes and short extent rejected, CFI OK
+CancelByCloid 0x46c9b70 437/480 raw, 436 non-relocation flips, 11 destination changes and short extent rejected, CFI OK
+TrailingStopOrder 0x46d3da0 892/998 raw, 890 non-relocation flips, 27 destination changes and short extent rejected, CFI OK
+Liquidate 0x46db740 617/713 raw, 617 non-relocation flips, 24 destination changes and short extent rejected, CFI OK
+Source controls: {'shared': {'length': 993, 'sha256': '1a16f2c0c2d1cc9d7f2d489d329ffdbe5d17d574112db19101d73cfd15d7ce80'}, 'fewer': {'length': 453, 'sha256': 'beefc7ad69518c2ca981f19d20f78072fc474f4fbca8d0187b89607cfb7adb3f'}}
+python3 tools/byte_window_overlaps.py
+No overlaps.
