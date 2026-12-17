@@ -41,11 +41,24 @@ relocation resolves in the target to the callee named above.
   body). Once the tuple `valid_token` is inlined, the tuple and non-tuple forms compile to the same code.
   The scratch probes in `offline.log` show this: abi32 gives 392/392, and `codegen-units=1` gives 389/389.
 - The tuple `valid_token` carries no `inline` attribute, so it is inlined only when its upstream CGU
-  (alloy `data_type` instances) merges into the decoder's CGU. The match needs the failure helper's CGU
-  to stay separate.
+  (alloy `data_type` instances) merges into the decoder's CGU. In this harness the match also needs
+  the failure helper's CGU to stay separate. That is a property of this harness, not an established fact
+  about the node; see the helper note below.
 - Residual: `mov rax,rbx` returns the sret pointer because the harness decoder is External, with its
   callers in the root CGU. In the target, the decoder's callers are presumably in its own CGU, so LLVM
   drops the returned pointer.
+
+## Failure helper 0x3897b10 (231 B, not matched)
+
+Observed in the target: it allocates the 32-byte encode buffer and the one-entry offset vector, then
+calls an out-of-line hex encoder at `0x4592620` (`rdi=r14+0x20`, `rsi=buf`, `edx=0x20`). It stores
+`(uint32)` (length 8) with tag 0 and ends by tail-jumping to the deallocator without returning the sret
+pointer. In the `-Ccodegen-units=5` build, the tuple instance has the same prologue, allocations and name
+store, but it inlines the hex encoder (`malloc(0x40)` and `const_hex::encode_uninit::lower`) and returns
+`rax`. In the default build it calls an out-of-line `type_check_fail` instead.
+Inference: the target helper has no sret return, so it was probably internal to its callers' module,
+which means the decoder and the helper may share a CGU in the node. The CGU-separation explanation above
+therefore stays a harness-level reproduction, not a reconstruction of the node's layout.
 
 ## Unknowns
 
