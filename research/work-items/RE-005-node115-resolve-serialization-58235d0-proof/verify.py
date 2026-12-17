@@ -1,6 +1,7 @@
 """RE-005 static replay. Run through build.sh at repository root."""
 import csv
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -206,11 +207,18 @@ def check_body(a, placed):
     assert placed == body(a), f"body mismatch at {a:#x}"
 
 
+registration = {}
+
+
 def compare(a, name, count):
     sec, = [s for s in obj.iter_sections() if s.name.startswith(".text.") and name in s.name]
     rebuilt = sec.data()
     assert len(rebuilt) == len(body(a)) == count
     print(sec.name, "unplaced", hashlib.sha256(rebuilt).hexdigest(), rebuilt.hex())
+    if a == header:
+        registration.update(start=a, end=a+count, length=count,
+                            unplaced_body_sha256=hashlib.sha256(rebuilt).hexdigest(),
+                            relocations=[])
     placed = bytearray(rebuilt)
     fields = {i.address+i.size-4: i for i in decode(rebuilt) if i.mnemonic in ("call", "lea")}
     reloc = list(obj.get_section_by_name(".rela"+sec.name).iter_relocations())
@@ -229,6 +237,11 @@ def compare(a, name, count):
             assert ins.mnemonic == "call" and typ == (9 if va in slots else 4)
         kind = {2:"PC32", 4:"PLT32", 9:"GOTPCREL"}[typ]
         print(hex(off), kind, add, symbol(r), "->", hex(va))
+        if a == header:
+            registration["relocations"].append({
+                "offset": off, "type": kind, "addend": add,
+                "symbol": symbol(r), "destination": va,
+            })
         struct.pack_into("<i", placed, off, va + add - (a + off))
     check_body(a, placed)
     ins = decode(placed, a)
@@ -256,6 +269,13 @@ def compare(a, name, count):
     print("FDE", hex(f), "CIE", hex(cie), "placed", frame.hex())
 
     print("CFI program equal, LSDA", hex(pos), exc.hex(), lsda(exc, decode(rebuilt)))
+    registration.update(
+        target_body_sha256=hashlib.sha256(body(a)).hexdigest(),
+        source_body_sha256=hashlib.sha256(placed).hexdigest(),
+        raw_equal_bytes=count, instruction_count=len(ins),
+        fde_va=f, cie_va=cie, lsda_va=pos,
+        fde_sha256=hashlib.sha256(frame).hexdigest(), lsda_hex=exc.hex(),
+    )
     return placed
 
 
@@ -281,3 +301,34 @@ for va, check in [
         raise RuntimeError(f"accepted corruption at {va:#x}")
     finally:
         blob[va-4096] ^= 1
+
+# Emit registration evidence only after every comparison and corruption control passes.
+if "--write" in sys.argv[2:]:
+    packet = Path(__file__).resolve().parent
+    (packet / "placed.bin").write_bytes(wrapper)
+    document = {
+        "schema_version": 1,
+        "work_item": "RE-005-node115-resolve-serialization-58235d0-proof",
+        "component": "serialization",
+        "target": {
+            "release": "115", "path": str(target), "sha256": digest,
+            "size": len(blob),
+        },
+        "toolchain": {
+            "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+            "edition": "2021",
+            "flags": "-Copt-level=3 -Coverflow-checks=yes -Clto=thin",
+            "allocator": "repository zero-dependency shim with tikv-jemallocator 0.6.0 call shape",
+        },
+        "source": {"rust": "wire.rs", "placed_body": "placed.bin"},
+        "record": registration,
+        "negative_controls": [
+            "caller displacement", "writer call", "error copy", "helper reserve call",
+        ],
+        "limitations": [
+            "Original Rust type and symbol remain inferred.",
+            "Allocator, growth and unwind implementations are outside the window.",
+            "No whole-module or component identity gate is claimed.",
+        ],
+    }
+    (packet / "records.json").write_text(json.dumps(document, indent=2) + "\n")
