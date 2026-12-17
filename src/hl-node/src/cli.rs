@@ -145,6 +145,10 @@ impl std::fmt::Display for CliError {
             | CliError::InvalidBool { option, value, reason } => {
                 write!(f, "invalid value {value:?} for --{option}: {reason}")
             }
+            // 0x565495d replaces the reader error with variant 0xb3.
+            CliError::InvalidAddress { option: "validator", value } => {
+                write!(f, "invalid value {value:?} for --validator: Parse CValidator")
+            }
             CliError::InvalidAddress { option, value } => {
                 write!(f, "invalid address {value:?} for --{option}")
             }

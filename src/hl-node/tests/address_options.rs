@@ -43,3 +43,21 @@ fn address_callbacks_check_the_full_input_and_keep_the_original_value() {
         }
     }
 }
+
+#[test]
+fn validator_replaces_reader_details_with_the_same_variant() {
+    for value in ["bad".to_owned(), "1".repeat(41), "g".repeat(40)] {
+        let error = parse_args([
+            "--chain=Testnet",
+            "delegate",
+            "--wei=1",
+            "--validator",
+            &value,
+        ])
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            format!("invalid value {value:?} for --validator: Parse CValidator")
+        );
+    }
+}
