@@ -27,8 +27,8 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | risk | 1 | 1,276 | own-location 1 |
 | abci | 1 | 2,239 | own-location 1 |
 | node-runtime | 1 | 1,045 | named-string 1 |
-| dependency | 26 | 24,674 | library-callees 1, library-location 21, library-strings 1, library-thunk 3 |
-| unresolved | 48 | 84,990 | caller-only 1, field-names 5, inlined-location 8, none 34 |
+| dependency | 28 | 25,605 | library-callees 3, library-location 21, library-strings 1, library-thunk 3 |
+| unresolved | 46 | 84,059 | caller-only 1, field-names 5, inlined-location 8, none 32 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
 
@@ -102,7 +102,7 @@ Line numbers do not rise along a run, so position says nothing about order withi
 - `0x2bb68e0` (`qtys/impl_wei.rs:6`), `0x38bdbe0` (`spot_meta.rs:590`) and the spot token registration checks
   `0x3c48b40` go to assets, whose patterns cover `l1/qtys/*` and `l1/spot_meta.rs`.
 
-### Third pass (13 verdicts added)
+### Third pass (15 verdicts added)
 
 - Nine bodies carry only library Locations and no first-party text, so they are dependency instances:
   serde_json sequence and map access `0x1ddf3b0`, `0x1e2e860` (sole caller the `AgentTracker` visitor) and
@@ -115,12 +115,15 @@ Line numbers do not rise along a run, so position says nothing about order withi
   main already registers them there.
 - `0x57c3d80` loads the variant names `NodeArtifact`, `NodeMetadata`, `VisorMetadata`, `HotfixMetadata` and
   `PublisherBinaryMetadata`: release metadata of the node and visor, so node-runtime.
+- Two more by their callees alone: `0x3d517e0` (435 callers) is rmp 0.8.14 `encode::write_uint` into a
+  `Vec<u8>`, choosing a fixint or the u16, u32 or u64 writer; `0x41d4b30` is serde `Serialize` for a 2-tuple
+  through rmp-serde (array length, then two `Tuple` elements), called only from `utils` `rmp_keccak256`.
 - Rejected: `0x5b08a40` looked like `DebugMap::finish`, but its read-only references are the one-byte strings
   `[` and `]` that happen to sit before that message. It stays unresolved.
 
 ## Limits
 
-- 48 functions are unresolved (34 without any anchor), so this does not close the denominator. The table is a
+- 46 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
   snapshot: functions may gain windows later, and `0x3d97a90` already has.
 - `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
   callee.
