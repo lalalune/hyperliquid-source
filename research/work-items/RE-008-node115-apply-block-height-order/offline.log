@@ -3,9 +3,9 @@ Python 3.12.3
 $ python3 -c "import capstone; print(capstone.__version__)"
 5.0.7
 $ git rev-parse --short HEAD
-42a04a4cb1
+886ffa931f
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 research/work-items/RE-008-node115-apply-block-height-order/verify.py
-ok: apply's output words +0x18..+0x30 and +0x60..+0x78 are Vec fields; the serial wrapper's 0x59ecd28 block writes a stack buffer; 6 controls rejected
+ok: begin 0x5483850 (call 0x5a04fe9) dominates the dispatch call 0x5a055b0 and writes the live record's height +0x28 and time +0x60/+0x68 in place; 12 interpreted vectors; 11 controls rejected
 exit 0
