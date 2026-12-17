@@ -376,8 +376,18 @@ def test_big_dispose_flag_set():
         head_fn=0xC0001, head_args=(0xAA, 0xBB),
         chain=[(0xC0002, 0xCC, 0xDD)],
         strings=[(False, 0)], nodes=[], vectors=(None, None, None))
+    pair_buf = mem.read_qword(state + m.STATE_PAIRS_BEGIN)
     control = _build_control(mem, state)
     trace = m.big_dispose(mem, control, fns)
+    # Sort/unique are in place: the array in memory holds the
+    # kept pairs compacted to the front, with the sorted tail
+    # beyond the new end left as the unique left it.
+    in_memory = [(mem.read_qword(pair_buf + i * 0x10),
+                  mem.read_qword(pair_buf + i * 0x10 + 0x08))
+                 for i in range(len(pairs))]
+    check(in_memory == [(1, 0xC0000), (2, 0xC0000), (3, 0xC0000),
+                        (5, 0xC0000), (5, 0xC0000), (5, 0xC0000)],
+          "flag set sort/unique applied to pair array in memory")
     check(trace["pairs_sorted"] == [(1, 0xC0000), (1, 0xC0000),
                                     (2, 0xC0000), (3, 0xC0000),
                                     (5, 0xC0000), (5, 0xC0000)],
