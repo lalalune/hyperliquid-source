@@ -1,0 +1,26 @@
+python3 -B research/work-items/RE-010-node115-dispatch-low-spot-keys/verify.py --write
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-low-spot-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 230 / 246 non-relocation equal 226 / 226
+Rejected mutations: 11
+CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR="$PWD/work/spot-build" cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-dispatch-low-spot-keys/Cargo.toml
+
+running 3 tests
+test tests::token_only ... ok
+test tests::owned_unknown_name ... ok
+test tests::layout_and_precedence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_dispatch_low_spot_keys_115
+test_guards_and_tags (tests.test_dispatch_low_spot_keys_115.SpotKeys.test_guards_and_tags) ... ok
+test_reject_substitutions (tests.test_dispatch_low_spot_keys_115.SpotKeys.test_reject_substitutions) ... ok
+test_replay (tests.test_dispatch_low_spot_keys_115.SpotKeys.test_replay) ... RE-010-node115-dispatch-low-spot-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 230 / 246 non-relocation equal 226 / 226
+Rejected mutations: 11
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.431s
+
+OK
