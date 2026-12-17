@@ -1629,3 +1629,54 @@ impl ClientWire {
         })
     }
 }
+
+/// Wire indices from the relative table at #115 VA 0x939f28.
+/// A decoded server error is a valid response, even for a unit variant.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ClientBlocksErrorWire {
+    Unit(u32),
+    Pair { index: u32, fields: [u64; 2] },
+}
+
+impl Decode for ClientBlocksErrorWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let index = decoder.read_u32()?;
+        match index {
+            0 | 2..=4 => Ok(Self::Unit(index)),
+            1 | 5 | 6 => Ok(Self::Pair {
+                index,
+                fields: [decoder.read_u64()?, decoder.read_u64()?],
+            }),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "ClientBlocksError",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 6 },
+                found,
+            }),
+        }
+    }
+}
+
+impl ClientWire {
+    /// #115 0x5aac93b, immediately after GossipRpcResponse tag zero.
+    pub fn decode_result_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Result<Vec<Self>, ClientBlocksErrorWire>, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Ok(Self::decode_payload_with_calendar(
+                decoder,
+                date_from_ce_days,
+            )?)),
+            1 => Ok(Err(ClientBlocksErrorWire::decode(decoder)?)),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: concat!(
+                    "core::result::Result<alloc::vec::Vec<node::consensus::verified::",
+                    "Unverified<node::consensus::client_block::ClientBlock>>, ",
+                    "node::nv_stream::ClientBlocksError>"
+                ),
+                allowed: &RESULT_VARIANTS,
+                found,
+            }),
+        }
+    }
+}
