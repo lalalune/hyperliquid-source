@@ -171,3 +171,49 @@ fn registration_publishes_before_delegation_and_uses_live_balance() {
         0x144
     );
 }
+
+#[test]
+fn registration_resolves_history_after_publication_without_epoch_fallback() {
+    for (amount, populated, status) in
+        [(0, false, Ok(())), (1, false, Err(0x9b)), (1, true, Ok(()))]
+    {
+        let mut h = history();
+        let mut state = ValidatorLifecycleState {
+            permissionless: true,
+            ..Default::default()
+        };
+        let mut live = DelegationState {
+            native_token_exists: true,
+            current_epoch: Some(99),
+            ..Default::default()
+        };
+        live.user_balances.insert(OWNER, 10);
+        if populated {
+            h.capture(0, Some(0), &live, 1);
+        }
+        assert_eq!(
+            state.register_live_at(
+                &mut live,
+                StakingChain::Testnet,
+                NOW,
+                OWNER,
+                profile(),
+                amount,
+                true,
+                Some((&h, 1))
+            ),
+            status
+        );
+        assert!(state.validators.contains_key(&OWNER));
+        assert_eq!(live.current_epoch, Some(99));
+        assert_eq!(
+            live.active_stakes[&OWNER].current_stake,
+            u64::from(populated)
+        );
+        if populated {
+            assert_eq!(live.validator_delegators[&OWNER][&OWNER].last_epoch, 0);
+        } else {
+            assert!(live.validator_delegators.is_empty());
+        }
+    }
+}

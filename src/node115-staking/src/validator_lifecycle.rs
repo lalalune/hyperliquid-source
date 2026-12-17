@@ -1011,6 +1011,23 @@ impl ValidatorLifecycleState {
         initial_wei: u64,
         skip_jail: bool,
     ) -> Result<(), u16> {
+        self.register_live_at(live, chain, now, owner, profile, initial_wei, skip_jail, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_live_at(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        skip_jail: bool,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), u16> {
         self.register_inner(
             chain,
             now,
@@ -1023,7 +1040,7 @@ impl ValidatorLifecycleState {
         )
         .map_err(ValidatorLifecycleError::native_tag)?;
         if initial_wei != 0 {
-            live.handle_token_delegate(chain, now, owner, owner, initial_wei, 0)
+            live.handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)
                 .map_err(crate::DelegationError::native_tag)?;
             // The detached API caches the initial amount. Mirror the actual
             // aggregate here only after the delegation write succeeds.
