@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "component": "evm",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "host": "Linux 7.0.0-44-generic x86_64",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "crates_passed": 15,
+  "crates_total": 15,
+  "evm_tests_passed": 211,
+  "hl_node_tests_passed": 302,
+  "registry_deps": 0,
+  "src_evm_loc": 7017,
+  "runs": [
+    {
+      "path": "src/evm",
+      "status": "PASS",
+      "tests": 108,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-alt-chain-fields",
+      "status": "PASS",
+      "tests": 12,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-alt-chain-visitors",
+      "status": "PASS",
+      "tests": 1,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-bole-reserve-reply",
+      "status": "PASS",
+      "tests": 5,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-bole-user-reply",
+      "status": "PASS",
+      "tests": 6,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-child-reserve-fold",
+      "status": "PASS",
+      "tests": 6,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-evm-precompile-outcome-names",
+      "status": "PASS",
+      "tests": 5,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-evm-tx-type-names",
+      "status": "PASS",
+      "tests": 5,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-read-precompile-result",
+      "status": "PASS",
+      "tests": 5,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-sstore-warm",
+      "status": "PASS",
+      "tests": 5,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-sstore-journaled",
+      "status": "PASS",
+      "tests": 19,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-storage-value-decode",
+      "status": "PASS",
+      "tests": 3,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-transient-rollback-branches",
+      "status": "PASS",
+      "tests": 13,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-evm-scaled-precompile-selector",
+      "status": "PASS",
+      "tests": 3,
+      "failed": 0,
+      "registry_deps": 0
+    },
+    {
+      "path": "src/node115-l1-block-number-precompile",
+      "status": "PASS",
+      "tests": 7,
+      "failed": 0,
+      "registry_deps": 0
+    }
+  ],
+  "nested_physical_run": {
+    "path": "src/node115-transient-rollback-branches/physical",
+    "status": "PASS",
+    "tests": 8,
+    "failed": 0,
+    "registry_deps": 0
+  },
+  "hl_node_run": {
+    "path": "src/hl-node",
+    "status": "PASS",
+    "tests": 302,
+    "failed": 0,
+    "registry_deps": 0
+  }
+}

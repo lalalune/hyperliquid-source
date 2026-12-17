@@ -213,7 +213,7 @@ def rows_for(fn):
 
 def demangle(names):
     out = subprocess.run(['c++filt'], input='\n'.join(names), capture_output=True, text=True, check=True).stdout
-    return [re.sub(r'\[[0-9a-f]{16}\]', '', x) for x in out.split('\n')]
+    return [re.sub(r'\[[0-9a-f]{1,16}\]', '', x) for x in out.split('\n')]
 
 
 def objects(objdir, crate):

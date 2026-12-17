@@ -1,0 +1,170 @@
+{
+  "packet_id": "RE-012-i3929-hl-node-integrated-executable",
+  "issue": "#3929",
+  "release_requirement": "RR-06",
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "offline_build": {
+    "manifest": "src/hl-node/Cargo.toml",
+    "lockfile": "src/hl-node/Cargo.lock",
+    "empty_cargo_home": true,
+    "locked_packages": 385,
+    "remote_sources": 0,
+    "build_seconds": 33,
+    "test_seconds": 47,
+    "test_binaries": 54,
+    "tests_passed": 301,
+    "tests_failed": 0,
+    "tests_ignored": 0
+  },
+  "elf_provenance": {
+    "target": {
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "size_bytes": 105896032,
+      "pie_et_dyn": true,
+      "em_x86_64": true,
+      "pt_interp": true,
+      "pt_gnu_relro": true,
+      "nx_stack": true,
+      "bind_now": true,
+      "pltrel_rela": true,
+      "no_dt_relr": true,
+      "dt_needed": [
+        "libstdc++.so.6",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "comments": [
+        "rustc version 1.95.0 (59807616e 2026-04-14)",
+        "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "clang version 22.1.0-rc2"
+      ],
+      "text_bytes": 83719936
+    },
+    "rebuilt": {
+      "sha256": "6e286336608d1d830f9da1a39076063a2591cf6a840dda7e39cc4f17bfae73bf",
+      "size_bytes": 8610248,
+      "pie_et_dyn": true,
+      "em_x86_64": true,
+      "pt_interp": true,
+      "pt_gnu_relro": true,
+      "nx_stack": true,
+      "bind_now": true,
+      "pltrel_rela": true,
+      "no_dt_relr": true,
+      "dt_needed": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "comments": [
+        "rustc version 1.95.0 (59807616e 2026-04-14)",
+        "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      ],
+      "text_bytes": 4750647
+    },
+    "loader_policies_matched": 6,
+    "compiler_stamp_exact_match": true,
+    "linker_stamp_exact_match": true,
+    "dt_needed_matched": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1"
+    ],
+    "dt_needed_remaining_gap": [
+      "libcrypto.so.3",
+      "libm.so.6",
+      "libssl.so.3",
+      "libstdc++.so.6"
+    ]
+  },
+  "cli_and_config": {
+    "version_output": "hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false",
+    "expected_version": "hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false",
+    "subcommands_verified": [
+      "run-non-validator",
+      "run-validator",
+      "print-address",
+      "approve-non-expiring-agent",
+      "translate-abci-state",
+      "send-signed-action",
+      "delegate",
+      "staking-deposit",
+      "staking-withdrawal",
+      "send-slack-alert",
+      "check-reachability",
+      "compute-referrer-states",
+      "compute-l4-snapshots",
+      "change-validator-profile"
+    ],
+    "subcommands_count": 14,
+    "dry_run_ok": true,
+    "negative_controls": {
+      "unknown_flag": {
+        "returncode": 2,
+        "stderr": "error: unknown option: --bogus-unknown-flag"
+      },
+      "invalid_chain": {
+        "returncode": 2,
+        "stderr": "error: Matching variant not found for --chain: \"InvalidChain\""
+      },
+      "invalid_replica_style": {
+        "returncode": 2,
+        "stderr": "error: Matching variant not found for --replica-cmds-style: \"invalid\""
+      },
+      "missing_required_abci_fln": {
+        "returncode": 2,
+        "stderr": "error: missing required option: --abci-state-fln"
+      },
+      "malformed_gossip_config": {
+        "returncode": 4,
+        "stderr": "error: gossip configuration failed: Invalid config file (override_gossip_config.json): serde_json::from_str: override_gossip_config.json: key must be a string at line 1 column 2"
+      },
+      "gossip_chain_mismatch": {
+        "returncode": 4,
+        "stderr": "error: gossip configuration failed: config error: override_gossip_config.json specifies chain Testnet, expected Local"
+      }
+    }
+  },
+  "runtime_lifecycle": {
+    "boot_1_initial": {
+      "health_status": 200,
+      "exchange_status": 200,
+      "meta_status": 500,
+      "clearinghouse_state_status": 500,
+      "evm_chain_id_status": 200,
+      "evm_chain_id_body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x3e6\"}",
+      "evm_batch_status": 200,
+      "oversized_evm_status": 413,
+      "shutdown_http_status": 200,
+      "exit_code": 0,
+      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee"
+    },
+    "boot_2_restart": {
+      "health_status": 200,
+      "exchange_status": 200,
+      "meta_status": 500,
+      "clearinghouse_state_status": 500,
+      "evm_chain_id_status": 200,
+      "evm_chain_id_body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x3e6\"}",
+      "evm_batch_status": 200,
+      "oversized_evm_status": 413,
+      "shutdown_http_status": 200,
+      "exit_code": 0,
+      "shutdown_line": "hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee"
+    },
+    "restart_state_identical": true,
+    "boot_3_corrupt_lt_hashes_exit_code": 4
+  },
+  "honest_non_claims": {
+    "whole_elf_equivalence": false,
+    "dt_needed_parity_closed": false,
+    "live_public_network_sync": false
+  }
+}
