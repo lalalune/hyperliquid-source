@@ -132,6 +132,15 @@ instruction stream supports:
   keeps the call (fold 937 B, deficit list 804 B, shortfall 806 B) but then `available_margin` changes to 522 B because the
   btree lookup goes out of line, so that build is not used. `-C codegen-units=256` leaves the fold at
   1479 B. Filter and for_each shapes of the loop did not help (1588 B and 1542 B). All of these come from experiments.py, logged in offline.log.
+- ThinLTO import narrows it further (experiments.py, run 13). With
+  `-C llvm-args=-import-instr-limit=58` the three folds keep the `Iter::next` call and come to
+  1001 B, 902 B and 870 B (target 994 B, 880 B and 898 B). But `available_margin` then keeps an
+  out-of-line `btree::search::search_tree` call and drops to 552 B. At 59 both are imported
+  and inlined again (1479 B, 1384 B, 1447 B and 626 B). One import limit cannot reproduce the
+  target, which inlines the lookup but not the iterator step. This points to
+  codegen-unit placement, not a flag: the target `Iter::next` instance (0x37c5ba0, 16 call
+  sites) must sit where the folds cannot import it, while `search_tree` is local to
+  `available_margin`. That is an inference. The flag builds are diagnostics only and give no byte credit.
 - The Ntl subtraction is written with `overflowing_sub`, which gives the fall-through
   overflow block of the target; the report reuses `position_summary::report_saturation`
   (the same slot that `0x448b800` uses).

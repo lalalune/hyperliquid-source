@@ -36,8 +36,8 @@ python3 research/work-items/RE-010-node115-agent-tracker-selector-clone/verify.p
 
 `verify.py` checks the digest, the FDE extents, the slots and the engine digest. It walks five paths, builds the
 `0x55ea030` CFG, derives the census, the reaching definitions and the callers, and compares them with its
-claims and with `facts.json`. It then reruns the analysis under thirteen one-byte patches. It takes about 13 s
-(capstone and numpy).
+claims and with `facts.json`. It then reruns the analysis under fifteen one-byte patches; two of them must break
+the "receives" check. It takes about 15 s (capstone and numpy).
 
 ## Evidence
 
@@ -52,6 +52,8 @@ All addresses are VAs. Every conditional branch on a walked path has a stated ou
      walk checks all 2,137 words.
    - `rsp+0x1240` is then overwritten with the 0xb70-byte setter result (`0x5a6c0a1`). `0x548ce30` receives
      `rdi` = the new block and `rsi = rsp+0x1240`.
+   - Apart from `0x16928b0`, `0x57c42d0` and `0x55ea030` and the two memcpy calls, no call on the walk gets a
+     pointer into `rsp+0x1240..+0x5508` in an argument register.
    - So the A argument is a fresh byte copy of `0x55ea030`'s output, and its `+0x3af0..+0x3c58` are that
      output's words.
    - `0x55ea030` and `0x548ce30` each have one direct caller (`0x5a6c058`, `0x5a6c0aa`). The slot `0x64e7440`
@@ -67,8 +69,11 @@ All addresses are VAs. Every conditional branch on a walked path has a stated ou
    - Four memcpy calls first move the old contents out: `+0x22a0` to `+0x3de0`, `+0x5c0` to `+0x5920`,
      `+0x1350` to `+0x5ca8` and `+0xd80` to `+0x6058`.
    - The walk names each call's nine result words at its `rdi`. It then shows that the image
-     `rsp+0x1350..+0x14b8` holds exactly those words, in field order. After the first per-map call, no other
-     call on the walk receives a pointer into the image or into a staging buffer.
+     `rsp+0x1350..+0x14b8` holds exactly those words, in field order. After the first per-map call, the walk
+     calls only the five per-map callees, so no other call receives a pointer into the image or into a staging
+     buffer.
+   - No walk in this packet stores a frame address, so no stored word can point into the A' copy, the image or
+     a staging buffer, and no call can reach them by reference through the walk's memory.
 
    | call | callee (exact FDE) | `rsi` | result at | image slot |
    | --- | --- | --- | --- | --- |
@@ -102,11 +107,14 @@ All addresses are VAs. Every conditional branch on a walked path has a stated ou
    empty entries vector (capacity 0, dangling pointer 8, length 0), a cloned index table and copied hasher
    keys. The other arm and the other four callees are not walked.
 
-Controls (`facts.json`): thirteen one-byte patches each break one claim:
+Controls (`facts.json`): fifteen one-byte patches each break at least one claim:
 - in the selector: the `rsi` register, the context pointer and the box copy source;
 - in `0x55ea030`: both save slots, the reload, the first and last map arguments, the first image store, the
   output field offset, and the copy source and size;
-- in `0x4ed0f70`: the copy of the hasher keys.
+- in `0x4ed0f70`: the copy of the hasher keys;
+- the receive check (each must break "receives"): the selector's two copies of `rsp+0x1240` called through the
+  slot `0x64df510` instead of memcpy (`0x5a6c07f`), and a map-1 staging word loaded with `lea` instead of
+  `mov` (`0x55ed7ef`), which stores the frame address `rsp+0x22e0`.
 
 ## Results and limitations
 
@@ -121,6 +129,8 @@ Controls (`facts.json`): thirteen one-byte patches each break one claim:
   - Each per-map callee writes its nine result words at `rdi`. This is observed only for `0x4ed0f70`'s
     zero-length arm (Evidence 6).
   - Landing pads do not rejoin normal code, and the allocator slot returns a fresh block.
+  - Receipt is checked over argument registers and over the words the walks store. Memory that callees
+    write is not modelled.
 - Not shown:
   - what the per-map callees compute (the clone label is inferred);
   - which box the pollers pass as the selector's `rdi`.
@@ -134,3 +144,11 @@ Next question: is the selector box the JSON-restored layout-A box? Leads, observ
 - That store writes `r15`, which comes from `[self+0x20]` (`0x2cc1651`) or `[rsp+0x760]` (`0x2cc6f86`).
 - `self+0x20`'s only explicit writer is `0x2cc12a0`. Its `rbx` is defined by loads of `self+0xe0` at
   `0x2cc2bbd` and `0x2cc35d6`, among others.
+
+## Corrections
+
+Review of `9fcbf4d04a` (finding 4, S1): the receive check had no positive control, so a copy of `verify.py`
+whose `pointers_into` was disabled still passed. "receives" is now a separate check. It also requires that no
+walk stores a frame address and that the per-map walk calls only the five per-map callees after the first one.
+Two controls must break it. A scratch copy with `pointers_into` disabled, or with the frame-address record
+disabled, now fails a control.
