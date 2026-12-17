@@ -3,8 +3,45 @@
 use node115_tcp_frame_plan::CHUNK_BYTES;
 use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charge};
 use std::borrow::Cow;
+use std::cell::Cell;
 use std::io::{self, Write};
+use std::task::Poll as Task;
 use std::time::Duration;
+
+enum Mode<'a> {
+    Blocking,
+    Async,
+    Cooperative(&'a Cell<Option<u8>>, &'a dyn Fn()),
+}
+
+struct Restore<'a>(&'a Cell<Option<u8>>, Option<u8>);
+impl Drop for Restore<'_> {
+    fn drop(&mut self) {
+        self.0.set(self.1);
+    }
+}
+
+// A pending operation or unwind refunds the provisional unit.
+fn poll_progress<R>(
+    budget: &Cell<Option<u8>>,
+    wake: &dyn Fn(),
+    poll: impl FnOnce() -> Task<R>,
+) -> Task<R> {
+    let Some(left) = budget.get() else {
+        return poll();
+    };
+    let Some(next) = left.checked_sub(1) else {
+        wake();
+        return Task::Pending;
+    };
+    let refund = Restore(budget, Some(left));
+    budget.set(Some(next));
+    let result = poll();
+    if result.is_ready() {
+        std::mem::forget(refund);
+    }
+    result
+}
 
 /// Build a chunk timer for a driver with a known monotonic epoch.
 /// Supply this from the arm callback of chunk_deadlines. On the first
@@ -111,10 +148,29 @@ where
     }
 
     pub fn poll<W: Write>(&mut self, writer: &mut W) -> io::Result<Poll> {
-        self.sender
-            .drive(writer, false, &mut self.timer, &mut self.arm, |timer| {
-                timer()
-            })
+        self.sender.drive(
+            writer,
+            Mode::Async,
+            &mut self.timer,
+            &mut self.arm,
+            |timer| timer(),
+        )
+    }
+    /// Share the writer's cooperative budget. None is unconstrained.
+    /// The scheduler supplies wake requests and replenishes between polls.
+    pub fn poll_cooperative<W: Write>(
+        &mut self,
+        writer: &mut W,
+        budget: &Cell<Option<u8>>,
+        wake: &dyn Fn(),
+    ) -> io::Result<Poll> {
+        self.sender.drive(
+            writer,
+            Mode::Cooperative(budget, wake),
+            &mut self.timer,
+            &mut self.arm,
+            |timer| timer(),
+        )
     }
 }
 
@@ -175,7 +231,7 @@ impl FrameSender {
     ) -> io::Result<Poll> {
         self.drive(
             writer,
-            false,
+            Mode::Async,
             &mut None,
             |index| index,
             |index| deadline(*index),
@@ -186,18 +242,26 @@ impl FrameSender {
     /// WouldBlock error and retry interruptions as Write::write_all does.
     /// The caller owns flushing.
     pub fn write_all<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
-        self.drive(writer, true, &mut None, |_| (), |_| unreachable!())?;
+        self.drive(
+            writer,
+            Mode::Blocking,
+            &mut None,
+            |_| (),
+            |_| unreachable!(),
+        )?;
         Ok(self.charged)
     }
 
     fn drive<W: Write, T>(
         &mut self,
         writer: &mut W,
-        blocking: bool,
+        mode: Mode,
         timer: &mut Option<T>,
         mut arm: impl FnMut(usize) -> T,
         mut deadline: impl FnMut(&mut T) -> std::task::Poll<()>,
     ) -> io::Result<Poll> {
+        let blocking = matches!(mode, Mode::Blocking);
+        let mut started_with_budget = None;
         loop {
             let Some(frame) = self.frame.as_ref() else {
                 return if self.failed {
@@ -215,6 +279,10 @@ impl FrameSender {
                 return Ok(Poll::Complete);
             }
             let current = timer.get_or_insert_with(|| arm(self.offset / CHUNK_BYTES as usize));
+            // 0x5ab66e8 precedes the short-write loop, even on resume.
+            if let Mode::Cooperative(budget, _) = mode {
+                started_with_budget.get_or_insert_with(|| budget.get() != Some(0));
+            }
             if self.chunk_remaining == 0 {
                 self.chunk_remaining = (frame.len() - self.offset).min(CHUNK_BYTES as usize);
                 self.charged = charge(self.charged, self.chunk_remaining as u64);
@@ -223,7 +291,20 @@ impl FrameSender {
             match writer.write(&frame[self.offset..end]) {
                 Err(e) if blocking && e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if !blocking && e.kind() == io::ErrorKind::WouldBlock => {
-                    if deadline(current).is_pending() {
+                    let expiry = if let Mode::Cooperative(budget, wake) = mode {
+                        // 0x5ce9516 temporarily removes the limit only if the
+                        // write exhausted a previously available budget.
+                        let _restore =
+                            if started_with_budget == Some(true) && budget.get() == Some(0) {
+                                Some(Restore(budget, budget.replace(None)))
+                            } else {
+                                None
+                            };
+                        poll_progress(budget, wake, || deadline(current))
+                    } else {
+                        deadline(current)
+                    };
+                    if expiry.is_pending() {
                         return Ok(Poll::Pending);
                     }
                     *timer = None;
@@ -258,6 +339,7 @@ impl FrameSender {
                     self.chunk_remaining = next.remaining as usize;
                     if self.chunk_remaining == 0 {
                         *timer = None;
+                        started_with_budget = None;
                     }
                 }
             }
