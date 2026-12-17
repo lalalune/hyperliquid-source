@@ -433,6 +433,9 @@ from the ELF bytes. No network, keys or chain actions were used.
   `tools/x86_115.py` does not decode it. The tested values up to `1e77` do
   not reach the loop. For larger values `quantity_text` relies on the
   inference that the target formats with the same `core` algorithm.
+  Update: [RE-010-node115-quantity-text-bignum](../RE-010-node115-quantity-text-bignum/README.md)
+  decodes the loop's three register forms locally. The loop first runs at
+  2^259 + 1 ulp, and its 315 texts up to `f64::MAX` equal `quantity_text`.
 - Unknown:
   - which handlers produce filled and resting items;
   - which MessagePack mode and which transport the exchange API uses;
