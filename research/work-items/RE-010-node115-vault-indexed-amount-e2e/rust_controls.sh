@@ -55,7 +55,7 @@ run fail conversion_start_zero 'total: self.start,' 'total: 0,'
 run fail modulus_1000 'let index = (key % 10_000) as usize;' 'let index = (key % 1_000) as usize;'
 run fail parameter_word_3 '})?[4];' '})?[3];'
 run fail tag_low_bit 'let (total, reserve, offset) = if row[0] as u32 == 1 {' 'let (total, reserve, offset) = if row[0] & 1 == 1 {'
-run fail divisor_low_16 '.checked_div(row[0] >> 32)' '.checked_div((row[0] >> 32) & 0xffff)'
+run fail divisor_low_16 'let divisor = row[0] >> 32;' 'let divisor = (row[0] >> 32) & 0xffff;'
 run fail reserve_unclamped '(adjusted, adjusted.max(0) as u64, offset)' '(adjusted, adjusted as u64, offset)'
 run fail adjusted_reports_unsigned 'report(BaseOverflow::Signed);
                 sums.adjusted_start.saturating_add(offset)' 'report(BaseOverflow::Unsigned);
