@@ -49,9 +49,9 @@ class ActionSerializers(unittest.TestCase):
 
     def test_same_code_with_other_keys_is_not_matched(self):
         # These four functions equal the source of `Cancel {a, o}` outside relocations but
-        # write other keys, so a comparison that ignores operands would accept them.
+        # write other keys, so a comparison that ignores operands would accept them as `Cancel`.
         cancel = [r for r in self.records if '..types..Cancel$GT$' in r['symbol']]
-        starts = {r['start'] for r in self.records}
+        starts = {r['start'] for r in cancel}
         for start in (0x53af860, 0x518f830, 0x28e6ed0, 0x23ff8e0):
             record = next(dict(r) for r in cancel if r['end'] - r['start'] == 573)
             self.assertNotIn(start, starts)

@@ -9,13 +9,13 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 779,554 | 1,282 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,341 | 88 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,636 | 89 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,155 | 313 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 29,147 | 128 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 32,448 | 137 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 355,569 | 1,140 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 687,678 | 1,450 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,018,096 | 2,193 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 196,132 | 217 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 63,438 | 297 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 127,225 | 458 |
@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 79,025 | 315 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 44,688 | 164 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 53,426 | 150 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 54,660 | 151 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 292,881 | 459 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 191,596 | 369 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,700,751/83,719,936 bytes (40.25415%). Raw-equal positions: 33,079,080/83,719,936 (39.51159%). Whole ELF reproduced: no.
+Compared .text: 34,035,999/83,719,936 bytes (40.65459%). Raw-equal positions: 33,384,543/83,719,936 (39.87646%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 86,457 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2083,12 +2083,36 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
 | [Multisig payload signer (0x36c3180)](../research/work-items/RE-010-i3912-multisig-payload-match/records.json) | `0x36c3180..0x36c5348` | first-party clean-room rebuild | 8,561/8,648 (98.99%) |
 | [Multisig payload signer (0x3703e90)](../research/work-items/RE-010-i3912-multisig-payload-match/records.json) | `0x3703e90..0x3703ef9` | first-party clean-room rebuild | 102/105 (97.14%) |
+| [Standalone action signer (0x36c2050)](../research/work-items/RE-010-i3912-standalone-signer-match/records.json) | `0x36c2050..0x36c2f99` | first-party clean-room rebuild | 3,821/3,913 (97.65%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f37b0..0x21f38df` | published-crate rebuild | 291/303 (96.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f38e0..0x21f3981` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f4490..0x21f4531` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f45a0..0x21f4640` | published-crate rebuild | 151/160 (94.38%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f46a0..0x21f46f7` | published-crate rebuild | 81/87 (93.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f4980..0x21f4a21` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f4a30..0x21f4ad1` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f4d60..0x21f4e16` | published-crate rebuild | 173/182 (95.05%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f4e20..0x21f4ee7` | published-crate rebuild | 190/199 (95.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f55a0..0x21f56bd` | published-crate rebuild | 273/285 (95.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f5750..0x21f587f` | published-crate rebuild | 291/303 (96.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f5a40..0x21f5af6` | published-crate rebuild | 173/182 (95.05%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f6010..0x21f6146` | published-crate rebuild | 298/310 (96.13%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f6940..0x21f6997` | published-crate rebuild | 81/87 (93.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x21f6b00..0x21f6ba4` | published-crate rebuild | 155/164 (94.51%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x22252f0..0x2225906` | published-crate rebuild | 1,489/1,558 (95.57%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2239bb0..0x223a06f` | published-crate rebuild | 1,156/1,215 (95.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x223eff0..0x223f4f0` | published-crate rebuild | 1,213/1,280 (94.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2260dd0..0x22613e5` | published-crate rebuild | 1,479/1,557 (94.99%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x226acc0..0x226ad8d` | published-crate rebuild | 196/205 (95.61%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x226d020..0x226d0ac` | published-crate rebuild | 133/140 (95.00%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x226e3e0..0x226e4bb` | published-crate rebuild | 204/219 (93.15%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x226f1e0..0x226f26c` | published-crate rebuild | 133/140 (95.00%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2272430..0x22724bd` | published-crate rebuild | 134/141 (95.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2275170..0x22751fd` | published-crate rebuild | 134/141 (95.04%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2277b70..0x2277c4b` | published-crate rebuild | 204/219 (93.15%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2278a40..0x2278ad9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2279320..0x22793b9` | published-crate rebuild | 144/153 (94.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x22799a0..0x2279a7e` | published-crate rebuild | 210/222 (94.59%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2279d30..0x2279dc9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227a0c0..0x227a159` | published-crate rebuild | 145/153 (94.77%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227a5e0..0x227a679` | published-crate rebuild | 144/153 (94.12%) |
@@ -2096,11 +2120,36 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227b7a0..0x227b839` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227bc40..0x227bcd9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227bec0..0x227bf59` | published-crate rebuild | 145/153 (94.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227bff0..0x227c0f5` | published-crate rebuild | 249/261 (95.40%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227c250..0x227c2e9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227c2f0..0x227c389` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227c790..0x227c829` | published-crate rebuild | 144/153 (94.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227ebd0..0x227eddd` | published-crate rebuild | 496/525 (94.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227f360..0x227f505` | published-crate rebuild | 399/421 (94.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227fa20..0x227fb22` | published-crate rebuild | 238/258 (92.25%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227fb30..0x227fca4` | published-crate rebuild | 346/372 (93.01%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x227ffd0..0x22800b0` | published-crate rebuild | 204/224 (91.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2281920..0x2281b12` | published-crate rebuild | 469/498 (94.18%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2281db0..0x2281f43` | published-crate rebuild | 377/403 (93.55%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2282cd0..0x2282de8` | published-crate rebuild | 260/280 (92.86%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2283180..0x2283282` | published-crate rebuild | 238/258 (92.25%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2283390..0x2283470` | published-crate rebuild | 204/224 (91.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2283580..0x22836c8` | published-crate rebuild | 302/328 (92.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2284420..0x228460b` | published-crate rebuild | 462/491 (94.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x22847f0..0x22848ce` | published-crate rebuild | 202/222 (90.99%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x22848d0..0x22849ae` | published-crate rebuild | 202/222 (90.99%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2288960..0x2288b83` | published-crate rebuild | 514/547 (93.97%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x228d770..0x228d9f5` | published-crate rebuild | 610/645 (94.57%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x22901d0..0x229037f` | published-crate rebuild | 406/431 (94.20%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2294cc0..0x2294dfa` | published-crate rebuild | 301/314 (95.86%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2295ee0..0x229601e` | published-crate rebuild | 301/318 (94.65%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2296410..0x229654e` | published-crate rebuild | 301/318 (94.65%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2297240..0x22973a5` | published-crate rebuild | 341/357 (95.52%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2298730..0x229886a` | published-crate rebuild | 301/314 (95.86%) |
 | [Serialize for ValidatorSignature](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x23bd710..0x23bd7dc` | first-party clean-room rebuild | 184/204 (90.20%) |
 | [Serialize for ValidatorSet](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x23cb720..0x23cb860` | first-party clean-room rebuild | 293/320 (91.56%) |
+| [Serialize for RateCurve](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x23cc770..0x23cca37` | first-party clean-room rebuild | 664/711 (93.39%) |
+| [Serialize for RateCurve](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x23cca40..0x23ccbbe` | first-party clean-room rebuild | 336/382 (87.96%) |
 | [Serialize for CDepositAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2406120..0x24064e4` | first-party clean-room rebuild | 903/964 (93.67%) |
 | [Serialize for CWithdrawAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x24064f0..0x2406691` | first-party clean-room rebuild | 356/417 (85.37%) |
 | [Serialize for CWithdrawAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x24066a0..0x24067f8` | first-party clean-room rebuild | 297/344 (86.34%) |
@@ -2176,15 +2225,41 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x24585c0..0x24586b3` | published-crate rebuild | 228/243 (93.83%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2458850..0x24588da` | published-crate rebuild | 128/138 (92.75%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x24599a0..0x2459a8e` | published-crate rebuild | 227/238 (95.38%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2459a90..0x2459b98` | published-crate rebuild | 248/264 (93.94%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2459e60..0x245a587` | published-crate rebuild | 1,662/1,831 (90.77%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x245adf0..0x245b4a4` | published-crate rebuild | 1,551/1,716 (90.38%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2507200..0x25072f1` | published-crate rebuild | 206/241 (85.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2508210..0x2508622` | published-crate rebuild | 944/1,042 (90.60%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2508630..0x2508757` | published-crate rebuild | 256/295 (86.78%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x250ade0..0x250b1d2` | published-crate rebuild | 910/1,010 (90.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x250faa0..0x250fb40` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x250fce0..0x250fe63` | published-crate rebuild | 345/387 (89.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2510040..0x2510281` | published-crate rebuild | 520/577 (90.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2510490..0x251062a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2510e10..0x2510fd6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2511310..0x251151c` | published-crate rebuild | 467/524 (89.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2511520..0x2511627` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25119a0..0x2511b3c` | published-crate rebuild | 378/412 (91.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2511e30..0x2511fca` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25124b0..0x25125c8` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2512c00..0x2512dc6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25137c0..0x251395a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2513960..0x2513afa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2513d20..0x2513eba` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2513ec0..0x2514086` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25142a0..0x2514466` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2514470..0x25145f0` | published-crate rebuild | 350/384 (91.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25146a0..0x251480a` | published-crate rebuild | 324/362 (89.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2514810..0x25149d6` | published-crate rebuild | 412/454 (90.75%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2528df0..0x2529128` | published-crate rebuild | 769/824 (93.33%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x252fa20..0x252fd58` | published-crate rebuild | 769/824 (93.33%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2539370..0x253948d` | published-crate rebuild | 267/285 (93.68%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2558760..0x255887d` | published-crate rebuild | 267/285 (93.68%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x256e7c0..0x256eb08` | published-crate rebuild | 785/840 (93.45%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x258d730..0x258da68` | published-crate rebuild | 769/824 (93.33%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x258f0a0..0x258f166` | published-crate rebuild | 176/198 (88.89%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25901f0..0x2590323` | published-crate rebuild | 277/307 (90.23%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2590da0..0x2590e89` | published-crate rebuild | 206/233 (88.41%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25915a0..0x2591804` | published-crate rebuild | 566/612 (92.48%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2591d90..0x2591f6f` | published-crate rebuild | 445/479 (92.90%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2592c10..0x2592d43` | published-crate rebuild | 277/307 (90.23%) |
@@ -2194,24 +2269,192 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25960e0..0x2596344` | published-crate rebuild | 566/612 (92.48%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2596410..0x25964ca` | published-crate rebuild | 164/186 (88.17%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25979f0..0x2597bee` | published-crate rebuild | 472/510 (92.55%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2598140..0x2598224` | published-crate rebuild | 201/228 (88.16%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25988d0..0x25989b4` | published-crate rebuild | 202/228 (88.60%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2599420..0x25995ce` | published-crate rebuild | 396/430 (92.09%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x259aab0..0x259ac33` | published-crate rebuild | 353/387 (91.21%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x259c910..0x259ca0d` | published-crate rebuild | 231/253 (91.30%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x259f1a0..0x259f404` | published-crate rebuild | 567/612 (92.65%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25a4570..0x25a4770` | published-crate rebuild | 474/512 (92.58%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25b38a0..0x25b3989` | published-crate rebuild | 207/233 (88.84%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25b3f10..0x25b4093` | published-crate rebuild | 354/387 (91.47%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25b4f30..0x25b50b3` | published-crate rebuild | 354/387 (91.47%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25bfee0..0x25c0076` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c0080..0x25c01fb` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c0360..0x25c059f` | published-crate rebuild | 518/575 (90.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c05a0..0x25c06a7` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c06b0..0x25c0841` | published-crate rebuild | 364/401 (90.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c0850..0x25c0a16` | published-crate rebuild | 413/454 (90.97%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c0c20..0x25c0cc0` | published-crate rebuild | 146/160 (91.25%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c0cc0..0x25c0e86` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c10e0..0x25c127a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c1280..0x25c143a` | published-crate rebuild | 405/442 (91.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c1440..0x25c15da` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c17f0..0x25c19b6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c1f40..0x25c214d` | published-crate rebuild | 468/525 (89.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c2320..0x25c2438` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c2440..0x25c25da` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c2a70..0x25c2beb` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c2bf0..0x25c2c87` | published-crate rebuild | 136/151 (90.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c2fc0..0x25c313b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c3250..0x25c3330` | published-crate rebuild | 206/224 (91.96%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c3420..0x25c35b6` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c35c0..0x25c3674` | published-crate rebuild | 157/180 (87.22%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c3770..0x25c3906` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c3e70..0x25c3f35` | published-crate rebuild | 174/197 (88.32%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c3f40..0x25c4005` | published-crate rebuild | 179/197 (90.86%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c4010..0x25c41a6` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c41b0..0x25c432b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c46e0..0x25c4918` | published-crate rebuild | 508/568 (89.44%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c4920..0x25c4a97` | published-crate rebuild | 332/375 (88.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c4bb0..0x25c4d27` | published-crate rebuild | 332/375 (88.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c4d30..0x25c4e48` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c4f40..0x25c517f` | published-crate rebuild | 518/575 (90.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c5290..0x25c53fa` | published-crate rebuild | 324/362 (89.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c55a0..0x25c5720` | published-crate rebuild | 350/384 (91.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c5720..0x25c582c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c5830..0x25c59f6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c5a00..0x25c5c0c` | published-crate rebuild | 467/524 (89.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c5c10..0x25c5dd6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c62e0..0x25c6380` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6380..0x25c6503` | published-crate rebuild | 345/387 (89.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6510..0x25c66ac` | published-crate rebuild | 378/412 (91.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c66b0..0x25c686a` | published-crate rebuild | 405/442 (91.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6870..0x25c6959` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6960..0x25c6ba1` | published-crate rebuild | 520/577 (90.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6bb0..0x25c6d76` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6d80..0x25c6e38` | published-crate rebuild | 169/184 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c6e40..0x25c6f4c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7120..0x25c72e6` | published-crate rebuild | 413/454 (90.97%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7540..0x25c7629` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7740..0x25c784c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7850..0x25c7a16` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7c10..0x25c7daa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7db0..0x25c7e99` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7ea0..0x25c7f40` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c7f40..0x25c804c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8050..0x25c8139` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8490..0x25c8597` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c85a0..0x25c8766` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8880..0x25c8969` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8970..0x25c8b36` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8b40..0x25c8bf8` | published-crate rebuild | 169/184 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8c00..0x25c8dc6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8dd0..0x25c8eb9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c8ec0..0x25c9086` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c9220..0x25c93e6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c93f0..0x25c9508` | published-crate rebuild | 257/280 (91.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c9760..0x25c98fa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c9900..0x25c9a9a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c9bc0..0x25c9ca6` | published-crate rebuild | 207/230 (90.00%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25c9cb0..0x25c9dbc` | published-crate rebuild | 251/268 (93.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25ca050..0x25ca1e1` | published-crate rebuild | 364/401 (90.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25ca1f0..0x25ca38a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25ca550..0x25ca6ea` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25ca6f0..0x25ca88a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25caa50..0x25cabea` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cabf0..0x25cadb6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cadc0..0x25caf5a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cb080..0x25cb21a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cb220..0x25cb3ba` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cb3c0..0x25cb4a9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cb4b0..0x25cb64a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cb650..0x25cb742` | published-crate rebuild | 219/242 (90.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cb920..0x25cbae6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cbc20..0x25cbd09` | published-crate rebuild | 216/233 (92.70%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cbd10..0x25cbeca` | published-crate rebuild | 405/442 (91.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cbed0..0x25cbfdc` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cbfe0..0x25cc1ed` | published-crate rebuild | 468/525 (89.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cc400..0x25cc4ce` | published-crate rebuild | 183/206 (88.83%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cc4d0..0x25cc696` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cc6a0..0x25cc789` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cc790..0x25cc89c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cc8a0..0x25cc9ac` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25ccb50..0x25cccea` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cccf0..0x25ccdfc` | published-crate rebuild | 251/268 (93.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cce00..0x25ccf91` | published-crate rebuild | 364/401 (90.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cd090..0x25cd22a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cd340..0x25cd4b7` | published-crate rebuild | 332/375 (88.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cd4c0..0x25cd637` | published-crate rebuild | 333/375 (88.80%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x25cd640..0x25cd878` | published-crate rebuild | 508/568 (89.44%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2611050..0x26111a7` | published-crate rebuild | 315/343 (91.84%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2612810..0x2612969` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2613840..0x2613999` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2613cb0..0x2613e09` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x26141e0..0x2614339` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2614990..0x2614ae9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x26181a0..0x26182f9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2618300..0x2618459` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2618a90..0x2618be9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2618e10..0x2618f69` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2618f70..0x26190c9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2619550..0x26196a9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2619ac0..0x2619c19` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2619c20..0x2619d79` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2619d80..0x2619ed9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261af40..0x261b099` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261c490..0x261c5e9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261c5f0..0x261c749` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261cd80..0x261ced9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261d960..0x261dab9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261dac0..0x261dc19` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261de40..0x261df99` | published-crate rebuild | 318/345 (92.17%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261e380..0x261e4d9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261ed90..0x261eee9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261f400..0x261f559` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x261fef0..0x2620049` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2620270..0x26203c9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2620a50..0x2620ba9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2621330..0x2621489` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2622710..0x2622869` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2623840..0x2623999` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2624890..0x26249e9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2624d60..0x2624eb9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2625210..0x2625369` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2625bf0..0x2625d49` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2625d50..0x2625ea9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2626590..0x26266e9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2626930..0x2626a89` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2626a90..0x2626be9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x26290a0..0x26291f9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2629200..0x2629359` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2629cd0..0x2629e29` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x262a120..0x262a279` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x262a530..0x262a689` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x262c280..0x262c504` | published-crate rebuild | 584/644 (90.68%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x262ca60..0x262cc0e` | published-crate rebuild | 396/430 (92.09%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2631490..0x26315da` | first-party clean-room rebuild | 294/330 (89.09%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x26315e0..0x263172a` | first-party clean-room rebuild | 294/330 (89.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x26acc00..0x26acce0` | published-crate rebuild | 196/224 (87.50%) |
 | [Serialize for NetChildVaultPositionsAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2769280..0x2769395` | first-party clean-room rebuild | 245/277 (88.45%) |
 | [Serialize for ValidatorL1UpdateReferenceOracleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2769700..0x276982a` | first-party clean-room rebuild | 254/298 (85.23%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2831e60..0x2832134` | published-crate rebuild | 680/724 (93.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2835ce0..0x28360e3` | published-crate rebuild | 963/1,027 (93.77%) |
+| [Serialize for RawMarginTable](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2898190..0x28983a0` | first-party clean-room rebuild | 496/528 (93.94%) |
+| [Serialize for RawMarginTable](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2898ab0..0x2898be5` | first-party clean-room rebuild | 273/309 (88.35%) |
+| [Serialize for VaultChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28bcb00..0x28bcda1` | first-party clean-room rebuild | 567/673 (84.25%) |
 | [Serialize for TwapOrderAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28bcdb0..0x28bd05f` | first-party clean-room rebuild | 616/687 (89.67%) |
 | [Serialize for TwapOrderAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28bd060..0x28bd194` | first-party clean-room rebuild | 277/308 (89.94%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28bdc20..0x28be0e3` | first-party clean-room rebuild | 1,045/1,219 (85.73%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28be0f0..0x28be563` | first-party clean-room rebuild | 965/1,139 (84.72%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28be570..0x28bea78` | first-party clean-room rebuild | 1,136/1,288 (88.20%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28bea80..0x28befc2` | first-party clean-room rebuild | 1,167/1,346 (86.70%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28befd0..0x28bf443` | first-party clean-room rebuild | 969/1,139 (85.07%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28bfa80..0x28bff88` | first-party clean-room rebuild | 1,135/1,288 (88.12%) |
 | [Serialize for SystemBoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28cce10..0x28cd0a5` | first-party clean-room rebuild | 573/661 (86.69%) |
 | [Serialize for SystemBoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28cd410..0x28cd668` | first-party clean-room rebuild | 512/600 (85.33%) |
 | [Serialize for SystemBoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28cd670..0x28cd797` | first-party clean-room rebuild | 251/295 (85.08%) |
+| [Serialize for Mode](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28dc0f0..0x28dc21a` | first-party clean-room rebuild | 262/298 (87.92%) |
+| [Serialize for Mode](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28dc220..0x28dc563` | first-party clean-room rebuild | 793/835 (94.97%) |
+| [Serialize for GasAuctionParams](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28ded10..0x28dee5e` | first-party clean-room rebuild | 283/334 (84.73%) |
+| [Serialize for TokenChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28dfc50..0x28dfe91` | first-party clean-room rebuild | 486/577 (84.23%) |
+| [Serialize for UnvalidatedReferenceOracleConfigChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e0f70..0x28e1142` | first-party clean-room rebuild | 383/466 (82.19%) |
+| [Serialize for UnvalidatedReferenceOracleConfigChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e1150..0x28e1373` | first-party clean-room rebuild | 464/547 (84.83%) |
+| [Serialize for SetBole](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e2d70..0x28e3f46` | first-party clean-room rebuild | 4,082/4,566 (89.40%) |
+| [Serialize for SetBole](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e3f50..0x28e4b84` | first-party clean-room rebuild | 2,649/3,124 (84.80%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e5cb0..0x28e5e2b` | first-party clean-room rebuild | 327/379 (86.28%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e6470..0x28e65d9` | first-party clean-room rebuild | 306/361 (84.76%) |
+| [Serialize for Window](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28e6ed0..0x28e710d` | first-party clean-room rebuild | 517/573 (90.23%) |
 | [Serialize for CreateVaultAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28fb360..0x28fb4eb` | first-party clean-room rebuild | 335/395 (84.81%) |
 | [Serialize for CreateVaultAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28fba30..0x28fbb8f` | first-party clean-room rebuild | 296/351 (84.33%) |
 | [Serialize for VaultModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28fe1c0..0x28fe2e9` | first-party clean-room rebuild | 253/297 (85.19%) |
@@ -2222,6 +2465,8 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for VoteL1HashAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28ff0c0..0x28ff2c5` | first-party clean-room rebuild | 462/517 (89.36%) |
 | [Serialize for VoteL1HashAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x28ff610..0x28ff73a` | first-party clean-room rebuild | 254/298 (85.23%) |
 | [Serialize for OutcomeDeployAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2900650..0x2900765` | first-party clean-room rebuild | 245/277 (88.45%) |
+| [Serialize for OutcomeDeployAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2900770..0x2900900` | first-party clean-room rebuild | 362/400 (90.50%) |
+| [Serialize for OutcomeDeployAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2900b50..0x2900d8f` | first-party clean-room rebuild | 501/575 (87.13%) |
 | [Serialize for VaultTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x290a170..0x290a297` | first-party clean-room rebuild | 251/295 (85.08%) |
 | [Serialize for VaultTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x290a2a0..0x290a519` | first-party clean-room rebuild | 545/633 (86.10%) |
 | [Serialize for VaultTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x290a520..0x290a7ca` | first-party clean-room rebuild | 618/682 (90.62%) |
@@ -2245,6 +2490,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for RegisterReferrerAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x290d270..0x290d35c` | first-party clean-room rebuild | 212/236 (89.83%) |
 | [Serialize for SetReferrerAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x290d360..0x290d479` | first-party clean-room rebuild | 253/281 (90.04%) |
 | [Serialize for RegisterReferrerAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x290d480..0x290d676` | first-party clean-room rebuild | 458/502 (91.24%) |
+| [Serialize for DeployerChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2910df0..0x2911723` | first-party clean-room rebuild | 2,167/2,355 (92.02%) |
 | [Serialize for CreateSubAccountAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2914170..0x2914289` | first-party clean-room rebuild | 253/281 (90.04%) |
 | [Serialize for CreateSubAccountAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2914290..0x291437c` | first-party clean-room rebuild | 212/236 (89.83%) |
 | [Serialize for CreateSubAccountAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2914500..0x29146f6` | first-party clean-room rebuild | 459/502 (91.43%) |
@@ -2283,20 +2529,34 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for DeployerSendToEvmForFrozenUserAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291c5b0..0x291c828` | first-party clean-room rebuild | 556/632 (87.97%) |
 | [Serialize for DeployerSendToEvmForFrozenUserAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291c830..0x291c942` | first-party clean-room rebuild | 242/274 (88.32%) |
 | [Serialize for BoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291cc00..0x291ce58` | first-party clean-room rebuild | 512/600 (85.33%) |
+| [Serialize for BoleAmount](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291ce60..0x291d160` | first-party clean-room rebuild | 724/768 (94.27%) |
 | [Serialize for BoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291d610..0x291d8a0` | first-party clean-room rebuild | 568/656 (86.59%) |
+| [Serialize for BoleAmount](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291d8a0..0x291dafa` | first-party clean-room rebuild | 522/602 (86.71%) |
 | [Serialize for BoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291db00..0x291dc27` | first-party clean-room rebuild | 251/295 (85.08%) |
 | [Serialize for ModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291df40..0x291e1d4` | first-party clean-room rebuild | 576/660 (87.27%) |
 | [Serialize for ModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x291e1e0..0x291e33a` | first-party clean-room rebuild | 306/346 (88.44%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2920830..0x2920999` | first-party clean-room rebuild | 307/361 (85.04%) |
 | [Serialize for TwapDetails](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x292b5e0..0x292b6fc` | first-party clean-room rebuild | 256/284 (90.14%) |
 | [Serialize for TwapDetails](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x292b700..0x292b9f2` | first-party clean-room rebuild | 708/754 (93.90%) |
 | [Serialize for TwapDetails](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x292ba00..0x292bc3d` | first-party clean-room rebuild | 517/573 (90.23%) |
 | [Serialize for TwapTrigger](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x292beb0..0x292bfcc` | first-party clean-room rebuild | 256/284 (90.14%) |
 | [Serialize for TwapTrigger](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x292bfd0..0x292c20d` | first-party clean-room rebuild | 517/573 (90.23%) |
 | [Serialize for TwapTrigger](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x292c210..0x292c3bb` | first-party clean-room rebuild | 387/427 (90.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2930460..0x293052c` | published-crate rebuild | 176/204 (86.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2930530..0x2930610` | published-crate rebuild | 196/224 (87.50%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293d1a0..0x293d2ec` | published-crate rebuild | 316/332 (95.18%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293d650..0x293d7b2` | published-crate rebuild | 330/354 (93.22%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293dce0..0x293de14` | published-crate rebuild | 292/308 (94.81%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293de20..0x293df55` | published-crate rebuild | 293/309 (94.82%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293e4c0..0x293e5f5` | published-crate rebuild | 289/309 (93.53%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293ee70..0x293efb0` | published-crate rebuild | 300/320 (93.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x293f510..0x293f618` | published-crate rebuild | 248/264 (93.94%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2940370..0x29404c0` | published-crate rebuild | 320/336 (95.24%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29404c0..0x2940601` | published-crate rebuild | 301/321 (93.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2942b90..0x2942e14` | published-crate rebuild | 584/644 (90.68%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2945550..0x2945630` | published-crate rebuild | 188/224 (83.93%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2945630..0x29456f4` | published-crate rebuild | 156/196 (79.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2945ab0..0x2945b90` | published-crate rebuild | 188/224 (83.93%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29aa530..0x29aa726` | first-party clean-room rebuild | 458/502 (91.24%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29aa8d0..0x29aa9e4` | first-party clean-room rebuild | 248/276 (89.86%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29aa9f0..0x29aaadc` | first-party clean-room rebuild | 212/236 (89.83%) |
@@ -2313,8 +2573,11 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for VoteEthFinalizedValidatorSetUpdateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29ad8f0..0x29ad9dc` | first-party clean-room rebuild | 212/236 (89.83%) |
 | [Serialize for VoteEthFinalizedValidatorSetUpdateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29ad9e0..0x29adb24` | first-party clean-room rebuild | 296/324 (91.36%) |
 | [Serialize for VoteEthFinalizedValidatorSetUpdateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x29adb30..0x29add7a` | first-party clean-room rebuild | 522/586 (89.08%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2aa8bc0..0x2aa8ca0` | published-crate rebuild | 196/224 (87.50%) |
 | [Serialize for ValidatorL1StatusAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bc8f10..0x2bc8ffc` | first-party clean-room rebuild | 212/236 (89.83%) |
 | [Serialize for ValidatorL1StatusAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2bc9000..0x2bc91f6` | first-party clean-room rebuild | 458/502 (91.24%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2c91d10..0x2c91df0` | published-crate rebuild | 196/224 (87.50%) |
+| [Serialize for SetSubDeployerInput](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d1ba10..0x2d1bd1c` | first-party clean-room rebuild | 688/780 (88.21%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d3b9b0..0x2d3bbd3` | first-party clean-room rebuild | 507/547 (92.69%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d3bbe0..0x2d3bd03` | first-party clean-room rebuild | 259/291 (89.00%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d3bd10..0x2d3bfb9` | first-party clean-room rebuild | 609/681 (89.43%) |
@@ -2334,6 +2597,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for StakingLinkDisableTradingUserAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d40710..0x2d40975` | first-party clean-room rebuild | 525/613 (85.64%) |
 | [Serialize for StakingLinkDisableTradingUserAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d40980..0x2d40ad8` | first-party clean-room rebuild | 293/344 (85.17%) |
 | [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d42650..0x2d42913` | first-party clean-room rebuild | 635/707 (89.82%) |
+| [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d42920..0x2d42b2a` | first-party clean-room rebuild | 490/522 (93.87%) |
 | [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d42e70..0x2d42f9f` | first-party clean-room rebuild | 267/303 (88.12%) |
 | [Serialize for MultiSigAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d44ef0..0x2d45190` | first-party clean-room rebuild | 579/672 (86.16%) |
 | [Serialize for MultiSigAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2d45190..0x2d452ba` | first-party clean-room rebuild | 254/298 (85.23%) |
@@ -2348,13 +2612,17 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2ec5830..0x2ec59d4` | published-crate rebuild | 391/420 (93.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2ec83c0..0x2ec85c0` | published-crate rebuild | 480/512 (93.75%) |
 | [Serialize for ValidatorSignature](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3663e90..0x3663f5c` | first-party clean-room rebuild | 184/204 (90.20%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3675760..0x3675b84` | published-crate rebuild | 998/1,060 (94.15%) |
 | [Serialize for ValidatorSet](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36766f0..0x3676830` | first-party clean-room rebuild | 294/320 (91.88%) |
 | [Serialize for StartFeeTrialAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36ab000..0x36ab12d` | first-party clean-room rebuild | 258/301 (85.71%) |
 | [Serialize for ValidatorL1StreamAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36ab910..0x36abb06` | first-party clean-room rebuild | 462/502 (92.03%) |
 | [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36acca0..0x36acf63` | first-party clean-room rebuild | 642/707 (90.81%) |
+| [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36acf70..0x36ad17a` | first-party clean-room rebuild | 497/522 (95.21%) |
 | [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36ad180..0x36ad2af` | first-party clean-room rebuild | 273/303 (90.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x36d6120..0x36d6200` | published-crate rebuild | 199/224 (88.84%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x37bb860..0x37bbf14` | published-crate rebuild | 1,579/1,716 (92.02%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x37bcec0..0x37bd5e7` | published-crate rebuild | 1,691/1,831 (92.35%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3b60d10..0x3b60df0` | published-crate rebuild | 198/224 (88.39%) |
 | [Serialize for TwapOrderAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3c20c70..0x3c20f1f` | first-party clean-room rebuild | 623/687 (90.68%) |
 | [Serialize for ValidatorL1StatusAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3c21990..0x3c21b86` | first-party clean-room rebuild | 463/502 (92.23%) |
 | [Serialize for UpdateUserLeverageAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3c21f80..0x3c2220e` | first-party clean-room rebuild | 606/654 (92.66%) |
@@ -2381,29 +2649,73 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3d31580..0x3d316e2` | published-crate rebuild | 334/354 (94.35%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3d34930..0x3d34a2e` | published-crate rebuild | 242/254 (95.28%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3ee77f0..0x3ee793a` | first-party clean-room rebuild | 299/330 (90.61%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4125d60..0x4125e16` | published-crate rebuild | 174/182 (95.60%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4126150..0x412626d` | published-crate rebuild | 273/285 (95.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4126270..0x4126337` | published-crate rebuild | 189/199 (94.97%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41263c0..0x4126464` | published-crate rebuild | 155/164 (94.51%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4126580..0x41266af` | published-crate rebuild | 291/303 (96.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4126b30..0x4126c66` | published-crate rebuild | 297/310 (95.81%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4126d20..0x4126dc1` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41274a0..0x41274f7` | published-crate rebuild | 81/87 (93.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4127500..0x41275a1` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4127c60..0x4127d8f` | published-crate rebuild | 291/303 (96.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4127d90..0x4127de7` | published-crate rebuild | 81/87 (93.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4127e80..0x4127f21` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4128710..0x41287b0` | published-crate rebuild | 150/160 (93.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4128af0..0x4128b91` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4128cb0..0x4128d66` | published-crate rebuild | 173/182 (95.05%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x414c280..0x414c73f` | published-crate rebuild | 1,155/1,215 (95.06%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4170040..0x4170655` | published-crate rebuild | 1,471/1,557 (94.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4189d00..0x418a200` | published-crate rebuild | 1,204/1,280 (94.06%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4190970..0x4190f86` | published-crate rebuild | 1,488/1,558 (95.51%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x419a130..0x419a1fd` | published-crate rebuild | 195/205 (95.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x419f260..0x419f33b` | published-crate rebuild | 204/219 (93.15%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a0bd0..0x41a0cab` | published-crate rebuild | 204/219 (93.15%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a7c20..0x41a7cb9` | published-crate rebuild | 144/153 (94.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a7cc0..0x41a7d9e` | published-crate rebuild | 209/222 (94.14%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a7f00..0x41a7f99` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a8470..0x41a8509` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a8670..0x41a8709` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a9210..0x41a92a9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41a9d60..0x41a9df9` | published-crate rebuild | 144/153 (94.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41aa3f0..0x41aa4f5` | published-crate rebuild | 248/261 (95.02%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41aaac0..0x41aab59` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41aafc0..0x41ab059` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41ab060..0x41ab0f9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41ab300..0x41ab399` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41ab510..0x41ab5a9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41ab730..0x41ab7c9` | published-crate rebuild | 144/153 (94.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41b1ba0..0x41b1ce8` | published-crate rebuild | 300/328 (91.46%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41b3a40..0x41b3b42` | published-crate rebuild | 238/258 (92.25%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41b3dd0..0x41b3f75` | published-crate rebuild | 398/421 (94.54%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41b6e80..0x41b6f98` | published-crate rebuild | 262/280 (93.57%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41b82c0..0x41b83c2` | published-crate rebuild | 240/258 (93.02%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41ba8c0..0x41bab45` | published-crate rebuild | 607/645 (94.11%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41c4290..0x41c44b3` | published-crate rebuild | 512/547 (93.60%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41c44c0..0x41c466f` | published-crate rebuild | 404/431 (93.74%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41cea80..0x41cebba` | published-crate rebuild | 298/314 (94.90%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41cebc0..0x41cecfe` | published-crate rebuild | 299/318 (94.03%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41cf580..0x41cf6ba` | published-crate rebuild | 298/314 (94.90%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41d0e50..0x41d0f8e` | published-crate rebuild | 299/318 (94.03%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x41d1fa0..0x41d2105` | published-crate rebuild | 338/357 (94.68%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x421b4a0..0x421b749` | first-party clean-room rebuild | 617/681 (90.60%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x421b750..0x421b973` | first-party clean-room rebuild | 513/547 (93.78%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x421b980..0x421bb6f` | first-party clean-room rebuild | 450/495 (90.91%) |
 | [Serialize for AgentSetAbstractionAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x421cb90..0x421cdda` | first-party clean-room rebuild | 528/586 (90.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4309540..0x4309648` | published-crate rebuild | 251/264 (95.08%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x43ce100..0x43ce3d4` | published-crate rebuild | 681/724 (94.06%) |
+| [Serialize for RateCurve](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44943f0..0x449456e` | first-party clean-room rebuild | 326/382 (85.34%) |
+| [Serialize for RateCurve](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4494570..0x4494837` | first-party clean-room rebuild | 659/711 (92.69%) |
+| [Serialize for VaultChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44a8c70..0x44a8f11` | first-party clean-room rebuild | 575/673 (85.44%) |
 | [Serialize for CDepositAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b0670..0x44b0a34` | first-party clean-room rebuild | 897/964 (93.05%) |
 | [Serialize for CDepositAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b0a40..0x44b0c8f` | first-party clean-room rebuild | 507/591 (85.79%) |
 | [Serialize for SendAssetAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b11d0..0x44b151b` | first-party clean-room rebuild | 723/843 (85.77%) |
 | [Serialize for SendAssetAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b1520..0x44b19bb` | first-party clean-room rebuild | 1,076/1,179 (91.26%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b1be0..0x44b20e8` | first-party clean-room rebuild | 1,149/1,288 (89.21%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b20f0..0x44b2563` | first-party clean-room rebuild | 979/1,139 (85.95%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b2570..0x44b2ab2` | first-party clean-room rebuild | 1,174/1,346 (87.22%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b30f0..0x44b35b3` | first-party clean-room rebuild | 1,055/1,219 (86.55%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b35c0..0x44b3ac8` | first-party clean-room rebuild | 1,149/1,288 (89.21%) |
 | [Serialize for GovProposeAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b4620..0x44b48e2` | first-party clean-room rebuild | 603/706 (85.41%) |
 | [Serialize for GovProposeAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b4a70..0x44b4ea2` | first-party clean-room rebuild | 988/1,074 (91.99%) |
 | [Serialize for SetReferrerAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b4eb0..0x44b4fc9` | first-party clean-room rebuild | 253/281 (90.04%) |
@@ -2417,6 +2729,8 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for CUserModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b6c30..0x44b6f8c` | first-party clean-room rebuild | 768/860 (89.30%) |
 | [Serialize for ApproveAgentAction3](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b76e0..0x44b7b6b` | first-party clean-room rebuild | 1,076/1,163 (92.52%) |
 | [Serialize for ApproveAgentAction3](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b7d60..0x44b8049` | first-party clean-room rebuild | 641/745 (86.04%) |
+| [Serialize for OutcomeDeployAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b91b0..0x44b9340` | first-party clean-room rebuild | 363/400 (90.75%) |
+| [Serialize for OutcomeDeployAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44b9340..0x44b957f` | first-party clean-room rebuild | 504/575 (87.65%) |
 | [Serialize for TokenDelegateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44c2fe0..0x44c32bc` | first-party clean-room rebuild | 625/732 (85.38%) |
 | [Serialize for TokenDelegateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44c32c0..0x44c3746` | first-party clean-room rebuild | 1,068/1,158 (92.23%) |
 | [Serialize for VaultTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44c3970..0x44c3c1a` | first-party clean-room rebuild | 619/682 (90.76%) |
@@ -2468,13 +2782,34 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for UsdSendAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44d1010..0x44d1295` | first-party clean-room rebuild | 550/645 (85.27%) |
 | [Serialize for SpotSendAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44d1450..0x44d185c` | first-party clean-room rebuild | 950/1,036 (91.70%) |
 | [Serialize for SpotSendAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44d1860..0x44d1b30` | first-party clean-room rebuild | 617/720 (85.69%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44d40e0..0x44d4249` | first-party clean-room rebuild | 310/361 (85.87%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44e0530..0x44e0610` | published-crate rebuild | 196/224 (87.50%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f67b0..0x44f689e` | published-crate rebuild | 226/238 (94.96%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f68a0..0x44f69d5` | published-crate rebuild | 293/309 (94.82%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f6bf0..0x44f6d30` | published-crate rebuild | 300/320 (93.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f6d30..0x44f6e71` | published-crate rebuild | 301/321 (93.77%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f7c90..0x44f7d0e` | published-crate rebuild | 114/126 (90.48%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f7ef0..0x44f8052` | published-crate rebuild | 330/354 (93.22%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44f9000..0x44f9108` | published-crate rebuild | 248/264 (93.94%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44faac0..0x44fab4a` | published-crate rebuild | 126/138 (91.30%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x44fb870..0x44fb963` | published-crate rebuild | 227/243 (93.42%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45015e0..0x45016a4` | published-crate rebuild | 157/196 (80.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4598b80..0x4598f51` | published-crate rebuild | 911/977 (93.24%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x459eb40..0x459ec67` | published-crate rebuild | 256/295 (86.78%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x459fe30..0x45a0242` | published-crate rebuild | 942/1,042 (90.40%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a2dd0..0x45a2ec1` | published-crate rebuild | 206/241 (85.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a34f0..0x45a38e2` | published-crate rebuild | 910/1,010 (90.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a46b0..0x45a4876` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a4f60..0x45a50fa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a5ba0..0x45a5d3a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a6060..0x45a6226` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a6230..0x45a63ca` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a6bc0..0x45a6ccc` | published-crate rebuild | 249/268 (92.91%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a6f20..0x45a7009` | published-crate rebuild | 214/233 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a7260..0x45a73fa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a7e80..0x45a8046` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a8270..0x45a8310` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45a8310..0x45a84d6` | published-crate rebuild | 412/454 (90.75%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45f6290..0x45f65c8` | published-crate rebuild | 769/824 (93.33%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x45fa980..0x45facb8` | published-crate rebuild | 768/824 (93.20%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4617500..0x4617838` | published-crate rebuild | 768/824 (93.20%) |
@@ -2482,25 +2817,123 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46467c0..0x4646886` | published-crate rebuild | 175/198 (88.38%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4647370..0x46474a3` | published-crate rebuild | 277/307 (90.23%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46474b0..0x46475c1` | published-crate rebuild | 247/273 (90.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4656ba0..0x4656c89` | published-crate rebuild | 206/233 (88.41%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4658b00..0x4658be4` | published-crate rebuild | 201/228 (88.16%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x465a850..0x465a9d3` | published-crate rebuild | 353/387 (91.21%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x465b8c0..0x465ba43` | published-crate rebuild | 353/387 (91.21%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x465c9a0..0x465cab3` | published-crate rebuild | 248/275 (90.18%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4661c60..0x4661d49` | published-crate rebuild | 206/233 (88.41%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4669620..0x4669704` | published-crate rebuild | 201/228 (88.16%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x466ce30..0x466cf2d` | published-crate rebuild | 230/253 (90.91%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4671a20..0x4671b9b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4671ba0..0x4671d36` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4671d40..0x4671de0` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4671de0..0x4671fa6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4671fb0..0x467216a` | published-crate rebuild | 404/442 (91.40%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4672170..0x467230a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4672560..0x467276d` | published-crate rebuild | 468/525 (89.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46728a0..0x4672a3a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4672a40..0x4672c7f` | published-crate rebuild | 518/575 (90.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4672c80..0x4672e1a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4672e20..0x4672f38` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4673690..0x4673797` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4673890..0x4673a56` | published-crate rebuild | 413/454 (90.97%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4673b70..0x4673d01` | published-crate rebuild | 363/401 (90.52%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46740e0..0x46742a6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46745d0..0x467474b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4674d10..0x4674e8b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4675720..0x467589b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4675cb0..0x4675d75` | published-crate rebuild | 178/197 (90.36%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4675e40..0x4676078` | published-crate rebuild | 508/568 (89.44%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4676450..0x46765e1` | published-crate rebuild | 363/401 (90.52%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46765f0..0x46767b6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4676930..0x4676aca` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4676ad0..0x4676be8` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4676f00..0x46770c6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4677b60..0x4677d26` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4678560..0x467876d` | published-crate rebuild | 468/525 (89.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4678940..0x4678a4c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4678d00..0x4678ec6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4678ed0..0x467906a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4679a60..0x4679c9f` | published-crate rebuild | 518/575 (90.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4679ca0..0x4679dac` | published-crate rebuild | 249/268 (92.91%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4679ec0..0x4679fd8` | published-crate rebuild | 257/280 (91.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4679fe0..0x467a17a` | published-crate rebuild | 369/410 (90.00%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467a2c0..0x467a3cc` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467a3d0..0x467a596` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467a5a0..0x467a689` | published-crate rebuild | 214/233 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467a780..0x467a88c` | published-crate rebuild | 249/268 (92.91%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467a890..0x467a99c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467aab0..0x467ac76` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467ac80..0x467ad8c` | published-crate rebuild | 249/268 (92.91%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467ad90..0x467afd1` | published-crate rebuild | 520/577 (90.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467afe0..0x467b0c9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467b0d0..0x467b28a` | published-crate rebuild | 404/442 (91.40%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467b290..0x467b49c` | published-crate rebuild | 467/524 (89.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467b4a0..0x467b589` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467b590..0x467b69c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467b8c0..0x467b9c7` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467bc00..0x467bdc6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467bdd0..0x467bf6a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467bf70..0x467c028` | published-crate rebuild | 169/184 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467c1e0..0x467c37a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467c550..0x467c639` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467c7f0..0x467c8d9` | published-crate rebuild | 214/233 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467cdb0..0x467cf41` | published-crate rebuild | 363/401 (90.52%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467cf50..0x467cff0` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467cff0..0x467d0d9` | published-crate rebuild | 214/233 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467d0e0..0x467d2a6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467d650..0x467d7ea` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467d990..0x467db2a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467db30..0x467dcea` | published-crate rebuild | 404/442 (91.40%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467dcf0..0x467ddd9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467e200..0x467e39a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467e3a0..0x467e492` | published-crate rebuild | 219/242 (90.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467e6c0..0x467e837` | published-crate rebuild | 333/375 (88.80%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467e840..0x467ea78` | published-crate rebuild | 508/568 (89.44%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467ea80..0x467ebf7` | published-crate rebuild | 333/375 (88.80%) |
+| [Serialize for RawMarginTable](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x469d430..0x469d565` | first-party clean-room rebuild | 273/309 (88.35%) |
+| [Serialize for RawMarginTable](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x469d570..0x469d780` | first-party clean-room rebuild | 496/528 (93.94%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46ab490..0x46ab5a4` | first-party clean-room rebuild | 248/276 (89.86%) |
 | [Serialize for TwapCancelAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46abec0..0x46ac018` | first-party clean-room rebuild | 304/344 (88.37%) |
+| [Serialize for Mode](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46ae990..0x46aeaba` | first-party clean-room rebuild | 262/298 (87.92%) |
+| [Serialize for Mode](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46aeac0..0x46aee03` | first-party clean-room rebuild | 791/835 (94.73%) |
+| [Serialize for SetBole](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46b4ac0..0x46b56f4` | first-party clean-room rebuild | 2,650/3,124 (84.83%) |
+| [Serialize for SetBole](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46b5700..0x46b68d6` | first-party clean-room rebuild | 4,086/4,566 (89.49%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46b7cf0..0x46b7e6b` | first-party clean-room rebuild | 327/379 (86.28%) |
+| [Serialize for CancelByCloid](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46c9d50..0x46c9f68` | first-party clean-room rebuild | 504/536 (94.03%) |
 | [Serialize for CancelByCloid](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46c9f70..0x46ca0a1` | first-party clean-room rebuild | 270/305 (88.52%) |
 | [Serialize for EvmUserModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46ca4a0..0x46ca716` | first-party clean-room rebuild | 586/630 (93.02%) |
 | [Serialize for SetDisplayNameAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46cb440..0x46cb559` | first-party clean-room rebuild | 253/281 (90.04%) |
 | [Serialize for SystemSpotSendAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46cbfc0..0x46cc19e` | first-party clean-room rebuild | 422/478 (88.28%) |
 | [Serialize for VoteEthDepositAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46cc8b0..0x46ccab5` | first-party clean-room rebuild | 461/517 (89.17%) |
 | [Serialize for SetReferrerAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46cd3a0..0x46cd4b9` | first-party clean-room rebuild | 253/281 (90.04%) |
+| [Serialize for DeployerChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46cd4c0..0x46cddf3` | first-party clean-room rebuild | 2,167/2,355 (92.02%) |
 | [Serialize for CreateSubAccountAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d3830..0x46d3949` | first-party clean-room rebuild | 253/281 (90.04%) |
 | [Serialize for SubAccountTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d5940..0x46d5bea` | first-party clean-room rebuild | 618/682 (90.62%) |
 | [Serialize for Hip3LiquidatorTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d7bb0..0x46d7dff` | first-party clean-room rebuild | 531/591 (89.85%) |
 | [Serialize for SubAccountSpotTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d8970..0x46d8d0f` | first-party clean-room rebuild | 859/927 (92.66%) |
 | [Serialize for SubAccountSpotTransferAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d8d10..0x46d901a` | first-party clean-room rebuild | 703/778 (90.36%) |
+| [Serialize for BoleAmount](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d95c0..0x46d981a` | first-party clean-room rebuild | 522/602 (86.71%) |
+| [Serialize for BoleAmount](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46d9cd0..0x46d9fd0` | first-party clean-room rebuild | 725/768 (94.40%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46eba50..0x46ebb1c` | published-crate rebuild | 176/204 (86.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46ebb20..0x46ebc00` | published-crate rebuild | 197/224 (87.95%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x471aff0..0x471b124` | published-crate rebuild | 292/308 (94.81%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x471b130..0x471b265` | published-crate rebuild | 289/309 (93.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x471b490..0x471b5e0` | published-crate rebuild | 320/336 (95.24%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x471b5e0..0x471b72c` | published-crate rebuild | 316/332 (95.18%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x471c290..0x471c3e7` | published-crate rebuild | 315/343 (91.84%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4723130..0x4723289` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4725340..0x4725499` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x47254a0..0x47255f9` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4725cb0..0x4725e09` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4726500..0x4726659` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4727c30..0x4727d89` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x472bec0..0x472c019` | published-crate rebuild | 317/345 (91.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x472fef0..0x4730174` | published-crate rebuild | 584/644 (90.68%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4733010..0x47330f0` | published-crate rebuild | 188/224 (83.93%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4734000..0x47340e0` | published-crate rebuild | 188/224 (83.93%) |
+| [Serialize for VaultChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d80bc0..0x4d80e61` | first-party clean-room rebuild | 578/673 (85.88%) |
 | [Serialize for SubAccountModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d81800..0x4d81912` | first-party clean-room rebuild | 246/274 (89.78%) |
 | [Serialize for SubAccountModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d81b80..0x4d81df8` | first-party clean-room rebuild | 564/632 (89.24%) |
 | [Serialize for MultiSigAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d91ca0..0x4d91dca` | first-party clean-room rebuild | 259/298 (86.91%) |
@@ -2509,15 +2942,44 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d93aa0..0x4d93c69` | first-party clean-room rebuild | 412/457 (90.15%) |
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d93c70..0x4d93f84` | first-party clean-room rebuild | 754/788 (95.69%) |
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4d93f90..0x4d94159` | first-party clean-room rebuild | 412/457 (90.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4e0d520..0x4e0d655` | published-crate rebuild | 297/309 (96.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4e0e1c0..0x4e0e2c8` | published-crate rebuild | 251/264 (95.08%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4e0f1f0..0x4e0f331` | published-crate rebuild | 306/321 (95.33%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4e1c360..0x4e1c4aa` | first-party clean-room rebuild | 299/330 (90.61%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4e1c600..0x4e1c74a` | first-party clean-room rebuild | 299/330 (90.61%) |
 | [Serialize for EvmRawTxAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4f08430..0x4f0851c` | first-party clean-room rebuild | 215/236 (91.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fe57a0..0x4fe58c7` | published-crate rebuild | 256/295 (86.78%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fe6680..0x4fe6771` | published-crate rebuild | 206/241 (85.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fe6e00..0x4fe7212` | published-crate rebuild | 944/1,042 (90.60%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fe7640..0x4fe7a32` | published-crate rebuild | 912/1,010 (90.30%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4febe50..0x4febfea` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fec820..0x4fec9e6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fec9f0..0x4fecb8a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fecf80..0x4fed11a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fed410..0x4fed5d6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fed5e0..0x4fed763` | published-crate rebuild | 345/387 (89.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fed770..0x4fed8da` | published-crate rebuild | 324/362 (89.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fedaa0..0x4fedb89` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fedda0..0x4fedea7` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fee510..0x4fee751` | published-crate rebuild | 520/577 (90.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4feed00..0x4feee9a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4feeea0..0x4fef03a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fef190..0x4fef29c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fef2a0..0x4fef466` | published-crate rebuild | 415/454 (91.41%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fef6c0..0x4fef886` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fef890..0x4fefa2a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fefa30..0x4fefc3c` | published-crate rebuild | 467/524 (89.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4ff0220..0x4ff0338` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4ff0630..0x4ff07f6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4ff0800..0x4ff09c6` | published-crate rebuild | 413/454 (90.97%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4ff1b70..0x4ff1c10` | published-crate rebuild | 145/160 (90.62%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x4fff6c0..0x4fff9f8` | published-crate rebuild | 776/824 (94.17%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5004780..0x500489d` | published-crate rebuild | 270/285 (94.74%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x502c850..0x502c96d` | published-crate rebuild | 270/285 (94.74%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x503ae20..0x503b158` | published-crate rebuild | 776/824 (94.17%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50472b0..0x50475e8` | published-crate rebuild | 776/824 (94.17%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x504b470..0x504b7a8` | published-crate rebuild | 776/824 (94.17%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x505a700..0x505aa48` | published-crate rebuild | 793/840 (94.40%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50663c0..0x50664dd` | published-crate rebuild | 270/285 (94.74%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x506bee0..0x506c0f4` | published-crate rebuild | 496/532 (93.23%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x506d010..0x506d143` | published-crate rebuild | 280/307 (91.21%) |
@@ -2530,14 +2992,209 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5075170..0x50753d4` | published-crate rebuild | 573/612 (93.63%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50756d0..0x5075853` | published-crate rebuild | 357/387 (92.25%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x507edc0..0x507efc0` | published-crate rebuild | 478/512 (93.36%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x507f3a0..0x507f484` | published-crate rebuild | 204/228 (89.47%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5082e40..0x50830a4` | published-crate rebuild | 573/612 (93.63%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50858d0..0x5085a74` | published-crate rebuild | 389/420 (92.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5087a60..0x5087b44` | published-crate rebuild | 204/228 (89.47%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x508a4f0..0x508a6cf` | published-crate rebuild | 448/479 (93.53%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x508db50..0x508dcd3` | published-crate rebuild | 357/387 (92.25%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x508fc60..0x508fd93` | published-crate rebuild | 280/307 (91.21%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5097f10..0x5097ff9` | published-crate rebuild | 208/233 (89.27%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50995f0..0x50996ed` | published-crate rebuild | 231/253 (91.30%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x509ec60..0x509ede3` | published-crate rebuild | 358/387 (92.51%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a0420..0x50a0509` | published-crate rebuild | 210/233 (90.13%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a5da0..0x50a5f1b` | published-crate rebuild | 338/379 (89.18%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a5f20..0x50a60b6` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a6610..0x50a67aa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a67b0..0x50a68c8` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a6aa0..0x50a6cdf` | published-crate rebuild | 518/575 (90.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a6ce0..0x50a6e7a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a7170..0x50a730a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a7420..0x50a7527` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a7530..0x50a76f6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a7910..0x50a7aca` | published-crate rebuild | 405/442 (91.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a7d20..0x50a7f2d` | published-crate rebuild | 468/525 (89.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a7f30..0x50a80f6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a8100..0x50a81a0` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a81a0..0x50a8366` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a8490..0x50a8621` | published-crate rebuild | 364/401 (90.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9420..0x50a94e5` | published-crate rebuild | 174/197 (88.32%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a94f0..0x50a966b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9670..0x50a9707` | published-crate rebuild | 136/151 (90.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9710..0x50a988b` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9890..0x50a9a26` | published-crate rebuild | 365/406 (89.90%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9bf0..0x50a9d86` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9e20..0x50a9f00` | published-crate rebuild | 206/224 (91.96%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50a9f00..0x50aa096` | published-crate rebuild | 364/406 (89.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aa370..0x50aa424` | published-crate rebuild | 157/180 (87.22%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aa430..0x50aa5ab` | published-crate rebuild | 337/379 (88.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aa5b0..0x50aa675` | published-crate rebuild | 179/197 (90.86%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aa680..0x50aa8b8` | published-crate rebuild | 512/568 (90.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aa8c0..0x50aaa37` | published-crate rebuild | 333/375 (88.80%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aaa40..0x50aabb7` | published-crate rebuild | 333/375 (88.80%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aacd0..0x50aae6a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ab080..0x50ab169` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ab170..0x50ab30a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ab4b0..0x50ab64a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ab740..0x50ab8da` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ab8e0..0x50ab9f8` | published-crate rebuild | 257/280 (91.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aba00..0x50abbc6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50abbd0..0x50abcdc` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50abce0..0x50abdc9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50abdd0..0x50abf96` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50abfa0..0x50ac1df` | published-crate rebuild | 518/575 (90.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ac1e0..0x50ac371` | published-crate rebuild | 364/401 (90.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ac380..0x50ac51a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ac7d0..0x50ac8dc` | published-crate rebuild | 251/268 (93.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ac8e0..0x50ac9c9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ac9d0..0x50acb6a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50acdc0..0x50acec7` | published-crate rebuild | 233/263 (88.59%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aced0..0x50acf70` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50acf70..0x50ad17c` | published-crate rebuild | 467/524 (89.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ad180..0x50ad2ea` | published-crate rebuild | 324/362 (89.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ad410..0x50ad5d6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50adb50..0x50adcea` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ae220..0x50ae3da` | published-crate rebuild | 405/442 (91.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ae3e0..0x50ae4ec` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ae720..0x50ae8e6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ae8f0..0x50ae9a8` | published-crate rebuild | 169/184 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ae9b0..0x50aeabc` | published-crate rebuild | 251/268 (93.66%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aeac0..0x50aec5a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aec60..0x50aedfa` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aee00..0x50aefc6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aefd0..0x50af16a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50af170..0x50af3b1` | published-crate rebuild | 520/577 (90.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50af590..0x50af69c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50af6a0..0x50af8ad` | published-crate rebuild | 468/525 (89.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50af8b0..0x50afa76` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50afa80..0x50afc11` | published-crate rebuild | 364/401 (90.77%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50afc20..0x50afde6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50afdf0..0x50afefc` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50aff00..0x50affe9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50afff0..0x50b018a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0190..0x50b025e` | published-crate rebuild | 183/206 (88.83%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0260..0x50b0349` | published-crate rebuild | 216/233 (92.70%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0350..0x50b0516` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0520..0x50b0609` | published-crate rebuild | 216/233 (92.70%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0610..0x50b071c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0720..0x50b08a3` | published-crate rebuild | 345/387 (89.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b08b0..0x50b0999` | published-crate rebuild | 216/233 (92.70%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b09a0..0x50b0b66` | published-crate rebuild | 414/454 (91.19%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0b70..0x50b0d36` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b0d40..0x50b0eda` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1010..0x50b1128` | published-crate rebuild | 250/280 (89.29%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1130..0x50b11e8` | published-crate rebuild | 169/184 (91.85%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b11f0..0x50b12d6` | published-crate rebuild | 207/230 (90.00%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1540..0x50b1706` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1960..0x50b1a6c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1a70..0x50b1c0a` | published-crate rebuild | 368/410 (89.76%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1c10..0x50b1cf9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b1f10..0x50b20d6` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b20e0..0x50b21c9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b21d0..0x50b22b9` | published-crate rebuild | 215/233 (92.27%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b2450..0x50b2616` | published-crate rebuild | 412/454 (90.75%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b2bb0..0x50b2ca2` | published-crate rebuild | 219/242 (90.50%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b2cb0..0x50b2dbc` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b2dc0..0x50b2e60` | published-crate rebuild | 145/160 (90.62%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b2e60..0x50b301a` | published-crate rebuild | 405/442 (91.63%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b3020..0x50b312c` | published-crate rebuild | 250/268 (93.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b3130..0x50b3368` | published-crate rebuild | 512/568 (90.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b3480..0x50b35f7` | published-crate rebuild | 334/375 (89.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50b3600..0x50b3777` | published-crate rebuild | 333/375 (88.80%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50bc7c0..0x50bcbe4` | published-crate rebuild | 997/1,060 (94.06%) |
 | [Serialize for OutcomeDeployAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50c16e0..0x50c17f5` | first-party clean-room rebuild | 247/277 (89.17%) |
+| [Serialize for DeployerChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50d0380..0x50d0cb3` | first-party clean-room rebuild | 2,206/2,355 (93.67%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ef840..0x50ef90c` | published-crate rebuild | 178/204 (87.25%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x50ef910..0x50ef9f0` | published-crate rebuild | 198/224 (88.39%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5116e70..0x511705c` | published-crate rebuild | 465/492 (94.51%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51172c0..0x5117417` | published-crate rebuild | 319/343 (93.00%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51188d0..0x5118abe` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5118e00..0x5118fee` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5119580..0x511976e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511a0f0..0x511a2de` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511a2e0..0x511a439` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511a570..0x511a6c9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511a6d0..0x511a829` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511ac00..0x511ad59` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511ad60..0x511aeb9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511b1b0..0x511b39e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511b950..0x511baa9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511bdb0..0x511bf9e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511bfa0..0x511c0f9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511c4d0..0x511c6be` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511caf0..0x511ccde` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511cce0..0x511cece` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511ced0..0x511d0be` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511d430..0x511d61e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511d620..0x511d80e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511d810..0x511d9fe` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511de30..0x511e01e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511e020..0x511e20e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511e210..0x511e369` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511e370..0x511e4c9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511e4d0..0x511e6be` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511f010..0x511f169` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511fb50..0x511fd3e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x511ff90..0x512017e` | published-crate rebuild | 468/494 (94.74%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5120180..0x51202d9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51202e0..0x5120439` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5120440..0x512062e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5120630..0x5120789` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5120b00..0x5120cee` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5120cf0..0x5120e49` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5120e50..0x512103e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5121040..0x5121199` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51211a0..0x51212f9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5121a00..0x5121bee` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5122320..0x5122479` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5122480..0x512266e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51230b0..0x512329e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5123610..0x51237fe` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5123800..0x51239ee` | published-crate rebuild | 468/494 (94.74%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5123e10..0x5123f69` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5123f70..0x51240c9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51251a0..0x51252f9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5125300..0x51254ee` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51254f0..0x5125649` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5125650..0x51257a9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5126010..0x5126169` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5126170..0x51262c9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51265c0..0x51267ae` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51267b0..0x512699e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51269a0..0x5126af9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5126b00..0x5126c59` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5126c60..0x5126e4e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5127640..0x512782e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5127ba0..0x5127cf9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5127d00..0x5127eee` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5127ef0..0x5128049` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5128050..0x512823e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5128240..0x5128399` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51283a0..0x51284f9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5128500..0x5128659` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5128bb0..0x5128d09` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5128d10..0x5128efe` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5129980..0x5129ad9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5129e50..0x512a03e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512af50..0x512b0a9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512bab0..0x512bc9e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512cb70..0x512ccc9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512ccd0..0x512cebe` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512cec0..0x512d0ae` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512d0b0..0x512d209` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512d8e0..0x512da39` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512e8a0..0x512ea8e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512ee00..0x512efee` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512eff0..0x512f149` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512f5d0..0x512f729` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x512fc90..0x512fde9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5130030..0x513021e` | published-crate rebuild | 467/494 (94.53%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5130220..0x5130379` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51307b0..0x513099e` | published-crate rebuild | 468/494 (94.74%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51309a0..0x5130af9` | published-crate rebuild | 321/345 (93.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5130dc0..0x5131044` | published-crate rebuild | 590/644 (91.61%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5131410..0x51314d4` | published-crate rebuild | 157/196 (80.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5131710..0x51317f0` | published-crate rebuild | 189/224 (84.38%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51327d0..0x5132aa4` | published-crate rebuild | 687/724 (94.89%) |
 | [Serialize for ValidatorSet](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x518b900..0x518ba40` | first-party clean-room rebuild | 294/320 (91.88%) |
 | [Serialize for BatchModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x519ed30..0x519efd9` | first-party clean-room rebuild | 613/681 (90.01%) |
@@ -2550,6 +3207,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for CancelByCloidAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x519fb40..0x519fd2f` | first-party clean-room rebuild | 454/495 (91.72%) |
 | [Serialize for CancelByCloid](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x519fd30..0x519fe61` | first-party clean-room rebuild | 275/305 (90.16%) |
 | [Serialize for CancelByCloid](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x519fe70..0x51a0135` | first-party clean-room rebuild | 638/709 (89.99%) |
+| [Serialize for CancelByCloid](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51a0260..0x51a0478` | first-party clean-room rebuild | 511/536 (95.34%) |
 | [Serialize for StartFeeTrialAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51a0480..0x51a05ad` | first-party clean-room rebuild | 255/301 (84.72%) |
 | [Serialize for StartFeeTrialAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51a05b0..0x51a079e` | first-party clean-room rebuild | 442/494 (89.47%) |
 | [Serialize for StartFeeTrialAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51a07a0..0x51a08f8` | first-party clean-room rebuild | 293/344 (85.17%) |
@@ -2585,19 +3243,46 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for TwapTrigger](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51ac020..0x51ac13c` | first-party clean-room rebuild | 258/284 (90.85%) |
 | [Serialize for TwapTrigger](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51ac140..0x51ac2eb` | first-party clean-room rebuild | 395/427 (92.51%) |
 | [Serialize for TwapTrigger](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51ac2f0..0x51ac4ec` | first-party clean-room rebuild | 484/508 (95.28%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x51bb1d0..0x51bb2b0` | published-crate rebuild | 198/224 (88.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x520b0f0..0x520b23c` | published-crate rebuild | 320/332 (96.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x520b240..0x520b33e` | published-crate rebuild | 242/254 (95.28%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x520bee0..0x520c042` | published-crate rebuild | 335/354 (94.63%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x520cef0..0x520d012` | published-crate rebuild | 274/290 (94.48%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x520d020..0x520d155` | published-crate rebuild | 293/309 (94.82%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x520d290..0x520d3d0` | published-crate rebuild | 304/320 (95.00%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526e320..0x526e3c0` | published-crate rebuild | 151/160 (94.38%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526e470..0x526e5a6` | published-crate rebuild | 298/310 (96.13%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526e6c0..0x526e7ef` | published-crate rebuild | 291/303 (96.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526e8e0..0x526e937` | published-crate rebuild | 81/87 (93.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526ea50..0x526eb17` | published-crate rebuild | 190/199 (95.48%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526ef00..0x526efa4` | published-crate rebuild | 155/164 (94.51%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526efb0..0x526f051` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526f1d0..0x526f271` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x526f720..0x526f7d6` | published-crate rebuild | 173/182 (95.05%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52704b0..0x52705cd` | published-crate rebuild | 273/285 (95.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5270af0..0x5270b47` | published-crate rebuild | 81/87 (93.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52714a0..0x5271556` | published-crate rebuild | 174/182 (95.60%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52715c0..0x5271661` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5271920..0x52719c1` | published-crate rebuild | 151/161 (93.79%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5271be0..0x5271d0f` | published-crate rebuild | 291/303 (96.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x529f7c0..0x529fc7f` | published-crate rebuild | 1,152/1,215 (94.81%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ab3c0..0x52ab9d6` | published-crate rebuild | 1,485/1,558 (95.31%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52b13b0..0x52b19c5` | published-crate rebuild | 1,472/1,557 (94.54%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ddb80..0x52de080` | published-crate rebuild | 1,205/1,280 (94.14%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52f07e0..0x52f0934` | published-crate rebuild | 328/340 (96.47%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52f0940..0x52f0a0d` | published-crate rebuild | 196/205 (95.61%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52f15d0..0x52f16ab` | published-crate rebuild | 204/219 (93.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52f5550..0x52f55dd` | published-crate rebuild | 134/141 (95.04%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52f75b0..0x52f763d` | published-crate rebuild | 134/141 (95.04%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52f7bf0..0x52f7ccb` | published-crate rebuild | 204/219 (93.15%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52fe250..0x52fe3c0` | published-crate rebuild | 353/368 (95.92%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52fe6e0..0x52fe7e5` | published-crate rebuild | 249/261 (95.40%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52fe9e0..0x52feb14` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52fed10..0x52fee44` | published-crate rebuild | 295/308 (95.78%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff050..0x52ff19c` | published-crate rebuild | 320/332 (96.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff1a0..0x52ff2d4` | published-crate rebuild | 295/308 (95.78%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff2e0..0x52ff379` | published-crate rebuild | 144/153 (94.12%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff380..0x52ff4cc` | published-crate rebuild | 320/332 (96.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff5a0..0x52ff6d4` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff6e0..0x52ff814` | published-crate rebuild | 295/308 (95.78%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x52ff820..0x52ff954` | published-crate rebuild | 295/308 (95.78%) |
@@ -2608,17 +3293,21 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5300390..0x53004c4` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53007a0..0x53008d4` | published-crate rebuild | 295/308 (95.78%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53008e0..0x5300a14` | published-crate rebuild | 296/308 (96.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5300a20..0x5300afe` | published-crate rebuild | 211/222 (95.05%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5300b00..0x5300c34` | published-crate rebuild | 295/308 (95.78%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5300c40..0x5300cd9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5300ed0..0x5301004` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301010..0x53010a9` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301830..0x5301964` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301970..0x5301aa4` | published-crate rebuild | 296/308 (96.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301ab0..0x5301bfc` | published-crate rebuild | 320/332 (96.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301c00..0x5301d45` | published-crate rebuild | 313/325 (96.31%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301e00..0x5301f34` | published-crate rebuild | 295/308 (95.78%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5301f40..0x5302074` | published-crate rebuild | 295/308 (95.78%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53021f0..0x530233b` | published-crate rebuild | 319/331 (96.37%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5302340..0x530248c` | published-crate rebuild | 320/332 (96.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53025f0..0x5302724` | published-crate rebuild | 295/308 (95.78%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5302730..0x530287c` | published-crate rebuild | 320/332 (96.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5303120..0x53031b9` | published-crate rebuild | 143/153 (93.46%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53031c0..0x53032f4` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5303300..0x5303434` | published-crate rebuild | 296/308 (96.10%) |
@@ -2634,9 +3323,37 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53049b0..0x5304a49` | published-crate rebuild | 144/153 (94.12%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53050f0..0x5305224` | published-crate rebuild | 296/308 (96.10%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5305450..0x5305584` | published-crate rebuild | 295/308 (95.78%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5308f90..0x5309070` | published-crate rebuild | 204/224 (91.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530a300..0x530a3e0` | published-crate rebuild | 204/224 (91.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530a850..0x530a9f5` | published-crate rebuild | 398/421 (94.54%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530bf30..0x530c13d` | published-crate rebuild | 494/525 (94.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530c140..0x530c32b` | published-crate rebuild | 462/491 (94.09%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530d4c0..0x530d608` | published-crate rebuild | 302/328 (92.07%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530d900..0x530da93` | published-crate rebuild | 375/403 (93.05%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530dca0..0x530dd7e` | published-crate rebuild | 202/222 (90.99%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530de90..0x530df92` | published-crate rebuild | 234/258 (90.70%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530ef50..0x530f068` | published-crate rebuild | 260/280 (92.86%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530f070..0x530f172` | published-crate rebuild | 234/258 (90.70%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530f280..0x530f3f4` | published-crate rebuild | 346/372 (93.01%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530fce0..0x530fed2` | published-crate rebuild | 469/498 (94.18%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x530fee0..0x530ffbe` | published-crate rebuild | 202/222 (90.99%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53152d0..0x53154f3` | published-crate rebuild | 515/547 (94.15%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5315850..0x53159ff` | published-crate rebuild | 406/431 (94.20%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53169a0..0x5316c25` | published-crate rebuild | 610/645 (94.57%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x531f6a0..0x531f7da` | published-crate rebuild | 301/314 (95.86%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x531fd40..0x531fe7e` | published-crate rebuild | 300/318 (94.34%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5321640..0x532177e` | published-crate rebuild | 300/318 (94.34%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5321ca0..0x5321e05` | published-crate rebuild | 341/357 (95.52%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53245c0..0x53246fa` | published-crate rebuild | 301/314 (95.86%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5325580..0x5325854` | published-crate rebuild | 687/724 (94.89%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5325860..0x5325c63` | published-crate rebuild | 974/1,027 (94.84%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x532af80..0x532b351` | published-crate rebuild | 920/977 (94.17%) |
 | [Serialize for ValidatorSignature](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x534c380..0x534c44c` | first-party clean-room rebuild | 184/204 (90.20%) |
+| [Serialize for RawMarginTable](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x535ffc0..0x53601d0` | first-party clean-room rebuild | 502/528 (95.08%) |
+| [Serialize for RawMarginTable](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5360380..0x53604b5` | first-party clean-room rebuild | 278/309 (89.97%) |
+| [Serialize for SetSubDeployerInput](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5362cf0..0x5362ffc` | first-party clean-room rebuild | 694/780 (88.97%) |
+| [Serialize for RateCurve](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x537e250..0x537e517` | first-party clean-room rebuild | 671/711 (94.37%) |
+| [Serialize for RateCurve](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x537e520..0x537e69e` | first-party clean-room rebuild | 336/382 (87.96%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53802c0..0x53804b6` | first-party clean-room rebuild | 461/502 (91.83%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53804c0..0x53805ac` | first-party clean-room rebuild | 213/236 (90.25%) |
 | [Serialize for CDepositAction2](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53805b0..0x53806c4` | first-party clean-room rebuild | 254/276 (92.03%) |
@@ -2648,12 +3365,28 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for TwapOrderAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5382540..0x538265f` | first-party clean-room rebuild | 257/287 (89.55%) |
 | [Serialize for TwapOrderAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5382660..0x5382794` | first-party clean-room rebuild | 277/308 (89.94%) |
 | [Serialize for TwapOrderAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53827a0..0x5382a4f` | first-party clean-room rebuild | 619/687 (90.10%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5382a50..0x5382f58` | first-party clean-room rebuild | 1,136/1,288 (88.20%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5383330..0x53837f3` | first-party clean-room rebuild | 1,049/1,219 (86.05%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5383800..0x5383c73` | first-party clean-room rebuild | 969/1,139 (85.07%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5383c80..0x5384188` | first-party clean-room rebuild | 1,135/1,288 (88.12%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5384190..0x53846d2` | first-party clean-room rebuild | 1,168/1,346 (86.78%) |
+| [Serialize for CValidatorAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5384a60..0x5384ed3` | first-party clean-room rebuild | 969/1,139 (85.07%) |
 | [Serialize for SystemBoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x538c060..0x538c2b8` | first-party clean-room rebuild | 517/600 (86.17%) |
 | [Serialize for SystemBoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x538c2c0..0x538c555` | first-party clean-room rebuild | 587/661 (88.80%) |
 | [Serialize for SystemBoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x538c560..0x538c687` | first-party clean-room rebuild | 252/295 (85.42%) |
 | [Serialize for TwapCancelAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x538c690..0x538c864` | first-party clean-room rebuild | 415/468 (88.68%) |
 | [Serialize for TwapCancelAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x538cab0..0x538cbc2` | first-party clean-room rebuild | 243/274 (88.69%) |
 | [Serialize for TwapCancelAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x538cbd0..0x538cd28` | first-party clean-room rebuild | 312/344 (90.70%) |
+| [Serialize for Mode](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53a6870..0x53a6bb3` | first-party clean-room rebuild | 801/835 (95.93%) |
+| [Serialize for Mode](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53a6bc0..0x53a6cea` | first-party clean-room rebuild | 266/298 (89.26%) |
+| [Serialize for GasAuctionParams](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53a7b80..0x53a7cce` | first-party clean-room rebuild | 284/334 (85.03%) |
+| [Serialize for TokenChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53a8f80..0x53a91c1` | first-party clean-room rebuild | 487/577 (84.40%) |
+| [Serialize for UnvalidatedReferenceOracleConfigChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53aa0e0..0x53aa303` | first-party clean-room rebuild | 466/547 (85.19%) |
+| [Serialize for UnvalidatedReferenceOracleConfigChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53aad50..0x53aaf22` | first-party clean-room rebuild | 385/466 (82.62%) |
+| [Serialize for SetBole](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53aafb0..0x53abbe4` | first-party clean-room rebuild | 2,691/3,124 (86.14%) |
+| [Serialize for SetBole](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53adbb0..0x53aed86` | first-party clean-room rebuild | 4,139/4,566 (90.65%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53af3d0..0x53af54b` | first-party clean-room rebuild | 336/379 (88.65%) |
+| [Serialize for Counter](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53af550..0x53af6b9` | first-party clean-room rebuild | 309/361 (85.60%) |
 | [Serialize for CreateVaultAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53c4320..0x53c447f` | first-party clean-room rebuild | 296/351 (84.33%) |
 | [Serialize for CreateVaultAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53c4670..0x53c47fb` | first-party clean-room rebuild | 336/395 (85.06%) |
 | [Serialize for SetReferrerAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53c4800..0x53c49f6` | first-party clean-room rebuild | 461/502 (91.83%) |
@@ -2726,14 +3459,23 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for ValidatorL1UpdateReferenceOracleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d1600..0x53d172a` | first-party clean-room rebuild | 255/298 (85.57%) |
 | [Serialize for ValidatorL1UpdateReferenceOracleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d1a30..0x53d1c74` | first-party clean-room rebuild | 496/580 (85.52%) |
 | [Serialize for BoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d1c80..0x53d1ed8` | first-party clean-room rebuild | 518/600 (86.33%) |
+| [Serialize for BoleAmount](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d1ee0..0x53d213a` | first-party clean-room rebuild | 534/602 (88.70%) |
+| [Serialize for BoleAmount](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d24a0..0x53d27a0` | first-party clean-room rebuild | 735/768 (95.70%) |
 | [Serialize for BoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d2a50..0x53d2ce0` | first-party clean-room rebuild | 582/656 (88.72%) |
 | [Serialize for BoleAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d2ce0..0x53d2e07` | first-party clean-room rebuild | 252/295 (85.42%) |
 | [Serialize for Signature](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d6fd0..0x53d7116` | first-party clean-room rebuild | 293/326 (89.88%) |
 | [Serialize for Signature](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d7610..0x53d7838` | first-party clean-room rebuild | 488/552 (88.41%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d9dd0..0x53d9e9c` | published-crate rebuild | 178/204 (87.25%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x53d9ea0..0x53d9f80` | published-crate rebuild | 198/224 (88.39%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5432cb0..0x5432dac` | published-crate rebuild | 221/252 (87.70%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x54334e0..0x5433b94` | published-crate rebuild | 1,552/1,716 (90.44%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5433c40..0x5434367` | published-crate rebuild | 1,664/1,831 (90.88%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x54344c0..0x5434610` | published-crate rebuild | 324/336 (96.43%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5434820..0x5434954` | published-crate rebuild | 296/308 (96.10%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5437c90..0x5437f14` | published-crate rebuild | 590/644 (91.61%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x543ce40..0x543d114` | published-crate rebuild | 687/724 (94.89%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5677940..0x5677a48` | published-crate rebuild | 251/264 (95.08%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x57a8e80..0x57a8f60` | published-crate rebuild | 203/224 (90.62%) |
 | [Serialize for SendAssetAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x591e990..0x591ebc0` | first-party clean-room rebuild | 475/560 (84.82%) |
 | [Serialize for SendAssetAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x591ebc0..0x591ee27` | first-party clean-room rebuild | 517/615 (84.07%) |
 | [Serialize for SendAssetAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x591ee30..0x591f17b` | first-party clean-room rebuild | 723/843 (85.77%) |
@@ -2816,6 +3558,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serialize for VoteEthFinalizedValidatorSetUpdateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x592f9f0..0x592fadc` | first-party clean-room rebuild | 216/236 (91.53%) |
 | [Serialize for VoteEthFinalizedValidatorSetUpdateAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x592fae0..0x592fd2a` | first-party clean-room rebuild | 534/586 (91.13%) |
 | [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5933470..0x5933733` | first-party clean-room rebuild | 650/707 (91.94%) |
+| [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5933740..0x593394a` | first-party clean-room rebuild | 498/522 (95.40%) |
 | [Serialize for BuilderShare](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5933950..0x5933a7f` | first-party clean-room rebuild | 270/303 (89.11%) |
 | [Serialize for GovVoteAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x59357c0..0x5935a6c` | first-party clean-room rebuild | 593/684 (86.70%) |
 | [Serialize for GovVoteAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5935a70..0x5935ebb` | first-party clean-room rebuild | 1,025/1,099 (93.27%) |
@@ -2839,8 +3582,8 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x59d8690..0x59d8783` | published-crate rebuild | 227/243 (93.42%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x59d8790..0x59d880e` | published-crate rebuild | 114/126 (90.48%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x59d8c70..0x59d8d5e` | published-crate rebuild | 226/238 (94.96%) |
+| [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5a460a0..0x5a46180` | published-crate rebuild | 203/224 (90.62%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5b668a0..0x5b6699c` | published-crate rebuild | 223/252 (88.49%) |
-| [Standalone action signer (0x36c2050)](../research/work-items/RE-010-i3912-standalone-signer-match/records.json) | `0x36c2050..0x36c2f99` | first-party clean-room rebuild | 3,821/3,913 (97.65%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -3263,6 +4006,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [withdrawal terms flat lookup (0x45541a0)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x45541a0..0x45544cc` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 812/812 (100.00%) |
 | [withdrawal key flat lookup (0x455a430)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x455a430..0x455a713` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 739/739 (100.00%) |
 | [withdrawal terms tree lookup (0x35be980)](../research/work-items/RE-011-node115-bridge-identity-batch-16/records.json) | `0x35be980..0x35bea90` | Rust 1.95.0 standard library map lookup instantiated by the bridge finalization step, memcmp slot resolved by symbol name | 272/272 (100.00%) |
+| [Validator set finalization vote state step (0x44d7f10)](../research/work-items/RE-011-node115-bridge-identity-batch-17/records.json) | `0x44d7f10..0x44d83e2` | Rust 1.95.0 bridge::finalize_set::vote_finalized_validator_set with opaque callee boundaries, thin LTO | 1,140/1,234 (92.38%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -6044,6 +6788,15 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [Generated wallet result (0x2cac980)](../research/work-items/RE-012-node115-cli-result-boundaries/records.json) | `0x2cac980..0x2cac9e9` | first-party clean-room rebuild | 77/105 (73.33%) |
 | [Named replica message (0x4e09ab0)](../research/work-items/RE-012-node115-replica-serialization/records.json) | `0x4e09ab0..0x4e09bff` | first-party clean-room rebuild | 287/335 (85.67%) |
 | [Command, chain and key from the command line, hl_node.rs:21 (0x564cce0)](../research/work-items/RE-012-node115-hl-node-arguments/records.json) | `0x564cce0..0x564cf36` | first-party clean-room rebuild | 536/598 (89.63%) |
+| [node/src/hl_node.rs parse_non_validator_opts (0x564d390)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564d390..0x564d6d8` | first-party clean-room rebuild | 683/840 (81.31%) |
+| [node/src/hl_node.rs clap validator closure for Chain (0x564df90)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564df90..0x564e0e9` | first-party clean-room rebuild | 322/345 (93.33%) |
+| [node/src/hl_node.rs clap validator closure for String (0x564e0f0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x564e0f0..0x564e19b` | first-party clean-room rebuild | 150/171 (87.72%) |
+| [node/src/hl_node.rs clap validator closure for u64 (0x56544b0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56544b0..0x56546c0` | first-party clean-room rebuild | 477/528 (90.34%) |
+| [node/src/hl_node.rs clap validator closure for NodeIp (0x56546c0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56546c0..0x56547cc` | first-party clean-room rebuild | 245/268 (91.42%) |
+| [node/src/hl_node.rs clap validator closure for bool (0x56547d0)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x56547d0..0x5654913` | first-party clean-room rebuild | 288/323 (89.16%) |
+| [node/src/hl_node.rs clap validator closure for User (0x5654920)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5654920..0x5654a8d` | first-party clean-room rebuild | 320/365 (87.67%) |
+| [node/src/hl_node.rs clap validator closure for Address (0x5654a90)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5654a90..0x5654bea` | first-party clean-room rebuild | 308/346 (89.02%) |
+| [node/src/hl_node.rs str_to_owned helper for parse_subcommand (0x5655d60)](../research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/records.json) | `0x5655d60..0x5655dd3` | first-party clean-room rebuild | 103/115 (89.57%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
@@ -7075,6 +7828,7 @@ Of 135,313 node #115 unwind-index entries, 85,703 start at the address of a comp
 | [serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x2e4c0d0, call -> 0x2cd7ca0)](../research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/records.json) | `0x2e4c0d0..0x2e4c143` | first-party clean-room rebuild | 115/115 (100.00%) |
 | [serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x4e182e0, call -> 0x5821430)](../research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/records.json) | `0x4e182e0..0x4e18353` | first-party clean-room rebuild | 115/115 (100.00%) |
 | [serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x5434b30, call -> 0x5821430)](../research/work-items/RE-005-node115-serialization-newtype-u8x32-decode/records.json) | `0x5434b30..0x5434ba3` | first-party clean-room rebuild | 115/115 (100.00%) |
+| [serialization bincode_fork decode_vec_with::<u8> (Vec<u8> decode, u64::decode in another CGU) (0x232bd60)](../research/work-items/RE-005-node115-serialization-vec-u8-decode-232bd60/records.json) | `0x232bd60..0x232be87` | first-party clean-room rebuild | 276/295 (93.56%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
