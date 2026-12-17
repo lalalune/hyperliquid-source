@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,731,930 | 4,436 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,772,024 | 4,481 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 46,074 | 156 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,599 | 113 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 90,131 | 200 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 179,197 | 260 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 463,791 | 269 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 633,448 | 532 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 634,415 | 535 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 480,083 | 469 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 72,532 | 138 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 51,926,690/83,719,936 bytes (62.02428%). Raw-equal positions: 50,123,769/83,719,936 (59.87077%). Whole ELF reproduced: no.
+Compared .text: 51,967,751/83,719,936 bytes (62.07333%). Raw-equal positions: 50,161,545/83,719,936 (59.91589%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,310 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,358 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -16690,6 +16690,9 @@ Of 135,313 node #115 unwind-index entries, 107,310 start at the address of a com
 | [staking expire complete function (0x3c35fe0)](../research/work-items/RE-008-node115-staking-identity-batch-21/records.json) | `0x3c35fe0..0x3c36b95` | first-party clean-room rebuild | 2,900/2,997 (96.76%) |
 | [staking end_block complete function (0x3c3f780)](../research/work-items/RE-008-node115-staking-identity-batch-22/records.json) | `0x3c3f780..0x3c403f7` | first-party clean-room rebuild | 3,080/3,191 (96.52%) |
 | [<<alt_state_decode::EpochVote as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::ad (0x2fc8920)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x2fc8920..0x2fc8c60` | first-party clean-room rebuild | 741/832 (89.06%) |
+| [staking new_jail_vote_tracker complete function (0x3c3a010)](../research/work-items/RE-008-node115-staking-identity-batch-23/records.json) | `0x3c3a010..0x3c3a0a7` | first-party clean-room rebuild | 127/151 (84.11%) |
+| [staking register_time complete function (0x3c3a0b0)](../research/work-items/RE-008-node115-staking-identity-batch-23/records.json) | `0x3c3a0b0..0x3c3a285` | first-party clean-room rebuild | 459/469 (97.87%) |
+| [staking all_validators complete function (0x3c3a290)](../research/work-items/RE-008-node115-staking-identity-batch-23/records.json) | `0x3c3a290..0x3c3a3eb` | first-party clean-room rebuild | 344/347 (99.14%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-009-i3910-storage-relocations-raw-equal/comparison.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -103026,6 +103029,51 @@ Of 135,313 node #115 unwind-index entries, 107,310 start at the address of a com
 | [core (rustc 1.95.0) drop_in_place::<Vec<T>>, T = (A, B) of 0x130 bytes with out-of-line A drop at 0 and B drop at 0xf0 (B drop may unwind); element drop callee checked [layout-equivalent representative; real element type not identified]](../research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/windows.json) | `0x51bc410..0x51bc501` | rustc 1.95.0 compiler object (layout-equivalent harness) | 209/241 (86.72%) |
 | [core (rustc 1.95.0) drop_in_place::<Vec<T>>, T = (A, B) of 0x130 bytes with out-of-line A drop at 0 and B drop at 0xf0 (B drop may unwind); element drop callee checked [layout-equivalent representative; real element type not identified]](../research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/windows.json) | `0x594fb30..0x594fc21` | rustc 1.95.0 compiler object (layout-equivalent harness) | 214/241 (88.80%) |
 | [core (rustc 1.95.0) drop_in_place::<Vec<T>>, T = (A, B) of 0x130 bytes with out-of-line A drop at 0 and B drop at 0xf0 (B drop may unwind); element drop callee checked [layout-equivalent representative; real element type not identified]](../research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/windows.json) | `0x5b183c0..0x5b184b1` | rustc 1.95.0 compiler object (layout-equivalent harness) | 212/241 (87.97%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x278b9d0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x278b9d0..0x278bcd3` | Independent Rust 1.95.0 layout model | 701/771 (90.92%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x2794a60)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2794a60..0x2794d52` | Independent Rust 1.95.0 layout model | 701/754 (92.97%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x2798ed0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2798ed0..0x279913c` | Independent Rust 1.95.0 layout model | 566/620 (91.29%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x27a48e0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27a48e0..0x27a4b4c` | Independent Rust 1.95.0 layout model | 566/620 (91.29%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x27a57c0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27a57c0..0x27a5a2c` | Independent Rust 1.95.0 layout model | 566/620 (91.29%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x27c9b50)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27c9b50..0x27c9db9` | Independent Rust 1.95.0 layout model | 563/617 (91.25%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x27caaf0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27caaf0..0x27cad5c` | Independent Rust 1.95.0 layout model | 566/620 (91.29%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27d2450)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27d2450..0x27d25bf` | Independent Rust 1.95.0 layout model | 337/367 (91.83%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27d2970)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27d2970..0x27d2b43` | Independent Rust 1.95.0 layout model | 437/467 (93.58%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27ef530)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27ef530..0x27ef69f` | Independent Rust 1.95.0 layout model | 337/367 (91.83%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27f1e20)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27f1e20..0x27f1fee` | Independent Rust 1.95.0 layout model | 432/462 (93.51%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27fc5f0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x27fc5f0..0x27fc7ba` | Independent Rust 1.95.0 layout model | 428/458 (93.45%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x2804540)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2804540..0x280470e` | Independent Rust 1.95.0 layout model | 433/462 (93.72%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x2815db0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2815db0..0x2815f8a` | Independent Rust 1.95.0 layout model | 444/474 (93.67%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x281d0f0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x281d0f0..0x281d2ca` | Independent Rust 1.95.0 layout model | 444/474 (93.67%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d5ef70)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2d5ef70..0x2d5f67f` | Independent Rust 1.95.0 layout model | 1,645/1,807 (91.03%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d65e40)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2d65e40..0x2d6650b` | Independent Rust 1.95.0 layout model | 1,595/1,739 (91.72%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d6f880)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2d6f880..0x2d6ff97` | Independent Rust 1.95.0 layout model | 1,660/1,815 (91.46%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d70d90)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2d70d90..0x2d7149f` | Independent Rust 1.95.0 layout model | 1,653/1,807 (91.48%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d73e10)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2d73e10..0x2d74527` | Independent Rust 1.95.0 layout model | 1,660/1,815 (91.46%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d8f290)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2d8f290..0x2d8f9a7` | Independent Rust 1.95.0 layout model | 1,654/1,815 (91.13%) |
+| [JSON reader of the 64-entry pair map (drop Result<SmallMap>, 0x2de8c50)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x2de8c50..0x2de8d16` | Independent Rust 1.95.0 layout model | 172/198 (86.87%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x3734ee0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3734ee0..0x373519d` | Independent Rust 1.95.0 layout model | 652/701 (93.01%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x373a1f0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x373a1f0..0x373a45c` | Independent Rust 1.95.0 layout model | 571/620 (92.10%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x373a820)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x373a820..0x373ab72` | Independent Rust 1.95.0 layout model | 783/850 (92.12%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x3742440)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3742440..0x37426a9` | Independent Rust 1.95.0 layout model | 568/617 (92.06%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x3748ba0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3748ba0..0x3748e0c` | Independent Rust 1.95.0 layout model | 571/620 (92.10%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x374e310)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x374e310..0x374e613` | Independent Rust 1.95.0 layout model | 707/771 (91.70%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x3753020)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3753020..0x375328c` | Independent Rust 1.95.0 layout model | 571/620 (92.10%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x3754eb0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3754eb0..0x375516d` | Independent Rust 1.95.0 layout model | 652/701 (93.01%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x375b2d0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x375b2d0..0x375b53c` | Independent Rust 1.95.0 layout model | 571/620 (92.10%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x375ebc0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x375ebc0..0x375ef12` | Independent Rust 1.95.0 layout model | 781/850 (91.88%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_map, 0x375f960)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x375f960..0x375fbcc` | Independent Rust 1.95.0 layout model | 571/620 (92.10%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x376a2a0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x376a2a0..0x376a46e` | Independent Rust 1.95.0 layout model | 433/462 (93.72%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x3792470)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3792470..0x37925df` | Independent Rust 1.95.0 layout model | 339/367 (92.37%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x3796e80)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3796e80..0x379704e` | Independent Rust 1.95.0 layout model | 434/462 (93.94%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x37a0ee0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x37a0ee0..0x37a104f` | Independent Rust 1.95.0 layout model | 338/367 (92.10%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x37b5850)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x37b5850..0x37b5a2a` | Independent Rust 1.95.0 layout model | 445/474 (93.88%) |
+| [JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x37b78b0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x37b78b0..0x37b7a7a` | Independent Rust 1.95.0 layout model | 429/458 (93.67%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c83d70)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3c83d70..0x3c84481` | Independent Rust 1.95.0 layout model | 1,657/1,809 (91.60%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c90f50)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3c90f50..0x3c91618` | Independent Rust 1.95.0 layout model | 1,598/1,736 (92.05%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c92b90)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3c92b90..0x3c93299` | Independent Rust 1.95.0 layout model | 1,649/1,801 (91.56%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c9e370)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3c9e370..0x3c9ea79` | Independent Rust 1.95.0 layout model | 1,649/1,801 (91.56%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3cacee0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3cacee0..0x3cad5f1` | Independent Rust 1.95.0 layout model | 1,657/1,809 (91.60%) |
+| [JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3caf1c0)](../research/work-items/RE-001-node115-foundation-small-map-json-wave2/records.json) | `0x3caf1c0..0x3caf8d1` | Independent Rust 1.95.0 layout model | 1,660/1,809 (91.76%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
