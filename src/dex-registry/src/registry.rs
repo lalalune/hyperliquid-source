@@ -145,6 +145,39 @@ pub struct CreationInputs<'a> {
     pub supported_collateral: &'a [u64],
 }
 
+/// Collect the supported indices passed to the new-pair search at 0x446a1f0.
+/// For the two-span variant the caller supplies the resolved allocation
+/// referenced by exchange +0x380. Never dereference a captured pointer.
+/// The alternate iterator (capacity sentinel), malformed headers and
+/// incomplete backing storage are outside this projection.
+pub fn collect_ring_collateral(exchange: &[u8], storage: &[[u8; 16]]) -> Option<Vec<u64>> {
+    let word = |offset| {
+        let bytes = exchange.get(offset..offset + 8)?.try_into().ok()?;
+        usize::try_from(u64::from_le_bytes(bytes)).ok()
+    };
+    let capacity = word(0x378)?;
+    let len = word(0x390)?;
+    if capacity == 1 << 63 || len > capacity {
+        return None;
+    }
+    if len == 0 {
+        return Some(Vec::new());
+    }
+    let head = word(0x388)?;
+    let rows = storage.get(..capacity)?;
+    if head >= capacity {
+        return None;
+    }
+    let (front, back) = rows.split_at(head);
+    let mut supported = Vec::new();
+    for row in back.iter().chain(front).take(len) {
+        if row[8] == 0 {
+            supported.push(u64::from_le_bytes(row[..8].try_into().unwrap()));
+        }
+    }
+    Some(supported)
+}
+
 impl<'a> CreationInputs<'a> {
     /// Snapshot both vector lengths and the same kind used by asset admission.
     /// #115 0x4469de0 receives exchange+0x3ac0 through the vector pair and

@@ -601,3 +601,55 @@ fn selected_keys_and_main_names_have_distinct_sources() {
         }
     }
 }
+
+#[test]
+fn wrapped_collateral_drives_creation() {
+    use dex_registry::registry::{
+        collect_ring_collateral, AssetRegistration, AssetRegistrationRoute,
+    };
+    let mut exchange = [0u8; 0x3ad8];
+    exchange[0xb8] = 10;
+    exchange[0x3ad0] = 1;
+    exchange[0x378] = 5;
+    exchange[0x388] = 3;
+    exchange[0x390] = 4;
+    let mut rows = [3u64, 2, 5, 2, 4].map(|index| {
+        let mut row = [0xff; 16];
+        row[..8].copy_from_slice(&index.to_le_bytes());
+        row[8] = 0;
+        row
+    });
+    rows[4][8] = 0x80;
+    let supported = collect_ring_collateral(&exchange, &rows).unwrap();
+    assert_eq!(supported, [2, 3, 2]);
+    let registry = DexRegistry::<()>::new();
+    let new = AssetRegistration {
+        route: AssetRegistrationRoute::PrepareNew,
+        caller: [0; 20],
+        deployer: [1; 20],
+    };
+    for index in 2..=5 {
+        let outcome = registry.after_registration_stake(&new, "xyz", || {
+            CreationInputs::from_exchange(&exchange, "Example", index, 0, &supported).unwrap()
+        });
+        assert_eq!(
+            outcome,
+            if index < 4 {
+                Ok(AssetRegistrationRoute::PrepareNew)
+            } else {
+                Err(RegistryError::UnsupportedCollateral)
+            }
+        );
+    }
+    assert!(collect_ring_collateral(&exchange[..0x397], &rows).is_none());
+    assert!(collect_ring_collateral(&exchange, &rows[..4]).is_none());
+    exchange[0x388] = 5;
+    assert!(collect_ring_collateral(&exchange, &rows).is_none());
+    exchange[0x388] = 0;
+    exchange[0x390] = 6;
+    assert!(collect_ring_collateral(&exchange, &rows).is_none());
+    exchange[0x390] = 0;
+    assert_eq!(collect_ring_collateral(&exchange, &[]), Some(vec![]));
+    exchange[0x378..0x380].copy_from_slice(&(1u64 << 63).to_le_bytes());
+    assert!(collect_ring_collateral(&exchange, &[]).is_none());
+}
