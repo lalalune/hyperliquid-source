@@ -11,6 +11,8 @@
 
 #![no_std]
 
+pub mod unwind;
+
 /// Default argument passed to the size builder when the caller's low flag bit is clear.
 /// `0x800 << 20` is 2 GiB. The sibling open at `0x57c6530` uses `0x4000 << 20` instead.
 pub const DEFAULT_CACHE_BUDGET: u64 = 0x800 << 20;

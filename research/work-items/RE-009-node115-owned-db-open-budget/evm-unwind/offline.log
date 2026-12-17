@@ -1,0 +1,138 @@
+RE-009 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+FDE 5000000084ce2600d4a127037b040000041b3a09 LSDA ff9b5d0157a90108ba0700800309a80700950412b50700f8040aa808008d050bc608009805380000d00519a30800ee0510920800830619a80800b50625de070080070dc608008d073b0000c8070bd80701860867f50801ed080e00007f00000000000000
+range 0x4524709 0x4524711 0x4524a1a 0x0
+range 0x45247e0 0x45247e9 0x4524a08 0x0
+range 0x4524875 0x4524887 0x4524a15 0x0
+range 0x45248d8 0x45248e2 0x4524a88 0x0
+range 0x45248ed 0x45248f8 0x4524aa6 0x0
+range 0x45248f8 0x4524930 0x0 0x0
+range 0x4524930 0x4524949 0x4524a83 0x0
+range 0x452494e 0x452495e 0x4524a72 0x0
+range 0x4524963 0x452497c 0x4524a88 0x0
+range 0x4524995 0x45249ba 0x4524a3e 0x0
+range 0x45249e0 0x45249ed 0x4524aa6 0x0
+range 0x45249ed 0x4524a28 0x0 0x0
+range 0x4524a28 0x4524a33 0x4524a38 0x1
+range 0x4524a66 0x4524acd 0x4524ad5 0x1
+range 0x4524acd 0x4524adb 0x0 0x0
+0x452470c e8af52f4ff call 0x44699c0 0x44699c0
+0x4524716 ff150c64fc01 call qword ptr [rip + 0x1fc640c] 0x5d34b20
+0x452476f ff15bb63fc01 call qword ptr [rip + 0x1fc63bb] 0x5d35250
+0x4524775 4885c0 test rax, rax -
+0x4524778 400f94c5 sete bpl -
+0x452478a ff15f0acfb01 call qword ptr [rip + 0x1fbacf0] 0x6355830
+0x45247bb ff157763fc01 call qword ptr [rip + 0x1fc6377] 0x5d35ae0
+0x45247e3 ff1537d9fb01 call qword ptr [rip + 0x1fbd937] 0x5c414a0
+0x45247f7 ff154363fc01 call qword ptr [rip + 0x1fc6343] 0x5d34c40
+0x45247fd ff155524fc01 call qword ptr [rip + 0x1fc2455] 0x5d35660
+0x4524803 4885c0 test rax, rax -
+0x4524806 410f94c5 sete r13b -
+0x4524828 ff154a2bfc01 call qword ptr [rip + 0x1fc2b4a] 0x5d34c50
+0x4524836 ff150c63fc01 call qword ptr [rip + 0x1fc630c] 0x5d34c60
+0x4524843 ff150763fc01 call qword ptr [rip + 0x1fc6307] 0x5d356e0
+0x4524882 e889a483ff call 0x3d5ed10 0x3d5ed10
+0x452488e 0f80ea000000 jo 0x452497e -
+0x45248c9 4c896350 mov qword ptr [rbx + 0x50], r12 -
+0x45248d2 ff15e006fc01 call qword ptr [rip + 0x1fc06e0] 0x5d35930
+0x45248dd e8de010100 call 0x4534ac0 0x4534ac0
+0x45248f2 ff1528d8fb01 call qword ptr [rip + 0x1fbd828] 0x5c414a0
+0x45248fc ff155662fc01 call qword ptr [rip + 0x1fc6256] 0x5d35410
+0x4524915 ff1505d8fb01 call qword ptr [rip + 0x1fbd805] 0x5c414a0
+0x4524943 ff15c7c3fb01 call qword ptr [rip + 0x1fbc3c7] 0x5c75b60
+0x4524958 ff1532abfb01 call qword ptr [rip + 0x1fbab32] 0x141e251
+0x4524976 ff1594c3fb01 call qword ptr [rip + 0x1fbc394] 0x5c75b60
+0x4524986 4889442460 mov qword ptr [rsp + 0x60], rax -
+0x4524990 0f29442450 movaps xmmword ptr [rsp + 0x50], xmm0 -
+0x45249b4 ff15e6acfb01 call qword ptr [rip + 0x1fbace6] 0x1680c30
+0x45249cd ff155d61fc01 call qword ptr [rip + 0x1fc615d] 0x5d35250
+0x45249d3 4885c0 test rax, rax -
+0x45249d6 400f94c5 sete bpl -
+0x45249e7 ff1543aefb01 call qword ptr [rip + 0x1fbae43] 0x1680c10
+0x4524a02 ff1568adfb01 call qword ptr [rip + 0x1fbad68] 0x1680bd0
+0x4524a08 4889c3 mov rbx, rax -
+0x4524a0b 4c897c2408 mov qword ptr [rsp + 8], r15 -
+0x4524a10 40b501 mov bpl, 1 -
+0x4524a13 eb79 jmp 0x4524a8e -
+0x4524a15 4889c3 mov rbx, rax -
+0x4524a18 eb3e jmp 0x4524a58 -
+0x4524a1a 4889c3 mov rbx, rax -
+0x4524a1d f049ff0c24 lock dec qword ptr [r12] -
+0x4524a22 0f85a5000000 jne 0x4524acd -
+0x4524a28 488d7c2420 lea rdi, [rsp + 0x20] -
+0x4524a2d ff15cdd6fb01 call qword ptr [rip + 0x1fbd6cd] 0x1697d00
+0x4524a33 e995000000 jmp 0x4524acd -
+0x4524a38 ff1582aafb01 call qword ptr [rip + 0x1fbaa82] 0x1680cab
+0x4524a3e 4889c3 mov rbx, rax -
+0x4524a41 488b742450 mov rsi, qword ptr [rsp + 0x50] -
+0x4524a46 4885f6 test rsi, rsi -
+0x4524a49 740d je 0x4524a58 -
+0x4524a4b 488b7c2458 mov rdi, qword ptr [rsp + 0x58] -
+0x4524a50 31d2 xor edx, edx -
+0x4524a52 ff1548aafb01 call qword ptr [rip + 0x1fbaa48] 0x635de30
+0x4524a58 488b7c2448 mov rdi, qword ptr [rsp + 0x48] -
+0x4524a5d ff155505fc01 call qword ptr [rip + 0x1fc0555] 0x5d35930
+0x4524a63 40b501 mov bpl, 1 -
+0x4524a66 488d7c2428 lea rdi, [rsp + 0x28] -
+0x4524a6b e850000100 call 0x4534ac0 0x4534ac0
+0x4524a70 eb1c jmp 0x4524a8e -
+0x4524a72 4889c3 mov rbx, rax -
+0x4524a75 4c89f7 mov rdi, r14 -
+0x4524a78 ff15e260fc01 call qword ptr [rip + 0x1fc60e2] 0x5d35150
+0x4524a7e 40b501 mov bpl, 1 -
+0x4524a81 eb26 jmp 0x4524aa9 -
+0x4524a83 4889c3 mov rbx, rax -
+0x4524a86 eb33 jmp 0x4524abb -
+0x4524a88 4889c3 mov rbx, rax -
+0x4524a8b 4489ed mov ebp, r13d -
+0x4524a8e 488b442410 mov rax, qword ptr [rsp + 0x10] -
+0x4524a93 f048ff08 lock dec qword ptr [rax] -
+0x4524a97 7510 jne 0x4524aa9 -
+0x4524a99 488d7c2410 lea rdi, [rsp + 0x10] -
+0x4524a9e ff157cd6fb01 call qword ptr [rip + 0x1fbd67c] 0x5c414a0
+0x4524aa4 eb03 jmp 0x4524aa9 -
+0x4524aa6 4889c3 mov rbx, rax -
+0x4524aa9 4889e7 mov rdi, rsp -
+0x4524aac e80ffc0000 call 0x45346c0 0x45346c0
+0x4524ab1 4084ed test bpl, bpl -
+0x4524ab4 7417 je 0x4524acd -
+0x4524ab6 4c8b642418 mov r12, qword ptr [rsp + 0x18] -
+0x4524abb f049ff0c24 lock dec qword ptr [r12] -
+0x4524ac0 750b jne 0x4524acd -
+0x4524ac2 488d7c2418 lea rdi, [rsp + 0x18] -
+0x4524ac7 ff1533d6fb01 call qword ptr [rip + 0x1fbd633] 0x1697d00
+0x4524acd 4889df mov rdi, rbx -
+0x4524ad0 e87bbfec01 call 0x63f0a50 0x63f0a50
+0x4524ad5 ff15e5a9fb01 call qword ptr [rip + 0x1fba9e5] 0x1680cab
+0 452470c HomeGuard | ReleaseDirectory
+0 4524943 MissingBlockOptions | ReleaseDirectory
+0 45249e7 MissingCache | DropBlockOptions ReleaseDirectory
+0 4524958 CacheAllocation | DestroyUnsharedCache DropBlockOptions ReleaseDirectory
+0 4524976 MissingOptions | ReleaseCache DropBlockOptions ReleaseDirectory
+0 4524882 OpenCall | DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+0 45249b4 Unwrap { error_capacity: 0 } | DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+0 45249b4 Unwrap { error_capacity: 1 } | FreeError DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+0 45249b4 Unwrap { error_capacity: 18446744073709551615 } | FreeError DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+0 45248dd PublishedOptionsDrop | ReleaseCache DropBlockOptions
+0 45248f2 PublishedCacheDrop | DropBlockOptions
+3 452470c HomeGuard | ReleaseDirectory
+3 4524943 MissingBlockOptions | ReleaseDirectory
+3 45249e7 MissingCache | DropBlockOptions ReleaseDirectory
+3 4524958 CacheAllocation | DestroyUnsharedCache DropBlockOptions ReleaseDirectory
+3 4524976 MissingOptions | ReleaseCache DropBlockOptions ReleaseDirectory
+3 4524882 OpenCall | DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+3 45249b4 Unwrap { error_capacity: 0 } | DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+3 45249b4 Unwrap { error_capacity: 1 } | FreeError DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+3 45249b4 Unwrap { error_capacity: 18446744073709551615 } | FreeError DestroyOptions DropOptionsRecord ReleaseCache DropBlockOptions ReleaseDirectory
+3 45248dd PublishedOptionsDrop | ReleaseCache DropBlockOptions
+3 45248f2 PublishedCacheDrop | DropBlockOptions
+rejected file offset 0x33deb8
+rejected file offset 0x4523ab4
+rejected file offset 0x4523a49
