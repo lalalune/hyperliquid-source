@@ -1,0 +1,10 @@
+Baseline b659f4b9efc79b7f76fd80ae79360d08b696bdea; Linux x86-64.
+make doctor verify: doctor passes; verify exits 2, both baseline and final.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+python3 research/work-items/RE-007-i3916-risk-rebuild-integrated-leverage/replay.py: PASS; seven tests, 19 comparison controls, two compiled mutants.
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=work/worker24-integrated-cargo cargo +1.95.0 test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --lib: 41 passed, 0 failed.
+make reproduce: PASS; both retained inventories reproduced.
+Development replay initially failed JSON tuple/list equality; canonicalizing the in-memory record fixed this serialization-only check.
+git diff --check: PASS. No target execution. No network. No prior evidence modified.
