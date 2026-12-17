@@ -12,7 +12,7 @@ class AllocOwnerCorrections2(unittest.TestCase):
     def test_registry_owners_and_proofs_hold(self):
         out = subprocess.run([sys.executable, str(PACKET / "correct.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn("total 13 windows 6609 bytes; 0 changed in this run", out.stdout)
+        self.assertIn("total 19 windows 12276 bytes; 0 changed in this run", out.stdout)
 
     def test_rows_are_distinct_and_named(self):
         doc = json.loads((PACKET / "owners.json").read_text())
@@ -25,7 +25,7 @@ class AllocOwnerCorrections2(unittest.TestCase):
 
     def test_log_matches_a_fresh_check(self):
         log = (PACKET / "offline.log").read_text()
-        self.assertIn("13 changed in this run", log)
+        self.assertIn("6 changed in this run", log)
         self.assertTrue(log.rstrip().endswith("0 changed in this run; every quote found in its packet"))
 
 
