@@ -1,6 +1,12 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "writer": "0x3c13960",
+ "roots": [
+  "0x3c13960",
+  "0x422ed40",
+  "0x5480950",
+  "0x5481900"
+ ],
  "records": [
   {
    "start": 64153584,
@@ -1734,6 +1740,110 @@
    ]
   },
   {
+   "start": 64179312,
+   "end": 64179664,
+   "key": "pmi",
+   "key_address": "0x7ba6de",
+   "twin": "node115-fp-i3923-abci-w10-2ce88f0",
+   "twin_start": "0x2ce88f0",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-rmp-serde-wave10/bodies.bin",
+    "encoding": "binary",
+    "offset": 2883,
+    "length": 352,
+    "body_sha256": "63ea710e9875edab8facd11887b58cde14dda71b54654b6b88e6d3069a7b5341"
+   },
+   "source_offset": 2883,
+   "source_body_sha256": "63ea710e9875edab8facd11887b58cde14dda71b54654b6b88e6d3069a7b5341",
+   "target_body_sha256": "f9a28846165192f65eca7fbc2417061eba747d469bf60cd7c6b92806ac706e05",
+   "relocations": [
+    {
+     "offset": 36,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 52,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 111,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 352,
+    "raw_equal_bytes": 333,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 328,
+    "equal_non_relocation_bytes": 328,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x41c6110",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x43bd550",
+     "0x231dc90",
+     "shape-equal callee, 233 B"
+    ],
+    [
+     "0x43bd910",
+     "0x231e050",
+     "shape-equal callee, 142 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x3d34c70",
+      "0x3c13960"
+     ],
+     "site": "0x422ee82",
+     "windows": [
+      [
+       "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "start": 64180432,
    "end": 64180528,
    "key": "disabled_precompiles",
@@ -2138,6 +2248,93 @@
      "windows": [
       [
        "node115-fp-abci-state-writer-422ed40",
+       "abci"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "start": 90661280,
+   "end": 90661578,
+   "key": "user_to_display_name",
+   "key_address": "0x9296de",
+   "twin": "node115-fp-i3923-abci-l1map-w2-2ce6550",
+   "twin_start": "0x2ce6550",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin",
+    "encoding": "binary",
+    "offset": 4311,
+    "length": 298,
+    "body_sha256": "1888223c8cb1817e6c582001de22b47478364618727c3e5a611dc68a7552e654"
+   },
+   "source_offset": 4311,
+   "source_body_sha256": "1888223c8cb1817e6c582001de22b47478364618727c3e5a611dc68a7552e654",
+   "target_body_sha256": "ae19c7836815f6eba025ea02419fa6c0aba6487c07b477fa1cb7afe57570968a",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 282,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 298,
+    "raw_equal_bytes": 287,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 286,
+    "equal_non_relocation_bytes": 286,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "callee_pairs": [
+    [
+     "0x57cf860",
+     "0x25e8750",
+     "rmp write_str copy"
+    ],
+    [
+     "0x52d81d0",
+     "0x221fac0",
+     "shape-equal callee, 660 B"
+    ]
+   ],
+   "tier2_cross_check": [],
+   "rip_data_refs": "key only",
+   "caller_chain": [
+    {
+     "path": [
+      "0x56761a0"
+     ],
+     "site": "0x54810af",
+     "windows": [
+      [
+       "node115-fp-i3923-abci-large-w5-5480950",
+       "abci"
+      ]
+     ]
+    },
+    {
+     "path": [
+      "0x56761a0"
+     ],
+     "site": "0x548205f",
+     "windows": [
+      [
+       "node115-fp-i3923-abci-large-w5-5481900",
        "abci"
       ]
      ]
@@ -2548,6 +2745,16 @@
    ]
   },
   {
+   "copy": "0x420c210",
+   "bytes": 279,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'n'",
+   "twins": [
+    "node115-fp-i3923-abci-w10-27564f0",
+    "node115-fp-i3923-abci-w10-5184630"
+   ]
+  },
+  {
    "copy": "0x4309650",
    "bytes": 145,
    "reason": "same-key twin callees not shape-equal or body not qualified",
@@ -2564,6 +2771,213 @@
    "key": "b'user_to_staking_link2'",
    "twins": [
     "node115-fp-i3923-abci-w9-5363e30"
+   ]
+  },
+  {
+   "copy": "0x4da9070",
+   "bytes": 219,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x4da94e0",
+   "bytes": 233,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x4da9cc0",
+   "bytes": 218,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x4da9f80",
+   "bytes": 219,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x4daa060",
+   "bytes": 233,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x4daa150",
+   "bytes": 233,
+   "reason": "no shape twin with the same key",
+   "key": "None",
+   "twin_keys": [
+    "None"
+   ]
+  },
+  {
+   "copy": "0x56733f0",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_states'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce8bb0"
+   ]
+  },
+  {
+   "copy": "0x56739b0",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'retired_signers'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9cc0"
+   ]
+  },
+  {
+   "copy": "0x5673cd0",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_to_scheduled_cancel'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9150"
+   ]
+  },
+  {
+   "copy": "0x5673e00",
+   "bytes": 295,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'vlt'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2b70e20"
+   ]
+  },
+  {
+   "copy": "0x5674390",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'extra_destination_fractions'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2830170"
+   ]
+  },
+  {
+   "copy": "0x56744b0",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'collected_builder_fees'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-293f620"
+   ]
+  },
+  {
+   "copy": "0x5675e90",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'validator_to_state'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce83c0"
+   ]
+  },
+  {
+   "copy": "0x5676020",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'user_to_evm_state'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9400"
+   ]
+  },
+  {
+   "copy": "0x56762d0",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'vpv'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce67b0"
+   ]
+  },
+  {
+   "copy": "0x5676c30",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'proposals'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9e40"
+   ]
+  },
+  {
+   "copy": "0x5677e30",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'u'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2830040"
+   ]
+  },
+  {
+   "copy": "0x56789c0",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'validator_to_staged_rewards'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce75d0"
+   ]
+  },
+  {
+   "copy": "0x5678ae0",
+   "bytes": 298,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'uaR'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2b70f50"
+   ]
+  },
+  {
+   "copy": "0x5679bf0",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'uts'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2ce9280"
+   ]
+  },
+  {
+   "copy": "0x5b68120",
+   "bytes": 286,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'evm_transfer_escrows'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-233aba0"
+   ]
+  },
+  {
+   "copy": "0x5b683d0",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'token_to_pending_evm_contract'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-2339b60"
+   ]
+  },
+  {
+   "copy": "0x5b69840",
+   "bytes": 280,
+   "reason": "same-key twin callees not shape-equal or body not qualified",
+   "key": "b'token_fees_collected'",
+   "twins": [
+    "node115-fp-i3923-abci-l1map-w2-233b250"
    ]
   }
  ]
