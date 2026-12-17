@@ -269,3 +269,29 @@ pub fn execute_spot_read_precompile(
     bytes[24..].copy_from_slice(&value.to_be_bytes());
     ReadPrecompileOutput::Ok { gas_used, bytes }
 }
+
+/// Logical inputs to the book fallback at 0x3c1184d. The signed keys
+/// are the first levels in native iteration order, zero for absent sides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpotBook {
+    pub first_levels: [i64; 2],
+    pub last_price: u64,
+}
+
+impl SpotBook {
+    /// 0x38d2790 includes the stored price even when it is zero.
+    pub fn fallback_price(self) -> u64 {
+        let [a, b] = self.first_levels.map(i64::unsigned_abs);
+        let last = self.last_price;
+        let median = match (a, b) {
+            (0, 0) => last,
+            (0, price) | (price, 0) => price.midpoint(last),
+            _ => last.clamp(a.min(b), a.max(b)),
+        };
+        if median == 0 {
+            last
+        } else {
+            median
+        }
+    }
+}
