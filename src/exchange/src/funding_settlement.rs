@@ -150,14 +150,41 @@ impl Default for FundingPositions {
 pub type MixedFundingLedger = Ledger<FundingPositions>;
 
 impl FundingPositions {
-    fn residual(&mut self, asset: u64) -> Option<&mut Position> {
+    fn compact_small_tree(&mut self) {
         // 0x3cd25ef tests the entire map length before looking up the
-        // winning key. Only the residual recipient enters this path.
+        // key on both insertion and residual lookup.
         if let Self::Tree(rows) = self {
             if rows.len() < 32 {
                 *self = Self::Compact(std::mem::take(rows).into_iter().collect());
             }
         }
+    }
+
+    /// Insert or replace a live position (0x3cd9410). This projects the
+    /// position map only. Leverage and size accounting belong to the caller.
+    pub fn insert(&mut self, asset: u64, position: Position) -> Option<Position> {
+        self.compact_small_tree();
+        match self {
+            Self::Tree(rows) => rows.insert(asset, position),
+            Self::Compact(rows) => match rows.binary_search_by_key(&asset, |row| row.0) {
+                Ok(i) => Some(std::mem::replace(&mut rows[i].1, position)),
+                Err(i) if rows.len() < 64 => {
+                    rows.insert(i, (asset, position));
+                    None
+                }
+                // 0x3cd2726 skips promotion on an occupied key even at 64.
+                Err(_) => {
+                    let mut tree: BTreeMap<_, _> = std::mem::take(rows).into_iter().collect();
+                    let old = tree.insert(asset, position);
+                    *self = Self::Tree(tree);
+                    old
+                }
+            },
+        }
+    }
+
+    fn residual(&mut self, asset: u64) -> Option<&mut Position> {
+        self.compact_small_tree();
         match self {
             Self::Compact(rows) => compact_position(rows, asset),
             Self::Tree(rows) => rows.get_mut(&asset),
