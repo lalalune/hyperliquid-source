@@ -316,6 +316,34 @@ impl SpotMeta {
         Ok(crate::scaled_product::scaled_product(a, b, divisor))
     }
 
+    /// Full-width token scaling at #115 `0x4217e60`: multiply in u128,
+    /// divide, optionally round upward, then reject values above u64::MAX.
+    /// A rounded zero is `Some(0)`. Metadata is checked even for amount zero.
+    /// The nonzero divisor excludes the native division helper's fault case;
+    /// native metadata panics are exposed as `MetaError`.
+    pub fn rounded_token_ratio(
+        &self,
+        token: Token,
+        amount: u64,
+        divisor: core::num::NonZeroU64,
+        round_up: bool,
+    ) -> Result<Option<u64>, MetaError> {
+        let missing = MetaError::SpotTokenOutOfBounds {
+            token: token.0,
+            len: self.tokens.len(),
+        };
+        let index = usize::try_from(token.0).map_err(|_| missing)?;
+        let scale = self.tokens.get(index).ok_or(missing)?.wei_per_sz()?;
+        let product = u128::from(amount) * u128::from(scale);
+        let divisor = u128::from(divisor.get());
+        let rounded = if round_up {
+            product.div_ceil(divisor)
+        } else {
+            product / divisor
+        };
+        Ok(u64::try_from(rounded).ok())
+    }
+
     fn pair_entry(&self, pair: SpotAsset) -> Result<&SpotPairMeta, MetaError> {
         let pair_idx = usize::try_from(pair.0).map_err(|_| MetaError::SpotPairOutOfBounds {
             pair: pair.0,
