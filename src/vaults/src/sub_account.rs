@@ -257,4 +257,78 @@ impl SubAccountTracker {
             entries => entries.iter().any(|(k, _)| k == user),
         }
     }
+
+    /// Reconstructs  ().
+    ///
+    /// Matches node #115:  returns ,  compares the
+    /// single 20-byte key directly and returns  on match, and
+    ///  looks up the entry index and returns its 20-byte master.
+    pub fn master_lookup(&self, user: &Address) -> Option<Address> {
+        match self.entries.as_slice() {
+            [] => None,
+            [(only, master)] => (only == user).then_some(*master),
+            entries => entries.iter().find(|(k, _)| k == user).map(|(_, m)| *m),
+        }
+    }
+}
+
+/// Computes non-negative Unix milliseconds from a proleptic Gregorian
+/// `(year, ordinal, secs, nanos)` tuple matching chrono's `NaiveDateTime`
+/// conversion in node #115 `0x366aced..0x366ad9f` (clamping pre-1970
+/// timestamps to `0`).
+pub fn naive_datetime_to_unix_ms_clamped(year: i32, ordinal: u32, secs: u32, nanos: u32) -> u64 {
+    let mut y = year - 1;
+    let mut day_shift: i32 = 0;
+    if year <= 0 {
+        let cycles = (1 - year) / 400 + 1;
+        y += cycles * 400;
+        day_shift = -cycles * 146_097;
+    }
+    let days_since_epoch =
+        (ordinal as i32) + day_shift + (y * 1461) / 4 - (y / 100) + (y / 400) - 719_163;
+    let total_secs = (days_since_epoch as i64) * 86_400 + (secs as i64);
+    let total_ms = total_secs * 1_000 + ((nanos / 1_000_000) as i64);
+    if total_ms > 0 {
+        total_ms as u64
+    } else {
+        0
+    }
+}
+
+/// ABI-encodes `("createSubAccount", master, existing_count, time_ms)` as
+/// Solidity `(string, address, uint256, uint256)` (`0x44e8140` -> `0x169e350`).
+pub fn encode_create_sub_account_preimage(
+    master: Address,
+    existing_count: u64,
+    time_ms: u64,
+) -> [u8; 192] {
+    let mut out = [0u8; 192];
+    out[31] = 0x80;
+    out[44..64].copy_from_slice(&master);
+    out[88..96].copy_from_slice(&existing_count.to_be_bytes());
+    out[120..128].copy_from_slice(&time_ms.to_be_bytes());
+    out[159] = 16;
+    out[160..176].copy_from_slice(b"createSubAccount");
+    out
+}
+
+/// Reconstructs `SubAccountTracker::new_sub_account_user` (`0x366aca0..0x366af57`).
+///
+/// Derives a new 20-byte sub-account address as the first 20 bytes of
+/// Keccak-256 over the Solidity ABI encoding of
+/// `("createSubAccount", master, existing_count, time_ms)`.
+pub fn derive_sub_account_address(
+    master: Address,
+    existing_count: u64,
+    year: i32,
+    ordinal: u32,
+    secs: u32,
+    nanos: u32,
+) -> (u16, Address) {
+    let time_ms = naive_datetime_to_unix_ms_clamped(year, ordinal, secs, nanos);
+    let preimage = encode_create_sub_account_preimage(master, existing_count, time_ms);
+    let digest = crate::address::keccak256(&preimage);
+    let mut derived = [0u8; 20];
+    derived.copy_from_slice(&digest[..20]);
+    (TAG_SUCCESS, derived)
 }

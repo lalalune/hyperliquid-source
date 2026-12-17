@@ -1,18 +1,26 @@
 follower_equity_projection: 574 rows, 263/276 insns, 13 controls
-   Compiling node115-vault-address-permutation-adapter v0.1.0 (/workspace/workers/vaults-fol/src/node115-vault-address/permutation-adapter)
-   Compiling node115-event-context-permutation v0.1.0 (/workspace/workers/vaults-fol/src/node115-event-context-id/permutation-adapter)
-   Compiling node115-vault-identity-guards v0.1.0 (/workspace/workers/vaults-fol/src/node115-vault-identity-guards)
-   Compiling node115-vault-redistribution v0.1.0 (/workspace/workers/vaults-fol/src/node115-vault-redistribution)
-   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-fol/src/node115-vault-weight-update)
-   Compiling node115-vault-create-context v0.1.0 (/workspace/workers/vaults-fol/src/node115-vault-create-context)
-   Compiling node115-vault-address v0.1.0 (/workspace/workers/vaults-fol/src/node115-vault-address)
-   Compiling node115-event-context-id v0.1.0 (/workspace/workers/vaults-fol/src/node115-event-context-id)
+follower_state_summary: 460 rows, 393/423 insns, 16 controls
+relationship_equity_helper: 327 rows, 153/154 insns, 13 controls
    Compiling vaults v0.1.0 (/workspace/workers/vaults-fol/src/vaults)
-    Finished `release` profile [optimized] target(s) in 1.42s
+    Finished `release` profile [optimized] target(s) in 1.50s
      Running tests/follower_equity_projection_115.rs (src/vaults/target/release/deps/follower_equity_projection_115-4ec470bb56752a2f)
 
 running 1 test
 test follower_equity_projection_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_state_summary_115.rs (src/vaults/target/release/deps/follower_state_summary_115-0461d5d130ccc502)
+
+running 1 test
+test follower_state_summary_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relationship_equity_helper_115.rs (src/vaults/target/release/deps/relationship_equity_helper_115-a7d5b74fe0bc436c)
+
+running 1 test
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
