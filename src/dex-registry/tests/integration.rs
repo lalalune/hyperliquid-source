@@ -292,7 +292,9 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 
     // Selectors reached with AL=1 after successful preparation. Include
     // the nested selectors and both sides of the owner comparison.
-    let selectors = [9, 12, 10, 11, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7];
+    let selectors = [
+        0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22,
+    ];
     let mut enabled = reg.clone();
     let DexMetadata::Hip3 { state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
         unreachable!()

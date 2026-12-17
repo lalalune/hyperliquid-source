@@ -177,8 +177,8 @@ impl<C> DexRegistry<C> {
         match &slot.metadata {
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
-                // Raw tags 2, 3, 4, 5, 14, 15 and 17 reach 0x2c48356
-                // with AL=1. Other paths can carry a helper result in AL.
+                // Raw tags 2..=10, 12..=15 and 17 reach 0x2c48356
+                // with AL=1. Batch helpers set result+0x28 on success.
                 let state_first = action.is_hip3_star()
                     || matches!(
                         action,
@@ -186,6 +186,13 @@ impl<C> DexRegistry<C> {
                             | Hip3DeployAction::HaltTrading
                             | Hip3DeployAction::InsertMarginTable
                             | Hip3DeployAction::SetFeeRecipient
+                            | Hip3DeployAction::SetMarginTableIds
+                            | Hip3DeployAction::SetOpenInterestCaps
+                            | Hip3DeployAction::SetFundingMultipliers
+                            | Hip3DeployAction::SetMarginModes
+                            | Hip3DeployAction::SetDeployerFees
+                            | Hip3DeployAction::SetFundingInterestRates
+                            | Hip3DeployAction::SetFundingClamps
                             | Hip3DeployAction::DisableDex
                             | Hip3DeployAction::SetPerpAnnotation
                     );
