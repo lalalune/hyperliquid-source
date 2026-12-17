@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 127,759 | 425 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 136,316 | 313 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 16,471 | 87 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 55,031 | 174 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,068 | 54 |
 
@@ -80,9 +80,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,705,902/83,719,936 bytes (36.67693%). Raw-equal positions: 30,231,595/83,719,936 (36.11039%). Whole ELF reproduced: no.
+Compared .text: 30,715,340/83,719,936 bytes (36.68820%). Raw-equal positions: 30,240,317/83,719,936 (36.12081%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,665 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,671 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79770,5 +79770,11 @@ Of 135,313 node #115 unwind-index entries, 79,665 start at the address of a comp
 | [vec_deque::Iter<u64>::try_fold for take(k).any(pending contains) eviction test](../research/work-items/RE-010-node115-nonce-check-identity/records.json) | `0x450c430..0x450c75c` | Rust 1.95.0 alloc VecDeque iterator generic with first-party closure, instantiated by the rustc 1.95.0 cargo release (thin LTO, 16 CGUs, overflow checks) nonce probe with vendored chrono 0.4.38 | 798/812 (98.28%) |
 | [Nonce admission wrapper (window flag, check, insert, trim to 400/100)](../research/work-items/RE-010-node115-nonce-admit-wrapper-identity/records.json) | `0x4228310..0x4228578` | first-party reconstruction, rustc 1.95.0 cargo release (lto=false, 16 CGUs, overflow checks) with vendored chrono 0.4.38 | 579/616 (93.99%) |
 | [l1/dex_registry pdi -> clearinghouse lookup and tail dispatch to 0x2a88650 (0x2a88a20)](../research/work-items/RE-007-node115-dex-registry-pdi-dispatch/records.json) | `0x2a88a20..0x2a88aea` | first-party clean-room rebuild | 166/202 (82.18%) |
+| [L4 snapshot wrapper (first list)](../research/work-items/RE-015-node115-info-api-identity-batch-1/records.json) | `0x273bb10..0x273bd19` | first-party clean-room rebuild | 453/521 (86.95%) |
+| [L4 snapshot wrapper (second list)](../research/work-items/RE-015-node115-info-api-identity-batch-1/records.json) | `0x273bd20..0x273bf29` | first-party clean-room rebuild | 453/521 (86.95%) |
+| [L4 order producer (first list, 176-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b6490..0x22b6cc3` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
+| [L4 order producer (second list, 168-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b6cd0..0x22b7503` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
+| [L4 order producer (first list, 168-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b7510..0x22b7d43` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
+| [L4 order producer (second list, 176-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b7d50..0x22b8583` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

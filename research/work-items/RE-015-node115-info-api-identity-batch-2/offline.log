@@ -1,0 +1,31 @@
+# work item: RE-015-node115-info-api-identity-batch-2
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-2/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: swapped market
+rejected: swapped row type
+rejected: one symbol at two addresses
+9 negative controls rejected
+PASS: 4 FDEs, 8396 B compared, 7816 raw-equal, 656 relocation bytes, 0 other differences
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml save_l4
+test save_l4_snapshots::tests::flags_select_users_and_triggers ... ok
+test save_l4_snapshots::tests::container_switches_after_64_unique_rows ... ok
+test save_l4_snapshots::tests::height_leads_the_pair_only_when_requested ... ok
+test save_l4_snapshots::tests::name_limit_is_bytes_and_inclusive ... ok
+test save_l4_snapshots::tests::named_book_failures_write_nothing ... ok
+test save_l4_snapshots::tests::last_duplicate_wins_in_address_order ... ok
+test save_l4_snapshots::tests::path_selects_format ... ok
+test save_l4_snapshots::tests::selection_routes_to_the_observed_producer ... ok
+test save_l4_snapshots::tests::insert_moves_between_containers_at_the_observed_counts ... ok
+test save_l4_snapshots::tests::assets_are_perps_by_dex_then_spot ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
