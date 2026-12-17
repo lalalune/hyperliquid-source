@@ -591,6 +591,51 @@ pub fn remove_side_two(ring: &mut SideTwoRing, key: u64) -> Result<RemovedQuanti
     })
 }
 
+/// First two words of the side-two queue. Buffer addresses are opaque tokens.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QueueStorage {
+    pub capacity: u64,
+    pub buffer: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum GrowthStop {
+    Capacity,
+    Allocation { alignment: u64, bytes: u64 },
+}
+
+impl QueueStorage {
+    /// Full-queue branch at 0x24b9700, through the error split at 0x141e264.
+    /// The callback receives an old buffer only on reallocation. It models
+    /// preservation of previous rows and returns zero on failure. Length
+    /// and row writes belong to the caller after a successful return.
+    pub fn grow(
+        &mut self,
+        allocate: impl FnOnce(Option<u64>, u64) -> u64,
+    ) -> Result<(), GrowthStop> {
+        let capacity = self
+            .capacity
+            .checked_mul(2)
+            .ok_or(GrowthStop::Capacity)?
+            .max(4);
+        // The native row has 8-byte alignment even though our serialized
+        // [u8; 40] heap used for the ordering model has byte alignment.
+        let count = usize::try_from(capacity).map_err(|_| GrowthStop::Capacity)?;
+        let layout = std::alloc::Layout::array::<[u64; 5]>(count)
+            .map_err(|_| GrowthStop::Capacity)?;
+        let bytes = layout.size() as u64;
+        let buffer = allocate((self.capacity != 0).then_some(self.buffer), bytes);
+        if buffer == 0 {
+            return Err(GrowthStop::Allocation {
+                alignment: layout.align() as u64,
+                bytes,
+            });
+        }
+        *self = Self { capacity, buffer };
+        Ok(())
+    }
+}
+
 /// The 40-byte queue at owner +0 precedes the account table at +24.
 /// Input must already satisfy the minimum-heap order. Allocation is
 /// assumed to succeed, as on the normal return path of 0x24b96e0.
