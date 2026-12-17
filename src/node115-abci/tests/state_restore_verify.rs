@@ -836,3 +836,24 @@ fn checkpoint_snapshot_dispatch_and_failure_boundaries() {
         );
     }
 }
+
+#[test]
+fn checkpoint_prefix_preserves_backing_and_routes_read_failures() {
+    use node115_abci::state::restore::CheckpointPrefix::*;
+    for (bytes, left, expected) in [
+        (&[0xde, 0x12, 0x34, 42][..], 1, Ok(Map(0x1234))),
+        (&[0x91, 42], 1, Ok(Array(1))),
+        (&[0xc0], 1, Ok(Deferred)),
+        (&[0xc1, 42], 1, Err(DecoderError::Rmp([0xc102, 0, 0, 0]))),
+        (&[], 0, Err(DecoderError::Rmp([0, 0x64622f0, 0, 0]))),
+        (&[0xdd, 1, 2, 3], 0, Err(DecoderError::Rmp([1, 0x64622f0, 0, 0]))),
+    ] {
+        CheckpointFormat::Rmp.decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+            assert_eq!(input.read_prefix(), expected);
+            let DecoderInput::Rmp { span_00, span_10, .. } = input else { unreachable!() };
+            assert_eq!(span_00, bytes);
+            assert_eq!(span_10, &bytes[bytes.len() - left..]);
+            Ok(())
+        }).unwrap();
+    }
+}

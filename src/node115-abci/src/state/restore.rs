@@ -66,6 +66,55 @@ pub enum DecoderInput<'a> {
     },
 }
 
+/// First dispatch in the checkpoint Rmp decoder, before visiting any elements.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointPrefix {
+    Map(u32),
+    Array(u32),
+    /// Unsupported dispatch. The caller still owns the entire input.
+    Deferred,
+}
+
+impl DecoderInput<'_> {
+    /// Read one fresh marker at 0x3266520. Only the second span advances.
+    /// The error image zeros unused padding and retains ELF descriptor VAs.
+    pub fn read_prefix(&mut self) -> Result<CheckpointPrefix, DecoderError> {
+        use CheckpointPrefix::*;
+        let Self::Rmp {
+            span_10: cursor,
+            byte_20: 1,
+            argument: 0,
+            ..
+        } = self
+        else {
+            return Ok(Deferred);
+        };
+        let eof = |stage| DecoderError::Rmp([stage, 0x64622f0, 0, 0]);
+        let (&marker, rest) = cursor.split_first().ok_or_else(|| eof(0))?;
+        let width = match marker {
+            0x80..=0x9f | 0xc1 => 0,
+            0xdc | 0xde => 2,
+            0xdd | 0xdf => 4,
+            _ => return Ok(Deferred),
+        };
+        let Some((field, tail)) = rest.split_at_checked(width) else {
+            // The short length read drains even an incomplete field.
+            *cursor = &rest[rest.len()..];
+            return Err(eof(1));
+        };
+        *cursor = tail;
+        let count = field.iter().fold(0u32, |n, &b| (n << 8) | u32::from(b));
+        match marker {
+            0x80..=0x8f => Ok(Map(u32::from(marker & 15))),
+            0x90..=0x9f => Ok(Array(u32::from(marker & 15))),
+            0xde | 0xdf => Ok(Map(count)),
+            0xdc | 0xdd => Ok(Array(count)),
+            0xc1 => Err(DecoderError::Rmp([0xc102, 0, 0, 0])),
+            _ => unreachable!(),
+        }
+    }
+}
+
 /// Initialized offline images of decoder outputs. Words are opaque handles,
 /// never native pointers to dereference or a promise about Rust enum layout.
 #[derive(Debug, PartialEq, Eq)]
