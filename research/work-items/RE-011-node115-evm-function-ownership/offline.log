@@ -1,15 +1,88 @@
 $ python3 research/work-items/RE-011-node115-evm-function-ownership/audit.py --registry
-rows 264 anchors 304 failed 0
+rows 271 anchors 332 failed 0
 dependency/inferred      13 functions    27563 bytes
 dependency/intrinsic      8 functions     9479 bytes
-evm/inferred             33 functions    50949 bytes
+evm/inferred             44 functions    88441 bytes
 evm/intrinsic           159 functions   540616 bytes
-open/unknown             24 functions    29165 bytes
+open/unknown             20 functions    16452 bytes
 other/inferred            6 functions     8884 bytes
 other/intrinsic          21 functions    31720 bytes
 census: functions naming an evm type or source file 158 neither listed nor compared []
-registry: first-party evm windows 276 bytes 472208
-registry: rows already compared 0
+registry: first-party evm windows 353 bytes 634259
+registry: rows already compared 73
+   0x17fe3e0 evm -> evm 
+   0x1828400 evm -> evm 
+   0x18350f0 orderbook -> foundation 
+   0x1835280 orderbook -> foundation 
+   0x1839130 evm -> evm 
+   0x183af40 evm -> evm 
+   0x1841970 evm -> evm 
+   0x184df80 evm -> evm 
+   0x18726e0 evm -> evm 
+   0x1968f20 evm -> storage 
+   0x19abd80 evm -> evm 
+   0x1b8c5a0 evm -> evm 
+   0x1be2370 evm -> evm 
+   0x1bf9dc0 evm -> evm 
+   0x1e6cb10 evm -> evm 
+   0x1e856b0 evm -> evm 
+   0x1e8b2f0 evm -> evm 
+   0x1e90570 evm -> evm 
+   0x1e9d640 evm -> evm 
+   0x1ee3ee0 evm -> evm 
+   0x22dc0f0 evm -> evm 
+   0x22dc350 evm -> evm 
+   0x22eb9a0 evm -> evm 
+   0x2f82500 evm -> evm 
+   0x2f83e10 evm -> evm 
+   0x2f86900 evm -> evm 
+   0x2f86c30 evm -> evm 
+   0x2f8df80 evm -> evm 
+   0x2fbb320 orderbook -> foundation 
+   0x2fbb4b0 orderbook -> foundation 
+   0x2fc0cd0 evm -> evm 
+   0x2fc83f0 evm -> evm 
+   0x2fd4940 evm -> evm 
+   0x311c3b0 evm -> evm 
+   0x366c3a0 risk -> abci 
+   0x389a4c0 - -> foundation vendored-crates
+   0x38d3880 evm -> evm 
+   0x38d3990 evm -> evm 
+   0x38d3eb0 evm -> evm 
+   0x38d47b0 evm -> evm 
+   0x38d4f10 evm -> evm 
+   0x38d5490 evm -> evm 
+   0x38d5860 evm -> evm 
+   0x38d5f60 evm -> evm 
+   0x38d6550 evm -> evm 
+   0x38d6b30 evm -> evm 
+   0x38d6ed0 evm -> evm 
+   0x38d7280 evm -> evm 
+   0x38d7830 evm -> evm 
+   0x38d7ba0 evm -> evm 
+   0x4038740 evm -> foundation 
+   0x4210800 evm -> abci 
+   0x4212c50 evm -> evm 
+   0x43cbbf0 evm -> abci 
+   0x43cc390 evm -> abci 
+   0x43cc910 evm -> abci 
+   0x46a02f0 staking -> abci 
+   0x47d53f0 evm -> evm 
+   0x47d6d00 evm -> evm 
+   0x47d9740 evm -> evm 
+   0x47d9a70 evm -> evm 
+   0x47e0cc0 evm -> evm 
+   0x48017b0 evm -> evm 
+   0x480d4f0 orderbook -> foundation 
+   0x480d680 orderbook -> foundation 
+   0x4813180 evm -> evm 
+   0x481cbd0 evm -> evm 
+   0x48255c0 evm -> evm 
+   0x4a81810 evm -> evm 
+   0x5af82c0 evm -> evm 
+   0x5be29d0 revm-context-interface -> foundation rust-std
+   0x5be2ce0 revm-context-interface -> foundation rust-std
+   0x5be3ec0 rust-alloc -> foundation rust-alloc
 $ python3 -m unittest tests.test_evm_function_ownership_115 -v
 test_census_is_listed_or_compared (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_census_is_listed_or_compared) ... ok
 test_control_a_shared_callee_is_not_sole (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_control_a_shared_callee_is_not_sole) ... ok
@@ -19,6 +92,6 @@ test_counts (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_
 test_every_anchor_holds (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_every_anchor_holds) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 35.682s
+Ran 6 tests in 15.564s
 
 OK
