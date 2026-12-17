@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -45,6 +46,17 @@ class Packet:
             # hand-written visitors are named through their vtable, derived ones by constants
             kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
             self.assertGreater(w['operands'].get(kind, 0), 0)
+
+    def test_foundation_rows_have_a_basis(self):
+        """Foundation first-party rows name a foundation plan record through their operands, or are L1Map
+        methods credited through their own 'duplicate key' constant (census.attribution)."""
+        plan = json.loads((self.packet / 'plan.json').read_text())
+        own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] == 'foundation']
+        for w in own:
+            named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == 'foundation']
+            kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
+            l1map = re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', w['symbol'])
+            self.assertTrue((named or l1map) and w['operands'].get(kind, 0) > 0, hex(w['start']))
 
     def test_attribution_needs_the_record_names(self):
         plan = {'crate': 'c', 'records': [{'type': 'R', 'component': 'staking', 'names': ['hot_user']}]}

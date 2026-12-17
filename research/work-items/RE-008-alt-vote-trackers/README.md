@@ -78,6 +78,23 @@ constants. Everything else that matches is tagged as a dependency.
   the big-endian conversion of `primitive-types` 0.12.2.
 * Relocation fields stay masked. No gate changes.
 
+## Attribution basis and caveats (review follow-up)
+
+- **L1Map rows.** 75 foundation first-party windows (`L1Map` Rows `visit_seq`/`visit_map` instances) name no plan
+  record; their first-party basis is the census rule in `census.attribution`: the symbol is an `L1Map<` method of the harness crate
+  and its constants include the map's own `duplicate key` message. The other 149 foundation first-party windows (many of them
+  also `L1Map` instances) name a foundation plan record (`VoteTracker`, `UniqueKeyState`, `ValueState`, ...) through their constants.
+  `tests/test_alt_state_decoders_115.py::test_foundation_rows_have_a_basis` checks one of the two for every foundation row.
+- **Published generics over stand-in types.** The 244 `vendored-crates` windows are rmp_serde/serde generics
+  monomorphized over this harness's derived visitors (for example `any_inner` for `Signature`, `HardQuorum`,
+  `Stake` and the `TupleVisitor<(), ValueState<..>>` family). Some of the inlined code comes from in-packet stand-ins
+  (`harness/u` for primitive-types). Their registry `source_kind` is therefore
+  `published-crate generic instantiated over packet stand-in types (first-party owner unconfirmed)`, not a plain
+  published-crate rebuild. The owner of the node types they decode is not established here.
+- **One body at many addresses.** 1,195 windows come from 269 bodies. A label of a window whose body matches at more
+  than one address ends in `[body matched at N addresses; layout-equivalent stand-in types, original node type unknown;
+  relocation destinations checked as FDE starts only]`. The harness type in such a label is a layout stand-in.
+
 ## Replay from the repository root
 
 ```sh
