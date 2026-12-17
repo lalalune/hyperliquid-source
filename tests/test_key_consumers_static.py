@@ -163,5 +163,54 @@ class KeyConsumersPacketTest(unittest.TestCase):
             kc.analyze(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = kc
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasSet(set): pass
+        for make in (lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, LyingBytes(b'x'), 1),
+                     lambda: m.read_string(0, b'x', 1.0),
+                     lambda: m.section_name(0, 'x'),
+                     lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha('x'),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.frame_lines('x'),
+                     lambda: m.objdump_text(b'x', AliasStr('gate_c')),
+                     lambda: m.exports(LyingBytes(b'x'), 'gate_c'),
+                     lambda: m.aligned_text(b'x', AliasStr('gate_c')),
+                     lambda: m.classify_accesses(AliasStr(''), {'rbx'}),
+                     lambda: m.classify_accesses('', ['rbx']),
+                     lambda: m._hexsites(AliasDict({})),
+                     lambda: m.filtered_census('', {'rbx'}, ['+0x70']),
+                     lambda: m.filtered_census('', AliasSet({'rbx'}), ()),
+                     lambda: m.rip_map(b'x', AliasStr('gate_c')),
+                     lambda: m.rela_entries(LyingBytes(b'x')),
+                     lambda: m.rip_references(b'x', True),
+                     lambda: m.dynsym_name(b'x', 1.0),
+                     lambda: m.slot_census('x'),
+                     lambda: m.gate_call_census(LyingBytes(b'x')),
+                     lambda: m.key_slot_census('x'),
+                     lambda: m.check_pins(LyingBytes(b'x')),
+                     lambda: m.body_census(b'x', 'gate_c', {'rbx'}, (), AliasDict({}), 'gate_c'),
+                     lambda: m.body_census(b'x', 'gate_c', {'rbx'}, [], {}, 'gate_c'),
+                     lambda: m.shaper_emb_absence('x'),
+                     lambda: m.lookup_analysis(LyingBytes(b'x')),
+                     lambda: m.helper_analysis('x'),
+                     lambda: m.globals_census(LyingBytes(b'x')),
+                     lambda: m.strings_census('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m._hexsites({}), {})
+        self.assertEqual(m.filtered_census('', {'rbx'}, ()), {})
+
+
 if __name__ == '__main__':
     unittest.main()
