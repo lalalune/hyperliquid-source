@@ -1,0 +1,26 @@
+   Compiling node115-risk-question-outcome v0.0.0 (/var/tmp/hl115/part-exchange-17/tree/src/node115-risk-question-outcome)
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src/bin/quote_agreement.rs (work/17build/release/deps/quote_agreement-207cd389d0eab4f7)
+
+running 2 tests
+test tests::same_slot_preserves_full_width_and_distinguishes_errors ... ok
+test tests::second_slot_is_checked_even_after_first_side_error - should panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (work/17build/release/deps/risk_question_outcome-8e0c030e68707bff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/17build/release/deps/target_vectors-084c8e7127d3938b)
+
+running 3 tests
+test question_outcome_paths ... ok
+test layouts_match_target_offsets ... ok
+test side_slots_follow_both_sides ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-007-node115-risk-question-outcome: 1/1 complete FDEs relocation-qualified (0 raw-equal), 466 target bytes, 435 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical

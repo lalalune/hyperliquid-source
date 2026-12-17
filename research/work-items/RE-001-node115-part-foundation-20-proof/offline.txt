@@ -1,0 +1,66 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xfe21e0 CIE 0xca6ed8 [0x5c948e0,0x5c94a72) 402 bytes 112 insns 9dc5d694a594a747bbaeee5e081cc0bfcf5c0c5d530f725ce6da37ad51e0663c
+FDE 0x13cc970 CIE 0x103d604 [0x5c83460,0x5c84111) 3249 bytes 660 insns 28082d30c2e026677f68ef5821d765f96b36d8d669fc63734ff99caf7e483c1e
+9 split/call/compare instructions dominate success in direct CFG
+.gnu_debugaltlink 0x64df9f8 GLOB_DAT bcmp
+5c8368f 660f740509d07cfa     pcmpeqb xmm0, xmmword ptr [rip - 0x5832ff7]
+5c83697 0fb64310             movzx eax, byte ptr [rbx + 0x10]
+5c8369b 660f6ec8             movd xmm1, eax
+5c8369f 660f740de9ea7cfa     pcmpeqb xmm1, xmmword ptr [rip - 0x5831517]
+5c836a7 660fdbc8             pand xmm1, xmm0
+5c836ab 660fd7c1             pmovmskb eax, xmm1
+5c836af 3dffff0000           cmp eax, 0xffff
+5c836b4 0f8576ffffff         jne 0x5c83630
+5c836dc 4e8b642820           mov r12, qword ptr [rax + r13 + 0x20]
+5c836e1 4d85e4               test r12, r12
+5c836e4 0f8400070000         je 0x5c83dea
+5c83717 31c0                 xor eax, eax
+5c83719 4889cb               mov rbx, rcx
+5c8371c 41807c050000         cmp byte ptr [r13 + rax], 0
+5c83722 0f8488020000         je 0x5c839b0
+5c83728 48ffc0               inc rax
+5c8372b 4939c4               cmp r12, rax
+5c8372e 75ec                 jne 0x5c8371c
+5c83730 e9b5060000           jmp 0x5c83dea
+5c839b0 4889c1               mov rcx, rax
+5c839b3 48f7d1               not rcx
+5c839b6 4c01e1               add rcx, r12
+5c839b9 48898dd8feffff       mov qword ptr [rbp - 0x128], rcx
+5c839c0 4a8d0c28             lea rcx, [rax + r13]
+5c839c4 48ffc1               inc rcx
+5c839c7 48898de0feffff       mov qword ptr [rbp - 0x120], rcx
+5c839ce 488945b8             mov qword ptr [rbp - 0x48], rax
+5c83ea2 488dbd50fcffff       lea rdi, [rbp - 0x3b0]
+5c83ea9 e8320a0100           call 0x5c948e0
+5c83eae 4885c0               test rax, rax
+5c83eb1 7427                 je 0x5c83eda
+5c83eb3 48f7d2               not rdx
+5c83eb6 4c01e2               add rdx, r12
+5c83eb9 483b55b8             cmp rdx, qword ptr [rbp - 0x48]
+5c83ebd 751b                 jne 0x5c83eda
+5c83ebf 4889c7               mov rdi, rax
+5c83ec2 488bb5e0feffff       mov rsi, qword ptr [rbp - 0x120]
+5c83ec9 488b95d8feffff       mov rdx, qword ptr [rbp - 0x128]
+5c83ed0 ff1522bb8500         call qword ptr [rip + 0x85bb22]
+5c83ed6 85c0                 test eax, eax
+5c83ed8 7444                 je 0x5c83f1e
+capture NOTE 040000001400000003000000474e5500ac2880fcda5e49007a8e4fb1ea6aa7dd1b2eae01
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --quiet --offline --locked -j2 --target-dir work/p20-target --manifest-path src/node115-elf-build-id/Cargo.toml --tests -- --include-ignored --nocapture
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --quiet --offline --locked -j2 --target-dir work/p20-target --manifest-path src/node115-elf-build-id/altlink/Cargo.toml --tests -- --include-ignored --nocapture
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+..capture and rebased NOTE accepted, 20 byte flips, 21 length changes and wrong type rejected
+.
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s

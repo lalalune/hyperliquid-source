@@ -17,6 +17,7 @@ pub enum ReplayEncodeError {
     Varint(VarintError),
     BufferGrowth,
     InvalidTimestamp,
+    InvalidClientBlocksError,
 }
 
 /// Encode a successful #115 gossip response (0x5aaa810 -> 0x4fb65f0).
@@ -30,6 +31,29 @@ pub fn encode_client_blocks(clients: &[&Client]) -> Result<Vec<u8>, ReplayEncode
     for client in clients {
         output.block(&client.block)?;
         output.attachments(&client.attachments)?;
+    }
+    Ok(output.0)
+}
+
+/// Encode the Err branch of the same client-block response as
+/// [`encode_client_blocks`]. Pass the decoded error's index and fields.
+/// Reject inconsistent logical inputs before writing any prefix bytes.
+pub fn encode_client_blocks_error(
+    index: u32,
+    fields: Option<[u64; 2]>,
+) -> Result<Vec<u8>, ReplayEncodeError> {
+    match (index, fields) {
+        (0 | 2 | 3 | 4, None) | (1 | 5 | 6, Some(_)) => {}
+        _ => return Err(ReplayEncodeError::InvalidClientBlocksError),
+    }
+
+    let mut output = Output(Vec::new());
+    output.scalar(0)?;
+    output.scalar(1)?;
+    output.scalar(u64::from(index))?;
+    if let Some([first, second]) = fields {
+        output.scalar(first)?;
+        output.scalar(second)?;
     }
     Ok(output.0)
 }

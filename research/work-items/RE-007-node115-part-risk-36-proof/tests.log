@@ -1,0 +1,35 @@
+6990db6907c5f0c2f17abdb2401d9f75268feab0
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling node115-alt-trading-first-party v0.1.0 (/var/tmp/hl115/part-risk-36/tree/src/node115-alt-trading-first-party)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (src/node115-alt-trading-first-party/target/debug/deps/node115_alt_trading_first_party-394c1c3c81b1a495)
+
+running 8 tests
+test comparison_cache::tests::cache_by_original_id_and_only_replace_for_one ... ok
+test l1_map::tests::inverted_bounds_are_empty_not_a_panic ... ok
+test comparison_cache::tests::uncovered_tier_does_not_publish_result ... ok
+test margin_table::tests::equal_or_lower_everywhere ... ok
+test margin_table::tests::higher_only_at_a_boundary_of_the_other_table ... ok
+test margin_table::tests::higher_and_lower ... ok
+test margin_table::tests::uncovered_boundary_panics_only_when_reached ... ok
+test l1_map::tests::both_representations_select_the_same_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_alt_trading_first_party
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-alt-trading-first-party v0.1.0 (/var/tmp/hl115/part-risk-36/tree/src/node115-alt-trading-first-party)
+   Compiling alt-margin-harness v0.1.0 (/var/tmp/hl115/part-risk-36/tree/research/work-items/RE-007-alt-margin-table-compare/harness)
+    Finished `release` profile [optimized] target(s) in 2.70s
+0x37c1b60 441 anon.fa43ee95f1137e43acab81f9ab7595b1.3.llvm.10523056318582506646 -> anon.3641a25b12b6595d5dae936437a80c3f.3.llvm.12413197056676297288
+0x37c1b60 454 anon.fa43ee95f1137e43acab81f9ab7595b1.4.llvm.10523056318582506646 -> anon.3641a25b12b6595d5dae936437a80c3f.4.llvm.12413197056676297288
+0x37c1b60 469 .data.rel.ro..Lanon.f5f7ece9afdf31fb5429e6502bb245cb.1 -> .data.rel.ro..Lanon.fdcecd4ac02006e2c21e33d8d65b8d9c.1
+0x37c0890 441 anon.fa43ee95f1137e43acab81f9ab7595b1.3.llvm.10523056318582506646 -> anon.3641a25b12b6595d5dae936437a80c3f.3.llvm.12413197056676297288
+0x37c0890 454 anon.fa43ee95f1137e43acab81f9ab7595b1.4.llvm.10523056318582506646 -> anon.3641a25b12b6595d5dae936437a80c3f.4.llvm.12413197056676297288
+0x37c0890 469 .data.rel.ro..Lanon.f5f7ece9afdf31fb5429e6502bb245cb.1 -> .data.rel.ro..Lanon.fdcecd4ac02006e2c21e33d8d65b8d9c.1
+Both 481-byte compiler bodies equal saved objects. Target relocation checks passed.

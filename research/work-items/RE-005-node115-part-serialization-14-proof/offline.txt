@@ -1,0 +1,108 @@
+RE-005 #3907 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE f9c0d0 [581f160,581f797) 5f1b2892e27b110c64e42808bd573c7f4fe815868506a97d24becfeaf19fc50a
+FDE f9c7a4 [5822910,5822b90) cef335ef12cfd1f5067a20fac0c35ac5c484a0a28153af8c1c079522bbabcec1
+FDE fbb4b0 [5963a10,5963a9e) 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+581f17a lea rbp, [rsi + 0x178]
+581f190 cmp rax, 0x13
+581f194 jbe 0x581f667
+581f1a8 mov ecx, dword ptr [rbp + 0x10]
+581f1ab mov dword ptr [rax + rsi + 0x10], ecx
+581f1af movups xmm0, xmmword ptr [rbp]
+581f1b3 movups xmmword ptr [rax + rsi], xmm0
+581f1b7 add rsi, 0x14
+581f19a movabs r13, 0x8000000000000000
+581f1bb mov rax, qword ptr [r15]
+581f1be mov rcx, rax
+581f1c1 xor rcx, r13
+581f1c4 test rax, rax
+581f1c7 mov eax, 2
+581f1cc cmovs rax, rcx
+581f1d0 mov qword ptr [r14 + 0x20], rsi
+table 935b40[0] -> 581f1e4
+581f1db movsxd rax, dword ptr [rcx + rax*4]
+581f1df add rax, rcx
+581f1e2 jmp rax
+581f1e8 je 0x581f6eb
+581f1f2 mov byte ptr [rax + rsi], 0
+581f1f6 inc rsi
+581f1f9 mov qword ptr [r14 + 0x20], rsi
+581f1fd mov r13, qword ptr [r15 + 8]
+581f201 mov r15, qword ptr [r13 + 0x20]
+581f20d mov rdx, r15
+581f210 call 0x5822910
+581f21a cmp rax, 8
+581f21e jne 0x581f62b
+581f224 mov rsi, qword ptr [r13 + 0x18]
+581f233 cmp r15, rax
+581f236 ja 0x581f76f
+581f23c test r15, r15
+581f23f je 0x581f251
+581f248 mov rdx, r15
+581f24b call qword ptr [rip + 0xcc02b7]
+64df508 GLOB_DAT memcpy
+581f251 add r13, r15
+581f254 mov qword ptr [r14 + 0x20], r13
+581f667 mov edx, 0x14
+581f67a call 0x5963a10
+581f683 jmp 0x581f19a
+581f6eb mov edx, 1
+581f6fe call 0x5963a10
+581f707 jmp 0x581f1ee
+581f783 mov rdx, r15
+581f786 call 0x5963a10
+581f792 jmp 0x581f241
+5963a27 add rdx, rsi
+5963a83 mov qword ptr [r14], rbx
+5822915 cmp rdx, 0xfb
+582291c jae 0x582293a
+582292f mov byte ptr [rcx + rax], dl
+582293a cmp rdx, 0x10000
+5822941 jae 0x582297b
+582297b mov rax, rdx
+582297e shr rax, 0x20
+5822982 jne 0x58229bb
+5822957 mov byte ptr [r8 + rax], 0xfb
+5822970 mov word ptr [r8 + rax], dx
+5822998 mov byte ptr [r8 + rax], 0xfc
+58229b1 mov dword ptr [r8 + rax], edx
+58229cf mov byte ptr [r8 + rax], 0xfd
+58229e8 mov qword ptr [r8 + rax], rdx
+58229f4 mov qword ptr [rdi], 8
+rustc 1.95.0 (59807616e 2026-04-14)
+match 0 00 23 bf59d830554e04d85deee7a04faca07527f77ff4eb2f086cdab3cc562fec2d05
+match 1 01 24 f82b6adfbce754f2da97b9ec1089a83e2dd5ce19410fa7c1dd758ca74dfb86df
+match 250 fa 273 544d2c266b3b3126e35a039c3bf94f5a62ce6ed5a39754c00fa509094647acb6
+match 251 fbfb00 276 2adf8fd90361156d75301be145ed3db8254b6dfd0a57d94e580bb4961080f661
+match 65535 fbffff 65560 f562627fe0ce0525e41a8ccd1031f65d85dcdf76730b443f83edac1cc1888de2
+match 65536 fc00000100 65563 3cb144c49fe079fb07aff952ba338a6f3dde2ec28c0e824076351d79dcd2338a
+match 66051 fc03020100 66078 0accd6700a9f279ee10de928f571867b480ac9b4c9706ad8cfbf3be197a9c4ee
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test decodes_empty_and_nonempty_payload_with_trailing_bytes ... ok
+test rejects_incomplete_header_unsupported_tags_bad_lengths_and_truncation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test compact_lengths_preserve_the_selected_boundary ... ok
+test retains_origin_and_exact_inner_span ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test mutated_length_exceeds_actual_span ... ok
+test opaque_width_and_growth_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

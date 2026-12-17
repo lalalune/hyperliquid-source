@@ -1,0 +1,26 @@
+cargo +1.95.0 test --all-targets --offline --locked -j2 --manifest-path src/node115-client-blocks-error/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test rejects_out_of_range_variant_indices_after_consuming_tag ... ok
+test limit_and_overflow_guards_on_tag_and_fields ... ok
+test decodes_all_two_field_variants_and_charges_twenty_bytes ... ok
+test decodes_all_unit_variants_inline_and_wide_tags ... ok
+test truncated_tags_and_fields_preserve_partial_state ... ok
+test tag_invalid_markers_and_slow_vs_fast_cursor_advance ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test tests::invalid_second_field_changes_at_nine_remaining_bytes ... ok
+test tests::variant_diagnostic_requires_a_complete_tag ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --all-targets --offline --locked -j2 --manifest-path src/node115-client-blocks-error/Cargo.toml --release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test decodes_all_unit_variants_inline_and_wide_tags ... ok
+test limit_and_overflow_guards_on_tag_and_fields ... ok
+test rejects_out_of_range_variant_indices_after_consuming_tag ... ok
+test decodes_all_two_field_variants_and_charges_twenty_bytes ... ok
+test tag_invalid_markers_and_slow_vs_fast_cursor_advance ... ok
+test truncated_tags_and_fields_preserve_partial_state ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test tests::invalid_second_field_changes_at_nine_remaining_bytes ... ok
+test tests::variant_diagnostic_requires_a_complete_tag ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

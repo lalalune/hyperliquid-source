@@ -1215,17 +1215,33 @@ pub struct NotQueued;
 
 impl TimerQueue {
     fn unlink(&mut self, id: &TimerHandle) -> Result<TimerRecord, NotQueued> {
+        self.update_or_unlink(id, None)?.ok_or(NotQueued)
+    }
+
+    // A reset compares the current state, but finds the list by registration.
+    fn update_or_unlink(
+        &mut self,
+        id: &TimerHandle,
+        reset: Option<u64>,
+    ) -> Result<Option<TimerRecord>, NotQueued> {
         let registered = id.0.load(Ordering::Relaxed);
         let take = |list: &mut TimerList| {
-            let i = list.iter().position(|e| {
-                e.location
-                    .as_ref()
-                    .is_some_and(|key| Arc::ptr_eq(key, &id.0))
-            })?;
-            list.remove(i)
+            let i = list
+                .iter()
+                .position(|e| {
+                    e.location
+                        .as_ref()
+                        .is_some_and(|key| Arc::ptr_eq(key, &id.0))
+                })
+                .ok_or(NotQueued)?;
+            if let Some(tick) = reset.filter(|&tick| list[i].state <= tick) {
+                list[i].state = tick;
+                return Ok(None);
+            }
+            Ok(list.remove(i))
         };
         if registered == u64::MAX {
-            let entry = take(&mut self.pending).ok_or(NotQueued)?;
+            let entry = take(&mut self.pending)?;
             self.wheel.pending_head = !self.pending.is_empty();
             self.wheel.pending_tail = self.wheel.pending_head;
             return Ok(entry);
@@ -1234,12 +1250,32 @@ impl TimerQueue {
         let level = (((registered ^ self.elapsed()) | 63).ilog2() / 6).min(5) as usize;
         let slot = ((registered >> (6 * level)) & 63) as usize;
         let list = &mut self.slots[level][slot];
-        let entry = take(list).ok_or(NotQueued)?;
+        let entry = take(list)?;
         if list.is_empty() {
             self.wheel.occupied[level] ^= 1 << slot;
         }
         Ok(entry)
     }
+}
+
+/// Reset an initialized, linked timer at an already converted driver tick.
+/// Model the successful CAS at 0x5ceaf55 under exclusive access. Equal or
+/// later deadlines retain their FIFO position and original registration
+/// until wheel polling. Only shortening enters the driver shutdown check.
+/// As with rearm_timer, unpark runs under the lock and must not reenter it.
+pub fn reset_linked_timer(
+    driver: &Mutex<TimerDriver>,
+    id: &TimerHandle,
+    tick: u64,
+    shutdown: bool,
+    unpark: &dyn Fn(),
+) -> Result<Option<TimerRecord>, NotQueued> {
+    assert!(tick <= u64::MAX - 2);
+    let mut guard = driver.lock().unwrap();
+    let Some(entry) = guard.queue.update_or_unlink(id, Some(tick))? else {
+        return Ok(None);
+    };
+    Ok(arm_locked(guard, entry, tick, shutdown, unpark))
 }
 
 /// Reregister a still-linked timer under one lock. For an already returned
