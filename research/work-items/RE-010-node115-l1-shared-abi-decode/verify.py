@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild and compare the node 115 CoreWriter action argument decoders."""
+"""Rebuild and compare the node 115 utils::abi_decode instances."""
 import argparse
 import hashlib
 import json
@@ -204,8 +204,8 @@ def build_records(image, bodies):
                      "label": f"alloy-sol-types three-word TokenSeq::decode_sequence ({start:#x})",
                      "dependency": "vendored-crates"}
         else:
-            names = {"id": f"node115-evm-core-writer-decode-{start:x}", "component": "evm",
-                     "label": f"CoreWriter argument decoder {kind} with panic guard ({start:#x})"}
+            names = {"id": f"node115-l1-shared-abi-decode-{start:x}", "component": "l1-shared",
+                     "label": f"utils::abi_decode {kind} with panic guard ({start:#x})"}
         records.append({**names, "start": start, "end": end, "type_name": kind, "symbol": own,
                         "source_offset": offset, "target_body_sha256": digest(target),
                         "source_body_sha256": digest(body), "relocations": relocations, "comparison": result})

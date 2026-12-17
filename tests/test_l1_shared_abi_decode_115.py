@@ -3,13 +3,13 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKET = ROOT / 'research/work-items/RE-011-node115-evm-core-writer-decoders'
-spec = importlib.util.spec_from_file_location('evm_core_writer_decoders', PACKET / 'verify.py')
+PACKET = ROOT / 'research/work-items/RE-010-node115-l1-shared-abi-decode'
+spec = importlib.util.spec_from_file_location('l1_shared_abi_decode', PACKET / 'verify.py')
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
 
 
-class EvmCoreWriterDecodersTest(unittest.TestCase):
+class L1SharedAbiDecodeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = packet.Image(packet.TARGET.read_bytes())
