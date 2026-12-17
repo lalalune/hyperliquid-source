@@ -1,0 +1,47 @@
+0x22ed915 4989fc mov r12, rdi
+0x22ed918 48bd0000000000000080 movabs rbp, 0x8000000000000000
+0x22ed922 4c8b36 mov r14, qword ptr [rsi]
+0x22ed925 410fb69e9a0b0000 movzx ebx, byte ptr [r14 + 0xb9a]
+0x22eda32 0fb6d3 movzx edx, bl
+0x22eda35 488dbc24b0000000 lea rdi, [rsp + 0xb0]
+0x22eda3d 498db6880d0000 lea rsi, [r14 + 0xd88]
+0x22eda44 4c89f1 mov rcx, r14
+0x22eda47 ff15f3741f04 call qword ptr [rip + 0x41f74f3]
+0x22eda4d 0f108424b0000000 movups xmm0, xmmword ptr [rsp + 0xb0]
+0x22eda55 0f108c24c0000000 movups xmm1, xmmword ptr [rsp + 0xc0]
+0x22eda5d 0f109424d0000000 movups xmm2, xmmword ptr [rsp + 0xd0]
+0x22eda65 0f109c24e0000000 movups xmm3, xmmword ptr [rsp + 0xe0]
+0x22eda6d 0f298c2440010000 movaps xmmword ptr [rsp + 0x140], xmm1
+0x22eda75 0f29842430010000 movaps xmmword ptr [rsp + 0x130], xmm0
+0x22eda7d 0f299c2460010000 movaps xmmword ptr [rsp + 0x160], xmm3
+0x22eda85 0f29942450010000 movaps xmmword ptr [rsp + 0x150], xmm2
+0x22eda8d 4c8bac2430010000 mov r13, qword ptr [rsp + 0x130]
+0x22eda95 488d4501 lea rax, [rbp + 1]
+0x22eda99 4889842428010000 mov qword ptr [rsp + 0x128], rax
+0x22edaa1 4939c5 cmp r13, rax
+0x22edaa4 0f94c0 sete al
+0x22edaa7 8944240c mov dword ptr [rsp + 0xc], eax
+0x22edaab 0f8480020000 je 0x22edd31
+0x22edab1 0f28842430010000 movaps xmm0, xmmword ptr [rsp + 0x130]
+0x22edab9 0f288c2440010000 movaps xmm1, xmmword ptr [rsp + 0x140]
+0x22edac1 0f29442410 movaps xmmword ptr [rsp + 0x10], xmm0
+0x22edac6 0f294c2420 movaps xmmword ptr [rsp + 0x20], xmm1
+0x22ee106 4839842450010000 cmp qword ptr [rsp + 0x150], rax
+0x22ee10e 740d je 0x22ee11d
+0x22ee110 488dbc2450010000 lea rdi, [rsp + 0x150]
+0x22ee118 e8f35b0100 call 0x2303d10
+0x3c3f799 4889bc2480010000 mov qword ptr [rsp + 0x180], rdi
+0x3c402ff 0f288424d0010000 movaps xmm0, xmmword ptr [rsp + 0x1d0]
+0x3c40307 0f288c24e0010000 movaps xmm1, xmmword ptr [rsp + 0x1e0]
+0x3c4030f 488b842480010000 mov rax, qword ptr [rsp + 0x180]
+0x3c40317 0f114810 movups xmmword ptr [rax + 0x10], xmm1
+0x3c4031b 0f1100 movups xmmword ptr [rax], xmm0
+0x3c4031e 0f28842440010000 movaps xmm0, xmmword ptr [rsp + 0x140]
+0x3c40326 0f288c2450010000 movaps xmm1, xmmword ptr [rsp + 0x150]
+0x3c4032e 0f114020 movups xmmword ptr [rax + 0x20], xmm0
+0x3c40332 0f114830 movups xmmword ptr [rax + 0x30], xmm1
+0x3c40347 c3 ret
+PASS 43 anchors; slot 0x64e4f40 R_X86_64_RELATIVE -> 0x3c3f780
+PASS three branch targets and displacement controls; slot and relocation corruption controls
+PASS pinned ELF and three FDE extents
+PASS no captured code executed

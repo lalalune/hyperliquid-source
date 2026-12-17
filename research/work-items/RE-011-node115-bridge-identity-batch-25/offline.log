@@ -1,0 +1,80 @@
+=== cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml (empty CARGO_HOME) ===
+warning: unused import: `read_aws_name_fallback`
+ --> /workspace/workers/bridge-3917/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/small_map.rs (src/bridge/target/debug/deps/small_map-c2fa7918529723c4)
+
+running 10 tests
+test a_flat_entry_names_the_sorted_place ... ok
+test a_missing_flat_key_changes_nothing ... ok
+test a_full_flat_map_grows_only_for_a_new_key ... ok
+test a_missing_key_also_turns_a_small_tree_flat ... ok
+test a_tree_turns_flat_below_32_rows ... ok
+test flat_rows_keep_their_order ... ok
+test a_small_tree_turns_flat_before_the_lookup ... ok
+test one_row_below_the_limit_stays_flat ... ok
+test insert_and_entry_promote_replace_and_shrink ... ok
+test retain_filters_flat_and_tree_and_flattens_small_tree ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== verify.py ===
+   Compiling node115-governance-codec v0.1.0 (/workspace/workers/bridge-3917/src/node115-governance-codec)
+   Compiling node115-staking-weight-comparison v0.1.0 (/workspace/workers/bridge-3917/src/node115-staking-weight-comparison)
+   Compiling node115-validator-snapshot-publication v0.1.0 (/workspace/workers/bridge-3917/src/node115-validator-snapshot-publication)
+   Compiling node115-link-staking-state v0.1.0 (/workspace/workers/bridge-3917/src/node115-link-staking-state)
+   Compiling node115-staking-projection v0.1.0 (/workspace/workers/bridge-3917/src/node115-staking-projection)
+   Compiling node115-spot-mark-codec v0.1.0 (/workspace/workers/bridge-3917/src/node115-spot-mark-codec)
+   Compiling node115-validator-unregister v0.1.0 (/workspace/workers/bridge-3917/src/node115-validator-unregister)
+   Compiling node115-bridge-permutation v0.1.0 (/workspace/workers/bridge-3917/src/node115-bridge-preimage/permutation-adapter)
+   Compiling node115-staking-error-text v0.1.0 (/workspace/workers/bridge-3917/src/node115-staking-error-text)
+   Compiling node115-validator-epoch-ring v0.1.0 (/workspace/workers/bridge-3917/src/node115-validator-epoch-ring)
+   Compiling node115-vote-choice-weight v0.1.0 (/workspace/workers/bridge-3917/src/node115-vote-choice-weight)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (/workspace/workers/bridge-3917/src/node115-token-id/permutation-adapter)
+   Compiling node115-chain-name-codec v0.1.0 (/workspace/workers/bridge-3917/src/node115-chain-name-codec)
+   Compiling node115-governance-vote-state v0.1.0 (/workspace/workers/bridge-3917/src/node115-governance-vote-state)
+   Compiling node115-token-id v0.1.0 (/workspace/workers/bridge-3917/src/node115-token-id)
+   Compiling node115-bridge-preimage v0.1.0 (/workspace/workers/bridge-3917/src/node115-bridge-preimage)
+   Compiling node115-bridge-word-flatten v0.1.0 (/workspace/workers/bridge-3917/src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-mutation v0.1.0 (/workspace/workers/bridge-3917/src/node115-bridge-request-mutation)
+   Compiling node115-staking v0.1.0 (/workspace/workers/bridge-3917/src/node115-staking)
+   Compiling node115-bridge-request-abi v0.1.0 (/workspace/workers/bridge-3917/src/node115-bridge-request-abi)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (/workspace/workers/bridge-3917/src/node115-bridge-event-name-decoder)
+   Compiling global-constants v0.1.0 (/workspace/workers/bridge-3917/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> /workspace/workers/bridge-3917/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling bridge v0.1.0 (/workspace/workers/bridge-3917/src/bridge)
+   Compiling bridge-batch25-probe v0.1.0 (/workspace/workers/bridge-3917/research/work-items/RE-011-node115-bridge-identity-batch-25)
+    Finished `release` profile [optimized] target(s) in 3.70s
+0x4353110 saturating stake sum over SmallMap<[u8; 32], u64> iterator 370/370 outside RELA, 370/374 raw, 1 omissions and 32 flips rejected
+0x35beca0 btree::search::NodeRef::search_tree (EthKey, UniqueKeyState<UserUsd>) 372/372 outside RELA, 372/376 raw, 1 omissions and 32 flips rejected
+0x45544d0 VecDeque<(EthKey, UniqueKeyState<UserUsd>)>::binary_search_by 299/299 outside RELA, 299/311 raw, 3 omissions and 31 flips rejected
+0x35be700 btree::search::NodeRef::search_tree (EthKey, FinishedDeposit) 372/372 outside RELA, 372/376 raw, 1 omissions and 32 flips rejected
+0x4556720 VecDeque<(EthKey, FinishedDeposit)>::binary_search_by 285/285 outside RELA, 285/297 raw, 3 omissions and 29 flips rejected
+0x45450e0 slice::binary_search_by ((EthKey, FinishedDeposit)) 406/406 outside RELA, 406/414 raw, 2 omissions and 32 flips rejected
+0x3ccbbb0 bridge::small_map::SmallMap<EthKey, FinishedDeposit>::entry 1145/1145 outside RELA, 1147/1181 raw, 9 omissions and 29 flips rejected
+0x451f3b0 BTreeSet<[u8; 20]>::from_iter over SmallMap<[u8; 20], ()> keys 389/389 outside RELA, 390/425 raw, 9 omissions and 28 flips rejected
+0x4557490 VecDeque<(WithdrawalKey, BridgeTime)>::binary_search_by 792/792 outside RELA, 792/812 raw, 5 omissions and 30 flips rejected
+0x46ef6d0 <T as fmt::Display>::fmt forwarding to Debug 46/46 outside RELA, 46/58 raw, 3 omissions and 26 flips rejected
+0x54c9b80 freeze height range check (LazyLock + saturating_add(50_000)) 211/211 outside RELA, 213/235 raw, 6 omissions and 29 flips rejected
+total 11 FDEs, 43 relocations, 330 flips, 4859 bytes
+=== unittest ===
+..
+----------------------------------------------------------------------
+Ran 2 tests in 4.078s
+
+OK

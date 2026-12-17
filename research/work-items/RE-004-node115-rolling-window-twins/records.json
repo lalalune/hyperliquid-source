@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "total_bytes": 1506,
+  "non_reloc_bytes": 1418,
+  "non_reloc_diffs": 0,
+  "one_bit_controls_rejected": 1418,
+  "records": [
+    {
+      "id": "node115-fees-rolling-perp-vlm-5b012a0",
+      "label": "PerpUserState::rolling_vlm_window (0x5b012a0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 95425184,
+      "end": 95425937,
+      "size": 753,
+      "family": "RollingVlmWindow",
+      "symbol": "rolling_perp_5b012a0",
+      "target_body_sha256": "89e557c894befa300ede9c82776836130da45946d396e522333cdb2f8e13f3be",
+      "source_offset": 0,
+      "source_body_sha256": "d60c9bf9d4363db354f6bd8ca3bd412a94be35a475ffc6b17c77e721b38ab421",
+      "source": {
+        "path": "research/work-items/RE-004-node115-rolling-window-twins/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 753,
+        "body_sha256": "d60c9bf9d4363db354f6bd8ca3bd412a94be35a475ffc6b17c77e721b38ab421"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C lto=thin -C overflow-checks=true -C panic=abort -C codegen-units=16 clean-room rebuild (vendored chrono-0.4.38, 0 registry deps)",
+      "evidence": "research/work-items/RE-004-node115-rolling-window-twins/records.json",
+      "relocations": [
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0aa0"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493948"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e4ea8"
+        },
+        {
+          "offset": 479,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0aa0"
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x57f8750"
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493948"
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e4ea8"
+        },
+        {
+          "offset": 660,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0aa0"
+        },
+        {
+          "offset": 731,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x465a95"
+        },
+        {
+          "offset": 738,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x63fc148"
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df770"
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 718,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fees-rolling-spot-vlm-5b015a0",
+      "label": "SpotUserState::rolling_vlm_window (0x5b015a0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 95425952,
+      "end": 95426705,
+      "size": 753,
+      "family": "RollingVlmWindow",
+      "symbol": "rolling_spot_5b015a0",
+      "target_body_sha256": "b815673efcbf1e6dd0936f79a0507b7946e3a25072b799531c61f7b91192327b",
+      "source_offset": 753,
+      "source_body_sha256": "aa5194a3e7691a1db0dacd34453d5f79136c1652a85114efed8477dabeee0a62",
+      "source": {
+        "path": "research/work-items/RE-004-node115-rolling-window-twins/bodies.bin",
+        "encoding": "binary",
+        "offset": 753,
+        "length": 753,
+        "body_sha256": "aa5194a3e7691a1db0dacd34453d5f79136c1652a85114efed8477dabeee0a62"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C lto=thin -C overflow-checks=true -C panic=abort -C codegen-units=16 clean-room rebuild (vendored chrono-0.4.38, 0 registry deps)",
+      "evidence": "research/work-items/RE-004-node115-rolling-window-twins/records.json",
+      "relocations": [
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0aa0"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493948"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e4ea8"
+        },
+        {
+          "offset": 479,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0aa0"
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x57f8750"
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493948"
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e4ea8"
+        },
+        {
+          "offset": 660,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0aa0"
+        },
+        {
+          "offset": 731,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x465a95"
+        },
+        {
+          "offset": 738,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x63fc148"
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df770"
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 718,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

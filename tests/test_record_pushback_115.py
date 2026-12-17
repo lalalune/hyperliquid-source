@@ -175,6 +175,41 @@ def main():
     except ValueError:
         check(True, "list chunk refused")
 
+    # Subclass spellings refuse: an evil key must not classify a
+    # 20-char heap key as SSO, and evil chunks must not substitute
+    # their content through __bytes__.
+    class EvilKey(str):
+        def __len__(self):
+            return 1
+        def encode(self, *args, **kwargs):
+            return b"x"
+    try:
+        string_storage(EvilKey("x" * 20))
+        check(False, "str subclass key accepted")
+    except TypeError:
+        check(True, "str subclass key refused")
+    try:
+        Record(EvilKey("x" * 20), 1, 2)
+        check(False, "str subclass record key accepted")
+    except TypeError:
+        check(True, "str subclass record key refused")
+
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"EVIL"
+    class EvilBytearray(bytearray):
+        def __bytes__(self):
+            return b"EVIL"
+    for bad_chunk in (EvilBytes(b"SkipListFactoryO"),
+                      EvilBytearray(b"SkipListFactoryO")):
+        try:
+            key_from_chunks(bad_chunk, b"yOptions", 14, 22)
+            check(False, "buffer subclass chunk accepted")
+        except ValueError:
+            check(True, "buffer subclass chunk refused")
+    check(key_from_chunks(b"SkipListFactoryO", b"yOptions", 14, 22)
+          == "SkipListFactoryOptions", "plain chunks still build key")
+
     print("all %d checks passed" % CHECKS[0])
 
 

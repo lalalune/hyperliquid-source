@@ -1,0 +1,437 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Clto=thin",
+  "--crate-type=bin"
+ ],
+ "external_crates": 0,
+ "records": [
+  {
+   "function": "peer_entry_cgu1_decode",
+   "attribution": "first-party",
+   "codegen_units": 4,
+   "mangling": "v0",
+   "start": 40785680,
+   "end": 40786136,
+   "bytes": 456,
+   "raw_equal_bytes": 442,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "2e266f10c206f37fedfd9b7da720ef871409dbb56605d16fa6a9b76c7dbccb0e",
+   "source_offset": 0,
+   "source_length": 456,
+   "source_body_sha256": "945c444f3eb597068f29dd305ffd3f1f53ec140bfe04e2c6543cf0f945e5140d",
+   "relocations": [
+    {
+     "offset": 22,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 52,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 64,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 304,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 22,
+     "target_destination": "0x2cd79c0",
+     "registry_window": "node115-fp-w6-serialization-2cd79c0",
+     "section": ".text"
+    },
+    {
+     "offset": 304,
+     "target_destination": "0x2cd7bb0",
+     "registry_window": "node115-fp-w6-serialization-2cd7bb0",
+     "section": ".text"
+    }
+   ],
+   "data_operands": [
+    {
+     "offset": 52,
+     "target_destination": "0x5f430e",
+     "section": ".rodata",
+     "operand": "rodata constant"
+    },
+    {
+     "offset": 64,
+     "target_destination": "0x4553c0",
+     "section": ".rodata",
+     "operand": "rodata constant"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, 4 CGUs, v0 mangling, zero-dep jem_shim GlobalAlloc), unlinked; 2 recorded calls and 2 recorded data/GOT operands, not placed"
+  },
+  {
+   "function": "enum_two_arcs_vec",
+   "attribution": "first-party",
+   "codegen_units": 4,
+   "mangling": "v0",
+   "start": 83582176,
+   "end": 83582882,
+   "bytes": 706,
+   "raw_equal_bytes": 663,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "17f032539d21c44fdd2d85910881a2baf655d0e303f794f0a08e1382b84b5c78",
+   "source_offset": 456,
+   "source_length": 706,
+   "source_body_sha256": "e453a84c16ee4bcea38d0fe6acd50cbfe0acca9cac698e2d83988b784e227ee4",
+   "relocations": [
+    {
+     "offset": 41,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 54,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 147,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 179,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 213,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 284,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 326,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 339,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 375,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 428,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 613,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 656,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 693,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 54,
+     "target_destination": "0x5821f30",
+     "registry_window": "node115-fp-serialization-signing-5821f30",
+     "section": ".text"
+    },
+    {
+     "offset": 147,
+     "target_destination": "0x59681d0",
+     "registry_window": "node115-fp-consensus-signing-59681d0",
+     "section": ".text"
+    },
+    {
+     "offset": 179,
+     "target_destination": "0x5967060",
+     "registry_window": "node115-fp-w8-consensus-5967060",
+     "section": ".text"
+    },
+    {
+     "offset": 213,
+     "target_destination": "0x4e055d0",
+     "registry_window": "node115-fp-w8-consensus-4e055d0",
+     "section": ".text"
+    },
+    {
+     "offset": 284,
+     "target_destination": "0x5b56e10",
+     "registry_window": "node115-re005-block-record-5b56e10",
+     "section": ".text"
+    },
+    {
+     "offset": 339,
+     "target_destination": "0x5821f30",
+     "registry_window": "node115-fp-serialization-signing-5821f30",
+     "section": ".text"
+    },
+    {
+     "offset": 375,
+     "target_destination": "0x5822910",
+     "registry_window": "node115-fp-w6-serialization-5822910",
+     "section": ".text"
+    },
+    {
+     "offset": 613,
+     "target_destination": "0x5963a10",
+     "registry_window": "node115-coll-w12-5963a10",
+     "section": ".text"
+    },
+    {
+     "offset": 656,
+     "target_destination": "0x5963a10",
+     "registry_window": "node115-coll-w12-5963a10",
+     "section": ".text"
+    },
+    {
+     "offset": 693,
+     "target_destination": "0x5963a10",
+     "registry_window": "node115-coll-w12-5963a10",
+     "section": ".text"
+    }
+   ],
+   "data_operands": [
+    {
+     "offset": 41,
+     "target_destination": "0x459e6c",
+     "section": ".rodata",
+     "operand": "rodata constant"
+    },
+    {
+     "offset": 326,
+     "target_destination": "0x45a05c",
+     "section": ".rodata",
+     "operand": "rodata constant"
+    },
+    {
+     "offset": 428,
+     "target_destination": "0x64df508",
+     "section": ".got",
+     "operand": "GOT slot of memcpy"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, 4 CGUs, v0 mangling), unlinked; 10 recorded calls and 3 recorded data/GOT operands, not placed"
+  },
+  {
+   "function": "mainbox_encode_to_vec",
+   "attribution": "first-party",
+   "codegen_units": 16,
+   "mangling": "legacy",
+   "start": 92417104,
+   "end": 92417897,
+   "bytes": 793,
+   "raw_equal_bytes": 755,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "34f46cf08d695ea9c5ff504d32e241477d19ae453203fbc137fbd4b9716f989c",
+   "source_offset": 1162,
+   "source_length": 793,
+   "source_body_sha256": "630bf919607f1373551c6c756bfbb7601ecf2c805f5ed34bc34f8db1449d25cb",
+   "relocations": [
+    {
+     "offset": 136,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 176,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 290,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 504,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 536,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 570,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 719,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 740,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 781,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 789,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 136,
+     "target_destination": "0x5967f70",
+     "registry_window": "node115-fp-w8-consensus-5967f70",
+     "section": ".text"
+    },
+    {
+     "offset": 176,
+     "target_destination": "0x5967290",
+     "registry_window": "node115-fp-w8-consensus-5967290",
+     "section": ".text"
+    },
+    {
+     "offset": 224,
+     "target_destination": "0x4e05490",
+     "registry_window": "node115-fp-w8-consensus-4e05490",
+     "section": ".text"
+    },
+    {
+     "offset": 504,
+     "target_destination": "0x59681d0",
+     "registry_window": "node115-fp-consensus-signing-59681d0",
+     "section": ".text"
+    },
+    {
+     "offset": 536,
+     "target_destination": "0x5967060",
+     "registry_window": "node115-fp-w8-consensus-5967060",
+     "section": ".text"
+    },
+    {
+     "offset": 570,
+     "target_destination": "0x4e055d0",
+     "registry_window": "node115-fp-w8-consensus-4e055d0",
+     "section": ".text"
+    },
+    {
+     "offset": 789,
+     "target_destination": "0x63f0a50",
+     "registry_window": null,
+     "section": ".plt"
+    }
+   ],
+   "data_operands": [
+    {
+     "offset": 290,
+     "target_destination": "0x64df480",
+     "section": ".got",
+     "operand": "GOT slot of malloc"
+    },
+    {
+     "offset": 719,
+     "target_destination": "0x64df4a0",
+     "section": ".got",
+     "operand": "GOT slot of _rjem_sdallocx"
+    },
+    {
+     "offset": 740,
+     "target_destination": "0x64df498",
+     "section": ".got",
+     "operand": "GOT slot of _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 755,
+     "target_destination": "0x64df498",
+     "section": ".got",
+     "operand": "GOT slot of _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 781,
+     "target_destination": "0x64df4a0",
+     "section": ".got",
+     "operand": "GOT slot of _rjem_sdallocx"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, default 16 CGUs, legacy mangling, zero-dep jem_shim GlobalAlloc), unlinked; 7 recorded calls and 5 recorded data/GOT operands, not placed"
+  }
+ ],
+ "total": {
+  "windows": 3,
+  "bytes": 1955,
+  "raw_equal_bytes": 1860,
+  "relocations": 29
+ }
+}

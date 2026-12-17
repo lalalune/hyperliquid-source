@@ -240,6 +240,10 @@ def repeats_btree_drop(owner, row):
 
 # These reader replays index compiler bodies separately from ELF hashes.
 READER_RECORDS = {
+    'RE-001-node115-foundation-small-map-json-wave2': 'd6d8d1d67778a41b9678f25611e3fdce26c4cd7ccede3026797b87b5b6b735ba',
+    'RE-001-node115-foundation-small-map-json-wave3': '2056a57faf8b6e7ee9297d4c4d3f3960e7d4438e82cb56b677b1d3434bdcf452',
+    'RE-002-node115-elf-rmp-action-readers': '8b18e42739fe05c54dfa9e4dffaea4fd036d1c5236f135d529a690c0db7e8e80',
+    'RE-002-node115-elf-rmp-message-readers': 'a963043e700098ce2042279d9c52c35f85b72e8bac4a0fa9cea00a6baa5a0e4a',
     'RE-002-node115-elf-json-small-map': '66b7b7b8b1888bd208299ca856ab3a634d3a976829cb720785a9b6812d9d997b',
     'RE-002-node115-elf-rmp-struct-readers': 'aef5a51ead7ececa8f5714095dba0f250adc763e29a3582fd79e30cf691fb807',
 }
