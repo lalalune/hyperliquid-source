@@ -1,0 +1,260 @@
+use node115_abci::abci_hash::{
+    ReductionNode, compute_reduction_node_root, encode_reduction_node,
+    vtg_tracker::{
+        P_CHILDREN, P_DATAFUL_VARIANT, P_DISCRIMINANT_CHILD, P_VARIANTS, PFieldKind, VtgEntryValue,
+        VtgP, VtgPError, VtgRecord, VtgTrackerRootInput, reduce_p_values, reduce_vtg_tracker,
+    },
+};
+
+const PACKET: &str = "../../../research/work-items/RE-009-node115-vtg-p-variants";
+const ARMS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-p-variants/arms.tsv");
+const ORACLE: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-p-variants/oracle.tsv");
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn unhex(text: &str) -> Vec<u8> {
+    (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap())
+        .collect()
+}
+
+fn parse_hex(text: &str) -> usize {
+    usize::from_str_radix(text.trim_start_matches("0x"), 16).unwrap()
+}
+
+/// `vv:field,field` (hex) as in `p_reference.spec_text`.
+fn spec(text: &str) -> VtgP {
+    let (variant, fields) = text.split_once(':').unwrap();
+    let fields = if fields.is_empty() {
+        Vec::new()
+    } else {
+        fields.split(',').map(unhex).collect()
+    };
+    VtgP::new(parse_hex(variant) as u8, fields).unwrap()
+}
+
+/// Keys of `p_reference.entry_keys` (`vtg_reference.key`).
+fn key<const N: usize>(seed: usize) -> [u8; N] {
+    core::array::from_fn(|i| ((seed * 29 + i * 13 + 1) & 0xff) as u8)
+}
+
+fn records(text: &str) -> Vec<VtgRecord> {
+    text.split('|')
+        .enumerate()
+        .map(|(r, record)| {
+            let (option, entries) = record.split_once('/').unwrap();
+            let candidate = (option != "-").then(|| spec(option));
+            let entries = if entries.is_empty() {
+                Vec::new()
+            } else {
+                entries
+                    .split('&')
+                    .enumerate()
+                    .map(|(e, entry)| {
+                        let (key_spec, counts) = entry.split_once('@').unwrap();
+                        let (n32, n20) = counts.split_once('.').unwrap();
+                        let seed = 16 * r + 4 * e;
+                        let value = VtgEntryValue {
+                            first: (0..n32.parse().unwrap())
+                                .map(|i| key::<32>(seed + i))
+                                .collect(),
+                            second: (0..n20.parse().unwrap())
+                                .map(|i| key::<20>(100 + seed + i))
+                                .collect(),
+                        };
+                        (spec(key_spec), value)
+                    })
+                    .collect()
+            };
+            VtgRecord { candidate, entries }
+        })
+        .collect()
+}
+
+fn rows(kind: &str) -> Vec<Vec<&'static str>> {
+    ORACLE
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|fields| fields[0] == kind)
+        .collect()
+}
+
+fn check(node: &ReductionNode, preimage: &str, root: &str, label: &str) {
+    assert_eq!(
+        hex(&encode_reduction_node(node).unwrap()),
+        preimage,
+        "{label}"
+    );
+    assert_eq!(
+        hex(&compute_reduction_node_root(node).unwrap()),
+        root,
+        "{label}"
+    );
+}
+
+fn root(node: &ReductionNode) -> Vec<u8> {
+    compute_reduction_node_root(node).unwrap().to_vec()
+}
+
+#[test]
+fn variant_table_matches_the_derived_arms() {
+    let kinds = [
+        ("u8", PFieldKind::U8),
+        ("u64", PFieldKind::U64),
+        ("raw8", PFieldKind::Raw8),
+        ("raw4", PFieldKind::Raw4),
+        ("addr20", PFieldKind::Address),
+        ("tagged4", PFieldKind::Tagged4),
+        ("unmapped", PFieldKind::Unmapped),
+    ];
+    let lines: Vec<_> = ARMS.lines().skip(1).collect();
+    assert_eq!(lines.len(), P_VARIANTS.len(), "{PACKET}/arms.tsv");
+    let mut used = Vec::new();
+    for (variant, line) in lines.iter().enumerate() {
+        let cols: Vec<_> = line.split('\t').collect();
+        assert_eq!(parse_hex(cols[0]), variant);
+        assert_eq!(
+            parse_hex(cols[2]),
+            variant,
+            "discriminant is the variant index"
+        );
+        let (first, table_kinds) = P_VARIANTS[variant];
+        let fields: Vec<_> = if cols[5] == "-" {
+            Vec::new()
+        } else {
+            cols[5].split(' ').collect()
+        };
+        assert_eq!(fields.len(), table_kinds.len(), "variant {variant:#x}");
+        assert_eq!(parse_hex(cols[4]), fields.len() + 1);
+        for (index, field) in fields.iter().enumerate() {
+            let (child, rest) = field.split_once("@+").unwrap();
+            let parts: Vec<_> = rest.split(':').collect();
+            assert_eq!(
+                parse_hex(child),
+                usize::from(first) + index,
+                "variant {variant:#x}"
+            );
+            let kind = kinds.iter().find(|(name, _)| *name == parts[2]).unwrap().1;
+            assert_eq!(
+                table_kinds[index], kind,
+                "variant {variant:#x} field {index}"
+            );
+            if let Some(width) = kind.width() {
+                assert_eq!(parse_hex(parts[3]), width);
+            }
+            used.push(parse_hex(child));
+        }
+    }
+    assert_eq!(used, (0..P_DISCRIMINANT_CHILD).collect::<Vec<_>>());
+    assert_eq!(P_CHILDREN, P_DISCRIMINANT_CHILD + 1);
+}
+
+#[test]
+fn p_subtrees_match_the_emulated_oracle() {
+    let rows = rows("p");
+    assert_eq!(rows.len(), 53);
+    for row in rows {
+        let values: Vec<_> = row[1].split(';').map(spec).collect();
+        check(&reduce_p_values(&values), row[2], row[3], row[1]);
+    }
+}
+
+#[test]
+fn slot32_trackers_with_p_match_the_emulated_oracle() {
+    let rows = rows("slot32");
+    assert_eq!(rows.len(), 5);
+    for row in rows {
+        let name = if row[1] == "-" {
+            Vec::new()
+        } else {
+            unhex(row[1])
+        };
+        let input = VtgTrackerRootInput {
+            name,
+            records: records(row[2]),
+        };
+        check(&reduce_vtg_tracker(&input), row[3], row[4], row[2]);
+    }
+}
+
+#[test]
+fn unmapped_and_malformed_values_are_rejected() {
+    assert_eq!(VtgP::new(114, vec![]), Err(VtgPError::UnknownVariant(114)));
+    assert_eq!(
+        VtgP::new(P_DATAFUL_VARIANT, vec![vec![0; 0xf0]]),
+        Err(VtgPError::Unmapped {
+            variant: 0x4d,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0, vec![vec![0; 0x18]]),
+        Err(VtgPError::Unmapped {
+            variant: 0,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x19, vec![vec![0; 20]]),
+        Err(VtgPError::FieldCount {
+            variant: 0x19,
+            expected: 2,
+            got: 1
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x19, vec![vec![0; 20], vec![0; 2]]),
+        Err(VtgPError::FieldWidth {
+            variant: 0x19,
+            field: 1,
+            expected: 1,
+            got: 2
+        })
+    );
+    assert!(VtgP::new(0x12, vec![]).is_ok());
+}
+
+#[test]
+fn controls_change_the_root() {
+    let base = spec("19:0c192633404d5a6774818e9ba8b5c2cfdce9f603,1d");
+    let base_root = root(&reduce_p_values(std::slice::from_ref(&base)));
+    // Same field bytes under another variant with the same field kinds
+    // (0x1b: address, byte): other children and another discriminant.
+    let moved = VtgP::new(0x1b, base.fields().to_vec()).unwrap();
+    assert_ne!(root(&reduce_p_values(&[moved])), base_root);
+    // One field byte changed.
+    let mut fields = base.fields().to_vec();
+    fields[1][0] ^= 1;
+    assert_ne!(
+        root(&reduce_p_values(&[VtgP::new(0x19, fields).unwrap()])),
+        base_root
+    );
+    // Visit order of two values matters (children accumulate in order).
+    let other = spec("19:d6e3f0fd0a1724313e4b5865727f8c99a6b3c0cd,e7");
+    assert_ne!(
+        root(&reduce_p_values(&[base.clone(), other.clone()])),
+        root(&reduce_p_values(&[other, base.clone()]))
+    );
+    // Some(P) differs from None, and from P moved into the +0xf0 map.
+    let tracker = |record: VtgRecord| VtgTrackerRootInput {
+        name: b"vtg".to_vec(),
+        records: vec![record],
+    };
+    let some = root(&reduce_vtg_tracker(&tracker(VtgRecord {
+        candidate: Some(base.clone()),
+        entries: vec![],
+    })));
+    let none = root(&reduce_vtg_tracker(&tracker(VtgRecord::default())));
+    let keyed = root(&reduce_vtg_tracker(&tracker(VtgRecord {
+        candidate: None,
+        entries: vec![(base, VtgEntryValue::default())],
+    })));
+    assert_ne!(some, none);
+    assert_ne!(some, keyed);
+    assert_ne!(none, keyed);
+}

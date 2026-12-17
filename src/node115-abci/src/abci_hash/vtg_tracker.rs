@@ -6,17 +6,274 @@
 //! `+0x18` (visitor `0x4da1ba0`, zero-sized keys) into child 2. A record is
 //! 0x110 bytes (`0x534b990`): an `Option` of the 0xf0-byte value P at `+0x00`,
 //! `None` when the dword there is 0x86, and a map from P to a 0x40-byte value
-//! at `+0xf0` (`0x4d9ead0`). P is visited by `0x4719570`, which is not mapped,
-//! so only records with `None` and an empty map can be built here. Evidence:
+//! at `+0xf0` (`0x4d9ead0`). Evidence:
 //! `research/work-items/RE-009-node115-vtg-record-root`.
+//!
+//! P is an enum of 114 variants visited by `0x4719570` into a branch of 156
+//! children (`0x47194f0`): the fields of all variants take children 0..=154
+//! in variant order, and child 155 receives LE64 of the variant index. Only
+//! variants whose fields have fixed-width writers can be built here. Evidence:
+//! `research/work-items/RE-009-node115-vtg-p-variants`.
 use super::ReductionNode;
 use super::signature_tracker::{Node, count};
 
-/// The 0xf0-byte value P (descriptor `0x649c858`, visitor `0x4719570`). Its
-/// visitor is not mapped, so this type has no values: `Some` and map entries
-/// cannot be constructed until it is.
+/// Children of the P branch made by `0x47194f0`.
+pub const P_CHILDREN: usize = 156;
+/// Child that receives LE64 of the variant index (`0x9b`, descriptor `0x648f680`).
+pub const P_DISCRIMINANT_CHILD: usize = 155;
+/// Variant whose payload is P itself (offset 0, descriptor `0x6493f88`); its
+/// tag qword holds its own data below 0x14.
+pub const P_DATAFUL_VARIANT: u8 = 0x4d;
+
+/// Field kind, from the visit function the field descriptor resolves to.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum UnmappedP {}
+pub enum PFieldKind {
+    /// `0x1419d40`: one byte.
+    U8,
+    /// `0x14199b0`: eight bytes (LE64 of the stored qword).
+    U64,
+    /// `0x141b3c0`: the eight stored bytes.
+    Raw8,
+    /// `0x1419c90`: the four stored bytes.
+    Raw4,
+    /// `0x141b9b0`: twenty bytes.
+    Address,
+    /// `0x15b3fd0`: a branch of two children, the four bytes into child 0
+    /// and LE64(0) into child 1.
+    Tagged4,
+    /// A descriptor whose visitor is not mapped.
+    Unmapped,
+}
+
+impl PFieldKind {
+    /// Width of the field in P, or `None` for an unmapped field.
+    pub const fn width(self) -> Option<usize> {
+        match self {
+            Self::U8 => Some(1),
+            Self::U64 | Self::Raw8 => Some(8),
+            Self::Raw4 | Self::Tagged4 => Some(4),
+            Self::Address => Some(20),
+            Self::Unmapped => None,
+        }
+    }
+}
+
+use PFieldKind::{Address as A, Raw4 as R4, Raw8 as R8, Tagged4 as T4, U8, U64, Unmapped as X};
+
+/// First child and field kinds of each variant, in the order the variant's
+/// arm hands its fields to the item-list helper (`arms.tsv`). A unit variant
+/// lists the next free child and no fields.
+pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
+    (0x00, &[X]),
+    (0x01, &[U64]),
+    (0x02, &[X]),
+    (0x03, &[X]),
+    (0x04, &[U64]),
+    (0x05, &[X]),
+    (0x06, &[X]),
+    (0x07, &[X]),
+    (0x08, &[X]),
+    (0x09, &[U8]),
+    (0x0a, &[X]),
+    (0x0b, &[U64]),
+    (0x0c, &[X]),
+    (0x0d, &[R8]),
+    (0x0e, &[X]),
+    (0x0f, &[U64]),
+    (0x10, &[X]),
+    (0x11, &[X]),
+    (0x12, &[]),
+    (0x12, &[X]),
+    (0x13, &[X]),
+    (0x14, &[X]),
+    (0x15, &[X]),
+    (0x16, &[U8]),
+    (0x17, &[X]),
+    (0x18, &[A, U8]),
+    (0x1a, &[A, X]),
+    (0x1c, &[A, U8]),
+    (0x1e, &[A, U8]),
+    (0x20, &[U8]),
+    (0x21, &[X, X]),
+    (0x23, &[U64]),
+    (0x24, &[X]),
+    (0x25, &[R4, U8]),
+    (0x27, &[X]),
+    (0x28, &[X, X, A]),
+    (0x2b, &[U64, X, X]),
+    (0x2e, &[A, U8]),
+    (0x30, &[X, X]),
+    (0x32, &[X, A]),
+    (0x34, &[]),
+    (0x34, &[X]),
+    (0x35, &[U64, X, X]),
+    (0x38, &[A]),
+    (0x39, &[U64]),
+    (0x3a, &[U64]),
+    (0x3b, &[U64]),
+    (0x3c, &[U8]),
+    (0x3d, &[A, U8]),
+    (0x3f, &[T4, U8]),
+    (0x41, &[R8]),
+    (0x42, &[U64]),
+    (0x43, &[X, X]),
+    (0x45, &[U8]),
+    (0x46, &[X]),
+    (0x47, &[U8, R8]),
+    (0x49, &[A, U8]),
+    (0x4b, &[U8]),
+    (0x4c, &[X]),
+    (0x4d, &[U64]),
+    (0x4e, &[U64]),
+    (0x4f, &[U64, U8]),
+    (0x51, &[U8]),
+    (0x52, &[U8]),
+    (0x53, &[X, U64, U64]),
+    (0x56, &[X, U64]),
+    (0x58, &[X, U64]),
+    (0x5a, &[X, R8]),
+    (0x5c, &[X, U64]),
+    (0x5e, &[U8]),
+    (0x5f, &[X]),
+    (0x60, &[X]),
+    (0x61, &[X, U64, U8]),
+    (0x64, &[U8]),
+    (0x65, &[U8]),
+    (0x66, &[X]),
+    (0x67, &[U8]),
+    (0x68, &[X]),
+    (0x69, &[U8]),
+    (0x6a, &[]),
+    (0x6a, &[X, X, X, X]),
+    (0x6e, &[X]),
+    (0x6f, &[X]),
+    (0x70, &[U8]),
+    (0x71, &[X]),
+    (0x72, &[X]),
+    (0x73, &[X]),
+    (0x74, &[X]),
+    (0x75, &[U64]),
+    (0x76, &[X, X, X]),
+    (0x79, &[X, X, X, X, X, X, X, X]),
+    (0x81, &[U8]),
+    (0x82, &[X]),
+    (0x83, &[X, X, X]),
+    (0x86, &[X]),
+    (0x87, &[X]),
+    (0x88, &[X, X]),
+    (0x8a, &[X]),
+    (0x8b, &[X]),
+    (0x8c, &[X]),
+    (0x8d, &[X]),
+    (0x8e, &[X]),
+    (0x8f, &[X]),
+    (0x90, &[U8]),
+    (0x91, &[X]),
+    (0x92, &[U64, U8]),
+    (0x94, &[X]),
+    (0x95, &[X]),
+    (0x96, &[R8]),
+    (0x97, &[X]),
+    (0x98, &[X]),
+    (0x99, &[U8]),
+    (0x9a, &[U8]),
+    (0x9b, &[]),
+];
+
+/// Why a P value cannot be built.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum VtgPError {
+    /// Variant index 114 or above.
+    UnknownVariant(u8),
+    /// The variant has a field whose visitor is not mapped (including the
+    /// dataful variant `0x4d`).
+    Unmapped { variant: u8, field: usize },
+    /// Wrong number of fields for the variant.
+    FieldCount {
+        variant: u8,
+        expected: usize,
+        got: usize,
+    },
+    /// A field with the wrong number of bytes.
+    FieldWidth {
+        variant: u8,
+        field: usize,
+        expected: usize,
+        got: usize,
+    },
+}
+
+/// One P value of a mapped variant: the variant index and the stored bytes of
+/// each field, in the variant's field order.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VtgP {
+    variant: u8,
+    fields: Vec<Vec<u8>>,
+}
+
+impl VtgP {
+    pub fn new(variant: u8, fields: Vec<Vec<u8>>) -> Result<Self, VtgPError> {
+        let (_, kinds) = P_VARIANTS
+            .get(usize::from(variant))
+            .ok_or(VtgPError::UnknownVariant(variant))?;
+        if let Some(field) = kinds.iter().position(|kind| kind.width().is_none()) {
+            return Err(VtgPError::Unmapped { variant, field });
+        }
+        if kinds.len() != fields.len() {
+            return Err(VtgPError::FieldCount {
+                variant,
+                expected: kinds.len(),
+                got: fields.len(),
+            });
+        }
+        for (field, (kind, bytes)) in kinds.iter().zip(&fields).enumerate() {
+            let expected = kind.width().unwrap_or_default();
+            if bytes.len() != expected {
+                return Err(VtgPError::FieldWidth {
+                    variant,
+                    field,
+                    expected,
+                    got: bytes.len(),
+                });
+            }
+        }
+        Ok(Self { variant, fields })
+    }
+
+    pub fn variant(&self) -> u8 {
+        self.variant
+    }
+
+    pub fn fields(&self) -> &[Vec<u8>] {
+        &self.fields
+    }
+
+    /// Visit into a P branch (`0x4719570` and its item-list helper): each
+    /// field into its own child, then LE64(variant) into child 155.
+    fn visit(&self, node: &mut Node) {
+        let (first, kinds) = P_VARIANTS[usize::from(self.variant)];
+        for (index, (kind, bytes)) in kinds.iter().zip(&self.fields).enumerate() {
+            let child = usize::from(first) + index;
+            if *kind == PFieldKind::Tagged4 {
+                let tagged = node.sub(child, 2);
+                tagged.put(0, bytes);
+                tagged.put(1, &0u64.to_le_bytes());
+            } else {
+                node.put(child, bytes);
+            }
+        }
+        node.put(P_DISCRIMINANT_CHILD, &u64::from(self.variant).to_le_bytes());
+    }
+}
+
+/// Subtree of P values visited in order into one P branch.
+pub fn reduce_p_values(values: &[VtgP]) -> ReductionNode {
+    let mut node = Node::branch(P_CHILDREN);
+    for value in values {
+        value.visit(&mut node);
+    }
+    node.reduce().expect("P node is always created")
+}
 
 /// 0x40-byte value of a record's `+0xf0` map, visited by `0x534b640`.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -30,11 +287,12 @@ pub struct VtgEntryValue {
 /// One 0x110-byte record of the `vtg` records map.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct VtgRecord {
-    /// `+0x00`: `Option<P>`; `None` writes LE64(1) into child 1 of the record's
-    /// child 0 (`0x532e630`).
-    pub candidate: Option<UnmappedP>,
+    /// `+0x00`: `Option<P>` (`0x532e630`). `None` writes LE64(1) into child 1
+    /// of the record's child 0; `Some` visits P into child 0 and writes LE64(0)
+    /// into child 1.
+    pub candidate: Option<VtgP>,
     /// `+0xf0`: map from P to [`VtgEntryValue`], in visit order.
-    pub entries: Vec<(UnmappedP, VtgEntryValue)>,
+    pub entries: Vec<(VtgP, VtgEntryValue)>,
 }
 
 /// Fields of the slot 32 tracker in the order `0x57c0c70` visits them.
@@ -60,11 +318,15 @@ fn zero_sized_set<const N: usize>(node: &mut Node, keys: &[[u8; N]]) {
     node.put(2, &count(keys.len()));
 }
 
+fn entry_value(node: &mut Node, value: &VtgEntryValue) {
+    zero_sized_set(node.sub(0, 3), &value.first);
+    zero_sized_set(node.sub(1, 3), &value.second);
+}
+
 /// Subtree of one map value as `0x534b640` builds it in a two-child branch.
 pub fn reduce_entry_value(value: &VtgEntryValue) -> ReductionNode {
     let mut node = Node::branch(2);
-    zero_sized_set(node.sub(0, 3), &value.first);
-    zero_sized_set(node.sub(1, 3), &value.second);
+    entry_value(&mut node, value);
     node.reduce().expect("value node is always created")
 }
 
@@ -82,14 +344,20 @@ pub fn reduce_vtg_tracker(input: &VtgTrackerRootInput) -> ReductionNode {
     for record in &input.records {
         let node = records.sub(1, 2);
         let option = node.sub(0, 2);
-        match record.candidate {
+        match &record.candidate {
             None => option.put(1, &1u64.to_le_bytes()),
-            Some(p) => match p {},
+            Some(value) => {
+                value.visit(option.sub(0, P_CHILDREN));
+                option.put(1, &0u64.to_le_bytes());
+            }
         }
+        // The runner visits every key, then every value, then the count.
         let map = node.sub(1, 3);
-        // Any entry would send its P key through 0x4719570 into child 0.
-        if let Some((key, _)) = record.entries.first() {
-            match *key {}
+        for (key, _) in &record.entries {
+            key.visit(map.sub(0, P_CHILDREN));
+        }
+        for (_, value) in &record.entries {
+            entry_value(map.sub(1, 2), value);
         }
         map.put(2, &count(record.entries.len()));
     }
