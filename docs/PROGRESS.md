@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,972,971 | 2,253 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,975,587 | 2,261 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 40,732 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,538 | 136 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 57,024 | 135 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,853,929/83,719,936 bytes (47.60387%). Raw-equal positions: 38,846,704/83,719,936 (46.40078%). Whole ELF reproduced: no.
+Compared .text: 39,856,545/83,719,936 bytes (47.60699%). Raw-equal positions: 38,849,125/83,719,936 (46.40367%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,641 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8866,6 +8866,14 @@ Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a comp
 | [second round drop (history split_off, 0x4f33990)](../research/work-items/RE-009-node115-abci-history-split-off/compiled.json) | `0x4f33990..0x4f33bad` | Rust sysroot generic over a clean-room layout | 457/541 (84.47%) |
 | [Moving-average row lookup through L1Map::get with a nonnegative filter (0x5a327a0)](../research/work-items/RE-001-node115-foundation-ema-lookup/records.json) | `0x5a327a0..0x5a329d8` | first-party clean-room rebuild | 551/568 (97.01%) |
 | [Per-key latency check with file limits and a 180-second age bound (0x5a30130)](../research/work-items/RE-001-node115-foundation-latency-status/records.json) | `0x5a30130..0x5a305da` | first-party clean-room rebuild | 1,119/1,194 (93.72%) |
+| [base l1_map L1Map::insert calling entry, [u8; 20] to u64 [stand-in types] (0x2dc06e0)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x2dc06e0..0x2dc0815` | first-party clean-room rebuild | 285/309 (92.23%) |
+| [base l1_map L1Map::insert calling entry, u64 to NonZeroU64 [stand-in types] (0x2dc3de0)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x2dc3de0..0x2dc3ee9` | first-party clean-room rebuild | 241/265 (90.94%) |
+| [base l1_map L1Map::insert calling entry, u64 to [u8; 21] [stand-in types] (0x2dc8290)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x2dc8290..0x2dc83e5` | first-party clean-room rebuild | 317/341 (92.96%) |
+| [base l1_map L1Map::insert calling entry, [u8; 20] to u64 [stand-in types] (0x3cd8d30)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x3cd8d30..0x3cd8e65` | first-party clean-room rebuild | 286/309 (92.56%) |
+| [base l1_map L1Map::insert calling entry, u64 to a 64-byte value with a u32 tag [stand-in types] (0x3cd9410)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x3cd9410..0x3cd95aa` | first-party clean-room rebuild | 387/410 (94.39%) |
+| [base l1_map L1Map::insert calling entry, u64 to a 176-byte value with a u64 tag [stand-in types] (0x3ce15b0)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x3ce15b0..0x3ce1711` | first-party clean-room rebuild | 322/353 (91.22%) |
+| [base l1_map L1Map::insert calling entry, [u8; 20] to a 12-byte value with a NonZeroU32 [stand-in types] (0x3ce3660)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x3ce3660..0x3ce37c7` | first-party clean-room rebuild | 336/359 (93.59%) |
+| [base l1_map L1Map::insert calling entry, u64 to u64 [stand-in types] (0x3ce4890)](../research/work-items/RE-001-node115-foundation-l1map-insert-calls/records.json) | `0x3ce4890..0x3ce499e` | first-party clean-room rebuild | 247/270 (91.48%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -96726,7 +96734,7 @@ Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
 | [rand 0.8.5 thread_rng().next_u32() / random::<u32>() draw, reached through slot 0x64e8730 (0x5a70e20)](../research/work-items/RE-001-node115-thread-rng-draw-u32/records.json) | `0x5a70e20..0x5a70f2d` | Rust rand, rand_core and runtime helpers | 227/269 (84.39%) |
-| [bincode-fork <VecDeque<T> as Encode>::encode with a VecWriter encoder, T = 24-byte element whose encode 0x5aaa630 stays out of line (0x58272e0); single caller 0x5aaa95f](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
+| [bincode-fork <VecDeque<(NodeIp, PeerInfo)> as Encode>::encode with a VecWriter encoder (0x58272e0); element encode 0x5aaa630 out of line; single caller 0x5aaa95f in <&GossipRpcResponse as Encode>::encode 0x5aaa810](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
 | [action-wire BridgeDeposit::serialize for the L1ValidatorVoteBridgeDeposit arm (rmp, 0x46ccda0)](../research/work-items/RE-005-i3912-bridge-deposit-struct/records.json) | `0x46ccda0..0x46ccf35` | first-party clean-room rebuild | 357/405 (88.15%) |
 | [consensus drop_in_place of a struct { field with drop 0x2abbcc0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2ab4880); twin of 0x2c9a120](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2ab4880..0x2ab4921` | first-party clean-room rebuild | 121/161 (75.16%) |
 | [consensus drop_in_place of a struct { field with drop 0x2c9f2c0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2c9a120); twin of 0x2ab4880](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c9a120..0x2c9a1c1` | first-party clean-room rebuild | 121/161 (75.16%) |
