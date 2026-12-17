@@ -48,10 +48,12 @@ pub enum RequestAccess {
     RejectedNotLocalhost,
 }
 
-/// Enforce the `fileSnapshot` localhost gate (`not from localhost: ` at `.rodata` `0x4359a1`).
+/// Whether `fileSnapshot` may write its file: only for `127.0.0.1` and `::1` (`0x2976aaf`).
+///
+/// The node still replies to the other requests; see [`crate::service::file_snapshot`].
 #[must_use]
 pub fn check_request_access(kind: InfoRequestKind, peer_ip: IpAddr) -> RequestAccess {
-    if kind.requires_localhost() && !peer_ip.is_loopback() {
+    if kind.requires_localhost() && !crate::service::is_localhost(peer_ip) {
         RequestAccess::RejectedNotLocalhost
     } else {
         RequestAccess::Allowed
