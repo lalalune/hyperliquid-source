@@ -7,9 +7,13 @@
 //! `0x5eed`), a positive result writes `min(result, len)` bytes of the counter
 //! pattern `0x5a + 7n`, and the trace uses the same event text. Each row
 //! compares status, both caches, the buffer and the whole trace, and fails on
-//! unscripted or unused script entries.
+//! unscripted or unused script entries. The 43 32-byte rows also drive
+//! `entropy_outcome`, the reseed helper's request.
 
-use node115_entropy_provider::{Cache, Caches, GETRANDOM_FLAGS, Os, SYS_GETRANDOM, UNINIT, fill};
+use node115_entropy_provider::{
+    Cache, Caches, GETRANDOM_FLAGS, Os, SEED_BYTES, SYS_GETRANDOM, UNINIT, entropy_outcome, fill,
+};
+use node115_rng_buffer_selection::{EntropyOutcome, EntropyRequest};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ffi::CStr;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -211,6 +215,37 @@ struct Scripted {
 }
 
 impl Scripted {
+    /// `base` is the request's first byte; 0 learns it from the first fill
+    /// call, which always starts at the buffer's first byte.
+    fn new(row: &Row, base: usize, remap: Option<Remap>) -> Self {
+        Self {
+            script: row.script.clone(),
+            errno: ERRNO_SEED,
+            produced: 0,
+            base,
+            race: row.race,
+            remap,
+            events: Vec::new(),
+            errors: Vec::new(),
+            calls: 0,
+        }
+    }
+
+    /// Unscripted calls and unused script entries.
+    fn script_problems(&self) -> Vec<String> {
+        let mut problems = self.errors.clone();
+        let leftover: Vec<&String> = self
+            .script
+            .iter()
+            .filter(|(_, v)| !v.is_empty())
+            .map(|(k, _)| k)
+            .collect();
+        if !leftover.is_empty() {
+            problems.push(format!("unused script: {leftover:?}"));
+        }
+        problems
+    }
+
     fn take(&mut self, name: &str) -> Option<i64> {
         self.calls += 1;
         assert!(self.calls <= CALL_LIMIT, "call limit");
@@ -230,9 +265,12 @@ impl Scripted {
         }
     }
 
-    fn pointer(&self, dest: &[u8]) -> String {
+    fn pointer(&mut self, dest: &[u8]) -> String {
         let address = dest.as_ptr() as usize;
-        if (self.base..=self.base + 64).contains(&address) {
+        if self.base == 0 && !dest.is_empty() {
+            self.base = address;
+        }
+        if self.base != 0 && (self.base..=self.base + 64).contains(&address) {
             format!("+{}", address - self.base)
         } else {
             format!("{address:#x}")
@@ -327,17 +365,7 @@ fn replay(row: &Row, remap: Option<Remap>) -> Vec<String> {
     let run = catch_unwind(AssertUnwindSafe(|| {
         let mut storage = vec![GUARD_MARK; row.len + GUARD];
         storage[..row.len].fill(0);
-        let mut os = Scripted {
-            script: row.script.clone(),
-            errno: ERRNO_SEED,
-            produced: 0,
-            base: storage.as_ptr() as usize,
-            race: row.race,
-            remap,
-            events: Vec::new(),
-            errors: Vec::new(),
-            calls: 0,
-        };
+        let mut os = Scripted::new(row, storage.as_ptr() as usize, remap);
         let mut caches = Caches {
             has_getrandom: row.has_before,
             fd: row.fd_before,
@@ -356,16 +384,7 @@ fn replay(row: &Row, remap: Option<Remap>) -> Vec<String> {
             .map(|byte| format!("{byte:02x}"))
             .collect()
     };
-    let mut differences = os.errors.clone();
-    let leftover: Vec<&String> = os
-        .script
-        .iter()
-        .filter(|(_, v)| !v.is_empty())
-        .map(|(k, _)| k)
-        .collect();
-    if !leftover.is_empty() {
-        differences.push(format!("unused script: {leftover:?}"));
-    }
+    let mut differences = os.script_problems();
     if storage[row.len..].iter().any(|&byte| byte != GUARD_MARK) {
         differences.push("write past the request".to_owned());
     }
@@ -393,6 +412,64 @@ fn failing(rows: &[Row], remap: Option<Remap>) -> BTreeSet<String> {
         }
     }
     names
+}
+
+/// `entropy_outcome` on one 32-byte target row: status 0 must yield the
+/// target buffer as the seed and any other status `Unavailable`, with the
+/// row's caches and trace.
+fn adapt(row: &Row) -> Vec<String> {
+    let run = catch_unwind(AssertUnwindSafe(|| {
+        let mut os = Scripted::new(row, 0, None);
+        let mut caches = Caches {
+            has_getrandom: row.has_before,
+            fd: row.fd_before,
+        };
+        let outcome = entropy_outcome(&mut caches, &mut os);
+        (outcome, caches, os)
+    }));
+    let Ok((outcome, caches, os)) = run else {
+        return vec!["panic".to_owned()];
+    };
+    let outcome = match outcome {
+        EntropyOutcome::Seed(seed) => {
+            let hex: String = seed.iter().map(|byte| format!("{byte:02x}")).collect();
+            format!("Seed({hex})")
+        }
+        EntropyOutcome::Unavailable => "Unavailable".to_owned(),
+    };
+    let expected = if row.status == "0x0" {
+        format!("Seed({})", row.buffer)
+    } else {
+        "Unavailable".to_owned()
+    };
+    let mut differences = os.script_problems();
+    for (field, expected, actual) in [
+        ("outcome", &expected, outcome),
+        ("has_after", &row.has_after, word(caches.has_getrandom)),
+        ("fd_after", &row.fd_after, word(caches.fd)),
+        ("trace", &row.trace, os.events.join(" ")),
+    ] {
+        if *expected != actual {
+            differences.push(format!("{field}: target {expected:?}, model {actual:?}"));
+        }
+    }
+    differences
+}
+
+#[test]
+fn adapter_outcome_follows_target_status() {
+    assert_eq!(SEED_BYTES, EntropyRequest::BYTES);
+    let rows = rows();
+    let requests: Vec<&Row> = rows.iter().filter(|row| row.len == SEED_BYTES).collect();
+    assert_eq!(requests.len(), 43);
+    let mut names = BTreeSet::new();
+    for row in requests {
+        for difference in adapt(row) {
+            println!("MISMATCH adapter/{} {difference}", row.case);
+            names.insert(row.case.clone());
+        }
+    }
+    assert!(names.is_empty(), "adapter rows differ: {names:?}");
 }
 
 #[test]
