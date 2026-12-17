@@ -1,0 +1,40 @@
+{"capstone": "5.0.7", "checked_inline_and_outline_guards": 6, "copies": 3, "fde_extents": 23, "negative_controls_rejected": 33, "resolved_two_hop_pairs": 3, "target_executed": false, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+
+make -j2 doctor verify: exit 0
+    "started": false
+  },
+  "captured_binaries_executed": false
+}
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+make -j2 reproduce: exit 0
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Original negative result: first checker rejected presumed preparation-to-execution call edge; actual conditional sequence is in handler.
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py
+
+Initial pull: exit 1
+fatal: fetch-pack: invalid index-pack output
+Earlier bounded fetch: exit 124
+
+Final pre-commit fetch:
+From https://github.com/lalalune/hyperliquid-source
+ * branch                main       -> FETCH_HEAD
+   8409173c6..8c8afa0b9  main       -> origin/main
+git fetch origin main exit 0
+
+HEAD: 8409173c6cb66551396240d752e8c47772b1df9b
+Reviewed origin/main: 8c8afa0b93dc9747fbf5c51559119e6772b4530f
+Newer RE-010 files: exchange-perp-fill-positions/isolated-reserve only; no parser or selected packet changes.
+
+make -j2 verify (packet present): exit 0
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9658 evidence-packet manifests and 70584 entries (1 grandfathered rows reference no committed file).
+
+All five packet files covered by MANIFEST.sha256; final sha256sum -c run before commit.
