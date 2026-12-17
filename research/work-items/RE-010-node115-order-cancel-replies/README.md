@@ -8,8 +8,9 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit / reference commit: investigation base
   `43e703fb2f955a3a2d314979f91aef8a6e66050b`; the filled, resting, quantity
-  and growth additions use base `e4c86e43c865d6e347115b7055c6d019213b6a78`.
-  No reference source was used.
+  and growth additions use base `e4c86e43c865d6e347115b7055c6d019213b6a78`,
+  and the token, spot and validatorVote additions use base
+  `515a6085c99c65e6067b523045eed25229aef62b`. No reference source was used.
 - Claim status: `verify.py` re-reads the observations: FDE bodies, jump
   tables, serde variant records and literals. It also re-derives the bytes
   the target's own JSON writer produces when `tools/x86_115.py` interprets it
@@ -23,12 +24,16 @@
     `FActionSuccess` labels, and the order and cancel status arrays;
   - the filled and resting item fields, the quantity text helper
     `0x44a61d0` and the writer's buffer growth;
-  - 13 emulated JSON vectors and 80 emulated quantity texts.
+  - the token, spot and validatorVote data writers `0x5079ee0` and
+    `0x5079cc0`;
+  - 19 emulated JSON vectors and 80 emulated quantity texts;
+  - a comparison of `response_json` and `node115-replica-response-json`
+    with the emulated writer.
 - Scope excluded:
   - quantities from 1e78 up (see Results);
   - the MessagePack writer, covered by
     [RE-017-abci-res-variants-115](../RE-017-abci-res-variants-115/README.md);
-  - the data writers of tags 2 to 13;
+  - the data writers of tags 2 to 7 and 11 to 13;
   - the handlers that build the 0x70-byte item results;
   - the transport that sends the bytes.
 
@@ -68,9 +73,9 @@ CARGO_TARGET_DIR=work/target/action-dispatch cargo +1.95.0 test --offline --lock
 
 `verify.py --write` regenerates `wire.tsv`, `json-vectors.tsv` and
 `quantity-vectors.tsv`. The default mode requires the three files to equal
-the derived tables. It then requires all 31 corruption controls to fail.
-Twenty-one controls are static. The other ten patch code or data bytes and
-re-run the emulation of the cases they affect.
+the derived tables. It then requires all 34 corruption controls to fail.
+Twenty-two controls are static. The other twelve patch code or data bytes
+and re-run the emulation of the cases they affect.
 
 ## Evidence
 
@@ -226,6 +231,24 @@ Both runs must give the same bytes. `verify.log` lists the final capacities,
 from 64 for `default` to 4096 for `order_quantities`. All `String`s of the
 helper are freed with their exact capacities.
 
+### Token, spot and validatorVote: `0x5079ee0` and `0x5079cc0`
+
+In `0x4d8e0a0`, `rbx` holds the reply. After its label, each of these arms
+moves `rbx` to the data and calls the data writer with key `data`.
+
+| Tag | Label | Record | Step | Data writer |
+| ---: | --- | --- | --- | --- |
+| 8 | `token` | `0x649c638` | `add rbx, 8` (`0x4d8e7e3`) | `0x5079ee0` |
+| 9 | `spot` | `0x649c660` | `add rbx, 8` | `0x5079ee0` |
+| 10 | `validatorVote` | `0x649c688` | `inc rbx` | `0x5079cc0` |
+
+`0x5079ee0` writes the key and then the `u64` in decimal through
+`0x4dfe400`. `0x5079cc0` loads the byte (`movzx ebp, byte ptr [rbx]`) and
+tests bit 0 (`test bpl, 1` at `0x5079d6c`). It writes `true`
+(`0x65757274`) when the bit is set and `false` (`0x736c6166`, `0x65`)
+otherwise. These steps match the shapes `copy_8_at_8` and `copy_1_at_1` of
+the success converter in RE-010-node115-action-error-replies.
+
 ### Emulated vectors
 
 `tools/x86_115.py` interprets `0x59227c0` with `rdi` set to a constructed
@@ -237,8 +260,8 @@ reply. `rsi` points to one word, a pointer to the `Vec<u8>`.
 - Item bytes that the converter does not write keep the marker `0xa5`. An
   absent client order ID keeps 16 bytes of `0x5a`.
 
-The run executed 43 functions, listed in `verify.log`.
-`json-vectors.tsv` holds the 13 outputs.
+The run executed 46 functions, listed in `verify.log`.
+`json-vectors.tsv` holds the 19 outputs.
 
 | Case | Content |
 | --- | --- |
@@ -247,6 +270,10 @@ The run executed 43 functions, listed in `verify.log`.
 | `order_cloids` | IDs of all zero bytes, all `ff` bytes and mixed bytes |
 | `order_oids` | 12 order IDs from 0 to `u64::MAX` |
 | `order_quantities` | 40 values `v` as `totalSz` and `-v` (sign bit flipped) as `avgPx` |
+| `error_ascii` | all 128 ASCII bytes in order, then a 2-, a 3- and a 4-byte UTF-8 character |
+| `error_empty` | an empty error text |
+| `token`, `spot` | `u64::MAX` and 2^63 at +8 |
+| `validator_vote`, `validator_vote_false` | the bytes 1 and 0 at +1 |
 
 `quantity-vectors.tsv` lists the 80 bit patterns of `order_quantities` with
 their emulated text.
@@ -266,13 +293,17 @@ The vectors show:
   and `-inf`.
 - The output contains no whitespace. Keys come in the order `status`,
   `response` and `type`, `data`.
-- Error text uses the short escapes for `"`, `\`, newline and tab. Byte
-  0x07 becomes `\u0007`. Byte 0x7f and UTF-8 `é` are written raw.
+- Of the 128 ASCII bytes, the error text writer escapes exactly the 32
+  bytes below 0x20, `"` and `\`. It writes `\b`, `\t`, `\n`, `\f` and `\r`
+  as short escapes and the other 27 control bytes as `\u` and four
+  lowercase hex digits. `/`, DEL and the UTF-8 sequences stay raw.
+- Token and spot data are unsigned decimal numbers, and validatorVote data
+  is a JSON bool.
 - Empty arrays keep the `data.statuses` wrapper.
 - A failed order item is `{"error": text}` and a successful cancel item is
   `"success"`.
 
-The ten emulated controls fail:
+The twelve emulated controls fail:
 
 - Changing the envelope immediate from 15 to 14 sends the first error reply
   down the `ok` path, and the emulation stops on a read outside every
@@ -287,10 +318,13 @@ The ten emulated controls fail:
 - Reading the resting `oid` from +0x20 changes `order_oids`.
 - Storing the grown pointer at +0x18 of the `Vec` stops the growth run on a
   write to address 1.
+- Reading the token from +0x10 changes `token`.
+- Testing bit 1 in `0x5079cc0` changes `validator_vote`.
 
-The five new static controls change the `avgPx` offset, the presence byte
-offset, the template precision, the stop rule constant and the realloc slot
-of `finish_grow`.
+The static controls added with the filled and resting items change the
+`avgPx` offset, the presence byte offset, the template precision, the stop
+rule constant and the realloc slot of `finish_grow`. One more static control
+changes the token step to 0x10.
 
 ## Implementation and comparison
 
@@ -314,15 +348,17 @@ of `finish_grow`.
   "data"`. Filled and resting items are struct variants. Their quantities
   go through `quantity_text` and their client order IDs through a
   prefixed lowercase hex writer, with `skip_serializing_if` for an absent
-  ID. It returns None for the data writers it does not model: tags 2, 5, 7,
-  10 and 11.
+  ID. `DigestVote` (tag 10) is written as `validatorVote` with a JSON bool.
+  It returns None for the data writers it does not model: tags 2, 5, 7 and
+  11.
 
 `tests/replies.rs` adds the following checks:
 
 - The names must equal `wire.tsv`.
-- The 13 model replies must be byte-equal to `json-vectors.tsv`. The
+- The 17 model replies must be byte-equal to `json-vectors.tsv`. The
   `order_quantities` reply is built from the bit patterns of
-  `quantity-vectors.tsv`.
+  `quantity-vectors.tsv`. Tags 8 and 9 have no reply model here, so the
+  `token` and `spot` vectors are left to the test below.
 - `quantity_text` must give all 80 texts. Six alternative renderers must
   each miss at least one: plain Display, no trimming, precision 9,
   precision 11, no `-0.0` rule, and a rule that also drops the final `.0`.
@@ -332,28 +368,49 @@ of `finish_grow`.
 - `OrderRejected(0x158)` with flag 1 must give one error item that forces
   `StaticConfig`.
 
+### Two JSON models against the emulated writer
+
 [`node115-replica-response-json`](../../../src/node115-replica-response-json/src/entry.rs)
-writes the error, default, token, spot and validatorVote arms by hand. It
-has no order or cancel arm. This packet does not change it. The order arm of
-RE-017-node115-replica-order-json exists only in that packet. It takes the
-quantities as already normalized text, and its fixture equals case
-`order_re017`.
+writes the error, default, token, spot and validatorVote arms by hand.
+`response_json` writes the error, default, validatorVote, order and cancel
+arms through serde. The shared arms are error, default and validatorVote.
+
+The new test `src/node115-replica-response-json/tests/emulated.rs` (MIT)
+writes ten cases with `write_entry` and removes the `{"user":null,"res":`
+wrapper, which is outside `0x59227c0`. The cases are `error`,
+`error_masked`, `error_escapes`, `error_ascii`, `error_empty`, `default`,
+`token`, `spot`, `validator_vote` and `validator_vote_false`. Each must be
+byte-equal to its vector. Five rewritten escape styles must not match
+`error_ascii`: uppercase hex, an escaped `/`, `\b` written as `\u` and four
+digits, an escaped DEL and an escaped `é`. A changed token value and the
+spot label must not match `token`.
+
+Result: both models give the target's bytes on every shared case, so neither
+is wrong on the shared arms. The ASCII case covers every ASCII byte. The
+models differ only in coverage: order and cancel exist only in
+`action-dispatch`, and token and spot only in the replica crate. Neither
+crate was removed or changed apart from the tests and the validatorVote arm
+of `response_json`. The order arm of RE-017-node115-replica-order-json exists
+only in that packet. It takes the quantities as already normalized text, and
+its fixture equals case `order_re017`.
 
 ## Results and limitations
 
 Change types: non-ui
 
-Test results: on base `e4c86e43c`, `verify.py` passed with 13 emulated
-cases in both buffer modes, 43 executed functions and 31 of 31 controls
-rejected (`verify.log`). The full `action-dispatch` debug suite passed 263
-tests in 28 binaries, 8 of them in `replies`. Clippy `--all-targets` reported
-nothing in the two changed Rust files, and rustfmt passed on both.
+Test results: on base `515a6085c`, `verify.py` passed with 19 emulated
+cases in both buffer modes, 46 executed functions and 34 of 34 controls
+rejected (`verify.log`). The full `action-dispatch` debug suite passed 269
+tests in 31 binaries, 8 of them in `replies`. The `node115-replica-response-json`
+suite passed 8 tests, one of them in `emulated`. Clippy `--all-targets`
+reported nothing in the changed Rust files, and rustfmt passed on all three.
 
-The first version of this packet, on base `43e703fb2`, passed with 9 cases,
-15 functions and 19 controls. Its nine vectors are unchanged.
+Earlier versions of this packet passed with 9 cases, 15 functions and 19
+controls (base `43e703fb2`) and with 13 cases, 43 functions and 31 controls
+(base `e4c86e43c`). Their vectors are unchanged.
 
 Proof of change: before this packet, `OrderRejected` had no reply model and
-replies had no JSON form. The static controls fail validation, and the three
+replies had no JSON form. The static controls fail validation, and the
 emulated controls show that the vectors depend on the patched target bytes.
 
 Runtime logs: `verify.log` is the complete offline output. The node and
@@ -361,9 +418,10 @@ visor were not executed. `tools/x86_115.py` interprets selected functions
 from the ELF bytes. No network, keys or chain actions were used.
 
 - Counts: 2 envelope variants, 15 success labels, 5 order item tags, 2
-  cancel item forms, 13 emulated vectors and 80 emulated quantity texts.
-  Of the 15 success arms, 8 have a reply model and 3 (tags 0, 1 and 14) have
-  a JSON model. All five order item tags have a JSON model.
+  cancel item forms, 19 emulated vectors and 80 emulated quantity texts.
+  Of the 15 success arms, 8 have a reply model. `response_json` models tags
+  0, 1, 10 and 14, and the replica crate tags 8, 9, 10 and 14. All five
+  order item tags have a JSON model.
 - Limit: `1e78`, `1e80`, `1e100`, `1e200`, `1e300` and `f64::MAX` stop at
   `movss xmm1, xmm3` (`0x167df48`). That instruction is in the SSE shift loop
   of `0x167de30`, the bignum `mul_pow2` behind the exact formatter, and
@@ -373,7 +431,7 @@ from the ELF bytes. No network, keys or chain actions were used.
 - Unknown:
   - which handlers produce filled and resting items;
   - which MessagePack mode and which transport the exchange API uses;
-  - the data writers of tags 2 to 13;
+  - the data writers of tags 2 to 7 and 11 to 13;
   - error texts with arguments, which have no reply model.
 - No progress gate is requested.
 

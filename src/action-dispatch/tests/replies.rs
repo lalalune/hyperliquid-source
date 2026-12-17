@@ -475,6 +475,21 @@ fn reply_names_follow_the_json_records() {
     }
 }
 
+/// All 128 ASCII bytes in order, then a 2-, a 3- and a 4-byte UTF-8
+/// character: the text of case `error_ascii`.
+fn ascii_text() -> String {
+    let mut text: String = (0u8..0x80).map(char::from).collect();
+    text.push_str("\u{e9}\u{20ac}\u{1f600}");
+    text
+}
+
+fn error_text(text: &str) -> ErrorReply {
+    ErrorReply {
+        text: text.into(),
+        forces_static_config: false,
+    }
+}
+
 /// (bit pattern, text) rows of quantity-vectors.tsv, in emulated order.
 fn quantity_rows() -> Vec<(u64, &'static str)> {
     QUANTITIES
@@ -601,18 +616,29 @@ fn json_replies_match_the_emulated_writer() {
             )),
         ),
         ("order_quantities", Ok(SuccessReply::Order(quantities))),
+        ("error_ascii", Err(error_text(&ascii_text()))),
+        ("error_empty", Err(error_text(""))),
+        (
+            "validator_vote",
+            Ok(SuccessReply::DigestVote { selected: true }),
+        ),
+        (
+            "validator_vote_false",
+            Ok(SuccessReply::DigestVote { selected: false }),
+        ),
     ];
-    assert_eq!(vectors.len(), cases.len());
+    // Tags 8 and 9 (token, spot) have no reply model here; the replica
+    // response crate checks those two vectors.
+    assert_eq!(vectors.len(), cases.len() + 2);
     for (name, reply) in cases {
         let json = response_json(reply.as_ref());
         assert_eq!(json.as_deref(), Some(vectors[name]), "{name}");
     }
-    // The data writers of tags 2, 5, 7, 10 and 11 are not modelled.
+    // The data writers of tags 2, 5, 7 and 11 are not modelled.
     for success in [
         SuccessReply::VaultCreated([4; 20]),
         SuccessReply::SubAccountCreated([5; 20]),
         SuccessReply::TwapCancel(None),
-        SuccessReply::DigestVote { selected: true },
         SuccessReply::ProposalCreated([6; 32]),
     ] {
         assert_eq!(response_json(Ok(&success)), None);

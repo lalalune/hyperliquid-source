@@ -326,7 +326,7 @@ impl SuccessReply {
 
 /// The JSON form of a reply, as written by the serde_json writer `0x59227c0`
 /// and the success writer `0x4d8e0a0`. Returns None for success replies whose
-/// data writer is not modelled (tags 2, 5, 7, 10 and 11).
+/// data writer is not modelled (tags 2, 5, 7 and 11).
 pub fn response_json(reply: Result<&SuccessReply, &ErrorReply>) -> Option<String> {
     let success = match reply {
         Err(error) => return serde_json::to_string(&SignedActionResult::Err(&error.text)).ok(),
@@ -334,6 +334,7 @@ pub fn response_json(reply: Result<&SuccessReply, &ErrorReply>) -> Option<String
     };
     let body = match success {
         SuccessReply::Default => ActionSuccess::Default,
+        SuccessReply::DigestVote { selected } => ActionSuccess::ValidatorVote(*selected),
         SuccessReply::Order(items) => ActionSuccess::Order(Statuses {
             statuses: items
                 .iter()
@@ -390,6 +391,8 @@ enum SignedActionResult<'a> {
 enum ActionSuccess<'a> {
     Order(Statuses<OrderItem<'a>>),
     Cancel(Statuses<CancelItem<'a>>),
+    /// Tag 10: `0x5079cc0` writes `true` or `false` from bit 0 of the byte at +1.
+    ValidatorVote(bool),
     Default,
 }
 
