@@ -30,7 +30,7 @@ pub enum Member<'a> {
     InvalidCursor,
 }
 
-fn skip(input: &[u8], mut at: usize) -> usize {
+pub(crate) fn skip(input: &[u8], mut at: usize) -> usize {
     while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
         at += 1;
     }
