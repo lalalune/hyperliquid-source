@@ -524,6 +524,10 @@ pub enum QuantityContinuation {
     Queued,
     RingRemoval(Result<RemovedQuantity, u16>),
     TreeRemoval(Result<RemovedQuantity, u16>),
+    /// Converted route, [0x2d3047e, 0x2d3062e): the tag-4 record (not
+    /// modelled) is appended first, then 0x2d2d020 receives the owner,
+    /// account and key as at 0x2d32b38. An error result is only dropped.
+    ConvertedRemoval(Result<RemovedQuantity, u16>),
 }
 
 impl SideTwoStore {
@@ -590,6 +594,7 @@ impl SideTwoStore {
     /// Continue the second lookup under the same assumptions as
     /// dispatch_quantities and remove_side_two. Times are the first
     /// candidate, context time and adjusted candidate, in that order.
+    /// Only a lookup miss takes no action.
     pub fn schedule_quantities(
         &mut self,
         event: SideTwoEvent<'_>,
@@ -602,6 +607,9 @@ impl SideTwoStore {
         let (effect, action) =
             self.dispatch_quantities(event, pairs, tokens, first, context, adjusted)?;
         let next = match action {
+            None if matches!(effect, QuantityEffect::Converted(_)) => {
+                QuantityContinuation::ConvertedRemoval(self.remove_quantity(key))
+            }
             None => QuantityContinuation::NoAction,
             Some(SideTwoAction::Queue(entry)) => {
                 enqueue_side_two(heap, &entry);

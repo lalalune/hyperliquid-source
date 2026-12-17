@@ -4,11 +4,17 @@
 Reads the pinned ELF as data and interprets its instructions with tools/x86_115.py. The
 captured binary is never executed.
 
-* Event body 0x2d301b0 runs from its entry. The descriptor helpers 0x2dba200/0x2423d30,
-  the key text producers (slot 0x64e80f0, call 0x25f77a0), the overflow diagnostic (slot
-  0x64e4ea8), the continuation 0x2d30eb0 and the converter 0x2a81550 are recording stubs.
-  The VecDeque search 0x24cd630 runs from its own bytes. Each case lays out a ring
-  (including the physical split) or a B-tree of 104-byte values, an event and 648-byte rows.
+* Event body 0x2d301b0 runs from its entry to its return (or to the to_string panic). The
+  descriptor helpers 0x2dba200/0x2423d30, the key text producers (slot 0x64e80f0, call
+  0x25f77a0), the overflow diagnostic (slot 0x64e4ea8), the continuation 0x2d30eb0, the
+  converter 0x2a81550, the vector grow slot 0x64e4f88, memcpy (slot 0x64df508), the removal
+  0x2d2d020, the error drop 0x2df6730 and the panic slot 0x64df6a0 are recording stubs that
+  return (the panic stub stops the run). The VecDeque search 0x24cd630 runs from its own
+  bytes. Each case lays out a ring (including the physical split) or a B-tree of 104-byte
+  values, an event, 648-byte rows, the 20-byte account, the context clock and the output
+  vector of 712-byte records. Coverage is measured with Machine.seen; only the ud2 at
+  0x2d307c7 (after the diverging panic call) and the LSDA landing pads [0x2d307c9, 0x2d3082e)
+  stay uninterpreted.
 * Clock block [0x2d36d3d, 0x2d36ddf) of 0x2d36860 runs from its own bytes.
 
 Results are compared with an independent Python reading and written as vectors that the
@@ -36,16 +42,28 @@ RECORDS = HERE / "records.json"
 
 EVENT, SEARCH, PREP, DESCRIBE, AFTER, KEY_TEXT, CONVERT, PRODUCER = (
     0x2d301b0, 0x24cd630, 0x2dba200, 0x2423d30, 0x2d30eb0, 0x25f77a0, 0x2a81550, 0x2d36860)
+REMOVE, DROP = 0x2d2d020, 0x2df6730
 FDE = {EVENT: 0x2d3082e, SEARCH: 0x24cd74b, PREP: 0x2dba5d8, DESCRIBE: 0x2423e7c,
-       AFTER: 0x2d3152e, KEY_TEXT: 0x25f79ea, CONVERT: 0x2a81a68, PRODUCER: 0x2d3764c}
-FMT_SLOT, DIAG_SLOT, PANIC_SLOT = 0x64e80f0, 0x64e4ea8, 0x64df6a0
-SLOTS = {FMT_SLOT: 0x41c9b70, DIAG_SLOT: 0x4524e40, PANIC_SLOT: 0x1680c30}
-FORMAT, DIAG, PANIC = SLOTS[FMT_SLOT], SLOTS[DIAG_SLOT], SLOTS[PANIC_SLOT]
+       AFTER: 0x2d3152e, KEY_TEXT: 0x25f79ea, CONVERT: 0x2a81a68, PRODUCER: 0x2d3764c,
+       REMOVE: 0x2d2d959, DROP: 0x2df6918}
+FMT_SLOT, DIAG_SLOT, PANIC_SLOT, GROW_SLOT = 0x64e80f0, 0x64e4ea8, 0x64df6a0, 0x64e4f88
+SLOTS = {FMT_SLOT: 0x41c9b70, DIAG_SLOT: 0x4524e40, PANIC_SLOT: 0x1680c30, GROW_SLOT: 0x5962310}
+FORMAT, DIAG, PANIC, GROW = SLOTS[FMT_SLOT], SLOTS[DIAG_SLOT], SLOTS[PANIC_SLOT], SLOTS[GROW_SLOT]
+# memcpy is imported: slot 0x64df508 carries R_X86_64_GLOB_DAT against dynamic symbol memcpy.
+MEMCPY_SLOT, MEMCPY = 0x64df508, 0x7EC0000000
 # Diagnostic Location arguments: running sums (multi-row) and the two destination stores.
 LOC_SUM_A, LOC_SUM_F, LOC_DST_A, LOC_DST_F = 0x642d228, 0x642d3e0, 0x64374f8, 0x6432f40
+# to_string expect: message, length, fmt::Error Debug vtable, Location (alloc string.rs).
+PANIC_MSG, PANIC_LEN, PANIC_VTABLE, PANIC_LOC = 0x616dd3, 0x37, 0x6451a00, 0x6451310
+STRING_WRITE_VTABLE, FORMAT_OPTIONS = 0x64512e0, 0x60000020
 CLOCK_START, CLOCK_END = 0x2d36d3d, 0x2d36ddf
 CALLS = [(0x2d301ee, PREP), (0x2d301f6, DESCRIBE), (0x2d3027f, SEARCH), (0x2d3042c, AFTER),
-         (0x2d30443, KEY_TEXT), (0x2d30479, CONVERT)]
+         (0x2d30443, KEY_TEXT), (0x2d30479, CONVERT), (0x2d305ab, REMOVE), (0x2d30629, DROP)]
+# RIP-relative slot calls (ff 15 disp32) in the body.
+SLOT_CALLS = [(0x2d30347, FMT_SLOT), (0x2d3056b, GROW_SLOT), (0x2d3058a, MEMCPY_SLOT),
+              (0x2d30767, DIAG_SLOT), (0x2d30789, DIAG_SLOT), (0x2d307c1, PANIC_SLOT)]
+RECORD, RECORD_TAG = 0x2c8, 4
+UD2, LANDING = 0x2d307c7, (0x2d307c9, 0x2d3082e)
 ANCHORS = [
     (0x2d30216, "0fb795da040000"),  # movzx edx,WORD PTR [rbp+0x4da] | tree node len
     (0x2d3021d, "486bfa68"),  # imul rdi,rdx,0x68 | value stride 104
@@ -80,6 +98,24 @@ ANCHORS = [
     (0x2d30777, "490f43c6"),  # cmovae rax,r14
     (0x2d3046a, "498d9590000000"),  # lea rdx,[r13+0x90] | converter metadata
     (0x2d30476, "4889ee"),  # mov rsi,rbp | converter input = selected value
+    (0x2d3047e, "488b4c2430"),  # mov rcx,[rsp+0x30] | account (second argument)
+    (0x2d30483, "8b4110"),  # mov eax,[rcx+0x10] | account bytes 16..20
+    (0x2d3049b, "498b4560"),  # mov rax,[r13+0x60] | context clock date and seconds
+    (0x2d304a7, "418b4568"),  # mov eax,[r13+0x68] | context clock nanoseconds
+    (0x2d30549, "4c89bc2478010000"),  # mov [rsp+0x178],r15 | key at record +0x98
+    (0x2d30551, "48c78424e000000004000000"),  # mov qword [rsp+0xe0],4 | record tag
+    (0x2d3055d, "498b5c2410"),  # mov rbx,[r12+0x10] | vector length
+    (0x2d30562, "493b1c24"),  # cmp rbx,[r12] | length == capacity -> grow
+    (0x2d30571, "4869fbc8020000"),  # imul rdi,rbx,0x2c8 | record stride 712
+    (0x2d30585, "bac8020000"),  # mov edx,0x2c8 | memcpy length
+    (0x2d30593, "49895c2410"),  # mov [r12+0x10],rbx | length + 1
+    (0x2d305a0, "488b742440"),  # mov rsi,[rsp+0x40] | removal owner
+    (0x2d305a5, "4889ea"),  # mov rdx,rbp | removal account
+    (0x2d305a8, "4c89f9"),  # mov rcx,r15 | removal key
+    (0x2d305b0, "83bc24e000000001"),  # cmp dword [rsp+0xe0],1 | error result -> drop
+    (0x2d30624, "488d7c2460"),  # lea rdi,[rsp+0x60] | dropped error payload
+    (0x2d307bc, "be37000000"),  # mov esi,0x37 | panic message length
+    (0x2d307c7, "0f0b"),  # ud2 | no fallthrough into the landing pads
     (0x2d36a3c, "418b4560"),  # mov eax,[r13+0x60] | packed date
     (0x2d36a40, "8944240c"),  # mov [rsp+0xc],eax
     (0x2d36a44, "418b4564"),  # mov eax,[r13+0x64] | seconds, zero-extended
@@ -95,6 +131,9 @@ PATCHES = {
     "row key jne -> je": {0x2d3068c: 0x84},
     "ring cmovae -> cmovb": {0x2d302a4: 0x42},
     "destination saturation cmovae -> cmovb": {0x2d30779: 0x42},
+    "grow test jne -> je": {0x2d30566: 0x74},
+    "error drop test jne -> je": {0x2d305b9: 0x84},
+    "record tag 4 -> 5": {0x2d30559: 0x05},
 }
 CLOCK_PATCHES = {"cmovg -> cmovne": {0x2d36ddd: 0x45}, "sar 0xd -> sar 0xc": {0x2d36d45: 0x0c}}
 
@@ -106,6 +145,7 @@ LEAF, INTERNAL, CAPACITY = 0x4e0, 0x540, 11
 H = x.HEAP_BASE
 DESC, ARG1, ARG2, EVT, CTX, OUTV = H, H + 0x100, H + 0x200, H + 0x300, H + 0x400, H + 0x600
 ROWS, RING, TREE = H + 0x1000, H + 0x3000, H + 0x4000
+VECBUF, GROWN = H + 0x10000, H + 0x14000
 USED = 0x20000
 
 
@@ -134,6 +174,52 @@ def value_bytes(index, w48, w56):
 
 # ------------------------------------------------------------------ static checks
 
+def dynamic_symbol(image, slot):
+    """(relocation type, symbol name) of the .rela.dyn row for `slot`."""
+    dynsym, dynstr = image.named[".dynsym"], image.named[".dynstr"]
+    rows = [(kind, sym) for at, kind, _, sym in image.relocations() if at == slot]
+    require(len(rows) == 1, "one dynamic relocation for %#x" % slot)
+    kind, sym = rows[0]
+    name_at = struct.unpack_from("<I", image.blob, dynsym["offset"] + 24 * sym)[0]
+    start = dynstr["offset"] + name_at
+    return kind, bytes(image.blob[start:image.blob.index(b"\0", start)]).decode()
+
+
+def landing_pads(image, start, end):
+    """Call-site rows of the FDE's LSDA (ULEB call sites, as emitted for this binary)."""
+    _, fdes = x.eh_frame_records(image.blob, image.sections)
+    lsda = [f["lsda"] for f in fdes if f["start"] == start]
+    require(len(lsda) == 1 and lsda[0] is not None, "one LSDA for %#x" % start)
+    pos = image.offset(lsda[0])
+
+    def uleb(at):
+        value = shift = 0
+        while True:
+            byte = image.blob[at]
+            at += 1
+            value |= (byte & 0x7F) << shift
+            shift += 7
+            if byte < 0x80:
+                return value, at
+
+    # LPStart omitted (0xff); type table omitted (0xff) or indirect pcrel sdata4 (0x9b) with a
+    # ULEB offset; call sites ULEB128 (0x01).
+    require(image.blob[pos] == 0xFF and image.blob[pos + 1] in (0xFF, 0x9B), "LSDA header encodings")
+    pos = uleb(pos + 2)[1] if image.blob[pos + 1] == 0x9B else pos + 2
+    require(image.blob[pos] == 1, "LSDA call-site encoding")
+    size, pos = uleb(pos + 1)
+    rows, stop = [], pos + size
+    while pos < stop:
+        site, pos = uleb(pos)
+        length, pos = uleb(pos)
+        landing, pos = uleb(pos)
+        action, pos = uleb(pos)
+        require(site + length <= end - start and landing < end - start, "LSDA row outside the FDE")
+        rows.append((start + site, start + site + length, start + landing if landing else None, action))
+    require(pos == stop, "LSDA call-site table length")
+    return lsda[0], rows
+
+
 def static_checks(image):
     facts = {}
     for start, end in FDE.items():
@@ -144,15 +230,41 @@ def static_checks(image):
     for slot, target in SLOTS.items():
         require(rel.get(slot) == target, "slot %#x" % slot)
     facts["slots"] = {hex(s): hex(t) for s, t in SLOTS.items()}
+    require(dynamic_symbol(image, MEMCPY_SLOT) == (6, "memcpy"), "memcpy GLOB_DAT slot")
+    facts["slots"][hex(MEMCPY_SLOT)] = "R_X86_64_GLOB_DAT memcpy"
     for va, dest in CALLS:
         require(blob_at(image, va, 1) == b"\xe8", "call opcode %#x" % va)
         require(va + 5 + struct.unpack("<i", blob_at(image, va + 1, 4))[0] == dest, "call %#x" % va)
     facts["calls"] = {hex(v): hex(d) for v, d in CALLS}
+    for va, slot in SLOT_CALLS:
+        require(blob_at(image, va, 2) == b"\xff\x15", "slot call opcode %#x" % va)
+        require(va + 6 + struct.unpack("<i", blob_at(image, va + 2, 4))[0] == slot, "slot call %#x" % va)
+    facts["slot_calls"] = {hex(v): hex(s) for v, s in SLOT_CALLS}
     for va, want in ANCHORS:
         require(blob_at(image, va, len(want) // 2).hex() == want, "anchor %#x" % va)
     facts["anchors"] = len(ANCHORS)
     facts["diagnostic_locations"] = {hex(v): list(image.location(v, rel))
                                      for v in (LOC_SUM_A, LOC_SUM_F, LOC_DST_A, LOC_DST_F)}
+    message = blob_at(image, PANIC_MSG, PANIC_LEN).decode()
+    require(message == "a Display implementation returned an error unexpectedly", "panic message")
+    facts["panic"] = {"message": message, "location": list(image.location(PANIC_LOC, rel)),
+                      "error_vtable_fmt": hex(rel.get(PANIC_VTABLE + 24, 0))}
+    # Landing pads: every LSDA landing lies in LANDING, and no instruction before it branches
+    # there; 0x2d307c7 is ud2, so the range is entered only by the unwinder.
+    lsda, rows = landing_pads(image, EVENT, FDE[EVENT])
+    pads = sorted({r[2] for r in rows if r[2] is not None})
+    require(pads and all(LANDING[0] <= p < LANDING[1] for p in pads) and pads[0] == LANDING[0],
+            "landing pads %s" % [hex(p) for p in pads])
+    va = EVENT
+    while va < LANDING[0]:
+        row = x.decode(lambda a, n: blob_at(image, a, n), va)
+        require(row.target is None or row.op not in ("jcc", "jmp", "call") or
+                not LANDING[0] <= row.target < LANDING[1], "normal branch into a landing pad at %#x" % va)
+        va = row.next
+    require(va == LANDING[0], "decode reaches the landing range")
+    facts["lsda"] = {"address": hex(lsda), "call_sites": [[hex(a), hex(b), hex(c) if c else None, d]
+                                                         for a, b, c, d in rows],
+                     "landing_pads": [hex(p) for p in pads]}
     for patches in list(PATCHES.values()) + list(CLOCK_PATCHES.values()):
         for va in patches:
             require(image.fde(va)[0] in (EVENT, PRODUCER), "patch outside the replayed bodies")
@@ -214,17 +326,11 @@ def spec_event(case, mut=frozenset()):
 
 # ------------------------------------------------------------------ interpreter
 
-class Reached(Exception):
-    def __init__(self, kind, regs):
-        super().__init__(kind)
-        self.kind = kind
-        self.regs = list(regs)
-
-
 def machine(image, patches=None):
     m = x.Machine(image, patches)
     for slot, target in SLOTS.items():
         m.memory.statics[slot] = target
+    m.memory.statics[MEMCPY_SLOT] = MEMCPY
     m.real = frozenset([SEARCH])
     return m
 
@@ -280,7 +386,8 @@ def lay_store(mem, case, rng_layout):
     return addresses
 
 
-def interpret(m, case, rng_layout):
+def interpret(m, case, rng_layout, tail):
+    """Run 0x2d301b0 for one case; return (route, sel, after48, after56, diag, calls)."""
     mem = m.memory
     mem.reset(USED)
     addresses = lay_store(mem, case, rng_layout)
@@ -294,10 +401,21 @@ def interpret(m, case, rng_layout):
         mem.write(base + 600, 8, key)
         mem.write(base + 608, 8, a)
         mem.write(base + 616, 8, f)
-    diag = []
+    mem.put_bytes(ARG2, tail["account"])
+    mem.put_bytes(CTX + 0x60, tail["clock"])
+    old = [old_record(k) for k in range(tail["len"])]
+    for k, raw in enumerate(old):
+        mem.put_bytes(VECBUF + k * RECORD, raw)
+    for k, word in enumerate((tail["cap"], VECBUF, tail["len"])):
+        mem.write(OUTV + 8 * k, 8, word)
+    diag, log, state = [], [], {}
+
+    def vector():
+        return [mem.read(OUTV + 8 * k, 8) for k in range(3)]
 
     def describe(mm):
         require(mm.regs[x.RDI] == mm.regs[x.RSP] + 8 + 0xe0, "descriptor argument")
+        state["rsp"] = mm.regs[x.RSP] + 8
         mm.regs[x.RAX] = DESC
 
     def prep(mm):
@@ -306,61 +424,167 @@ def interpret(m, case, rng_layout):
     def key_text(mm):
         require(mm.regs[x.RSI] == EVT and mm.regs[x.RDX] & 0xFFFFFFFF == 0, "key text arguments")
         out = mm.regs[x.RDI]
-        mem.write(out, 8, 0)
-        mem.write(out + 8, 8, 1)
-        mem.write(out + 16, 8, 0)
+        require(out == state["rsp"] + 0xe0, "key text output")
+        for k, word in enumerate(tail["text_key"]):
+            mem.write(out + 8 * k, 8, word)
+        state["text"] = tail["text_key"]
 
     def fmt(mm):
+        # Slot call: no return address, so RSP is the body's frame. RSI is the Formatter.
         require(mm.regs[x.RDI] == EVT + 8, "format argument")
-        mm.regs[x.RAX] = 0
+        formatter = mm.regs[x.RSI]
+        buf = mem.read(formatter, 8)
+        require(formatter == mm.regs[x.RSP] + 0xe0 and buf == mm.regs[x.RSP] + 0x60 and
+                mem.read(formatter + 8, 8) == STRING_WRITE_VTABLE and
+                mem.read(formatter + 16, 8) == FORMAT_OPTIONS, "formatter fields")
+        require([mem.read(buf + 8 * k, 8) for k in range(3)] == [0, 1, 0], "String::new before Display")
+        if tail["fmt_ok"]:
+            for k, word in enumerate(tail["text_fmt"]):
+                mem.write(buf + 8 * k, 8, word)
+            state["text"] = tail["text_fmt"]
+        mm.regs[x.RAX] = 0 if tail["fmt_ok"] else 1
 
     def diagnostic(mm):
         require(mm.regs[x.RDI] & 0xFF == 0, "diagnostic kind")
         diag.append(mm.regs[x.RSI])
 
     def panic(mm):
-        raise x.Panicked("unwrap")
+        r = mm.regs
+        require((r[x.RDI], r[x.RSI], r[x.RDX], r[x.RCX], r[x.R8]) ==
+                (PANIC_MSG, PANIC_LEN, r[x.RSP] + 7, PANIC_VTABLE, PANIC_LOC), "panic arguments")
+        log.append("panic")
+        raise x.Panicked("to_string")
 
     def after(mm):
         r = mm.regs
         require((r[x.RDI], r[x.RSI], r[x.RDX], r[x.RCX], r[x.R8]) ==
                 (ARG1, ARG2, case["lookup"], CTX, OUTV), "continuation arguments")
-        raise Reached("after", r)
+        log.append("next")
 
     def convert(mm):
-        require(mm.regs[x.RDX] == CTX + 0x90, "converter metadata")
-        raise Reached("convert", mm.regs)
+        r = mm.regs
+        require(r[x.RDX] == CTX + 0x90 and r[x.RDI] == state["rsp"] + 0x60, "converter arguments")
+        state["input"] = r[x.RSI]
+        mem.put_bytes(r[x.RDI], tail["output"])
+        log.append("convert")
 
-    m.calls = {PREP: prep, DESCRIBE: describe, KEY_TEXT: key_text, AFTER: after, CONVERT: convert}
-    m.slots = {FORMAT: fmt, DIAG: diagnostic, PANIC: panic}
+    def grow(mm):
+        require(mm.regs[x.RDI] == OUTV, "grow argument")
+        cap, ptr, length = vector()
+        require(length == cap, "grow only when full")
+        mem.put_bytes(GROWN, mem.bytes_at(ptr, length * RECORD))
+        mem.write(OUTV, 8, max(2 * cap, 4))
+        mem.write(OUTV + 8, 8, GROWN)
+        log.append("grow")
+
+    def memcpy(mm):
+        r = mm.regs
+        cap, ptr, length = vector()
+        require(r[x.RDX] == RECORD and r[x.RSI] == r[x.RSP] + 0xe0 and length < cap and
+                r[x.RDI] == ptr + length * RECORD, "memcpy arguments")
+        state["record"] = mem.bytes_at(r[x.RSI], RECORD)
+        mem.put_bytes(r[x.RDI], state["record"])
+        mm.regs[x.RAX] = r[x.RDI]
+        log.append("push")
+
+    def remove(mm):
+        r = mm.regs
+        require((r[x.RDI], r[x.RSI], r[x.RDX], r[x.RCX]) ==
+                (state["rsp"] + 0xe0, ARG1, ARG2, case["lookup"]), "removal arguments")
+        require(vector()[2] == tail["len"] + 1, "record pushed before the removal")
+        mem.write(r[x.RDI], 4, tail["result"])
+        if tail["result"] == 1:
+            mem.put_bytes(r[x.RDI] + 0x10, tail["error"])
+        log.append("remove")
+
+    def drop(mm):
+        r = mm.regs
+        require(r[x.RDI] == state["rsp"] + 0x60 and mem.bytes_at(r[x.RDI], 0x70) == tail["error"],
+                 "dropped error payload")
+        log.append("drop")
+
+    m.calls = {PREP: prep, DESCRIBE: describe, KEY_TEXT: key_text, AFTER: after, CONVERT: convert,
+               REMOVE: remove, DROP: drop}
+    m.slots = {FORMAT: fmt, DIAG: diagnostic, PANIC: panic, GROW: grow, MEMCPY: memcpy}
     args = {x.RDI: ARG1, x.RSI: ARG2, x.RDX: case["lookup"], x.RCX: EVT, x.R8: CTX, x.R9: OUTV}
     try:
         m.run(EVENT, args)
-        kind, regs = "missing", None
-    except Reached as stop:
-        kind, regs = stop.kind, stop.regs
-    if kind == "missing":
-        sel = None
+    except x.Panicked:
+        require(log == ["panic"], "panic after other calls")
+    if "panic" in log:
+        kind = "panic"
+    elif "convert" in log:
+        kind = "convert"
+    elif "next" in log:
+        kind = "accumulate" if case["tag"] == 418 else "bypass"
+        require(case["tag"] in (200, 418), "continuation for tag %d" % case["tag"])
     else:
-        target = regs[x.RSI] if kind == "convert" else None
-        if kind == "after":
-            kind = "accumulate" if case["tag"] == 418 else "bypass"
-            require(case["tag"] in (200, 418), "continuation for tag %d" % case["tag"])
-        sel = case["keys"].index(case["lookup"])
-        if target is not None:
-            require(target == addresses[sel], "converter input is not the selected value")
-    # Every entry other than the selected one must be unchanged.
+        kind = "missing"
+    sel = None if kind == "missing" else case["keys"].index(case["lookup"])
+    if kind == "convert":
+        require(state["input"] == addresses[sel], "converter input is not the selected value")
+    # 0x2d301b0 itself writes only +48..+64 of the selected value; removal effects belong to the
+    # stubbed 0x2d2d020.
     post = []
     for i, at in enumerate(addresses):
         raw = mem.bytes_at(at, VALUE)
         expected = value_bytes(i, case["w48"][i], case["w56"][i])
-        if i != sel:
-            require(raw == expected, "unselected entry changed")
+        if i != sel or kind != "accumulate":
+            require(raw == expected, "entry changed")
         else:
             require(raw[:48] + raw[64:] == expected[:48] + expected[64:], "selected bytes outside +48..+64")
         post.append((int.from_bytes(raw[48:56], "little"), int.from_bytes(raw[56:64], "little")))
+    # Output vector: one 712-byte tag-4 record after a conversion, nothing otherwise.
+    cap, ptr, length = vector()
+    if kind == "convert":
+        grown = tail["len"] == tail["cap"]
+        require((cap, ptr, length) == ((max(2 * tail["cap"], 4), GROWN) if grown else (tail["cap"], VECBUF)) +
+                (tail["len"] + 1,), "vector after the push")
+        require(log == ["convert"] + ["grow"] * grown + ["push", "remove"] + ["drop"] * (tail["result"] == 1),
+                "call order %s" % log)
+        record = mem.bytes_at(ptr + tail["len"] * RECORD, RECORD)
+        require(record == state["record"] and record == expected_record(case, tail), "pushed record")
+    else:
+        require((cap, ptr, length) == (tail["cap"], VECBUF, tail["len"]), "vector unchanged")
+        require(log == (["next"] if kind in ("accumulate", "bypass") else ["panic"] if kind == "panic" else []),
+                "calls %s" % log)
+    for k, raw in enumerate(old):
+        require(mem.bytes_at(ptr + k * RECORD, RECORD) == raw, "earlier record changed")
     words = post[sel] if sel is not None else (None, None)
-    return kind, sel, words[0], words[1], diag
+    return kind, sel, words[0], words[1], diag, ",".join(log) or "-"
+
+
+def old_record(k):
+    return bytes((0x5A ^ (13 * k + j)) & 0xFF for j in range(RECORD))
+
+
+def expected_record(case, tail):
+    """Tag 4, converter output, text String, key, context clock (+0x60), account; the rest of the
+    712 bytes is copied from frame bytes 0x2d301b0 never writes (the interpreter's stack mark)."""
+    raw = bytearray([x.STACK_MARK]) * RECORD
+    raw[0:8] = RECORD_TAG.to_bytes(8, "little")
+    raw[8:0x80] = tail["output"]
+    for k, word in enumerate(tail["text_fmt"] if case["tag"] == 200 else tail["text_key"]):
+        raw[0x80 + 8 * k:0x88 + 8 * k] = word.to_bytes(8, "little")
+    raw[0x98:0xa0] = case["lookup"].to_bytes(8, "little")
+    raw[0xa0:0xac] = tail["clock"]
+    raw[0xac:0xc0] = tail["account"]
+    return bytes(raw)
+
+
+def tail_inputs(rng, index, fmt_ok=True):
+    """Inputs the replay reads after the store lookup; drawn from their own generator."""
+    length = rng.choice([0, 0, 1, 2, 3])
+    return {
+        "len": length, "cap": length if rng.random() < 0.3 else length + rng.randint(1, 2),
+        "result": rng.choice([0, 1]), "fmt_ok": fmt_ok,
+        "account": bytes((0x30 + 5 * j + index) & 0xFF for j in range(20)),
+        "clock": bytes(rng.getrandbits(8) for _ in range(12)),
+        "output": bytes((0xC3 + 11 * j + index) & 0xFF for j in range(0x78)),
+        "error": bytes((0x6E + 3 * j + index) & 0xFF for j in range(0x70)),
+        "text_fmt": (0x5445585400000000 | index, H + 0x1C000 + 32 * (index & 0xFF), 1 + index % 40),
+        "text_key": (0x4B45590000000000 | index, H + 0x1E000 + 32 * (index & 0xFF), 2 + index % 37),
+    }
 
 
 # ------------------------------------------------------------------ case generation
@@ -516,8 +740,18 @@ def hexs(values):
     return ",".join("%x" % v for v in values) if values else "-"
 
 
-def tsv_row(case, outcome):
-    kind, sel, a48, a56, diag = outcome
+def spec_calls(case, tail, route):
+    """Calls after the lookup, read from the disassembly of [0x2d30419, 0x2d3062e)."""
+    if route in ("accumulate", "bypass"):
+        return "next"
+    if route != "convert":
+        return "-"
+    return ",".join(["convert"] + ["grow"] * (tail["len"] == tail["cap"]) + ["push", "remove"] +
+                    ["drop"] * (tail["result"] == 1))
+
+
+def tsv_row(case, outcome, tail):
+    kind, sel, a48, a56, diag, calls = outcome
     layout = case["layout"]
     lay = "%d/%d" % layout if case["store"] == "ring" else "h%d%s" % (layout[0], "" if layout[1] else "-null")
     first = case["rows"][0][0] if case["rows"] else None
@@ -529,7 +763,8 @@ def tsv_row(case, outcome):
     fields = [case["store"], lay, "%x:%x:%d" % case["progression"], "%x" % case["lookup"], str(case["tag"]),
               "%x" % case["word"], rows, "-" if sel is None else str(sel),
               "-" if sel is None else "%x" % case["w48"][sel], "-" if sel is None else "%x" % case["w56"][sel],
-              kind, "-" if a48 is None else "%x" % a48, "-" if a56 is None else "%x" % a56, str(len(diag))]
+              kind, "-" if a48 is None else "%x" % a48, "-" if a56 is None else "%x" % a56, str(len(diag)),
+              "%d/%d" % (tail["len"], tail["cap"]), calls]
     return "\t".join(fields)
 
 
@@ -547,20 +782,47 @@ def main():
     rng = random.Random(args.seed)
     layout_rng = random.Random(args.seed + 1)
     cases = [make_case(rng, "ring" if i % 2 == 0 else "tree") for i in range(args.cases)]
+    tail_rng = random.Random(args.seed + 3)
+    tails = [tail_inputs(tail_rng, i) for i in range(len(cases))]
     m = machine(image)
-    lines, routes, diag_locs = [], {}, {}
+    lines, routes, diag_locs, call_counts = [], {}, {}, {}
     native = []
-    for case in cases:
-        got = interpret(m, case, layout_rng)
+    for case, tail in zip(cases, tails):
+        got = interpret(m, case, layout_rng, tail)
         want = spec_event(case)
         require(got[:4] == want[:4] and len(got[4]) == want[4],
                 "case %d: native %s spec %s" % (len(native), got[:4] + (len(got[4]),), want))
+        require(got[5] == spec_calls(case, tail, got[0]), "case %d: calls %s" % (len(native), got[5]))
         for loc in got[4]:
             diag_locs[hex(loc)] = diag_locs.get(hex(loc), 0) + 1
+        for call in got[5].split(","):
+            call_counts[call] = call_counts.get(call, 0) + 1
         native.append(got)
         key = "%s/%s" % (case["store"], got[0])
         routes[key] = routes.get(key, 0) + 1
-        lines.append(tsv_row(case, got))
+        lines.append(tsv_row(case, got, tail))
+    # Display error: the tag-200 conversions again, with the formatter returning AL = 1.
+    panic_rng = random.Random(args.seed + 4)
+    panics = 0
+    for case, tail, got in zip(cases, tails, native):
+        if got[0] == "convert" and case["tag"] == 200:
+            failed = interpret(m, case, panic_rng, dict(tail, fmt_ok=False))
+            require(failed[0] == "panic" and failed[5] == "panic" and not failed[4], "Display error path")
+            panics += 1
+    rows = x.decode_range(image, EVENT, FDE[EVENT])
+    gaps = []
+    for row in rows:
+        if row.va in m.seen:
+            continue
+        if gaps and gaps[-1][1] == row.va:
+            gaps[-1][1] = row.next
+        else:
+            gaps.append([row.va, row.next])
+    # Only the ud2 after the diverging panic call and the landing pads stay uninterpreted.
+    require(gaps == [[UD2, LANDING[1]]], "uninterpreted ranges %s" % [[hex(a), hex(b)] for a, b in gaps])
+    interpreted = {"instructions": [sum(r.va in m.seen for r in rows), len(rows)],
+                   "bytes": [sum(r.size for r in rows if r.va in m.seen), sum(r.size for r in rows)],
+                   "uninterpreted": [[hex(a), hex(b)] for a, b in gaps], "display_error_cases": panics}
     coverage = {
         "ring_wrapped_hits": sum(1 for c, g in zip(cases, native) if c["store"] == "ring" and g[1] is not None
                                  and c["layout"][1] + g[1] >= c["layout"][0]),
@@ -578,12 +840,12 @@ def main():
         pm = machine(image, patch)
         prng = random.Random(args.seed + 1)
         changed = 0
-        for case, base in zip(cases, native):
+        for case, tail, base in zip(cases, tails, native):
             try:
-                got = interpret(pm, case, prng)
+                got = interpret(pm, case, prng, tail)
             except (Exception, SystemExit) as exc:  # noqa: BLE001  a patch may break a layout or invariant check
-                got = ("error", str(exc))
-            changed += got[:4] != base[:4]
+                got = ("error", str(exc), None, None, None, None)
+            changed += (got[:4], got[5]) != (base[:4], base[5])
         require(changed > 0, "patch %r changes nothing" % name)
         patch_effects[name] = changed
     mutant_effects = {}
@@ -622,7 +884,11 @@ def main():
               "RE-004-node115-spot-quantity-event-replay). keys = start:stride:count. Entry i holds pattern(i) with\n"
               "# +0 = 0 and words +48/+56 = (0x4848 << 48 | i, 0x5656 << 48 | i), except the selected entry (before48/56).\n"
               "# Rows: key600:amount608:fixed616, key '=' repeats row zero. after48/56: selected entry after the event.\n"
-              "store\tlayout\tkeys\tlookup\ttag\tword\trows\tsel\tbefore48\tbefore56\troute\tafter48\tafter56\tdiag\n")
+              "# vector: output vector length/capacity before the event. calls: stubbed calls after the lookup, in order\n"
+              "# (next = 0x2d30eb0; convert = 0x2a81550; grow = slot 0x64e4f88; push = memcpy of the 712-byte record;\n"
+              "# remove = 0x2d2d020(owner, account, key); drop = 0x2df6730 on an error result).\n"
+              "store\tlayout\tkeys\tlookup\ttag\tword\trows\tsel\tbefore48\tbefore56\troute\tafter48\tafter56\tdiag\t"
+              "vector\tcalls\n")
     event_text = header + "\n".join(lines) + "\n"
     clock_text = ("# RE-004 #3908 clock vectors from machine replay of #115 [0x2d36d3d,0x2d36ddf); hex fields.\n"
                   "packed\tseconds\tnanos\tms\n" + "\n".join(clock_lines) + "\n")
@@ -631,6 +897,7 @@ def main():
         "seed": args.seed,
         "static": facts,
         "event": {"cases": len(cases), "routes": dict(sorted(routes.items())), "coverage": coverage,
+                  "interpreted": interpreted, "calls": dict(sorted(call_counts.items())),
                   "diagnostic_calls": dict(sorted(diag_locs.items())), "patch_effects": patch_effects,
                   "mutant_effects": mutant_effects,
                   "vectors_sha256": hashlib.sha256(event_text.encode()).hexdigest()},

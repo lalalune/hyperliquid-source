@@ -18,8 +18,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 CRATE = "src/node115-spot-scalar-conversions"
 # indexed.rs includes ../../node115-u64-key-hash/lib.rs through #[path].
 COPIED = (CRATE, "src/node115-u64-key-hash", "research/work-items/RE-014-u64-key-hash-115/target-smoke.tsv")
-TESTS = ["batch_clock_matches_machine_replay", "corrupted_expectations_are_rejected",
-         "event_quantities_match_machine_replay"]
+TESTS = ["batch_clock_matches_machine_replay", "converted_route_removes_like_machine_replay",
+         "corrupted_expectations_are_rejected", "event_quantities_match_machine_replay"]
 
 CONTROLS = [
     ("tag 200 mask indexed by five bits", "src/lib.rs",
@@ -40,6 +40,8 @@ CONTROLS = [
     ("clock reads signed seconds", "src/indexed.rs",
      "i64::from(seconds)", "i64::from(seconds as i32)"),
     ("clock not clamped at zero", "src/indexed.rs", "millis.max(0) as u64", "millis as u64"),
+    ("conversion keeps the key", "src/lib.rs",
+     "QuantityContinuation::ConvertedRemoval(self.remove_quantity(key))", "QuantityContinuation::NoAction"),
 ]
 
 
