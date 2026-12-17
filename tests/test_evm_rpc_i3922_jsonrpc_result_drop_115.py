@@ -36,8 +36,11 @@ class TestEvmRpcI3922JsonRpcResultDrop115(unittest.TestCase):
             self.assertEqual(len(hits), 1, hex(start))
             self.assertEqual(hits[0]["end"], rec["records"][i]["end"])
             self.assertEqual(hits[0]["component"], "evm-rpc")
-            self.assertEqual(hits[0]["relocations"]["pointer"], ["records", i, "relocations"])
-            self.assertEqual(hits[0]["source"]["offset"], rec["records"][i]["source_offset"])
+            ref = hits[0]["relocations"]
+            # A later packet may place the operands; its record must still describe this window.
+            owner = json.loads((REPO_ROOT / ref["path"]).read_text(encoding="utf-8"))["records"][ref["pointer"][1]]
+            self.assertEqual((owner["start"], owner["end"]), (start, rec["records"][i]["end"]))
+            self.assertEqual(hits[0]["source"]["offset"], owner["source_offset"])
         self.assertEqual(rec["records"][0]["source_offset"], 0)
         self.assertEqual(rec["summary"]["total_bytes"], 613)
         self.assertFalse([w for w in shard["windows"] if w["start"] in (0x174DF60, 0x1726490, 0x1717E60)])
