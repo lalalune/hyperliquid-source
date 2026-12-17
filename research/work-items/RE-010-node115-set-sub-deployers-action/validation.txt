@@ -43,6 +43,9 @@ ok-no-items            abc    Z   -            main; abc state=0 9:{A}          
 revoke-to-empty        abc    Z   -9:A         main; abc state=0 9:{A}                  -> 0xe                                          empty
 items-100              abc    Z   refuse*100   main; abc state=0 9:{A}                  -> 0xe                                          9:{A}
 items-101              abc    Z   refuse*101   main; abc state=0 9:{A}                  -> 0xf:0x158:101                                unchanged
+items-100-grant-first  abc    Z   +9:B refuse* main; abc state=0 9:{A}                  -> 0xe                                          9:{A,B}
+items-101-grant-first  abc    Z   +9:B refuse* main; abc state=0 9:{A}                  -> 0xf:0x158:101                                unchanged
+items-101-deployer-first abc    Z   +9:Z refuse* main; abc state=0 9:{A}                  -> 0xf:0x158:101                                unchanged
 items-101-stranger     abc    B   refuse*101   main; abc state=0 9:{A}                  -> 0xf:0xf3                                     unchanged
 items-101-unknown-dex  qqq    Z   refuse*101   main; abc state=0 9:{A}                  -> 0xf:0x156                                    unchanged
 items-101-disabled     abc    Z   refuse*101   main; abc state=1 9:{A}                  -> 0xf:0x178                                    unchanged
@@ -64,34 +67,36 @@ deployer-item          abc    Z   +9:Z         main; abc state=0 9:{A}          
 too-many               abc    Z   +9:B +9:C +9 main; abc state=0 9:{A}                  -> 0xf:0xf0:too many sub-deployers              unchanged
 duplicate              abc    Z   +9:B -9:B    main; abc state=0 9:{A}                  -> 0xf:0xf0:duplicate sub-deployer              unchanged
 second-row             xyz    Z   +10:C        main; abc state=0 9:{A}; xyz state=0 10: -> 0xe                                          9:{A}; 10:{B,C}
-steps 117509; instructions executed per body: 0x2c47660:329, 0x3506430:39, 0x350fbf0:308, 0x359ff90:67, 0x35bac20:18, 0x35be0b0:148, 0x3708fc0:60, 0x370c600:61, 0x3903190:72, 0x39094e0:85, 0x391c6a0:60, 0x3930870:134, 0x3cc80a0:54, 0x3ce9710:31, 0x3f195e0:61, 0x43bbe20:24, 0x43bd550:54, 0x446af70:55, 0x446b070:48, 0x448cad0:94, 0x44e0810:15, 0x4507c30:67, 0x4547e30:72, 0x454e780:206, 0x4552d70:226, 0x4560f20:40, 0x456e4d0:79, 0x4583fd0:118, 0x4590c70:87, 0x469e2e0:334
-control 0x2c489de:65->66           item bound 0x65 -> 0x66 (cmp r14 at 0x2c489db)  1/26 records change (items-101)
+steps 220221; instructions executed per body: 0x2c47660:329, 0x3506430:39, 0x350fbf0:308, 0x359ff90:67, 0x35bac20:18, 0x35be0b0:148, 0x3708fc0:60, 0x370c600:61, 0x3903190:72, 0x39094e0:85, 0x391c6a0:60, 0x3930870:134, 0x3cc80a0:54, 0x3ce9710:31, 0x3f195e0:61, 0x43bbe20:24, 0x43bd550:54, 0x446af70:55, 0x446b070:48, 0x448cad0:94, 0x44e0810:15, 0x4507c30:67, 0x4547e30:72, 0x454e780:206, 0x4552d70:226, 0x4560f20:40, 0x456e4d0:79, 0x4583fd0:118, 0x4590c70:87, 0x469e2e0:334
+control 0x2c489de:65->66           item bound 0x65 -> 0x66 (cmp r14 at 0x2c489db)  3/29 records change (items-101, items-101-grant-first, items-101-deployer-first)
     items-101              0xf:0x158:101 -> 0xe
-control 0x2c479a0:64->65           arm name bound 0x64 -> 0x65 (cmp rcx at 0x2c4799d)  4/26 records change (name-101, name-101-items-102, name-101-stranger, name-101-unregistered)
+    items-101-grant-first  0xf:0x158:101 -> 0xe
+    items-101-deployer-first 0xf:0x158:101 -> 0xf:0xf0:cannot set deployer as sub-deployer
+control 0x2c479a0:64->65           arm name bound 0x64 -> 0x65 (cmp rcx at 0x2c4799d)  4/29 records change (name-101, name-101-items-102, name-101-stranger, name-101-unregistered)
     name-101               0xf:0x158:11 -> 0xf:0x158:101
     name-101-items-102     0xf:0x158:11 -> 0xf:0x158:102
     name-101-stranger      0xf:0x158:11 -> 0xf:0xf3
     name-101-unregistered  0xf:0x158:11 -> 0xf:0x156
-control 0x2c479a0:64->65 0x2c49cf3:65->66 arm and body name bounds +1 (also 0x2c49cf0)    4/26 records change (name-101, name-101-items-102, name-101-stranger, name-101-unregistered)
+control 0x2c479a0:64->65 0x2c49cf3:65->66 arm and body name bounds +1 (also 0x2c49cf0)    4/29 records change (name-101, name-101-items-102, name-101-stranger, name-101-unregistered)
     name-101               0xf:0x158:11 -> 0xe
     name-101-items-102     0xf:0x158:11 -> 0xf:0x158:102
     name-101-stranger      0xf:0x158:11 -> 0xf:0xf3
     name-101-unregistered  0xf:0x158:11 -> 0xf:0x156
-control 0x2c4a800:85->84           apply status jne -> je (0x2c4a7ff)              9/26 records change (ok-grant, ok-no-items, revoke-to-empty, items-100)
+control 0x2c4a800:85->84           apply status jne -> je (0x2c4a7ff)             10/29 records change (ok-grant, ok-no-items, revoke-to-empty, items-100)
     ok-grant               0xe -> halt: a map changed on a rejection
     ok-no-items            0xe -> 0xf:0x1a2
     revoke-to-empty        0xe -> halt: a map changed on a rejection
     items-100              0xe -> 0xf:0x1a2
-control 0x2c4b0a4:0e->0d           success byte 0xe -> 0xd (0x2c4b0a1)             6/26 records change (ok-grant, ok-no-items, revoke-to-empty, items-100)
+control 0x2c4b0a4:0e->0d           success byte 0xe -> 0xd (0x2c4b0a1)             7/29 records change (ok-grant, ok-no-items, revoke-to-empty, items-100)
     ok-grant               0xe -> halt: result byte 0xd
     ok-no-items            0xe -> halt: result byte 0xd
     revoke-to-empty        0xe -> halt: result byte 0xd
     items-100              0xe -> halt: result byte 0xd
-control 0x2c483db:85->84           owner-only test jne -> je (0x2c483da)           3/26 records change (items-101-stranger, stranger, sub-deployer-caller)
+control 0x2c483db:85->84           owner-only test jne -> je (0x2c483da)           3/29 records change (items-101-stranger, stranger, sub-deployer-caller)
     items-101-stranger     0xf:0xf3 -> halt: unmodelled call to 0x469e170 at 0x2c48594
     stranger               0xf:0xf3 -> halt: unmodelled call to 0x469e170 at 0x2c48594
     sub-deployer-caller    0xf:0xf3 -> halt: unmodelled call to 0x469e170 at 0x2c48594
-oracle.tsv sha256 efb0f6e1fd877d2d50d135dbba791926506665d2b3867aa72353ceb5fd9141c0
+oracle.tsv sha256 6629f9928405d78d5b415b96ed812251fe4216890a70ca9c4187e730e300058f
 OK: oracle.tsv re-derived from #115 bytes
 digest control: verify.py refuses another input
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
@@ -102,9 +107,10 @@ items before authorization       fails: assertion `left == right` failed: items-
 items before the name bound      fails: assertion `left == right` failed: items-101-stranger: TooManyItems(101)
 name bound after the lookup      fails: assertion `left == right` failed: name-101-unregistered: UnknownDex
 name bound after authorization   fails: assertion `left == right` failed: name-101-stranger: NotDeployer
+items after the apply step       fails: assertion `left == right` failed: items-101-grant-first: a map changed
 sub-deployers authorized         fails: sub-deployer-caller: ()
 disabled rows accepted           fails: assertion `left == right` failed: items-101-disabled: TooManyItems(101)
 owner before disabled            fails: assertion `left == right` failed: disabled-stranger: NotDeployer
 unmutated copy: passes
-9 of 9 mutations fail the replay
+10 of 10 mutations fail the replay
 dex-registry: 36 passed, 0 failed

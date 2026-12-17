@@ -48,6 +48,7 @@ LEGACY_HASH = re.compile(r"17h[0-9a-f]{16}E")
 CRATE_RULES = [
     ("_ZN6anyhow", ("vendored-crates:anyhow", "anyhow", "1.0.86", "MIT OR Apache-2.0")),
     ("_ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..", ("vendored-crates:tokio", "tokio", "1.53.1", "MIT")),
+    ("_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter", ("rust-alloc", "alloc", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
     ("_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
     ("_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
 ]

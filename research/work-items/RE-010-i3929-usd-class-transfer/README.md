@@ -25,7 +25,7 @@ packet runs them in `hl-node` and settles where one of their inputs comes from.
 
 ## In `hl-node`
 
-`class_transfer.rs` gives the dispatcher crate the balances, the spot table and the order
+`usd.rs` gives the dispatcher crate the balances, the spot table and the order
 margin of one account, runs router arm 51 and the settlement, and stores the result. The
 parser, the order of the refusals and the arithmetic are those of the crate. Both
 balances were in the checkpoint before, so its format does not change.

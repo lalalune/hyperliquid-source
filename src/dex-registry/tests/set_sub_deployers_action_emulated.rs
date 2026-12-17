@@ -83,8 +83,9 @@ fn map_of(text: &str, table: &Users) -> Vec<(u8, Vec<Address>)> {
         .collect()
 }
 
-/// `-`, `refuse*N` (item k refuses user u(k / 23) for action k % 23) or
-/// `+action:user -action:user ...`.
+/// `-` (no items) or space-separated tokens, in item order: `refuse*N` (N
+/// items; item k of the token refuses user u(k / 23) for action k % 23),
+/// `+action:user` or `-action:user`.
 fn changes_of(text: &str, table: &Users) -> Vec<SubDeployerChange> {
     let change = |allowed: bool, action: u8, user: &str| SubDeployerChange {
         action: Hip3DeployAction::from_tag(action).unwrap(),
@@ -94,16 +95,19 @@ fn changes_of(text: &str, table: &Users) -> Vec<SubDeployerChange> {
     if text == "-" {
         return Vec::new();
     }
-    if let Some(count) = text.strip_prefix("refuse*") {
-        let count: usize = count.parse().unwrap();
-        return (0..count)
-            .map(|k| change(false, (k % 23) as u8, &format!("u{}", k / 23)))
-            .collect();
-    }
     text.split(' ')
-        .map(|item| {
-            let (action, user) = item[1..].split_once(':').unwrap();
-            change(item.starts_with('+'), action.parse().unwrap(), user)
+        .flat_map(|token| match token.strip_prefix("refuse*") {
+            Some(count) => (0..count.parse::<usize>().unwrap())
+                .map(|k| change(false, (k % 23) as u8, &format!("u{}", k / 23)))
+                .collect::<Vec<_>>(),
+            None => {
+                let (action, user) = token[1..].split_once(':').unwrap();
+                vec![change(
+                    token.starts_with('+'),
+                    action.parse().unwrap(),
+                    user,
+                )]
+            }
         })
         .collect()
 }
@@ -250,5 +254,5 @@ fn set_sub_deployers_matches_node115_dispatcher() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 26);
+    assert_eq!(checked, 29);
 }

@@ -42,6 +42,22 @@ MUTANTS = [
      "        let now = clock();\n        let Some(store) = self.recorder.as_mut() else {\n            return RecordOutcome::Discarded;\n        };"),
     ("timed mode with zero length kept", MOD, "if self.timed_length == 0 =>", "if self.timed_length == 7 =>"),
     ("dispatch: non-negative word is index 0", MOD, "        } else {\n            1\n        }", "        } else {\n            0\n        }"),
+    # vault creation (RE-010-node115-vault-create-ledger-event)
+    ("vaultCreate fee ignores the flag (constant 0.0)", MOD, "fee: if flag == 0 { VAULT_CREATE_FEE } else { 0.0 },",
+     "fee: 0.0,"),
+    ("vaultCreate fee on a non-zero flag", MOD, "fee: if flag == 0 { VAULT_CREATE_FEE } else { 0.0 },",
+     "fee: if flag != 0 { VAULT_CREATE_FEE } else { 0.0 },"),
+    ("vaultCreate usdc from a signed conversion", MOD, "usdc: amount as f64 / 1e6,", "usdc: amount as i64 as f64 / 1e6,"),
+    ("vaultCreate vault at +0x10", MOD, "buf[0x18..0x2c].copy_from_slice(&c.vault);",
+     "buf[0x10..0x24].copy_from_slice(&c.vault);"),
+    ("vaultCreate tag 2^63+4", MOD, "pub const VAULT_CREATE_TAG: u64 = NICHE + 3;", "pub const VAULT_CREATE_TAG: u64 = NICHE + 4;"),
+    ("typed create users [vault, creator]", MOD,
+     "users: vec![creator, vault],\n            delta: LedgerDelta::VaultCreate",
+     "users: vec![vault, creator],\n            delta: LedgerDelta::VaultCreate"),
+    ("byte-level create users [vault, creator]", MOD, "users: vec![creator, vault],\n            delta,\n",
+     "users: vec![vault, creator],\n            delta,\n"),
+    ("create records on a rejected move", MOD, "        MoveOutcome::Accepted { .. } => vec![LedgerEvent {",
+     "        _ => vec![LedgerEvent {"),
 ]
 
 

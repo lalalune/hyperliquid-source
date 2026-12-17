@@ -291,6 +291,24 @@ def statics(image):
     return out
 
 
+def new_result_branch(image, name):
+    """After Vault::new: `cmp dword [out],1` then `jne` to the Ok side. Only the Ok side reaches the sink call."""
+    b = BODIES[name]
+    s, e, body = insns(image, b["start"])
+    at = {i.address: n for n, i in enumerate(body)}[b["new_call"]]
+    add, cmp = body[at + 1], body[at + 2]
+    jne = next(i for i in body[at + 3:at + 6] if i.mnemonic.startswith("j"))
+    require((add.mnemonic, add.op_str) == ("add", "rsp, 0x10") and cmp.mnemonic == "cmp"
+            and cmp.op_str.startswith("dword ptr [rsp + ") and cmp.op_str.endswith("], 1") and jne.mnemonic == "jne",
+            name + ": Vault::new's result word is compared with 1 (Err) and jne goes to the Ok side")
+    succ, _ = successors(body)
+    ok, err = int(jne.op_str, 16), jne.address + jne.size
+    r_ok, r_err = reach(succ, [ok], set()), reach(succ, [err], set())
+    require(b["sink_call"] in r_ok and b["sink_call"] not in r_err and b["ctx_call"] not in r_err,
+            name + ": only the Ok side of Vault::new reaches 0x421dc00 and the sink call")
+    return {"cmp": [h(cmp.address), cmp.op_str], "ok_side": h(ok), "err_side": h(err), "err_reaches_sink": False}
+
+
 # ---------------------------------------------------------------- interpreter plumbing
 class Rig:
     def __init__(self, image, patches=None):
@@ -553,6 +571,7 @@ def run(write):
     require(hashlib.sha256(image.blob).hexdigest() == SHA, "digest")
     static = statics(image)
     static["fee_branch"] = {name: fee_branch(image, name) for name in BODIES}
+    static["vault_new_result"] = {name: new_result_branch(image, name) for name in BODIES}
     head = pattern("state-head", 0x80)
     a, b = struct.unpack_from("<Q", head, 0x28)[0], struct.unpack_from("<Q", head, 8)[0]
     CONTEXT[(a, b)] = context_id(image, 2, a, b, 0)

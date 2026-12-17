@@ -41,10 +41,10 @@ use node115_staking::withdrawal_queue::{
     TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
 };
 
-use crate::class_transfer;
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{Ledgers, put, take};
 use crate::perp_ledger::{self, PerpLedger};
+use crate::usd;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
 const MAGIC: [u8; 8] = *b"HLNACT01";
@@ -95,6 +95,7 @@ enum Step {
     Withdraw { wei: u64 },
     Deposit { wei: u64 },
     ClassTransfer { amount: String, to_perp: bool },
+    UsdSend(usd::Send),
 }
 
 #[derive(Debug)]
@@ -191,6 +192,17 @@ pub(crate) fn plan(
                     _ => return Err(refuse("malformed")),
                 }
             }
+            // #115 panics without a DEX, or without a token to pay in.
+            ("usdSend", _) if !ledgers.perps.markets.is_empty() && !ledgers.spot.tokens.is_empty() => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::UsdSend { destination, amount, time }) => Step::UsdSend(usd::Send {
+                        destination: destination.to_owned(),
+                        amount: amount.to_owned(),
+                        time,
+                    }),
+                    _ => return Err(refuse("malformed")),
+                }
+            }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -259,7 +271,7 @@ impl Plan {
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         begin_block(ledgers, self.time_ms, now);
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
@@ -269,6 +281,7 @@ impl Plan {
                 perps,
                 ex,
                 approvals: builder_approvals,
+                usd_sends,
                 staking: Staking { chain: self.chain, now, native_token, withdrawals, spot },
             };
             let run = |(index, action): (usize, Planned)| {
@@ -288,6 +301,8 @@ struct State<'a> {
     perps: &'a PerpLedger,
     ex: &'a mut Exchange,
     approvals: &'a mut builder_approval::Users,
+    /// Time of the last `usdSend` of each user.
+    usd_sends: &'a mut BTreeMap<Address, u64>,
     staking: Staking<'a>,
 }
 
@@ -402,7 +417,8 @@ impl Planned {
             | Step::ApproveBuilder { .. }
             | Step::Withdraw { .. }
             | Step::Deposit { .. }
-            | Step::ClassTransfer { .. } => ActionWeight::ONE,
+            | Step::ClassTransfer { .. }
+            | Step::UsdSend(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -439,7 +455,13 @@ impl Planned {
             }
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
-                class_transfer::run(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
+                usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::UsdSend(request) => {
+                let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let (spot, native) = (&*state.staking.spot, state.staking.native_token);
+                usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Order(batch) => {
