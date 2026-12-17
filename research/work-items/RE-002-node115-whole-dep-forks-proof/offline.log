@@ -1,0 +1,36 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+probe.rs 573b018473a392eed36fd152f737d603f824328bf52965724ebebf98b4de0049
+stubs.rs 1ddbaf15d639e09cefabd9c0bd9440a2f8f514167eaa43104b724ea206b2cd22
+ef_core.rs 890236a277bded251da2d82f203b9f18928859e9c79720f5bfd9e05827d3cb68
+ef_main.rs 90ea02cc885083421dbc9a0f8379b76075b8f9b56c7ed89b3cf4dc8b45ad925a
+0x64c0060 shim/force 0x5bee3b0 0x5bee150 swap rejected
+0x2355610 737 701 713 3 9 64ab541e92796050e1b16256c94964b31f09bb5dd8c13506ff0bb58fe5cc97bc
+dc=64df480/open 235=231e050/open 290=642d118/location 296=64df848/open 29f=642d118/location 2a5=64df848/open 2b5=64df498/open 2d5=64df4a0/open 2dd=63f0a50/_Unwind_Resume
+residual offsets dc,235,296,2a5,2b5,2d5 flip rejects 3
+0x35bdb30 240 236 240 1 1 645a7970bf6ee1035c869d2a779d5e9751d980108f0dfad568cc6456fc344b1c
+5f=64dfb50/memcmp
+residual offsets - flip rejects 1
+0x5bd51a0 1224 1165 1186 7 18 541140c2b317aafa6c0d15367787b8111034a283d7a6239c54f7872f0e05cd05
+23=5bcf360/open 38=940c50/open 43=64be9c8/open 56=5bd18f0/open 25e=940c50/open 265=64be9c8/open 2e1=64dfb50/memcmp 38a=64df480/fee-peer 3b8=64ec248/open 3e1=64df568/memmove 3ec=64be970/open 470=5bd4ea0/open 47b=64df480/fee-peer 494=64df490/open 49b=64be9b0/location 4a7=64df6c0/open 4bc=64df4a0/fee-peer 4c4=63f0a50/_Unwind_Resume
+residual offsets 23,38,43,56,25e,265,3b8,3ec,470,494,4a7 flip rejects 7
+0x5bda990 301 261 283 7 14 b63bae3252e8c874dc873da38d62fb33818d08718c14e268fa18c486acf91146
+31=5bdb900/open 40=5bda010/open 66=64df4a0/fee-peer 80=5bdbdd0/open 9e=9418a3/literal a5=64bee88/open ac=64bee70/location ba=64df6a0/open db=5bdaae0/open f7=63f0a50/_Unwind_Resume 104=64df4a0/fee-peer 11b=64df4a0/fee-peer 123=63f0a50/_Unwind_Resume 129=64df4c0/open
+residual offsets 31,40,80,a5,ba,db,129 flip rejects 7
+0x5bee150 222 196 210 4 8 66845209d41f1d03173a61eb13b8973c78a052bccb1a595c322f1b90dc2a2748
+6f=9423b0/point 78=64ec330/open 8e=64df508/memcpy bb=64c00b0/duplicate-once c1=64df830/open c8=942410/literal cf=64bfea0/location da=64df6b8/open
+residual offsets 78,bb,c1,da flip rejects 4
+0x5bee3b0 222 196 222 8 8 761eb79a1a015073ddd0aba8ae1fa386e32f8310efff5fdc35b1c8899d56d4b9
+6f=9423b0/point 78=64ec330/force-peer 8e=64df508/memcpy bb=64c00b0/force-peer c1=64df830/force-peer c8=942410/literal cf=64bfea0/location da=64df6b8/force-peer
+residual offsets - flip rejects 8
+total length before after placed fields 2946 2755 2854 30 58
+GOT 0x64df480 RELATIVE 0x6355830 FDE 194
+GOT 0x64df4a0 RELATIVE 0x635de30 FDE 165
+fork FDEs malloc sdallocx both (direct RIP call/jmp)
+bincode-fork 100 25 25 24
+hyper-fork 247 109 74 53
+hyper-tls-fork 6 3 3 3
+reth-chainspec 1 0 1 0
+reth-ethereum-forks 1 1 1 1
+reth-rpc-eth-types 3 2 3 2
+reth-rpc-server-types 1 0 1 0
+revm-precompile 23 12 9 9

@@ -1,0 +1,35 @@
+native
+0x5ab2a85 e806110000 call 0x5ab3b90
+0x5ab2a8a 4c8bb424b0000000 mov r14, qword ptr [rsp + 0xb0]
+0x5ab2a92 4983fe03 cmp r14, 3
+0x5ab2a96 753f jne 0x5ab2ad7
+0x5ab2b02 4183fe03 cmp r14d, 3
+0x5ab2b06 7556 jne 0x5ab2b5e
+0x5ab2b51 e8fa64ffff call 0x5aa9050
+0x5ab2b56 4989c5 mov r13, rax
+0x5ab2b59 e986000000 jmp 0x5ab2be4
+0x5ab2be4 c683c903000000 mov byte ptr [rbx + 0x3c9], 0
+0x5ab2beb c683ca03000001 mov byte ptr [rbx + 0x3ca], 1
+0x5ab2bf2 c683d003000001 mov byte ptr [rbx + 0x3d0], 1
+0x5ab2bf9 4183fe02 cmp r14d, 2
+0x5ab2bfd 734a jae 0x5ab2c49
+0x5ab2d70 4183fe02 cmp r14d, 2
+0x5ab2d74 750b jne 0x5ab2d81
+0x5ab2d76 498b4500 mov rax, qword ptr [r13]
+0x5ab2d7a 4c89ef mov rdi, r13
+0x5ab2d7d ff10 call qword ptr [rax]
+source-offset
+0x3ff e8dce7ffff call 0xffffffffffffebe0
+0x404 4c8bb424b0000000 mov r14, qword ptr [rsp + 0xb0]
+0x40c 4983fe03 cmp r14, 3
+0x410 753f jne 0x451
+0x47c 4183fe03 cmp r14d, 3
+0x480 756b jne 0x4ed
+0x4cb e8e0d5ffff call 0xffffffffffffdab0
+0x4d0 4989c5 mov r13, rax
+0x4d3 c683c903000000 mov byte ptr [rbx + 0x3c9], 0
+0x4da c683ca03000001 mov byte ptr [rbx + 0x3ca], 1
+0x4e1 c683d003000001 mov byte ptr [rbx + 0x3d0], 1
+0x4e8 e9a1000000 jmp 0x58e
+0x588 4183fe02 cmp r14d, 2
+0x58c 7569 jne 0x5f7

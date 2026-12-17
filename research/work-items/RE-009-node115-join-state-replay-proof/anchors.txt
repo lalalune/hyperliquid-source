@@ -1,0 +1,98 @@
+59ed92f mov r13, qword ptr [rcx]
+59ed936 movzx ebx, byte ptr [rax]
+59ed939 mov ebp, 0x450
+59ed93e add rbp, qword ptr [rcx + 0x10]
+59ed942 lea rdi, [rsp + 0x10]
+59ed947 mov rsi, rbp
+59ed94a call 0x5484670
+5484684 mov rbx, qword ptr [rsi]
+5484687 mov r15, qword ptr [rbx + 0x28]
+54846a3 call 0x4e48ee0
+54846e5 call 0x4e46090
+54846ea lea rdi, [rsp + 0x80]
+54846f7 call slot 64e7820
+548475b movups xmm0, xmmword ptr [rsp + 0x80]
+5484763 movups xmm1, xmmword ptr [rsp + 0x90]
+548476b movaps xmmword ptr [rsp + 0x70], xmm1
+5484770 movaps xmmword ptr [rsp + 0x60], xmm0
+5484784 lea rax, [rsp + 0x60]
+5484789 mov qword ptr [rsp + 0x28], rax
+5484798 lea rdi, [rsp + 0xb8]
+54847a0 lea rsi, [rsp + 0x18]
+54847a5 mov edx, 1
+54847aa call 0x452aab0
+452ac5b mov rdi, rbx
+452ac5e mov rsi, r15
+452ac61 call 0x457cf60
+457cf8a mov r15, qword ptr [r14]
+457cf8d mov r13, qword ptr [r14 + 8]
+457d02f mov slot 64df510
+457d047 call rbp
+457d049 mov slot 64df518
+457d05b call r15
+457d066 mov rax, qword ptr [r14 + 0x10]
+457d14a mov edx, 0x20
+457d155 call rbp
+457d171 mov edx, 0x20
+457d17c call rbp
+457d186 call r15
+54847da mov qword ptr [r13 + 0x38], r15
+54847de movups xmm0, xmmword ptr [rsp + 0xb8]
+54847e6 movups xmm1, xmmword ptr [rsp + 0xc8]
+54847ee movups xmmword ptr [r13 + 0x40], xmm0
+54847f3 movups xmmword ptr [r13 + 0x50], xmm1
+54847f8 movups xmm0, xmmword ptr [rsp + 0x80]
+5484800 movups xmm1, xmmword ptr [rsp + 0x90]
+5484808 movups xmmword ptr [r13 + 0x60], xmm0
+548480d movups xmmword ptr [r13 + 0x70], xmm1
+59ed98a movdqu xmm0, xmmword ptr [rsp + 0x60]
+59ed999 movdqu xmm1, xmmword ptr [rsp + 0x50]
+59ed9c5 movdqu xmm2, xmmword ptr [r13 + 0x30]
+59ed9cb movdqu xmm3, xmmword ptr [r13 + 0x40]
+59ed9e3 pcmpeqb xmm0, xmm3
+59ed9e7 pcmpeqb xmm1, xmm2
+59ed9eb pand xmm1, xmm0
+59ed9ef pmovmskb eax, xmm1
+59ed9f3 cmp eax, 0xffff
+59ed9f8 jne 0x59edb38
+59ed9fe lea rax, [r13 + 0x30]
+59eda02 mov rcx, qword ptr [rbp]
+59eda06 mov rcx, qword ptr [rcx + 0x28]
+59eda0a movdqu xmm0, xmmword ptr [rax]
+59eda0e movdqu xmm1, xmmword ptr [rax + 0x10]
+59eda13 movdqu xmmword ptr [rsp + 0x28], xmm1
+59eda19 movdqu xmmword ptr [rsp + 0x18], xmm0
+59eda1f mov qword ptr [rsp + 0x10], rcx
+59eda24 lea rdi, [rsp + 0xe0]
+59eda2c lea rsi, [rsp + 0x10]
+59eda31 call 0x38d2920
+38d2956 call 0x41d4610
+41d4656 mov edx, 2
+41d4693 mov rdx, qword ptr [r14]
+41d46a0 call 0x41ce7d0
+41d474d add r14, 8
+41d4774 mov esi, 0x42
+41d4779 mov ecx, 0x20
+41d4784 call slot 64e4d08
+41d4791 call 0x41c6110
+38d2a23 call slot 64df510
+38d2a31 call slot 64df518
+59eda36 mov rsi, qword ptr [r13 + 8]
+59eda3a mov rdx, qword ptr [r13 + 0x10]
+59eda3e movdqu xmm0, xmmword ptr [rsp + 0xe0]
+59eda47 movdqu xmm1, xmmword ptr [rsp + 0xf0]
+59eda50 movdqa xmmword ptr [rsp + 0x20], xmm1
+59eda56 movdqa xmmword ptr [rsp + 0x10], xmm0
+59eda5c movzx ebp, bl
+59eda5f lea rcx, [rsp + 0x10]
+59eda64 mov edi, ebp
+59eda66 call slot 64e0ad0
+59eda6c test al, al
+59eda6e je 0x59edbc6
+59eda74 mov rsi, qword ptr [r13 + 0x20]
+59eda78 mov rdx, qword ptr [r13 + 0x28]
+59eda7c lea rcx, [rsp + 0xe0]
+59eda84 mov edi, ebp
+59eda86 call slot 64e0af0
+59eda8c test al, al
+59eda8e je 0x59edbc6

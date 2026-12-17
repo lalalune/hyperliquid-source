@@ -1,0 +1,11 @@
+PASS: 10 dispatch tables / 42 entries; 20 terminal helper, Location and LSDA bindings
+PASS: 32 fixed-discriminant landing cases; unknown capacity branches split conservatively
+PASS: no live-arm error drop; each retained landing path poisons outer state before resume
+PASS: 2 complete diagnostic FDEs and literal/relocation ABI bindings; 94 corruption controls
+
+Baseline make doctor verify: PASS (9658 manifests, 70586 entries).
+make reproduce: PASS (both retained inventories reproduced).
+Final make doctor verify: PASS (9659 manifests, 70591 entries).
+Packet sha256sum -c MANIFEST.sha256: PASS.
+Development diagnostics: an interior-only exploratory decode failed with ValueError: complete decode; final checks decode full FDEs.
+Controller heredoc failed before writing: zsh: can't create temp file for here document: no space left on device. Single-quoted ./run commands succeeded.
