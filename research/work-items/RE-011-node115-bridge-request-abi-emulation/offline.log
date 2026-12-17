@@ -1,0 +1,15 @@
+$ python3 research/work-items/RE-011-node115-bridge-request-abi-emulation/verify.py
+PASS: 24 inner_hash vectors (all 8 tags 0..=7), 24 to_agent_payload vectors (all 4 chains), missing-contract panic 0x648f278 verified, 10/10 byte-patch controls alter output
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml --test bridge_request_abi_emulated
+test all_8_bridge_request_tags_match_interpreted_node115_inner_hash ... ok
+test to_agent_payload_matches_interpreted_node115_across_all_4_chains ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked (all 6 bridge implementation_paths)
+  src/bridge/Cargo.toml: 133 passed, 0 failed (fail=0)
+  src/node115-bridge-event-name-decoder/Cargo.toml: 6 passed, 0 failed (fail=0)
+  src/node115-bridge-preimage/Cargo.toml: 6 passed, 0 failed (fail=0)
+  src/node115-bridge-request-abi/Cargo.toml: 19 passed, 0 failed (fail=0)
+  src/node115-bridge-request-mutation/Cargo.toml: 5 passed, 0 failed (fail=0)
+  src/node115-bridge-word-flatten/Cargo.toml: 3 passed, 0 failed (fail=0)
