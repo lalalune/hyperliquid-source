@@ -141,14 +141,19 @@ class CatalogueTests(unittest.TestCase):
         self.assertGreaterEqual(dep_bytes, 28358199)
         self.assertGreaterEqual(len(fp_rows), 5345)
         self.assertGreaterEqual(fp_bytes, 1866215)
-        self.assertTrue(all(r['relocation_qualified'] for r in dep_rows))
+        # An unequal dependency row is a comparison, not a match. Its label must say so.
+        unmatched = [r for r in dep_rows if not r['relocation_qualified']]
+        self.assertEqual([r['id'] for r in unmatched if 'unmatched same-extent candidate' not in r['label']], [])
+        self.assertTrue(all(r['non_relocation_difference_offsets'] for r in unmatched))
         # The three recorded transport residuals count only as comparisons.
         # Check the exact affected bytes for both IpSemaphore FDEs.
         greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
         pool, = [r for r in fp_rows if r['start'] == 0x47710e0]
         lock, = [r for r in fp_rows if r['start'] == 0x4774c50]
         failed = [r for r in coverage['windows'] if not r['relocation_qualified']]
-        self.assertCountEqual(failed, [r for r in (greeting, pool, lock) if not r['relocation_qualified']])
+        self.assertCountEqual([r['id'] for r in failed],
+                              [r['id'] for r in (greeting, pool, lock) if not r['relocation_qualified']]
+                              + [r['id'] for r in unmatched])
         if not pool['relocation_qualified']:
             self.assertEqual((pool['component'], pool['bytes'], pool['raw_equal_bytes']),
                              ('transport', 1402, 1196))

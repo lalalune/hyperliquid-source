@@ -1,0 +1,17 @@
+$ rebuild.py --rebuild
+REBUILT vec_row_buffer 0x5b56bf0 289 B: +41 -> 0x5822910 (node115-fp-w6-serialization-5822910), +91 -> 0x5822910 (node115-fp-w6-serialization-5822910), +124 -> 0x51ff790 (node115-fp-re008-tree-writers-51ff790), +155 -> 0x5826dc0 (node115-fp-consensus-signing-5826dc0), +179 -> 0x542d2c0 (node115-fp-re008-tree-writers-542d2c0)
+REBUILT map_pair_buffer 0x5ab7ba0 188 B: +26 -> 0x5822260 (node115-fp-w6-serialization-5822260), +54 -> 0x51ffaa0 (not registered), +76 -> 0x5827760 (not registered), +116 -> 0x51ffaa0 (not registered), +169 -> 0x5827110 (not registered)
+REBUILT tail_buffer 0x582bf00 182 B: +25 -> 0x542d2c0 (node115-fp-re008-tree-writers-542d2c0), +46 -> 0x542d5a0 (not registered), +71 -> 0x5822910 (node115-fp-w6-serialization-5822910), +172 -> 0x5963a10 (node115-coll-w12-5963a10)
+SIBLING vec_row_count 0x5b56ac0 289 B also equal outside calls (node115-fp-i3907-ser-size-vec-elem64-5b56ac0)
+SIBLING map_pair_count 0x5ab7ae0 184 B also equal outside calls (node115-fp-i3907-ser-encode-two-niches-5ab7ae0)
+REBUILD OK: 3 windows, 659 B relocation-qualified
+$ rebuild.py --check
+OK 0x5b56bf0..0x5b56d11 269/269 non-relocation B, 269/289 raw, 5 calls
+OK 0x5ab7ba0..0x5ab7c5c 168/168 non-relocation B, 168/188 raw, 5 calls
+OK 0x582bf00..0x582bfb6 166/166 non-relocation B, 167/182 raw, 4 calls
+CHECK OK: 3 windows, 659 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE neg_vec_row_inline_body vs 0x5b56bf0: 257 B (target 289 B), 210 bytes differ in the common prefix
+NEGATIVE neg_map_pair_hash_last vs 0x5ab7ba0: 175 B (target 188 B), 136 bytes differ in the common prefix
+NEGATIVE neg_tail_endian_argument vs 0x582bf00: 184 B (target 182 B), 100 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x5b56bf0 relocation-qualified

@@ -446,6 +446,7 @@ impl Ledgers {
             token_ids,
             settings,
             self.agents.encode(),
+            self.perps.encode_leverages(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -555,6 +556,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.agents = Agents::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.decode_leverages(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -728,9 +732,16 @@ mod tests {
         b
     }
 
+    /// The state before the leverage of accounts was stored.
+    fn without_leverages() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.leverages.clear();
+        ledgers
+    }
+
     /// The state before agents were stored.
     fn without_agents() -> Ledgers {
-        Ledgers { agents: Agents::new(), ..full() }
+        Ledgers { agents: Agents::new(), ..without_leverages() }
     }
 
     /// The state before the settings of accounts were stored.
@@ -844,6 +855,7 @@ mod tests {
             without_token_ids(),
             without_settings(),
             without_agents(),
+            without_leverages(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

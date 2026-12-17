@@ -1,0 +1,23 @@
+[package]
+name = "dexreg_request_forward"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+support = { path = "support" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(neg_scalar_opt)", "cfg(neg_plain_set)", "cfg(neg_const_zero)", "cfg(alt_inline_lookup)"] }
+
+[workspace]
+members = ["support"]
