@@ -322,3 +322,24 @@ fn scale_precedence_and_success_image() {
         assert_eq!(&image[offset..offset + 8], &value.to_le_bytes());
     }
 }
+
+#[test]
+fn client_id_follows_lookup_and_reuses_only_the_helper_slot() {
+    use node115_order_group_admission::conversion::after_lookup;
+    let mut row = [0; 56];
+    row[36] = 1;
+    let dest = [0x57; 112];
+    let mut slot = [0xac; 112];
+    slot[..2].copy_from_slice(&0x2a2u16.to_le_bytes());
+    assert_eq!(after_lookup(&row, slot, dest), Err(slot));
+    slot[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+    let mut local = dest;
+    local[..2].copy_from_slice(&0x84u16.to_le_bytes());
+    assert_eq!(after_lookup(&row, slot, dest), Err(local));
+    row[52] = 1;
+    let mut reused = slot;
+    reused[..16].copy_from_slice(&row[37..53]);
+    assert_eq!(after_lookup(&row, slot, dest), Ok(reused));
+    row[36] = 0;
+    assert_eq!(after_lookup(&row, slot, dest), Ok(slot));
+}

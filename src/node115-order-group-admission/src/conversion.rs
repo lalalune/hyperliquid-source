@@ -151,3 +151,26 @@ impl Converted {
         })
     }
 }
+
+/// Branch following the market lookup at 0x517bb28. On continuation the
+/// returned image is the reused helper slot, no longer a tagged result.
+/// On rejection it is the caller's complete output image. Both buffers
+/// must be initialized independently when modelling inactive bytes.
+pub fn after_lookup(
+    row: &InputRow,
+    mut lookup: Image,
+    mut destination: Image,
+) -> Result<Image, Image> {
+    if !successful(&lookup) {
+        return Err(lookup);
+    }
+    if row[36] == 1 {
+        let id = &row[37..53];
+        if id.iter().all(|&byte| byte == 0) {
+            destination[..2].copy_from_slice(&0x84u16.to_le_bytes());
+            return Err(destination);
+        }
+        lookup[..16].copy_from_slice(id);
+    }
+    Ok(lookup)
+}

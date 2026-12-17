@@ -1,0 +1,204 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+003251cc 000000000000004c 003251d0 FDE cie=00000000 pc=0000000005aed4a0..0000000005aed6ca
+006809d8 0000000000000050 002ea2b0 FDE cie=0039672c pc=000000000517b760..000000000517c03d
+0070b384 0000000000000028 00374c5c FDE cie=0039672c pc=0000000005aed7f0..0000000005aed87b
+   Compiling node115-order-group-admission v0.1.0 (<repo>/src/node115-order-group-admission)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (src/node115-order-group-admission/target/debug/deps/node115_order_group_admission-9f3e793543f85258)
+
+running 5 tests
+test tests::count_matrix_and_direction_symmetry ... ok
+test tests::explicit_premise_errors_are_not_native_statuses ... ok
+test tests::failure_precedence_is_row_order_before_count ... ok
+test tests::whole_identity_and_unread_bytes ... ok
+test tests::modes_zero_and_three_skip_the_late_group_checks_only ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prepared.rs (src/node115-order-group-admission/target/debug/deps/prepared-dbeefb2ffa0fd0d8)
+
+running 8 tests
+test client_id_follows_lookup_and_reuses_only_the_helper_slot ... ok
+test failure_before_bid_cap_discards_converted_prefix ... ok
+test conversion_success_feeds_group_checks ... ok
+test rejected_premises_leave_result_untouched ... ok
+test preconditions_and_short_circuits ... ok
+test helper_payload_is_forwarded_only_on_helper_failure ... ok
+test scale_precedence_and_success_image ... ok
+test terminator_truncates_conversion_after_full_precheck ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_order_group_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+RE-006 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+0x517b776 4989f7 mov r15, rsi
+0x517b779 4889fb mov rbx, rdi
+0x517b77c 8b7620 mov esi, dword ptr [rsi + 0x20]
+0x517b77f 450fb66f35 movzx r13d, byte ptr [r15 + 0x35]
+0x517b784 4d8b6710 mov r12, qword ptr [r15 + 0x10]
+0x517b788 498b4718 mov rax, qword ptr [r15 + 0x18]
+0x517b78c 4889442440 mov qword ptr [rsp + 0x40], rax
+0x517b791 450fb67736 movzx r14d, byte ptr [r15 + 0x36]
+0x517b796 410fb66f24 movzx ebp, byte ptr [r15 + 0x24]
+0x517b83c 4889d8 mov rax, rbx
+0x517b83f 4881c448010000 add rsp, 0x148
+0x517b846 5b pop rbx
+0x517b847 415c pop r12
+0x517b849 415d pop r13
+0x517b84b 415e pop r14
+0x517b84d 415f pop r15
+0x517b84f 5d pop rbp
+0x517b850 c3 ret
+0x517b851 40886c2417 mov byte ptr [rsp + 0x17], bpl
+0x517b8ec 0fb66c2417 movzx ebp, byte ptr [rsp + 0x17]
+0x517bab2 0fb66c2417 movzx ebp, byte ptr [rsp + 0x17]
+0x517bb0b 488d7c2460 lea rdi, [rsp + 0x60]
+0x517bb10 488d9424f0000000 lea rdx, [rsp + 0xf0]
+0x517bb18 4c89442420 mov qword ptr [rsp + 0x20], r8
+0x517bb1d 4c89c6 mov rsi, r8
+0x517bb20 488b4c2418 mov rcx, qword ptr [rsp + 0x18]
+0x517bb25 4d89d0 mov r8, r10
+0x517bb28 e873199700 call 0x5aed4a0
+0x517bb2d 66817c2460a201 cmp word ptr [rsp + 0x60], 0x1a2
+0x517bb34 0f8547040000 jne 0x517bf81
+0x517bb3a 4983c725 add r15, 0x25
+0x517bb3e 4080fd01 cmp bpl, 1
+0x517bb42 7522 jne 0x517bb66
+0x517bb44 f3410f6f07 movdqu xmm0, xmmword ptr [r15]
+0x517bb49 660f7f442460 movdqa xmmword ptr [rsp + 0x60], xmm0
+0x517bb4f 660fefc9 pxor xmm1, xmm1
+0x517bb53 660f74c8 pcmpeqb xmm1, xmm0
+0x517bb57 660fd7c1 pmovmskb eax, xmm1
+0x517bb5b 3dffff0000 cmp eax, 0xffff
+0x517bb60 0f8441010000 je 0x517bca7
+0x517bb66 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x517bb6b 488b742448 mov rsi, qword ptr [rsp + 0x48]
+0x517bb70 e87b1c9700 call 0x5aed7f0
+0x517bca7 66c7038400 mov word ptr [rbx], 0x84
+0x517bcac e98bfbffff jmp 0x517b83c
+0x517bf81 0f288424c0000000 movaps xmm0, xmmword ptr [rsp + 0xc0]
+0x517bf89 0f294360 movaps xmmword ptr [rbx + 0x60], xmm0
+0x517bf8d 0f288424b0000000 movaps xmm0, xmmword ptr [rsp + 0xb0]
+0x517bf95 0f294350 movaps xmmword ptr [rbx + 0x50], xmm0
+0x517bf99 0f288424a0000000 movaps xmm0, xmmword ptr [rsp + 0xa0]
+0x517bfa1 0f294340 movaps xmmword ptr [rbx + 0x40], xmm0
+0x517bfa5 660f6f442460 movdqa xmm0, xmmword ptr [rsp + 0x60]
+0x517bfab 660f6f4c2470 movdqa xmm1, xmmword ptr [rsp + 0x70]
+0x517bfb1 0f28942480000000 movaps xmm2, xmmword ptr [rsp + 0x80]
+0x517bfb9 0f289c2490000000 movaps xmm3, xmmword ptr [rsp + 0x90]
+0x517bfc1 0f295b30 movaps xmmword ptr [rbx + 0x30], xmm3
+0x517bfc5 0f295320 movaps xmmword ptr [rbx + 0x20], xmm2
+0x517bfc9 660f7f4b10 movdqa xmmword ptr [rbx + 0x10], xmm1
+0x517bfce 660f7f03 movdqa xmmword ptr [rbx], xmm0
+0x517bfd2 e965f8ffff jmp 0x517b83c
+forward/local/continue [288, 1, 71] exact 40680 bytes 31fb7f67531a137e526000d2b7a8a73369e1e6f9986e91f55eb1bd59514d5f12 six store displacement corruptions detected
+   Compiling node115-order-group-admission v0.1.0 (<repo>/src/node115-order-group-admission)
+    Finished `release` profile [optimized] target(s) in 0.38s
+     Running unittests src/lib.rs (src/node115-order-group-admission/target/release/deps/node115_order_group_admission-4d6d71ce9d67f04a)
+
+running 5 tests
+test tests::count_matrix_and_direction_symmetry ... ok
+test tests::explicit_premise_errors_are_not_native_statuses ... ok
+test tests::failure_precedence_is_row_order_before_count ... ok
+test tests::modes_zero_and_three_skip_the_late_group_checks_only ... ok
+test tests::whole_identity_and_unread_bytes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prepared.rs (src/node115-order-group-admission/target/release/deps/prepared-a8ac7e22ef3417d6)
+
+running 8 tests
+test client_id_follows_lookup_and_reuses_only_the_helper_slot ... ok
+test conversion_success_feeds_group_checks ... ok
+test failure_before_bid_cap_discards_converted_prefix ... ok
+test preconditions_and_short_circuits ... ok
+test rejected_premises_leave_result_untouched ... ok
+test scale_precedence_and_success_image ... ok
+test terminator_truncates_conversion_after_full_precheck ... ok
+test helper_payload_is_forwarded_only_on_helper_failure ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_order_group_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.00s
+RE-006 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+0x517b776 4989f7 mov r15, rsi
+0x517b779 4889fb mov rbx, rdi
+0x517b77c 8b7620 mov esi, dword ptr [rsi + 0x20]
+0x517b77f 450fb66f35 movzx r13d, byte ptr [r15 + 0x35]
+0x517b784 4d8b6710 mov r12, qword ptr [r15 + 0x10]
+0x517b788 498b4718 mov rax, qword ptr [r15 + 0x18]
+0x517b78c 4889442440 mov qword ptr [rsp + 0x40], rax
+0x517b791 450fb67736 movzx r14d, byte ptr [r15 + 0x36]
+0x517b796 410fb66f24 movzx ebp, byte ptr [r15 + 0x24]
+0x517b83c 4889d8 mov rax, rbx
+0x517b83f 4881c448010000 add rsp, 0x148
+0x517b846 5b pop rbx
+0x517b847 415c pop r12
+0x517b849 415d pop r13
+0x517b84b 415e pop r14
+0x517b84d 415f pop r15
+0x517b84f 5d pop rbp
+0x517b850 c3 ret
+0x517b851 40886c2417 mov byte ptr [rsp + 0x17], bpl
+0x517b8ec 0fb66c2417 movzx ebp, byte ptr [rsp + 0x17]
+0x517bab2 0fb66c2417 movzx ebp, byte ptr [rsp + 0x17]
+0x517bb0b 488d7c2460 lea rdi, [rsp + 0x60]
+0x517bb10 488d9424f0000000 lea rdx, [rsp + 0xf0]
+0x517bb18 4c89442420 mov qword ptr [rsp + 0x20], r8
+0x517bb1d 4c89c6 mov rsi, r8
+0x517bb20 488b4c2418 mov rcx, qword ptr [rsp + 0x18]
+0x517bb25 4d89d0 mov r8, r10
+0x517bb28 e873199700 call 0x5aed4a0
+0x517bb2d 66817c2460a201 cmp word ptr [rsp + 0x60], 0x1a2
+0x517bb34 0f8547040000 jne 0x517bf81
+0x517bb3a 4983c725 add r15, 0x25
+0x517bb3e 4080fd01 cmp bpl, 1
+0x517bb42 7522 jne 0x517bb66
+0x517bb44 f3410f6f07 movdqu xmm0, xmmword ptr [r15]
+0x517bb49 660f7f442460 movdqa xmmword ptr [rsp + 0x60], xmm0
+0x517bb4f 660fefc9 pxor xmm1, xmm1
+0x517bb53 660f74c8 pcmpeqb xmm1, xmm0
+0x517bb57 660fd7c1 pmovmskb eax, xmm1
+0x517bb5b 3dffff0000 cmp eax, 0xffff
+0x517bb60 0f8441010000 je 0x517bca7
+0x517bb66 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x517bb6b 488b742448 mov rsi, qword ptr [rsp + 0x48]
+0x517bb70 e87b1c9700 call 0x5aed7f0
+0x517bca7 66c7038400 mov word ptr [rbx], 0x84
+0x517bcac e98bfbffff jmp 0x517b83c
+0x517bf81 0f288424c0000000 movaps xmm0, xmmword ptr [rsp + 0xc0]
+0x517bf89 0f294360 movaps xmmword ptr [rbx + 0x60], xmm0
+0x517bf8d 0f288424b0000000 movaps xmm0, xmmword ptr [rsp + 0xb0]
+0x517bf95 0f294350 movaps xmmword ptr [rbx + 0x50], xmm0
+0x517bf99 0f288424a0000000 movaps xmm0, xmmword ptr [rsp + 0xa0]
+0x517bfa1 0f294340 movaps xmmword ptr [rbx + 0x40], xmm0
+0x517bfa5 660f6f442460 movdqa xmm0, xmmword ptr [rsp + 0x60]
+0x517bfab 660f6f4c2470 movdqa xmm1, xmmword ptr [rsp + 0x70]
+0x517bfb1 0f28942480000000 movaps xmm2, xmmword ptr [rsp + 0x80]
+0x517bfb9 0f289c2490000000 movaps xmm3, xmmword ptr [rsp + 0x90]
+0x517bfc1 0f295b30 movaps xmmword ptr [rbx + 0x30], xmm3
+0x517bfc5 0f295320 movaps xmmword ptr [rbx + 0x20], xmm2
+0x517bfc9 660f7f4b10 movdqa xmmword ptr [rbx + 0x10], xmm1
+0x517bfce 660f7f03 movdqa xmmword ptr [rbx], xmm0
+0x517bfd2 e965f8ffff jmp 0x517b83c
+forward/local/continue [288, 1, 71] exact 40680 bytes 31fb7f67531a137e526000d2b7a8a73369e1e6f9986e91f55eb1bd59514d5f12 six store displacement corruptions detected
+    Checking node115-order-group-admission v0.1.0 (<repo>/src/node115-order-group-admission)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
