@@ -126,3 +126,33 @@ pub fn advance(tracker: &mut Tracker, user: [u8; 20], id: u64, now: Moment) -> O
     }));
     Outcome::Rescheduled
 }
+
+/// Tracker effects of the two start callers on the normal path, after the
+/// event append. The initial due moment can differ from the event time.
+/// A repeated key still queues a new entry before replacing the old order.
+pub fn start(
+    tracker: &mut Tracker,
+    user: [u8; 20],
+    id: u64,
+    total: u64,
+    duration: f64,
+    due: Moment,
+) {
+    tracker.queue.push(Reverse(QueueEntry {
+        days: due.days,
+        seconds: due.seconds,
+        nanos: due.nanos,
+        user,
+        order_id: id,
+    }));
+    tracker.users.entry(user).or_default().insert(
+        id,
+        Order {
+            total,
+            filled: 0,
+            duration,
+            counter: 1,
+            due,
+        },
+    );
+}
