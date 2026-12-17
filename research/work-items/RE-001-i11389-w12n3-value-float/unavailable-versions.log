@@ -1,0 +1,17 @@
+error: failed to select a version for `serde`.
+    ... required by package `rmp-serde v1.3.0`
+    ... which satisfies dependency `rmp-serde = "=1.3.0"` of package `w12n3_value_float v0.1.0 (/home/user/jobs/1/research/work-items/RE-001-i11389-w12n3-value-float)`
+versions that meet the requirements `^1.0.197` are: 1.0.230
+
+all possible versions conflict with previously selected packages.
+
+  previously selected package `serde v1.0.228`
+    ... which satisfies dependency `serde = "=1.0.228"` of package `w12n3_value_float v0.1.0 (/home/user/jobs/1/research/work-items/RE-001-i11389-w12n3-value-float)`
+
+failed to select a version for `serde` which could resolve this conflict
+     Locking 16 packages to latest compatible versions
+      Adding serde_json v1.0.151 (available: v1.0.157)
+error: failed to download `serde_json v1.0.151`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
