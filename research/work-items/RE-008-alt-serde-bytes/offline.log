@@ -1,0 +1,19 @@
+python3 research/work-items/RE-008-alt-serde-bytes/replay.py --deps work/target-consensus-evm-alt/release/deps
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-008-alt-serde-bytes a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"components": {"evm": 21, "staking": 79, "consensus": 10}, "bytes": 54944, "gain": 2598, "fields": {"slice": 110, "call": 214, "switch": 35, "GOT": 312}} all operand and opcode mutations rejected
+python3 -m unittest -v tests/test_alt_serde_bytes_115.py
+test_complete_replay (tests.test_alt_serde_bytes_115.SerdeBytes.test_complete_replay) ... ok
+test_corrupt_switch_fails_before_link (tests.test_alt_serde_bytes_115.SerdeBytes.test_corrupt_switch_fails_before_link) ... ok
+test_foreign_reth_slice_excluded (tests.test_alt_serde_bytes_115.SerdeBytes.test_foreign_reth_slice_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.496s
+
+OK
+python3 -m unittest -v tests/test_first_party_serde_{thinlto,wave2,wave3}_census_115.py
+
+OK
+VERIFIED RE-001-node115-first-party-serde-thinlto-census: 162 windows, 166,298 bytes across 12 components (100% .rela.dyn .data.rel.ro &[&str] slice-table anchored)
+VERIFIED RE-001-node115-first-party-serde-wave2-census: 190 windows, 69,261 bytes across 14 components (100% .rela.dyn .data.rel.ro &[&str] slice-table anchored)
+VERIFIED RE-001-node115-first-party-serde-wave3-census: 269 windows, 172,294 bytes across 14 components (115 families, 0 relaxed)

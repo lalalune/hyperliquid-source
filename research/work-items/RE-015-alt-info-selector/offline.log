@@ -1,0 +1,84 @@
+python3 research/work-items/RE-015-alt-info-selector/replay.py --write
+RE-015-alt-info-selector a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"bytes": 3642, "gain": 240, "fields": 60} all field and opcode mutations rejected
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-first-party-byte-census/Cargo.toml
+   Compiling node115-first-party-byte-census v0.1.0 (/workspace/workers/consensus-evm-alt/src/node115-first-party-byte-census)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs (work/target-consensus-evm-alt/debug/deps/node115_first_party_byte_census-c8718c3d20c413c8)
+
+running 4 tests
+test tests::leaf_helpers_match_target_semantics ... ok
+test tests::enum_visitors_accept_exact_variants_and_reject_unknown ... ok
+test tests::wave3_enums_fields_assets_and_expecting_work ... ok
+test tests::wave2_dispatch_and_config_enum_visitors_accept_and_reject ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_first_party_byte_census
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-reference-placements/rebuild.py --verify
+{
+  "windows_total": 168,
+  "windows_upgraded": 168,
+  "bytes_total": 45593,
+  "raw_equal_bytes_before": 40238,
+  "raw_equal_bytes_after": 44825,
+  "raw_equal_bytes_gain": 4587,
+  "raw_equal_windows_before": 0,
+  "raw_equal_windows_after": 41,
+  "raw_equal_complete_fde_bytes": 1025,
+  "relocations_placed": 1165,
+  "relocations_remaining": 210,
+  "placed_by_category": {
+    "contiguous_rodata_field_table": 15,
+    "got_runtime_slot": 563,
+    "info_request_variant_table": 1,
+    "nearest_text_helper": 5,
+    "plt_runtime_stub": 208,
+    "unique_location_struct": 220,
+    "unique_rodata_literal": 2,
+    "unique_rodata_switch_table": 50,
+    "unique_text_helper": 60,
+    "visitor_rodata_description": 41
+  },
+  "negative_controls": {
+    "shift_8_rejected": 1165,
+    "bit_flip_rejected": 168,
+    "alt_candidate_rejected": 40
+  }
+}
+VERIFY OK: committed packet matches independent offline derivation
+python3 -m unittest -v tests/test_alt_info_selector_115.py tests/test_info_api_i3921_reference_placements_115.py
+test_peer_key_mismatch (tests.test_alt_info_selector_115.InfoSelector.test_peer_key_mismatch) ... ok
+test_rebuild_and_link (tests.test_alt_info_selector_115.InfoSelector.test_rebuild_and_link) ... ok
+test_independent_rederivation_and_negative_controls (tests.test_info_api_i3921_reference_placements_115.InfoApiI3921ReferencePlacements115Tests.test_independent_rederivation_and_negative_controls) ... ok
+test_manifest_and_digests (tests.test_info_api_i3921_reference_placements_115.InfoApiI3921ReferencePlacements115Tests.test_manifest_and_digests) ... ok
+test_staged_byte_progress_and_corruption_control (tests.test_info_api_i3921_reference_placements_115.InfoApiI3921ReferencePlacements115Tests.test_staged_byte_progress_and_corruption_control) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 17.961s
+
+OK
+RE-015-alt-info-selector a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"bytes": 3642, "gain": 240, "fields": 60} all field and opcode mutations rejected
+python3 -B -m unittest -v tests/test_info_api_i3921_enum_and_ctx_raw_equal_115.py tests/test_alt_info_selector_115.py tests/test_alt_info_future_cleanup_115.py
+test_every_placed_body_matches_node115_and_reverses_to_source_bytes (tests.test_info_api_i3921_enum_and_ctx_raw_equal_115.TestInfoApiI3921EnumAndCtxRawEqual115.test_every_placed_body_matches_node115_and_reverses_to_source_bytes) ... ok
+test_manifest_sha256 (tests.test_info_api_i3921_enum_and_ctx_raw_equal_115.TestInfoApiI3921EnumAndCtxRawEqual115.test_manifest_sha256) ... ok
+test_rebuild_check_and_negative_controls_under_dash_O (tests.test_info_api_i3921_enum_and_ctx_raw_equal_115.TestInfoApiI3921EnumAndCtxRawEqual115.test_rebuild_check_and_negative_controls_under_dash_O) ... ok
+test_peer_key_mismatch (tests.test_alt_info_selector_115.InfoSelector.test_peer_key_mismatch) ... ok
+test_rebuild_and_link (tests.test_alt_info_selector_115.InfoSelector.test_rebuild_and_link) ... ok
+test_complete_predictions (tests.test_alt_info_future_cleanup_115.InfoFutureCleanup.test_complete_predictions) ... ok
+test_dispatcher_store_controls (tests.test_alt_info_future_cleanup_115.InfoFutureCleanup.test_dispatcher_store_controls) ... ok
+test_unanimity_and_size (tests.test_alt_info_future_cleanup_115.InfoFutureCleanup.test_unanimity_and_size) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.729s
+
+OK
+RE-015-alt-info-selector a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"bytes": 3642, "gain": 240, "fields": 60} all field and opcode mutations rejected
+RE-015-alt-info-future-cleanup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 12, 'bytes': 1754, 'gain': 36, 'calls': 48, 'drops': 10} shift and opcode controls passed

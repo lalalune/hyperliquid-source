@@ -152,7 +152,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**317 active Rust implementation areas · 317 top-level Cargo manifests · 6997 #115 research work items.**
+**319 active Rust implementation areas · 319 top-level Cargo manifests · 7008 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -166,16 +166,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 30,493,033/83,719,936 | 36.42267% |
-| Target .text bytes raw-equal | 29,997,408/83,719,936 | 35.83066% |
-| Target .text bytes relocation-qualified | 30,492,619/83,719,936 | 36.42217% |
-| Whole-ELF bytes compared | 30,493,033/105,896,032 | 28.79526% |
-| Whole-ELF bytes raw-equal | 29,997,408/105,896,032 | 28.32723% |
-| First-party .text bytes compared | 2,127,048/83,719,936 | 2.54067% |
-| Indexed unwind starts with a comparison window at the same address | 79,098/135,313 | 58.45558% |
+| Target .text bytes compared | 30,503,645/83,719,936 | 36.43534% |
+| Target .text bytes raw-equal | 30,019,204/83,719,936 | 35.85670% |
+| Target .text bytes relocation-qualified | 30,503,231/83,719,936 | 36.43485% |
+| Whole-ELF bytes compared | 30,503,645/105,896,032 | 28.80528% |
+| Whole-ELF bytes raw-equal | 30,019,204/105,896,032 | 28.34781% |
+| First-party .text bytes compared | 2,137,660/83,719,936 | 2.55335% |
+| Indexed unwind starts with a comparison window at the same address | 79,127/135,313 | 58.47701% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 316/317 | 99.68% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,879/6,997 | 98.31% |
+| Active `src/` Rust areas registered in `components.json` | 318/319 | 99.69% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,890/7,008 | 98.32% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -184,7 +184,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**316 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**321 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 <details open>
@@ -210,8 +210,8 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Fees and volume](docs/COMPONENTS.md#fees) | Node #115 | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | Node #115 | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | Node #115 | 3/4 | 75% | 46,994 | 141 |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | Node #115 | 3/4 | 75% | 42,979 | 158 |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | Node #115 | 3/4 | 75% | 124,790 | 417 |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | Node #115 | 3/4 | 75% | 52,787 | 184 |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | Node #115 | 3/4 | 75% | 125,594 | 420 |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | Node #115 | 3/4 | 75% | 135,086 | 310 |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | Node #115 | 3/4 | 75% | 12,166 | 79 |
 | [Info API](docs/COMPONENTS.md#info-api) | Node #115 | 3/4 | 75% | 45,593 | 168 |
@@ -231,7 +231,7 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 36.42267% | 29,997,408/30,493,033 (98.37%) | 60,207/79,111 (76.10%) | 79,110/79,111 (100.00%) |
+| **Node #115 total** | 36.43534% | 30,019,204/30,503,645 (98.41%) | 60,827/79,140 (76.86%) | 79,139/79,140 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 5.76577% | 4,769,767/4,827,095 (98.81%) | 4,148/7,090 (58.50%) | 7,090/7,090 (100.00%) |
@@ -241,7 +241,7 @@ Their equality does not establish first-party or whole-node completion.
 | vendored-crates | 13.24573% | 10,848,829/11,089,316 (97.83%) | 34,671/42,483 (81.61%) | 42,483/42,483 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **30,493,033/83,719,936 .text bytes (36.42267%)**.
+Compared code: **30,503,645/83,719,936 .text bytes (36.43534%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).

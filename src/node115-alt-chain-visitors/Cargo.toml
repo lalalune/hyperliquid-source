@@ -1,0 +1,25 @@
+[package]
+name = "node115-alt-chain-visitors"
+version = "0.1.0"
+license = "MIT"
+publish = false
+edition = "2021"
+description = "Node #115 consensus, staking and HyperEVM Serde error descriptions"
+
+[dependencies]
+serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
+
+[patch.crates-io]
+serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 1
+
+[workspace]
