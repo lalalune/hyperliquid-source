@@ -129,7 +129,7 @@ class ActionSerializers(unittest.TestCase):
                 continue
             r = by_start[w['start']]
             if packet.own(r['symbol']):
-                self.assertEqual(w['component'], 'action-wire')
+                self.assertEqual(w['component'], packet.own_component(r['symbol']))
                 self.assertNotIn('dependency', w)
                 continue
             self.assertEqual(w['dependency'], 'vendored-crates', w['id'])
