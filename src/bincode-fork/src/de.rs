@@ -1259,10 +1259,7 @@ impl Decode for Duration {
         let secs = u64::decode(decoder)?;
         let nanos = u32::decode(decoder)?;
         if nanos >= 1_000_000_000 {
-            return Err(DecodeError::InvalidDuration {
-                secs: secs as i64,
-                nanos,
-            });
+            return Err(DecodeError::InvalidDuration { secs, nanos });
         }
         Ok(Duration::new(secs, nanos))
     }
