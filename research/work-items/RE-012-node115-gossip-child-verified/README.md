@@ -167,3 +167,30 @@ do
 done
 python3 -B "$p/verify.py" "$d"/build{68,69}
 ```
+
+## Record correction
+
+On main b120053efb the verifier stopped at `drift records.json`. All
+compiled bodies, [rebuilt.hex](rebuilt.hex), [cases.tsv](cases.tsv)
+and the replay totals were unchanged. Only names derived from crate
+metadata differed: 11 legacy `17h…E` symbol hashes, the CGU hash in 13
+anonymous data labels and one ThinLTO `.llvm.` suffix. On 4c7628a4f0,
+the parent of a54ef8aa04, the same verifier stopped earlier at
+`alias callers`. There, both callers' PLT32 fields named the same alias
+of the merged 373-byte binary search. The check had required them to
+name both aliases.
+
+The verifier now selects each search body by length, name and one body
+digest. Each caller field must resolve to a FUNC whose bytes and
+relocation rows equal that body, whichever alias or copy LLVM emits.
+Names are recorded without the legacy hash. Data operands are recorded
+by their verified content, a btree Location or an assertion literal,
+not by their anonymous labels. The extra helpers are keyed by sorted
+hash-free names. With both pairs of builds the new verifier reproduces
+the committed files exactly, while the previous one rejects both pairs.
+In one build of each commit, [identity_controls.py](identity_controls.py)
+rejects all 47 other FUNC bodies in the four probe objects as caller
+targets. Three single-bit body changes and an altered relocation row
+are rejected as well. Each pair of
+clients is byte-identical, so no linked difference remains. See
+[validation.txt](validation.txt).

@@ -1,0 +1,1462 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3913-fees-rmp-serializers-wave1",
+  "issue": "#3913",
+  "component": "fees",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=fees_rmp_w1",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 8,
+  "window_count": 12,
+  "total_bytes": 5971,
+  "raw_equal_bytes": 5350,
+  "raw_equal_pct": 89.6,
+  "total_relocations": 176,
+  "total_masked_bytes": 704,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "c0cf13ac7c5b20d5eb8765ee3dfb9b79c9608bef135408418ad36ddb4212929a",
+  "records": [
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-282f6f0",
+      "label": "StakingDiscountTiers::serialize_field CGU1 (0x282f6f0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 42137328,
+      "end": 42137600,
+      "size": 272,
+      "family": "StakingDiscountTiers",
+      "symbol": "ser_stake_discount_tiers_272",
+      "target_body_sha256": "087c5309c76434883624de25e08808681d8b42302c0ea9790ca855b700ab5188",
+      "source_offset": 0,
+      "source_body_sha256": "73c559443c77076c7211712291ab63b15cd64c64036b620ce3b42f6afe9c0740",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 272,
+        "body_sha256": "73c559443c77076c7211712291ab63b15cd64c64036b620ce3b42f6afe9c0740"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "masked_bytes": 28,
+      "raw_equal_bytes": 244,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-37bcaa0",
+      "label": "StakingDiscountTiers::serialize_field CGU2 (0x37bcaa0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 58444448,
+      "end": 58444720,
+      "size": 272,
+      "family": "StakingDiscountTiers",
+      "symbol": "ser_stake_discount_tiers_272",
+      "target_body_sha256": "8ed40eff6f9cbb9246fe8f09e8777333ea937e90837d9ef148bca2b54f7a9638",
+      "source_offset": 0,
+      "source_body_sha256": "73c559443c77076c7211712291ab63b15cd64c64036b620ce3b42f6afe9c0740",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 272,
+        "body_sha256": "73c559443c77076c7211712291ab63b15cd64c64036b620ce3b42f6afe9c0740"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "masked_bytes": 28,
+      "raw_equal_bytes": 249,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-5679010",
+      "label": "StakingDiscountTiers::serialize_field CGU3 (0x5679010)",
+      "component": "fees",
+      "target": "node115",
+      "start": 90673168,
+      "end": 90673440,
+      "size": 272,
+      "family": "StakingDiscountTiers",
+      "symbol": "ser_stake_discount_tiers_272",
+      "target_body_sha256": "42296d9228ef9b65e8dc89828db31b0fc185c3a3f8ee827f37e44bb77395f53e",
+      "source_offset": 0,
+      "source_body_sha256": "73c559443c77076c7211712291ab63b15cd64c64036b620ce3b42f6afe9c0740",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 272,
+        "body_sha256": "73c559443c77076c7211712291ab63b15cd64c64036b620ce3b42f6afe9c0740"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "masked_bytes": 28,
+      "raw_equal_bytes": 248,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-36a3760",
+      "label": "MmTier::serialize CGU2 (0x36a3760)",
+      "component": "fees",
+      "target": "node115",
+      "start": 57292640,
+      "end": 57292952,
+      "size": 312,
+      "family": "MmTier",
+      "symbol": "ser_mm_tier_312",
+      "target_body_sha256": "ad0e2f345b95d53ee4049c67ca19df1d0d8d27331120298bb82826942a1f3731",
+      "source_offset": 272,
+      "source_body_sha256": "f366a546b1366d15be90ecc56790f577a254b5ce802be476de3575af59ce3d99",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 272,
+        "length": 312,
+        "body_sha256": "f366a546b1366d15be90ecc56790f577a254b5ce802be476de3575af59ce3d99"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 286,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-2766080",
+      "label": "StakingDiscountTier::serialize CGU1 (0x2766080)",
+      "component": "fees",
+      "target": "node115",
+      "start": 41312384,
+      "end": 41312639,
+      "size": 255,
+      "family": "StakingDiscountTier",
+      "symbol": "ser_staking_discount_tier_255",
+      "target_body_sha256": "8337718a58220d3e479798058bbdd63bf9a2d60004d8db6a5e5f3ac8fa2fbed0",
+      "source_offset": 584,
+      "source_body_sha256": "5175b922c5c898037ac2e6870344d8b6d477b43cf0ef5af84e824f25a3f2fdc5",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 584,
+        "length": 255,
+        "body_sha256": "5175b922c5c898037ac2e6870344d8b6d477b43cf0ef5af84e824f25a3f2fdc5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 223,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-36a5100",
+      "label": "StakingDiscountTier::serialize CGU2 (0x36a5100)",
+      "component": "fees",
+      "target": "node115",
+      "start": 57299200,
+      "end": 57299502,
+      "size": 302,
+      "family": "StakingDiscountTier",
+      "symbol": "ser_staking_discount_tier_302",
+      "target_body_sha256": "7cbe86da8818db2a4bea859eab575ed08dbd0f50896ddd56d3b70d288da26523",
+      "source_offset": 839,
+      "source_body_sha256": "a151624eab384631c31b7a9c73caaf7fdf76dbf74fdee25da2d0c8972c9f9aa6",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 839,
+        "length": 302,
+        "body_sha256": "a151624eab384631c31b7a9c73caaf7fdf76dbf74fdee25da2d0c8972c9f9aa6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 276,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-36a3bf0",
+      "label": "VipTier::serialize CGU2 (0x36a3bf0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 57293808,
+      "end": 57294266,
+      "size": 458,
+      "family": "VipTier",
+      "symbol": "ser_vip_tier_458",
+      "target_body_sha256": "7a4bc403386180359eada310741099b0adcca3aae1ba3d6618bac43ad7e5b105",
+      "source_offset": 1141,
+      "source_body_sha256": "b671b7a7553d1f35f191cfd3f0e45946d8772cb6a457bd779bf84b69bcf5de26",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 1141,
+        "length": 458,
+        "body_sha256": "b671b7a7553d1f35f191cfd3f0e45946d8772cb6a457bd779bf84b69bcf5de26"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 12,
+      "masked_bytes": 48,
+      "raw_equal_bytes": 418,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-2765730",
+      "label": "FeeSchedule::serialize CGU1 (0x2765730)",
+      "component": "fees",
+      "target": "node115",
+      "start": 41310000,
+      "end": 41310900,
+      "size": 900,
+      "family": "FeeSchedule",
+      "symbol": "ser_fee_schedule_900",
+      "target_body_sha256": "89b636f3a83f73d2b23f31ed003d7de04ab813ac7096043ee8c99ee5da8bce34",
+      "source_offset": 1599,
+      "source_body_sha256": "a64427df3b7e7849ee6c27dad26042bab13422bdbf6a799ede3c1d67d55c226e",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 1599,
+        "length": 900,
+        "body_sha256": "a64427df3b7e7849ee6c27dad26042bab13422bdbf6a799ede3c1d67d55c226e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 526,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 626,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 650,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 687,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 728,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 769,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 785,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 30,
+      "masked_bytes": 120,
+      "raw_equal_bytes": 783,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-36a44d0",
+      "label": "FeeSchedule::serialize CGU2 (0x36a44d0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 57296080,
+      "end": 57296977,
+      "size": 897,
+      "family": "FeeSchedule",
+      "symbol": "ser_fee_schedule_897",
+      "target_body_sha256": "31eeea166c0db20f4517e715c47259abd4a17c41cf42660a959290d2847a2c81",
+      "source_offset": 2499,
+      "source_body_sha256": "4ed7edd4947864135cf0d8c5cecca185a5fee97164022fb2e09fec4b4532ceb4",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 2499,
+        "length": 897,
+        "body_sha256": "4ed7edd4947864135cf0d8c5cecca185a5fee97164022fb2e09fec4b4532ceb4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 468,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 504,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 629,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 653,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 694,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 719,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 744,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 764,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 780,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 29,
+      "masked_bytes": 116,
+      "raw_equal_bytes": 803,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-28b8ca0",
+      "label": "UserFeeBucket::serialize CGU1 (0x28b8ca0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 42699936,
+      "end": 42700613,
+      "size": 677,
+      "family": "UserFeeBucket",
+      "symbol": "ser_user_fee_bucket_677",
+      "target_body_sha256": "6c68dd2d0c7858b47dbbda3a579797dc45f78d1ee8ec1d8ca07fea456c0bae69",
+      "source_offset": 3396,
+      "source_body_sha256": "a353793b78e934c6d3df1c69efe996e9a423d1a76c9fc04b5071ea8171f12d89",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 3396,
+        "length": 677,
+        "body_sha256": "a353793b78e934c6d3df1c69efe996e9a423d1a76c9fc04b5071ea8171f12d89"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 112,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 562,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 575,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 20,
+      "masked_bytes": 80,
+      "raw_equal_bytes": 597,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-3c1e3a0",
+      "label": "UserFeeBucket::serialize CGU2 (0x3c1e3a0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 63038368,
+      "end": 63039045,
+      "size": 677,
+      "family": "UserFeeBucket",
+      "symbol": "ser_user_fee_bucket_677",
+      "target_body_sha256": "5c59bec7a53ca83736f6adfd5a5336efd111ba708ffd9c97857c564e569e9be1",
+      "source_offset": 3396,
+      "source_body_sha256": "a353793b78e934c6d3df1c69efe996e9a423d1a76c9fc04b5071ea8171f12d89",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 3396,
+        "length": 677,
+        "body_sha256": "a353793b78e934c6d3df1c69efe996e9a423d1a76c9fc04b5071ea8171f12d89"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 112,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 562,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 575,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 20,
+      "masked_bytes": 80,
+      "raw_equal_bytes": 612,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w1-549b060",
+      "label": "UserFeeBucket::serialize CGU3 (0x549b060)",
+      "component": "fees",
+      "target": "node115",
+      "start": 88715360,
+      "end": 88716037,
+      "size": 677,
+      "family": "UserFeeBucket",
+      "symbol": "ser_user_fee_bucket_677",
+      "target_body_sha256": "327718b0e34b74aa2a72120a1ee1b23d05f15a6910c0dc8cfba2a869965112a5",
+      "source_offset": 3396,
+      "source_body_sha256": "a353793b78e934c6d3df1c69efe996e9a423d1a76c9fc04b5071ea8171f12d89",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/bodies.bin",
+        "encoding": "binary",
+        "offset": 3396,
+        "length": 677,
+        "body_sha256": "a353793b78e934c6d3df1c69efe996e9a423d1a76c9fc04b5071ea8171f12d89"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json",
+      "relocations": [
+        {
+          "offset": 112,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 562,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 575,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 20,
+      "masked_bytes": 80,
+      "raw_equal_bytes": 611,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

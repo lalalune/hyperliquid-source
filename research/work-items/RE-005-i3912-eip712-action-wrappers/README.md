@@ -5,7 +5,9 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 Base `6290075a9c575adbf379826672ad156710492c1a`. Addresses are ELF
 virtual addresses. This packet checks 20 pairs of direct and multisig
 actions from their type builders through the final digest, including the
-exception tables for all 120 functions. It adds no catalogue windows.
+exception tables for all 120 functions. The follow-up at base
+`b120053efb5c2d44684884e926d62db0dc5e0caa` registers 20 fixed-layout
+methods under the ethers-core dependency.
 
 ## Findings
 
@@ -54,6 +56,26 @@ methods. The checker reads the exception data pointer from each FDE and
 compares the corresponding Rust exception table with node #115.
 For the 20 multisig cases, it checks the wrapper hashes reached by the
 [recovery calls](../RE-010-i3912-payload-recovery/README.md).
+
+## Fixed-layout call targets
+
+The [sibling audit](../RE-001-node115-upper-twins/README.md) removed
+credit based on borrowing a different function's body. For the 20 methods
+with the chain ID at offset zero, rustc emits identical unplaced bytes
+but 20 distinct symbols and typed struct-hash references. For example,
+the CWithdraw payload at `0x442f740` calls `0x43ce420` through its own
+slot. That function uses the type builder at `0x43cea10`. Substituting
+each of the other 19 relocation maps per method fails all 380 comparisons.
+Every difference lies within the four-byte operand at +0x13b.
+
+Each registry entry uses its own 870-byte span of the
+[earlier Rust build](../RE-005-i3912-eip712-encode-digests/rebuilt.bin)
+and the corresponding typed call from the repeat builds here. The 20
+spans agree on 15,766 of 17,400 raw bytes, including all 15,720 bytes
+outside 420 operand fields. After placement every byte matches, along
+with 1,040 exception-table bytes checked separately. The other 20
+methods already have their own entries. These counts are subsets of
+the 120 functions below.
 
 ## Evidence
 

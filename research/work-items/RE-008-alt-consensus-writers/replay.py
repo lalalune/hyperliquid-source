@@ -113,7 +113,7 @@ def replay(write=False):
     require(sha(image) == DIGEST, "wrong target")
     t = ELF["Target"](image)
     path = ROOT / "research/byte-windows.json"
-    registry = json.loads(path.read_bytes())
+    registry = json.loads(path.read_bytes()) if write else ELF["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
     dest, witnesses = bindings(t, {r["start"]: r for r in windows})
     plans = []

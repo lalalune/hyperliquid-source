@@ -1,0 +1,12 @@
+RE-009 sidecar reader 0x422e730, box b3, 2026-12-17T10:52Z, origin/main ff7b7e33e6
+Python 3.12.3, capstone 5.0.7
+$ python3 -B research/work-items/RE-009-node115-sidecar-reader/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+5 exact FDE extents, 61 instruction facts, 329 one-bit mutations rejected, 13 equivalent REX.B encodings
+7 templates; success value 6192 bytes = 3 x (16 + 2048)
+direct callers of 0x422e730: 0x38c2749
+records.json matches
+exit=0
+Control: records.json with one changed address must fail.
+control exit=1 (FAIL: records.json differs; rerun with --write)
+restored records.json matches

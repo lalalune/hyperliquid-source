@@ -118,7 +118,7 @@ def replay(write):
         check(build().data == obj.data, "object drift")
     peers, plans = serializers(target, records)
     plans[SELECTOR] = selector(target, obj, records[SELECTOR])
-    registry = json.loads(M["REGISTRY"].read_bytes())
+    registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
     indices = {r["start"]: i for i, r in enumerate(windows)}
     linked, results = bytearray(), []

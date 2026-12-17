@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 11:26:22 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-sub-account-spot-transfer/build.sh work/i3912/tagged-arm-sub-account-spot-transfer-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.18s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/tagged-arm-sub-account-spot-transfer-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-sub-account-spot-transfer/verify.py --generate work/i3912/tagged-arm-sub-account-spot-transfer-build --self-test
+SubAccountSpotTransferAction::serialize 0x46d8d10: rebuilt 778 B vs target 778 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b22ac']; bound literals ['amount', 'isDeposit', 'subAccountUser', 'token']
+generated 1 record (778 B)
+PASS: SubAccountSpotTransferAction::serialize 0x46d8d10 relocation-qualified (778 B, 702/702 non-reloc B, 19 relocations, literals ['amount', 'isDeposit', 'subAccountUser', 'token']); 702/702 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-sub-account-spot-transfer/controls.py
+control plain-strings: SubAccountSpotTransferAction::serialize 0x46d8d10: rebuilt 754 B vs target 778 B, relocation_qualified=False

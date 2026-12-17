@@ -3609,3 +3609,88 @@ fn placement_builder_survives_reservation_partial_fill_and_cancel() {
         assert_eq!(removed.builder, expected);
     }
 }
+
+#[test]
+fn perp_rest_cancel_expires_live_priority_at_block_time() {
+    use exchange::{
+        assets::{NoopOverflowSink, Px},
+        dex_registry::registry::Pdi,
+        orderbook::{tif_name_codec::Tif, CancelError},
+        perp_match_entry::PerpMatchEntry,
+        perp_order_ids::PerpBookOrder,
+        perp_pretrade::PerpRiskOrder,
+        perp_rest_risk::{RestCancelError, TradeLimits},
+    };
+
+    let asset = PerpAsset(0);
+    let mut sink = NoopOverflowSink;
+    for first_bid in [0, 1] {
+        for (now, window, expected) in [
+            (1399, Some(0.4), 3),
+            (1400, None, 3),
+            (1400, Some(0.401), 3),
+            (1400, Some(0.4), 2),
+        ] {
+            let (mut ex, ctx) = state();
+            let entry = |oid, bid, timestamp| PerpMatchEntry {
+                pending: PerpBookOrder {
+                    builder: None,
+                    oid,
+                    order: PerpRiskOrder {
+                        user: ctx.user,
+                        asset,
+                        lots: 5,
+                        price: 10_000,
+                        side: Side::Bid,
+                        tif: Tif::Alo,
+                        immediate: false,
+                        crosses: false,
+                        risk_flag: false,
+                        reduce_only: false,
+                        timestamp,
+                        client_id: Some([oid as u8; 16]),
+                        bid,
+                    },
+                },
+                price: Px(10_000),
+                requested_lots: 5,
+            };
+            ex.priority_window_seconds = Some(0.4);
+            for order in [entry(1, first_bid, 1000), entry(2, 5, 1200)] {
+                let limits = TradeLimits {
+                    first: 5,
+                    second: 5,
+                };
+                ex.reserve_perp_rest(&order, &ctx, limits, |_| panic!())
+                    .unwrap();
+                ex.append_perp_rest(&order, &mut sink).unwrap();
+            }
+            ex.begin_block(7, now);
+            // Even at equality the wrong owner must not protect order 2.
+            // The None case below exposes an unintended refresh here.
+            assert_eq!(
+                ex.cancel_perp_rest(asset, &[99; 20], 1, &mut sink, |_| panic!()),
+                Err(RestCancelError::Book(CancelError::WrongOwner))
+            );
+            ex.priority_window_seconds = window;
+            let removed = ex
+                .cancel_perp_rest(asset, &ctx.user, 1, &mut sink, |_| panic!())
+                .unwrap();
+            assert_eq!(removed.timestamp, 1000);
+            assert_eq!(ex.open_orders.counts[&ctx.user], 1);
+            let house = &ex.dex_registry.get(Pdi(0)).unwrap().clearinghouse;
+            let row = &house.margin.leverage_index[&ctx.user].assets[&0];
+            assert_eq!(row.side_quantities.iter().sum::<u64>(), 5);
+
+            ex.priority_window_seconds = Some(0.4);
+            let diff = ex.append_perp_rest(&entry(3, 9, 1400), &mut sink).unwrap();
+            let book = ex.perp_books.get(&asset).unwrap();
+            assert!(book.get_order_by_cloid(&ctx.user, [1; 16]).is_none());
+            assert_eq!(book.order_priority(2), Some(5));
+            let best = book.best_order(Side::Bid).unwrap().oid;
+            println!("first_bid={first_bid} now={now} window={window:?} best={best}");
+            assert_eq!(best, expected);
+            assert_eq!(diff.prefix[8], Some(u8::from(expected == 3)));
+        }
+    }
+}

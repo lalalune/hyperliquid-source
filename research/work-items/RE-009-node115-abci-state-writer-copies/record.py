@@ -42,7 +42,9 @@ MD = Cs(CS_ARCH_X86, CS_MODE_64)
 def build(out, units, probe=PROBE):
     target = out / ("cgu%d" % units)
     env = {**os.environ, "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": str(units), "RUSTFLAGS": "-Csave-temps"}
-    subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "-j8", "--manifest-path",
+    subprocess.run(["cargo", "+1.95.0", "fetch", "--locked", "--manifest-path", str(probe / "Cargo.toml")],
+                   cwd=ROOT, env=env, check=True)
+    subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-j8", "--manifest-path",
                     str(probe / "Cargo.toml"), "--target-dir", str(target)], cwd=ROOT, env=env, check=True)
     return sorted((target / "release/deps").glob("app-*.rcgu.o"))
 

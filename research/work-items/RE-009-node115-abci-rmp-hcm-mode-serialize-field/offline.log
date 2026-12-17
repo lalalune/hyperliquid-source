@@ -1,0 +1,53 @@
+== 2026-12-17T11:00:15Z, tree 35c10567ba ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-009-node115-abci-rmp-hcm-mode-serialize-field/record.py --out /tmp/hcmrec --write
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 3.71s
+    Finished `release` profile [optimized] target(s) in 4.17s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x56764b0 rmp_hcm_mode_serialize_field_56764b0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7e7c22ef06bab2bbE 212 {'bytes': 212, 'raw_equal_bytes': 184, 'relocation_bytes': 32, 'non_relocation_bytes': 180, 'equal_non_relocation_bytes': 180, 'raw_equal': False, 'relocation_qualified': True}
+  link 24 anon.a6e0596c57120c01611474b91d9945ee.52.llvm.14329233526479529582 0x929391
+  link 37 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 74 anon.a6e0596c57120c01611474b91d9945ee.85.llvm.14329233526479529582 0x929076
+  link 87 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 116 anon.a6e0596c57120c01611474b91d9945ee.84.llvm.14329233526479529582 0x459bf8
+  link 129 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 187 anon.a6e0596c57120c01611474b91d9945ee.86.llvm.14329233526479529582 0x928f78
+  link 200 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  call sites [('0x5480cf0', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5481ca0', ['node115-fp-i3923-abci-large-w5-5481900'])]
+  census 212 ['0x56764b0']
+control last field of struct Mv0 renamed hcm_mode, mixed key lengths at the out-of-line sites [207] relocation_qualified False
+control fourth variant Paused added to HcmMode [266] relocation_qualified False
+bodies.bin 66485054faf739de296aea24c4eb5d9414c726342e7b36327811beceda5bc004
+compiled.json ffab353d8031980af4f7328f2e10fcc05b27c8646dd0feda77c6420ba89bdd7b
+(exit status 0)
+$ python3 research/work-items/RE-009-node115-abci-rmp-hcm-mode-serialize-field/record.py --out /tmp/hcmrec2
+    Finished `release` profile [optimized] target(s) in 27.88s
+    Finished `release` profile [optimized] target(s) in 28.89s
+    Finished `release` profile [optimized] target(s) in 36.51s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x56764b0 rmp_hcm_mode_serialize_field_56764b0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7e7c22ef06bab2bbE 212 {'bytes': 212, 'raw_equal_bytes': 184, 'relocation_bytes': 32, 'non_relocation_bytes': 180, 'equal_non_relocation_bytes': 180, 'raw_equal': False, 'relocation_qualified': True}
+  link 24 anon.a6e0596c57120c01611474b91d9945ee.52.llvm.14329233526479529582 0x929391
+  link 37 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 74 anon.a6e0596c57120c01611474b91d9945ee.85.llvm.14329233526479529582 0x929076
+  link 87 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 116 anon.a6e0596c57120c01611474b91d9945ee.84.llvm.14329233526479529582 0x459bf8
+  link 129 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 187 anon.a6e0596c57120c01611474b91d9945ee.86.llvm.14329233526479529582 0x928f78
+  link 200 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  call sites [('0x5480cf0', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5481ca0', ['node115-fp-i3923-abci-large-w5-5481900'])]
+  census 212 ['0x56764b0']
+control last field of struct Mv0 renamed hcm_mode, mixed key lengths at the out-of-line sites [207] relocation_qualified False
+control fourth variant Paused added to HcmMode [266] relocation_qualified False
+bodies.bin 66485054faf739de296aea24c4eb5d9414c726342e7b36327811beceda5bc004
+compiled.json ffab353d8031980af4f7328f2e10fcc05b27c8646dd0feda77c6420ba89bdd7b
+(exit status 0)
+$ python3 research/work-items/RE-009-node115-abci-rmp-hcm-mode-serialize-field/register.py
+ok 1712
+$ overlaps.py   (prints overlapping node115 windows; empty means none)
+$ python3 -m pytest -q tests/test_abci_rmp_hcm_mode_serialize_field_115.py
+1 passed in 1.59s

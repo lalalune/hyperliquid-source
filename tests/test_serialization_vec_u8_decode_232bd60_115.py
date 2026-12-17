@@ -16,6 +16,11 @@ class VecU8Decode232bd60(unittest.TestCase):
         self.assertEqual([f["target_field_destination"] for f in r["relocations"]],
                          ["0x2cd7ac0", "0x64df498", "0x64df598", "0x64df4a0", "0x64df508"])
 
+    def test_toolchain_condition(self):
+        windows = json.loads((ROOT / "research/byte-windows/fp-serialization.json").read_text())["windows"]
+        w = next(w for w in windows if w["id"] == "node115-fp-re005-vec-u8-232bd60")
+        self.assertIn("-Zmir-opt-level=1", w["toolchain_condition"])
+
     @unittest.skipUnless((ROOT / "artifacts/node/115/hl-node").exists(), "target binary not present")
     def test_check(self):
         out = subprocess.run([sys.executable, str(PACKET / "rebuild.py"), "--check"],

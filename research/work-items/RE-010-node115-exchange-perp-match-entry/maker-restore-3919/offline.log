@@ -1,0 +1,15 @@
+f23384c8885e456b1f5c4b253f3173f466f3c4a2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+src/hl-node/src/ledgers.rs:        // OrderRow has no builder. perp_ledger::batch rejects builder input.
+src/hl-node/src/ledgers.rs-        builder: None,
+CARGO_TARGET_DIR=$PWD/work/re3919-target cargo +stable test --locked --offline --manifest-path src/exchange/Cargo.toml --test trading builder
+
+running 3 tests
+test placement_builder_survives_reservation_partial_fill_and_cancel ... ok
+test match_fees_select_role_builder_trial_and_referral_bucket ... ok
+test perp_sweep_uses_live_builders_through_rest_and_reduction ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.01s

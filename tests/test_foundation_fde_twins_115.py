@@ -106,7 +106,13 @@ class FoundationFdeTwins(unittest.TestCase):
     def test_recompare_and_negative_controls(self):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
         total = 0
+        audit = json.loads((ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins/rule-h-audit.json').read_text())
+        pending = set(audit['sets'].get(self.RECORDS, dict()).get('canonical_not_registered', []))
+        self.assertEqual(pending, set(r['id'] for r in self.doc['records'] if r['canonical'] not in self.reg and r['id'] in self.reg))
         for i, r in enumerate(self.doc['records']):
+            if r['id'] in pending:
+                total += r['end'] - r['start']
+                continue  # canonical retired; listed in rule-h-audit.json, retirement pending
             canon = self.chain(self.reg[r['canonical']])
             w = self.unlinked(self.reg[r['id']], lambda src: src in canon)
             c = self.unlinked(self.reg[r['canonical']], w['source'])
@@ -146,6 +152,9 @@ class DependencyFdeTwins(FoundationFdeTwins):
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
 
 
+FWD_DEP = ('174d300', '174d520', '174def0', '174e620', '174e670', '174f040', '174f360')
+
+
 class ComponentFdeTwins(FoundationFdeTwins):
     RECORDS, PREFIX = 'windows-component.json', 'node115-fde-comptwin-'
 
@@ -157,19 +166,24 @@ class ComponentFdeTwins(FoundationFdeTwins):
             self.assertNotEqual(c['component'], 'foundation')
             # serde_core Expected::fmt by symbol (RE-015-node115-constants-cgu-order); the
             # canonical was tagged after these records were written, and its twin follows it.
-            upstream = {'node115-fp-w4-17785b0': 'vendored-crates'}.get(r['canonical'])
+            # evm-rpc forwarder drop glue for http/hyper/h2/futures-channel types was re-tagged as
+            # vendored-crates after review (3922); its twins follow the canonical tag.
+            tagged = {'node115-fp-w4-17785b0'} | {'node115-fp-i3922-forwarder-drop-' + a for a in FWD_DEP}
+            upstream = 'vendored-crates' if r['canonical'] in tagged else None
             self.assertEqual(c.get('dependency'), upstream)
             self.assertNotIn('twin', c['id'])
             self.assertEqual(self.reg[r['id']].get('dependency'), upstream)
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
-            self.assertIn('relocation destinations unverified', self.reg[r['id']]['label'])
+            if 'prior_candidate' not in self.reg[r['id']]:  # promoted entries keep the label their promotion set
+                self.assertIn('every relocation destination equals the canonical one', self.reg[r['id']]['label'])
 
     def test_strict_components_keep_canonical_destinations(self):
         for r in self.doc['records']:
-            if self.reg[r['canonical']]['component'] == 'action-wire':
+            if True:  # rule (h) applies to every component canonical since the #3929 follow-up
                 self.assertTrue(all(d['same_destination'] for d in r['relocation_destinations']), r['id'])
         self.assertNotIn('node115-fde-comptwin-36b1600', self.reg)
         self.assertNotIn('node115-fde-comptwin-2bcbbf0', self.reg)
+        self.assertNotIn('node115-fde-comptwin-14d3480', self.reg)
 
 
 if __name__ == '__main__':

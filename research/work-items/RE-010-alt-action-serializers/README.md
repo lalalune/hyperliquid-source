@@ -8,33 +8,35 @@ original ELF virtual addresses. The captured node was only read, never executed.
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
 three indented JSON and six MessagePack. One independent Rust description of the payload
-types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2,502 whole
-`.text` functions (1,094,818 bytes) outside their relocation fields.
+types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 4,057 whole
+`.text` functions (2,096,399 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a payload type written here | 818 | 457,367 |
-| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,684 | 637,451 |
+| `Serialize` of a payload type written here | 1,234 | 946,847 |
+| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 2,823 | 1,149,552 |
 
-Raw equality is 999,036 of 1,094,818 bytes. Other packets already hold some of these
-functions. This packet registers the 1,500 that no other packet holds, 711,971 bytes. It had
-also registered five copies of impl-serde's `serialize_uint` (1,650 bytes) as payload code;
-they belong to that dependency (see `hex.rs` below).
+Raw equality is 1,897,791 of 2,096,399 bytes. Other packets already hold some of these
+functions. This packet registers the 2,719 that no other packet holds, 1,577,007 bytes.
 
 ### Correction of the first record
 
 The first record listed 2,453 functions as the result of one source. They came from two: the build directory
-still held objects of the previous version (`931325e41`), and `rebuild.py` searched those too. A clean build of
-the recorded source and harness matched 2,093. Three changes followed:
+still held objects of the previous version (`931325e41`), and `rebuild.py` searched those too. Commit `9375c263e`
+found this, corrected five enum orders and made `--build` require a new or empty directory. The numbers above come
+from clean builds of one source under eleven build configurations (below), and a second set of clean builds gives
+the same record.
 
-- `rebuild.py --build` now requires a new or empty directory. Two clean builds give the same record.
-- The harness writes compact JSON through the library crate and also directly. The two sources had differed in
-  this, and the target has both copies. This restores 320 of the 362 matches that only the old objects had.
-- Five enums had their variants in the wrong order (below). Correcting them adds 28 functions, 9,068 bytes.
+### Reconciliation of the correction counts (audit follow-up, 2026-12-17)
 
-The other 42 (24,917 bytes) are no longer counted. They are MessagePack bodies, mostly of payloads, that this
-source compiles with another block layout. The old source still matches them, but no single source here
-matches both sets. Registered windows went from 1,500 to 1,505 and registered bytes down by 2,835.
+The counts given with commit `9375c263e` (2,093 clean matches, 42 no longer counted) did not add up to its record
+of 2,502 functions, and the build logs of that time were not kept. They are superseded: the present record comes from
+logged builds. For older changes use the registry history, not that commit's text.
+
+serde_json version: earlier records were made with crates.io 1.0.140, while the target is believed to use the vendored
+1.0.154. The harness now uses 1.0.154 from the vendored tree, like the crate itself. Before the switch, a build with
+each version gave 4,035 common records, all with identical bodies, so the bodies do not tell the versions apart. The
+script for that check is no longer needed and was removed.
 
 ## What counts as a match
 
@@ -47,39 +49,76 @@ not identify a function. `rebuild.py` also checks what each operand refers to:
   table, or an accepted caller that calls it at that place.
 - A library generic makes no claim about a type and needs 128 or more bytes of code.
 
-4,826 operands are checked this way. The other 21,393 are only recorded: calls, panic
+13,798 operands are checked this way. The other 39,550 are only recorded: calls, panic
 locations and vtables. Some callees do not match yet, for example the address writer.
 
-This rejects 197 functions that equal one of the bodies outside relocations. 0x518f830, for
-example, equals `Cancel {a, o}` but writes other keys. Another 416 are left out
+This rejects 323 functions that equal one of the bodies outside relocations. 0x518f830, for
+example, equals `Cancel {a, o}` but writes other keys. Another 515 are left out
 because nothing identifies them.
 
 ### Attribution of library generics (audit follow-up, 2026-12-17)
 
-The audit of 2026-12-17 found that windows on the `code` basis (a serde/rmp-serde generic of 128 B or more, accepted by its code alone) were all labelled as Action payload code under action-wire, although nothing tied them to an Action caller. `rebuild.py` now computes `action_called()`: the records reached from first-party (`node115_alt_trading`) records through PLT32 calls whose operand lands on the record and whose source symbol equals the record symbol, followed transitively. Every library-generic window now carries `dependency: vendored-crates` and its matched symbol in the label. Generics reached this way keep component action-wire (label "Serializer generic instantiated for an Action payload (symbol)"). The rest are registered neutrally under foundation (label "serde/rmp-serde generic instance, caller not established (symbol)"), so the owning component can claim them. Result of the rerun (raw output in `offline.log`): 708 windows (263,220 B) moved to the neutral label, 165 (68,239 B) keep an established Action caller, first-party `Serialize for ...` windows are unchanged. The rerun also registered 13 records (4,641 B) that RE-001 upper-twin windows had covered until fe03a5a501 retired those twins; their bodies and operand checks are the stored ones. Still open from the same audit: the one-to-one assignment of compiled bodies to target copies (2,502 records on 586 distinct bodies), and a raw log of two `--build` runs.
+The audit of 2026-12-17 found that windows on the `code` basis (a serde/rmp-serde generic of 128 B or more, accepted by its code alone) were all labelled as Action payload code under action-wire, although nothing tied them to an Action caller. `rebuild.py` now computes `action_called()`: the records reached from first-party (`node115_alt_trading`) records through PLT32 calls whose operand lands on the record and whose source symbol equals the record symbol, followed transitively. Every library-generic window now carries `dependency: vendored-crates` and its matched symbol in the label. Generics reached this way keep component action-wire (label "Serializer generic instantiated for an Action payload (symbol)"). The rest are registered neutrally under foundation (label "serde/rmp-serde generic instance, caller not established (symbol)"), so the owning component can claim them. With the present record, 889 registered windows (372,186 B) are neutral, 833 (374,752 B) have an established Action caller and 997 (830,069 B) are first-party `Serialize` bodies.
+
+Still open from the same audit: there is no one-to-one assignment of compiled bodies to target copies. The 4,057 records use 1,078 distinct bodies; twins of one body are separate target functions with equal code outside relocations. The raw log of two `--build` runs that the audit asked for is in `offline.log`.
+
+### Reuse of compiled bodies and the clean-build log (audit follow-up, 2026-12-17)
+
+`search()` maps one compiled function to every target FDE whose bytes and checked operands equal it, so one body can back several windows. `reused()` now marks every record whose compiled body an earlier record (by address) already uses, and those windows carry the source kind suffix "(reused for an additional target copy of the same compiled body)". Of the 2,719 registered windows (1,577,007 B), 1,869 (1,040,518 B) are such reuses. The registered windows rest on 862 distinct compiled bodies; all 4,057 records rest on 1,078. Reuse is not proof that the target has that many separate instances in the source; it is equal code at several addresses.
+
+`build()` passes `--target x86_64-unknown-linux-gnu` and orders functions by short symbol, body and full symbol, so the choice among equal compiled functions does not follow object file order. Every harness dependency is a vendored tree of this repository; `Cargo.lock` has no registry source, and the recorded builds ran with an empty `CARGO_HOME`.
+
+The path of the checkout also mattered. Cargo hashes the absolute path of path dependencies into crate names, and rustc's merging of codegen units depends on those names. With the same source, a build from another directory lacked 18 of 4,056 records and had 19 others. `build_all()` therefore builds through one fixed symlink, `/tmp/node115-re010-action-serializers`. With it, two checkouts at different paths give the same record. So about 1% of the record depends on arbitrary unit order: those bodies are what this source compiles to in one layout, not in every layout.
 
 ## What the code shows about the source
 
 These choices were tested by compiling both ways. Only the stated one gives the target's code.
 
-- `Action` and its payload structs are in different modules. In one module, the payload
-  functions become private and LLVM changes how they take their arguments.
+- `Action` and its payload structs are in different modules, and most actions have a module of their own. rustc
+  builds its codegen units from modules. In one module, the payload functions become private and LLVM changes how
+  they take their arguments.
 - Payload fields have newtypes such as `Nonce(u64)` and `Asset(u32)`. With plain integers
   and strings, the value is loaded before the key is written.
+- Orders, triggers and TWAPs are taken apart by a pattern when they are converted for writing. Reading the fields
+  one by one loads them after the call that formats the price; the target loads them before. They can be cloned
+  but not copied. The function that formats the price is generic: as a plain function of this crate, none of these
+  serializers matches.
+- Four numbers (`GasAuctionParams.m`, `Window.n`, `ntli` of isolated margin, and similar) are loaded only after their
+  key is written. Their type has its own serializer and adds no wrapper name: `Plain` here.
+- Some callers have the map serializer built in and others call it. The feature `inline-maps` selects the form.
+- EVM bytes are hexadecimal text in JSON and raw bytes in MessagePack, as alloy writes them with const-hex.
 - Flags that are left out when false use a generic `is_default` from another module.
 - The hexadecimal writers are outside the module of the fixed-size values, as they are in
   impl-serde (below).
 - The library crate itself writes `Action` as compact JSON. `RawVec::grow_one` is then shared
   from that crate, and the helpers for buffered content call it through the GOT.
+- Integers are written by itoa 1.0.11, as [RE-002](../RE-002-node115-itoa-link/README.md) found.
+  Its writers stay separate functions because JSON also has integer map keys and more than
+  one output type. The harness uses both.
+- The map iterator is a plain wrapper around a choice of two iterators. Its `next` is not
+  marked `#[inline]`, and only `next` and `size_hint` are written out.
+- In an enum serializer, arms with one payload type share one call. This separates types that
+  are written alike, such as the two kinds of `u64` in `VoteGlobalAction`.
+- Wrappers such as `Unvalidated`, `PerpCoin` and `Token` hold their string or number directly. JSON
+  hides such a wrapper, but the buffers for enum payloads keep its name, so one extra level changes the code.
+- Variant order follows the name arrays that the target passes to its own `Deserialize` code. The test compares
+  47 enums with those arrays. Two have no array with the same names: `Abstraction` and
+  `Hip3SubDeployerActionVariant`.
 - The program also writes a displayed value as JSON. This keeps the string writer of
   serde_json a shared function. The harness does the same for that reason only.
 
-- Variant order follows the name arrays that the target passes to its own `Deserialize` code. `MarginMode` is
-  `normal`, `noCross`, `strictIsolated` (array at 0x643e188; the decoder at 0x2868990 writes 0, 1 and 2).
-  `Hip3CrossMarginTradingMode`, `Side`, `TemplateRole` and `LiquidateRequest` were also reversed or swapped.
-  The names on the wire did not change, only the numbers in memory.
+rustc merges codegen units down to a limit, which decides what LLVM inlines and shares. The
+node has these serializers in several crates, merged differently. No limit gives all of them,
+so the harness is compiled with six limits, and with five for `inline-maps`. Each match comes whole from one build.
 
-No optimization setting other than the build below is needed.
+The target's field writers take the key as an argument because other types of the node use them too. With the
+payloads alone, LLVM builds the key into every writer that has one user. The harness binary `shared` therefore also
+writes fields of the same types under other keys. The binaries `compact`, `pretty`, `named` and `owned` have one
+output format each, as some of the target's crates do.
+
+The function that grows a vector keeps its layout arguments only where a crate also has vectors of
+items wider than a byte. The target has both forms. The harness therefore has one binary with byte
+vectors only and two with wider ones.
 
 ## Established wire details
 
@@ -95,32 +134,30 @@ No optimization setting other than the build below is needed.
 
 - Type names of actions come from literals in the bodies. Names of nested types and the
   meaning of single-letter keys are mine.
-- `Rows` (the `pxs` field) only reproduces a size. Its wire form is not modelled, and no
-  function of it is matched.
-- `VoteGlobalAction` (114 variants), `OutcomeDeployOperation` and `OutcomeSettlement` are
-  drafts: the bodies of these three types do not match yet. Many payloads and library
-  functions below them do, and only those are counted.
+- Every `Action` variant has a payload type now. The `Action` enum itself matches in seven functions,
+  `VoteGlobalAction` (114 variants) and `CSignerAction` in eight, `Hip3DeployAction`, `UserOutcomeAction` and
+  `SpotUserAction` in eleven, `OutcomeDeployOperation` and `ValidatorL1VoteAction` in five.
+- `SpotDeployAction` matches in no copy: the target passes `Unvalidated<Token>` by value there, which no build
+  here does. Its payload types below it do match.
 - The fourth word of `EvmBytes` stands in for a shared buffer. The leverage type is
   non-zero here because its position needs a niche; the real constraint is unknown.
 - `hex.rs` stands in for impl-serde 0.4.0. Its `serialize_uint` and `serialize_raw` compile to
   that crate's bodies, and the target's copies are that crate's code. Each `serialize_uint`
-  copy (0x2631490, 0x26315e0, 0x3ee77f0, 0x4e1c360 and 0x4e1c600, 330 bytes each) passes the
+  copy (330 bytes each, for example 0x2631490 and 0x4e1c600) passes the
   Location `z_vendor/impl-serde/src/serialize.rs:170:20` (`let bytes = &bytes[non_zero..];`)
   to the slice index panic. It calls impl-serde's `to_hex_raw` at 0x2eabb50 through the GOT
   entry 0x64e4d08. These functions are compared here, but `rebuild.py` never registers them:
-  RE-002 (`RE-002-i3929-idna-icu-smallvec-impl-serde-census`) holds the five `serialize_uint`
-  copies and RE-008 the six `serialize_raw` copies, built from the published crate.
+  RE-002 packets hold the eight `serialize_uint` copies and one `serialize_raw` copy, RE-008 packets the other six
+  `serialize_raw` copies, built from the published crate.
   Its own writer does not match the target.
-- `SetGlobal` differs in every copy. `Liquidate`, `SystemSendAsset`, `NetChildVaultPositions`,
-  `UpdateIsolatedMargin` and `EvmRawTx` differ in most. The first compact JSON copy has
-  other sizes for payloads that contain a chain.
-- Not modelled: `ValidatorL1Vote`, `SpotDeploy`, `Hip3Deploy`,
-  `CSigner`, `UserOutcome`, `SpotUser`, `ActivateOutcomeDeployer`, `FinalizeEvmContract`,
-  `AuthorizeAqav2Role`, `ReassessFees`.
+- `LiquidateAction` matches in two functions, `EvmRawTxAction` in three, `NetChildVaultPositionsAction` in
+  four. The first compact JSON copy has other sizes for payloads that contain a
+  chain.
 
 ## Build
 
-rustc 1.95.0, `opt-level=3`, overflow checks, ThinLTO, `codegen-units=16`.
+rustc 1.95.0 on an x86_64-unknown-linux-gnu target (pinned with `--target`), `opt-level=3`, overflow checks, ThinLTO, at most 24, 15, 12, 6, 3 and 2 codegen units, and 16, 7, 5, 4 and 2
+with `inline-maps`.
 
 ```sh
 P=research/work-items/RE-010-alt-action-serializers
@@ -130,9 +167,11 @@ python3 tests/test_alt_action_serializers_115.py
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
 ```
 
-The tests reject changed code, shortened bounds, other literals and other jump tables. They also compare the
-five enum orders with the target's name arrays. The harness is
-not vendored: it needs the 22 crates.io packages of its lock in the Cargo cache.
+`bodies.bin` only grows: twin windows of other packets refer to its bodies by offset. Bodies that no record uses
+any more stay in it.
+
+The tests reject changed code, shortened bounds, other literals and other jump tables, and compare the enum
+orders with the target.
 [offline.log](offline.log) has the output.
 
 ## Evidence

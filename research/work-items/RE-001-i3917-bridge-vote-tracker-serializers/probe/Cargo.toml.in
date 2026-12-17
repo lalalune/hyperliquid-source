@@ -1,0 +1,39 @@
+[package]
+name = "vt_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+base = { path = "base" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[[bin]]
+name = "vtmain"
+path = "main.rs"
+
+[patch.crates-io]
+serde = { path = "@VENDOR@/serde-1.0.229" }
+serde_core = { path = "@VENDOR@/serde_core-1.0.229" }
+serde_derive = { path = "@VENDOR@/serde_derive-1.0.229" }
+rmp-serde = { path = "@RMPS@" }
+rmp = { path = "@RMP@" }
+byteorder = { path = "@VENDOR@/byteorder-1.5.0" }
+num-traits = { path = "@VENDOR@/num-traits-0.2.19" }
+proc-macro2 = { path = "@VENDOR@/proc-macro2-1.0.107" }
+quote = { path = "@VENDOR@/quote-1.0.47" }
+syn = { path = "@VENDOR@/syn-3.0.10" }
+unicode-ident = { path = "@VENDOR@/unicode-ident-1.0.27" }
+autocfg = { path = "@VENDOR@/autocfg-1.5.1" }

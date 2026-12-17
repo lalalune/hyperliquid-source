@@ -502,6 +502,11 @@ JSON_PROBES = {
 }
 
 
+def withdrawn_packets():
+    doc = json.loads((ROOT / "research/work-items/RE-001-node115-placed-credit-revert/ids.json").read_bytes())
+    return set(doc["withdrawn_packets"])
+
+
 def place_packet(merged, evidence, name, count, expected_bytes):
     packet = f'research/work-items/RE-002-node115-wave20-{name}-link/'
     kind = 'Rust ThinLTO allocation and drop glue'
@@ -844,6 +849,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         kind = 'Rust serde_json and serde_core callers'
         basis = 'Separate earlier and later callers agree on repeated targets. Prior labels identify the census.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
+    if packet.rstrip('/').rsplit('/', 1)[-1] in withdrawn_packets():
+        return  # node-placed credit withdrawn by RE-001-node115-placed-credit-revert
     if name in ('nested-drops', 'drop-layouts'):
         packet = f'research/work-items/RE-002-node115-l1map-{name}/'
         report, archive = packet + 'comparison.json', packet + 'placed.bin'

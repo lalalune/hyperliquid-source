@@ -103,3 +103,82 @@ fn adjacent_qc_drives_both_membership_and_routing() {
     ));
     assert_eq!(history.warnings.get(), 1);
 }
+
+impl node115_consensus::ProposerProvider for Leader {
+    fn proposer_for_round(&self, _: u64) -> Option<Address> {
+        Some([7; 20])
+    }
+}
+
+#[test]
+fn proposal_receipt_processes_only_the_selected_qc_before_storage() {
+    let direct = qc(2011, 2010, 99, 2);
+    let primary = qc(2001, 1999, 100, 3);
+    let stale = qc(2009, 2008, 98, 4);
+    let current = qc(2011, 2010, 97, 5);
+    for (proposal, selected, next) in [
+        (block(BlockJustification::Qc(direct.clone())), direct, 2012),
+        (recovery(None), primary, 2011),
+        (recovery(Some(stale.clone())), stale, 2011),
+        (recovery(Some(current.clone())), current, 2012),
+    ] {
+        let mut state = HotStuffVoteState::default();
+        let mut rounds = RoundState::new([1; 20], 2011);
+        let retained = node115_consensus::BuiltTimeoutCertificate {
+            round: 2010,
+            high_qc_round: 2005,
+            high_qc: qc(2005, 2004, 96, 6),
+            signers: vec![],
+        };
+        rounds.last_tc = Some(retained.clone());
+        let outcome = state
+            .process_admitted_proposal(&mut rounds, &Leader, &proposal, |state, received| {
+                assert_eq!(received, &proposal);
+                assert_eq!(state.highest_certificate(), Some(&selected));
+                assert_eq!(state.certified_blocks.len(), 1);
+                assert_eq!(state.certified_blocks[&selected.f30], selected.hash);
+                assert!(state.signer_rounds.is_empty());
+                Ok::<_, ()>(())
+            })
+            .unwrap();
+        assert_eq!(rounds.round, next);
+        assert_eq!(outcome.advance.advanced, next == 2012);
+        assert_eq!(rounds.last_tc, (next == 2011).then_some(retained));
+        assert_eq!(state.signer_rounds[&proposal.proposer], next);
+    }
+}
+
+#[test]
+fn proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update() {
+    let mut state = HotStuffVoteState::default();
+    let mut rounds = RoundState::new([1; 20], 2011);
+    let selected = qc(2011, 2010, 97, 5);
+    let proposal = recovery(Some(selected.clone()));
+    let result = state.process_admitted_proposal(&mut rounds, &Leader, &proposal, |_, _| Err(1));
+    assert_eq!(result.unwrap_err(), 1);
+    assert_eq!(state.highest_certificate(), Some(&selected));
+    assert_eq!(rounds.round, 2012);
+    assert!(state.signer_rounds.is_empty());
+
+    state.signer_rounds.insert(proposal.proposer, 2020);
+    state
+        .process_admitted_proposal(&mut rounds, &Leader, &proposal, |_, _| Ok::<_, ()>(()))
+        .unwrap();
+    assert_eq!(state.signer_rounds[&proposal.proposer], 2020);
+}
+
+#[test]
+fn proposal_receipt_records_an_older_parent_without_replacing_the_local_qc() {
+    let mut state = HotStuffVoteState::default();
+    let mut rounds = RoundState::new([1; 20], 3010);
+    let local = qc(3009, 3008, 100, 6);
+    state.process_certificate(&mut rounds, &Leader, local.clone());
+    let proposal = recovery(Some(qc(2011, 2010, 97, 5)));
+    let outcome = state
+        .process_admitted_proposal(&mut rounds, &Leader, &proposal, |_, _| Ok::<_, ()>(()))
+        .unwrap();
+    assert!(!outcome.updated_highest_qc);
+    assert_eq!(state.highest_certificate(), Some(&local));
+    assert_eq!(state.certified_blocks[&2011], [5; 32]);
+    assert_eq!(state.signer_rounds[&proposal.proposer], 3001);
+}

@@ -1,8 +1,30 @@
-//! The time gate between the two proposal hash lookups at 0x2e14826.
+//! Proposal batch expiration and unsigned block timestamps.
 use super::proposal_order::{ProposalBatch, ProposalOrderKey};
 use super::proposal_ring::{ProposalRecord, proposal_iter};
 use super::{HotStuffVoteState, ProposalStep};
+use crate::round_progression::{
+    PACKED_UNIX_EPOCH, PackedDateTime, packed_add_subsecond, packed_day_number,
+};
 use std::collections::{BTreeSet, VecDeque};
+
+// 0x1567990 clamps only after adding the fractional milliseconds, including
+// any leap second. Packed dates fit comfortably in signed milliseconds.
+fn unix_millis((date, seconds, nanos): PackedDateTime) -> i64 {
+    let days = packed_day_number(date) - packed_day_number(PACKED_UNIX_EPOCH.0);
+    let seconds = days * 86_400 + i64::from(seconds);
+    (seconds * 1_000 + i64::from(nanos / 1_000_000)).max(0)
+}
+
+/// 0x2e14d6d..0x2e14dda compares whole milliseconds but copies all 12 bytes
+/// of the winning time. A tie advances the parent, retaining its fraction.
+pub(super) fn block_time(clock: PackedDateTime, parent: PackedDateTime) -> PackedDateTime {
+    let candidate = packed_add_subsecond(clock, 50_000_000);
+    if unix_millis(candidate) > unix_millis(parent) {
+        candidate
+    } else {
+        packed_add_subsecond(parent, 1_000_000)
+    }
+}
 
 fn eligible(
     state: &HotStuffVoteState,
@@ -108,6 +130,33 @@ impl ProposalOrderKey {
 #[cfg(test)]
 mod tests {
     use super::ProposalOrderKey as Key;
+
+    #[test]
+    fn block_time_compares_clamped_milliseconds_and_keeps_the_fraction() {
+        use super::{PACKED_UNIX_EPOCH, block_time};
+        use crate::round_progression::PACKED_DATE_TIME_MAX as max;
+
+        let day = PACKED_UNIX_EPOCH.0;
+        let at = |nanos| (day, 0, nanos);
+        // The candidate is 50.999999 ms. Crossing 50 ms changes the branch
+        // even though the parent is still earlier in packed order.
+        assert_eq!(block_time(at(999_999), at(49_999_999)), at(50_999_999));
+        assert_eq!(block_time(at(999_999), at(50_000_000)), at(51_000_000));
+        assert_eq!(block_time(at(0), at(50_000_000)), at(51_000_000));
+        assert_eq!(
+            block_time(at(0), (day, 86_399, 999_000_001)),
+            (day + 16, 0, 1)
+        );
+        assert_eq!(block_time(at(0), max), max);
+        assert_eq!(block_time(max, at(0)), max);
+
+        // Both pre-epoch values clamp to zero even on different days.
+        let old = (0xf6_36c9, 0, 123);
+        assert_eq!(block_time((0xf6_36d9, 0, 0), old), (old.0, 0, 1_000_123));
+        // A leap second extends the parent's Unix count into the next minute.
+        let leap = (day, 59, 1_050_000_123);
+        assert_eq!(block_time((day, 60, 0), leap), (day, 59, 1_051_000_123));
+    }
 
     #[test]
     fn one_nanosecond_past_deadline_removes_oversized_head() {

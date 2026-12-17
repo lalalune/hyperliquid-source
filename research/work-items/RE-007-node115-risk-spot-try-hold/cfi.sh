@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 out=work/risk-try-hold-cfi
 cargo +1.95.0 rustc --manifest-path src/node115-risk-spot-try-hold/Cargo.toml --offline --locked --release --bin spot_try_hold --target-dir "$out" -q -- --emit=obj

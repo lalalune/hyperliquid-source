@@ -167,3 +167,11 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
+2026-12-17 rerun after adding derive(Clone, Copy) to position_summary::Position (#3916); only the recorded source digest changed.
+$ python3 verify.py --write && python3 verify.py
+RE-007-node115-margin-comparison a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical builds
+0x37c1b60 481 bytes, 453 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 2', 'body of fold 3', 'body of fold 4']
+0x37c0890 481 bytes, 452 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 1', 'body of fold 3', 'body of fold 4']
+0x37c0bf0 481 bytes, 452 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 1', 'body of fold 2', 'body of fold 4']
+0x37c0de0 481 bytes, 452 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 1', 'body of fold 2', 'body of fold 3']
+0x38b5600 unmatched: 876 source bytes for 873

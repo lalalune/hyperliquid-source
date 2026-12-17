@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 out=work/risk-question-rmp-cfi
 cargo +1.95.0 rustc --manifest-path src/node115-risk-question-rmp/Cargo.toml --offline --locked --release --bin risk_question_rmp --target-dir "$out" -q -- -C save-temps

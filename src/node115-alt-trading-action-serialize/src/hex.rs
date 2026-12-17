@@ -52,7 +52,15 @@ pub fn serialize_uint<S: Serializer>(
     }
 }
 
-pub fn serialize_bytes<S: Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
-    let mut text = vec![0; 2 + 2 * bytes.len()];
-    serialize_raw(&mut text, bytes, serializer)
+/// const-hex's encoder. The target's release of it compiles to a larger body that is never
+/// inlined, so it is kept out of line here.
+#[inline(never)]
+fn encode<T: AsRef<[u8]>>(bytes: T) -> String {
+    const_hex::encode_prefixed(bytes)
+}
+
+/// Writes a byte string through an allocated text, as const-hex does.
+#[inline]
+pub fn serialize_text<S: Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(&encode(bytes))
 }

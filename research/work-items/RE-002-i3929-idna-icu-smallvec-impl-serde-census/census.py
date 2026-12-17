@@ -196,10 +196,48 @@ def superseded_placements(registry):
     return result
 
 
+NV_PACKET = "research/work-items/RE-012-node115-gossip-nv-serialization"
+
+
+def nv_uint_placement(registry):
+    """Recognize only the archived RE-012 comparison of our registered serialize_uint."""
+    path = f"{NV_PACKET}/records.json"
+    pins = registry["evidence_sha256"]
+    # Pin the reviewed export (record 5), including its bindings and lack of an ID.
+    if pins.get(path) != "82e49dc1b41042f179a5ba50e092844cb99af74b28427b2b12f5b8e6c93571b0":
+        return set()
+    rebuilt = f"{NV_PACKET}/rebuilt.hex"
+    census_path = f"{PACKET_REL}/census.json"
+    bodies = f"{PACKET_REL}/bodies.bin"
+    for rel in (path, rebuilt, census_path, bodies):
+        file = ROOT / rel
+        if not file.is_file() or sha(file.read_bytes()) != pins.get(rel):
+            return set()
+    nv = json.loads((ROOT / path).read_bytes())["records"][5]
+    census = json.loads((ROOT / census_path).read_bytes())
+    if census["target_sha256"] != TARGET_SHA256 or census["bodies_sha256"] != pins[bodies]:
+        return set()
+    offset = nv["source_offset"]
+    source = bytes.fromhex((ROOT / rebuilt).read_text())[offset:offset + nv["end"] - nv["start"]]
+    if sha(source) != nv["source_body_sha256"]:
+        return set()
+    delta = build_delta(census["records"], pins[bodies], pins[census_path])
+    for r, expected in zip(census["records"], delta["windows"]):
+        if r["start"] != 0x4E1C600 or r["id"] != WINDOW_PREFIX + "4e1c600":
+            continue
+        owners = [w for w in registry["windows"] if w.get("target") == "node115"
+                  and w["start"] < r["end"] and r["start"] < w["end"]]
+        if len(owners) != 1 or {k: v for k, v in owners[0].items() if k != "prior_candidate"} != expected:
+            return set()
+        if all(nv[k] == r[k] for k in ("start", "end", "target_body_sha256", "source_body_sha256", "relocations")):
+            return {(ROOT / path, None, r["start"], r["end"], r["source_body_sha256"])}
+    return set()
+
+
 def load_occupied_intervals(registry=None):
     intervals = []
     bw = load_registry(ROOT) if registry is None else registry
-    placements = own_placements(ROOT, bw, WINDOW_PREFIX) | superseded_placements(bw)
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX) | superseded_placements(bw) | nv_uint_placement(bw)
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue

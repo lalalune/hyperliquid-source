@@ -1,0 +1,15 @@
+test_live_static_elf_matches_committed_ground_truth (test_audit_i8595_relro_vtable_unwind_115.TestAuditI8595RelroVtableUnwind115.test_live_static_elf_matches_committed_ground_truth) ... FAIL
+
+======================================================================
+FAIL: test_live_static_elf_matches_committed_ground_truth (test_audit_i8595_relro_vtable_unwind_115.TestAuditI8595RelroVtableUnwind115.test_live_static_elf_matches_committed_ground_truth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_audit_i8595_relro_vtable_unwind_115.py", line 49, in test_live_static_elf_matches_committed_ground_truth
+    self.assertEqual(xref['per_cie_coverage']['0x730230']['unmatched_fdes'], 0)
+AssertionError: 4677 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.440s
+
+FAILED (failures=1)
+exit=1

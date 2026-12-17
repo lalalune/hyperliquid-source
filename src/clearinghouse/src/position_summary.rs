@@ -7,6 +7,8 @@ use std::collections::{btree_map, vec_deque};
 use std::num::{NonZeroU32, NonZeroU8};
 use std::ops::Bound::{self, Excluded, Included, Unbounded};
 
+/// Copied whole (64 bytes, four xmm moves) by the available-margin caller at 0x3beb88e.
+#[derive(Clone, Copy)]
 #[repr(C)]
 pub struct Position {
     pub mode: u32,

@@ -1,5 +1,5 @@
 //! Fixed-size values and byte strings written as hexadecimal.
-use crate::hex::{serialize_bytes, serialize_raw, serialize_uint};
+use crate::hex::{serialize_raw, serialize_text, serialize_uint};
 use serde::{Serialize, Serializer};
 
 macro_rules! fixed {
@@ -32,8 +32,9 @@ impl Serialize for U256 {
     }
 }
 
-/// Byte string written as hexadecimal. The target stores a four-word shared buffer with the
-/// pointer and length in words 1 and 2; `shared` only stands in for its fourth word.
+/// Byte string with alloy's layout of four words, pointer and length in words 1 and 2; `shared`
+/// only stands in for its fourth word. Like alloy's `Bytes`, it is hexadecimal text in a readable
+/// format and raw bytes in MessagePack.
 pub struct EvmBytes {
     pub bytes: Vec<u8>,
     pub shared: usize,
@@ -41,6 +42,10 @@ pub struct EvmBytes {
 
 impl Serialize for EvmBytes {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serialize_bytes(&self.bytes, serializer)
+        if serializer.is_human_readable() {
+            serialize_text(&self.bytes, serializer)
+        } else {
+            serializer.serialize_bytes(&self.bytes)
+        }
     }
 }

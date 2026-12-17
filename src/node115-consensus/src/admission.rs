@@ -6,8 +6,10 @@
 //! - `0x57e8bd0` (slot `0x64e64b8`): signer membership + digest + recovery check
 //! - `0x2786870`: signed block wrapper
 //! - `0x2786a20`: timeout message wrapper
+//! - `0x27865d0`: signed vote wrapper ([`vote`])
 
 pub mod owned;
+pub mod vote;
 
 use crate::block_rules::{
     BlockJustification, BlockProposerProvider, BlockRuleError, ConsensusBlock, verify_block_rules,

@@ -62,3 +62,11 @@ python3 research/work-items/RE-007-node115-risk-book-counter/register.py
 ```
 `callers.py` needs `work/index/node-115-fde.tsv` from `make fde-index`.
 Nothing here runs the captured node.
+
+## Review note (2026-12-17): attribution is placement-only
+
+The only source anchor in this body is the panic Location 0x6476678, which decode_location.py decodes to
+l1/src/spot_meta.rs:590:25 (see offline.log). The spot-meta token accessor is the same anchor RE-004 uses for
+assets attribution. The 0x3c0xxxx neighbourhood also holds assets, exchange and dex-registry windows. The risk
+attribution therefore rests on placement alone and is not established by caller or Location evidence. It should be
+reassigned if a caller- or Location-based owner is established.

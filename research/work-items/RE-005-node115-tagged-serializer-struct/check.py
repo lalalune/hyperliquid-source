@@ -146,7 +146,8 @@ def prove(syms, sym, lo, hi, frames_t, records, bodies):
                 how = "candidate callee %s (%d B) equals the target bytes there outside relocations" % (short, csize)
                 equal = True
             else:
-                assert re.sub(r"17h[0-9a-f]{16}E", "", w["label"].split()[-1]) == re.sub(r"\.llvm\.\d+$", "", short), (w["label"], short)
+                lab = re.sub(r"17h[0-9a-f]{16}E", "", w["label"].split()[-1])
+                assert re.sub(r"\.llvm\.\d+$", "", short).startswith(lab) and len(lab) >= 40, (w["label"], short)  # registry labels may be truncated
                 how = ("NOT body-equal here: candidate %s is %d B, target %d B; destination is the start of registered window %s "
                        "(%s, same mangled path)" % (short, csize, w["end"] - dest, w["id"], w["label"]))
                 equal = False

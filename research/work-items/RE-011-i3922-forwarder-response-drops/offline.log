@@ -1,6 +1,6 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
-$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=000000000174(d300|f040|e090|fe20|f360|d520|e620|e5d0|e670|def0|eff0|de10|d2a0|d8d0)"
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=000000000174(d300|f040|e090|fe20|f360|d520|e620|e5d0|e670|def0|eff0|de10|d2a0|d8d0|f7f0)"
 003d7c74 0000000000000020 0004154c FDE cie=0039672c pc=000000000174d2a0..000000000174d2fe
 003d7c98 0000000000000050 00041570 FDE cie=0039672c pc=000000000174d300..000000000174d3c9
 003d7d68 0000000000000038 00041640 FDE cie=0039672c pc=000000000174d520..000000000174d57a
@@ -14,6 +14,7 @@ $ readelf -wf artifacts/node/115/hl-node | grep -E "pc=000000000174(d300|f040|e0
 003d8524 000000000000002c 00041dfc FDE cie=0039672c pc=000000000174eff0..000000000174f032
 003d8554 000000000000002c 00041e2c FDE cie=0039672c pc=000000000174f040..000000000174f0c0
 003d8688 000000000000003c 00041f60 FDE cie=0039672c pc=000000000174f360..000000000174f41b
+003d8774 000000000000003c 0004204c FDE cie=0039672c pc=000000000174f7f0..000000000174f8d9
 003d8890 0000000000000050 00042168 FDE cie=0039672c pc=000000000174fe20..000000000174ff07
 $ objdump -d --no-show-raw-insn -M intel --start-address=0x174b57a --stop-address=0x174b586 artifacts/node/115/hl-node | grep 174b581
  174b581:	call   174d300 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45fb130>
@@ -27,12 +28,22 @@ $ objdump -d --no-show-raw-insn -M intel --start-address=0x174a790 --stop-addres
 $ objdump -d --no-show-raw-insn -M intel --start-address=0x174d988 --stop-address=0x174d98d artifacts/node/115/hl-node | grep 174d988 | cut -c1-60
 000000000174d988 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45faaa8
  174d988:	call   174e570 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1749e70 --stop-address=0x174b710 artifacts/node/115/hl-node | grep -E "call +174f7f0" | cut -c1-60
+ 1749e7b:	call   174f7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 174b706:	call   174f7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x174dbb8 --stop-address=0x174dbbd artifacts/node/115/hl-node | grep 174dbb8 | cut -c1-60
+000000000174dbb8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45fa878
+ 174dbb8:	call   174f7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x174f9be --stop-address=0x174f9c3 artifacts/node/115/hl-node | grep 174f9be | cut -c1-60
+000000000174f9be <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45f8a72
+ 174f9be:	call   174f7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
 $ grep -ho "node115-[a-z0-9-]*-174e570" research/byte-windows/*.json
 node115-tokio-delay-drops-174e570
-$ grep -hoE "node115-[a-z0-9-]*-174d(2a0|8d0)\"" research/byte-windows/*.json || echo "0x174d2a0, 0x174d8d0: no registered window"
+$ grep -hoE "node115-[a-z0-9-]*-174(d2a0|d8d0|f7f0|f8e0|dba0)\"" research/byte-windows/*.json || echo "none registered"
 node115-fp-i3922-forwarder-drop-174d2a0"
+node115-fp-i3922-forwarder-drop-174d8d0"
 $ python3 research/work-items/RE-011-i3922-forwarder-response-drops/verify.py --rebuild
-PASS (REBUILD): 14 window bodies rebuilt byte-identical to bodies.bin with identical relocations
+PASS (REBUILD): 15 window bodies rebuilt byte-identical to bodies.bin with identical relocations
 window 0x174d300..0x174d3c9  201 B raw_equal  179 relocs 6 callers 1  drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>>
 window 0x174f040..0x174f0c0  128 B raw_equal   89 relocs 10 callers 4  drop_in_place::<http::Response<hyper::Body>>
 window 0x174e090..0x174e346  694 B raw_equal  608 relocs 23 callers 2  drop_in_place::<hyper::Body>
@@ -47,13 +58,14 @@ window 0x174eff0..0x174f032   66 B raw_equal   46 relocs 5 callers 1  drop_in_pl
 window 0x174de10..0x174dec4  180 B raw_equal  142 relocs 11 callers 3  drop_in_place::<http::request::Parts>
 window 0x174d2a0..0x174d2fe   94 B raw_equal   86 relocs 2 callers 2  drop_in_place of the hyper::body::to_bytes::<&mut hyper::Body> future (rebuilt as md3::drop_fut)
 window 0x174d8d0..0x174d9b2  226 B raw_equal  196 relocs 9 callers 4  drop_in_place::<tokio::time::Timeout<to_bytes::<&mut hyper::Body> future>> (rebuilt as md4::drop_t)
+window 0x174f7f0..0x174f8d9  233 B raw_equal  193 relocs 10 callers 4  drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (rebuilt as md5::drop_v)
 caller chain: 2/2 direct call/jmp anchors from the forwarder cluster
-PASS (SELF-TEST): 14/14 windows relocation-qualified, 2673 B, raw_equal 2272, relocation bytes 428; per-window flipped-byte and unmasked negative controls rejected
+PASS (SELF-TEST): 15/15 windows relocation-qualified, 2906 B, raw_equal 2465, relocation bytes 468; per-window flipped-byte and unmasked negative controls rejected
 $ python3 research/work-items/RE-011-i3922-forwarder-response-drops/variants.py
-variant final               0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok
-variant futures_0_3_34      0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok
-variant hyper_0_14_32       0x174d300:230B!=201B 0x174f040:128B=ok 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok
-variant bytes_1_12_2        0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:315B!=318B 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B!=94B 0x174d8d0:226B!=226B
-variant default_cgus        0x174d300:165B!=201B 0x174f040:128B=ok 0x174e090:651B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:139B!=318B 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok
-variant no_headermap_users  0x174d300:201B=ok 0x174f040:396B!=128B 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok
-variant no_extra_users      0x174d300:556B!=201B 0x174f040:missing 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok
+variant final               0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok 0x174f7f0:233B=ok
+variant futures_0_3_34      0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok 0x174f7f0:233B=ok
+variant hyper_0_14_32       0x174d300:230B!=201B 0x174f040:128B=ok 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok 0x174f7f0:233B=ok
+variant bytes_1_12_2        0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:315B!=318B 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B!=94B 0x174d8d0:226B!=226B 0x174f7f0:233B=ok
+variant default_cgus        0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:466B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:1586B!=90B 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B!=94B 0x174d8d0:226B!=226B 0x174f7f0:200B!=233B
+variant no_headermap_users  0x174d300:201B=ok 0x174f040:396B!=128B 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok 0x174f7f0:233B=ok
+variant no_extra_users      0x174d300:556B!=201B 0x174f040:missing 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok 0x174d2a0:94B=ok 0x174d8d0:226B=ok 0x174f7f0:233B=ok

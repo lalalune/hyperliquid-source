@@ -46,3 +46,19 @@ empty before registration.
 
 python3 -B research/work-items/RE-008-node115-string-pair-clone/verify.py
 (needs cargo/rustc 1.95.0 and a C compiler; no crates are downloaded)
+
+## Replaying the two observed harness layouts
+
+The original packet fails at `ValueError: records.json` on the second Linux host.
+With the same rustc, the live body hash is `b677f1ca…` and the section-relative addend
+at +86 is 39180 instead of 39164. The call displacement there stays +758. The five GOT
+displacements at +40, +63, +118, +149 and +171 and the PLT displacement at +179 are
+each 16 smaller. The cause of the link layout change is unknown.
+
+`host-layout.log` preserves the live bytes, the seven decoded destinations and selected
+`readelf -Ws` and `readelf -rW` rows. The verifier checks the local symbols and slots,
+then runs the original target comparison on the live bytes. Only for packet reproduction
+does it reverse the measured shift. It requires the original body SHA-256, identical
+raw comparison including difference offsets, and byte-identical records. The two-layout
+test flips one bit at each of 183 positions in each body and rejects inconsistent and
+unknown addends. This changes no #115 mask, window, attribution or helper identity.

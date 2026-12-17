@@ -1,0 +1,29 @@
+RE-008 #3926 Linux x86-64 node #115
+b1aade80443ac929e235ca9e65eeb0d67d608b9b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+5ac8e14996b29916fb90a1236be5d3e600d311bb7b950a013ecc3b51669ff0b8  src/node115-consensus/src/round_progression.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+CARGO_TARGET_DIR=work/round3926/target cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --lib highest_qc_history_selects_round_leader
+
+running 1 test
+test round_progression::tests::highest_qc_history_selects_round_leader ... FAILED
+
+failures:
+
+---- round_progression::tests::highest_qc_history_selects_round_leader stdout ----
+
+thread 'round_progression::tests::highest_qc_history_selects_round_leader' (230951) panicked at src/round_progression.rs:864:17:
+assertion `left == right` failed: 1999/1
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    round_progression::tests::highest_qc_history_selects_round_leader
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.00s
+
+exit 101

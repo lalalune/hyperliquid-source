@@ -24,6 +24,16 @@ class DependencyCopies(unittest.TestCase):
         self.assertTrue(all(not r["accepted"] for r in result["excluded"]))
         self.assertEqual(sum(not r["relocations"] for r in result["records"]), 89)
 
+    def test_regenerated_inputs_read_from_history(self):
+        # b2809dc3d rewrote these admission records; group 0x26ce820 reads record 6.
+        path = "research/work-items/RE-009-node115-archive-admission/records.json"
+        old = "fd536b43f44feec517757e25909108446cc920176376f9183183194ef0fbd560"
+        self.assertNotEqual(m["digest"]((ROOT / path).read_bytes()), old)
+        record = m["archive"](path, old, "json")["records"][6]
+        self.assertEqual((record["start"], record["source_offset"]), (0x26ce820, 3702))
+        with self.assertRaisesRegex(ValueError, "archive-admission"):
+            m["archive"](path, "0" * 64, "json")
+
     def test_disjoint_reads_and_bounds(self):
         frames, capture = self.image[2:]
         allowed = {w["start"] for w, _ in self.selection["groups"]}

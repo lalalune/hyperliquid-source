@@ -43,7 +43,7 @@ force the observed tagged layouts. It shows that these payload types are consist
 * T tag 22 is `Option<bytes::Bytes>` from bytes 1.11.1 (1.12.2 passes the data word by value).
 * The global allocator must live in a different codegen unit from the drop glue. With it in the same CGU
   the cleanup dealloc is not inlined into the landing pads (an earlier version of this packet stopped at
-  802 B for that reason).
+  802 B for that reason). That earlier negative result (802 B / 225 instructions against 842 B / 235, 164/198 normalized instructions equal, per-tag observations) is kept in [earlier-negative-result.md](earlier-negative-result.md) with its raw log [offline-earlier.log](offline-earlier.log). [tests/test_action_wire_error_drop_glue_115.py](../../../tests/test_action_wire_error_drop_glue_115.py) checks bodies.bin against the ELF outside the records.json relocations without a compiler.
 
 ## Unknowns
 

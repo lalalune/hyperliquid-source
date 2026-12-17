@@ -1,0 +1,20 @@
+running 3 tests
+test stages_the_selected_prefix_and_current_in_the_same_private_directory ... ok
+test a_short_descriptor_stops_before_current ... FAILED
+test checkpoint_replaces_current_with_the_captured_descriptor ... ok
+
+failures:
+
+---- a_short_descriptor_stops_before_current stdout ----
+
+thread 'a_short_descriptor_stops_before_current' (61728) panicked at tests/checkpoint_current.rs:93:5:
+assertion failed: !private.join("CURRENT").exists()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_short_descriptor_stops_before_current
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test checkpoint_current`

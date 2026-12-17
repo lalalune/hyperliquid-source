@@ -135,3 +135,126 @@ $ python3 tools/byte_window_overlaps.py
 (end of overlap scan)
 $ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
 12 passed in 10.57s
+
+== abci strict rule (h) rerun (#3923), registry at a4fc5782e1 + this change, 2026-12-17T10:19:07Z ==
+(before the rerun, on the records at origin/main 9da375f48a, the per-record check printed:)
+summary {"component": "abci", "differ": 93, "differ_bytes": 21231, "differ_raw_equal_bytes": 19622, "records": 101, "same": 8, "same_bytes": 1636}
+(per-record listing with differing sites: rule-h-abci-before.json)
+Python 3.12.3
+$ make fde-index; python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --reregister
+{
+ "twins": 424,
+ "bytes": 67196,
+ "raw_equal_bytes": 58277,
+ "raw_equal_windows": 0,
+ "canonical_windows": 85,
+ "relocation_fields": 2320,
+ "relocation_fields_same_destination_as_canonical": 1527,
+ "rejected_candidate_trials": {
+  "dropped on reregister: overlap or changed canonical window": 0,
+  "non-relocation byte difference": 1001,
+  "strict component: relocation destination differs from canonical": 141,
+  "text destination is not an FDE start": 4
+ }
+}
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rule_h_abci.py
+node115-fde-comptwin-1897f80 same 309 B canonical node115-fp-i3923-abci-w7-2930f20 
+node115-fde-comptwin-1da84c0 same 309 B canonical node115-fp-i3923-abci-w7-2930f20 
+node115-fde-comptwin-22a0c00 same 77 B canonical node115-fp-abci-root-enum-vec-literal-5aad470 
+node115-fde-comptwin-22a0cf0 same 77 B canonical node115-fp-abci-root-enum-vec-literal-5aad470 
+node115-fde-comptwin-26b34f0 same 209 B canonical node115-fp-abci-reduction-node-drop-2c9f3b0 
+node115-fde-comptwin-277bad0 same 261 B canonical node115-fp-abci-batch-output-vector-drop-2305400 
+node115-fde-comptwin-2cf0790 same 85 B canonical node115-fp-abci-root-enum-vec-literal-59dcd10 
+node115-fde-comptwin-2def990 same 309 B canonical node115-fp-i3923-abci-w7-2930f20 
+summary {"component": "abci", "differ": 0, "differ_bytes": 0, "differ_raw_equal_bytes": 0, "records": 8, "same": 8, "same_bytes": 1636}
+every recorded abci twin resolves every masked site to the canonical destination
+$ python3 tools/byte_window_overlaps.py
+$ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
+FAILED tests/test_foundation_fde_twins_115.py::FoundationFdeTwins::test_recompare_and_negative_controls
+1 failed, 11 passed in 6.49s
+
+$ git rev-parse HEAD   (rule (h) for every component canonical, #3929)
+cd16302cdf63174572a91ae9cffc4186a7d26ccb
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rule_h_twins.py component --snapshot <windows-component.json as committed in 3abee3db4a> --allow-differ --out research/work-items/RE-001-node115-foundation-fde-twins/rule-h-component-before.json   (summary line)
+summary {"differ": 318, "differ_by_canonical_component": {"assets": [12, 1768], "bridge": [12, 1829], "consensus": [79, 8131], "constants": [2, 50], "dex-registry": [12, 6917], "evm-rpc": [125, 19195], "exchange": [14, 2234], "info-api": [5, 523], "node-runtime": [3, 294], "orderbook": [2, 936], "risk": [9, 4637], "serialization": [3, 174], "storage": [29, 2198], "transport": [10, 2990], "vaults": [1, 301]}, "differ_bytes": 52177, "differ_sites": 793, "mode": "component", "records": 424, "same": 106, "same_bytes": 15019, "sites": 2320}
+$ make fde-index; python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --reregister   (STRICT(w) = component mode, all components)
+{
+ "twins": 106,
+ "bytes": 15019,
+ "raw_equal_bytes": 13380,
+ "raw_equal_windows": 0,
+ "canonical_windows": 29,
+ "relocation_fields": 420,
+ "relocation_fields_same_destination_as_canonical": 420,
+ "rejected_candidate_trials": {
+  "dropped on reregister: overlap or changed canonical window": 0,
+  "non-relocation byte difference": 1001,
+  "strict component: relocation destination differs from canonical": 459,
+  "text destination is not an FDE start": 4
+ }
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rule_h_twins.py component
+summary {"differ": 0, "differ_by_canonical_component": {}, "differ_bytes": 0, "differ_sites": 0, "mode": "component", "records": 106, "same": 106, "same_bytes": 15019, "sites": 420}
+every recorded component twin resolves every masked site to the canonical destination
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rule_h_twins.py dependency --allow-differ   (summary line; not retired in this commit)
+summary {"differ": 97, "differ_by_canonical_component": {"abci": [8, 1477], "action-wire": [40, 4918], "dex-registry": [6, 1530], "node-runtime": [8, 2640], "storage": [25, 5117], "transport": [10, 1435]}, "differ_bytes": 17117, "differ_sites": 232, "mode": "dependency", "records": 134, "same": 37, "same_bytes": 3477, "sites": 595}
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rule_h_twins.py foundation --allow-differ   (summary line; not retired in this commit)
+summary {"differ": 1084, "differ_by_canonical_component": {"?": [18, 4844], "foundation": [1066, 268811]}, "differ_bytes": 273655, "differ_sites": 2570, "mode": "foundation", "records": 1323, "same": 239, "same_bytes": 29616, "sites": 6904}
+$ python3 tools/byte_window_overlaps.py
+$ python3 -B -m pytest -q tests/test_fde_twins_rule_h_115.py tests/test_evm_rpc_i3922_relocations_wave1_115.py tests/test_node_runtime_i3927_first_party_logic_wave11_115.py tests/test_constants_scope_census_115.py
+12 passed in 20.24s
+
+$ (promotion-preserving rerun) restore research/byte-windows/fde-twins-component.json from origin/main, write research/work-items/RE-001-node115-foundation-fde-twins/windows-component-promoted-hold.json = the 3abee3db4a records of shard ids with prior_candidate that the strict filter drops
+hold records 62 6775
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --reregister
+{
+ "twins": 106,
+ "bytes": 15019,
+ "raw_equal_bytes": 13380,
+shard windows 168 bytes 21794 with prior_candidate 88
+$ python3 tools/byte_window_overlaps.py
+$ python3 -B -m pytest -q tests/test_fde_twins_rule_h_115.py tests/test_foundation_fde_twins_115.py tests/test_evm_rpc_i3922_relocations_wave1_115.py tests/test_node_runtime_i3927_first_party_logic_wave11_115.py tests/test_constants_scope_census_115.py
+1 failed, 24 passed in 29.39s
+(the failure above was the stale RE-011-i3922-evm-rpc-relocations-wave1-115 MANIFEST after its README note; rebound with its write_manifest())
+$ same pytest command after rebinding
+25 passed
+$ make verify; make catalogue-check
+make: *** [Makefile:14: verify] Error 1
+Catalogue and progress tables match pinned inputs.
+
+$ git rev-parse HEAD   (strict component SEARCH; LEFT_TO_OWNER excludes 0x2a9eec0 0x2c8be50 0x2ddf590; PREV_CANON keeps canonicals of existing records)
+f1787a3a0e87573a337cf2f61a401c3f49cd7230
+$ make fde-index; python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --reregister   (sanity: same 106 records; shard differs from origin only in source_kind of 9 twins whose canonical 618b37ec02 re-tagged)
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register
+{
+ "twins": 111,
+ "bytes": 16588,
+ "raw_equal_bytes": 14791,
+ "raw_equal_windows": 0,
+ "canonical_windows": 32,
+ "relocation_fields": 462,
+ "relocation_fields_same_destination_as_canonical": 462,
+ "rejected_candidate_trials": {
+  "non-relocation byte difference": 4943,
+  "strict component: relocation destination differs from canonical": 5067,
+  "text destination is not an FDE start": 5
+ }
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rule_h_twins.py component
+summary {"differ": 0, "differ_by_canonical_component": {}, "differ_bytes": 0, "differ_sites": 0, "mode": "component", "records": 111, "same": 111, "same_bytes": 16588, "sites": 462}
+every recorded component twin resolves every masked site to the canonical destination
+$ python3 compare with the pre-search records (106) and shard (168 windows, 88 promotions); pointer check resolves every relocations/prior_candidate pointer in both versions
+records 111 lost 0 changed 0 added 5 1569
+shard 173 promotions 88
+  0x189a010 309 node115-fp-i3923-abci-w7-29315e0 8 sites
+  0x1da97b0 309 node115-fp-i3923-abci-w7-29315e0 8 sites
+  0x2c03090 552 node115-fp-i3908-b15-assets-54f2dd0 16 sites
+  0x2df1730 309 node115-fp-i3923-abci-w7-29315e0 8 sites
+  0x38ede80 90 node115-staking-i3928-w2-drop-l1map-into-iter-time 2 sites
+pointers 168 mismatch 0
+$ python3 tools/byte_window_overlaps.py
+$ python3 -B -m pytest -q tests/test_fde_twins_rule_h_115.py tests/test_foundation_fde_twins_115.py tests/test_evm_rpc_i3922_relocations_wave1_115.py tests/test_node_runtime_i3927_first_party_logic_wave11_115.py tests/test_evm_rpc_i3922_forwarder_response_drops_115.py
+25 passed
+$ make verify; make catalogue-check
+make: *** [Makefile:14: verify] Error 1
+Catalogue and progress tables match pinned inputs.
