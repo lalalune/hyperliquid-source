@@ -78,10 +78,34 @@ fn data_value(value: &Content<'_>) -> Result<Data, SelectionError> {
         Content::Array(items) => {
             Data::Array(items.iter().map(data_value).collect::<Result<_, _>>()?)
         }
-        // The projection in encode_selected requires storage iteration
-        // order. Wire order is insufficient evidence for that order.
-        Content::Object(_) => return Err(SelectionError::BeforeDataObject),
+        Content::Object(entries) => return data_object(entries),
     })
+}
+
+fn data_object(entries: &Entries<'_>) -> Result<Data, SelectionError> {
+    // Only the first key goes through 0x16fe4e0. Later keys use the
+    // ordinary string converter even when the spelling is identical.
+    if let Some((key, _)) = entries.first()
+        && key.as_ref() == b"$serde_json::private::RawValue"
+    {
+        return Err(SelectionError::BeforeDataObject);
+    }
+
+    // 0x172dbca replaces the payload at +24 without moving the row.
+    // The serializer walks the dense rows, never the lookup index.
+    let mut positions = std::collections::BTreeMap::new();
+    let mut rows: Vec<(String, Data)> = Vec::new();
+    for (key, child) in entries {
+        let name = std::str::from_utf8(key).map_err(|_| SelectionError::OutsideUtf8)?;
+        let value = data_value(child)?;
+        let index = *positions.entry(name).or_insert(rows.len());
+        if index == rows.len() {
+            rows.push((name.to_owned(), value));
+        } else {
+            rows[index].1 = value;
+        }
+    }
+    Ok(Data::ObjectEntries(rows))
 }
 
 fn optional_data(value: &Content<'_>) -> Result<Option<Data>, SelectionError> {
@@ -264,8 +288,20 @@ mod tests {
                 data: Some(br#"[null,[-0.0,"\n"]]"#.to_vec())
             })
         );
+    }
+
+    #[test]
+    fn object_order_survives_replacement_and_nested_arrays() {
+        let wire = br#"{"error":[1,"",[{},{"z":1,"a":null,"\u007a":{"b":2,"b":3},"$serde_json::private::RawValue":"[]"}]]}"#;
+        let Finished::Response(Response::Error { data, .. }) = forwarded(wire) else {
+            panic!("expected selected error");
+        };
         assert_eq!(
-            forwarded(br#"{"error":[1,"",[{}]]}"#),
+            data.unwrap(),
+            br#"[{},{"z":{"b":3},"a":null,"$serde_json::private::RawValue":"[]"}]"#
+        );
+        assert_eq!(
+            forwarded(br#"{"error":[1,"",{"$serde_json::private::RawValue":"[]"}]}"#),
             Finished::DecodeError(SelectionError::BeforeDataObject)
         );
     }
