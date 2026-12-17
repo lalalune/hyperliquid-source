@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-012-i3911-wire-signature-bincode-encoders",
+  "issue": 3911,
+  "component": "transport",
+  "target_release": "node-115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc +1.95.0 (zero external dependencies, #![forbid(unsafe_code)])",
+  "summary": {
+    "matched_windows": 2,
+    "matched_bytes": 621,
+    "full_raw_equal_windows": 2,
+    "full_raw_equal_bytes": 621,
+    "placed_relocations": 11,
+    "surviving_relocations": 0,
+    "non_relocation_diffs": 0,
+    "unlinked_bin_sha256": "4b5f8876fd4fda3723c1d042527f39aa67e9bc3c573604203db80fbf0f9fe8b6",
+    "placed_bin_sha256": "e137f1a27b5234399c47cde9b45daa35d7922e488f568b50e763a35ce1a4c709"
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3911-wire-sig-tuple-encode-2cd80f0",
+      "label": "<(U256, U256, &u8) as bincode::Encode>::encode",
+      "symbol": "_ZN58_$LT$$LP$A$C$B$C$C$RP$$u20$as$u20$wire_sig_lib..Encode$GT$6encode17h37ac408048c08d89E",
+      "start": 47022320,
+      "end": 47022690,
+      "start_hex": "0x2cd80f0",
+      "end_hex": "0x2cd8262",
+      "bytes": 370,
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "e58fe31d1410a0b7e9cc4414d41aa3a887f8c8fa358486c37376d99ae0dc2e1c",
+      "source_offset": 0,
+      "source_body_sha256": "0b93dcf8bce7ca4aef8f2c588a0ef016449dd0c9abae8eb367f98009596b9103",
+      "target_body_sha256": "0b93dcf8bce7ca4aef8f2c588a0ef016449dd0c9abae8eb367f98009596b9103",
+      "relocations": null,
+      "placed_relocations": [
+        {
+          "offset": 37,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "17ddc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 69,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "f7dcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 101,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "d7dcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 133,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "b7dcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "97dcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 193,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "7bdcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 221,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "5fdcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 249,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "43dcc5ff",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 360,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h6c33af11ec21beb0E.llvm.1321736861027257409",
+          "oracle": "heldout:node115-coll-w12-231e050",
+          "destination_va": 36823120,
+          "destination_hex": "0x231e050",
+          "encoded_hex": "f45d64ff",
+          "prior_field_hex": "00000000"
+        }
+      ],
+      "unlinked_non_relocation_bytes": 334,
+      "unlinked_equal_non_relocation_bytes": 334,
+      "raw_equal_bytes": 370,
+      "raw_equal": true,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3911-wire-sig-vec-encode-232d9e0",
+      "label": "<Vec<WireSignature> as bincode::Encode>::encode",
+      "symbol": "_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$wire_sig_lib..Encode$GT$6encode17h552c6daaf12b484dE",
+      "start": 36887008,
+      "end": 36887259,
+      "start_hex": "0x232d9e0",
+      "end_hex": "0x232dadb",
+      "bytes": 251,
+      "unlinked_offset": 370,
+      "unlinked_body_sha256": "b7206777dcd16fc9eeb3f4591da25d15b040184d3f6d94c0fcd34040eaf205e1",
+      "source_offset": 370,
+      "source_body_sha256": "4bc42683433fee2ab74fb9034f327ad1860233aa37b058404a483571ebc807c6",
+      "target_body_sha256": "4bc42683433fee2ab74fb9034f327ad1860233aa37b058404a483571ebc807c6",
+      "relocations": null,
+      "placed_relocations": [
+        {
+          "offset": 42,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN12wire_sig_lib17varint_encode_u6417hc4185a3b39928222E",
+          "oracle": "heldout:node115-w2-thinlto-2935e30",
+          "destination_va": 43212336,
+          "destination_hex": "0x2935e30",
+          "encoded_hex": "22846000",
+          "prior_field_hex": "00000000"
+        },
+        {
+          "offset": 164,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN58_$LT$$LP$A$C$B$C$C$RP$$u20$as$u20$wire_sig_lib..Encode$GT$6encode17h37ac408048c08d89E",
+          "oracle": "sibling:node115-fp-i3911-wire-sig-tuple-encode-2cd80f0",
+          "destination_va": 47022320,
+          "destination_hex": "0x2cd80f0",
+          "encoded_hex": "68a69a00",
+          "prior_field_hex": "00000000"
+        }
+      ],
+      "unlinked_non_relocation_bytes": 243,
+      "unlinked_equal_non_relocation_bytes": 243,
+      "raw_equal_bytes": 251,
+      "raw_equal": true,
+      "relocation_qualified": true
+    }
+  ]
+}
