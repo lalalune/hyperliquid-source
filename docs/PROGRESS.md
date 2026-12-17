@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 293,772 | 460 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,319 | 375 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,170 | 97 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 71,618 | 302 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 74,961 | 306 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 36,864 | 35 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,313 | 59 |
 
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,566,007/83,719,936 bytes (41.28767%). Raw-equal positions: 33,904,853/83,719,936 (40.49794%). Whole ELF reproduced: no.
+Compared .text: 34,569,350/83,719,936 bytes (41.29166%). Raw-equal positions: 33,907,912/83,719,936 (40.50160%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,580 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,584 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87679,5 +87679,9 @@ Of 135,313 node #115 unwind-index entries, 87,580 start at the address of a comp
 | [info-api NodeInfoRequest::BoleReserveState struct-variant visitor serde_core::de::Visitor::visit_newtype_struct (ContentDeserializer default, 0x2722f70)](../research/work-items/RE-012-i3929-node-info-request-visitor-defaults/census.json) | `0x2722f70..0x2722fd6` | first-party clean-room rebuild | 80/102 (78.43%) |
 | [spot balance apply-delta: IndexMap<Address, Balances>::entry(user).or_default(), token entry or_default; debit: total = total.checked_sub(amount).unwrap() (types.rs:159:50) and hold -= amount (Wei SubAssign alert, impl_wei.rs:6:1); credit: note holder 0x3c003c0, total += amount (Wei AddAssign alert, qtys/mod.rs:835:1); entry-notional update via 0x434f660 (RE-004 reconstruction)](../research/work-items/RE-004-node115-spot-balance-apply-delta/README.md) | `0x3bfa910..0x3bfac09` | first-party clean-room rebuild | 694/761 (91.20%) |
 | [vaults follower_equity (RE-007 i3925-b4 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-4/windows.json) | `0x44ab020..0x44ab49b` | first-party clean-room rebuild | 1,092/1,147 (95.20%) |
+| [Name-checked request wrapper (paged)](../research/work-items/RE-015-node115-info-api-identity-batch-4/records.json) | `0x2968470..0x2968801` | first-party clean-room rebuild | 839/913 (91.89%) |
+| [Name-checked request wrapper (first)](../research/work-items/RE-015-node115-info-api-identity-batch-4/records.json) | `0x2968810..0x2968b3a` | first-party clean-room rebuild | 740/810 (91.36%) |
+| [Name-checked request wrapper (second)](../research/work-items/RE-015-node115-info-api-identity-batch-4/records.json) | `0x2968b40..0x2968e6a` | first-party clean-room rebuild | 740/810 (91.36%) |
+| [Name-checked request wrapper (third)](../research/work-items/RE-015-node115-info-api-identity-batch-4/records.json) | `0x2968e70..0x296919a` | first-party clean-room rebuild | 740/810 (91.36%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
