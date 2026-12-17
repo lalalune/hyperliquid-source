@@ -1,0 +1,98 @@
+$ RUSTC_BOOTSTRAP=1 cargo +1.95.0 rustc --release --locked --bin evm_identity_batch_3 -- -Zprint-mono-items=yes -Ccodegen-units=5 | grep (decoder, tuple valid_token, failure helper)
+MONO_ITEM fn <(alloy_sol_types::sol_data::Uint<32>,) as alloy_sol_types::SolType>::valid_token @@ cgu.3[Internal]
+MONO_ITEM fn alloy_sol_types::Error::type_check_fail_token::<(alloy_sol_types::sol_data::Uint<32>,)> @@ cgu.4[External]
+MONO_ITEM fn asset_input::decode_asset @@ cgu.3[External]
+$ RUSTC_BOOTSTRAP=1 cargo +1.95.0 rustc --release --locked --bin evm_identity_batch_3 -- -Zprint-mono-items=yes  | grep (decoder, tuple valid_token, failure helper)
+MONO_ITEM fn <(alloy_sol_types::sol_data::Uint<32>,) as alloy_sol_types::SolType>::valid_token @@ cgu.1[Internal]
+MONO_ITEM fn alloy_sol_types::Error::type_check_fail_token::<(alloy_sol_types::sol_data::Uint<32>,)> @@ cgu.1[Internal]
+MONO_ITEM fn asset_input::decode_asset @@ cgu.1[External]
+$ python3 -B verify.py --rebuild
+rebuild: identical to builds.json
+{
+ "call_sites": [
+  "0x38e0171",
+  "0x38e2410",
+  "0x38e365f",
+  "0x38e50e3",
+  "0x38e6db7",
+  "0x38e7765",
+  "0x38e821b",
+  "0x38e8eb5",
+  "0x38e9450"
+ ],
+ "cgu5": {
+  "control": {
+   "bindings": [
+    "0x38f9750",
+    "0x38f9750",
+    "0x454f90",
+    "0x3897b10"
+   ],
+   "matches": true,
+   "size": 348
+  },
+  "tuple": {
+   "bindings": [
+    "0x38f9750",
+    "0x38f9750",
+    "0x454f90",
+    "0x3897b10"
+   ],
+   "matches": false,
+   "matches_without_sret_move_at": [
+    [
+     252,
+     [
+      234,
+      239,
+      286,
+      347
+     ]
+    ]
+   ],
+   "size": 351
+  }
+ },
+ "default": {
+  "control": {
+   "bindings": [
+    "0x38f9750",
+    "0x38f9750",
+    "0x454f90",
+    "0x3897b10"
+   ],
+   "matches": true,
+   "size": 348
+  },
+  "tuple": {
+   "matches": false,
+   "size": 392
+  }
+ },
+ "helper_type_name": "(uint32)",
+ "target": {
+  "size": 348,
+  "start": "0x3896ec0"
+ }
+}
+exit=0
+
+== Scratch probes (work/u32 = batch-3 harness copy plus probe functions; not rebuilt by verify.py) ==
+Compared with work/cmp.py: built size, then line count of diff between normalized target and build listings.
+$ cargo build --release (decoder at crate root, tuple abi_decode_params_validate, default CGUs)
+built 221 target 348   (diff 60)  tuple valid_token outlined: lives in cgu.1[External], decoder in cgu.0
+$ same, tuple abi_decode_sequence_validate as the only (uint32) tuple user
+built 221 target 348   (diff 60)
+$ main crate codegen-units = 1 (profile override)
+u32_p (tuple params) built 218 (diff 84); u32_c (non-tuple) built 389 (diff 87)
+decode_asset (sequence, single caller) built 389 (diff 87); u32_c built 389 (diff 87)
+$ separate path crate abi32 (one CGU)
+decode_params32 (tuple params) built 392 (diff 89); decode_nt32 (non-tuple) built 392 (diff 89)
+decode_uint32 (abi::decode::<(WordToken,)> + Uint valid_token + fail::<(Uint<32>,)>) built 321 (diff 131)
+$ non-tuple <Uint<32>>::abi_decode_validate at crate root, default CGUs
+u32_c built 348 target 348 (diff 0)
+$ explicit codegen-units sweep, placements (D decoder, S tuple valid_token, E failure helper)
+decoder alone in its module: k=3,4 D=S=E; k=5 D=S, E separate; k=6 S=E; k=7..12 all separate
+decoder + Arguments impls in the module: k=3 D=S=E; k=4,6 S=E; k=5,7..10 all separate
+decoder + impls + decode<A> in the module: k=def D=S=E; k=4,6 S=E; k=5,13..16 all separate
+all read code in the module: k=def,3,6 S=E (not D); k=4,5,7,8,16 all separate
