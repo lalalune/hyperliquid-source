@@ -17,7 +17,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 681,744 | 1,445 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 58,069 | 291 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 59,481 | 293 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 121,038 | 552 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 61,154 | 277 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,557,997/83,719,936 bytes (38.88918%). Raw-equal positions: 31,930,551/83,719,936 (38.13972%). Whole ELF reproduced: no.
+Compared .text: 32,559,409/83,719,936 bytes (38.89087%). Raw-equal positions: 31,931,887/83,719,936 (38.14132%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,740 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4334,6 +4334,8 @@ Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a comp
 | [Exchange vote against a group with cleared words at 0x2420c90 (Rust ThinLTO layout probe)](../research/work-items/RE-010-node115-exchange-cleared-group/bindings.json) | `0x2420c90..0x2420e59` | first-party clean-room rebuild | 392/457 (85.78%) |
 | [Exchange digest publication every 10,000 heights at 0x5a6db30 (Rust ThinLTO layout probe)](../research/work-items/RE-010-node115-exchange-snapshot-gate/bindings.json) | `0x5a6db30..0x5a6dd2f` | first-party clean-room rebuild | 481/511 (94.13%) |
 | [Exchange begin-block hook callee: Vec from BTreeMap<[u8;20],NaiveDateTime> IntoIter (0x235b5b0)](../research/work-items/RE-010-i3919-exchange-btree-collect-235b5b0/bindings.json) | `0x235b5b0..0x235b851` | first-party clean-room rebuild | 622/673 (92.42%) |
+| [Exchange outcome and fallback settlement at 0x55d4150 (Rust ThinLTO layout probe)](../research/work-items/RE-010-node115-exchange-settle-outcome/bindings.json) | `0x55d4150..0x55d4412` | first-party clean-room rebuild | 668/706 (94.62%) |
+| [Exchange outcome and fallback settlement at 0x55d4420 (Rust ThinLTO layout probe)](../research/work-items/RE-010-node115-exchange-settle-outcome/bindings.json) | `0x55d4420..0x55d46e2` | first-party clean-room rebuild | 668/706 (94.62%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
