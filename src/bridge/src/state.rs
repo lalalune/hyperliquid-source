@@ -299,30 +299,39 @@ pub enum WithdrawalFinishStop {
     Finished(FlatWithdrawalStop),
 }
 
-/// Flat representation at owner +0x1a0. Only initialized fields of each
+/// Finished index at owner +0x1a0. Only initialized fields of each
 /// 48-byte slot are represented. The value is opaque, even on replacement.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FinishedWithdrawals {
-    slots: Vec<Option<(crate::BridgeRequestKey, [u8; 12])>>,
+    // Retain the complete row as the value so entries() can borrow a pair
+    // in either representation. The extra key is not part of the native ABI.
+    tree: Option<std::collections::BTreeMap<crate::BridgeRequestKey, FinishedRow>>,
+    slots: Vec<Option<FinishedRow>>,
     head: usize,
     len: usize,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum FlatWithdrawalStop {
-    ConvertToTree,
-}
+type FinishedRow = (crate::BridgeRequestKey, [u8; 12]);
+
+/// No model stop remains on a normal insert into valid owned storage.
+pub type FlatWithdrawalStop = std::convert::Infallible;
 
 impl FinishedWithdrawals {
     /// Start with an empty flat descriptor of the given capacity.
     pub fn with_capacity(capacity: usize) -> Self {
         Self {
+            tree: None,
             slots: vec![None; capacity],
             head: 0,
             len: 0,
         }
     }
 
+    pub fn is_tree(&self) -> bool {
+        self.tree.is_some()
+    }
+
+    /// Flat capacity and head are both zero after promotion.
     pub fn capacity(&self) -> usize {
         self.slots.len()
     }
@@ -353,16 +362,18 @@ impl FinishedWithdrawals {
     }
 
     pub fn entries(&self) -> impl Iterator<Item = &(crate::BridgeRequestKey, [u8; 12])> {
-        (0..self.len).map(|i| self.slots[self.physical(i)].as_ref().unwrap())
+        (0..self.len)
+            .map(|i| self.slots[self.physical(i)].as_ref().unwrap())
+            .chain(self.tree.iter().flat_map(|tree| tree.values()))
     }
 
     fn physical(&self, index: usize) -> usize {
         (self.head + index) % self.slots.len()
     }
 
-    /// 0x3ce0ac0 flat branch. A hit exchanges all twelve bytes. Insertion
+    /// 0x3ce0ac0. A hit exchanges all twelve bytes. Insertion
     /// writes just the low four zero bytes of the native previous-value
-    /// result. Stops precede any representation change or output write.
+    /// result. Only a miss can promote a flat ring.
     pub fn put(
         &mut self,
         key: &crate::BridgeRequestKey,
@@ -384,8 +395,28 @@ impl FinishedWithdrawals {
                 }
             }
         }
+        // 0x3ce0c7a takes the ring before collecting it. Rotate away
+        // the wrap before consuming exactly the initialized prefix.
         if self.len >= 64 {
-            return Err(FlatWithdrawalStop::ConvertToTree);
+            let mut rows = std::mem::take(&mut self.slots);
+            rows.rotate_left(std::mem::take(&mut self.head));
+            let live = rows.into_iter().take(std::mem::take(&mut self.len));
+            self.tree = Some(
+                live.map(|slot| {
+                    let row = slot.unwrap();
+                    (row.0.clone(), row)
+                })
+                .collect(),
+            );
+        }
+        // Tree length never decreases in this insert-only projection,
+        // so the <32 demotion branch cannot be reached.
+        if let Some(tree) = &mut self.tree {
+            match tree.insert(key.clone(), (key.clone(), value)) {
+                Some((_, old)) => *previous = old,
+                None => previous[..4].fill(0),
+            }
+            return Ok(());
         }
         if self.len == self.slots.len() {
             self.grow_full();

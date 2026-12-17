@@ -27,6 +27,7 @@ fn ordered_effects_of_one_decision() {
         "first_stop",
         "second_stop",
         "grow",
+        "promote",
         "replace",
         "insert",
         "miss80",
@@ -100,6 +101,15 @@ fn ordered_effects_of_one_decision() {
         let mut requests = rows(At80, a, matches!(case, "miss80" | "both_miss"));
         let mut votes = rows(AtB8, b, matches!(case, "missb8" | "both_miss"));
         let mut finished = FinishedWithdrawals::with_capacity(usize::from(case != "grow"));
+        if case == "promote" {
+            for i in 0..64 {
+                let row = BridgeRequestKey {
+                    word: i,
+                    address: [0xb0; 20],
+                };
+                finished.put(&row, [i as u8 + 1; 12], &mut [0; 12]).unwrap();
+            }
+        }
         if case == "replace" {
             finished.put(&key, [0xee; 12], &mut [0; 12]).unwrap();
         }
@@ -135,7 +145,12 @@ fn ordered_effects_of_one_decision() {
             finished.entries().count(),
         );
         println!(
-            "follow {case} {result:?} {counts:?} {trace:?} {:?}",
+            "{} {case} {result:?} {counts:?} {trace:?} {:?}",
+            if case == "promote" {
+                "conversion"
+            } else {
+                "follow"
+            },
             &output[..35]
         );
         let expected = match case {
@@ -144,6 +159,7 @@ fn ordered_effects_of_one_decision() {
             _ => Ok(()),
         };
         assert_eq!(result, expected);
+        assert_eq!(finished.is_tree(), case == "promote");
         if case == "grow" {
             assert_eq!((finished.capacity(), finished.head()), (4, 3));
         }
@@ -162,6 +178,7 @@ fn ordered_effects_of_one_decision() {
                 "absent" => (2, 2, 0),
                 "first_stop" => (1, 2, 0),
                 "second_stop" => (1, 1, 0),
+                "promote" => (1, 1, 65),
                 _ => (1, 1, 1),
             }
         );
