@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**366 active Rust implementation areas · 366 top-level Cargo manifests · 9241 #115 research work items.**
+**366 active Rust implementation areas · 366 top-level Cargo manifests · 9242 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 57,411,923/83,719,936 | 68.57617% |
-| Target .text bytes raw-equal | 55,241,734/83,719,936 | 65.98397% |
-| Target .text bytes relocation-qualified | 57,240,937/83,719,936 | 68.37193% |
-| Whole-ELF bytes compared | 57,411,923/105,896,032 | 54.21537% |
-| Whole-ELF bytes raw-equal | 55,241,734/105,896,032 | 52.16601% |
+| Target .text bytes compared | 57,426,566/83,719,936 | 68.59366% |
+| Target .text bytes raw-equal | 55,254,190/83,719,936 | 65.99884% |
+| Target .text bytes relocation-qualified | 57,255,580/83,719,936 | 68.38942% |
+| Whole-ELF bytes compared | 57,426,566/105,896,032 | 54.22920% |
+| Whole-ELF bytes raw-equal | 55,254,190/105,896,032 | 52.17777% |
 | First-party .text bytes compared | 14,348,084/83,719,936 | 17.13819% |
-| Indexed unwind starts with a comparison window at the same address | 115,285/135,313 | 85.19876% |
+| Indexed unwind starts with a comparison window at the same address | 115,330/135,313 | 85.23202% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/366 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,125/9,241 | 98.74% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,126/9,242 | 98.74% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,244,656/6,388,006 (97.76%) | 9,637/17,156 (56.17%) | 16,979/17,156 (98.97%) |
 | node115 | rust-std | 492,167/511,408 (96.24%) | 605/1,472 (41.10%) | 1,463/1,472 (99.39%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 22,050,299/23,155,369 (95.23%) | 36,487/56,265 (64.85%) | 55,972/56,265 (99.48%) |
+| node115 | vendored-crates | 22,062,755/23,170,012 (95.22%) | 36,487/56,310 (64.80%) | 56,017/56,310 (99.48%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 57,411,923/83,719,936 bytes (68.57617%). Raw-equal positions: 55,241,734/83,719,936 (65.98397%). Whole ELF reproduced: no.
+Compared .text: 57,426,566/83,719,936 bytes (68.59366%). Raw-equal positions: 55,254,190/83,719,936 (65.99884%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 115,285 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 115,330 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81496,6 +81496,51 @@ Of 135,313 node #115 unwind-index entries, 115,285 start at the address of a com
 | [serde_json serialize_newtype_variant, slab::Entry variant v (0x2385020)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x2385020..0x23853b0` | published-crate rebuild | 843/912 (92.43%) |
 | [serde_json serialize_newtype_variant, slab::Entry variant v (0x41d5560)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x41d5560..0x41d58f0` | published-crate rebuild | 852/912 (93.42%) |
 | [serde_json serialize_newtype_variant, slab::Entry variant v (0x58621d0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x58621d0..0x5862560` | published-crate rebuild | 856/912 (93.86%) |
+| [Ethereum RPC JSON writer: const_hex::encode_inner (0x14500d0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x14500d0..0x1450253` | upstream crate build | 343/387 (88.63%) |
+| [Ethereum RPC JSON writer: const_hex::encode_inner (0x1454dc0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x1454dc0..0x1454f43` | upstream crate build | 342/387 (88.37%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x16c1740)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x16c1740..0x16c182f` | upstream crate build | 217/239 (90.79%) |
+| [Ethereum RPC JSON writer: alloy_eip7702::auth_list::_::<impl serde_core::ser::Serialize for alloy_eip7702::auth_list::SignedAuthorization>::serialize (0x22cfd70)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x22cfd70..0x22cff9d` | upstream crate build | 490/557 (87.97%) |
+| [Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end (0x2331790)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x2331790..0x2331914` | upstream crate build | 354/388 (91.24%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e2a0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250e2a0..0x250e3f6` | upstream crate build | 271/342 (79.24%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e400)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250e400..0x250e56e` | upstream crate build | 304/366 (83.06%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e570)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250e570..0x250e627` | upstream crate build | 148/183 (80.87%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e630)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250e630..0x250e783` | upstream crate build | 271/339 (79.94%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e790)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250e790..0x250e8e9` | upstream crate build | 273/345 (79.13%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e8f0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250e8f0..0x250ea55` | upstream crate build | 286/357 (80.11%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ea60)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250ea60..0x250ebd4` | upstream crate build | 312/372 (83.87%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ebe0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250ebe0..0x250ecc4` | upstream crate build | 184/228 (80.70%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ecd0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250ecd0..0x250ee44` | upstream crate build | 310/372 (83.33%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ee50)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250ee50..0x250efa5` | upstream crate build | 269/341 (78.89%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250efb0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250efb0..0x250f11d` | upstream crate build | 289/365 (79.18%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250f120)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x250f120..0x250f1d7` | upstream crate build | 146/183 (79.78%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25903d0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x25903d0..0x2590520` | upstream crate build | 264/336 (78.57%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x2594ab0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x2594ab0..0x2594b8c` | upstream crate build | 177/220 (80.45%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x2595980)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x2595980..0x2595afa` | upstream crate build | 299/378 (79.10%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x259a430)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x259a430..0x259a56c` | upstream crate build | 245/316 (77.53%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x259d7b0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x259d7b0..0x259d88c` | upstream crate build | 176/220 (80.00%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25a2fc0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x25a2fc0..0x25a30f5` | upstream crate build | 254/309 (82.20%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25a8c20)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x25a8c20..0x25a8cf9` | upstream crate build | 174/217 (80.18%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25ad180)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x25ad180..0x25ad2df` | upstream crate build | 279/351 (79.49%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25b3530)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x25b3530..0x25b367f` | upstream crate build | 266/335 (79.40%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25b8b70)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x25b8b70..0x25b8c55` | upstream crate build | 186/229 (81.22%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x262d460)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x262d460..0x262d5bf` | upstream crate build | 277/351 (78.92%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry (0x262d5c0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x262d5c0..0x262d688` | upstream crate build | 164/200 (82.00%) |
+| [Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x262d690)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x262d690..0x262d7e0` | upstream crate build | 263/336 (78.27%) |
+| [Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry (0x262d8a0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x262d8a0..0x262d954` | upstream crate build | 144/180 (80.00%) |
+| [Ethereum RPC JSON writer: alloy_serde::quantity::opt::serialize (0x2967920)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x2967920..0x29679f5` | upstream crate build | 163/213 (76.53%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298af40)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x298af40..0x298b04d` | upstream crate build | 242/269 (89.96%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298b050)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x298b050..0x298b14f` | upstream crate build | 232/255 (90.98%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298b480)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x298b480..0x298b759` | upstream crate build | 706/729 (96.84%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298bcd0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x298bcd0..0x298be4b` | upstream crate build | 357/379 (94.20%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298c310)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x298c310..0x298c3fd` | upstream crate build | 210/237 (88.61%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298c550)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x298c550..0x298c63f` | upstream crate build | 216/239 (90.38%) |
+| [Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end (0x2a1a0b0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x2a1a0b0..0x2a1a0fd` | upstream crate build | 53/77 (68.83%) |
+| [Ethereum RPC JSON writer: const_hex::encode_inner (0x2a315b0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x2a315b0..0x2a31733` | upstream crate build | 340/387 (87.86%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x3d3f240)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x3d3f240..0x3d3f32f` | upstream crate build | 217/239 (90.79%) |
+| [Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x3d40850)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x3d40850..0x3d40b29` | upstream crate build | 707/729 (96.98%) |
+| [Ethereum RPC JSON writer: const_hex::encode_inner (0x4592490)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x4592490..0x4592613` | upstream crate build | 340/387 (87.86%) |
+| [Ethereum RPC JSON writer: const_hex::encode_inner (0x58603e0)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x58603e0..0x5860563` | upstream crate build | 348/387 (89.92%) |
+| [Ethereum RPC JSON writer: const_hex::encode_inner (0x5bdb900)](../research/work-items/RE-011-i3924-eth-rpc-json-writers/records.json) | `0x5bdb900..0x5bdba83` | upstream crate build | 348/387 (89.92%) |
 | [Rust dependency template from 0x5ad95f0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x22c5af0..0x22c5c5f` | Rust 1.95.0 dependency with peer relocations | 355/367 (96.73%) |
 | [Rust dependency template from 0x38822a0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239e6e0..0x239e86f` | Rust 1.95.0 dependency with peer relocations | 384/399 (96.24%) |
 | [Rust dependency template from 0x23a0500](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239f1d0..0x239f34c` | Rust 1.95.0 dependency with peer relocations | 372/380 (97.89%) |

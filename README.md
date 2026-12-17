@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 29 of 102 | **28%** |
 | Node code matched | 14.3 of 22.2 MB | **65%** |
-| All code matched, including libraries | 57.2 of 83.7 MB | 68% |
+| All code matched, including libraries | 57.3 of 83.7 MB | 68% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
