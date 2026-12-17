@@ -11,7 +11,16 @@ use crate::{
 };
 use clearinghouse::leverage_aggregate::{Row, User};
 use dex_registry::registry::Pdi;
-use node115_assets::{PerpAsset, Px, Side, Sz};
+use node115_assets::{OverflowSink, PerpAsset, Px, Side, Sz};
+use node115_orderbook::{CancelError, OrderRecord};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RestCancelError {
+    Book(CancelError),
+    /// The order was unlinked before a missing or invalid risk snapshot
+    /// prevented release. Retrying the book cancellation cannot repair it.
+    AfterUnlink(OrderError),
+}
 
 /// Pair returned in RAX and RDX by 0x447fe90.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -144,6 +153,35 @@ impl Exchange {
             lots: Sz(entry.requested_lots),
         };
         self.update_rest(delta, Some((entry, context, limits)), report)
+    }
+
+    /// Book and ledger effects of an ordinary perpetual cancellation.
+    /// Linked-order traversal, counters outside the book and event delivery
+    /// belong to the enclosing handler.
+    pub fn cancel_perp_rest(
+        &mut self,
+        asset: PerpAsset,
+        user: &crate::Address,
+        oid: u64,
+        sink: &mut impl OverflowSink,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<OrderRecord, RestCancelError> {
+        let removed = self
+            .perp_books
+            .cancel_order(&asset, user, oid, sink)
+            .map_err(RestCancelError::Book)?;
+        // 0x23cfae0 debits the live size (+0xe0) from book totals.
+        // 0x23cfea8 saves +0xe8 for R9 at 0x23d029c even after partial fills.
+        self.release_perp_rest(
+            asset,
+            removed.user,
+            removed.side,
+            removed.limit_px,
+            removed.orig_sz,
+            report,
+        )
+        .map_err(RestCancelError::AfterUnlink)?;
+        Ok(removed)
     }
 
     /// Release the specified resting quantity (0x4487db0). The caller
