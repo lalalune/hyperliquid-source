@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,816,645/4,858,280 (99.14%) | 7,690/10,644 (72.25%) | 10,644/10,644 (100.00%) |
 | node115 | rust-std | 440,253/452,865 (97.22%) | 553/1,021 (54.16%) | 1,021/1,021 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,846,431/11,087,105 (97.83%) | 34,652/42,467 (81.60%) | 42,467/42,467 (100.00%) |
+| node115 | vendored-crates | 10,846,638/11,087,105 (97.83%) | 34,656/42,467 (81.61%) | 42,467/42,467 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -83,7 +83,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,433,948/83,719,936 bytes (36.35209%). Raw-equal positions: 29,946,591/83,719,936 (35.76996%). Whole ELF reproduced: no.
+Compared .text: 30,433,948/83,719,936 bytes (36.35209%). Raw-equal positions: 29,946,798/83,719,936 (35.77021%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 79,051 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -68543,10 +68543,10 @@ Of 135,313 node #115 unwind-index entries, 79,051 start at the address of a comp
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x2fc5f90)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x2fc5f90..0x2fc60d7` | first-party clean-room rebuild | 327/327 (100.00%) |
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x4817290)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x4817290..0x48173d7` | first-party clean-room rebuild | 327/327 (100.00%) |
 | [bridge <Bridge2 as serde::Serialize>::serialize JSON PrettyFormatter copy 2 (0x44d27a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44d27a0..0x44d2ace` | first-party clean-room rebuild | 701/814 (86.12%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tags 1..=3 (String, u64, u64) (0x44e6980)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6980..0x44e6ae5` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 313/357 (87.68%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6c40..0x44e6de4` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 360/420 (85.71%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e82d0..0x44e84a8` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 413/472 (87.50%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e96a0..0x44e9835` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 361/405 (89.14%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tags 1..=3 (String, u64, u64) (0x44e6980)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e6980..0x44e6ae5` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 357/357 (100.00%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e6c40..0x44e6de4` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 420/420 (100.00%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e82d0..0x44e84a8` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 472/472 (100.00%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e96a0..0x44e9835` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 405/405 (100.00%) |
 | [ABCI state restore height verify (0x3c12800)](../research/work-items/RE-009-i3923-state-restore-height-verify/compiled.json) | `0x3c12800..0x3c12af5` | first-party clean-room rebuild | 630/757 (83.22%) |
 | [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-002-node115-hashbrown-rwlock-entry-link/linked-comparison.json) | `0x4771f70..0x47721e9` | Rust read-site counter lookup | 633/633 (100.00%) |
 | [core::hash::BuildHasher::hash_one<ReadSite> with rustc-hash 2.1.0 (0x477e2b0)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x477e2b0..0x477e5b2` | licensed Rust sysroot + rustc-hash 2.1.0 rebuild | 770/770 (100.00%) |
