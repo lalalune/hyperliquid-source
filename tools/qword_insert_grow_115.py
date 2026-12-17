@@ -34,6 +34,7 @@ maximum-size arm; those are model guards, not native outcomes.
 
 MAX_ELEMENTS = 0x0FFFFFFFFFFFFFFF
 QWORD_MASK = 0xFFFFFFFFFFFFFFFF
+DWORD_MASK = 0xFFFFFFFF
 
 
 class QwordInsertGrowError(ValueError):
@@ -133,10 +134,9 @@ def append_group_element(groups, capacities, index, value, refcounts):
     # key is the masked value pointer, not its wide spelling.
     capacity = _exact_qword(capacities[index], "capacity")
     value = _exact_qword(value, "value")
-    # The +0xb0 refcount is a qword counter: read it (and refuse a
-    # malformed entry) before mutating the group, so a bad counter
-    # cannot half-apply the append on either arm, and the
-    # increment wraps at qword width like the native add.
+    # Refuse a malformed +0xb0 counter before mutating the group (a
+    # model guard). The native increment is a 32-bit add on both arms
+    # (addl at 0x5f78098 and 0x5f780b2), so it wraps at dword width.
     refcount = (_exact_qword(refcounts[value], "refcount")
                 if value in refcounts else 0)
     # Stored elements are qwords on both arms: validate/mask
@@ -145,11 +145,11 @@ def append_group_element(groups, capacities, index, value, refcounts):
     elements[:] = [_exact_qword(el, "element") for el in elements]
     if len(elements) < capacity:
         elements.append(value)
-        refcounts[value] = (refcount + 1) & QWORD_MASK
+        refcounts[value] = (refcount + 1) & DWORD_MASK
         return "inplace", capacity
     new_elements, new_capacity, _ = insert_grow(
         elements, len(elements), value, old_begin_null=(len(elements) == 0 and capacity == 0))
     groups[index] = new_elements
     capacities[index] = new_capacity
-    refcounts[value] = (refcount + 1) & QWORD_MASK
+    refcounts[value] = (refcount + 1) & DWORD_MASK
     return "grow", new_capacity

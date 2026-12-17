@@ -150,6 +150,7 @@ def main():
     test_packet_census()
     test_group_append_caller()
     test_native_width_exactness()
+    test_group_refcount_is_a_dword()
     print("%d checks passed" % len(CHECKS))
 
 
@@ -187,8 +188,7 @@ def test_native_width_exactness():
         pass
     check("inplace bool element group unchanged", groups == [[True]])
     # A malformed refcount entry refuses before the append
-    # half-applies, on the inplace and the grow arm alike; a
-    # counter at the qword maximum wraps to 0.
+    # half-applies, on the inplace and the grow arm alike.
     for caps in ([5], [1]):
         groups = [[10]]
         capacities = list(caps)
@@ -199,9 +199,25 @@ def test_native_width_exactness():
             pass
         check("bad refcount group unchanged", groups == [[10]])
         check("bad refcount capacity unchanged", capacities == caps)
-    groups, refcounts = [[10]], {7: (1 << 64) - 1}
-    append_group_element(groups, [5], 0, 7, refcounts)
-    check("refcount increment wraps at qword width", refcounts == {7: 0})
+
+
+def test_group_refcount_is_a_dword():
+    # 83 /0 without REX.W on both arms: a 32-bit add to value+0xb0.
+    with open(os.path.join(os.path.dirname(__file__), "..", "research/work-items/RE-001-qword-insert-grow-115/excerpts/caller.txt")) as f:
+        lines = f.read().splitlines()
+    for site in ("5f78098", "5f780b2"):
+        line = next(l for l in lines if l.strip().startswith(site))
+        check("addl at " + site, "83 83 b0 00 00 00 01" in line
+              and "addl" in line and "48 83 83" not in line)
+    for capacity, arm in ((5, "inplace"), (1, "grow")):
+        refs = {7: 0xFFFFFFFF}
+        got, _ = append_group_element([[10]], [capacity], 0, 7, refs)
+        check("dword wrap arm", got == arm)
+        check("dword refcount wraps to 0", refs == {7: 0})
+        refs = {7: 0x7FFFFFFF}
+        append_group_element([[10]], [capacity], 0, 7, refs)
+        check("dword sign boundary", refs == {7: 0x80000000})
+
 
 if __name__ == "__main__":
     main()
