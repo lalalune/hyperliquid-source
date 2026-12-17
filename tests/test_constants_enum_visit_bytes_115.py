@@ -41,10 +41,11 @@ class EnumVisitBytesTests(unittest.TestCase):
         self.assertFalse(verify.byte_progress.compare(bytes(ours[:f['size']]), node, f['relocations'])['relocation_qualified'])
 
     def test_registered_once(self):
-        shard = json.loads((ROOT / 'research/byte-windows/fp-constants.json').read_text())
-        owners = ['constants', 'evm', 'evm', 'node-runtime']
-        for f, owner in zip(self.rec['functions'], owners):
-            w, = [w for w in shard['windows'] if w['start'] == int(f['start'], 16)]
+        shards = {n: json.loads((ROOT / f'research/byte-windows/fp-{n}.json').read_text())['windows'] for n in ('risk', 'constants')}
+        owners = [('risk', 'risk'), ('constants', 'evm'), ('constants', 'evm'), ('constants', 'node-runtime')]
+        for f, (shard, owner) in zip(self.rec['functions'], owners):
+            w, = [w for s in shards.values() for w in s if w['start'] == int(f['start'], 16)]
+            self.assertIn(w, shards[shard])
             self.assertEqual((w['end'], w['component'], w['target_body_sha256']), (int(f['end'], 16), owner, f['node_sha256']))
             self.assertEqual(w['source']['body_sha256'], f['ours_sha256'])
 
