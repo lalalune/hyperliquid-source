@@ -31,15 +31,15 @@ const TAG_NOT_A_SUB_ACCOUNT: u16 = 0xeb;
 const TAG_TIME_OVERFLOW: u16 = 0xca;
 const TAG_TIME_NOT_LATER: u16 = 0x5d;
 const TAG_NOTHING_TO_SEND: u16 = 0x32;
-const TAG_SEND_TO_SELF: u16 = 0xed;
-const TAG_SYSTEM_ADDRESS: u16 = 0x15f;
+pub(crate) const TAG_SEND_TO_SELF: u16 = 0xed;
+pub(crate) const TAG_SYSTEM_ADDRESS: u16 = 0x15f;
 const TAG_LESS_THAN_FEE: u16 = 0x5e;
 const TAG_NOT_WITHDRAWABLE: u16 = 0x34;
 
 /// What `0x2bfad60` charges for the first USDC of an account, in 10^-6 USD.
 const ACTIVATION_FEE: u64 = 1_000_000;
 /// The system address of the native token.
-const NATIVE_SYSTEM: Address = [0x22; 20];
+pub(crate) const NATIVE_SYSTEM: Address = [0x22; 20];
 
 /// Move between the spot and the perpetual balance of one account. The outer
 /// error refuses the block, and the inner one is a #115 tag. The account must
@@ -63,7 +63,8 @@ pub(crate) fn class_transfer(
     accounts.vaults.price = Some(0.0);
     accounts.rewards.spot = std::mem::take(spot);
 
-    let result = admitted(&mut accounts, action, user, |gate, call, context| {
+    let selector = SelectorState::default();
+    let result = admitted(&mut accounts, action, user, &selector, BTreeMap::new(), |gate, call, context| {
         // The main DEX settles in token 0.
         let mut book = Ledgers { dexes: vec![Dex { index: 0, token: 0 }], ..Default::default() };
         gate.resume_account(call, context, &mut book, |_, _, _| Err::<(), _>(DispatchError::InvalidRows))
@@ -92,7 +93,7 @@ fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Context {
     }
 }
 
-fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u16>, String> {
+pub(crate) fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u16>, String> {
     match result {
         Ok(value) => Ok(Ok(value)),
         Err(DispatchError::Rejected(tag)) => Ok(Err(tag)),
@@ -101,27 +102,35 @@ fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u16>, String>
     }
 }
 
-/// Run the checks of the dispatcher, then `then` on what it hands over.
-fn admitted<'a, R>(
+/// Run the checks of the dispatcher, then `then` on what it hands over. Only
+/// `spotSend` looks at the decimals of the tokens.
+pub(crate) fn admitted<'a, R>(
     accounts: &mut AccountState,
     action: ActionView<'a>,
     user: Address,
+    selector: &SelectorState,
+    token_decimals: BTreeMap<usize, u8>,
     then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
     // Accounts have no class here, so each one passes the checks of it.
-    let context = HandlerContext { transfer_classes: [(user, 0)].into(), ..Default::default() };
+    let frozen = vec![None; token_decimals.len().max(1)];
+    let context = HandlerContext {
+        transfer_classes: [(user, 0)].into(),
+        token_decimals,
+        ..Default::default()
+    };
     let mut state = TradingState {
         users: [(user, None)].into(),
         dexes: vec![DexState::default()],
         // No token has a freeze set. `usdSend` looks at the first one.
-        spot: SpotState { frozen: vec![None], ..Default::default() },
+        spot: SpotState { frozen, ..Default::default() },
         ..Default::default()
     };
     let mut gate = Admission {
         overrides: Overrides::Tree(&BTreeMap::new()),
         aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
         restricted: &BTreeSet::new(),
-        selector: &SelectorState::default(),
+        selector,
         state: &mut state,
         accounts,
     };
@@ -157,7 +166,8 @@ pub(crate) fn send(
     bytes[0x58..0x60].copy_from_slice(&request.time.to_le_bytes());
     let strings = [(8, request.destination.as_bytes()), (0x20, request.amount.as_bytes())];
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
-    let plan = admitted(&mut AccountState::default(), action, user, |_, call, _| {
+    let (accounts, selector) = (&mut AccountState::default(), SelectorState::default());
+    let plan = admitted(accounts, action, user, &selector, BTreeMap::new(), |_, call, _| {
         let HandlerArgs::Transfer(Transfer::Usd { destination, amount, time }) = call.arguments else {
             return Err(DispatchError::InvalidRows);
         };
@@ -214,19 +224,24 @@ pub(crate) fn send(
 /// table. Two inputs of #115 are not stored here: the contract linked to the
 /// first token, whose sends are free, and the mark of accounts it has funded,
 /// which pay for their first send to anyone.
-fn activation_fee(
+pub(crate) fn activation_fee(
     house: &PerpDexClearinghouse,
     spot: &SpotClearinghouse,
     from: Address,
     to: Address,
 ) -> u64 {
     let known = house.funding.accounts.contains_key(&to) || spot.user_states.contains_key(&to);
-    let free = exempt(&to) || known || in_range(&to, 0x20, 99_999) || exempt(&from);
+    let free = exempt(&to) || known || is_token_system(&to) || exempt(&from);
     if free { 0 } else { ACTIVATION_FEE }
 }
 
+/// Family 0 of `0x4200d90`, with the system addresses of tokens.
+pub(crate) fn is_token_system(address: &Address) -> bool {
+    in_range(address, 0x20, 99_999)
+}
+
 /// Families 1, 2 and 3 of `0x4200d90`.
-fn exempt(address: &Address) -> bool {
+pub(crate) fn exempt(address: &Address) -> bool {
     [(0x30, 1_000_000), (0x31, 1_000_000), (0x32, 99_999)]
         .iter()
         .any(|&(prefix, end)| in_range(address, prefix, end))
@@ -236,7 +251,7 @@ fn in_range(address: &Address, prefix: u8, end: u64) -> bool {
     (prefixed(prefix, 0)..prefixed(prefix, end)).contains(address)
 }
 
-fn prefixed(prefix: u8, index: u64) -> Address {
+pub(crate) fn prefixed(prefix: u8, index: u64) -> Address {
     let mut address = [0; 20];
     address[0] = prefix;
     address[12..].copy_from_slice(&index.to_be_bytes());

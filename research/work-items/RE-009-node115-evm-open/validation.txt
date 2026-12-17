@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+evm-open with 4 codegen units
+9fd8718775c7e51cf7f38d822020390337ad809ec4fae405186f9d4de7d3cd4c  -
+database 80, owned result 88, outer Arc handle 8
+10 cache capacities checked without allocating large caches
+EvmState default only, failed second open released its clone, last handle closed and reopened
+absent owner before group guard, no files on rejected homes
+non-directory preserved, unexpected named family rejected and preserved
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+4 CGUs: unequal EVM open 1142 vs 1147, verified 5661-byte open_cf
+evm-open with 8 codegen units
+174a06df0f088a22194bd7094dbf2ba710efe9bdd6284e5f9efc0dd3c0630fa3  -
+database 80, owned result 88, outer Arc handle 8
+10 cache capacities checked without allocating large caches
+EvmState default only, failed second open released its clone, last handle closed and reopened
+absent owner before group guard, no files on rejected homes
+non-directory preserved, unexpected named family rejected and preserved
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x4524660 EvmState owned RocksDB open 1147 972 raw equal, 45 operands, all byte mutations rejected
+0x4534020 RocksDB error string destruction 21 17 raw equal, 1 operands, all byte mutations rejected
+8 CGUs: six supporting matches, open_cf differs at +581 and +4914

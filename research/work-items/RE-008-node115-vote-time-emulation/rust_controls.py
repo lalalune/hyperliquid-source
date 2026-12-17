@@ -33,7 +33,7 @@ CONTROLS = [
      "        if cur_round <= round_state.last_voted_round || cur_round <= self.committed_round {",
      "        if cur_round < round_state.last_voted_round || cur_round <= self.committed_round {"),
     ("R5 a block at 1970-01-01 00:00:00 passes", VOTING,
-     "                if child.timestamp_nanos == 0 {",
+     "                if child.time <= PACKED_UNIX_EPOCH {",
      "                if false {"),
     ("R6 a drift of exactly 3.5 s is rejected", VOTING,
      "        if drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS {",

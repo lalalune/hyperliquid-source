@@ -567,6 +567,31 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
     assert_eq!(queue.priority_ring.len(), 3);
     assert_eq!(book_total, Sz(50));
     assert_eq!(queue.level.total_sz, Sz(50));
+    // Every insert record, both ring append arms. Steps 3-5 take the `[order+0xd8] == 1`
+    // arm: RDX = `[rsp+0x18]` = `[book+0x110]` (`0x5911a29`) at call `0x5911a3f`, and the
+    // insert-before slot is the range hit or `level.cursor` (`0x591197d..0x5911a03`). The
+    // shared insert stores the oid of that slot at record `+0x10` (`0x58df400`, `0x58df49e`).
+    let inserted = |oid: u64, sz: u64, insert_before_oid: Option<u64>| {
+        LevelDiffEvent::OrderInserted {
+            oid,
+            user: user(1),
+            side: Side::Bid,
+            px: Px(1_000),
+            sz: Sz(sz),
+            insert_before_oid,
+            asset,
+        }
+    };
+    assert_eq!(
+        diffs,
+        vec![
+            inserted(100, 10, None),
+            inserted(101, 20, None),
+            inserted(102, 5, Some(100)),
+            inserted(103, 7, Some(102)),
+            inserted(104, 8, Some(102)),
+        ]
+    );
 
     // 6. Modify size (`0x25da200`): no-op on identical size; updates totals & emits diff on change.
     assert!(!queue

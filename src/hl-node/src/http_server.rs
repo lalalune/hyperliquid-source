@@ -441,7 +441,7 @@ fn handle_info_request(
                     sz_decimals: spec.sz_decimals,
                     wei_decimals: spec.wei_decimals,
                     index: idx as u64,
-                    token_id: [0u8; 16],
+                    token_id: eng.spot_token_id(idx),
                     is_canonical: idx == 0,
                     evm_contract: None,
                     full_name: None,
@@ -691,7 +691,11 @@ fn evm_result(
             // The local engine currently has no imported EVM parent header on either lane.
             format!(r#""0x{:x}""#, evm_rpc::gas_price::MIN_GAS_PRICE_WEI)
         }
-        "eth_usingBigBlocks" => eng.using_big_blocks().to_string(),
+        "eth_usingBigBlocks" => {
+            let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
+            let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?;
+            eng.user_has_big_blocks(&user).to_string()
+        }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBlockByNumber" => {
             let height = match rpc_params::nth_string(params, 0)? {

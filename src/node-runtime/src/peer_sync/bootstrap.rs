@@ -105,6 +105,13 @@ impl NvStream {
 }
 
 impl NvReplay<'_> {
+    pub(super) fn request(&self) -> Option<(u64, u64, Duration)> {
+        match self.phase {
+            Phase::Query { first, last } => Some((first, last, Duration::from_secs(300))),
+            _ => None,
+        }
+    }
+
     /// Issue at most one request and return control after every successful
     /// bootstrap row (0x5a83ca1). The next step resumes at the saved cursor.
     /// A saturated last round can request MAX..=MAX again, even on empty
@@ -118,8 +125,8 @@ impl NvReplay<'_> {
     ) -> Result<ControlFlow<ReplayOutcome, Self>, NvStreamError<E>> {
         use ControlFlow::{Break, Continue};
         use NvStreamError::Node;
-        if let Phase::Query { first, last } = self.phase {
-            let rows = match query(first, last, Duration::from_secs(300)).map_err(Node)? {
+        if let Some((first, last, timeout)) = self.request() {
+            let rows = match query(first, last, timeout).map_err(Node)? {
                 BootstrapReply::Blocks(rows) => rows,
                 BootstrapReply::Rejected => {
                     return Err(Node(NodeError::QueryClientBlockRange { first, last }));

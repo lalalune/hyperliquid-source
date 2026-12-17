@@ -69,7 +69,10 @@ Cleanup: three landing pads route to a shared cleanup that clears
 the global lock byte and conditionally calls the guard-release
 callee 0x5f0b5e0 on the shard-lock slot and/or the global-lock
 slot (by contract), then resumes unwinding. The LSDA call-site
-table is not decoded in this packet.
+table at 0x414bf8 routes both refill AllocateAligned calls
+(0x5f11a55, 0x5f11b63) to 0x5f11c24, which releases both locks. The
+post-direct call at 0x5f11b70 has no call-site entry, so an
+exception leaving that callee terminates instead of unwinding.
 """
 
 MASK64 = (1 << 64) - 1
@@ -138,6 +141,10 @@ def fallback_decision(lock_slot_null, global_flag_set):
     if global_flag_set:
         return 0x23
     return None
+
+
+class Terminate(BaseException):
+    """An exception reached a call without a call-site entry."""
 
 
 class Shard:
@@ -216,10 +223,20 @@ class ShardAllocator:
 
         Bump when the entry holds enough; otherwise the refill:
         direct when the snapshot covers the size and the gate pair
-        is equal, else grow-and-bump from a fresh block.
+        is equal, else grow-and-bump from a fresh block. The
+        cleanup at 0x5f11ba0 releases the shard lock when either
+        arena allocation raises (the refill arm already clears the
+        global lock). A raising post-direct callee terminates.
         """
         if not shard.locked:
             raise ValueError("shard lock must be held on entry")
+        try:
+            return self._allocate_shard_locked(shard, size, logger)
+        except Exception:
+            shard.locked = False
+            raise
+
+    def _allocate_shard_locked(self, shard, size, logger):
         size = _exact(size, "size")
         bumped = shard.bump(size)
         if bumped is not None:
@@ -241,7 +258,10 @@ class ShardAllocator:
                 self.snap_remaining = snap_remaining
                 self.gate_a = gate_a
                 self.gate_b = gate_b
-                self.post_direct(self)
+                try:
+                    self.post_direct(self)
+                except Exception as error:
+                    raise Terminate("0x5f11b70") from error
                 self.calls.append(("post_direct",))
                 self.global_locked = False
                 shard.locked = False

@@ -1,0 +1,92 @@
+== node #115 0x4485840 351 (VA, .text)
+4485840:	push   r15
+4485842:	push   r14
+4485844:	push   rbx
+4485845:	sub    rsp,0x10
+4485849:	mov    rcx,rsi
+448584c:	movabs rdx,0x346dc5d63886594b
+4485856:	mov    rax,rsi
+4485859:	mul    rdx
+448585c:	mov    rbx,rdi
+448585f:	shr    rdx,0xb
+4485863:	imul   rax,rdx,0x2710
+448586a:	mov    rdi,rsi
+448586d:	sub    rdi,rax
+4485870:	mov    rsi,QWORD PTR [rbx+0x158]
+4485877:	cmp    rdi,rsi
+448587a:	jae    4485992
+4485880:	mov    rax,QWORD PTR [rbx+0x150]
+4485887:	lea    rdx,[rdi+rdi*2]
+448588b:	shl    rdx,0x5
+448588f:	mov    r14,QWORD PTR [rax+rdx*1+0x20]
+4485894:	mov    QWORD PTR [rsp+0x8],rcx
+4485899:	mov    r15,QWORD PTR [rbx+0xf0]
+44858a0:	mov    rax,r15
+44858a3:	neg    rax
+44858a6:	jno    4485923
+44858a8:	mov    rax,QWORD PTR [rbx+0xf8]
+44858af:	test   rax,rax
+44858b2:	je     4485968
+44858b8:	mov    rdx,QWORD PTR [rbx+0x100]
+44858bf:	movzx  r8d,WORD PTR [rax+0xba]
+44858c7:	mov    r9d,r8d
+44858ca:	shl    r9d,0x3
+44858ce:	mov    rdi,0xffffffffffffffa8
+44858d5:	mov    rsi,0xffffffffffffffff
+44858dc:	nop    DWORD PTR [rax+0x0]
+44858e0:	lea    r10,[r9+rdi*1]
+44858e4:	cmp    r10,0xffffffffffffffa8
+44858e8:	je     4485910
+44858ea:	cmp    rcx,QWORD PTR [rax+rsi*8+0x10]
+44858ef:	seta   r10b
+44858f3:	sbb    r10b,0x0
+44858f7:	add    rdi,0xfffffffffffffff8
+44858fb:	inc    rsi
+44858fe:	cmp    r10b,0x1
+4485902:	je     44858e0
+4485904:	movzx  r8d,r10b
+4485908:	test   r8d,r8d
+448590b:	je     448596e
+448590d:	jmp    4485913
+448590f:	nop
+4485910:	mov    rsi,r8
+4485913:	sub    rdx,0x1
+4485917:	jb     4485968
+4485919:	mov    rax,QWORD PTR [rax+rsi*8+0xc0]
+4485921:	jmp    44858bf
+4485923:	lea    rdi,[rbx+0xf0]
+448592a:	lea    rsi,[rsp+0x8]
+448592f:	call   45547e0
+4485934:	test   al,0x1
+4485936:	jne    4485968
+4485938:	cmp    rdx,QWORD PTR [rbx+0x108]
+448593f:	jae    4485968
+4485941:	add    rdx,QWORD PTR [rbx+0x100]
+4485948:	xor    eax,eax
+448594a:	cmp    rdx,r15
+448594d:	cmovae rax,r15
+4485951:	sub    rdx,rax
+4485954:	mov    rax,QWORD PTR [rbx+0xf8]
+448595b:	shl    rdx,0x4
+448595f:	add    rax,rdx
+4485962:	add    rax,0x8
+4485966:	jmp    4485971
+4485968:	xor    edx,edx
+448596a:	xor    eax,eax
+448596c:	jmp    448597b
+448596e:	sub    rax,rdi
+4485971:	mov    rdx,QWORD PTR [rax]
+4485974:	imul   rdx,r14
+4485978:	seto   al
+448597b:	test   r14,r14
+448597e:	setns  cl
+4485981:	xor    al,0x1
+4485983:	and    al,cl
+4485985:	movzx  eax,al
+4485988:	add    rsp,0x10
+448598c:	pop    rbx
+448598d:	pop    r14
+448598f:	pop    r15
+4485991:	ret
+4485992:	lea    rdx,[rip+0x2006087]        # 648ba20
+4485999:	call   QWORD PTR [rip+0x2059c81]        # 64df620

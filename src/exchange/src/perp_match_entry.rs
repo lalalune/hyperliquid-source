@@ -22,12 +22,14 @@ use std::{collections::BTreeMap, time::Duration};
 #[derive(Clone, Debug, Default)]
 pub struct OpenOrderState {
     pub counts: BTreeMap<Address, u64>,
+    /// Secondary order maps, including pending triggers, at user +0x20.
+    pub perp_stored: BTreeMap<(PerpAsset, Address), crate::perp_trigger_cleanup::PerpUserOrders>,
     pub volumes: Volumes,
 }
 
 impl OpenOrderState {
     // 0x2a82220, descriptor kind one, without a preset ID.
-    fn allows_rest(&self, user: Address, reduce_only: bool) -> bool {
+    pub(crate) fn allows_rest(&self, user: Address, reduce_only: bool) -> bool {
         let count = self.counts.get(&user).copied().unwrap_or(0);
         if count < BASE_OPEN_ORDER_CAP || user == [0xff; 20] {
             return true;
@@ -174,15 +176,15 @@ impl Exchange {
         request: &PlacementRequest<'_, PerpAsset>,
         inputs: PerpPretrade<'_>,
     ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
-        self.with_perp_entry(request, inputs, |_, _| Ok(()))
+        self.with_perp_entry(request, inputs, |_, entry| Ok(entry))
     }
 
-    pub(crate) fn with_perp_entry(
+    pub(crate) fn with_perp_entry<T>(
         &mut self,
         request: &PlacementRequest<'_, PerpAsset>,
         inputs: PerpPretrade<'_>,
-        check: impl FnOnce(&mut Self, &PerpMatchEntry) -> Result<(), OrderError>,
-    ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
+        proceed: impl FnOnce(&mut Self, PerpMatchEntry) -> Result<T, OrderError>,
+    ) -> Result<PerpInsertion<T>, OrderError> {
         self.admit_perp_limit(request, inputs, |ex, pending| {
             let order = pending.order;
             let (bid, ask) = ex.perp_books.bbo(&order.asset);
@@ -209,8 +211,7 @@ impl Exchange {
                     .perp_remainder_entry(entry, Sz(order.lots), false, inputs.context)?
                     .ok_or(OrderError::InvalidLayout)?;
             }
-            check(ex, &entry)?;
-            Ok(entry)
+            proceed(ex, entry)
         })
     }
 }

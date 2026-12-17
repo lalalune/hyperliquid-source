@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-010 #3924. Arm 20 vote_global and arm 24 validator_l1_update_reference_oracle handlers (4 copies) rebuilt and placed."""
+"""RE-010 #3924. Arm 20 vote_global and arm 24 validator_l1_update_reference_oracle handlers (6 copies) rebuilt and placed."""
 import argparse
 import importlib.util
 import json
@@ -22,10 +22,12 @@ require = d.require
 GROUPS = {
     "vote_global": dict(arm=20, size=169, callees=("ballot", "vote"), copies=(
         dict(start=0x29492f0, callees=(0x2936420, 0x2bf00f0), caller=0x2bdc372, router="direct 0x2bdbaa0"),
-        dict(start=0x543aed0, callees=(0x542ddb0, 0x54cd440), caller=0x55fa26e, router="timed 0x55f99b0"))),
+        dict(start=0x543aed0, callees=(0x542ddb0, 0x54cd440), caller=0x55fa26e, router="timed 0x55f99b0"),
+        dict(start=0x543ae20, callees=(0x542ddb0, 0x54ccef0), caller=0x55fb33e, router="timed 0x55faa80"))),
     "validator_l1_update_reference_oracle": dict(arm=24, size=208, callees=("update",), copies=(
         dict(start=0x273fdb0, callees=(0x2bf1e90,), caller=0x2bdc187, router="direct 0x2bdbaa0"),
-        dict(start=0x534bc90, callees=(0x54ce5a0,), caller=0x55fa083, router="timed 0x55f99b0"))),
+        dict(start=0x534bc90, callees=(0x54ce5a0,), caller=0x55fa083, router="timed 0x55f99b0"),
+        dict(start=0x534bd60, callees=(0x54cd990,), caller=0x55fb153, router="timed 0x55faa80"))),
 }
 FLAGS = ["-Copt-level=3", "-Coverflow-checks=yes", "--edition", "2021",
          "-Ccodegen-units=16", "-Clto=thin"]

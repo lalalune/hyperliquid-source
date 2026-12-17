@@ -1,0 +1,148 @@
+# offline.log: ledger-drain-freeze-flag (RE-005, #3917)
+date (UTC): 2026-12-17T09:04:32Z
+repository base: 2495981eac0f32065c3686f3d0539969fe5d7222
+host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); numpy 2.3.5; capstone 5.0.7
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static interpretation and offline tests only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-drain-freeze-flag/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+control freeze_tag_cmp_0: 18/45 rows changed
+control assert_jb_to_jbe: 4/45 rows changed
+control flag_sete_to_setne: 10/45 rows changed
+control frozen_store_2: 4/45 rows changed
+control frozen_jne_to_je: 10/45 rows changed
+control drain_self_0x7c8: 45/45 rows changed
+control time_source_0x68: 45/45 rows changed
+control assert_text_len_0x3d: 5/45 rows changed
+control state_from_rsp_0x10: 45/45 rows changed
+rows 45: panic 5, flag 1 4, flag 0 36
+oracle.tsv and records.json match
+PASS
+exit 0 (2 s)
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-drain-freeze-flag/census.py
+## RIP-relative references to 0x64ffe50 / 0x64ffe51 in .text
+0x64ffe51 0x150b3f1 movzx eax, byte ptr [rip + 0x4ff4a59] (FDE 0x150b310)
+0x64ffe51 0x2c74447 mov byte ptr [rip + 0x388ba03], 1 (FDE 0x2c71eb0)
+0x64ffe51 0x5488ecd mov byte ptr [rip + 0x1076f7d], 1 (FDE 0x5486720)
+0x64ffe51 0x548bfc2 mov byte ptr [rip + 0x1073e88], 1 (FDE 0x54897e0)
+## 0x5a06600 [rsp+0x18]: writes, and lea of [rsp+d] with d <= the slot
+write 0x5a0672e mov qword ptr [rsp + 0x18], rax
+lea   0x5a07e8c lea rdi, [rsp + 0x18]
+## 0x5486720 [rsp+0x8]: writes, and lea of [rsp+d] with d <= the slot
+write 0x5486900 mov qword ptr [rsp + 8], r12
+## writes to r15 in 0x5a06600, 0x5a06617..0x5a06733
+none
+## writes to r12 in 0x5486720, 0x548673e..0x5486905
+none
+## writes to rbp in 0x5486720, 0x5488d84..0x5488eab
+none
+exit 0
+
+## cargo test --offline --locked  --manifest-path src/bridge/Cargo.toml --test ledger_drain_freeze_flag_emulated --test ledger_recorder_constructor_emulated --test ledger_recorder_drain_emulated --test ledger_recorder_emulated
+running 2 tests
+test drain_and_collector_receive_box_offset_0x7c0 ... ok
+test freeze_flag_matches_every_interpreted_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test misc_events_rows_cover_every_mode_and_the_absent_recorder ... ok
+test recording_ledger_new_matches_the_misc_events_slot_and_shift ... ok
+test recorder_slots_match_the_interpreted_constructor ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit 0
+
+## cargo test --offline --locked --release --manifest-path src/bridge/Cargo.toml --test ledger_drain_freeze_flag_emulated --test ledger_recorder_constructor_emulated --test ledger_recorder_drain_emulated --test ledger_recorder_emulated
+running 2 tests
+test drain_and_collector_receive_box_offset_0x7c0 ... ok
+test freeze_flag_matches_every_interpreted_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test misc_events_rows_cover_every_mode_and_the_absent_recorder ... ok
+test recorder_slots_match_the_interpreted_constructor ... ok
+test recording_ledger_new_matches_the_misc_events_slot_and_shift ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+
+## cargo test --offline --locked --manifest-path src/bridge/Cargo.toml (whole crate, result lines)
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      8 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      4 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      3 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      2 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+exit 0
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-drain-freeze-flag/rust_mutants.py
+mutant equal heights fail the assertion (jb 0x5488e8d): killed by freeze_flag_matches_every_interpreted_row
+mutant no assertion (0x5488e8d): killed by freeze_flag_matches_every_interpreted_row
+mutant flag on any later freeze height (sete 0x5488e93): killed by freeze_flag_matches_every_interpreted_row
+mutant flag whenever a freeze height is set (0x5488e79): killed by freeze_flag_matches_every_interpreted_row
+mutant flag without a freeze height (0x5488e80): killed by freeze_flag_matches_every_interpreted_row
+mutant assertion text '>' (0x929b14): killed by freeze_flag_matches_every_interpreted_row
+6/6 mutants killed
+exit 0
+
+## sibling mutant scripts after the model change (they mutate the same source file)
+## ledger-recorder-constructor
+12/12 mutants killed
+exit 0
+## ledger-recorder-drain
+8/8 mutants killed
+exit 0
+## ledger-recorder-emulation
+22/22 mutants killed
+exit 0
+## finalized-withdrawal-ledger-event
+13/13 mutants killed
+exit 0
+## finalized-withdrawal-emulation
+15/15 mutants killed
+exit 0
+finalized_withdrawal.rs after the runs: 1cab2b188cb1e50d3dc12abda1acf6cab5b170f357a82a24eda0b03e1b5e1ce5
+
+## sibling packet verify.py scripts
+## ledger-recorder-constructor
+PASS
+exit 0
+## ledger-recorder-drain
+PASS
+exit 0
+## ledger-recorder-emulation
+PASS
+exit 0
+
+## rustfmt --edition 2021 --check (the two changed Rust files)
+exit 0
+
+## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (warning lines naming the changed files)
+0

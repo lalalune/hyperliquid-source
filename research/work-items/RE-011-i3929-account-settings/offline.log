@@ -1,0 +1,99 @@
+$ python3 research/work-items/RE-011-i3929-account-settings/check.py
+38 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test account_settings
+running 25 tests
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+running 1 test
+test settings_are_per_user_and_survive_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+Deliberate faults, each put in the source alone and then taken out:
+FAULT: eng.user_has_big_blocks(&user).to_string() -> eng.using_big_blocks().to_string()
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?; let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?; eng -> let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::InvalidParams)?; let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?; eng
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?; eng -> let user = parse_address20(&user).unwrap_or_default(); eng
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: => Step::BigBlocks(using_big_blocks), -> => Step::BigBlocks(!using_big_blocks),
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: if on { users.insert(signer) } else { users.remove(&signer) }; -> if on { users.insert(signer); }
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+FAULT: if on { users.insert(signer) } else { users.remove(&signer) }; -> if on { users.insert(signer); } else { users.clear(); }
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: if name.len() > MAX_TEXT => -> if name.len() > MAX_TEXT + 1 =>
+test block_actions::tests::a_display_name_belongs_to_one_user ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+FAULT: Step::DisplayName(name) if name.len() > MAX_TEXT => -> Step::DisplayName(name) if name.len() >= MAX_TEXT =>
+test block_actions::tests::a_display_name_belongs_to_one_user ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+FAULT: &mut state.settings.names, signer, name) -> &mut state.settings.names, [0; 20], name)
+test block_actions::tests::a_display_name_belongs_to_one_user ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+FAULT: TAG_DUSTING_ALREADY_OFF: u16 = 0x147 -> TAG_DUSTING_ALREADY_OFF: u16 = 0x148
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+FAULT: TAG_DUSTING_ALREADY_ON: u16 = 0x148 -> TAG_DUSTING_ALREADY_ON: u16 = 0x147
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+FAULT: match (out, if out { users.insert(signer) } else { users.remove(&signer) }) { -> match (out, { if out { users.insert(signer) } else { users.remove(&signer) }; true }) {
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+FAULT: [false, true].into_iter().find(is) -> [false].into_iter().find(is)
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: NestedAction::SpotUserToggleDusting { opt_out: *opt_out } -> NestedAction::SpotUserToggleDusting { opt_out: !*opt_out }
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: out.settings.big_block_users = take::<Vec<Address>>(input)?.into_iter().collect(); -> let _ = take::<Vec<Address>>(input)?;
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: out.settings.names = take::<Vec<(Address, String)>>(input)?.into_iter().collect(); -> let _ = take::<Vec<(Address, String)>>(input)?;
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: settings, ]; -> ];
+test ledgers::tests::only_the_canonical_bytes_decode ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 23 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test settings_are_per_user_and_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+17 of 17 faults fail a test

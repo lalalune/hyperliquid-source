@@ -31,7 +31,7 @@ Observations (static, verify.py, offline.log)
 
 Comparison (probe.sh, full output in offline.log)
 -------------------------------------------------
-probe.sh builds the admission probe twice with empty librocksdb/libsnappy archives and
+probe.sh builds the admission probe (baseline, patched and the two variants below) with empty librocksdb/libsnappy archives and
 unresolved symbols ignored (objects only, nothing is run). compare.py normalizes call targets and RIP offsets.
 
 | build | model size | normalized insns | insns in matching runs | diff lines |
@@ -52,6 +52,39 @@ point-shape.patch makes these changes (see the patch for the exact code):
 
 Some numbers got worse with the patch: the normalized line diff grows from 98 to 102. The table reports both measures.
 
+Key owner follow-up (keys-type.patch, keys-impl-module.patch, callers.py)
+--------------------------------------------------------------------------
+Question: why does the target call key 0x26990d0 directly with rsi = self and rdx = height,
+without the argument promotion the model gets?
+
+Observations (offline.log):
+- callers.py scans all of .text for rel32 call/jmp transfers to key_prefix, key, point and decode,
+  and all of .rela.dyn for address references. It finds 8 transfers, all listed above, and
+  0 address references. No caller exists outside the reader cluster and no vtable holds them.
+- probe.sh now builds two more variants on top of point-shape.patch:
+
+| build | model size | normalized insns | insns in matching runs | diff lines | argument setup before the key call |
+| --- | ---: | ---: | ---: | ---: | --- |
+| patched | 361 B | 93 | 42 | 102 | loads [rsi+0x8], [rsi+0x10] (promoted to ptr, len), rcx = height |
+| keys-type.patch | 347 B | 89 | 43 | 96 | none: rsi = self, rdx = height pass through, as in the target |
+| keys-impl-module.patch | 361 B | 93 | 42 | 102 | same as patched |
+
+  keys-type.patch moves key_prefix and key onto a separate type (keys::Prefix, a Vec<u8>
+  newtype held at the old field) defined in a child module. keys-impl-module.patch keeps them as
+  BlockReader methods and only moves the impl block into that module. All three first calls are
+  R_X86_64_PLT32 (direct). In the keys-type build the post-ThinLTO objects define point in
+  cgu.05 and Prefix::key/key_prefix in cgu.11.
+
+Inference: rustc places an inherent method in the codegen unit of its self type's module, not
+the impl block's module, so only a different owning type separates the helpers from point. Once
+they are in another CGU of the same crate they get external hidden linkage: the call stays direct
+and LLVM can no longer promote the self argument. This matches the existing model in
+src/node115-db/src/block_reader/table.rs, where key and key_prefix are BlockTable methods, and
+the registered windows 0x2697f20 and 0x26990d0 (RE-009-i3910-storage-relocations-wave2, already
+registered, not credited here). The 347 B variant still differs from the 394 B target in the
+decode result move (0x20 + 0x3c0 against 0x28 + 0x3b8) and in the frame size (0x7b8 against 0x7a8).
+No window is claimed.
+
 Inferences
 ----------
 - The target source likely drops get_pinned and decode temporaries after the pin, so it was
@@ -62,7 +95,7 @@ Inferences
 
 Unknowns / next steps
 ---------------------
-- What keeps key/key_prefix unpromoted while still called directly (a second CGU user?).
+- Answered above (separate owning type in another CGU). keys-type.patch is not applied to src/.
 - Frame layout: the model keeps 0x7b8 and copies the 0x3c0 tail before the Err test. The target
   copies 0x3b8 only in the Ok arm.
 - The real variants of the decode error enum. The stored-archive-errors packet observed only tag 4 being constructed.

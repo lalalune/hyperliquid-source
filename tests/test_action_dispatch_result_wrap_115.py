@@ -27,7 +27,7 @@ class ResultWrap(unittest.TestCase):
         record = json.loads((HERE / "records.json").read_text())
         g = verify.GROUPS["vote_global"]
         rel = record["groups"]["vote_global"]["rebuilt"]["relocations"]
-        first, second = g["copies"]
+        first, second = g["copies"][:2]
         code = bytes.fromhex((HERE / ("%x.hex" % first["start"])).read_text())
         blank = bytearray(code)
         for r in rel:

@@ -663,3 +663,16 @@ fn fee_routes_truncate_each_full_fee_share_and_continue_past_zero() {
         assert_eq!(balances, expected, "fee {fee}");
     }
 }
+
+impl FeeRoutes {
+    /// 0x4479590. Repeated recipients and zero transfers are significant.
+    pub fn distribute(&self, fee: i64, mut credit: impl FnMut(Address, i64)) {
+        let mut remaining = fee;
+        for &(key, rate) in &self.rates {
+            let value = vaults::finite_clamp_i64(fee as f64 * rate);
+            remaining = remaining.saturating_sub(value);
+            credit(key, value);
+        }
+        credit(self.remainder, remaining);
+    }
+}

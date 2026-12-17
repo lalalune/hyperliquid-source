@@ -311,7 +311,8 @@ impl Decode for PeerEntry {
 /// Gossip response envelope. The success payload here is the opaque loopback
 /// fixture. The #115 structured Client vector is handled by node-runtime's gossip_rpc.
 /// - Tag 0: `ClientBlocks(Result<Vec<ByteVec>, ClientBlocksError>)` for loopback
-/// - Tag 1: `Peers(Vec<PeerEntry>)`
+/// - Tag 1: `Peers(Vec<PeerEntry>)` decodes in IPv4 octet order, with the
+///   last wire row per address. Encoding writes the supplied rows as-is.
 /// - Tag 2: `GossipStatus(Option<GossipStatus>)`
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GossipRpcResponse {
@@ -347,7 +348,20 @@ impl Decode for GossipRpcResponse {
             0 => Ok(Self::ClientBlocks(
                 Result::<Vec<ByteVec>, ClientBlocksError>::decode(decoder)?,
             )),
-            1 => Ok(Self::Peers(Vec::<PeerEntry>::decode(decoder)?)),
+            1 => {
+                let mut peers = Vec::<PeerEntry>::decode(decoder)?;
+                peers.sort_by_key(|peer| peer.ip.octets());
+                // #115 0x2dd2ab0 and 0x2dd2b06 replace the entire kept row.
+                // Stable sorting preserves wire order within each address.
+                peers.dedup_by(|later, kept| {
+                    if later.ip != kept.ip {
+                        return false;
+                    }
+                    *kept = *later;
+                    true
+                });
+                Ok(Self::Peers(peers))
+            }
             2 => Ok(Self::GossipStatus(Option::<GossipStatus>::decode(decoder)?)),
             other => Err(DecodeError::UnexpectedVariant {
                 type_name: "GossipRpcResponse",

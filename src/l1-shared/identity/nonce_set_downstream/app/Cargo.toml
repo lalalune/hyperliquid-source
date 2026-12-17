@@ -1,0 +1,10 @@
+[package]
+name = "l1sh_app"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+l1sh_user = { path = "../user" }
+tikv-jemallocator = "=0.6.0"

@@ -1,0 +1,312 @@
+RE-012-node115-gossip-replay-state
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+82ce668dd7b6207bd10b77b19921a82cf5fd00c2f79221ea36035b09ff558c1d  src/node-runtime/src/peer_sync.rs
+10f78ba60ddfa98acd2e9fb0616c18516889d79209377f569bbb0615c5021a13  src/node-runtime/src/peer_sync/replay.rs
+4671a8f4a30975bc0eb45f1d627a10dbb137ce9bd3eb6c852214625ae70e8757  src/node-runtime/src/peer_sync/execution.rs
+d1afd9164107e4b606c6443b9656a1dfc376d79b816a74ef2abe62ca130dbb3f  src/node-runtime/src/peer_sync/nv.rs
+21c0e75630679e2a0942e53be3b70cf543cb1a5a9695419ef7d70e80c7a5ac59  src/node-runtime/src/connections/replay.rs
+233f286e9c932dde82901ca5c8d00f38f12d3ee7afdc9e12ae031c551b02787c  src/node-runtime/tests/gossip_replay.rs
+061207785e1386488ae2ad72d90de7144a8b6e1f15c5d5233027ba72e66fb635  src/node-runtime/tests/nv_execution.rs
+b037504fdb67374355e9fb83b623b40db5d9ed42c644ac30f3d7a8461aac97e1  src/node-runtime/tests/nv_execution/publisher.rs
+274b505fab7c459d2916c189b012213e568596a531ce1965f85954f323ea8f13  src/node-runtime/Cargo.lock
+cc0580ede3e650770b737af55309a0ab8b4980ca93835e03273905fb0e3c7473  src/node-runtime/Cargo.toml
+d6a65d74118fb6a04c4bcb80e16b8683ef9c0833aa9fe36d4847e9f7d2104056  src/hl-node/src/gossip.rs
+147fa0cf6fe4a2bf42da695b68f0c337d2c5cd56e47fd3ded30ec05ee5d48e23  src/hl-node/tests/gossip_execution.rs
+e4778a3b14ce9911fdc37dbefcf3aba3a85982b1e6c9636deead63c6b6c2676c  src/hl-node/Cargo.lock
+733436b65530e9b411340b9629171819b12c80ff15d54ed4080d7dc8c2e4bd36  src/node115-nested-certificate-decision/src/history.rs
+38be6ab1556503ac3f119f9f8799aa6ce8c90d83dd873d4f3e4789536175ea65  src/node115-nested-certificate-decision/src/stake.rs
+cea2c76853314da3e81653c2b3a17b3760c7bfd9a1886578d3dafb9fb0db2ac4  tools/byte_progress.py
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+b5385365ee57ae31c5f699164f19c17ae274dcdae710d8647f631137ebec06af  tools/staking_listed_set115.py
+34515e50310da64cad5a41fa531e3a5d24376fa5512cdbfac60c940a43604db3  research/work-items/RE-012-node115-gossip-nv-execution/cases.jsonl
+8d5e7950d3447e52c511e1d102ba42f62dd5be18f9f6ee5efa05f1252981d401  research/work-items/RE-017-entry-checkpoint-115/projection.json
+00000000064471b8  0000000000000008 R_X86_64_RELATIVE                         2a92960
+00000000064df588  0000000000000008 R_X86_64_RELATIVE                         635a7a0
+00000000064e71d0  0000000000000008 R_X86_64_RELATIVE                         5a6e1e0
+00000000064e7470  0000000000000008 R_X86_64_RELATIVE                         595c600
+00000000064e74d8  0000000000000008 R_X86_64_RELATIVE                         5a81ed0
+00000000064e74e8  0000000000000008 R_X86_64_RELATIVE                         59624d0
+00000000064e74f0  0000000000000008 R_X86_64_RELATIVE                         4dff980
+00000000064e74f8  0000000000000008 R_X86_64_RELATIVE                         5962d20
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+make verify before implementation
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-db/src/db_home.rs
+make: *** [Makefile:14: verify] Error 1
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release (build126,build127)
+   Compiling net-utils v0.1.0 (<repo>/src/net-utils)
+   Compiling node115-abci v0.1.0 (<repo>/src/node115-abci)
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 10.19s
+b2e3863692a73c9101b9e1aaef168097177ebc463c6b3f47e8158e5c413d8134  work/runtime-gossip-115/build126/release/libnode_runtime.rlib
+node_runtime-faf7b338a90479df.node_runtime.f62e2d9eef34c257-cgu.0.rcgu.o
+542ad1866f8a73f57cae43148f622f889f5da254cfd5a5830d06e0f364a4d331  -
+lib.rmeta
+b37fa27e91a60a814c92be21149a6fd9254a21035ff218a2175d5953d8ff10bc  -
+   Compiling net-utils v0.1.0 (<repo>/src/net-utils)
+   Compiling node115-abci v0.1.0 (<repo>/src/node115-abci)
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 13.01s
+fa1c3df84061c3f113f9637d70d757a34ee9dac57c5ca97ca09c1f69b5c86f03  work/runtime-gossip-115/build127/release/libnode_runtime.rlib
+node_runtime-faf7b338a90479df.node_runtime.f62e2d9eef34c257-cgu.0.rcgu.o
+542ad1866f8a73f57cae43148f622f889f5da254cfd5a5830d06e0f364a4d331  -
+lib.rmeta
+8c5a0f187da9047ba4d7bed3a2af01e6c0933dfc80b8f5e07fbc66c1a89f3f64  -
+python3 -B research/work-items/RE-012-node115-gossip-replay-state/verify.py
+102 Counter({'slots': 1925, 'jailed': 1159, 'stakes': 835, 'stop': 513, 'wrapped': 283, 'skip': 260, 'received': 227, 'empty_both': 179, 'tree_leaf_or_empty': 123, 'tree_internal': 107, 'flat': 97, 'dropped': 78})
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 102 80 starts 2409 visited 1135732 steps 11 controls {'0x64b8bf8': ['node/src/node.rs', 425, 14], '0x649cd28': ['node/src/consensus/execution_state.rs', 153, 30], '0x649cd40': ['node/src/consensus/execution_state.rs', 155, 30], '0x64b8648': ['node/src/connections.rs', 164, 52]}
+bash research/work-items/RE-012-node115-gossip-replay-state/link.sh work/runtime-gossip-115
+
+running 5 tests
+test bundles::original_keys_recovered_broadcasters_and_named_replica_records ... ok
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... ok
+test inbox::mixed_inputs_drain_before_closure_and_unread_owners_are_released ... ok
+test inbox::receiver_waits_for_an_item_or_the_last_sender ... ok
+test inbox::worker_exits_on_disconnect_or_parent_failure_and_releases_later_items ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test named_and_unnamed_workers_share_state_through_receiver_close ... ok
+test publisher::closed_send_still_changes_the_next_relay_and_suppresses_previously_offered_rows ... ok
+test publisher::prepared_updates_and_cutoffs_match_each_swap_and_push_or_drop ... ok
+test publisher::starts_with_live_maxima_even_when_bases_and_execution_are_larger ... ok
+test snapshots_follow_every_published_update_across_pending_and_close ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test bundles::original_keys_recovered_broadcasters_and_named_replica_records ... ok
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... ok
+test inbox::mixed_inputs_drain_before_closure_and_unread_owners_are_released ... ok
+test inbox::receiver_waits_for_an_item_or_the_last_sender ... ok
+test inbox::worker_exits_on_disconnect_or_parent_failure_and_releases_later_items ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test named_and_unnamed_workers_share_state_through_receiver_close ... ok
+test publisher::closed_send_still_changes_the_next_relay_and_suppresses_previously_offered_rows ... ok
+test publisher::prepared_updates_and_cutoffs_match_each_swap_and_push_or_drop ... ok
+test publisher::starts_with_live_maxima_even_when_bases_and_execution_are_larger ... ok
+test snapshots_follow_every_published_update_across_pending_and_close ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+2540a202e566debf1cfea7c089fb1719ff9eb731ab9477092db85f1cadabdb06  work/runtime-gossip-115/gossip_replay126
+2540a202e566debf1cfea7c089fb1719ff9eb731ab9477092db85f1cadabdb06  work/runtime-gossip-115/gossip_replay127
+c6cbeb409048164187f0b00870d4b3a694eaeeeb3a6449a466787a2d99b86378  work/runtime-gossip-115/nv_execution126
+c6cbeb409048164187f0b00870d4b3a694eaeeeb3a6449a466787a2d99b86378  work/runtime-gossip-115/nv_execution127
+All cargo test runs use CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
+RUSTDOC=$(rustup which --toolchain 1.95.0 rustdoc) cargo +1.95.0 test --no-fail-fast --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.31s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.73s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.84s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.83s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --no-fail-fast --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint --test gossip_batch --test pending_run_values --test writer_switch_suffix --test root_chain_scope --test command_help --test command_version --test gossip_execution
+Final locked hl-node run
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+make -k verify test catalogue-check (full run across concurrent changes, started before this change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make -k verify catalogue-check after change
+Verified 39 imported files and all pinned source repositories.
+verify_packets: Packet file digest mismatch: ../../../src/node115-db/src/db_home.rs
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_abci_tree_cursor115.py -v
+Ran 39 tests in 2.189s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_execution_projection.py -v
+Ran 11 tests in 0.799s
+OK
+python3 -B -m unittest discover -s tests -p test_abci_result_digest115.py -v
+Ran 25 tests in 4.384s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_nv_stream_execution_wait_loop.py -v
+Ran 4 tests in 13.543s
+OK
+python3 -B -m unittest discover -s tests -p test_gossip_rpc_connections_local_state_115.py -v
+Ran 5 tests in 0.110s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_gossip_cache_static.py -v
+Ran 4 tests in 0.918s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_gossip_cache_direct_store_census.py -v
+Ran 5 tests in 34.032s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_scheduled_channel_due_time.py -v
+Ran 4 tests in 12.286s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.081s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 1.761s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 5 tests in 6.554s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+Ran 14 tests in 36.912s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+ValueError: Packet file digest mismatch: ../../../src/node115-db/src/db_home.rs
+Ran 14 tests in 7.939s
+FAILED (errors=1)
+Post-manifest make -k verify catalogue-check after the earlier digest mismatch cleared outside this change
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6654 evidence-packet manifests and 48321 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v repeated
+----------------------------------------------------------------------
+Ran 14 tests in 13.150s
+
+OK
+Verified 6654 evidence-packet manifests and 48321 entries (0 grandfathered rows reference no committed file).

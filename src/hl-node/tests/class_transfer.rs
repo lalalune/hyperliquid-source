@@ -1,5 +1,5 @@
-//! `usdClassTransfer` between the spot and the perpetual balance, and `usdSend`
-//! from one perpetual balance to another.
+//! `usdClassTransfer` between the spot and the perpetual balance, `usdSend`
+//! from one perpetual balance to another, and `spotSend` between spot balances.
 
 use std::fs;
 use std::path::PathBuf;
@@ -85,6 +85,10 @@ fn transfer(amount: &str, to_perp: bool, nonce: u64) -> Vec<u8> {
 
 fn send(to: &Address, amount: &str, time: u64) -> Vec<u8> {
     encode(UserAction::UsdSend { destination: &format_hex_20(to), amount, time })
+}
+
+fn spot_send(to: &Address, token: &str, amount: &str) -> Vec<u8> {
+    encode(UserAction::SpotSend { destination: &format_hex_20(to), token, amount, time: NOW })
 }
 
 fn encode(action: UserAction<'_>) -> Vec<u8> {
@@ -191,6 +195,7 @@ fn a_state_without_a_market_takes_no_transfer() {
     // A send needs a market and a token.
     engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
     refused(&mut engine, &send(&[9; 20], "1", NOW), "usdSend");
+    refused(&mut engine, &spot_send(&[9; 20], "USDC", "1"), "spotSend");
     let listed = Dir::new("listed");
     let markets = listed.start().perps().markets.clone();
     let dir = Dir::new("no-token");
@@ -236,4 +241,56 @@ fn a_block_with_a_send_to_a_new_account_is_refused() {
     // Too little for the fee is a decision of #115, and the block goes on.
     let body = send(&[9; 20], "1", NOW);
     assert_eq!(run(&mut engine, &body, NOW).unwrap(), rejected(0x5e));
+}
+
+#[test]
+fn a_token_moves_between_spot_balances_and_survives_a_restart() {
+    const TO: Address = [9; 20];
+    const HYPE: &str = "HYPE:0x0d01dc56dcaaca66ad901c959b4011ec";
+    const ID: [u8; 16] = 0x0d01dc56dcaaca66ad901c959b4011ec_u128.to_be_bytes();
+    let dir = Dir::new("spot-send");
+    let mut engine = dir.start();
+    engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 2, wei_decimals: 8 });
+    engine.credit_spot_user_balance(TO, 0, 1).unwrap();
+    let body = spot_send(&TO, HYPE, "1.5");
+    let user = signer(&signed(&body, NOW));
+    engine.credit_spot_user_balance(user, 1, 200_000_000).unwrap();
+
+    // Without its identifier the engine cannot tell which token is meant.
+    let error = run(&mut engine, &body, NOW).unwrap_err().to_string();
+    assert_eq!(error, "block refused: action 0: a token without an identifier");
+    let before = engine.abci_state_root();
+    engine.set_spot_token_id(1, ID);
+    assert_ne!(engine.abci_state_root(), before);
+    engine.set_spot_token_id(0, [7; 16]);
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), APPLIED);
+    let total = |engine: &NodeEngine, user: &Address, token| {
+        let rows = engine.spot_user_balances(user);
+        rows.iter().find(|(index, _)| *index == token).map(|(_, balance)| (balance.total, balance.hold))
+    };
+    assert_eq!(total(&engine, &user, 1), Some((50_000_000, 0)));
+    assert_eq!(total(&engine, &TO, 1), Some((150_000_000, 0)));
+
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!(engine.abci_state_root(), root);
+    assert_eq!(total(&engine, &TO, 1), Some((150_000_000, 0)));
+    assert_eq!((engine.spot_token_id(0), engine.spot_token_id(1)), ([7; 16], ID));
+    assert!(engine.info_state_snapshot(0).spot_meta_json.contains(&HYPE[5..]));
+
+    // A block that needs the EVM or the fee of a new account changes nothing.
+    let mut evm = [0; 20];
+    (evm[0], evm[19]) = (0x20, 0);
+    for (to, reason) in [
+        (evm, "a transfer to the EVM is not implemented"),
+        ([8; 20], "the fee for a new account is not implemented"),
+    ] {
+        let body = spot_send(&to, "USDC", "0");
+        let root = engine.abci_state_root();
+        let error = run(&mut engine, &body, NOW).unwrap_err().to_string();
+        assert_eq!(error, format!("block refused: action 0: {reason}"));
+        assert_eq!((engine.latest_height(), engine.abci_state_root()), (1, root));
+    }
 }

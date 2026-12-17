@@ -1,7 +1,7 @@
 //! JSON file used by the #115 IP limiter at 0x478429a.
 //! The caller supplies the resolved node home and diagnostic sink.
 
-use super::{MultiplierStore, TrackedMultiplier};
+use super::{LimitedDisplay, MultiplierStore, TrackedMultiplier};
 use anyhow::{Result, anyhow, ensure};
 use node115_base::{
     daily_liner::is_file,
@@ -12,7 +12,7 @@ use node115_base::{
 use serde::{Deserialize, Serialize};
 use std::{fmt, fs, process::Command};
 
-#[derive(Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize)]
 struct AlertConfig {
     bucket_limit_mult_threshold: u64,
 }
@@ -55,7 +55,7 @@ impl<R: Fn(fmt::Arguments<'_>)> MultiplierStore for IpConfigFile<'_, R> {
     }
 
     fn load(&self, path: &str) -> Result<u64> {
-        read_config(path)
+        read_config(path).map(|config| config.bucket_limit_mult_threshold)
     }
 
     fn write_default(&self, path: &str, value: u64) -> Result<()> {
@@ -72,15 +72,18 @@ impl<R: Fn(fmt::Arguments<'_>)> MultiplierStore for IpConfigFile<'_, R> {
 }
 
 #[inline(never)]
-fn read_config(path: &str) -> Result<u64> {
+#[track_caller]
+fn read_config(path: &str) -> Result<AlertConfig> {
     // 0x1500c10 copies the resolved path. Both diagnostic adapters
     // receive the owned string, including its capacity word.
     let path = path.to_owned();
-    ensure!(is_file(&path), "missing file: {path}");
+    ensure!(
+        is_file(&path),
+        "{}",
+        LimitedDisplay(format_args!("missing file: {path}"))
+    );
     let json = fs::read_to_string(&path).map_err(|err| anyhow!("read_to_string: {path}: {err}"))?;
-    let config: AlertConfig = serde_json::from_str(&json)
-        .map_err(|err| anyhow!("serde_json::from_str: {path}: {err}"))?;
-    Ok(config.bucket_limit_mult_threshold)
+    serde_json::from_str(&json).map_err(|err| anyhow!("serde_json::from_str: {path}: {err}"))
 }
 
 // 0x1502f90 prepends /tmp/ to the entire candidate on preparation failure.

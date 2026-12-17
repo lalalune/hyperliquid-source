@@ -1,0 +1,19 @@
+RE-009 mode-one row source, Linux x86-64 node #115
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2026-12-17, box b3, Python 3.12.3, Capstone 5.0.7, origin/main a29e710832. Static only:
+the binary was read and decoded, never run. Cargo builds shared the machine during the plain run.
+
+$ python3 -B research/work-items/RE-009-node115-restore-mode1-row-source/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+26 exact FDE extents, 279 instruction facts, 1381 one-bit mutations rejected, 24 equivalent REX.B encodings
+builder 0x3c13610: slot ['0x64e73a0'] call sites ['0x2add95b', '0x2cc19ea', '0x3c135c2', '0x5646ba2'] ; composer caller ['0x3c2ec16']
+17 linear segments, 27 inner calls checked; 3 scans accept {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint/{entry}/CHECKPOINT_COMPLETE else {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint/{entry}/CHECKPOINT_COMPLETE_EVMSTATE
+scanned directory {cham_dir}/hyperliquid_data/evm_db_hub_slow/checkpoint ; cham_dir {home_dir}/cham or {home_dir}/hl
+records.json matches
+exit 0, 76.3 s
+
+$ (control) one call-site address in records.json changed (0x2add95b -> 0x2add95c), then the plain run
+FAIL: records.json differs; rerun with --write
+exit 1
+records.json was restored from the copy taken before the control; both hash to
+b6a6eeb0cc71aac0e80bde417fa78c95f9a3f380458f8e618e26f9b214918695.

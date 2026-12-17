@@ -8,7 +8,7 @@ description = "Independently authored Rust reconstruction of Hyperliquid node #1
 
 [features]
 rate-files = ["dep:anyhow", "dep:rand", "dep:serde", "serde/derive", "dep:serde_json"]
-profiled-lock = ["dep:parking_lot", "dep:tokio"]
+profiled-lock = ["dep:parking_lot", "dep:rand", "dep:tokio"]
 tokio-permits = ["dep:rand", "dep:rayon-core", "dep:parking_lot", "dep:tokio", "tokio/sync", "tokio/parking_lot"]
 async-tcp = ["dep:anyhow", "dep:parking_lot", "dep:tokio"]
 tcp-client = ["async-tcp"]

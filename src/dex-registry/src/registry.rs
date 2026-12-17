@@ -376,7 +376,8 @@ pub enum SetSubDeployersActionError {
     /// (selector 0x17), so sub-deployer grants do not count.
     NotDeployer,
     /// More than [`SET_SUB_DEPLOYERS_MAX_LEN`] items (0x158; the raw 11 body
-    /// stores the count at result +0x28).
+    /// leaves the count at result +0x28, which neither the message wrapper
+    /// nor the drop of the error reads).
     TooManyItems(usize),
     /// The apply step `0x448cad0` refused the list.
     Apply(SetSubDeployersError),
@@ -391,6 +392,26 @@ impl SetSubDeployersActionError {
             Self::MainDex | Self::NotDeployer => 0xf3,
             Self::DexDisabled(_) => 0x178,
             Self::Apply(err) => err.tag(),
+        }
+    }
+
+    /// Text #115 shows for this error: the arm of [`Self::tag`] in the
+    /// action-error Display `0x46ef710`, as the message wrapper `0x25f77a0`
+    /// renders it (RE-010-node115-set-sub-deployers-status-text). 0x158,
+    /// 0x156, 0xf3 and 0x178 are static texts that read no payload, so the
+    /// item count of [`Self::TooManyItems`] is not shown; 0xf0 renders
+    /// `Error deploying perp: {}` with the apply step's message.
+    pub fn message(self) -> String {
+        match self {
+            Self::DexNameTooLong | Self::TooManyItems(_) => "Invalid input length".to_owned(),
+            Self::UnknownDex => "Invalid perp DEX".to_owned(),
+            Self::MainDex | Self::NotDeployer => "Invalid perp deployer".to_owned(),
+            Self::DexDisabled(_) => "Perp DEX disabled".to_owned(),
+            Self::Apply(err) => match err.message() {
+                Some(text) => format!("Error deploying perp: {text}"),
+                // `SetSubDeployersError::MainDex` is tag 0xf3.
+                None => "Invalid perp deployer".to_owned(),
+            },
         }
     }
 }

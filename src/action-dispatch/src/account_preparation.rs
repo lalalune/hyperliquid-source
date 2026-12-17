@@ -17,6 +17,7 @@ pub mod borrow_lend;
 mod ledger;
 mod order;
 pub use ledger::{Blp, Ledgers, NamedDex};
+pub use node115_quantity_source::{Context as DexLedger, Position as DexPosition};
 pub use order::OrderLocation;
 
 #[derive(Clone, Copy, Debug)]
@@ -70,6 +71,15 @@ pub enum Direction {
 /// writes visible to subsequent reads.
 pub trait Book {
     fn dexes(&self) -> &[Dex];
+    /// Live +0x60 and +0x4a8 DEX views shared by placement and transfers.
+    /// A trace-only book supplies no mutable ledger.
+    fn dex_ledger<'a>(
+        &'a mut self,
+        _accounts: &'a mut AccountState,
+        _dex: usize,
+    ) -> Option<(&'a mut DexLedger, &'a mut i64)> {
+        None
+    }
     /// None for +0x378 == i64::MIN, else +0x488 and +0x4a8.
     fn capacity(&self, accounts: &AccountState, dex: usize) -> Option<(i64, i64)>;
     fn risk(

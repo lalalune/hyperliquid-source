@@ -1,0 +1,156 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "serialize_entry_option",
+      "start": 73713072,
+      "end": 73713305,
+      "source_offset": 0,
+      "source_body_sha256": "5e9017f2b19dc06d84817eaa6e554d80a6bcc2e4ef2a2f455dfa79f721f77987",
+      "target_body_sha256": "42016b3d076aa08ff9b29d6d5e74ae2b82ba8d193c60e93677bb69de69c23171",
+      "target_hex": "41574156534989ce4889fbe8e0750c00803b017479488b5b084c8b3b498b07498b77104829f04883f801767b498b470866c704303a204883c6024989771041833e0275284c8b33498b06498b76104829f04883f8037671498b4608c704306e756c6c4883c60449897610eb164c89f74889dee8599859ff4885c074065b415e415fc3c643200131c05b415e415fc3488d3da1f218fc488d158474e401be28000000ff15d930e901ba02000000b90100000041b8010000004c89ffe8a112d7ff498b7710e964ffffffba04000000b90100000041b8010000004c89f7e88012d7ff498b7610e96effffff",
+      "relocations": [
+        {
+          "offset": 12,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 115,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 145,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 152,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 163,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 187,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 220,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 12,
+          "role": "serialize_key",
+          "address": "0x4713ba0",
+          "callee_window": "node115-w5-thinlto-vendored-crates-4713ba0"
+        },
+        {
+          "offset": 115,
+          "role": "value",
+          "address": "0x3be5e80",
+          "callee_window": "node115-fp-ser3-dex-registry-3be5e80"
+        },
+        {
+          "offset": 145,
+          "role": "unreachable_msg",
+          "address": "0x7db8e6"
+        },
+        {
+          "offset": 152,
+          "role": "location",
+          "address": "0x6493ad0"
+        },
+        {
+          "offset": 163,
+          "role": "panic",
+          "address": "0x64df730",
+          "slot_value": "0x1680e60",
+          "callee_window": "node115-std-1680e60"
+        },
+        {
+          "offset": 187,
+          "role": "do_reserve",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        },
+        {
+          "offset": 220,
+          "role": "do_reserve",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        }
+      ],
+      "comparison": {
+        "bytes": 233,
+        "raw_equal_bytes": 206,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 205,
+        "equal_non_relocation_bytes": 205,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          12,
+          13,
+          14,
+          115,
+          116,
+          117,
+          118,
+          145,
+          146,
+          147,
+          148,
+          152,
+          153,
+          154,
+          155,
+          163,
+          164,
+          165,
+          166,
+          187,
+          188,
+          189,
+          190,
+          220,
+          221,
+          222,
+          223
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 205,
+        "linked operand": 28,
+        "source symbol": 7
+      },
+      "direct_callers": [
+        "0x3c2f9c1",
+        "0x3c2f9ef",
+        "0x3c2fa1d"
+      ],
+      "caller_windows": [
+        "node115-fp-ser4-exchange-3c2f460",
+        "node115-fp-ser4-exchange-3c2f460",
+        "node115-fp-ser4-exchange-3c2f460"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+== node #115 0x44895f0 253 (VA, .text)
+44895f0:	push   r14
+44895f2:	push   rbx
+44895f3:	sub    rsp,0x28
+44895f7:	mov    r14,rdx
+44895fa:	add    rdi,0x60
+44895fe:	call   4716be0
+4489603:	mov    ecx,DWORD PTR [rip+0x20744ef]        # 64fdaf8
+4489609:	test   ecx,ecx
+448960b:	jne    44896aa
+4489611:	test   rax,rax
+4489614:	lea    rbx,[rip+0x2074465]        # 64fda80
+448961b:	cmovne rbx,rax
+448961f:	mov    QWORD PTR [rsp],r14
+4489623:	mov    r14,QWORD PTR [rbx]
+4489626:	mov    rax,r14
+4489629:	neg    rax
+448962c:	jno    448965f
+448962e:	mov    rsi,QWORD PTR [rbx+0x8]
+4489632:	test   rsi,rsi
+4489635:	je     44896a0
+4489637:	mov    rdx,QWORD PTR [rbx+0x10]
+448963b:	lea    rdi,[rsp+0x8]
+4489640:	mov    rcx,rsp
+4489643:	call   35be560
+4489648:	cmp    DWORD PTR [rsp+0x8],0x1
+448964d:	je     44896a0
+448964f:	mov    rax,QWORD PTR [rsp+0x20]
+4489654:	shl    rax,0x6
+4489658:	add    rax,QWORD PTR [rsp+0x10]
+448965d:	jmp    4489694
+448965f:	mov    rsi,rsp
+4489662:	mov    rdi,rbx
+4489665:	call   455cb20
+448966a:	test   al,0x1
+448966c:	jne    44896a0
+448966e:	cmp    rdx,QWORD PTR [rbx+0x18]
+4489672:	jae    44896a0
+4489674:	add    rdx,QWORD PTR [rbx+0x10]
+4489678:	xor    eax,eax
+448967a:	cmp    rdx,r14
+448967d:	cmovae rax,r14
+4489681:	sub    rdx,rax
+4489684:	mov    rax,QWORD PTR [rbx+0x8]
+4489688:	lea    rcx,[rdx+rdx*8]
+448968c:	lea    rax,[rax+rcx*8]
+4489690:	add    rax,0x8
+4489694:	mov    rax,QWORD PTR [rax+0x10]
+4489698:	add    rsp,0x28
+448969c:	pop    rbx
+448969d:	pop    r14
+448969f:	ret
+44896a0:	xor    eax,eax
+44896a2:	add    rsp,0x28
+44896a6:	pop    rbx
+44896a7:	pop    r14
+44896a9:	ret
+44896aa:	lea    rcx,[rip+0x20743cf]        # 64fda80
+44896b1:	mov    QWORD PTR [rsp],rcx
+44896b5:	mov    rcx,rsp
+44896b8:	mov    QWORD PTR [rsp+0x8],rcx
+44896bd:	lea    rdi,[rip+0x2074434]        # 64fdaf8
+44896c4:	lea    rcx,[rip+0x2002dcd]        # 648c498
+44896cb:	lea    r8,[rip+0x2002dee]        # 648c4c0
+44896d2:	lea    rdx,[rsp+0x8]
+44896d7:	mov    esi,0x1
+44896dc:	mov    rbx,rax
+44896df:	call   QWORD PTR [rip+0x205630b]        # 64df9f0
+44896e5:	mov    rax,rbx
+44896e8:	jmp    4489611
+== node #115 0x446bcd0 253 (VA, .text)
+446bcd0:	push   r14
+446bcd2:	push   rbx
+446bcd3:	sub    rsp,0x28
+446bcd7:	mov    r14,rdx
+446bcda:	add    rdi,0x60
+446bcde:	call   4716be0
+446bce3:	mov    ecx,DWORD PTR [rip+0x2091e0f]        # 64fdaf8
+446bce9:	test   ecx,ecx
+446bceb:	jne    446bd8a
+446bcf1:	test   rax,rax
+446bcf4:	lea    rbx,[rip+0x2091d85]        # 64fda80
+446bcfb:	cmovne rbx,rax
+446bcff:	mov    QWORD PTR [rsp],r14
+446bd03:	mov    r14,QWORD PTR [rbx]
+446bd06:	mov    rax,r14
+446bd09:	neg    rax
+446bd0c:	jno    446bd3f
+446bd0e:	mov    rsi,QWORD PTR [rbx+0x8]
+446bd12:	test   rsi,rsi
+446bd15:	je     446bd80
+446bd17:	mov    rdx,QWORD PTR [rbx+0x10]
+446bd1b:	lea    rdi,[rsp+0x8]
+446bd20:	mov    rcx,rsp
+446bd23:	call   35be560
+446bd28:	cmp    DWORD PTR [rsp+0x8],0x1
+446bd2d:	je     446bd80
+446bd2f:	mov    rax,QWORD PTR [rsp+0x20]
+446bd34:	shl    rax,0x6
+446bd38:	add    rax,QWORD PTR [rsp+0x10]
+446bd3d:	jmp    446bd74
+446bd3f:	mov    rsi,rsp
+446bd42:	mov    rdi,rbx
+446bd45:	call   455cb20
+446bd4a:	test   al,0x1
+446bd4c:	jne    446bd80
+446bd4e:	cmp    rdx,QWORD PTR [rbx+0x18]
+446bd52:	jae    446bd80
+446bd54:	add    rdx,QWORD PTR [rbx+0x10]
+446bd58:	xor    eax,eax
+446bd5a:	cmp    rdx,r14
+446bd5d:	cmovae rax,r14
+446bd61:	sub    rdx,rax
+446bd64:	mov    rax,QWORD PTR [rbx+0x8]
+446bd68:	lea    rcx,[rdx+rdx*8]
+446bd6c:	lea    rax,[rax+rcx*8]
+446bd70:	add    rax,0x8
+446bd74:	mov    rax,QWORD PTR [rax+0x10]
+446bd78:	add    rsp,0x28
+446bd7c:	pop    rbx
+446bd7d:	pop    r14
+446bd7f:	ret
+446bd80:	xor    eax,eax
+446bd82:	add    rsp,0x28
+446bd86:	pop    rbx
+446bd87:	pop    r14
+446bd89:	ret
+446bd8a:	lea    rcx,[rip+0x2091cef]        # 64fda80
+446bd91:	mov    QWORD PTR [rsp],rcx
+446bd95:	mov    rcx,rsp
+446bd98:	mov    QWORD PTR [rsp+0x8],rcx
+446bd9d:	lea    rdi,[rip+0x2091d54]        # 64fdaf8
+446bda4:	lea    rcx,[rip+0x20206ed]        # 648c498
+446bdab:	lea    r8,[rip+0x202070e]        # 648c4c0
+446bdb2:	lea    rdx,[rsp+0x8]
+446bdb7:	mov    esi,0x1
+446bdbc:	mov    rbx,rax
+446bdbf:	call   QWORD PTR [rip+0x2073c2b]        # 64df9f0
+446bdc5:	mov    rax,rbx
+446bdc8:	jmp    446bcf1
+== node #115 0x448a370 261 (VA, .text)
+448a370:	push   r14
+448a372:	push   rbx
+448a373:	sub    rsp,0x28
+448a377:	mov    r14,rsi
+448a37a:	add    rdi,0x60
+448a37e:	mov    rsi,rdx
+448a381:	call   4716be0
+448a386:	mov    ecx,DWORD PTR [rip+0x207376c]        # 64fdaf8
+448a38c:	test   ecx,ecx
+448a38e:	jne    448a432
+448a394:	test   rax,rax
+448a397:	lea    rbx,[rip+0x20736e2]        # 64fda80
+448a39e:	cmovne rbx,rax
+448a3a2:	mov    QWORD PTR [rsp],r14
+448a3a6:	mov    r14,QWORD PTR [rbx]
+448a3a9:	mov    rax,r14
+448a3ac:	neg    rax
+448a3af:	jno    448a3e2
+448a3b1:	mov    rsi,QWORD PTR [rbx+0x8]
+448a3b5:	test   rsi,rsi
+448a3b8:	je     448a428
+448a3ba:	mov    rdx,QWORD PTR [rbx+0x10]
+448a3be:	lea    rdi,[rsp+0x8]
+448a3c3:	mov    rcx,rsp
+448a3c6:	call   35be560
+448a3cb:	cmp    DWORD PTR [rsp+0x8],0x1
+448a3d0:	je     448a428
+448a3d2:	mov    rax,QWORD PTR [rsp+0x20]
+448a3d7:	shl    rax,0x6
+448a3db:	add    rax,QWORD PTR [rsp+0x10]
+448a3e0:	jmp    448a417
+448a3e2:	mov    rsi,rsp
+448a3e5:	mov    rdi,rbx
+448a3e8:	call   455cb20
+448a3ed:	test   al,0x1
+448a3ef:	jne    448a428
+448a3f1:	cmp    rdx,QWORD PTR [rbx+0x18]
+448a3f5:	jae    448a428
+448a3f7:	add    rdx,QWORD PTR [rbx+0x10]
+448a3fb:	xor    eax,eax
+448a3fd:	cmp    rdx,r14
+448a400:	cmovae rax,r14
+448a404:	sub    rdx,rax
+448a407:	mov    rax,QWORD PTR [rbx+0x8]
+448a40b:	lea    rcx,[rdx+rdx*8]
+448a40f:	lea    rax,[rax+rcx*8]
+448a413:	add    rax,0x8
+448a417:	mov    rdx,QWORD PTR [rax+0x30]
+448a41b:	mov    eax,0x1
+448a420:	add    rsp,0x28
+448a424:	pop    rbx
+448a425:	pop    r14
+448a427:	ret
+448a428:	xor    eax,eax
+448a42a:	add    rsp,0x28
+448a42e:	pop    rbx
+448a42f:	pop    r14
+448a431:	ret
+448a432:	lea    rcx,[rip+0x2073647]        # 64fda80
+448a439:	mov    QWORD PTR [rsp],rcx
+448a43d:	mov    rcx,rsp
+448a440:	mov    QWORD PTR [rsp+0x8],rcx
+448a445:	lea    rdi,[rip+0x20736ac]        # 64fdaf8
+448a44c:	lea    rcx,[rip+0x2002045]        # 648c498
+448a453:	lea    r8,[rip+0x2002066]        # 648c4c0
+448a45a:	lea    rdx,[rsp+0x8]
+448a45f:	mov    esi,0x1
+448a464:	mov    rbx,rax
+448a467:	call   QWORD PTR [rip+0x2055583]        # 64df9f0
+448a46d:	mov    rax,rbx
+448a470:	jmp    448a394

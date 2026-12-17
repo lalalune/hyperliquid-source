@@ -656,3 +656,24 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
 0x37be6f0 20 20 16
 records.json was regenerated with --write first. Against 49acd2431 only the sidecar
 copy candidate changed (1,101 -> 1,292 bytes after ed5f566c9), plus compiler symbol names.
+
+2026-12-17 check-mode rerun (review finding: check.sh failed with ValueError: records.json in a fresh clone)
+Box b3, rustc 1.95.0 (59807616e 2026-04-14), offline, prebuilt RocksDB/Snappy archives.
+Before: the unmodified check.sh on a clean aceca269e, in a fresh target, exited 1 with ValueError: records.json,
+reproducing the finding.
+Recorded compiler symbol names differed (here also one candidate, see below): legacy 17h<16 hex>E hashes
+and, in exact-evm-restore, one anonymous-constant index (.Lanon.137 in this clone, .Lanon.132 in a second tree at another path). Cargo hashes the
+absolute path of path dependencies outside the packet workspace into -C metadata.
+Fix: verify_properties.stable() drops those hashes and the anon.N/.Lanon.N indices from recorded names, and this
+verifier records stable(name). records.json was regenerated once with --write. The unmodified check.sh then ran
+against the committed files:
+  this clone on 6b89588ea2, existing target: exit 0
+  second tree at another absolute path (6b89588ea2 plus this change), fresh target: exit 0
+  this clone rebased on a29e710832 (29fdd25f80 changed src/node115-db publish.rs), existing target: exit 0
+0x38b3830 657 939 different scopes
+0x44681e0 2434 2467 different scopes
+0x1505de0 431 1292 different scopes
+0x37be6f0 20 20 16
+Against 810efb73c the 0x44681e0 candidate changed from 2,578 to 2,467 bytes (comparison
+still different scopes). The compiled inputs changed since then are restore-copy's lib.rs
+(89e29ee82) and the nested crates' manifests and locks (d828ebc27).
