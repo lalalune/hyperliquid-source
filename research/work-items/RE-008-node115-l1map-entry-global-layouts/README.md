@@ -137,3 +137,5 @@ rustc +1.95.0 -O research/work-items/RE-008-node115-l1map-entry-global-layouts/l
 
 Requires rustc 1.95.0, binutils and the pinned 115 artifact. No captured binary is executed. `--write`
 regenerates the `source-*.hex` files and `records.json`; without it the script asserts they are current.
+Relocation symbol labels in `records.json` and `verify-output.json` omit the ThinLTO `.llvm.<hash>` suffix,
+which differed between build hosts with identical inputs (offline.log, review-fix section).

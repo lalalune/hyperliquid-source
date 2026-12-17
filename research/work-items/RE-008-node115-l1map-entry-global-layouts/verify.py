@@ -6,6 +6,7 @@ stays global. For each layout it finds the L1Map::entry symbol its users call an
 FDEs outside relocation fields. Every relocation must resolve consistently (Rust callees to FDE starts, imports to
 their GOT slots or PLT stub) and LSDAs must be byte-equal. It also builds control-internal.rs, the same layouts with
 users inside a verbatim copy of l1_map.rs (control_l1map.rs, internal entry), as a recorded negative control.
+Recorded symbol labels omit the host-dependent ThinLTO `.llvm.<hash>` suffix (see unsuffixed()).
 No captured binary is executed.
 """
 import glob
@@ -64,6 +65,16 @@ CALLEES = [("g_p20_q4", r"vec\.\.spec_from_iter", 0x2376CB0), ("g_p20_q4", r"bin
            ("g_i32_u64", r"BTreeMap.*FromIterator.*from_iter", 0x23AC100), ("g_i32_u64", r"BTreeMap.*FromIterator.*from_iter", 0x5160660)]
 BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
+
+
+def unsuffixed(sym):
+    """Drop the ThinLTO promotion suffix `.llvm.<module hash>` from a recorded symbol label.
+
+    The hash names the pre-LTO module, not anything in #115: with identical candidate.rs, bridge.rs, l1_map.rs and
+    rustc 1.95.0 (59807616e) it differs between build hosts, so records.json kept it only as host-specific noise.
+    Resolution and its consistency check still run on the raw names; compare() also asserts the label maps to one VA.
+    """
+    return re.sub(r"\.llvm\.\d+$", "", sym)
 
 
 def import_name(sym):
@@ -251,7 +262,7 @@ def compare(data, fdes, by_start, built, start, hexname, label):
     mask = {i for r in rels for i in range(r["offset"], r["offset"] + 4)}
     body = data[va_off(data, start):va_off(data, end)]
     diffs = [i for i in range(len(code)) if code[i] != body[i] and i not in mask]
-    resolved, seen = [], {}
+    resolved, seen, labels = [], {}, {}
     for r in rels:
         va = start + r["offset"] + struct.unpack_from("<i", body, r["offset"])[0] - r["addend"]
         imp = import_name(r["symbol"])
@@ -262,9 +273,11 @@ def compare(data, fdes, by_start, built, start, hexname, label):
         else:
             assert r["kind"] == 4 and va in fdes, (hex(start), r, hex(va))
         assert seen.setdefault(r["symbol"], va) == va, (hex(start), r)
+        name = unsuffixed(r["symbol"])
+        assert labels.setdefault(name, va) == va, (hex(start), r, "recorded label would merge two destinations")
         dest = RELATIVE[va] if r["kind"] == 9 and not imp else va
         own = [w["id"] for w in by_start.get(dest, []) if w["evidence"] != EVIDENCE]
-        row = {**r, "resolved_va": hex(va), "registered_windows": own}
+        row = {**r, "symbol": name, "resolved_va": hex(va), "registered_windows": own}
         if dest != va:
             row["got_relative_target"] = hex(dest)
         resolved.append(row)
@@ -276,7 +289,7 @@ def compare(data, fdes, by_start, built, start, hexname, label):
     if "--write" in sys.argv:
         (HERE / hexname).write_text(code.hex() + chr(10))
     assert (HERE / hexname).read_text().strip() == code.hex(), hexname + " is stale"
-    report = {"role": label, "fde": [hex(start), hex(end)], "source_symbol": sym, "source_symbol_binding": bind,
+    report = {"role": label, "fde": [hex(start), hex(end)], "source_symbol": unsuffixed(sym), "source_symbol_binding": bind,
               "length": len(code), "relocation_fields": len(rels), "nonreloc_diffs": len(diffs),
               "raw_equal_bytes": sum(code[i] == body[i] for i in range(len(code))),
               "target_body_sha256": hashlib.sha256(body).hexdigest(),
@@ -285,7 +298,7 @@ def compare(data, fdes, by_start, built, start, hexname, label):
               "lsda_bytes": len(lsda_src) if lsda_src is not None else 0, "lsda_equal": lsda_equal,
               "rel32_callers": [hex(c) for c in rel32_callers(data, start)], "relocations": resolved}
     record = {"start": start, "end": end, "file_offset": va_off(data, start), "source_offset": 0, "role": label,
-              "symbol": sym, "candidate": "candidate.rs", "module": "l1map.rs", "source": hexname,
+              "symbol": unsuffixed(sym), "candidate": "candidate.rs", "module": "l1map.rs", "source": hexname,
               "source_body_sha256": report["source_body_sha256"], "target_body_sha256": report["target_body_sha256"],
               "relocations": [{k: r[k] for k in ("offset", "kind", "width", "addend")} for r in rels],
               "resolved_relocations": [{k: v for k, v in r.items() if k != "registered_windows"} for r in resolved]}
@@ -335,7 +348,7 @@ def main():
             reports.append(rep)
             recs.append(rec)
     for name, pattern, start in CALLEES:
-        sym = built[(name, pattern)][0]
+        sym = unsuffixed(built[(name, pattern)][0])
         callers = [t for t in LAYOUTS[name]["targets"]
                    if {r["resolved_va"] for r in next(rp for rp in reports if rp["fde"][0] == hex(t))["relocations"]
                        if r["symbol"] == sym} == {hex(start)}]

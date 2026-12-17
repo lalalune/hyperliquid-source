@@ -464,3 +464,19 @@ row ([u8; 20], M2): key 0 value 24 size 144
 M2 fields 0 40 72 (M1.1 at 32) size 120
 Flat fields 0 64 32 72 size 120
 exit status 0
+
+review fix (keeper cycle 4f4e93fdd..c53e08727 reported verify.py 'records.json is stale'; reproduced on box c at
+2974bcce7c and again at 7ea95d4565, each time right after the records were regenerated on another host)
+the committed records.json differed from a fresh build only in 54 ThinLTO '.llvm.<module hash>' suffixes on relocation
+symbol labels (committed .llvm.1102450306586256282 / .llvm.15350441369220738188, before a18f0c2bc3
+.llvm.1414521178000024043 / .llvm.286528422736059052; box c .llvm.6704700981204199229 / .llvm.1826951594013632284)
+with identical candidate_sha256, upstream_sha256, module_sha256 and rustc 1.95.0 (59807616e); a scratch build from a
+second checkout path on box c also changed one other module's suffix. verify.py now records the labels without that
+suffix; resolution and the raw-name consistency check are unchanged, and each recorded label must map to one VA.
+$ python3 -B research/work-items/RE-008-node115-l1map-entry-global-layouts/verify.py --write
+exit status 0
+committed records.json with the suffixes stripped == regenerated records.json: True (54 labels, 39 records, 31053 bytes)
+$ python3 -B research/work-items/RE-008-node115-l1map-entry-global-layouts/verify.py > research/work-items/RE-008-node115-l1map-entry-global-layouts/verify-output.json
+exit status 0
+verify-output.json identical on rerun; besides the same 54 labels it now lists 7 callee destinations registered since
+by node115-alt-l1map-library-* windows (registry state, report only)
