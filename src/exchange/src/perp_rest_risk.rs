@@ -201,11 +201,16 @@ impl Exchange {
             .find_order_mut(&order.user, pending.oid)
             .expect("successful non-crossing insertion must rest");
         record.orig_sz = Sz(entry.requested_lots);
+
+        // 0x23eebce calls 0x23fcb20 after indexing the slot. Account
+        // +0x20 is shared across markets and read by the next admission.
+        let count = self.open_orders.counts.entry(order.user).or_default();
+        *count = count.saturating_add(1);
         Ok(())
     }
 
     /// Book and ledger effects of an ordinary perpetual cancellation.
-    /// Linked-order traversal, counters outside the book and event delivery
+    /// Linked-order traversal, secondary indexes and event delivery
     /// belong to the enclosing handler.
     pub fn cancel_perp_rest(
         &mut self,
@@ -219,6 +224,11 @@ impl Exchange {
             .perp_books
             .cancel_order(&asset, user, oid, sink)
             .map_err(RestCancelError::Book)?;
+        // 0x23d025e updates the owner before the margin release. A
+        // missing or zero count stays zero (0x23f673f..0x23f674f).
+        let count = self.open_orders.counts.entry(removed.user).or_default();
+        *count = count.saturating_sub(1);
+
         // 0x23cfae0 debits the live size (+0xe0) from book totals.
         // 0x23cfea8 saves +0xe8 for R9 at 0x23d029c even after partial fills.
         self.release_perp_rest(
