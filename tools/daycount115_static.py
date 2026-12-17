@@ -11,7 +11,69 @@ BODY_SHA256='3e1c87803439d929d85b9ff77ea4ba6fca238fe6584dfdcea4ea56e4a353581d'
 TABLE1_VA,TABLE2_VA=0x46bcaa,0x46be3b
 Reader=Image
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def require(ok,message):
+    _exact_bool(ok, 'ok'); _exact_str(message, 'message')
     if not ok:raise ValueError(message)
 
 def days_from_civil(year,month,day):
@@ -20,6 +82,7 @@ def days_from_civil(year,month,day):
     Python // is floor division: no additional negative-year truncation repair.
     This is an independently written calendar cross-check, not captured code.
     """
+    _exact_int(year, 'year'); _exact_int(month, 'month'); _exact_int(day, 'day')
     require(type(year) is int and type(month) is int and type(day) is int,'Integer date required')
     require(1<=month<=12 and 1<=day<=31,'Bounded calendar fields required')
     leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
@@ -30,6 +93,8 @@ def days_from_civil(year,month,day):
     return era*146097+y*365+y//4-y//100+doy-719468
 
 def analyze(data,strict=True):
+    data = _exact_data(data)
+    _exact_bool(strict, 'strict')
     if strict:require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong captured target')
     im=Image(data);_,frames=eh_frame_records(data);found=[f for f in frames if f['start']==START]
     require(len(found)==1 and found[0]['end']==END,'Native constructor FDE changed')
