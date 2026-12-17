@@ -1,0 +1,59 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+vendor 10 {'file_offset': '0x439881', 'occurrences': 10, 'section': '.rodata'} local vcs {
+  "git": {
+    "sha1": "7ac706c5fb3510ab648518e16dba0e29d5b7aeb7"
+  },
+  "path_in_vcs": "crates/consensus"
+}
+src/transaction/eip1559.rs c96d9c909954ce8b65444d95182e16789558ff873a65c9a7274178c68a7cbed8 99:9='self.chain' 270:9='self.lengt'
+src/transaction/mod.rs 3d0fd8376d5905dbde53d37ef4e715d9a223b5bf1667064b499aa240c3adbda3 215:39='blobs * DA'
+src/transaction/eip4844.rs d2811a6dc508b87ac676f8f58aa1a38c4bd3b781f40f3c2385a66ef6609ce814 859:9='self.chain' 918:9='self.lengt'
+src/receipt/receipt2.rs 8db4aeb8ff0fad412d74cd4c7c39cf2cb63bbbac8d79280167bcfe3edc35e5a2 88:9='self.succe'
+src/block/header.rs 7ed071517bab1620f09e4040f7faa37e90aa849d0e51a3fa0c91ecf2cf1ad70a 296:9='' 297:9='if let Som' 298:9='// Add' 302:13='et Some(ro' 307:13='et Some(bl' 312:13='et Some(ex' 317:13='et Some(pa' 321:13='et Some(re' 325:13='et Some(bl' 329:13='et Some(sl' 333:13='th' 455:9=''
+src/transaction/eip2930.rs 87ae91c8eb0b706cc037cb0ab6c65e467c73c83dca892794f036ef0a8238453d 84:9='self.chain' 232:9='self.lengt'
+src/block/mod.rs 42cc1e6dea5ab17d4dd5613717dcc2e88777d694dee47fb1de1fcfad94bdbe21 347:14='RlpEncodab'
+src/transaction/eip7702.rs fd33d58a36c3112bc15fff6a344216aa3e815214b01ee52b7406d5cf15ec87b7 100:9='self.chain' 246:9='self.lengt'
+src/transaction/legacy.rs 7d526b166ae813c374762ceb2b822d8312860d2e5e4d1f8f81c14a5745d6a829 114:9='self.nonce' 132:30='self.rlp_e' 208:12='buf.len()' 211:22='remaining' 331:29='self.rlp_e' 339:30='self.rlp_e'
+src/transaction/rlp.rs 6b193aa81fdaea572e91515db24f1ba4e3f9665a8cb2e1df067f5cad191dbc97 42:13='self.rlp_e' 62:9='self.rlp_e' 160:12='buf.len()' 163:22='remaining'
+location records 58
+alloy-rlp-vendor-census _ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17h2773ce256ecd8f1fE 2a185488ac425905786977e608bd99418d664922a1b987c58b5c1495ae54c0e9 offset 6035
+harness-same-extent-wave2 _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E 073b17dae8f7078f5fa6313141e98645ae3d224a89330c654baa804869259d6b offset 192
+comparison lock alloy-consensus 2.1.1 a6ff0c4adba2abdcd9fb5829ae5f4394c06f8585ed283a9ba79aa33763c802e1
+comparison lock alloy-rlp 0.3.16 24671b1f62edcf0f9b62994c7bf72cd621a04a4b99f5020ece1a647b40e2f103
+comparison lock bytes 1.12.2 776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c
+comparison lock bytes 1.11.1 1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33
+helper 0x1432bd0 legacy.rs 331 29
+helper 0x14328c0 legacy.rs 114 9
+0x1432bde mov r15, rdx
+0x1432c26 mov r12, qword ptr [r15 + 0x38]
+0x1432c2a mov rbp, qword ptr [r15 + 0x48]
+0x1432c84 call r12
+0x1432cf9 call r12
+0x1432cff mov esi, 0x80
+0x1432d04 call rbp
+0x1432d09 mov esi, 0x80
+0x1432d0e call rbp
+0x1756b90 0x1756bc3 -> 0x1725c50 5616800d74937b234628417f2b536d31f1c3b04456504487c9c84754f39032f7 raw/fixed (242, 241)
+disp:slot>relative 20:64df968>14328c0 127:64df498>141e264 136:64df480>6355830 167:640d1c0>1726640 181:64df980>1432bd0 218:63f4c78>446920 224:64df520>1681da0 231:63f4d08>43254e 237:64df520>1681da0 251:64df498>141e264 277:64df4a0>635de30 285:63f0a50
+slice/byte/grow 0x172d7a0 0x17289d0 0x16e0cd0 3bbcac0d0c875a36dfd40cf4148f83507a4a972f00231a20744f2df3b60aa16f raw/fixed/diff (70, 70, [59, 60, 61, 62])
+0x22def80 0x22dfd25 -> 0x29867d0 69d33f9510b9e9be88e5594431d440457f88dd0342fe69436882672d352876cb raw/fixed (241, 241)
+disp:slot>relative 20:64df968>14328c0 127:64df498>141e264 136:64df480>6355830 167:6443500>29ed060 181:64df980>1432bd0 218:63f4c78>446920 224:64df520>1681da0 231:63f4d08>43254e 237:64df520>1681da0 251:64df498>141e264 277:64df4a0>635de30 285:63f0a50
+slice/byte/grow 0x2a02bd0 0x29f8410 0x231e050 a840fc3bc69af429a3e2f9efc27628ff520990ac148a95b2362a9a68ec7bb3f2 raw/fixed/diff (70, 70, [59, 60, 61, 62])
+0x5ae6250 0x5ae7178 -> 0x59f9c40 65aeb553fde462de8a33a9627041fc17cec9f342b52eea3eb94f06dadf3d0d61 raw/fixed (253, 241)
+disp:slot>relative 20:64df968>14328c0 127:64df498>141e264 136:64df480>6355830 167:64b7ae0>5a4b8d0 181:64df980>1432bd0 218:63f4c78>446920 224:64df520>1681da0 231:63f4d08>43254e 237:64df520>1681da0 251:64df498>141e264 277:64df4a0>635de30 285:63f0a50
+slice/byte/grow 0x5aaa050 0x5a8f9f0 0x5963a10 73de63e19b2f62a1ba05b5699911da26833dbd667e4f8ece9cc2a52a6ad7abf3 raw/fixed/diff (70, 70, [59, 60, 61, 62])
+rejected XOR 1 at 16 outside relocation
+rejected XOR 1 at 59 wrong grow edge
+header 0x1426a49 jb 0x1426bad 296 9
+header 0x1426a53 ja 0x1426bba 297 9
+header 0x1426a64 jb 0x1426bc7 298 9
+header 0x1426a9b jb 0x1426bd4 302 13
+header 0x1426aae ja 0x1426be1 307 13
+header 0x1426aea jb 0x1426bee 312 13
+header 0x1426b22 jb 0x1426bfb 317 13
+header 0x1426b35 ja 0x1426c08 321 13
+header 0x1426b4c ja 0x1426c15 325 13
+header 0x1426b63 ja 0x1426c22 329 13
+header 0x1426b9f jb 0x1426c2f 333 13
+header 0x432b9af jb 0x432bb43 455 9
+header length += hits {-20: 1, -19: 1, -18: 1, -17: 2, -16: 3, -15: 5, -14: 3, -13: 5, -12: 4, -11: 6, -10: 3, -9: 3, -8: 6, -7: 7, -6: 3, -5: 3, -4: 4, -3: 12, -2: 2, -1: 1, 0: 0, 1: 4, 2: 3, 5: 3, 6: 1, 7: 2, 9: 2, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1, 18: 1, 19: 1, 20: 1}

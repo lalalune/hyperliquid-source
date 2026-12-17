@@ -4,8 +4,14 @@ use std::hint::black_box;
 #[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Address([u8; 20]);
+impl std::hash::Hash for Address {
+    #[inline]
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        state.write(&self.0);
+    }
+}
 #[derive(Default)]
 pub struct NonceSet(VecDeque<u64>);
 type Rows = IndexMap<Address, NonceSet>;
@@ -55,4 +61,28 @@ fn creates_only_missing_rows() {
     assert_eq!(t.nonces.get_index_of(&a), Some(0));
     assert_eq!(t.nonces.get_index_of(&b), Some(1));
     assert_eq!(t.lookup(&a).0, [u64::MAX]);
+}
+
+// Zero-key vectors from tools/action_wire_nonce_admission_115.py::siphash13.
+// The ordinary array Hash includes a length word. Nonce keys omit it.
+#[test]
+fn nonce_keys_are_raw_addresses() {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    for (bytes, expected, prefixed) in [
+        ([0; 20], 0x24de1cc795c400b0, 0xc4a69ffdfd368fa8),
+        (
+            std::array::from_fn(|i| i as u8),
+            0x639e355ae68c0100,
+            0xb8892d44e23ef4c1,
+        ),
+        ([255; 20], 0xa5e5f4ef8d505a1f, 0x4298362602c17cc7),
+    ] {
+        let mut raw = DefaultHasher::new();
+        Address(bytes).hash(&mut raw);
+        assert_eq!(raw.finish(), expected);
+        let mut array = DefaultHasher::new();
+        bytes.hash(&mut array);
+        assert_eq!(array.finish(), prefixed);
+        assert_ne!(raw.finish(), array.finish());
+    }
 }

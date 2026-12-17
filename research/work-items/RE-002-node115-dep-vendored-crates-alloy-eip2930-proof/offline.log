@@ -1,0 +1,42 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+stride=48
+[] bytes=1
+[0] bytes=24
+[1] bytes=58
+[2] bytes=93
+[7] bytes=259
+[8] bytes=294
+[0, 1, 2] bytes=172
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+candidate lib.rs 960082490a56f18211f965ac44d6fc7fcc0e7855a4420183148c493a304cd76b
+0x1681da0 0x46eadd add overflow
+0x1681e40 0x46eb80 subtract overflow
+0x1428460 0x1428cea 0x63f4710 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x1428934 0x142895b 0x142896d 0x1428a8b
+0x1428d10 0x142907f 0x63f46f8 alloy-consensus/src/transaction/eip7702.rs 100 9 0x64df520 edges 0x1428ec6 0x1428fd8 0x1428fe6 0x1429067
+0x1428d10 0x142908c 0x63f47a0 alloy-rlp/src/encode.rs 409 9 0x64df520 edges 0x1428f97 0x142902e
+0x1428d10 0x1429099 0x63f4710 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x1428f4b 0x1428f72 0x1428f8e
+0x1428d10 0x14290a6 0x63f4788 alloy-rlp/src/encode.rs 354 5 0x64df520 edges 0x1428fcd 0x1429062
+0x1429e20 0x142a85b 0x63f4728 alloy-eip2930/src/lib.rs 15 54 0x64df848 edges 0x142a38e
+0x142aee0 0x142b7e4 0x63f4800 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x142b3d4 0x142b3fb 0x142b40d 0x142b530
+0x142b800 0x142bba9 0x63f4800 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x142ba0b 0x142ba32 0x142ba4e
+0x142b800 0x142bbb6 0x63f4890 alloy-rlp/src/encode.rs 409 9 0x64df520 edges 0x142ba57
+0x142b800 0x142bbc3 0x63f47e8 alloy-consensus/src/transaction/eip4844.rs 859 9 0x64df520 edges 0x142bab2 0x142bb04 0x142bb11 0x142bb59 0x142bb98
+0x142b800 0x142bbd0 0x63f4878 alloy-rlp/src/encode.rs 354 5 0x64df520 edges 0x142ba9a
+0x142c9b0 0x142d05c 0x63f4818 alloy-eip2930/src/lib.rs 15 54 0x64df848 edges 0x142cddf
+0x142d420 0x142dbfa 0x63f48f0 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x142d944 0x142d96b 0x142d97d 0x142da9f
+0x142dc20 0x142defc 0x63f48d8 alloy-consensus/src/transaction/eip1559.rs 99 9 0x64df520 edges 0x142dddc 0x142deea
+0x142dc20 0x142df09 0x63f48f0 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x142de6b 0x142de93 0x142deaf
+0x142dc20 0x142df16 0x63f4980 alloy-rlp/src/encode.rs 409 9 0x64df520 edges 0x142deb4
+0x142dc20 0x142df23 0x63f4968 alloy-rlp/src/encode.rs 354 5 0x64df520 edges 0x142dee5
+0x142e900 0x142f308 0x63f4908 alloy-eip2930/src/lib.rs 15 54 0x64df848 edges 0x142eec0
+0x142faa0 0x14301ca 0x63f49c8 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x142ff24 0x142ff4b 0x142ff5d 0x1430076
+0x14301f0 0x143047c 0x63f49b0 alloy-consensus/src/transaction/eip2930.rs 84 9 0x64df520 edges 0x143036c 0x143046a
+0x14301f0 0x1430489 0x63f49c8 alloy-eip2930/src/lib.rs 15 68 0x64df520 edges 0x14303eb 0x1430413 0x143042f
+0x14301f0 0x1430496 0x63f4a58 alloy-rlp/src/encode.rs 409 9 0x64df520 edges 0x1430434
+0x14301f0 0x14304a3 0x63f4a40 alloy-rlp/src/encode.rs 354 5 0x64df520 edges 0x1430465
+0x1430990 0x1431398 0x63f49e0 alloy-eip2930/src/lib.rs 15 54 0x64df848 edges 0x1430f50
+probe add overflow 0x11c (19, 68)
+probe add overflow 0x129 (443, 9)
+probe add overflow 0x136 (388, 5)
+loop 8a25b54f393c408111f94f9a804bbf884d4cc934fe4863d5135be7cea0810851 2990b5dd892cbc5b4325506749eb67a0d8e5573fdc89bbbeb67d10d2677cfa1c 51 instructions 58 raw differences
+rejected corrupt item stride 48 -> 49

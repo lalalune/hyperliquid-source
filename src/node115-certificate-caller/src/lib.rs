@@ -25,7 +25,8 @@ mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
 mod timeout_lane;
 pub use timeout_lane::{
-    TimeoutChild, timeout_lane, timeout_local_bridge, timeout_scheduled_bridge,
+    TimeoutAllocationFailure, TimeoutChild, timeout_lane, timeout_local_bridge,
+    timeout_scheduled_bridge,
 };
 mod timeout_storage;
 mod timeout_verify;
