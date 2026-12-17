@@ -6,9 +6,11 @@ Scope: the FDE `0x47849c0..0x4784cf9` (825 bytes) that the lock-site wrapper
 0x4774c50 calls for each per-IP attempt, against `Profile::timed_acquire` in
 `src/net-utils/src/ip_semaphore.rs` built by the
 [constructor packet](../RE-012-node115-ip-semaphore-constructor/README.md).
-Result: **partial**. Same instruction stream after normalization except two
-call sites; the extents still differ (818 vs 825 bytes), so the window keeps
-no aligned-byte comparison. All numbers come from `offline.log`.
+Result: **relocation-qualified** (not raw-equal). Both bodies are 825 bytes
+with the same normalized instruction stream; all 705 non-relocation bytes are
+equal and the 30 masked relocation fields (120 bytes) each bind to the #115
+target named in `check.py` (`ANCHORS`, constant pool `POOL`). All numbers come
+from `offline.log`; the record is `records.json`.
 
 Observations (from the #115 bytes)
 
@@ -46,20 +48,28 @@ the original text)
   branchless `cmplesd`.
 * `slot::semaphore_slot` (separate module, so the closure capture stays by
   address) wraps `Entry::or_insert_with`; the entry is a statement temporary.
-* `finish_sample` moved to `Profile` and reads `self.enabled`; it runs
-  after the tuple is built.
+* `finish_sample` moved to `Profile` and reads `self.enabled`; it takes the
+  result tuple by value and returns it, with the tuple built in the argument
+  (`return self.finish_sample(allow, sample_one_in, (result, wait, held))`).
+  The by-value tuple gives the tuple-drop cleanup its own terminate pad
+  (the 6 bytes missing in the 818-byte build); binding the tuple to a local
+  first added a 32-byte copy (frame 0xb8 instead of 0x98, 837 bytes).
+* The sampler `sample_one_in` is called through a GOT slot in #115 (another
+  crate; the slot resolves to 0x1562120). The comparison build takes it from
+  the packet crate `observer-layout` under `cfg(node115_observer_layout)`
+  (rand added there); the net-utils crate keeps its own definition, so no
+  net-utils lockfile changes.
 
-Residual (unknowns)
+Unknowns
 
-* The sampler is a direct call here and GOT-indirect in the node (+1 byte).
-  There it lives in another crate, near 0x154ce40. Moving `sample_one_in` out
-  of net-utils needs a rand dependency in node115-base (and lockfile updates
-  for about 20 packets); not done.
-* One terminate pad (6 bytes) is missing after the tuple-drop pad. That
-  suggests the sampling step sits in a separately generated body. An
-  outer/inner split reproduced the pad but vectorized the conversions
-  (83 lines); the source form is unknown.
+* Which crate and module hold the sampler in the original; only its address
+  0x1562120 (near `FlushGate::tick` 0x154ce40) is observed.
+* The source forms above are one text that compiles to these bytes, not
+  proven original text. Raw bytes differ only in relocation fields, which are
+  link-time placements of this test binary.
 
 Regression: the constructor packet records and the lock-site wrapper report
-are unchanged (same hashes, written with `--write`). The integration test no
+are unchanged (same hashes, written with `--write`). net-utils now also
+builds without `tokio-permits` (the registry guard is a cfg type alias;
+the previous text named the parking_lot guard on both paths). The integration test no
 longer calls the removed `IpSemaphore::metric_name`.

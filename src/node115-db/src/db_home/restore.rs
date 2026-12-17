@@ -126,12 +126,39 @@ fn copy_sidecar(
     }
     let destination = directory.join(LT_HASHES_FILENAME);
     let mut result = fs::copy(source, &destination);
-    for seconds in [1, 5, 30] {
+    for seconds in SIDECAR_DELAYS {
         if result.is_ok() {
             break;
         }
         sleep(Duration::from_secs(seconds));
         result = fs::copy(source, &destination);
     }
-    result.map(|_| ())
+    result
+        .map(|_| ())
+        .map_err(|last| io::Error::new(last.kind(), SidecarCopyError(last)))
+}
+
+const SIDECAR_DELAYS: [u64; 3] = [1, 5, 30];
+
+#[derive(Debug)]
+struct SidecarCopyError(io::Error);
+
+impl std::fmt::Display for SidecarCopyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // 0x156144a formats the full delay slice and the most recent copy error.
+        let times = SIDECAR_DELAYS
+            .map(|seconds| format!("Duration({seconds}.0)"))
+            .join(", ");
+        write!(
+            f,
+            "sleep_retry retried copy_file for sleep times [{times}] last err {}",
+            self.0
+        )
+    }
+}
+
+impl std::error::Error for SidecarCopyError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.0)
+    }
 }

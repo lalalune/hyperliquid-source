@@ -1,0 +1,18 @@
+[package]
+name = "node_runtime_wave4_harness"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+anyhow = "=1.0.86"
+zeroize = "=1.9.2"
+wallet_dep = { path = "wallet_dep" }
+error = { path = "error" }
+node_err_lib = { path = "node_err_lib" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

@@ -494,14 +494,36 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     # Phase 2: Freeze ALL predictions for pre-swarm first-party `assets` windows
     # STRICT ZERO-PEEKING: never read target `.text` bytes in this loop!
+    eligible_ev_dirs = {
+        "RE-001-node115-first-party-byte-census",
+        "RE-001-node115-first-party-debug-wave1-census",
+        "RE-001-node115-first-party-debug-wave2-census",
+        "RE-001-node115-first-party-serde-thinlto-census",
+        "RE-001-node115-first-party-serde-wave2-census",
+        "RE-001-node115-first-party-serde-wave3-census",
+        "RE-001-node115-first-party-serialize-wave2-census",
+        "RE-001-node115-first-party-serialize-wave3-census",
+        "RE-001-node115-first-party-serialize-wave4-census",
+        "RE-001-node115-first-party-serialize-wave5-census",
+        "RE-001-node115-first-party-wave4-consolidation",
+        "RE-001-node115-first-party-wave5-consolidation",
+        "RE-001-node115-first-party-wave7-consolidation",
+        "RE-001-node115-first-party-wave8-consolidation",
+        "RE-001-node115-first-party-wave9-consolidation",
+        "RE-004-node115-wave20-fp-l1-census",
+        "RE-010-node115-admission-spot-classes",
+        "RE-010-node115-claim-settlement",
+        "RE-010-node115-exchange-leg",
+        "RE-010-node115-exchange-wide",
+        "RE-004-i3908-assets-relocations",
+    }
     raw_assets_windows = [
         load_original_assets_window(w)
         for w in wins
         if w.get("component") == "assets"
         and "dependency" not in w
         and w.get("comparison_mode", "offset-aligned") == "offset-aligned"
-        and "i3908-" not in w["id"]
-        and not w["id"].startswith("node115-re004-wireqty-")
+        and load_original_assets_window(w).get("evidence", "").split("/")[-2] in eligible_ev_dirs
     ]
 
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
