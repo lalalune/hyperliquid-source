@@ -74,10 +74,23 @@ pub fn encode_category(tag: u8) -> Option<Vec<u8>> {
 
 /// Append quorum as written by #115 VA 0x2459ba0 and its unsigned writer.
 pub fn append_quorum_field(out: &mut Vec<u8>, mode: u8, quorum: u64) {
+    try_append_quorum(out, mode, quorum, |out, value| {
+        append_uint(out, value);
+        Ok::<_, std::convert::Infallible>(())
+    })
+    .unwrap();
+}
+
+fn try_append_quorum<E>(
+    out: &mut Vec<u8>,
+    mode: u8,
+    quorum: u64,
+    write: impl FnOnce(&mut Vec<u8>, u64) -> Result<(), E>,
+) -> Result<(), E> {
     if mode != 0 {
         append_name(out, "quorum");
     }
-    append_uint(out, quorum);
+    write(out, quorum)
 }
 
 fn append_uint(out: &mut Vec<u8>, value: u64) {

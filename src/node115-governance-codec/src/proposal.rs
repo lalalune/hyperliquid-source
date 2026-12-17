@@ -1,5 +1,5 @@
 //! Seven-field governance record at #115 VA 0x241d410.
-use super::{append_category_field, append_name, append_quorum_field, ProposalCategory};
+use super::{append_category_field, append_name, try_append_quorum, ProposalCategory};
 
 pub struct Proposal<'a> {
     pub title: &'a str,
@@ -22,16 +22,56 @@ pub enum ProposalField<'a> {
     Category(ProposalCategory),
 }
 
+/// Arguments to the string and unsigned writers at 0x25e8bf0 and 0x25e9f10.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProposalValue<'a> {
+    Text(&'a str),
+    Unsigned(u64),
+}
+
+impl ProposalValue<'_> {
+    pub fn append(self, out: &mut Vec<u8>) {
+        match self {
+            Self::Text(value) => text(out, value),
+            Self::Unsigned(value) => super::append_uint(out, value),
+        }
+    }
+}
+
 impl ProposalField<'_> {
     /// Write the entire helper output. Text lengths must fit u32.
     pub fn append(self, out: &mut Vec<u8>, named: bool) {
+        self.try_append(out, named, |buf, value| {
+            value.append(buf);
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .unwrap();
+    }
+
+    /// Delegate the inner write after any inline key. Category writes
+    /// directly and never invokes the string or integer helper.
+    pub fn try_append<E>(
+        self,
+        out: &mut Vec<u8>,
+        named: bool,
+        write: impl FnOnce(&mut Vec<u8>, ProposalValue<'_>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use ProposalValue::*;
         match self {
-            Self::Title(value) | Self::Description(value) => text(out, value),
-            Self::VotesKey => append_name(out, "votes"),
-            Self::ProposerKey => append_name(out, "proposer"),
-            Self::Proposer(bytes) => address(out, bytes),
-            Self::Quorum(value) => append_quorum_field(out, named.into(), value),
-            Self::Category(value) => append_category_field(out, named.into(), value),
+            Self::Title(value) | Self::Description(value) => write(out, Text(value)),
+            Self::VotesKey => write(out, Text("votes")),
+            Self::ProposerKey => write(out, Text("proposer")),
+            Self::Proposer(bytes) => write(
+                out,
+                Text(std::str::from_utf8(&address_text(bytes)).unwrap()),
+            ),
+            Self::Quorum(value) => {
+                try_append_quorum(out, named.into(), value, |out, n| write(out, Unsigned(n)))
+            }
+            Self::Category(value) => {
+                append_category_field(out, named.into(), value);
+                Ok(())
+            }
         }
     }
 }
@@ -131,12 +171,18 @@ fn long_string_headers_match_target_before_copy() {
 }
 
 fn address(out: &mut Vec<u8>, bytes: [u8; 20]) {
-    out.extend_from_slice(b"\xd9\x2a0x");
+    text(out, std::str::from_utf8(&address_text(bytes)).unwrap());
+}
+
+fn address_text(bytes: [u8; 20]) -> [u8; 42] {
     const HEX: &[u8] = b"0123456789abcdef";
-    for byte in bytes {
-        out.push(HEX[usize::from(byte >> 4)]);
-        out.push(HEX[usize::from(byte & 15)]);
+    let mut result = [0; 42];
+    result[..2].copy_from_slice(b"0x");
+    for (pair, byte) in result[2..].chunks_exact_mut(2).zip(bytes) {
+        pair[0] = HEX[usize::from(byte >> 4)];
+        pair[1] = HEX[usize::from(byte & 15)];
     }
+    result
 }
 
 /// One element of the proposal votes sequence at #115 VA 0x228dc90.
@@ -722,4 +768,87 @@ fn direct_helper_stops_match_proposal_caller() {
         count += 1;
     }
     assert_eq!(count, 80);
+}
+
+#[test]
+fn proposal_inner_stops_retain_inline_keys() {
+    let log = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/proposal-tail/target.log"
+    );
+    let mut cases = 0;
+    let mut stops = 0;
+    let mut named = false;
+    let mut wire = "";
+    let mut proposal = Proposal {
+        title: &"T".repeat(32),
+        description: "xyz",
+        proposer: std::array::from_fn(|i| i as u8),
+        quorum: 0,
+        category: ProposalCategory::Accelerated,
+    };
+    for line in log.lines() {
+        let f: Vec<_> = line.split_whitespace().collect();
+        let failure = match f[0] {
+            "wire" => {
+                cases += 1;
+                named = f[1] == "1";
+                proposal.category = ProposalCategory::from_tag(f[2].parse().unwrap()).unwrap();
+                proposal.quorum = f[3].parse().unwrap();
+                wire = f[4];
+                None
+            }
+            "stop" => {
+                stops += 1;
+                Some(f[1].parse::<usize>().unwrap())
+            }
+            _ => continue,
+        };
+        let mut out = b"abc".to_vec();
+        let mut calls = 0;
+        let mut category = false;
+        let result = proposal.try_append(
+            &mut out,
+            named,
+            |buf| {
+                buf.push(0xc0);
+                Ok(())
+            },
+            |buf| {
+                buf.push(0x90);
+                Ok(())
+            },
+            |buf, field| {
+                category |= matches!(field, ProposalField::Category(_));
+                field.try_append(buf, named, |buf, value| {
+                    calls += 1;
+                    if Some(calls) == failure {
+                        let site = match value {
+                            ProposalValue::Text(_) => "0x25e8bf0",
+                            ProposalValue::Unsigned(_) => "0x25e9f10",
+                        };
+                        assert_eq!(site, f[2]);
+                        return Err(f[4]);
+                    }
+                    value.append(buf);
+                    Ok(())
+                })
+            },
+        );
+        assert_eq!(&out[..3], b"abc");
+        let hex: String = out[3..].iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(category, failure.is_none());
+        if let Some(index) = failure {
+            assert_eq!(
+                result,
+                Err("000000000000008001000000000000003412000000000000")
+            );
+            assert_eq!(calls, index);
+            assert_eq!(hex, &wire[..2 * f[3].parse::<usize>().unwrap()]);
+        } else {
+            result.unwrap();
+            assert_eq!(calls, if named { 6 } else { 4 });
+            assert_eq!(hex, wire);
+        }
+    }
+    assert_eq!((cases, stops), (20, 100));
 }
