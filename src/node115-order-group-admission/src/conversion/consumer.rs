@@ -365,11 +365,74 @@ pub struct SpotPolicy<'a> {
     pub restriction: u8,
 }
 
+/// Additional singleton or indexed rows read by #115 0x3c09af0.
+/// Both maps are projected by key, excluding hash and allocation state.
+pub struct OutcomeLinks<'a> {
+    /// Registry +0x48, value at +16 in a 24-byte entry.
+    pub forward: &'a std::collections::BTreeMap<u64, u64>,
+    /// Registry +0xd8, key +112 and associated outcome +48 (stride 120).
+    pub reverse: &'a std::collections::BTreeMap<u64, u64>,
+}
+
+impl OutcomeLinks<'_> {
+    fn blocks(&self, registry: &super::spot::SpotRegistry<'_>, token: u64) -> bool {
+        let Some(outcome) = registry.token_outcomes.get(&token) else {
+            return false;
+        };
+        self.forward
+            .get(outcome)
+            .and_then(|key| self.reverse.get(key))
+            == Some(outcome)
+    }
+}
+
+/// Remaining frozen fields for first-row admission. Only blocked_user
+/// is queried on checks. All projections must describe the same state.
+pub struct SpotAdmission<'a, C> {
+    pub checks: &'a C,
+    pub markets: &'a market_flags::MarketFlags,
+    pub limits: &'a spot_limits::SpotLimits<'a>,
+    pub restriction: u8,
+    pub links: OutcomeLinks<'a>,
+}
+
+impl<'a> Book<'a> {
+    /// Keep the original registry through both token checks, scaling
+    /// and the capacity comparison, including owned failure handling.
+    pub fn check_first(
+        &self,
+        input: &[u8; 88],
+        rows: &[InputRow],
+        caller: Caller,
+        snapshot: &mut impl Snapshot<'a>,
+        heap: &mut impl Heap,
+        state: &SpotAdmission<'_, impl SpotChecks>,
+    ) -> Result<SpotChecked, Error> {
+        let scaled =
+            self.scale_first(input, rows, caller, snapshot, heap, state.limits.metadata)?;
+        scaled.check_with(
+            input,
+            heap,
+            state.checks,
+            &Tables {
+                markets: Some(state.markets),
+                limits: Some(state.limits),
+                policy: Some(&SpotPolicy {
+                    registry: &self.spot,
+                    restriction: state.restriction,
+                }),
+                links: Some(&state.links),
+            },
+        )
+    }
+}
+
 #[derive(Default)]
 struct Tables<'a> {
     markets: Option<&'a market_flags::MarketFlags>,
     limits: Option<&'a spot_limits::SpotLimits<'a>>,
     policy: Option<&'a SpotPolicy<'a>>,
+    links: Option<&'a OutcomeLinks<'a>>,
 }
 
 impl SpotOrder {
@@ -409,7 +472,11 @@ impl SpotOrder {
             }
             _ => (),
         }
-        if checks.blocked_token(token) {
+        let blocked = match (tables.policy, tables.links) {
+            (Some(policy), Some(links)) => links.blocks(policy.registry, token),
+            _ => checks.blocked_token(token),
+        };
+        if blocked {
             return Some(0x192);
         }
         None
@@ -496,7 +563,7 @@ impl Scaled {
             &Tables {
                 markets: Some(markets),
                 limits: Some(limits),
-                policy: None,
+                ..Default::default()
             },
         )
     }
@@ -521,6 +588,7 @@ impl Scaled {
                 markets: Some(markets),
                 limits: Some(limits),
                 policy: Some(policy),
+                links: None,
             },
         )
     }
