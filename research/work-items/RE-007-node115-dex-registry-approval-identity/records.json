@@ -1,0 +1,110 @@
+{
+  "work_item": "RE-007-node115-dex-registry-approval-identity",
+  "issue": 3920,
+  "component": "dex-registry",
+  "base_commit": "456c5f3bac1670c34efd6600ee188bd54af4032d",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address",
+    "fde_start": 72513136,
+    "fde_end": 72513569,
+    "body_sha256": "f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f",
+    "bytes": 433
+  },
+  "candidate": {
+    "path": "candidate.bin",
+    "body_sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+    "bytes": 435,
+    "compiled_symbol": "_ZN9dex_class5check17h56db72ace27ba28fE",
+    "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "build": "cargo +1.95.0 rustc --release --offline --locked -- -Csave-temps",
+    "relocations": [
+      {
+        "offset": 60,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 193,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 235,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 372,
+        "width": 4,
+        "type": 2,
+        "addend": -4
+      },
+      {
+        "offset": 379,
+        "width": 4,
+        "type": 2,
+        "addend": -4
+      },
+      {
+        "offset": 386,
+        "width": 4,
+        "type": 2,
+        "addend": -4
+      },
+      {
+        "offset": 402,
+        "width": 4,
+        "type": 9,
+        "addend": -4
+      },
+      {
+        "offset": 417,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 425,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 431,
+        "width": 4,
+        "type": 9,
+        "addend": -4
+      }
+    ]
+  },
+  "comparison": {
+    "comparison_mode": "extent-mismatch",
+    "relocation_qualified": false,
+    "raw_equal_bytes": null,
+    "registered_window": false,
+    "identity_credit": false,
+    "extent_delta": 2,
+    "remaining_difference": "Target stores r8d at [rsp+4] on entry (5 B). Candidate moves r8d to ebp at +0x1b (3 B), then stores ebp at [rsp+4] at +0x4c (4 B). Subsequent instructions retain the same order with a +2 B candidate offset; branch displacements and relocation operands differ accordingly."
+  },
+  "observed_helpers": {
+    "0x44e0810": "error cleanup/drop; exact source identity not claimed",
+    "0x35bea90": "tree search returning Result<Found, ()> by sret; algorithm not reconstructed",
+    "0x455ada0": "sorted VecDeque binary search; stand-in callee only"
+  },
+  "codegen_devices": [
+    "The noinline tree_search stand-in returns a synthetic Found value and is not executable semantics.",
+    "A raw non-volatile read preserves the target's final approval-tag reread.",
+    "Found.padding preserves the target payload offset +0x18 for index; its source meaning is unknown."
+  ],
+  "limitations": [
+    "The 433-byte target body is not reproduced: the candidate is 435 bytes.",
+    "No tree-search, error-cleanup, or ring-search helper body is compared or claimed.",
+    "The synthetic helper makes this packet build-only; no behavior fixtures are run for this candidate.",
+    "No gate, progress counter, catalogue, or byte-window registry is changed."
+  ]
+}
