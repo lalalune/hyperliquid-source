@@ -22,6 +22,20 @@ class PeriodicAbciStatusesCallerTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         cls.ours = (PACKET / "ours.bin").read_bytes()
         cls.computed = verify.analyze()
+        promotion_path = ROOT / "research/work-items/RE-009-i3923-abci-relocations-wave2-115"
+        spec = importlib.util.spec_from_file_location("periodic_abci_caller_promotion", promotion_path / "rebuild.py")
+        cls.promotion = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.promotion)
+        cls.registry = verify.byte_progress.load_registry(ROOT)["windows"]
+        cls.current = next(w for w in cls.registry if w["id"] == WINDOW_ID)
+        # Replay only this caller, using the promotion's metadata-only resolver.
+        entries, foundation = cls.promotion.discover_prior_entries(
+            windows_override=cls.registry, allowed_ids={WINDOW_ID})
+        cls.data, cls.sections = cls.promotion.load_binary()
+        cls.replayed, cls.placed = cls.promotion.run_placement(
+            entries, foundation, cls.data, cls.sections,
+            cls.promotion.ElfSymbolTables(cls.data, cls.sections))
+        cls.pinned = json.loads((promotion_path / "comparison.json").read_text(encoding="utf-8"))
 
     def test_manifest(self) -> None:
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
@@ -57,11 +71,60 @@ class PeriodicAbciStatusesCallerTests(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/fp-abci.json").read_text(encoding="utf-8"))
         hits = [w for w in shard["windows"] if w["id"] == WINDOW_ID]
         self.assertEqual(len(hits), 1)
-        w = hits[0]
+        current = hits[0]
+        # The original compiler output remains pinned after relocation promotion.
+        w = self.promotion.unwrap_original(current, {})
         self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "abci"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
-        self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
+        self.assertEqual(w["source"], dict(
+            path="research/work-items/RE-015-node115-periodic-abci-statuses-caller/ours.bin",
+            encoding="binary", offset=0, length=470,
+            body_sha256=hashlib.sha256(self.ours).hexdigest()))
         self.assertEqual(w["relocations"], dict(path="research/work-items/RE-015-node115-periodic-abci-statuses-caller/records.json", pointer=["relocations"]))
+
+    def test_current_promotion_reproduces(self) -> None:
+        self.assertEqual(self.pinned["target_sha256"], verify.TARGET_SHA256)
+        self.assertEqual(len(self.replayed["records"]), 1)
+        for key in ("records", "windows"):
+            hits = [r for r in self.pinned[key] if r["id"] == WINDOW_ID]
+            self.assertEqual(len(hits), 1)
+            pinned = hits[0]
+            self.assertEqual(pinned["source_offset"], self.current["source"]["offset"])
+            # A one-window replay starts at zero in its own output buffer.
+            self.assertEqual(self.replayed[key][0], dict(pinned, source_offset=0))
+        w = self.current
+        self.assertEqual((w["start"], w["end"], w["component"], w["target"]),
+                         (verify.FN_VA, verify.FN_END, "abci", "node115"))
+        self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
+        self.assertEqual(w["source"]["encoding"], "binary")
+        self.assertEqual(w["source"]["length"], 470)
+        self.assertEqual(self.promotion.load_source_body(w["source"], 470, {}), self.placed)
+        self.assertEqual(self.promotion.resolve_relocs(w, {}), self.replayed["records"][0]["relocations"])
+        win = self.replayed["windows"][0]
+        self.assertEqual((win["old_raw_equal_bytes"], win["old_relocations"]), (379, 23))
+        self.assertEqual(win["relocations_placed"] + win["remaining_relocations_count"], 23)
+
+    def test_promotion_corruption_controls(self) -> None:
+        neg = self.promotion.run_negative_controls(
+            self.replayed, self.placed, self.data, self.sections)
+        self.assertEqual((neg["shift_4b_failed"], neg["bitflip_1b_failed"]), (1, 1))
+        placed = self.replayed["windows"][0]["placed_relocations"]
+        self.assertGreater(len(placed), 0)
+        self.assertEqual(neg["reloc_shift_8b_failed"], len(placed))
+        bad_source = dict(self.current["source"], body_sha256="0" * 64)
+        with self.assertRaisesRegex(RuntimeError, "source body sha256 mismatch"):
+            self.promotion.load_source_body(bad_source, 470, {})
+        section = self.sections[".text"]
+        offset = section["offset"] + verify.FN_VA - section["address"]
+        target = self.data[offset:offset + 470]
+        remaining = self.replayed["records"][0]["relocations"]
+        # A placed operand is no longer masked: every corrupt placement must fail.
+        for relocation in placed:
+            with self.subTest(offset=relocation["offset"]):
+                corrupted = bytearray(self.placed)
+                corrupted[relocation["offset"]] ^= 1
+                self.assertFalse(verify.byte_progress.compare(
+                    bytes(corrupted), target, remaining)["relocation_qualified"])
 
 
 if __name__ == "__main__":

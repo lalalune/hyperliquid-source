@@ -1,0 +1,10 @@
+RE-010-i3919-exchange-begin-block-map104 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x2beaab9 e8a21d0a00 -> 0x2c8c860
+0x2c8c879 e9c2df7eff -> 0x247a840
+dying_next 0x244ea80 sysroot witness _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hba28264d6d03ee44E local raw equal False
+value drop 0x243a410 {'bytes': 189, 'raw_equal_bytes': 169, 'relocation_bytes': 20, 'non_relocation_bytes': 169, 'equal_non_relocation_bytes': 169, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [32, 33, 34, 35, 57, 58, 59, 60, 82, 83, 84, 85, 106, 107, 108, 109, 175, 176, 177, 178], 'non_relocation_difference_offsets': []} 5 _rjem_sdallocx references to 0x64df4a0
+Two clean builds agree _ZN4core3ptr85drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$exch..E104$GT$$GT$17h6393fe2d5638d9e7E {'bytes': 176, 'raw_equal_bytes': 164, 'relocation_bytes': 12, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [98, 99, 100, 101, 143, 144, 145, 146, 154, 155, 156, 157], 'non_relocation_difference_offsets': []}
+0x247a8a1 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7b5328f807518167E.llvm.5231793412239554423 -> 0x244ea80
+0x247a8ce _ZN4exch7release17h259080d2b57c3bc8E -> 0x243a410
+0x247a8d9 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7b5328f807518167E.llvm.5231793412239554423 -> 0x244ea80
+Rejected 176 byte mutations, 3 swapped targets, 3 swapped symbols and 2 shifted caller targets

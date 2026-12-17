@@ -1,4 +1,6 @@
+import copy
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
@@ -10,6 +12,11 @@ PACKET = ROOT / "research/work-items/RE-008-node115-msg-concise-serialize"
 NODE = ROOT / "artifacts/node/115/hl-node"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
+
+
+spec = importlib.util.spec_from_file_location("msg_concise_verify", PACKET / "verify.py")
+verifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verifier)
 
 
 def target_body(start, end):
@@ -50,6 +57,45 @@ class MsgConciseSerialize115(unittest.TestCase):
             bad = bytearray(self.body)
             bad[i] ^= 0x80
             self.assertEqual(compare(bytes(bad), actual, fields)["relocation_qualified"], i in masked, i)
+
+    def test_record_replay_allows_only_harness_link_placement(self):
+        original = json.loads((PACKET / "records.json").read_text())
+        live = copy.deepcopy(original)
+        call_indices = [3, 6, 9, 12, 15, 18, 21]
+        # Observed in the Linux replay: same #115 destinations and normalized
+        # harness body, different placement of the seven host monomorphizations.
+        addresses = [0x1dcf0, 0x1de40, 0x1e0e0, 0x1df90, 0x1da50, 0x1dba0, 0x1d900]
+        notes = live["records"][0]["destinations"]
+        for i, address in zip(call_indices, addresses):
+            notes[i] = notes[i].rsplit(" at ", 1)[0] + " at " + hex(address)
+        expected = verifier.record_without_link_addresses(original)
+        self.assertEqual(verifier.record_without_link_addresses(live), expected)
+        self.assertNotEqual(live, original)
+        # Normalization must not mutate either input or conceal target evidence.
+        self.assertEqual(original, json.loads((PACKET / "records.json").read_text()))
+        for i, note in enumerate(notes):
+            bad = copy.deepcopy(live)
+            if i in call_indices:
+                changed = note.replace("call 0x", "call 0x1", 1)
+            else:
+                changed = note + " CORRUPTED"
+            bad["records"][0]["destinations"][i] = changed
+            with self.subTest(destination=i):
+                self.assertNotEqual(verifier.record_without_link_addresses(bad), expected)
+        for field in ("source_body_sha256", "target_body_sha256", "start", "end"):
+            bad = copy.deepcopy(live)
+            bad["records"][0][field] = "CORRUPTED"
+            with self.subTest(field=field):
+                self.assertNotEqual(verifier.record_without_link_addresses(bad), expected)
+        bad = copy.deepcopy(live)
+        bad["records"][0]["relocations"][0]["addend"] += 1
+        self.assertNotEqual(verifier.record_without_link_addresses(bad), expected)
+        for suffix in (hex(addresses[0]), "0x0", "invalid"):
+            bad = copy.deepcopy(live)
+            bad_notes = bad["records"][0]["destinations"]
+            bad_notes[6] = bad_notes[6].rsplit(" at ", 1)[0] + " at " + suffix
+            with self.subTest(host=suffix), self.assertRaises(ValueError):
+                verifier.record_without_link_addresses(bad)
 
     @unittest.skipUnless(NODE.is_file(), "node 115 artifact not fetched")
     def test_verify_reproduces_records(self):

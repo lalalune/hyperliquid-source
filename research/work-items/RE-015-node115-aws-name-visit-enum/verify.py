@@ -191,7 +191,16 @@ def window_at(reg, va: int):
     return dict(id=hits[0]["id"], component=hits[0]["component"]) if hits else None
 
 
-def analyze() -> dict:
+# Registry annotations recorded in records.json (SHA-256
+# e3d350ae9ed1b3c71e26f5b65b57365887a093a3e462000a1a19b408b6657795).
+# They describe the historical catalogue, not target-derived callee semantics.
+# Pass the live registry explicitly to audit subsequent registrations.
+RECORDED_CALLEE_WINDOWS = (
+    dict(start=0x14B3080, id="node115-rmp-anyinner-14b3080", component="foundation"),
+)
+
+
+def analyze(registry=None) -> dict:
     data = (ROOT / TARGET_REL).read_bytes()
     require(sha(data) == TARGET_SHA256, "target sha256 mismatch")
     node = Elf(data)
@@ -199,7 +208,7 @@ def analyze() -> dict:
     fde_by_start = dict((f["start"], f["end"]) for f in fdes)
     meta = json.loads((HERE / "ours.json").read_text())
     blob = (HERE / "ours.bin").read_bytes()
-    reg = [w for w in byte_progress.load_registry(ROOT)["windows"] if w.get("target") == "node115"]
+    reg = RECORDED_CALLEE_WINDOWS if registry is None else [w for w in registry if w.get("target") == "node115"]
     rows, node_any_inner = [], set()
     for (key, va, end), d in zip(FNS, meta["fns"]):
         require(d["key"] == key and fde_by_start.get(va) == end, "FDE extent changed for %s" % key)
