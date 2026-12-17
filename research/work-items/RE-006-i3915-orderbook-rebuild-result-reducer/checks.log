@@ -1,0 +1,89 @@
+   Compiling node115-orderbook v0.1.0 (/home/user/jobs/4/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.38s
+     Running tests/twap_drain.rs (src/node115-orderbook/target/debug/deps/twap_drain-759552dc36cd3fd9)
+
+running 4 tests
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_reference.rs (src/node115-orderbook/target/debug/deps/twap_reference-e94e82a82786091b)
+
+running 2 tests
+test missing_reference_reschedules_then_finishes ... ok
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_result_reducer.rs (src/node115-orderbook/target/debug/deps/twap_result_reducer-dfa3e2d1c8fbdfde)
+
+running 4 tests
+test aggregate_validation_and_key_rejection ... ok
+test complete_error_bit_gate_and_non_success_tags ... ok
+test overflow_precedes_key_rejection_and_stores ... ok
+test wide_integer_reference_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_spot_units.rs (src/node115-orderbook/target/debug/deps/twap_spot_units-a38cf44938f35c25)
+
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (src/node115-orderbook/target/debug/deps/twap_take-11d98ca9904154df)
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-orderbook v0.1.0 (/home/user/jobs/4/src/node115-orderbook)
+    Finished `release` profile [optimized] target(s) in 6.30s
+     Running tests/twap_drain.rs (src/node115-orderbook/target/release/deps/twap_drain-54a837517fba1e81)
+
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_reference.rs (src/node115-orderbook/target/release/deps/twap_reference-b9e8df4eda177597)
+
+running 2 tests
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_result_reducer.rs (src/node115-orderbook/target/release/deps/twap_result_reducer-e8554fb86ab0b84e)
+
+running 4 tests
+test aggregate_validation_and_key_rejection ... ok
+test complete_error_bit_gate_and_non_success_tags ... ok
+test overflow_precedes_key_rejection_and_stores ... ok
+test wide_integer_reference_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_spot_units.rs (src/node115-orderbook/target/release/deps/twap_spot_units-5f6fcecfaea6a4e5)
+
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (src/node115-orderbook/target/release/deps/twap_take-0b19c2f6d9e57638)
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

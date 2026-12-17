@@ -26,13 +26,26 @@ impl Preimage {
     }
 }
 
+/// The owned iterator consumed by the shared ABI word collector at #115
+/// 0x169bf30. `next`/`next_back` may leave partial front/back words; collection
+/// preserves their remaining bytes around the remaining complete words.
+pub type WordBytes = core::iter::Flatten<alloc::vec::IntoIter<[u8; 32]>>;
+
+/// Collect all remaining bytes, including partially consumed endpoint words.
+///
+/// This recovers the valid-iterator paths of the shared Rust alloc helper.
+/// Native allocation identity and panic metadata placement remain separate.
+pub fn collect_remaining(words: WordBytes) -> Vec<u8> {
+    words.collect()
+}
+
 /// Copy the selected 20-byte view and 32-byte view into the observed two words,
 /// then flatten those words in order. No native allocator equivalence is claimed.
 pub fn build(input: &[u8; INPUT_LEN]) -> Preimage {
     let mut words = [[0u8; 32]; 2];
     words[0][12..].copy_from_slice(&input[..20]);
     words[1].copy_from_slice(&input[20..]);
-    let bytes: Vec<u8> = words.into_iter().flatten().collect();
+    let bytes = collect_remaining(Vec::from(words).into_iter().flatten());
     let mut result = [0; OUTPUT_LEN];
     result.copy_from_slice(&bytes);
     Preimage { bytes: result }
