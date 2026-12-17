@@ -200,6 +200,46 @@ def test_end_to_end_delete_order_across_sections():
     assert seen == ["arg"]
 
 
+def test_null_qword_string_ptr_not_deleted():
+    # Null delete has no effect, but 0x5f54f61 still loads its size.
+    for null in (None, 0, 1 << 64):
+        obj = make_object()
+        obj["array_0x80"] = {"elements": [
+            {"field": string_field(null, 9)},
+            {"field": string_field("heap", 4)}], "live": 2}
+        log, _ = run(obj)
+        assert log["deletes"] == [("heap", 5)]
+        for array, keys in (
+                ("array_0x80", ("field",)),
+                ("array_0xc8", ("f_0x100", "f_0xe0", "f_0x50", "f_0x30")),
+                ("array_0xe0", ("f_0x38", "f_0x18"))):
+            for key in keys:
+                obj = make_object()
+                row = {k: string_field(EMBEDDED, True) for k in keys}
+                row[key] = string_field(null, True)
+                obj[array] = {"elements": [row], "live": 1}
+                try:
+                    run(obj)
+                except ValueError as error:
+                    assert "other" in str(error)
+                    assert obj["dword_0x00"] == 7
+                else:
+                    raise AssertionError("a non-embedded capacity must be read")
+
+
+def test_list_head_and_successor_qword_branches():
+    for null in (None, 0, 1 << 64):
+        for live in (False, True):
+            obj = make_object()
+            obj["list_0xa8"]["head"] = (
+                {"id": "one", "next": null, "callee_arg": 41} if live else null)
+            log, calls = run(obj)
+            assert calls == ([41] if live else [])
+            assert log["deletes"] == ([("one", 0x30)] if live else [])
+            assert obj["list_0xa8"]["head"] is None
+            assert obj["list_0xa8"]["field_0xc0"] == 0
+
+
 def test_null_head_buffer_raises():
     obj = make_object()
     obj["buf_0x08"] = None
