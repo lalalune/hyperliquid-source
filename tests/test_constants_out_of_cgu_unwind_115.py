@@ -23,11 +23,14 @@ class OutOfCguUnwindTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
 
     def test_committed_cfa_programs_equal_node(self) -> None:
-        rec, equal = unwind.check_committed()
+        rec, equal, equal_mod_nops, lsda_equal = unwind.check_committed()
         s = rec["summary"]
-        self.assertEqual((s["pairs"], s["windows_paired"], s["cfa_equal"], s["pc_range_equal"], s["lsdas"]), (9, 8, 9, 9, 0))
-        self.assertEqual(equal, 9)
-        self.assertEqual(s["cies"], ["0xca6ed8"])
+        self.assertEqual((s["pairs"], s["windows_paired"], s["pc_range_equal"], s["lsdas"], s["lsda_bytes"]), (93, 30, 93, 14, 282))
+        self.assertEqual((equal, equal_mod_nops, lsda_equal), (92, 93, 14))
+        self.assertEqual((s["cfa_equal"], s["cfa_equal_mod_trailing_nops"], s["lsda_equal"]), (92, 93, 14))
+        self.assertEqual(s["trailing_nop_differences"], ["0x154aa00"])
+        self.assertEqual(s["cies"], ["0x103d604", "0xca6ed8"])
+        self.assertEqual(len(s["unpaired"]), 5)
 
 
 if __name__ == "__main__":
