@@ -1,0 +1,128 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-005-node115-serialization-vec-u8-decode-narrowing/rebuild.py --rebuild
+codegen-units=16: rebuilt 293 B / 89 insns vs target 295 B / 92 insns; 3 diff hunks, 23 changed lines
+    @@ -41,9 +41 @@
+    -mov    rax,rbx
+    -add    rsp,0x28
+    -pop    rbx
+    -pop    r12
+    -pop    r13
+    -pop    r14
+    -pop    r15
+    -pop    rbp
+    -ret
+    +jmp X
+    @@ -76,3 +67,0 @@
+    -mov    rax,r14
+    -sub    rax,rbp
+    -ja X
+    @@ -92 +81,9 @@
+    -jmp X
+    +mov    rax,rbx
+    +add    rsp,0x28
+    +pop    rbx
+    +pop    r12
+    +pop    r13
+    +pop    r14
+    +pop    r15
+    +pop    rbp
+    +ret
+codegen-units=1: rebuilt 249 B / 77 insns vs target 295 B / 92 insns; 9 diff hunks, 85 changed lines
+    @@ -8 +8 @@
+    -mov    r15,rsi
+    +mov    r14,rsi
+    @@ -15,2 +15,2 @@
+    -mov    r14,QWORD PTR [rsp+0x10]
+    -cmp    QWORD PTR [r15],0x0
+    +mov    r15,QWORD PTR [rsp+0x10]
+    +cmp    QWORD PTR [r14],0x0
+    @@ -18,2 +18,2 @@
+    -mov    rax,QWORD PTR [r15+0x20]
+    -add    rax,r14
+    +mov    rax,QWORD PTR [r14+0x20]
+    +add    rax,r15
+    @@ -21,2 +21,2 @@
+    -mov    rcx,QWORD PTR [r15+0x8]
+    -mov    QWORD PTR [r15+0x20],rax
+    +mov    rcx,QWORD PTR [r14+0x8]
+    +mov    QWORD PTR [r14+0x20],rax
+    @@ -37,3 +37,3 @@
+    -mov    rbp,QWORD PTR [r15+0x18]
+    -cmp    r14,rbp
+    -jbe X
+    +mov    rbp,QWORD PTR [r14+0x18]
+    +sub    rbp,r15
+    +jae X
+    @@ -40,0 +41,24 @@
+    +jmp X
+    +test   r15,r15
+    +js X
+    +je X
+    +mov    r13d,0x1
+    +mov    edi,0x1
+    +mov    rsi,r15
+    +call   QWORD PTR [rip+G]
+    +test   rax,rax
+    +je X
+    +mov    r12,rax
+    +jmp X
+    +mov    r12d,0x1
+    +mov    rsi,QWORD PTR [r14+0x10]
+    +lea    r13,[rsi+r15*1]
+    +mov    rdi,r12
+    +mov    rdx,r15
+    +call   QWORD PTR [rip+G]
+    +mov    QWORD PTR [r14+0x10],r13
+    +mov    QWORD PTR [r14+0x18],rbp
+    +mov    QWORD PTR [rbx+0x8],r15
+    +mov    QWORD PTR [rbx+0x10],r12
+    +mov    QWORD PTR [rbx+0x18],r15
+    +mov    BYTE PTR [rbx],0x12
+    @@ -50,2 +73,0 @@
+    -test   r14,r14
+    -jns X
+    @@ -54 +76 @@
+    -mov    rsi,r14
+    +mov    rsi,r15
+    @@ -56,37 +77,0 @@
+    -je X
+    -mov    r13d,0x1
+    -mov    edi,0x1
+    -mov    rsi,r14
+    -call   QWORD PTR [rip+G]
+    -test   rax,rax
+    -je X
+    -mov    r12,rax
+    -mov    rbp,QWORD PTR [r15+0x18]
+    -mov    rax,r14
+    -sub    rax,rbp
+    -jbe X
+    -mov    BYTE PTR [rbx],0x0
+    -mov    QWORD PTR [rbx+0x8],rax
+    -mov    rdi,r12
+    -mov    rsi,r14
+    -xor    edx,edx
+    -call   QWORD PTR [rip+G]
+    -jmp X
+    -mov    r12d,0x1
+    -mov    rax,r14
+    -sub    rax,rbp
+    -ja X
+    -mov    r13,QWORD PTR [r15+0x10]
+    -mov    rdi,r12
+    -mov    rsi,r13
+    -mov    rdx,r14
+    -call   QWORD PTR [rip+G]
+    -sub    rbp,r14
+    -add    r13,r14
+    -mov    QWORD PTR [r15+0x10],r13
+    -mov    QWORD PTR [r15+0x18],rbp
+    -mov    QWORD PTR [rbx+0x8],r14
+    -mov    QWORD PTR [rbx+0x10],r12
+    -mov    QWORD PTR [rbx+0x18],r14
+    -mov    BYTE PTR [rbx],0x12
+    -jmp X
+REBUILD OK: matches records.json
