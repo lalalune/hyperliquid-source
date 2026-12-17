@@ -1,0 +1,1259 @@
+{
+  "schema_version": 1,
+  "issue": 3926,
+  "component": "consensus",
+  "target": {
+    "name": "node115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "environment": {
+    "capstone": "5.0.7"
+  },
+  "summary": {
+    "eligible_windows": 66,
+    "upgraded_windows": 30,
+    "skipped_windows": 36,
+    "newly_raw_equal_windows": 30,
+    "newly_raw_equal_bytes": 3089,
+    "partial_windows": 0,
+    "upgraded_bytes": 3089,
+    "placed_relocations": 58,
+    "surviving_relocations": 0,
+    "prediction_mismatches": 0,
+    "raw_equal_bytes_before": 2861,
+    "raw_equal_bytes_after": 3089,
+    "raw_equal_gain_bytes": 228,
+    "rule_counts": {
+      "rodata_expecting": 18,
+      "dr_slice_table_reg3": 12,
+      "nv_serde_err": 12,
+      "nv_got_sdallocx": 8,
+      "nv_from_utf8_lossy": 4,
+      "nv_plt_unwind_resume": 4
+    },
+    "controls": {
+      "reversibility_ok": 30,
+      "shift8_rejected": 58,
+      "jt_shift4_rejected": 0,
+      "bitflip_rejected": 30
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-vote-choice-rmp-23c18b0",
+      "label": "l1/governance VoteChoice RMP visit_str (0x23c18b0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 37492912,
+      "end": 37493030,
+      "bytes": 118,
+      "source_offset": 0,
+      "source_body_sha256": "6f48281ccc80c1aa3f9ec17060232b1475511d6f27b5af3fe60b6a93f0647f86",
+      "target_body_sha256": "6f48281ccc80c1aa3f9ec17060232b1475511d6f27b5af3fe60b6a93f0647f86",
+      "prior_source_body_sha256": "cab7f307c8c4aeedf983273a0929330fd964adc307105669bc576722f7e07973",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 110,
+      "raw_equal_after": 118,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 95,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105050304,
+          "dest_hex": "0x642f0c0",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 109,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 25148320,
+          "dest_hex": "0x17fbba0",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 0,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-vote-choice-rmp-3bd6f00",
+      "label": "l1/governance VoteChoice RMP visit_str (0x3bd6f00)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 62746368,
+      "end": 62746486,
+      "bytes": 118,
+      "source_offset": 118,
+      "source_body_sha256": "04f01951375ec0b9dd36d6fe99496eba944e9dbc80d2b199e71e578bb80d6be3",
+      "target_body_sha256": "04f01951375ec0b9dd36d6fe99496eba944e9dbc80d2b199e71e578bb80d6be3",
+      "prior_source_body_sha256": "cab7f307c8c4aeedf983273a0929330fd964adc307105669bc576722f7e07973",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 110,
+      "raw_equal_after": 118,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 95,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105340896,
+          "dest_hex": "0x6475fe0",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 109,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 49807088,
+          "dest_hex": "0x2f7fef0",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 118,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-vote-choice-rmp-4d69bd0",
+      "label": "l1/governance VoteChoice RMP visit_str (0x4d69bd0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 81173456,
+      "end": 81173574,
+      "bytes": 118,
+      "source_offset": 236,
+      "source_body_sha256": "5c8f97d8fd95ee9f36da14269011c3466e40f3f155a09da57e286abcf6215e7a",
+      "target_body_sha256": "5c8f97d8fd95ee9f36da14269011c3466e40f3f155a09da57e286abcf6215e7a",
+      "prior_source_body_sha256": "cab7f307c8c4aeedf983273a0929330fd964adc307105669bc576722f7e07973",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 110,
+      "raw_equal_after": 118,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 95,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105497016,
+          "dest_hex": "0x649c1b8",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 109,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 75312512,
+          "dest_hex": "0x47d2d80",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 236,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-proposal-cat-rmp-23c2fb0",
+      "label": "l1/governance ProposalCategory RMP visit_str (0x23c2fb0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 37498800,
+      "end": 37499001,
+      "bytes": 201,
+      "source_offset": 354,
+      "source_body_sha256": "a21bdca945e98c528318c9def6317d60eae0a41340ccab0dce3bb75853e83a21",
+      "target_body_sha256": "a21bdca945e98c528318c9def6317d60eae0a41340ccab0dce3bb75853e83a21",
+      "prior_source_body_sha256": "b0ebdb9ff4a83787a1dbb3365ca527a064a4e814a17f94dc36f2286fa72a1e96",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 193,
+      "raw_equal_after": 201,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 169,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105050528,
+          "dest_hex": "0x642f1a0",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 183,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 25148320,
+          "dest_hex": "0x17fbba0",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 354,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-proposal-cat-rmp-3bd7c80",
+      "label": "l1/governance ProposalCategory RMP visit_str (0x3bd7c80)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 62749824,
+      "end": 62750025,
+      "bytes": 201,
+      "source_offset": 555,
+      "source_body_sha256": "8e7e4bb8300e4cf0a81cdc6225be1787a4c012a11a2107f9747200726993044e",
+      "target_body_sha256": "8e7e4bb8300e4cf0a81cdc6225be1787a4c012a11a2107f9747200726993044e",
+      "prior_source_body_sha256": "b0ebdb9ff4a83787a1dbb3365ca527a064a4e814a17f94dc36f2286fa72a1e96",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 193,
+      "raw_equal_after": 201,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 169,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105340944,
+          "dest_hex": "0x6476010",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 183,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 49807088,
+          "dest_hex": "0x2f7fef0",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 555,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-proposal-cat-rmp-4d6a370",
+      "label": "l1/governance ProposalCategory RMP visit_str (0x4d6a370)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 81175408,
+      "end": 81175609,
+      "bytes": 201,
+      "source_offset": 756,
+      "source_body_sha256": "a089ed73ebb1e5fd1be9430d10d3b117339196d645b62337bb35efb62f6f5bef",
+      "target_body_sha256": "a089ed73ebb1e5fd1be9430d10d3b117339196d645b62337bb35efb62f6f5bef",
+      "prior_source_body_sha256": "b0ebdb9ff4a83787a1dbb3365ca527a064a4e814a17f94dc36f2286fa72a1e96",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 193,
+      "raw_equal_after": 201,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 169,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105497064,
+          "dest_hex": "0x649c1e8",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 183,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 75312512,
+          "dest_hex": "0x47d2d80",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 756,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-proposal-cat-json-23c2ed0",
+      "label": "l1/governance ProposalCategory JSON visit_str (0x23c2ed0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 37498576,
+      "end": 37498799,
+      "bytes": 223,
+      "source_offset": 957,
+      "source_body_sha256": "5279a75ef61baee5de52f92fd040b38e6b9402909b0c3e9bf5f7dc459d86c1be",
+      "target_body_sha256": "5279a75ef61baee5de52f92fd040b38e6b9402909b0c3e9bf5f7dc459d86c1be",
+      "prior_source_body_sha256": "e2a9e85c173454ab5a798d7bdc54131de35e35c093bec6a4421dc5ecb28ab8c5",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 216,
+      "raw_equal_after": 223,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 172,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105050528,
+          "dest_hex": "0x642f1a0",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 194,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 47125344,
+          "dest_hex": "0x2cf1360",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 957,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-proposal-cat-json-3bd7ba0",
+      "label": "l1/governance ProposalCategory JSON visit_str (0x3bd7ba0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-byte-census",
+      "start": 62749600,
+      "end": 62749823,
+      "bytes": 223,
+      "source_offset": 1180,
+      "source_body_sha256": "85bb18a749786cc80743e5e8bfec572b225206d1d14ff3eda0fde82aa2d8f3d3",
+      "target_body_sha256": "85bb18a749786cc80743e5e8bfec572b225206d1d14ff3eda0fde82aa2d8f3d3",
+      "prior_source_body_sha256": "e2a9e85c173454ab5a798d7bdc54131de35e35c093bec6a4421dc5ecb28ab8c5",
+      "placed_count": 2,
+      "surviving_count": 0,
+      "raw_equal_before": 216,
+      "raw_equal_after": 223,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 172,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105340944,
+          "dest_hex": "0x6476010",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 194,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 73043936,
+          "dest_hex": "0x45a8fe0",
+          "basis": "nv_serde_err"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1180,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-24207a0",
+      "label": "consensus ColdHardVoter expecting (0x24207a0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 37881760,
+      "end": 37881785,
+      "bytes": 25,
+      "source_offset": 1403,
+      "source_body_sha256": "ca98bc6e72a169cadc5cf118e6fca33ae8f096c93e772444cf85da61cf3961d6",
+      "target_body_sha256": "ca98bc6e72a169cadc5cf118e6fca33ae8f096c93e772444cf85da61cf3961d6",
+      "prior_source_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4606049,
+          "dest_hex": "0x464861",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1403,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2773810",
+      "label": "consensus MakeQuorumState expecting (0x2773810)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 41367568,
+      "end": 41367593,
+      "bytes": 25,
+      "source_offset": 1428,
+      "source_body_sha256": "a6decf07f805c4ead420f9e537308f8a2b9d5024c41c616b304aa9129ea7fd00",
+      "target_body_sha256": "a6decf07f805c4ead420f9e537308f8a2b9d5024c41c616b304aa9129ea7fd00",
+      "prior_source_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8160557,
+          "dest_hex": "0x7c852d",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1428,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2773b30",
+      "label": "consensus Mempool expecting (0x2773b30)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 41368368,
+      "end": 41368393,
+      "bytes": 25,
+      "source_offset": 1453,
+      "source_body_sha256": "72115ab5a074bc49cd35e9f2a02bd5096c0e25bae7799335504546fc6a38c03f",
+      "target_body_sha256": "72115ab5a074bc49cd35e9f2a02bd5096c0e25bae7799335504546fc6a38c03f",
+      "prior_source_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8159824,
+          "dest_hex": "0x7c8250",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1453,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2773c50",
+      "label": "consensus NoVoter expecting (0x2773c50)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 41368656,
+      "end": 41368681,
+      "bytes": 25,
+      "source_offset": 1478,
+      "source_body_sha256": "5ec4ccbf13ca840934b806f434c483a014ea386f7e925bfa6ff86557bf06387c",
+      "target_body_sha256": "5ec4ccbf13ca840934b806f434c483a014ea386f7e925bfa6ff86557bf06387c",
+      "prior_source_body_sha256": "a3876b0278e0eee177e548c80b6f368ad3342b20d2c60c55091cb6d095ea54bd",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8160081,
+          "dest_hex": "0x7c8351",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1478,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-29b0530",
+      "label": "consensus BuildBlockContext expecting (0x29b0530)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 43713840,
+      "end": 43713865,
+      "bytes": 25,
+      "source_offset": 1503,
+      "source_body_sha256": "d6c3e40f6761830182f2136e2dcb091d6996bdc57289dc20405fb4ea4b2c9b1a",
+      "target_body_sha256": "d6c3e40f6761830182f2136e2dcb091d6996bdc57289dc20405fb4ea4b2c9b1a",
+      "prior_source_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8169860,
+          "dest_hex": "0x7ca984",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1503,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2c7d450",
+      "label": "consensus ValidatorConfig expecting (0x2c7d450)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 46650448,
+      "end": 46650473,
+      "bytes": 25,
+      "source_offset": 1528,
+      "source_body_sha256": "825c3bef04623dca02f033de803c6f948780315775983e558d0dc45d67ce57df",
+      "target_body_sha256": "825c3bef04623dca02f033de803c6f948780315775983e558d0dc45d67ce57df",
+      "prior_source_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 9665869,
+          "dest_hex": "0x937d4d",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1528,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2c7d470",
+      "label": "consensus ValidatorL1StatusAction expecting (0x2c7d470)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 46650480,
+      "end": 46650505,
+      "bytes": 25,
+      "source_offset": 1553,
+      "source_body_sha256": "6d022ecc2980ba71f5b9959670c4a9df62b2e015487c2908f2d212f3d97a3767",
+      "target_body_sha256": "6d022ecc2980ba71f5b9959670c4a9df62b2e015487c2908f2d212f3d97a3767",
+      "prior_source_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8103964,
+          "dest_hex": "0x7ba81c",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1553,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2d4a040",
+      "label": "consensus Round expecting (0x2d4a040)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 47489088,
+      "end": 47489113,
+      "bytes": 25,
+      "source_offset": 1578,
+      "source_body_sha256": "3c271ecb1acda1b65d443e2a595450e6ac0d3de64faaee59c2d1e3c32a2a93ce",
+      "target_body_sha256": "3c271ecb1acda1b65d443e2a595450e6ac0d3de64faaee59c2d1e3c32a2a93ce",
+      "prior_source_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8206878,
+          "dest_hex": "0x7d3a1e",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1578,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-2d4a750",
+      "label": "consensus NRounds expecting (0x2d4a750)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 47490896,
+      "end": 47490921,
+      "bytes": 25,
+      "source_offset": 1603,
+      "source_body_sha256": "9ade55b7c7bee1ecee785eeb506406cd21dace41b85bc868cd18e0b5c24fe941",
+      "target_body_sha256": "9ade55b7c7bee1ecee785eeb506406cd21dace41b85bc868cd18e0b5c24fe941",
+      "prior_source_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8206896,
+          "dest_hex": "0x7d3a30",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1603,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-4229630",
+      "label": "consensus MakeQuorumState expecting (0x4229630)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 69375536,
+      "end": 69375561,
+      "bytes": 25,
+      "source_offset": 1628,
+      "source_body_sha256": "07afd67d9ac5876d97509cc14b8f21744c5348dec975463743b9a605960c95ed",
+      "target_body_sha256": "07afd67d9ac5876d97509cc14b8f21744c5348dec975463743b9a605960c95ed",
+      "prior_source_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8160557,
+          "dest_hex": "0x7c852d",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1628,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-4229950",
+      "label": "consensus ColdHardVoter expecting (0x4229950)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 69376336,
+      "end": 69376361,
+      "bytes": 25,
+      "source_offset": 1653,
+      "source_body_sha256": "6fd19f063687c6734997447921fd4a34a3b50b33d2e1deaecd59ec2dfebc2af1",
+      "target_body_sha256": "6fd19f063687c6734997447921fd4a34a3b50b33d2e1deaecd59ec2dfebc2af1",
+      "prior_source_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4606049,
+          "dest_hex": "0x464861",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1653,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-53d6130",
+      "label": "consensus ColdHardVoter expecting (0x53d6130)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 87908656,
+      "end": 87908681,
+      "bytes": 25,
+      "source_offset": 1678,
+      "source_body_sha256": "8fc6727ef75939a1404128ae1c1845c66a04072c9097ac16080d59bdb3b6c5ab",
+      "target_body_sha256": "8fc6727ef75939a1404128ae1c1845c66a04072c9097ac16080d59bdb3b6c5ab",
+      "prior_source_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4606049,
+          "dest_hex": "0x464861",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1678,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-59427b0",
+      "label": "consensus ValidatorConfig expecting (0x59427b0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 93595568,
+      "end": 93595593,
+      "bytes": 25,
+      "source_offset": 1703,
+      "source_body_sha256": "c0239315eb2449cdd3e122f45ef9d048963f423005ea5846ff5eea912453fa17",
+      "target_body_sha256": "c0239315eb2449cdd3e122f45ef9d048963f423005ea5846ff5eea912453fa17",
+      "prior_source_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 9665869,
+          "dest_hex": "0x937d4d",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1703,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-5a2f1b0",
+      "label": "consensus HeartbeatJailingConfig expecting (0x5a2f1b0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 94564784,
+      "end": 94564809,
+      "bytes": 25,
+      "source_offset": 1728,
+      "source_body_sha256": "a0fe474c743a7554b32107ea29012cdff79ab293821c8bbf6cb0f159d40c233e",
+      "target_body_sha256": "a0fe474c743a7554b32107ea29012cdff79ab293821c8bbf6cb0f159d40c233e",
+      "prior_source_body_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 9676032,
+          "dest_hex": "0x93a500",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1728,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-w4-5b09270",
+      "label": "consensus MakeQuorumState expecting (0x5b09270)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-wave4-consolidation",
+      "start": 95457904,
+      "end": 95457929,
+      "bytes": 25,
+      "source_offset": 1753,
+      "source_body_sha256": "2cf2d2b0b7dc8f69a357ed87c69506a6fb3d4968389c65b47aa01e2344137a98",
+      "target_body_sha256": "2cf2d2b0b7dc8f69a357ed87c69506a6fb3d4968389c65b47aa01e2344137a98",
+      "prior_source_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8160557,
+          "dest_hex": "0x7c852d",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1753,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-serde2-consensus-2880c10",
+      "label": "consensus consensus struct visit_bytes [height, l1Hash, signature] (0x2880c10)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-serde-wave2-census",
+      "start": 42470416,
+      "end": 42470767,
+      "bytes": 351,
+      "source_offset": 1778,
+      "source_body_sha256": "22431630da86fa0b98ee4472892e4bea969c3b9990ad363245f896cdd12d03fc",
+      "target_body_sha256": "22431630da86fa0b98ee4472892e4bea969c3b9990ad363245f896cdd12d03fc",
+      "prior_source_body_sha256": "95fad960e87b9cc613058ff4239e062431de2ddc22d2a71f002b65f77f666c3b",
+      "placed_count": 6,
+      "surviving_count": 0,
+      "raw_equal_before": 327,
+      "raw_equal_after": 351,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 223,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772608,
+          "dest_hex": "0x64df640",
+          "basis": "nv_from_utf8_lossy"
+        },
+        {
+          "offset": 240,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105118120,
+          "dest_hex": "0x643f9a8",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 259,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 25148080,
+          "dest_hex": "0x17fbab0",
+          "basis": "nv_serde_err"
+        },
+        {
+          "offset": 305,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 339,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 347,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 104794704,
+          "dest_hex": "0x63f0a50",
+          "basis": "nv_plt_unwind_resume"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 1778,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-serde2-consensus-288c150",
+      "label": "consensus consensus struct visit_bytes [slotId, ip, maxGas] (0x288c150)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-serde-wave2-census",
+      "start": 42516816,
+      "end": 42517097,
+      "bytes": 281,
+      "source_offset": 2129,
+      "source_body_sha256": "a0c98a62502f131faf8ad04b805c07558a86e9047fb19c98ad331683312c8f4b",
+      "target_body_sha256": "a0c98a62502f131faf8ad04b805c07558a86e9047fb19c98ad331683312c8f4b",
+      "prior_source_body_sha256": "12f6a24b7a449f1acf25efb20ddb3e1dc185af3aa59e065354a12a038524ef47",
+      "placed_count": 6,
+      "surviving_count": 0,
+      "raw_equal_before": 257,
+      "raw_equal_after": 281,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 153,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772608,
+          "dest_hex": "0x64df640",
+          "basis": "nv_from_utf8_lossy"
+        },
+        {
+          "offset": 170,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105120200,
+          "dest_hex": "0x64401c8",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 189,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 25148080,
+          "dest_hex": "0x17fbab0",
+          "basis": "nv_serde_err"
+        },
+        {
+          "offset": 235,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 269,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 277,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 104794704,
+          "dest_hex": "0x63f0a50",
+          "basis": "nv_plt_unwind_resume"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 2129,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-serde3-consensus-2880ab0",
+      "label": "consensus consensus struct visit_bytes [height, l1Hash, signature] (0x2880ab0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-serde-wave3-census",
+      "start": 42470064,
+      "end": 42470401,
+      "bytes": 337,
+      "source_offset": 2410,
+      "source_body_sha256": "e5a9dfd5ecebc1af950c4ef37801cccec5449142045db8da30e3811a4008aecd",
+      "target_body_sha256": "e5a9dfd5ecebc1af950c4ef37801cccec5449142045db8da30e3811a4008aecd",
+      "prior_source_body_sha256": "7f0c50d1199df982aed562233a4440ad1bc702b86358281771852cb313d6dc7f",
+      "placed_count": 6,
+      "surviving_count": 0,
+      "raw_equal_before": 314,
+      "raw_equal_after": 337,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 223,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772608,
+          "dest_hex": "0x64df640",
+          "basis": "nv_from_utf8_lossy"
+        },
+        {
+          "offset": 240,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105118120,
+          "dest_hex": "0x643f9a8",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 253,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 47125104,
+          "dest_hex": "0x2cf1270",
+          "basis": "nv_serde_err"
+        },
+        {
+          "offset": 291,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 325,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 333,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 104794704,
+          "dest_hex": "0x63f0a50",
+          "basis": "nv_plt_unwind_resume"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 2410,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-serde3-consensus-288c270",
+      "label": "consensus consensus struct visit_bytes [slotId, ip, maxGas] (0x288c270)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-serde-wave3-census",
+      "start": 42517104,
+      "end": 42517371,
+      "bytes": 267,
+      "source_offset": 2747,
+      "source_body_sha256": "2e05b0717aeca7c0f37928a3d68e55b58e788c22f5cef2143c17c377ee365ae0",
+      "target_body_sha256": "2e05b0717aeca7c0f37928a3d68e55b58e788c22f5cef2143c17c377ee365ae0",
+      "prior_source_body_sha256": "0cfbd3d140d935923e69c4b924217aec9964303b9fcbb046a66b6e3410a438c4",
+      "placed_count": 6,
+      "surviving_count": 0,
+      "raw_equal_before": 244,
+      "raw_equal_after": 267,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 153,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772608,
+          "dest_hex": "0x64df640",
+          "basis": "nv_from_utf8_lossy"
+        },
+        {
+          "offset": 170,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105120200,
+          "dest_hex": "0x64401c8",
+          "basis": "dr_slice_table_reg3"
+        },
+        {
+          "offset": 183,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 47125104,
+          "dest_hex": "0x2cf1270",
+          "basis": "nv_serde_err"
+        },
+        {
+          "offset": 221,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 255,
+          "kind": 9,
+          "addend": -4,
+          "dest_va": 105772192,
+          "dest_hex": "0x64df4a0",
+          "basis": "nv_got_sdallocx"
+        },
+        {
+          "offset": 263,
+          "kind": 4,
+          "addend": -4,
+          "dest_va": 104794704,
+          "dest_hex": "0x63f0a50",
+          "basis": "nv_plt_unwind_resume"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 2747,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-dbg-w1-consensus-24a7d70",
+      "label": "consensus Visitor::expecting(tuple struct L1Hash) (0x24a7d70)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-debug-wave1-census",
+      "start": 38436208,
+      "end": 38436233,
+      "bytes": 25,
+      "source_offset": 3014,
+      "source_body_sha256": "839d92b24a9728cc746734e7db773b2dcf1d0bbd63df49e21d9a0ed8d5e21bf9",
+      "target_body_sha256": "839d92b24a9728cc746734e7db773b2dcf1d0bbd63df49e21d9a0ed8d5e21bf9",
+      "prior_source_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4610234,
+          "dest_hex": "0x4658ba",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 3014,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-dbg-w1-consensus-292d570",
+      "label": "consensus Visitor::expecting(enum SignatureTrackerName) (0x292d570)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-debug-wave1-census",
+      "start": 43177328,
+      "end": 43177353,
+      "bytes": 25,
+      "source_offset": 3039,
+      "source_body_sha256": "44f612554576f2f3b66d6e7ff370d0a0b7e6ef3878aebbe89fb087af8a97ddbd",
+      "target_body_sha256": "44f612554576f2f3b66d6e7ff370d0a0b7e6ef3878aebbe89fb087af8a97ddbd",
+      "prior_source_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8233563,
+          "dest_hex": "0x7da25b",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 3039,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    },
+    {
+      "id": "node115-fp-dbg-w1-consensus-29b06b0",
+      "label": "consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x29b06b0)",
+      "component": "consensus",
+      "target": "node115",
+      "census": "RE-001-node115-first-party-debug-wave1-census",
+      "start": 43714224,
+      "end": 43714249,
+      "bytes": 25,
+      "source_offset": 3064,
+      "source_body_sha256": "8ebfc40fec0e65f746efff5b37b795a8c2f25c93ee2ff540d2ad685ebc79732f",
+      "target_body_sha256": "8ebfc40fec0e65f746efff5b37b795a8c2f25c93ee2ff540d2ad685ebc79732f",
+      "prior_source_body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+      "placed_count": 1,
+      "surviving_count": 0,
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "raw_equal": true,
+      "placed": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8199731,
+          "dest_hex": "0x7d1e33",
+          "basis": "rodata_expecting"
+        }
+      ],
+      "relocations": [],
+      "rejected_offset": 3064,
+      "rejected_flip_offset": 0,
+      "mismatches": 0
+    }
+  ]
+}
