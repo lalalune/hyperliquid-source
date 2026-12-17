@@ -8,6 +8,7 @@ artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests repla
 Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
   checked_ratio  0x14ca350..0x14ca3e4  -> src/vaults/tests/checked_ratio_115.tsv
   vault_new      0x44ae320..0x44ae805  -> src/vaults/tests/vault_new_115.tsv
+  share_split    0x44af2f0..0x44b04b6  -> src/vaults/tests/share_split_115.tsv
 
     python3 research/work-items/RE-001-node115-vaults-behavior-vectors/verify.py           # re-derive and compare
     python3 research/work-items/RE-001-node115-vaults-behavior-vectors/verify.py --write   # regenerate rows
@@ -24,6 +25,7 @@ ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import x86_115 as x  # noqa: E402
+import vault_split_body115 as Vsplit  # noqa: E402
 
 TESTS = ROOT / "src/vaults/tests"
 RESULT = PACKET / "verification.json"
@@ -304,6 +306,107 @@ VNEW_CONTROLS = (  # (address, original, replacement)
 )
 
 
+# --------------------------------------------------------------------------- Vault::share_split (0x44af2f0)
+SPLIT, SPLIT_END = 0x44AF2F0, 0x44B04B6
+SPLIT_HEADER = (
+    "vault_tag\tvault\tleader\tdepositor\tchild_vaults\tratio_bits\trate_bits\tlimit\tbal0\tbal1\t"
+    "counter\titems\tdefault_amount\tamounts\teffect\toutcome\tfinal_counter\tfinal_items\t"
+    "limit_usd_bits\tleader_comm_bits\tgap_bits\tunits_bits\tkeep_usd_bits\tkeep_raw\thas_leader\t"
+    "leader_payout_raw\tdebit_spend\tapply_neg_delta"
+)
+
+SPLIT_CONTROLS = (
+    (0x44AF2FD, 0x88, 0x89),
+    (0x44AF3EA, 0x83, 0x82),
+    (0x44AF47C, 0x75, 0x74),
+    (0x44AF4EF, 0x84, 0x85),
+    (0x44AF5A6, 0x00, 0x01),
+    (0x44AF743, 0x74, 0x75),
+    (0x44AF794, 0x82, 0x83),
+    (0x44AF8BB, 0x00, 0x01),
+    (0x44AF981, 0x01, 0x00),
+    (0x44AFA5E, 0x76, 0x77),
+    (0x44AFB2C, 0x88, 0x89),
+    (0x44AFCFA, 0x84, 0x85),
+)
+
+
+def split_cases():
+    return [
+        c for c in list(Vsplit.named_cases()) + list(Vsplit.random_cases(240))
+        if c.effect != "rekey" and c.set_count <= len(c.set_keys)
+    ]
+
+
+def split_rows(image, patches=None, sink=None):
+    # vault_split_body115 uses its own Image wrapper backed by the same ELF blob
+    vimg = Vsplit.F.Image(image.blob)
+    if not Vsplit.LOCATION:
+        sites = Vsplit.locations(vimg)
+        for name, va in Vsplit.EVENT_SITES.items():
+            Vsplit.LOCATION[name] = sites[va]
+    harness = Vsplit.Harness(vimg, patches=patches, limit=120000 if patches else None)
+    for case in split_cases():
+        out, log, mem = harness.run(case)
+        children = ",".join(k.hex() for k in case.set_keys[:case.set_count]) or "-"
+        items_s = ";".join(
+            f"{k.hex()}:{v[0]:#018x}:{v[1]}:{v[2]}" for k, v in sorted(case.items.items())
+        ) or "-"
+        amts_s = ";".join(f"{k.hex()}:{v}" for k, v in sorted(case.amounts.items())) or "-"
+        if case.effect == "rewrite":
+            eff_s = f"rewrite:{case.rewrite[0]}:{case.rewrite[1]}"
+        else:
+            eff_s = case.effect
+
+        final_counter, final_entries = mem
+        final_items_s = ";".join(f"{u}:{s3}" for u, s3 in final_entries) or "-"
+        kind = out[0]
+        if kind == "none":
+            out_s = "none"
+            tail = ("-",) * 10
+        elif kind == "error":
+            out_s = "error"
+            tail = ("-",) * 10
+        elif kind == "panic":
+            if out[1] == Vsplit.PANIC_SITES["negative_units"]:
+                out_s = "panic_neg"
+            elif out[1] == Vsplit.PANIC_SITES["relookup"]:
+                out_s = "panic_missing"
+            else:
+                raise x.EvidenceError("unexpected split panic %#x" % out[1])
+            tail = ("-",) * 10
+        elif kind == "ok":
+            out_s = "ok"
+            rec = dict(out[1])
+            lim_b, lcomm_b = struct.unpack("<QQ", rec[8])
+            gap_b, units_b = struct.unpack("<QQ", rec[0x18])
+            keep_usd_b, = struct.unpack("<Q", rec[0x28])
+            keep_raw, ltag = struct.unpack("<qQ", rec[0xB0])
+            has_leader = 1 if ltag == Vsplit.TAG_SOME else 0
+            debit_spend = next(e[3] for e in log if e[0] == "debit")
+            apply_neg = next(e[2] for e in log if e[0] == "apply")
+            credits = [e[3] for e in log if e[0] == "credit"]
+            leader_payout_raw = credits[0] if has_leader else 0
+            tail = (
+                f"{lim_b:#018x}", f"{lcomm_b:#018x}", f"{gap_b:#018x}", f"{units_b:#018x}",
+                f"{keep_usd_b:#018x}", str(keep_raw), str(has_leader), str(leader_payout_raw),
+                str(debit_spend), str(apply_neg),
+            )
+        else:
+            raise x.EvidenceError("unexpected split outcome %r" % (out,))
+        yield "\t".join((
+            str(case.tag), case.vault.hex(), case.leader.hex(), case.key.hex(), children,
+            f"{case.ratio:#018x}", f"{case.rate:#018x}", str(case.limit),
+            str(case.balances[0]), str(case.balances[1]), str(case.counter),
+            items_s, str(case.default_amount), amts_s, eff_s,
+            out_s, str(final_counter), final_items_s, *tail,
+        ))
+    if sink is not None:
+        class _Seen:
+            seen = set(harness.machine.counts.keys())
+        sink.append(_Seen())
+
+
 # --------------------------------------------------------------------------- runner
 def mutate(image, rows_fn, address, original, replacement, baseline):
     if image.blob[image.offset(address)] != original:
@@ -313,21 +416,35 @@ def mutate(image, rows_fn, address, original, replacement, baseline):
     try:
         for want, got in zip(baseline, rows_fn(image, {address: replacement})):
             changed += want != got
-    except (x.Halt, x.EvidenceError):
+    except (x.Halt, x.EvidenceError, Vsplit.Halt, Vsplit.EvidenceError, Vsplit.Panicked):
         stopped = True
     if not changed and not stopped:
         raise x.EvidenceError("control %#x has no effect" % address)
     return {"va": hex(address), "from": original, "to": replacement, "rows_changed": changed, "stopped": stopped}
 
 
-def section(image, name, start, end, header, rows_fn, controls, table_path, unwind_start=None):
+def split_decode_vas(image, start, end):
+    vimg = Vsplit.F.Image(image.blob)
+    def read(va, count):
+        off = vimg.offset(va)
+        return vimg.blob[off:off + count]
+    vas = []
+    va = start
+    while va < end:
+        row = Vsplit.decode(read, va)
+        vas.append(row.va)
+        va = row.next
+    return vas
+
+
+def section(image, name, start, end, header, rows_fn, controls, table_path, unwind_start=None, decode_vas=None):
     if image.exact_fde(start) != (start, end):
         raise x.EvidenceError("%s FDE moved" % name)
     sink = []
     machine_rows = list(rows_fn(image, None, sink))
     seen = set().union(*(m.seen for m in sink))
     results = [mutate(image, rows_fn, *row, machine_rows) for row in controls]
-    body = [row.va for row in x.decode_range(image, start, end)]
+    body = decode_vas(image, start, end) if decode_vas else [row.va for row in x.decode_range(image, start, end)]
     reachable = [va for va in body if unwind_start is None or va < unwind_start]
     missed = [hex(va) for va in reachable if va not in seen]
     unwind_insns = [hex(va) for va in body if unwind_start is not None and va >= unwind_start]
@@ -367,12 +484,13 @@ def main():
 
     result = {"target_sha256": x.SHA256, "sections": {}}
     tables = {}
-    for name, start, end, header, rows_fn, controls, fname, unwind_start in (
-        ("checked_ratio", RATIO, RATIO_END, RATIO_HEADER, ratio_rows, RATIO_CONTROLS, "checked_ratio_115.tsv", None),
-        ("vault_new", VNEW, VNEW_END, VNEW_HEADER, vnew_rows, VNEW_CONTROLS, "vault_new_115.tsv", VNEW_UNWIND_START),
+    for name, start, end, header, rows_fn, controls, fname, unwind_start, dec_fn in (
+        ("checked_ratio", RATIO, RATIO_END, RATIO_HEADER, ratio_rows, RATIO_CONTROLS, "checked_ratio_115.tsv", None, None),
+        ("vault_new", VNEW, VNEW_END, VNEW_HEADER, vnew_rows, VNEW_CONTROLS, "vault_new_115.tsv", VNEW_UNWIND_START, None),
+        ("share_split", SPLIT, SPLIT_END, SPLIT_HEADER, split_rows, SPLIT_CONTROLS, "share_split_115.tsv", None, split_decode_vas),
     ):
         path = TESTS / fname
-        tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start)
+        tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start, dec_fn)
         result["sections"][name] = info
 
     text = json.dumps(result, indent=1) + "\n"
