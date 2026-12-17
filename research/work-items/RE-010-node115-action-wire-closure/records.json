@@ -271,14 +271,14 @@
       "start": "0x169e950",
       "end": "0x169f713",
       "size": 3523,
-      "role": "EIP-712 HyperliquidSignTransaction domain separator"
+      "role": "library: ethers-core 2.0.14 EIP712Domain::separator, as used for HyperliquidSignTransaction"
     },
     {
-      "name": "eip712_signing_digest",
+      "name": "slice_concat",
       "start": "0x44e5db0",
       "end": "0x44e5f3d",
       "size": 397,
-      "role": "EIP-712 0x19 0x01 signing digest builder"
+      "role": "library: alloc <[V] as Concat<T>>::concat; signing wrappers use it to join 0x1901 and two digests"
     },
     {
       "name": "action_method_dispatcher",
@@ -302,11 +302,11 @@
       "role": "418-tag Action error Display formatter (table 0x7d8c1c)"
     },
     {
-      "name": "error_template_decoder",
+      "name": "core_fmt_write",
       "start": "0x1680500",
       "end": "0x16806c0",
       "size": 448,
-      "role": "core::fmt::Arguments template byte decoder"
+      "role": "library: core::fmt::write; decodes core::fmt::Arguments templates"
     }
   ],
   "instruction_anchors": [
@@ -341,7 +341,7 @@
       "hex": "80f9010f8513120000488d35bec0b603bf03000000ff1513"
     },
     {
-      "name": "eip712_signing_digest_entry",
+      "name": "slice_concat_entry",
       "va": "0x44e5db0",
       "hex": "554157415641554154534883ec284885"
     }

@@ -17,6 +17,12 @@ class ProgressReview20261211(unittest.TestCase):
         review = json.loads((PACKET / 'review.json').read_text())
         paths = {row['path'] for c in review['components'] for row in c['crates']}
         registry = json.loads((ROOT / 'research/components.json').read_text())
+        # Reviewed later from target evidence; see RE-001-node115-fde-component-ownership.
+        owned = {c['id']: c['implementation_paths'] for c in registry['components']}
+        for path, earlier, position in (('src/node115-quantity-notification', 'risk', 22),
+                                        ('src/node115-quantity-source', 'vaults', 2)):
+            owned['assets'].remove(path)
+            owned[earlier].insert(position, path)
         for c in registry['components']:
             c['implementation_paths'] = [p for p in c['implementation_paths'] if p in paths]
         data = (json.dumps(registry, indent=2) + '\n').encode()
