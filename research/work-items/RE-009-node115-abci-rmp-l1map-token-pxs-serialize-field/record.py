@@ -8,6 +8,7 @@ inference: the body depends only on the 16-byte stride, and the native collect_s
 instance. Nothing executes the node binary.
 """
 import argparse
+import capstone
 import importlib.util
 import json
 import os
@@ -28,11 +29,17 @@ _spec = importlib.util.spec_from_file_location(
 _writer = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_writer)
 functions, resolve, call_sites = _writer.functions, _writer.resolve, _writer.call_sites
+_pspec = importlib.util.spec_from_file_location(
+    "ptc_record", HERE.parent / "RE-009-node115-abci-atomic-ptc-rmp-serialize" / "record.py")
+_ptc = importlib.util.module_from_spec(_pspec)
+_pspec.loader.exec_module(_ptc)
+call_sites, abci_chain = _ptc.call_sites, _ptc.abci_chain
 
 PROBE = HERE / "probe"
 TOKEN = "SerializeStruct$GT$15serialize_field17h"
-UNITS = (("rmp_l1map_token_pxs_serialize_field_5aaf000", 0x5AAF000, TOKEN),)
-COPIES = None
+UNITS = tuple(("rmp_l1map_token_pxs_serialize_field_%x" % a, a, TOKEN) for a in (0x3D35430, 0x5AAF000))
+COPIES = ["0x293c520", "0x3d35430", "0x5aaf000"]
+ROW_LITERALS = []
 CALLEES = dict([("3str9write_str17h", "rmp str writer"), ("11collect_seq17h", "rmp collect_seq over the L1Map pair iterator")])
 KEYS = (b"token_to_approx_usdc_pxs",)
 CONTROLS = dict([
@@ -69,6 +76,22 @@ def bind(target, start, native, fields):
     require([r["rodata"] for r in rows if "rodata" in r] == ["token_to_approx_usdc_pxs"], "key")
     require(sorted(set(r["callee"] for r in rows if "callee" in r)) == sorted(CALLEES.values()), "callees")
     return rows
+
+
+def row_literals(target, start):
+    """Constant str literals (lea rsi rip + mov edx imm before a call) passed by a collect_seq body, sorted."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    ins = list(md.disasm(target.body(start), start))
+    out = []
+    for k, i in enumerate(ins):
+        if i.mnemonic != "call":
+            continue
+        lea = [x for x in ins[max(0, k - 4):k] if x.mnemonic == "lea" and x.op_str.startswith("rsi, [rip")]
+        mov = [x for x in ins[max(0, k - 4):k] if x.mnemonic == "mov" and x.op_str.startswith("edx, ")]
+        if lea and mov:
+            a = lea[-1].address + lea[-1].size + int(lea[-1].op_str.split("rip ")[1].rstrip("]").replace(" ", ""), 16)
+            out.append(target.read(a, int(mov[-1].op_str.split(", ")[1], 16)).decode())
+    return sorted(out)
 
 
 def census(target, body, relocs):
@@ -126,12 +149,18 @@ def audit(out, write):
         cens[role] = census(target, body, relocs)
         print("  census", len(body), cens[role])
         require(COPIES is None or cens[role] == COPIES, "census %x" % start)
-        comp = dict((w["id"], w.get("component")) for w in windows)
-        require(any(comp[i] == "abci" for k in inside for i in k), "no abci caller %x" % start)
+        owners = abci_chain(target, start, windows)
+        print("  caller chain", [(p["path"], p["site"], [i for i, _ in p["windows"]]) for p in owners])
+        seq = [int(r["destination"], 16) for r in links if r.get("callee", "").startswith("rmp collect_seq")]
+        require(len(seq) == 1, "collect_seq %x" % start)
+        rowlits = row_literals(target, seq[0])
+        print("  collect_seq", hex(seq[0]), len(target.body(seq[0])), "B, str literals", rowlits)
+        require(rowlits == ROW_LITERALS, "row literals %x" % start)
         records.append(dict(role=role, symbol=name, start=start, end=start + len(native),
                             target_body_sha256=sha(native), source_offset=len(blob), source_length=len(body),
                             source_body_sha256=sha(body), relocations=relocs, comparison=comparison, links=links,
-                            call_sites=sites, caller_windows=inside))
+                            call_sites=sites, caller_windows=inside, caller_chain=owners,
+                            collect_seq=hex(seq[0]), collect_seq_bytes=len(target.body(seq[0])), row_literals=rowlits))
         blob += body
     result = dict(target_sha256=sha(target.data), records=records, census=cens,
                   controls=controls(out, target.body(0x5AAF000)))
