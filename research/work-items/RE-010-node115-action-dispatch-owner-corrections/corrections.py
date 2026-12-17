@@ -29,6 +29,10 @@ CASES = {
     0x444f660: 'action-wire',
     0x5471cb0: 'action-wire',
 }
+# Second kind: helpers whose only evidence is their callers and the code around them.
+SETTERS = {a: 'action-wire' for a in (
+    0x28d9220, 0x28d9480, 0x28d96e0, 0x28d9940,
+    0x53a2eb0, 0x53a3110, 0x53a3580, 0x53a37e0, 0x53a3a40, 0x53a3ca0, 0x53a3f00, 0x53a4160)}
 
 
 def registry():
@@ -95,6 +99,51 @@ def references(image, fdes, target):
     return out
 
 
+def direct_callers(image, fdes, target):
+    """Functions holding an E8 call or E9 jump whose rel32 lands on target."""
+    import bisect
+    base, off, size = image.sections['.text']
+    text = numpy.frombuffer(image.data, dtype=numpy.uint8, count=size, offset=off)
+    disp = numpy.lib.stride_tricks.sliding_window_view(text[1:], 4).copy().view('<i4').reshape(-1)
+    pos = numpy.arange(disp.size, dtype=numpy.int64)
+    hits = numpy.nonzero((base + 1 + pos + 4 + disp.astype(numpy.int64) == target) & numpy.isin(text[:disp.size], (0xe8, 0xe9)))[0]
+    starts = sorted(fdes)
+    out = set()
+    for h in hits:
+        va = base + int(h)
+        j = bisect.bisect_right(starts, va) - 1
+        if j >= 0 and va < fdes[starts[j]] and starts[j] != target:
+            out.add(starts[j])
+    return sorted(out)
+
+
+def first_party_locations(image, fdes, start, locations):
+    """Source paths of the first-party panic Locations a function addresses."""
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    cs.detail = True
+    found = set()
+    for insn in cs.disasm(image.data[image.offset(start):image.offset(fdes[start])], start):
+        for op in insn.operands:
+            if op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP:
+                path = locations.get(insn.address + insn.size + op.mem.disp)
+                if path and path.startswith(ownership.FIRST_PARTY):
+                    found.add(path)
+    return sorted(found)
+
+
+def neighbours(fdes, reg, start, skip):
+    """Nearest registered functions before and after start, ignoring the cases themselves."""
+    order = sorted(fdes)
+    i = order.index(start)
+    out = []
+    for step in (-1, 1):
+        j = i + step
+        while order[j] in skip or not (order[j] in reg and reg[order[j]][0] == fdes[order[j]]):
+            j += step
+        out.append({'start': hex(order[j]), 'registered': reg[order[j]][1], 'label': reg[order[j]][4][:100]})
+    return out
+
+
 def derive():
     data = ownership.TARGET.read_bytes()
     image = ownership.Image(data)
@@ -112,6 +161,23 @@ def derive():
             'start': hex(start), 'end': hex(end), 'bytes': end - start, 'window': wid,
             'variants_table': hex(table), 'variant_count': len(names), 'variants': names,
             'table_referenced_by': [{'start': hex(r), 'bytes': fdes[r] - r, 'registered': reg[r][1] if r in reg and reg[r][0] == fdes[r] else None} for r in refs],
+            'owner': owner, 'registered': current})
+    locations = image.locations()
+    out['setters'] = []
+    caller_paths = {}
+    for start, owner in SETTERS.items():
+        end, current, wid, path, _ = reg[start]
+        if fdes.get(start) != end:
+            raise ValueError(f'{start:#x}: window extent differs from its unwind range')
+        callers = direct_callers(image, fdes, start)
+        for c in callers:
+            if c not in caller_paths:
+                caller_paths[c] = first_party_locations(image, fdes, c, locations)
+        out['setters'].append({
+            'start': hex(start), 'end': hex(end), 'bytes': end - start, 'window': wid,
+            'callers': [{'start': hex(c), 'bytes': fdes[c] - c, 'locations': caller_paths[c],
+                         'registered': reg[c][1] if c in reg and reg[c][0] == fdes[c] else None} for c in callers],
+            'neighbours': neighbours(fdes, reg, start, set(SETTERS)),
             'owner': owner, 'registered': current})
     return out
 
@@ -134,6 +200,23 @@ def check(found, records):
             raise ValueError(f'{k}: table_referenced_by differs from the target')
 
 
+def check_setters(found, records):
+    a = {c['start']: c for c in found['setters']}
+    b = {c['start']: c for c in records['setters']}
+    if set(a) != set(b):
+        raise ValueError('setter list differs')
+    for k in a:
+        if a[k]['registered'] != a[k]['owner']:
+            raise ValueError(f'{k}: registered for {a[k]["registered"]}, not {a[k]["owner"]}')
+        if a[k]['end'] != b[k]['end'] or a[k]['owner'] != b[k]['owner']:
+            raise ValueError(f'{k}: extent or owner differs from the target')
+        if [(c['start'], c['locations']) for c in a[k]['callers']] != [(c['start'], c['locations']) for c in b[k]['callers']]:
+            raise ValueError(f'{k}: callers differ from the target')
+        # Neighbour owners are a registry snapshot: a neighbour must stay registered for the recorded owner.
+        if [(n['start'], n['registered']) for n in a[k]['neighbours']] != [(n['start'], n['registered']) for n in b[k]['neighbours']]:
+            raise ValueError(f'{k}: neighbours differ from the registry')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
@@ -143,12 +226,18 @@ def main():
         refs = ', '.join(f"{r['start']} ({r['registered']})" for r in c['table_referenced_by'])
         print(f"{c['start']} {c['bytes']} B table {c['variants_table']} {c['variant_count']} names: {' '.join(c['variants'])}")
         print(f'  referenced by: {refs}')
+    for c in found['setters']:
+        callers = ', '.join(f"{x['start']} ({' '.join(x['locations'])})" for x in c['callers'])
+        near = ' | '.join(f"{n['start']} {n['registered']} {n['label'][:50]}" for n in c['neighbours'])
+        print(f"{c['start']} {c['bytes']} B callers: {callers}")
+        print(f"  neighbours: {near}")
     path = PACKET / 'records.json'
     if args.write:
         path.write_text(json.dumps(found, indent=1) + '\n')
         print('wrote', path.relative_to(ROOT))
     else:
         check(found, json.loads(path.read_text()))
+        check_setters(found, json.loads(path.read_text()))
         print('records.json matches the target')
 
 

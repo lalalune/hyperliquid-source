@@ -38,6 +38,27 @@ class ActionDispatchOwnerCorrections(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registered for action-dispatch"):
             corrections.check(found, self.records)
 
+    def test_setter_records_match_the_target(self):
+        corrections.check_setters(self.found, self.records)
+
+    def test_setter_with_changed_caller_is_rejected(self):
+        records = copy.deepcopy(self.records)
+        records["setters"][0]["callers"][0]["start"] = "0x1"
+        with self.assertRaisesRegex(ValueError, "callers differ"):
+            corrections.check_setters(self.found, records)
+
+    def test_setter_neighbour_owner_change_is_rejected(self):
+        records = copy.deepcopy(self.records)
+        records["setters"][0]["neighbours"][0]["registered"] = "dex-registry"
+        with self.assertRaisesRegex(ValueError, "neighbours differ"):
+            corrections.check_setters(self.found, records)
+
+    def test_setter_old_owner_is_rejected(self):
+        found = copy.deepcopy(self.found)
+        found["setters"][3]["registered"] = "action-dispatch"
+        with self.assertRaisesRegex(ValueError, "registered for action-dispatch"):
+            corrections.check_setters(found, self.records)
+
 
 if __name__ == "__main__":
     unittest.main()

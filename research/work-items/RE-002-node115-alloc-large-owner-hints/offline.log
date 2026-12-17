@@ -1,0 +1,112 @@
+$ git rev-parse --short=10 HEAD
+8aa2512a1f
+$ python3 research/work-items/RE-002-node115-alloc-large-owner-hints/hints.py --write
+{
+ "min_bytes": 4096,
+ "open": {
+  "calls-non-library": {
+   "bytes": 222740,
+   "functions": 31
+  },
+  "library-shaped": {
+   "bytes": 45783,
+   "functions": 9
+  },
+  "unresolved": {
+   "bytes": 20787,
+   "functions": 4
+  }
+ },
+ "open_hints": {
+  "first-party:action-wire": 3,
+  "first-party:consensus": 1,
+  "first-party:fees": 1,
+  "first-party:foundation": 13,
+  "first-party:l1-shared": 1,
+  "first-party:node-runtime": 1,
+  "vendored-crates": 11
+ },
+ "registered_calibration": {
+  "calls-non-library": {
+   "other-dependency": 4,
+   "rust-alloc": 7
+  },
+  "library-shaped": {
+   "first-party": 1,
+   "rust-alloc": 70,
+   "rust-core": 1,
+   "rust-std": 1
+  },
+  "unresolved": {
+   "rust-alloc": 2,
+   "rust-core": 2,
+   "rust-std": 7
+  }
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
+$ python3 research/work-items/RE-002-node115-alloc-large-owner-hints/hints.py --min 1024   (calibration on a larger sample; not written; the final line is expected)
+{
+ "min_bytes": 1024,
+ "open": {
+  "calls-non-library": {
+   "bytes": 662517,
+   "functions": 239
+  },
+  "library-shaped": {
+   "bytes": 279724,
+   "functions": 137
+  },
+  "unresolved": {
+   "bytes": 551626,
+   "functions": 263
+  }
+ },
+ "open_hints": {
+  "first-party:abci": 4,
+  "first-party:action-dispatch": 1,
+  "first-party:action-wire": 12,
+  "first-party:assets": 2,
+  "first-party:bridge": 3,
+  "first-party:consensus": 7,
+  "first-party:dex-registry": 3,
+  "first-party:exchange": 5,
+  "first-party:fees": 4,
+  "first-party:foundation": 71,
+  "first-party:info-api": 14,
+  "first-party:l1-shared": 11,
+  "first-party:node-runtime": 7,
+  "first-party:orderbook": 4,
+  "first-party:risk": 2,
+  "first-party:staking": 5,
+  "first-party:storage": 3,
+  "first-party:transport": 2,
+  "first-party:vaults": 1,
+  "vendored-crates": 78
+ },
+ "registered_calibration": {
+  "calls-non-library": {
+   "first-party": 14,
+   "other-dependency": 34,
+   "rust-alloc": 31,
+   "rust-core": 6,
+   "rust-std": 3
+  },
+  "library-shaped": {
+   "first-party": 26,
+   "other-dependency": 10,
+   "rust-alloc": 971,
+   "rust-core": 180,
+   "rust-std": 17
+  },
+  "unresolved": {
+   "first-party": 62,
+   "other-dependency": 11,
+   "rust-alloc": 219,
+   "rust-core": 723,
+   "rust-std": 36
+  }
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
+summary.json differs from this run

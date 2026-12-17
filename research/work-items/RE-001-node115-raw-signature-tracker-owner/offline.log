@@ -14,3 +14,7 @@
    3 MessagePack readers of RawSignatureTracker inside CStaking
    3 MessagePack readers of RawSignatureTracker inside Exchange
    6 MessagePack readers of RawSignatureTracker inside HashSignatureTracker
+   3 decoders of ActionTracker called from a decoder of ActionTracker
+   5 decoders of ActionTracker called from a decoder of ValidatorL1VoteTracker
+   5 decoders of ValidatorL1VoteTracker called from a decoder of Exchange
+   3 decoders of ValidatorL1VoteTracker called from a decoder of ValidatorL1VoteTracker
