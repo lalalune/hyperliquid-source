@@ -1,0 +1,132 @@
+{
+  "baseline_commit": "1adeb7f9141e8f00ffc700769619bc631a1c700f",
+  "checks": [
+    {
+      "command": "make doctor",
+      "exit_code": 0,
+      "log": "work/w21-doctor.log",
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "tail": [
+        "    \"version\": null,",
+        "    \"started\": false",
+        "  },",
+        "  \"captured_binaries_executed\": false",
+        "}"
+      ]
+    },
+    {
+      "command": "make verify",
+      "exit_code": 0,
+      "log": "work/w21-verify.log",
+      "log_sha256": "ac75dbf52b7ae0613ce2e9f4daa749494efd4b87771297c50b2fc8c5a41124fa",
+      "tail": [
+        "Pinned upstream binary, signature and public key match.",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9657 evidence-packet manifests and 70575 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "make reproduce",
+      "exit_code": 0,
+      "log": "work/w21-reproduce.log",
+      "log_sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "tail": [
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    },
+    {
+      "command": "python3 -B research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/verify.py",
+      "exit_code": 0,
+      "log": "work/w21-mode2-route.log",
+      "log_sha256": "70501cbf106d8959113f89e63963eb52ff74b583c23ac12857b4f8eb0b0beef1",
+      "tail": [
+        "OK: authenticated a6e2897cd051213d...; tag 2 sets mode 2; carry reaches 0x2af0660 input +0; mode-2 arm 80 instructions never reach 0x2af0a5f; result +0x380 reaches 0x5a6bfb0 rdi over 101 path instructions; 10/10 corruption controls rejected"
+      ]
+    },
+    {
+      "command": "make verify (after packet authoring)",
+      "exit_code": 0,
+      "log": "work/w21-final-verify.log",
+      "log_sha256": "b0a9ef2caf28e20debc9fab7bb8bb82a0438cdcf18bfbdd4294af70ce092b4fe",
+      "tail": [
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9658 evidence-packet manifests and 70583 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "make verify (complete packet, staged)",
+      "exit_code": 0,
+      "log": "work/w21-complete-verify.log",
+      "log_sha256": "b170461cc710c6afa2b2805b75722b13d204deb7651e2db31ddf08869f95540a",
+      "tail": [
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9658 evidence-packet manifests and 70585 entries (1 grandfathered rows reference no committed file)."
+      ]
+    }
+  ],
+  "rust_tests": {
+    "passed": 7,
+    "failed": 0,
+    "cases": 468
+  },
+  "static_mutations": {
+    "rejected": 7,
+    "total": 7
+  },
+  "existing_route_mutations": {
+    "rejected": 10,
+    "total": 10
+  },
+  "initial_failure": {
+    "command": "python3 -B <packet>/replay.py --record",
+    "result": "decode gap; selected upper excerpt ended mid-instruction at 0x2aec195",
+    "correction": "end excerpt at 0x2aec18c, after complete RBP load"
+  },
+  "full_suite": "coordinator responsibility; not run by worker 21",
+  "captured_binary_executed": false,
+  "raw_commands": [
+    "objdump -d -M intel --start-address=0x595aff0 --stop-address=0x595b1a0 artifacts/node/115/hl-node",
+    "objdump -d -M intel --start-address=0x2af0783 --stop-address=0x2af07eb artifacts/node/115/hl-node"
+  ],
+  "evidence_scope": {
+    "static_windows": 4,
+    "bytes": 623,
+    "instructions": 127,
+    "complete_checker_bytes": 432
+  },
+  "packaging_check": {
+    "initial": "git diff --cached --check rejected original GNU whitespace and test-log terminal blank line",
+    "resolution": "raw outputs preserved byte-for-byte in deterministic gzip containers; no disassembly normalization"
+  },
+  "final_origin_main": "18f4691b7180dcc962889c0f3e962ed9080127b3",
+  "source_mutation": {
+    "mutation": "insert std::mem::forget(metadata) before equality in reference startup helper",
+    "test": "work/w21-metadata-gate/mutant-tests --exact latest_metadata_is_released_before_completed_handoff",
+    "expected_exit": 101,
+    "result": "rejected",
+    "compiler_options": "same as positive build, W21_LATEST_SOURCE=work/w21-metadata-gate/latest_mutant.rs, output work/w21-metadata-gate/mutant-tests"
+  },
+  "reference_review": {
+    "strict_comparison_initially_rejected": [
+      "src/hl-node/src/engine.rs",
+      "src/node115-abci/src/state.rs"
+    ],
+    "review": "engine startup prefix and existing equality leaf unchanged; latest new startup helper compiled and tested directly; main.rs and cli.rs unchanged",
+    "diff": "reference-diff.patch.gz"
+  },
+  "final_replay": {
+    "command": "python3 -B research/work-items/RE-001-i11358-w21-startup-metadata-gate/replay.py",
+    "exit_code": 0,
+    "source_revision_mode": "immutable inspected base and final fetched reference; usable after integration",
+    "source_base": "1adeb7f9141e8f00ffc700769619bc631a1c700f",
+    "source_reference": "18f4691b7180dcc962889c0f3e962ed9080127b3"
+  }
+}

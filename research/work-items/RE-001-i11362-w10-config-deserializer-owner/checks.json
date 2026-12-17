@@ -1,0 +1,104 @@
+{
+  "checkout": "8ee9a7fa1deca8f230e9ba63c0c5f2c5d4e2fbb7",
+  "origin_main": "73554a0fc5dfef8d45202e6e06b6f009c626c443",
+  "dependency_and_reference_inputs": [
+    {
+      "path": "tools/fde_extents.py",
+      "sha256": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+      "origin_main_sha256": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+      "equal_to_origin_main": true
+    },
+    {
+      "path": "tools/elf_index.py",
+      "sha256": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+      "origin_main_sha256": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+      "equal_to_origin_main": true
+    },
+    {
+      "path": "research/work-items/RE-015-replica-bucket-presence-115/README.md",
+      "sha256": "3b36b7cf884c013fcc4bb11176668afd5c9a4089e37c4e3d1516cf5cf4d0f516",
+      "origin_main_sha256": "3b36b7cf884c013fcc4bb11176668afd5c9a4089e37c4e3d1516cf5cf4d0f516",
+      "equal_to_origin_main": true
+    },
+    {
+      "path": "research/work-items/RE-002-node115-serde-visitor-link/README.md",
+      "sha256": "f587a036911a8d53d4ce15e2c247e5d2a9bc8fc7cfb3c75bfe225209740186d3",
+      "origin_main_sha256": "f587a036911a8d53d4ce15e2c247e5d2a9bc8fc7cfb3c75bfe225209740186d3",
+      "equal_to_origin_main": true
+    },
+    {
+      "path": "research/catalogue/seed-candidates.json",
+      "sha256": "5933ef005346bd0952ec4c36fe81e5fd76f06657b4d7c1af03b008617362a415",
+      "origin_main_sha256": "5933ef005346bd0952ec4c36fe81e5fd76f06657b4d7c1af03b008617362a415",
+      "equal_to_origin_main": true
+    }
+  ],
+  "checks": [
+    {
+      "command": "make doctor",
+      "exit_code": 0,
+      "log": "work/w10-doctor.log",
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "last_lines": [
+        "    \"version\": null,",
+        "    \"started\": false",
+        "  },",
+        "  \"captured_binaries_executed\": false",
+        "}"
+      ]
+    },
+    {
+      "command": "make verify",
+      "exit_code": 0,
+      "log": "work/w10-verify.log",
+      "log_sha256": "75a2c303559818145fbe177b6959bbcf9b3472b3b8226a805110028a2cd0a531",
+      "last_lines": [
+        "Pinned upstream binary, signature and public key match.",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9659 evidence-packet manifests and 70602 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "make -j2 reproduce",
+      "exit_code": 0,
+      "log": "work/w10-reproduce.log",
+      "log_sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "last_lines": [
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11362-w10-config-deserializer-owner/replay.py",
+      "exit_code": 0
+    },
+    {
+      "command": "make -j2 verify",
+      "exit_code": 0,
+      "log": "work/w10-final-verify.log",
+      "log_sha256": "31a224e8fa1cffc1a0befbb63c779db1f97e0801f3375be1d09476eaedcaf09c",
+      "last_lines": [
+        "Pinned upstream binary, signature and public key match.",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9660 evidence-packet manifests and 70607 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "notes": [
+    "Two exploratory ls commands referenced absent work/index and research/seeds directories; no evidence depended on them.",
+    "An exploratory helper traversal stopped at an unframed PLT target; the final replay retains direct callee extents as null where appropriate.",
+    "No captured binaries executed; no builds required.",
+    "Initial staged whitespace check found two trailing spaces; producer corrected, evidence regenerated, replay passed and staged check rerun before commit."
+  ]
+}

@@ -1,0 +1,22 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent ef7e1aa719851797b4cd6460a15096f4d3a78e9c
+f3eba64b2421b6edbb24b6bc4681135a775a9c623a2d9907953c35e0431e2571  src/hl-node/src/checkpoint_root.rs
+2a133ecfb8c4d75528ffecfa1f06749ce5bd717cad38d592b3b49834f789f2c1  src/hl-node/src/checkpoint_root/funding_error.rs
+16a70d0c13f3530ca9be7067f0b51f69bd4366b96bab2de476f7ce74ee4fa79d  src/hl-node/tests/checkpoint_root.rs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: three native guard writer-to-root fields, independently tagged optional timestamps
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s

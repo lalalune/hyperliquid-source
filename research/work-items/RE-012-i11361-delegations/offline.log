@@ -1,0 +1,56 @@
+Linux x86-64 node #115. Selected output on base b63d78672951b554b8b8351e228a617755ccd626.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+Capstone 5.0.7
+
+Before, new tests only
+$ CARGO_BUILD_JOBS=3 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test delegations --no-fail-fast
+test scale_25_rounds_above_the_half_step_for_the_list_and_total ... FAILED
+test testnet_delegation_expires_across_midnight_and_disappears_on_withdrawal ... ok
+test per_user_rows_follow_validator_bytes_and_survive_a_restart ... ok
+assertion `left == right` failed
+  left: "[{\"validator\":\"0x0000000000000000000000000000000000000000\",\"amount\":\"0.0\",\"lockedUntilTimestamp\":1735689600000}]"
+ right: "[{\"validator\":\"0x0000000000000000000000000000000000000000\",\"amount\":\"0.0000000001\",\"lockedUntilTimestamp\":1735689600000}]"
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+FAILED 101
+
+After changing staking_unit
+$ CARGO_BUILD_JOBS=3 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test delegations --test info_state --test info_request --test staking_actions --test offline_server_and_state_api --no-fail-fast
+     Running tests/delegations.rs (src/hl-node/target/debug/deps/delegations-13196e607845ede3)
+running 3 tests
+test testnet_delegation_expires_across_midnight_and_disappears_on_withdrawal ... ok
+test scale_25_rounds_above_the_half_step_for_the_list_and_total ... ok
+test per_user_rows_follow_validator_bytes_and_survive_a_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/info_request.rs (src/hl-node/target/debug/deps/info_request-7db0a637e3edb743)
+running 4 tests
+test a_refused_body_is_data_or_syntax ... ok
+test the_members_of_a_snapshot_request_are_read_too ... ok
+test each_type_needs_the_members_that_node_115_needs ... ok
+test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/info_state.rs (src/hl-node/target/debug/deps/info_state-21f2efad12cab296)
+running 4 tests
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... ok
+test delegations_are_answered_as_by_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/offline_server_and_state_api.rs (src/hl-node/target/debug/deps/offline_server_and_state_api-9eb871a0ab8ff5de)
+running 2 tests
+test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/staking_actions.rs (src/hl-node/target/debug/deps/staking_actions-56c0f86d99718cbb)
+running 8 tests
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... ok
+test payouts_come_before_the_actions_of_the_block ... ok
+test a_deposit_can_be_withdrawn_and_paid_out ... ok
+test a_withdrawal_counts_delegated_stake_before_the_rows ... ok
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... ok
+test a_deposit_moves_the_native_token_into_staking ... ok
+test delegated_stake_survives_a_restart ... ok
+test withdrawals_are_refused_with_the_tags_of_node_115 ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+SUCCESS

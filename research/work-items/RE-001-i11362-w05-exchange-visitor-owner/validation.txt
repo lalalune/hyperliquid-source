@@ -1,0 +1,34 @@
+PASS digest, FDE extents, complete focused decodes, calls, RIP data references and incoming E8/E9 edges
+PASS Exchange diagnostic, 60 field-dispatch targets, RELATIVE slots, strict twin comparison and 4 controls
+
+make -j2 doctor verify: exit 0
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Verified 39 imported files and all pinned source repositories.
+Verified 9667 evidence-packet manifests and 70642 entries (1 grandfathered rows reference no committed file).
+Ghidra unavailable; unused. Captured binaries executed: false.
+
+make -j2 reproduce: exit 0
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+readelf --debug-dump=frames artifacts/node/115/hl-node: selected owner range matches replay.
+Final tools/verify_packets.py: PASS, 9668 manifests / 70648 entries.
+Initial staged diff check rejected trailing empty readelf line; trimmed and rechecked.
