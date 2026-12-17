@@ -65,6 +65,17 @@ def make_string(data, capacity=None, sso=None):
             "capacity": (capacity or 0) & ((1 << 64) - 1), "sso": sso}
 
 
+def _grown_capacity(old, needed):
+    """Capacity after _M_append, which #115 imports from libstdc++.so.6.
+
+    A buffer that fits is kept. Otherwise _M_create at least doubles
+    the old capacity, limited to max_size.
+    """
+    if needed <= old:
+        return old
+    return max(needed, min(2 * old, MAX_SIZE))
+
+
 def empty_sso():
     return {"bytes": b"", "capacity": 0, "sso": True}
 
@@ -83,9 +94,8 @@ def concat(lhs, rhs):
     lhs_capacity = capacity(lhs)
     # A heap result carries a real capacity: the insert path
     # move-constructs rhs (its buffer and capacity survive), the
-    # append path steals or grows lhs's buffer (capacity at least
-    # the total). None here left the result unusable as a string
-    # object: capacity(result) and a further concat both refused it.
+    # append path steals lhs's buffer, after _M_append has grown it
+    # when the total does not fit (see _grown_capacity).
     # rhs capacity stays unread when lhs alone already fits, as the
     # pinned path choice short-circuits there.
     if total > lhs_capacity:
@@ -98,7 +108,7 @@ def concat(lhs, rhs):
             return result, "insert", dict(lhs), "moved_from"
     result = {"bytes": result_bytes,
               "capacity": 0 if total <= SSO_CAPACITY
-              else max(lhs_capacity, total),
+              else _grown_capacity(lhs_capacity, total),
               "sso": total <= SSO_CAPACITY}
     if total > MAX_SIZE:
         raise LengthError("basic_string::append")

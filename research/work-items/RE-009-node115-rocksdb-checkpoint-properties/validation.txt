@@ -170,3 +170,41 @@ against the committed files:
   this clone rebased on a29e710832 (29fdd25f80 changed src/node115-db publish.rs), existing target: exit 0
 31 complete FDE decodes verified
 rebuilt.hex and all comparison results unchanged.
+
+2026-12-17 check-mode rerun after 439de00070 (found while rerunning the six RE-009 packets for review findings 1 and 2)
+Box b3, rustc 1.95.0 (59807616e 2026-04-14), offline, prebuilt RocksDB/Snappy archives, fresh targets.
+Before: the unmodified check.sh on a clean 7e74bd62a5 exited 1:
+  verify_properties.py line 178: ValueError: not enough values to unpack (expected 1, got 0)
+  The four-unit creation (853 bytes) inlines Checkpoint::new and create_checkpoint; it has no PLT32 edge at
+  operand offsets 29 and 172. In the twelve-unit build of that run, creation (228 bytes) calls both outlined.
+Attribution, unmodified check.sh in a detached worktree per commit, fresh target:
+  79921836b6 (parent of 439de00070): exit 0
+  439de00070 (removal retry formats its last error): exit 1, same ValueError
+Codegen-unit sweep for node115-rocksdb-checkpoint at 7e74bd62a5, one build per count, report-mode traversal
+(creation and main from the same build):
+  16: 28 bodies reached, 27 match; 0x1696e00 rebuilt 384 (outlined to_cpath) against 608
+  12: 0x169b4a0 411/233, 0x169b010 356/1094, 0x16973b0 501/1266, 0x1699690 432/1138 differ; its creation
+      outlines Checkpoint::new (331) and create_checkpoint (608), both relocation-qualified
+   9: as 12 plus 0x1696e00 384/608 (0x16973b0 1424/1266)
+   6: 0x169b590 222/416 and 0x1696e00 384/608 differ; 5: 0x16941e0 562/421; 3: 0x16941e0 2522/421;
+   2: 0x16941e0 3511/421
+  1, 7, 8, 10, 11, 13, 14: property root or creation symbol absent
+Fix: check.sh builds creation with 12 units and the rest with the default 16. verify_properties.py binds the
+two calls of creation by PLT32 relocation symbol (Checkpoint3new, Checkpoint17create_checkpoint) instead of
+operand offsets 29 and 172, and records 12 or 16 as codegen_units.
+records.json regenerated with --write: codegen_units (26 rows 12 -> 16, two rows 4 -> 12) and one binding label
+(0x1696e00 offset 150: .Lanon -> anon; destination 0x432965 and literal unchanged). Inventory, the 22 windows,
+bytes, relocations, raw agreement (18,496 bytes) and all 28 relocation-qualified results are unchanged.
+rebuilt.hex unchanged. The records.json pin in research/byte-windows.json follows the new file.
+After: the unmodified check.sh, fresh targets:
+  this clone on ddff20015f plus this change (target built fresh by the --write pass): exit 0
+  second tree at another absolute path (detached worktree of 288993b480 plus this change): exit 0
+  this clone on ff7b7e33e6 plus this change, fresh target: exit 0 (the other five RE-009 RocksDB packets also exit 0 there)
+Exchange returned three metrics and two absent entries
+Rpc returned three metrics and two absent entries
+EvmState returned three metrics and two absent entries
+three EVM prefixes in default survived live changes and a skipped retry
+the checkpoint and both restored copies retained the original values at height 37
+missing shard, directory at the marker and checkpoint creation failure distinguished
+46 rejected operand, branch, property and instruction changes
+31 complete FDE decodes verified
