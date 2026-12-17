@@ -202,7 +202,11 @@ where
     if (req.raw_mode as u32) == 2 && !req.child_vaults.is_empty() {
         let mut sorted = req.child_vaults.clone();
         sorted.sort();
-        for child in sorted {
+        // A child listed twice (or the vault itself listed as its own
+        // child) is one vault: its equity enters the total once, not
+        // once per listing.
+        sorted.dedup();
+        for child in sorted.into_iter().filter(|child| *child != req.vault) {
             let v = equity_of(child);
             let (sum, ovf) = sat_add_i64(vault_equity, v);
             if ovf {

@@ -405,6 +405,92 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
 }
 
 #[test]
+fn duplicate_child_vault_equity_is_counted_once() {
+    // Withdraw gate: leader 600M + child 400M = 1B, however many times
+    // the child (or the leader itself) is listed as a child.
+    let vault = [0xaa; 20];
+    let child = [0xdd; 20];
+    let follower = [0xcc; 20];
+    let unlock = GateDateTime {
+        date_days: 739_000,
+        seconds: 100,
+        nanos: 0,
+    };
+    let depositors = BTreeMap::from([(
+        follower,
+        WithdrawDepositor {
+            share_fraction: 0.25,
+            unlock_time: unlock,
+        },
+    )]);
+    let req = WithdrawGateRequest {
+        vault_tag: 2,
+        vault_leader_key: vault,
+        self_leader_key: [0xbb; 20],
+        depositor: follower,
+        child_vaults: vec![child, child, vault],
+        request_time: unlock,
+        mode: 1,
+        requested_amount: 100_000_000,
+        available_amount: 250_000_000,
+        enforce_min_remaining: true,
+        min_remaining_vault: 500_000_000,
+        locked_amount: 50_000_000,
+        kind_flag: false,
+    };
+    let equity = |addr: [u8; 20]| if addr == child { 400_000_000 } else { 600_000_000 };
+    assert_eq!(
+        evaluate_withdraw_gate(&req, &depositors, equity),
+        WithdrawGateOutcome::Admitted {
+            kind: 1,
+            shown_ratio: Some(KIND_RATIO_FLOOR),
+            taken: 100_000_000,
+            ratio: 0.1,
+            vault_equity: 1_000_000_000,
+            sum_overflows: 0,
+        }
+    );
+
+    // Deposit/move core: the same listing reports the same 1B equity
+    // before the move, not 600M + 400M + 400M + 600M.
+    let leader = [0x11; 20];
+    let mut state = MoveState {
+        global_balance: 500_000_000,
+        entries: BTreeMap::new(),
+    };
+    let req = MoveRequest {
+        depositor: follower,
+        leader,
+        vault,
+        raw_mode: 2,
+        policy_byte: 1,
+        bypass_leader_check: true,
+        amount: 100_000_000,
+        depositor_available: 1_000_000_000,
+        child_vaults: vec![child, child, vault],
+        timestamp_aux: [7; 12],
+    };
+    let outcome = vault_move_core(&req, &mut state, equity, |st, dep, _amt, _eq, aux| {
+        st.entries.entry(dep).or_insert(DepositorRecord {
+            weight: 0.2,
+            deposited_u64: 0,
+            net_i64: 0,
+            mid: [0; 12],
+            timestamp_aux: aux,
+        });
+    });
+    assert_eq!(
+        outcome,
+        MoveOutcome::Accepted {
+            amount_usd: 100.0,
+            vault,
+            vault_equity_before: 1_000_000_000,
+            overflows: vec![],
+        }
+    );
+}
+
+#[test]
 fn share_split_computes_leader_profit_commission_and_updates_state() {
     let vault = [0x10; 20];
     let leader = [0x20; 20];
