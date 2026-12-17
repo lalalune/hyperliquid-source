@@ -115,10 +115,6 @@ fn finished_bridge_events_stay_finished() {
         vote(&mut engine, DepositVoter::Validator(V1), 500, 9_000_000),
         Err(BridgeMachineError::DepositFinishedOtherwise(_))
     ));
-    assert!(matches!(
-        engine.bridge2_state_mut().request_withdrawal(USER, DEST, 400, 7),
-        Err(BridgeMachineError::DuplicateWithdrawal(_))
-    ));
     assert!(finalize(&mut engine, V1, 7).is_err());
 
     // Pruning forgets the event, and the block limit then stands in for it.
@@ -148,6 +144,10 @@ fn open_votes_continue() {
     sign(&mut engine, V1).unwrap();
     finalize(&mut engine, V1, 7).unwrap();
     let mut engine = dir.restart(engine);
+    assert!(matches!(
+        engine.bridge2_state_mut().request_withdrawal(USER, DEST, 400, 7),
+        Err(BridgeMachineError::DuplicateWithdrawal(_))
+    ));
     assert!(reached(sign(&mut engine, V2)));
     assert!(reached(finalize(&mut engine, V2, 7)));
 }

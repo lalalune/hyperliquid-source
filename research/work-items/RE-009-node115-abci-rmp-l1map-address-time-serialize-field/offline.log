@@ -26,3 +26,36 @@ control no inline hint on L1Map::iter [291] relocation_qualified False
 bodies.bin bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7
 compiled.json dbce0c175b87b6b42120b6a1d6d7d93e5ee5de81551b07732abc7f8051c203f5
 exit 0
+
+== 2026-12-17T12:27:49Z, tree 4dffa5587a: add the third Exchange-writer copy 0x3d32190 (caller chain to abci; collect_seq copy row callees shape-equal to the Time-row callees) ==
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-address-time-serialize-field/record.py --out /tmp/atw --write
+    Finished `release` profile [optimized] target(s) in 23.52s
+    Finished `release` profile [optimized] target(s) in 39.62s
+    Finished `release` profile [optimized] target(s) in 46.22s
+    Finished `release` profile [optimized] target(s) in 43.57s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d32190 rmp_l1map_address_time_serialize_field_3d32190 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hca1a6551dd28c439E 271 {'bytes': 271, 'raw_equal_bytes': 265, 'relocation_bytes': 8, 'non_relocation_bytes': 263, 'equal_non_relocation_bytes': 263, 'raw_equal': False, 'relocation_qualified': True}
+  link 46 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 255 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h1861d751bec0f3bbE 0x4155df0
+  call sites [('0x3d31128', []), ('0x3d31153', [])]
+  census 271 ['0x2ce9040', '0x3d32190', '0x5678d30', '0x5678ea0']
+  caller chain [(['0x3d32190', '0x3d30d90', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40']), (['0x3d32190', '0x3d30d90', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  copy collect_seq 0x4155df0 1131 B, shape-equal callees {'time_row': [['0x37c6000'], ['0x41d1bd0']], 'u64_row': [[], []]}
+0x5678d30 rmp_l1map_address_time_serialize_field_5678d30 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hca1a6551dd28c439E 271 {'bytes': 271, 'raw_equal_bytes': 264, 'relocation_bytes': 8, 'non_relocation_bytes': 263, 'equal_non_relocation_bytes': 263, 'raw_equal': False, 'relocation_qualified': True}
+  link 46 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 255 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h1861d751bec0f3bbE 0x52861a0
+  call sites [('0x567549b', []), ('0x56754c3', [])]
+  census 271 ['0x2ce9040', '0x3d32190', '0x5678d30', '0x5678ea0']
+  struct writer 0x56751e0 call sites [('0x5480f4c', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5481efc', ['node115-fp-i3923-abci-large-w5-5481900'])]
+  collect_seq tree 28 {'0x5320910': True, '0x5307510': True, '0x5320130': False}
+  u64-row collect_seq tree 0x52d3e50 26 {'0x5320910': True, '0x5307510': False, '0x5320130': True}
+control Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype [291] relocation_qualified False
+control Stamp fraction widened to u64 (40-byte rows) [280] relocation_qualified False
+control no inline hint on L1Map::iter [291] relocation_qualified False
+bodies.bin 0ee0141e300d72e113cd8bad56106db4c479264db762d5f5e628364208d98d58
+compiled.json 874173f631020e665ac2ea0ae45d882d78da827005cddb48a07ed893a3f413bd
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-address-time-serialize-field/register.py
+ok 1741
+exit 0

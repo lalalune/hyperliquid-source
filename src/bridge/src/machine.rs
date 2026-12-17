@@ -258,7 +258,7 @@ pub enum BridgeMachineError {
     AmountOutOfRange(u64),
     /// `"bridge2 withdrawal balance bug"` (`0x44d8511`): `bal.checked_sub(amount)` underflowed.
     BalanceUnderflow { balance: u64, amount: u64 },
-    /// Duplicate pending or finalized withdrawal key `(user, nonce)`.
+    /// `0x9e`: an open withdrawal has this user and nonce (`0x3689173`). #115 unwraps it and panics.
     DuplicateWithdrawal(BridgeRequestKey),
     /// `0x2f`: deposit block at or below `last_pruned_deposit_block_number` (`0x44d6484`).
     PrunedDepositBlock {
@@ -302,7 +302,8 @@ impl BridgeMachineError {
             Self::NotDepositEvent(_) => Some(0x39),
             Self::NotDepositMember(_) => Some(0x2c),
             Self::UnknownValidator(_) => Some(0x2b),
-            Self::BalanceUnderflow { .. } | Self::DuplicateWithdrawal(_) => None,
+            Self::DuplicateWithdrawal(_) => Some(0x9e),
+            Self::BalanceUnderflow { .. } => None,
         }
     }
 
@@ -406,9 +407,10 @@ impl Bridge2State {
         Ok(DepositOutcome::Finished { credited })
     }
 
-    /// Initiate a withdrawal request: checks `< 0x0ccc_cccc_cccc_cccc` (`0x154`),
-    /// checks duplicate `(user, nonce)`, debits `bal` (`0x44d8454`), and opens a pending
-    /// withdrawal entry with its canonical EIP-712 `BridgeAgentPayload`.
+    /// `0x44d83f0`: open a withdrawal and take it off the balance. Both errors are panics in
+    /// #115. The only caller, `withdraw3` (`0x2c3edb0`), rules them out with its checks of the
+    /// balance, the amount and the nonce, so none of those is repeated here. In particular the
+    /// key of a finished withdrawal is free again.
     pub fn request_withdrawal(
         &mut self,
         user: [u8; 20],
@@ -416,16 +418,11 @@ impl Bridge2State {
         usd: u64,
         nonce: u64,
     ) -> Result<BridgeAgentPayload, BridgeMachineError> {
-        if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX {
-            return Err(BridgeMachineError::AmountOutOfRange(usd));
-        }
         let key = BridgeRequestKey {
             address: user,
             word: nonce,
         };
-        if self.pending_withdrawals.contains_key(&key)
-            || self.finished_withdrawal_to_time.contains_key(&key)
-        {
+        if self.pending_withdrawals.contains_key(&key) {
             return Err(BridgeMachineError::DuplicateWithdrawal(key));
         }
         let before = self.bal;

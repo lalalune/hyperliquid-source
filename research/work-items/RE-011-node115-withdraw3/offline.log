@@ -1,0 +1,31 @@
+$ verify.py
+228 scenarios, 93 accepted; 11/11 byte patches change the result
+$ mutants.py
+killed   request.destination.len() > MAX_TEXT -> request.destination.len() >= MAX_TEXT
+killed   request.amount.len() > MAX_TEXT -> request.amount.len() >= MAX_TEXT
+killed   gate.now < gate.open_time -> gate.now <= gate.open_time
+killed   gate.height < gate.open_height -> gate.height <= gate.open_height
+killed   gate.height >= gate.base_height -> gate.height > gate.base_height
+killed   base_height.saturating_add(5_000) -> base_height.wrapping_add(5_000)
+killed   gate.latched && !gate.latch_ignored -> gate.latched
+killed   checked_mul(1_000) -> checked_mul(1_001)
+killed   nonce <= account.last_nonce -> nonce < account.last_nonce
+killed   unwrap_or(0).saturating_add(amount) -> unwrap_or(0).wrapping_add(amount)
+killed   needed > gate.bridge_balance -> needed >= gate.bridge_balance
+killed   amount > MAX_UNITS -> amount >= MAX_UNITS
+killed   destination == [0; 20] || destination == USDC -> destination == [0; 20]
+killed   destination == [0; 20] || destination == USDC -> destination == USDC
+killed   amount <= gate.fee -> amount < gate.fee
+killed   account.withdrawable < amount -> account.withdrawable <= amount
+killed   account.withdrawable < amount -> account.withdrawable < amount - gate.fee
+killed   net: amount - gate.fee -> net: amount
+killed   rows.sort_by_key(|row| row.key); ->
+killed   sum.saturating_add(row.stake) -> sum.wrapping_add(row.stake)
+killed   .filter(|row| row.stake != 0) ->
+killed   row.stake as f64 / total as f64 * fee as f64 -> row.stake as f64 * fee as f64 / total as f64
+killed   * fee as f64) as i64 -> * fee as f64).round() as i64
+23/23 killed
+$ cargo +1.95.0 test --offline --locked (bridge, action-dispatch, hl-node: passed failed)
+125 0
+295 0
+241 0
