@@ -12,7 +12,8 @@ use action_dispatch::{
 };
 use node115_element_builder::{Change, Reserve, CAP_LIMIT};
 
-use crate::bole_reserve::BOLE_SCALE;
+use crate::bole_position::UserPositions;
+use crate::bole_reserve::{shares_to_wei_ceil, shares_to_wei_floor, BoleMathError, BOLE_SCALE};
 use crate::reserve_vote::{fraction_text, ReserveVoteError, SpotView};
 
 /// Limits for one token, in the map at `+0x680`.
@@ -97,6 +98,29 @@ pub enum SetBole<'a> {
     RateLimit(RateLimit),
     /// 17
     Amount7b0(u64),
+    /// 19. The name is matched by effect.
+    ResetIndex { token: u64, side: Side },
+}
+
+/// The side of a reserve, with its value in the vote.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    /// 0
+    Borrow,
+    /// 1
+    Supply,
+}
+
+/// Failures of [`reset_index`], by the target's result byte. The vote reports all but the
+/// first as [`ReserveVoteError::Rejected`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResetIndexError {
+    /// 9
+    NoReserve,
+    /// 3 for a balance that does not fit.
+    Balance(BoleMathError),
+    /// 7: the sum of the balances does not fit.
+    Total,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -155,6 +179,48 @@ pub fn set_liquidator_token(
     Ok(())
 }
 
+/// `0x2761c40` and its twins `0x5490540` and `0x54905d0`. Every holder's shares become
+/// what they are worth at the current index, rounded up for borrows and down for supplies.
+/// The index returns to [`BOLE_SCALE`] and the total becomes the sum of the new balances,
+/// whatever it was before. A refused reset changes nothing.
+pub fn reset_index(
+    reserves: &mut BTreeMap<u64, Reserve>,
+    users: &mut BTreeMap<[u8; 20], UserPositions>,
+    token: u64,
+    side: Side,
+) -> Result<(), ResetIndexError> {
+    let reserve = reserves.get_mut(&token).ok_or(ResetIndexError::NoReserve)?;
+    let state = match side {
+        Side::Borrow => &mut reserve.borrow_state,
+        Side::Supply => &mut reserve.supply_state,
+    };
+    let mut total = 0_u64;
+    let mut balances = Vec::new();
+    for (user, positions) in users.iter() {
+        let Some(position) = positions.get(&token) else {
+            continue;
+        };
+        let balance = match side {
+            Side::Borrow => shares_to_wei_ceil(position.borrow.shares, state.index),
+            Side::Supply => shares_to_wei_floor(position.supply.shares, state.index),
+        }
+        .map_err(ResetIndexError::Balance)?;
+        total = total.checked_add(balance).ok_or(ResetIndexError::Total)?;
+        balances.push((*user, balance));
+    }
+    state.total_shares = total;
+    state.index = BOLE_SCALE;
+    for (user, balance) in balances {
+        let position = users.get_mut(&user).and_then(|held| held.get_mut(&token));
+        let position = position.expect("collected above");
+        match side {
+            Side::Borrow => position.borrow.shares = balance,
+            Side::Supply => position.supply.shares = balance,
+        }
+    }
+    Ok(())
+}
+
 impl RateLimit {
     /// `0x28d60a9`. Each field is stored before the next one is checked, so a refused
     /// vote can leave earlier fields changed.
@@ -191,7 +257,8 @@ impl SetBole<'_> {
         &self,
         settings: &mut BoleSettings,
         spot: &SpotView<'_>,
-        reserves: &BTreeMap<u64, Reserve>,
+        reserves: &mut BTreeMap<u64, Reserve>,
+        users: &mut BTreeMap<[u8; 20], UserPositions>,
     ) -> Result<(), SetBoleError> {
         match *self {
             Self::Enabled(value) => settings.borrow_lend.enabled = value,
@@ -214,6 +281,15 @@ impl SetBole<'_> {
                 settings.fraction_6e8 = value;
             }
             Self::RateLimit(limits) => limits.apply(settings)?,
+            Self::ResetIndex { token, side } => {
+                if token >= spot.meta.tokens.len() as u64 {
+                    return Err(ReserveVoteError::UnknownToken(token).into());
+                }
+                reset_index(reserves, users, token, side).map_err(|error| match error {
+                    ResetIndexError::NoReserve => SetBoleError::NoReserve,
+                    _ => ReserveVoteError::Rejected.into(),
+                })?;
+            }
             Self::BackstopLiquidatorTokenParams {
                 token,
                 min_px,
