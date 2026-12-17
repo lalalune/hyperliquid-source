@@ -1,0 +1,663 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 1102,
+  "raw_equal_bytes": 1033,
+  "windows": [
+    {
+      "start": 58091648,
+      "end": 58092750,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "MessagePack L1Map rows <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::CValidator, alt_state_decode::ValidatorState> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "relocations": [
+        {
+          "offset": 62,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 934,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 961,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 989,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 999,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1039,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1047,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1063,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1071,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1092,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1098,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x64df480",
+          "0x6355830"
+        ],
+        [
+          "0x64df498",
+          "0x141e264"
+        ],
+        [
+          "0x7c94ba",
+          "0x7c94ba"
+        ],
+        [
+          "0x2f660a0",
+          "0x2f660a0"
+        ],
+        [
+          "0x3202bc0",
+          "0x3202bc0"
+        ],
+        [
+          "0x64e6500",
+          "0x43bbb80"
+        ],
+        [
+          "0x3cb3560",
+          "0x3cb3560"
+        ],
+        [
+          "0x3da48c0",
+          "0x3da48c0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x79dce8",
+          "0x79dce8"
+        ],
+        [
+          "0x30466c0",
+          "0x30466c0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x36cf1e0",
+          "0x36cf1e0"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x36d0d80",
+          "0x36d0d80"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "names": [
+        "_rjem_malloc",
+        "alloc::raw_vec::handle_error",
+        "data",
+        "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::CValidator as serde_core::de::Deserialize>::deserialize::__Visitor>",
+        "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::ValidatorState as serde_core::de::Deserialize>::deserialize::__Visitor>",
+        "<alloc::raw_vec::RawVec<(alt_state_decode::CValidator, alt_state_decode::ValidatorState)>>::grow_one",
+        "<alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::ValidatorState>>::from_unique_rows",
+        "<alloc::vec::Vec<(alt_state_decode::CValidator, alt_state_decode::ValidatorState)> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "data",
+        "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place::<(alt_state_decode::CValidator, alt_state_decode::ValidatorState)>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::CValidator, alt_state_decode::ValidatorState)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "constants": {
+        "0x7c94ba": "CValidator",
+        "0x79dce8": "duplicate key"
+      },
+      "caller": "0x30e1030",
+      "site": "0x30e1165",
+      "unregistered_helper_checks": {
+        "0x2f660a0": {
+          "compiled": 989,
+          "target": 989,
+          "qualified": true,
+          "raw": 971
+        },
+        "0x3202bc0": {
+          "compiled": 5835,
+          "target": 5835,
+          "qualified": true,
+          "raw": 5484
+        },
+        "0x43bbb80": {
+          "compiled": 94,
+          "target": 100
+        },
+        "0x3cb3560": {
+          "compiled": 472,
+          "target": 469
+        },
+        "0x3da48c0": {
+          "compiled": 969,
+          "target": 308
+        },
+        "0x30466c0": {
+          "compiled": 122,
+          "target": 122,
+          "qualified": true,
+          "raw": 106
+        },
+        "0x36cf1e0": {
+          "compiled": 171,
+          "target": 171,
+          "qualified": true,
+          "raw": 164
+        },
+        "0x36d0d80": {
+          "compiled": 86,
+          "target": 86,
+          "qualified": true,
+          "raw": 71
+        }
+      },
+      "body_sha256": "95d2baddaad1bc5b15d26aec679a7b307ef7af9d10e5be3c78b52a05ff84af5b",
+      "target_body_sha256": "c500299679ac3b94b2c8eb04cb5787886fa37d6268fd1d30661a9cd295f2affe",
+      "exception_table": "ff9b39013300fc010000fc015ab3080095050b9b0800a00580020000a0070af50700aa077400009e080dad0801b6080ac80801c0080e00007f00000000000000",
+      "cie": 17028612,
+      "fde": 18911044,
+      "lsda": 2906668,
+      "bytes": 1102,
+      "raw_equal_bytes": 1033,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 1030,
+      "equal_non_relocation_bytes": 1030,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        62,
+        63,
+        64,
+        65,
+        81,
+        82,
+        83,
+        84,
+        279,
+        280,
+        281,
+        282,
+        285,
+        286,
+        287,
+        338,
+        339,
+        340,
+        341,
+        668,
+        669,
+        670,
+        671,
+        717,
+        718,
+        719,
+        934,
+        935,
+        936,
+        961,
+        962,
+        963,
+        964,
+        989,
+        990,
+        991,
+        992,
+        999,
+        1000,
+        1001,
+        1002,
+        1039,
+        1040,
+        1041,
+        1042,
+        1047,
+        1048,
+        1049,
+        1050,
+        1063,
+        1064,
+        1065,
+        1066,
+        1071,
+        1072,
+        1073,
+        1074,
+        1084,
+        1085,
+        1086,
+        1087,
+        1092,
+        1093,
+        1094,
+        1095,
+        1098,
+        1099,
+        1100,
+        1101
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "unregistered": {
+    "0x37647b0": {
+      "symbol": "<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::UserUsd, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::H160, ()>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "compiled": "3803e5b0456afbc16934c38c047a9844f2f5dfc6a794d8c80333ba79e692d1da",
+      "captured": "d47b0d1ddc438a68f6436f663c08ebadbf1c3080a4fb391eea9e259e64abb686",
+      "fields": [
+        {
+          "offset": 69,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 914,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 944,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 954,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 978,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 989,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 997,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1021,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1065,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1071,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1092,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1098,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bytes": 1102,
+      "raw_equal_bytes": 1022,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 1026,
+      "equal_non_relocation_bytes": 1019,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+        69,
+        70,
+        71,
+        72,
+        275,
+        276,
+        277,
+        278,
+        328,
+        329,
+        330,
+        331,
+        609,
+        610,
+        611,
+        612,
+        689,
+        690,
+        691,
+        856,
+        857,
+        859,
+        860,
+        861,
+        862,
+        863,
+        878,
+        879,
+        880,
+        914,
+        915,
+        916,
+        917,
+        944,
+        945,
+        946,
+        947,
+        954,
+        955,
+        956,
+        957,
+        978,
+        979,
+        980,
+        981,
+        989,
+        990,
+        991,
+        992,
+        997,
+        998,
+        999,
+        1000,
+        1021,
+        1022,
+        1023,
+        1057,
+        1058,
+        1059,
+        1060,
+        1065,
+        1066,
+        1067,
+        1068,
+        1071,
+        1072,
+        1073,
+        1074,
+        1084,
+        1085,
+        1086,
+        1087,
+        1092,
+        1093,
+        1094,
+        1095,
+        1098,
+        1099,
+        1100,
+        1101
+      ],
+      "non_relocation_difference_offsets": [
+        856,
+        857,
+        859,
+        860,
+        861,
+        862,
+        863
+      ]
+    },
+    "0x3757280": {
+      "symbol": "<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::User, alt_state_decode::EpochDelegation> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "compiled": "3dac147495dca9ec74e21f39f2cc4edb8585bddd3901e7a47e7b2dfccd18ac69",
+      "captured": "9a88606c8616a983b5e9db85968749b09809f2defa1564bd685c0c68c5d85c09",
+      "fields": [
+        {
+          "offset": 69,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 290,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 548,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 940,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 968,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 978,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1002,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1044,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "bytes": 1048,
+      "raw_equal_bytes": 1001,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 1000,
+      "equal_non_relocation_bytes": 1000,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        69,
+        70,
+        71,
+        72,
+        290,
+        291,
+        292,
+        293,
+        295,
+        296,
+        297,
+        298,
+        370,
+        371,
+        372,
+        373,
+        548,
+        549,
+        550,
+        551,
+        637,
+        638,
+        639,
+        940,
+        941,
+        942,
+        943,
+        968,
+        969,
+        970,
+        971,
+        978,
+        979,
+        980,
+        981,
+        1002,
+        1003,
+        1004,
+        1005,
+        1036,
+        1037,
+        1038,
+        1039,
+        1044,
+        1045,
+        1046,
+        1047
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  }
+}
