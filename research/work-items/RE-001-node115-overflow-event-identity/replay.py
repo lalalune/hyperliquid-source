@@ -57,6 +57,18 @@ TARGETS = [
                    0x648f2b8, 0x64df9f0, 0x64fdb00, 0x64fdb00, 0x64e0ff0, 0x64fdb00, 0x64fdb01, 0x648f4e0, 0x64df520,
                    0x64fdb00, 0x64e1000, 0x64fdb04, 0x64fdb0c, 0x64fdb18, 0x64fdb00, 0x63f0a50, 0x64fdb00, 0x64e1000,
                    0x64df4c0]),
+    dict(label="Vec<(Kind, Site)> from BTreeMap IntoIter (called by AdaptiveMap insert)", callee="SpecFromIter",
+         start=0x3dd6300, end=0x3dd65c1, slot=None,
+         named=dict(dying_next=0x3904070, _rjem_malloc=0x6355830, _rjem_sdallocx=0x635de30,
+                    do_reserve_and_handle=0x43bd910, handle_error=0x141e264),
+         expected=[0x64df498, 0x64df480, 0x3904070, 0x3904070, 0x43bd910, 0x3904070, 0x64df4c0, 0x3904070,
+                   0x64df4a0, 0x63f0a50, 0x64df4c0, 0x3904070, 0x63f0a50, 0x64df4c0]),
+    dict(label="BTreeMap<Kind, Site> from VecDeque IntoIter (called by AdaptiveMap insert)", callee="FromIterator",
+         start=0x3888780, end=0x388890f, slot=None,
+         named=dict(handle_alloc_error=0x141e251, insertion_sort_shift_left=0x43769a0, driftsort_main=0x36f0a20,
+                    _rjem_malloc=0x6355830, _rjem_sdallocx=0x635de30),
+         expected=[0x3dbaa40, 0x64df480, 0x3592d90, 0x64df4a0, 0x43769a0, 0x64df490, 0x64e9228, 0x64df4a0,
+                   0x63f0a50]),
 ]
 
 work = Path("work/re001-overflow-event-probe").resolve()
@@ -83,6 +95,13 @@ def defining(pattern):
 
 
 ins, = defining(r"12adaptive_map24AdaptiveMap\S*6insert")
+ins_sym, = set(l.split()[-1] for l in syms[ins].splitlines() if "6insert" in l and "AdaptiveMap" in l and " T " in l)
+ins_calls, on = set(), False
+for line in run("readelf", "-rW", ins).splitlines():
+    if line.startswith("Relocation section"):
+        on = (".rela.text." + ins_sym + chr(39)) in line
+    elif on and line.strip():
+        ins_calls.add(line.split()[4] if len(line.split()) > 4 else "")
 ins_size = [int(l.split()[1], 16) for l in syms[ins].splitlines() if "6insert" in l and "AdaptiveMap" in l][0]
 print("AdaptiveMap::insert defined in post-ThinLTO unit", cgu(ins), "size", ins_size,
       "bytes; target 0x3cded00 FDE is 1177 bytes (not compared, not matched)")
@@ -95,14 +114,23 @@ for t in TARGETS:
     row, = [r for r in frames.splitlines() if "pc=%016x..%016x" % (start, end) in r]
     print("FDE", row.strip())
     slots = [a for a, v in rel.items() if v == start]
-    assert slots == [t["slot"]], [hex(s) for s in slots]
-    sites = [m.start() for m in re.finditer(rb"\xff\x15", text)
-             if 0x1419300 + m.start() + 6 + int.from_bytes(text[m.start() + 2:m.start() + 6], "little", signed=True) == t["slot"]]
-    print("  GOT", hex(t["slot"]), "call [GOT] sites", len(sites))
+    assert slots == ([t["slot"]] if t["slot"] else []), [hex(s) for s in slots]
+    if t["slot"]:
+        sites = [m.start() for m in re.finditer(rb"\xff\x15", text)
+                 if 0x1419300 + m.start() + 6 + int.from_bytes(text[m.start() + 2:m.start() + 6], "little", signed=True) == t["slot"]]
+        print("  GOT", hex(t["slot"]), "call [GOT] sites", len(sites))
+    else:
+        calls = [m.start() for m in re.finditer(rb"\xe8", text)
+                 if 0x1419300 + m.start() + 5 + int.from_bytes(text[m.start() + 1:m.start() + 5], "little", signed=True) == start]
+        print("  no GOT slot; direct call sites", [hex(0x1419300 + c) for c in calls])
     target = image[start - 0x1000:end - 0x1000]
     print("  target sha256", sha256(target).hexdigest())
-    obj, = defining(t["pat"])
-    sym, = set(l.split()[-1] for l in syms[obj].splitlines() if t["pat"] in l and " T " in l)
+    if "callee" in t:
+        sym, = set(n for n in ins_calls if t["callee"] in n)
+        obj, = [p for p in objs if re.search(r" [Tt] " + re.escape(sym) + "$", syms[p], re.M)]
+    else:
+        obj, = defining(t["pat"])
+        sym, = set(l.split()[-1] for l in syms[obj].splitlines() if t["pat"] in l and " T " in l)
     print("  object unit", cgu(obj), "(insert unit", cgu(ins) + ")")
     if "AdaptiveMap" in t["named"]:
         assert cgu(obj) != cgu(ins)
@@ -141,6 +169,8 @@ for t in TARGETS:
         if key:
             assert b == set([named[max(key, key=len)]]), (name, [hex(x) for x in b])
         print("  symbol %s -> %#x" % (name[:70] or "(local)", min(b)))
+    if t["expected"] is None:
+        print("  UNPINNED", [hex(d) for d in dests])
     assert dests == t["expected"], [hex(d) for d in dests]
     rejected = 0
     for i in range(len(raw)):
@@ -174,5 +204,5 @@ if "--write" in sys.argv:
     (HERE / "windows.json").write_text(text_doc)
 assert (HERE / "bodies.bin").read_bytes() == bodies and (HERE / "windows.json").read_text() == text_doc
 print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest())
-print("2 FDEs, 900 target bytes; 0x4524e40 265/265 and 0x4524c20 383/383 non-relocation bytes equal; "
-      "63 relocation fields resolved")
+print("4 FDEs, 2004 target bytes; 0x4524e40 265/265, 0x4524c20 383/383, 0x3dd6300 649/649 and "
+      "0x3888780 363/363 non-relocation bytes equal; 86 relocation fields resolved")

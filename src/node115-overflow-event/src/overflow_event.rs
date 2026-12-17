@@ -16,12 +16,31 @@ pub struct Site {
     pub line: u32,
 }
 
-static EVENTS: LazyLock<RwLock<AdaptiveMap<u8, Site>>> =
+/// Event kind: a fieldless enum with exactly 12 variants. Node #115 0x3888780
+/// stores 13 (variant count + 1) as the niche of a nested Option over
+/// (Kind, Site). Callers pass 0, 10 and 11; the original names are unknown.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Kind {
+    K0,
+    K1,
+    K2,
+    K3,
+    K4,
+    K5,
+    K6,
+    K7,
+    K8,
+    K9,
+    K10,
+    K11,
+}
+
+static EVENTS: LazyLock<RwLock<AdaptiveMap<Kind, Site>>> =
     LazyLock::new(|| RwLock::new(AdaptiveMap::new()));
 
 /// Records kind at the caller's location (node #115 0x4524e40).
 #[track_caller]
-pub fn overflow_event(kind: u8) {
+pub fn overflow_event(kind: Kind) {
     let loc = Location::caller();
     EVENTS.write().insert(kind, Site { file: loc.file(), line: loc.line() });
 }
@@ -33,6 +52,6 @@ pub fn reset() {
 }
 
 /// Latest recorded call site for kind.
-pub fn last_site(kind: u8) -> Option<Site> {
+pub fn last_site(kind: Kind) -> Option<Site> {
     EVENTS.read().get(&kind).copied()
 }

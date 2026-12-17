@@ -19,23 +19,23 @@ impl<K: Ord, V> AdaptiveMap<K, V> {
 
 
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
-        if let AdaptiveMap::Large(map) = self
-            && map.len() < 32
-        {
-            *self = AdaptiveMap::Small(std::mem::take(map).into_iter().collect());
+        match self {
+            AdaptiveMap::Large(map) if map.len() < 32 => {
+                let entries: Vec<(K, V)> = std::mem::take(map).into_iter().collect();
+                *self = AdaptiveMap::Small(entries.into());
+            }
+            _ => {}
         }
         if let AdaptiveMap::Small(deque) = self {
-            let pos = deque.iter().position(|(k, _)| *k == key);
-            if pos.is_none() && deque.len() >= 64 {
-                *self = AdaptiveMap::Large(std::mem::take(deque).into_iter().collect());
-            } else {
-                return match pos {
-                    Some(i) => Some(std::mem::replace(&mut deque[i].1, value)),
-                    None => {
-                        deque.push_back((key, value));
-                        None
-                    }
-                };
+            match deque.binary_search_by(|(k, _)| k.cmp(&key)) {
+                Err(_) if deque.len() >= 64 => {
+                    *self = AdaptiveMap::Large(std::mem::take(deque).into_iter().collect());
+                }
+                Ok(i) => return Some(std::mem::replace(&mut deque[i].1, value)),
+                Err(i) => {
+                    deque.insert(i, (key, value));
+                    return None;
+                }
             }
         }
         match self {
@@ -46,7 +46,7 @@ impl<K: Ord, V> AdaptiveMap<K, V> {
 
     pub fn get(&self, key: &K) -> Option<&V> {
         match self {
-            AdaptiveMap::Small(deque) => deque.iter().find(|(k, _)| k == key).map(|(_, v)| v),
+            AdaptiveMap::Small(deque) => deque.binary_search_by(|(k, _)| k.cmp(key)).ok().map(|i| &deque[i].1),
             AdaptiveMap::Large(map) => map.get(key),
         }
     }

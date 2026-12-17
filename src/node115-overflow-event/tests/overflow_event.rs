@@ -2,7 +2,7 @@
 //! the adaptive map behind it (0x3cded00 thresholds: 64 up, below 32 down).
 
 use node115_overflow_event::adaptive_map::AdaptiveMap;
-use node115_overflow_event::overflow_event::{last_site, overflow_event, reset};
+use node115_overflow_event::overflow_event::{Kind, last_site, overflow_event, reset};
 
 #[test]
 fn small_map_promotes_at_sixty_four_new_keys() {
@@ -38,14 +38,14 @@ fn large_map_demotes_below_thirty_two() {
 
 #[test]
 fn recorder_keeps_latest_site_per_kind_until_reset() {
-    assert_eq!(last_site(201), None);
-    overflow_event(201);
-    let first = last_site(201).unwrap();
+    assert_eq!(last_site(Kind::K10), None);
+    overflow_event(Kind::K10);
+    let first = last_site(Kind::K10).unwrap();
     assert!(first.file.ends_with("overflow_event.rs"));
-    overflow_event(201);
-    let second = last_site(201).unwrap();
+    overflow_event(Kind::K10);
+    let second = last_site(Kind::K10).unwrap();
     assert_eq!(second.line, first.line + 3);
-    assert_eq!(last_site(202), None);
+    assert_eq!(last_site(Kind::K11), None);
     reset();
-    assert_eq!(last_site(201), None);
+    assert_eq!(last_site(Kind::K10), None);
 }
