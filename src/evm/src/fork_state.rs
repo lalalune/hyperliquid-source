@@ -237,6 +237,7 @@ pub struct EvmStateAdapter {
     storage: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     transient: BTreeMap<([u8; 20], [u8; 32]), [u8; 32]>,
     warm_slots: BTreeSet<([u8; 20], [u8; 32])>,
+    block_hashes: BTreeMap<u64, [u8; 32]>,
     pub lt_hashes: EvmLtHashes,
 }
 
@@ -397,6 +398,36 @@ impl EvmStateAdapter {
         out
     }
 
+    /// Delete an account together with all of its storage slots.
+    pub fn remove_account_and_storage(&mut self, addr: &[u8; 20]) {
+        self.accounts.remove(addr);
+        self.clear_account_storage(addr);
+    }
+
+    /// Delete every persistent storage slot of `addr`.
+    pub fn clear_account_storage(&mut self, addr: &[u8; 20]) {
+        let keys: Vec<_> = self
+            .storage
+            .range((*addr, [0u8; 32])..=(*addr, [0xffu8; 32]))
+            .map(|(k, _)| *k)
+            .collect();
+        for k in keys {
+            self.storage.remove(&k);
+        }
+    }
+
+    /// Record the hash of a completed block for `BLOCKHASH`, keeping the last 256 blocks.
+    pub fn record_block_hash(&mut self, number: u64, hash: [u8; 32]) {
+        self.block_hashes.insert(number, hash);
+        let newest = *self.block_hashes.keys().next_back().unwrap_or(&number);
+        self.block_hashes.retain(|n, _| n + crate::db_adapter::BLOCK_HASH_WINDOW > newest);
+    }
+
+    /// Recorded hash of block `number`, or zero when unknown or pruned.
+    pub fn recorded_block_hash(&self, number: u64) -> [u8; 32] {
+        self.block_hashes.get(&number).copied().unwrap_or([0u8; 32])
+    }
+
     pub fn account_count(&self) -> usize {
         self.accounts.len()
     }
@@ -428,7 +459,7 @@ pub fn dispatch_read_precompile(
     suffix: u16,
     input: &[u8],
     gas_limit: u64,
-    provider: &impl ReadPrecompileProvider,
+    provider: &(impl ReadPrecompileProvider + ?Sized),
 ) -> ReadPrecompileOutput {
     if !READ_PRECOMPILE_SUFFIXES.contains(&suffix) {
         return ReadPrecompileOutput::Error(format!("unknown read precompile 0x{suffix:04x}"));
