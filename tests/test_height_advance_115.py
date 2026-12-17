@@ -34,6 +34,17 @@ class HeightAdvanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
 
+    def test_check_does_not_rewrite_the_packet(self):
+        # --check with the default --out used to generate straight
+        # into the committed packet before comparing, so a stale
+        # packet was silently overwritten by the check itself.
+        before = PACKET.read_bytes()
+        self.assertEqual(packet.main(['--check']), 0)
+        self.assertEqual(PACKET.read_bytes(), before)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
+            self.assertFalse((Path(tmp) / 'evidence.json').exists())
+
     def _patch(self, va, new):
         sec = next(s for s in sections(self.data)
                    if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
