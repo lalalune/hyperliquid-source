@@ -190,6 +190,8 @@ pub fn users() {
     keep!(
         one::<Split> as fn(_, _, _),
         one::<Result<Option<Vec<Loaded>>, anyhow::Error>> as fn(_, _, _),
+        one::<Result<Option<Vec<Loaded>>, Ee>> as fn(_, _, _),
+        one::<std::io::Error> as fn(_, _, _),
         one::<Frame> as fn(_, _, _),
         one::<Timeout> as fn(_, _, _),
         list::<Split> as fn(_, _, _, _),
@@ -222,3 +224,6 @@ pub fn map_users() {
         list::<(u64, Stakes)> as fn(_, _, _, _),
     );
 }
+
+/// Stand-in error enum: u8 tag, variant 15 owns an io::Error at +0x10, 17 a String; the rest own nothing.
+pub enum Ee { V0(u8), V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15(u64, std::io::Error), V16([u64; 3]), V17(String) }
