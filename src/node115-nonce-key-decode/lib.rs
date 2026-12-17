@@ -4,6 +4,11 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "quoted")]
+extern crate alloc;
+#[cfg(feature = "quoted")]
+pub mod quoted;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
     /// Byte length after stripping an optional lowercase `0x` is not forty.
