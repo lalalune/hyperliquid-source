@@ -189,5 +189,48 @@ class TlsValueObjectPacketTests(unittest.TestCase):
         self.assertEqual(on_disk, self.records)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = TOOL_MOD
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        class AliasSet(set): pass
+        for make in (lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0x1000, LyingBytes(b'x'), 1),
+                     lambda: m.read(0x1000, b'x', 1.0),
+                     lambda: m.fde_extents('x'),
+                     lambda: m.body_record(b'x', True, 1, 'x', set()),
+                     lambda: m.body_record(b'x', 0, 1, AliasStr('x'), set()),
+                     lambda: m.body_record(b'x', 0, 1, 'x', AliasSet()),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.pinned_bodies('x'),
+                     lambda: m.frame_lines(LyingBytes(b'x')),
+                     lambda: m.exports(b'x', AliasStr('io')),
+                     lambda: m.disasm_rows(b'x', True, 1),
+                     lambda: m.relocations('x'),
+                     lambda: m.resolve_slots(LyingBytes(b'x')),
+                     lambda: m.vtable_record('x'),
+                     lambda: m.locations_record(LyingBytes(b'x')),
+                     lambda: m.messages_record('x'),
+                     lambda: m.dispatcher_rows(LyingBytes(b'x')),
+                     lambda: m._verified_sites(b'x', AliasList([]), 'x'),
+                     lambda: m._verified_sites(b'x', [], AliasStr('x')),
+                     lambda: m.rel32_census(b'x', True),
+                     lambda: m.slot_ref_census(LyingBytes(b'x'), 0x1000),
+                     lambda: m.body_structure(b'x', 0, 1.0),
+                     lambda: m.rela_refs(b'x', AliasList([])),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate(AliasDict({}))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
