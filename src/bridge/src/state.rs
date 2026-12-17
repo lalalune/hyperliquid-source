@@ -556,33 +556,10 @@ impl WithdrawalRows {
             while lo < hi {
                 let mid = (lo + hi) / 2;
                 let slot = &storage[(head + mid) % storage.len()];
-                let order = match self.side {
-                    WithdrawalSide::At80 => slot[8..28]
-                        .cmp(&value[16..36])
-                        .then_with(|| word(slot, 0).cmp(&word(&value, 8))),
-                    WithdrawalSide::AtB8 => slot[..32].cmp(&value[33..65]),
-                };
-                match order {
+                match self.side.compare(&value, &slot[..32]) {
                     std::cmp::Ordering::Less => lo = mid + 1,
                     std::cmp::Ordering::Greater => hi = mid,
-                    std::cmp::Ordering::Equal => {
-                        // Both iterator constructors suppress stale length
-                        // for a null root. With a valid nonempty tree the
-                        // first handle reaches 0x34affe0 inside next().
-                        let len = word(slot, 88);
-                        if word(slot, 64) == TREE {
-                            return if word(slot, 72) == 0 || len == 0 {
-                                Ok(true)
-                            } else {
-                                Err(NoVoter)
-                            };
-                        }
-                        return if len == 0 {
-                            Ok(true)
-                        } else {
-                            Err(Nonempty)
-                        };
-                    }
+                    std::cmp::Ordering::Equal => return Self::selected_value(&slot[32..]),
                 }
             }
             Ok(false)
@@ -651,10 +628,113 @@ impl WithdrawalRows {
         key: &crate::BridgeRequestKey,
         storage: &[[u8; 96]],
     ) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
-        Ok(if self.take_selected(key, storage)? {
+        self.take_selected(key, storage).map(Self::result_words)
+    }
+
+    fn result_words(selected: bool) -> [Option<u64>; 4] {
+        if selected {
             [Some(1), Some(0), None, Some(0)]
         } else {
             [Some(0), None, None, None]
-        })
+        }
+    }
+
+    /// Like take_result for a tree-backed collection inside the removed row.
+    /// Only the search path needs images. Assume ordered, unique keys and
+    /// valid child links. Opaque words identify nodes, never host addresses.
+    /// This projects the result without the repeated lookup or releases.
+    pub fn take_tree_result(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        images: &std::collections::BTreeMap<u64, Vec<u8>>,
+    ) -> Result<[Option<u64>; 4], WithdrawalSelectionStop> {
+        use WithdrawalSelectionStop::InvalidStorage;
+        let Some(value) = self.take(key) else {
+            return Ok(Self::result_words(false));
+        };
+        let (tag, desc) = match self.side {
+            WithdrawalSide::At80 => (0, 40),
+            WithdrawalSide::AtB8 => (32, 0),
+        };
+        if value[tag] & 1 != 0 {
+            return Ok(Self::result_words(false));
+        }
+        let word = |i| u64::from_le_bytes(value[i..i + 8].try_into().unwrap());
+        if word(desc) != 1 << 63 {
+            return Err(InvalidStorage);
+        }
+        let mut ptr = word(desc + 8);
+        if ptr == 0 {
+            return Ok(Self::result_words(false));
+        }
+        let mut height = word(desc + 16);
+        let mut seen = std::collections::BTreeSet::new();
+        loop {
+            let node = images.get(&ptr).ok_or(InvalidStorage)?;
+            if !seen.insert(ptr) || node.len() < 0x430 {
+                return Err(InvalidStorage);
+            }
+            let count = u16::from_le_bytes([node[0x42a], node[0x42b]]) as usize;
+            if count > 11 {
+                return Err(InvalidStorage);
+            }
+            // 0x35be980 and the inline scan at 0x368997f store the
+            // values before the keys. Equality ends descent at any height.
+            let mut index = 0;
+            while index < count {
+                let offset = 0x2c0 + index * 32;
+                match self.side.compare(&value, &node[offset..offset + 32]) {
+                    std::cmp::Ordering::Less => index += 1,
+                    std::cmp::Ordering::Greater => break,
+                    std::cmp::Ordering::Equal => {
+                        let start = index * 64;
+                        return Self::selected_value(&node[start..start + 64])
+                            .map(Self::result_words);
+                    }
+                }
+            }
+            if height == 0 {
+                return Ok(Self::result_words(false));
+            }
+            height -= 1;
+            let edge = 0x430 + index * 8;
+            ptr = u64::from_le_bytes(
+                node.get(edge..edge + 8)
+                    .ok_or(InvalidStorage)?
+                    .try_into()
+                    .unwrap(),
+            );
+            if ptr == 0 {
+                return Err(InvalidStorage);
+            }
+        }
+    }
+
+    fn selected_value(value: &[u8]) -> Result<bool, WithdrawalSelectionStop> {
+        use WithdrawalSelectionStop::{NoVoter, Nonempty};
+        let word = |i| u64::from_le_bytes(value[i..i + 8].try_into().unwrap());
+        // Both iterator constructors suppress stale length for a null root.
+        if word(56) == 0 {
+            Ok(true)
+        } else if word(32) != 1 << 63 {
+            Err(Nonempty)
+        } else if word(40) == 0 {
+            Ok(true)
+        } else {
+            Err(NoVoter)
+        }
+    }
+}
+
+impl WithdrawalSide {
+    fn compare(self, value: &[u8; 72], stored: &[u8]) -> std::cmp::Ordering {
+        match self {
+            Self::At80 => stored[8..28].cmp(&value[16..36]).then_with(|| {
+                let a = u64::from_le_bytes(stored[..8].try_into().unwrap());
+                let b = u64::from_le_bytes(value[8..16].try_into().unwrap());
+                a.cmp(&b)
+            }),
+            Self::AtB8 => stored.cmp(&value[33..65]),
+        }
     }
 }
