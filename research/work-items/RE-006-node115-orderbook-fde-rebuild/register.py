@@ -17,8 +17,11 @@ PREFIX = 'node115-re006-obfde-'
 PINNED = ('README.md', 'windows.json', 'bodies.bin')
 
 
+ASCII = [False]
+
+
 def dump(doc, newline):
-    return json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + ('\n' if newline else '')
+    return json.dumps(doc, separators=(',', ':'), ensure_ascii=ASCII[0]) + ('\n' if newline else '')
 
 
 def main():
@@ -27,6 +30,7 @@ def main():
     text = reg_path.read_text(encoding='utf-8')
     reg = json.loads(text)
     newline = text.endswith('\n')
+    ASCII[0] = text.isascii() and dump(reg, newline) != text
     if dump(reg, newline) != text:
         sys.exit('register: registry serialization round-trip differs; refusing to rewrite')
     doc = json.loads((root / PACKET / 'windows.json').read_text())
