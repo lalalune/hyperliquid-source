@@ -226,9 +226,17 @@ class Histogram:
                 lo = 0 if i == 0 else BOUNDARIES[i - 1]
                 hi = BOUNDARIES[i]
                 frac = (rank - seen) / c if c else 0.0
-                return lo + frac * (hi - lo)
+                value = lo + frac * (hi - lo)
+                # The percentile core (0x606b260) clamps the
+                # interpolated result to [min, max], as the
+                # histogram_stats_115 model of the same routine
+                # pins: a single recorded 100 interpolates to 93
+                # inside its (76, 110] bucket, but every percentile
+                # of that histogram is 100.
+                return min(max(value, float(self.min)),
+                           float(self.max))
             seen += c
-        return float(BOUNDARIES[-1])
+        return float(self.max)
 
     def render(self):
         """The renderer's exact line shapes (see #3371)."""
@@ -255,9 +263,13 @@ class Histogram:
             cum += c
             cum_pct = 100.0 * cum / self.count
             lo = 0 if i == 0 else BOUNDARIES[i - 1]
+            # The renderer (0x606b6f0) rounds the bar half up --
+            # int(pct / 5 + 0.5), with the 0.5 constant at .rodata
+            # 0x459490 -- not Python's banker's rounding, which
+            # gives 2 hashes for a 12.5% bucket instead of 3.
             lines.append("%c %7d, %7d ] %8d %7.3f%% %7.3f%% %s\n"
                          % ("[" if i == 0 else "(", lo, BOUNDARIES[i], c,
-                            pct, cum_pct, "#" * round(pct / 5)))
+                            pct, cum_pct, "#" * int(pct / 5 + 0.5)))
         return "".join(lines)
 
 
