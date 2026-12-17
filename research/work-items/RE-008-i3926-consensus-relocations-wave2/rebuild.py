@@ -49,6 +49,9 @@ from elf_index import sections  # noqa: E402
 
 import capstone  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "RE-008-node115-consensus-owner-corrections"))
+import corrections as owner_corrections  # noqa: E402
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
@@ -833,7 +836,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             windows.extend(shard_data.get("windows", []))
         registry["windows"] = windows
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    wins = owner_corrections.undo(registry)["windows"]
 
     # Pure ELF .dynsym / .rela.dyn GOT inversion for `bcmp`
     assert len(glob_dat.get("bcmp", [])) == 1, f"Expected 1 GLOB_DAT bcmp slot, got {glob_dat.get('bcmp')}"
@@ -954,6 +957,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if ev_name not in ELIGIBLE_CENSUSES or orig["id"] in PEER_RELOC_EXCLUDED_IDS:
             continue
         eligible_windows.append((raw_w, orig, ev_name))
+
+    # Registry shards can be reordered, so keep the order of the committed records.
+    committed = json.loads((Path(__file__).resolve().parent / "comparison.json").read_text(encoding="utf-8"))
+    order = {r["start"]: i for i, r in enumerate(committed["records"])}
+    eligible_windows.sort(key=lambda w: order.get(w[1]["start"], len(order)))
 
     frozen_plans: list[dict] = []
     for raw_w, orig, ev_name in eligible_windows:
