@@ -128,5 +128,36 @@ class LimitWritersStaticTest(unittest.TestCase):
             analyze(self.mutated(0x604ac4 + 40, 0))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import limit_writers_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.pin(LyingBytes(b'x'), 0, b'x', 'm'),
+                     lambda: m.pin(b'x', True, b'x', 'm'),
+                     lambda: m.pin(b'x', 0, 'x', 'm'),
+                     lambda: m.call_target(b'x', 0, 1.0),
+                     lambda: m.body_of('x', 'r'),
+                     lambda: m.run_pins(b'x', AliasStr('r')),
+                     lambda: m.bulk_semantics(LyingBytes(b'x'), 'r'),
+                     lambda: m.tag_conditions(b'x', 1),
+                     lambda: m.twin_semantics('x', 'r'),
+                     lambda: m.record_helper_b_semantics(LyingBytes(b'x')),
+                     lambda: m.census('x'),
+                     lambda: m.exports(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate(1, 'out'),
+                     lambda: m.generate('bin', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.require(True, 'x')
+        m.pin(b'abc', 1, b'b', 'm')
+
+
 if __name__ == '__main__':
     unittest.main()
