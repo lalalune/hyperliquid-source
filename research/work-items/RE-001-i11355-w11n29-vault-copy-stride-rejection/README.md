@@ -117,6 +117,21 @@ Temporary build outputs are created under this packet and removed on completion.
 inventory/literal reproduction check. `checks.log` records repository checks.
 `MANIFEST.sha256` binds all retained files except itself.
 
+## Validation outcome
+
+- `make doctor verify`: passed on the clean coordinator snapshot before research.
+  Analysis tools were ready; exact rebuild evidence remains incomplete and Ghidra
+  is unavailable. Neither is required for this static packet.
+- No-argument replay: passed; two identical Rust builds, both test runs passed.
+- `make reproduce`: passed for the retained node and visor inventories; no target execution.
+- `git diff --check`: passed.
+- `make catalogue-check`: exit 2, reporting stale
+  `research/catalogue/byte-coverage.json`. No shared catalogue, registry or
+  inventory file was changed by this packet; the stale snapshot is left intact.
+- An optional full-repository test invocation was interrupted through the
+  controller (exit 130). No full-suite success or completed test count is claimed.
+  The focused packet tests above are the completed validation scope.
+
 ## Limits and next question
 
 This closes only the proposed copy relationship. It supplies no numerical credit,
