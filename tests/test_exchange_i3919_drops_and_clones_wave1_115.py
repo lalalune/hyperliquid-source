@@ -102,7 +102,7 @@ class TestExchangeDropsAndClonesWave1115(unittest.TestCase):
                 "relocations": (
                     None if not rem else {
                         "path": "research/work-items/RE-010-i3919-exchange-drops-and-clones-wave1/comparison.json",
-                        "pointer": ["records", idx, "remaining_relocations"],
+                        "pointer": ["records", idx, "relocations"],
                     }
                 ),
             })

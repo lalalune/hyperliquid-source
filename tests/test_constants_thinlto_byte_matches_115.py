@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -16,6 +17,8 @@ PACKET_DIR = (
 )
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
 BYTE_WINDOWS_PATH = REPO_ROOT / "research" / "byte-windows.json"
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from byte_progress import load_registry  
 SIBLING_PACKETS = [
     REPO_ROOT / "research" / "work-items" / "RE-015-node115-constants-gate-closure" / "records.json",
     REPO_ROOT / "research" / "work-items" / "RE-015-node115-stream-f-byte-matches" / "records.json",
@@ -63,7 +66,7 @@ class ConstantsThinLtoByteMatches115Tests(unittest.TestCase):
             self.assertLessEqual(e1, s2, f"internal overlap: {hex(s1)}..{hex(e1)} vs {hex(s2)}..{hex(e2)}")
 
         # Only the original Wave 4 ID may occupy each compiler extent.
-        bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+        bw = load_registry(REPO_ROOT, BYTE_WINDOWS_PATH.relative_to(REPO_ROOT).as_posix())
         seen = set()
         archived = {int(r["start"], 16): r for r in self.records["windows"]}
         for w in bw["windows"]:

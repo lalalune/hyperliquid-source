@@ -66,16 +66,17 @@ impl Client {
     }
 
     /// Only a successful replacement drops an existing stream (0x5ab2c14).
+    /// The formatted label is freed first (0x5ab2c0e), so the result is
+    /// bound before the assignment.
     pub async fn connect(&mut self, seconds: f64) -> Result<()> {
         let address = self.address;
-        self.stream = Some(
-            deadline::connect(
-                Stream::connect(address),
-                seconds,
-                &format!("TcpClient connect {}", self.description),
-            )
-            .await?,
-        );
+        let stream = deadline::connect(
+            Stream::connect(address),
+            seconds,
+            &format!("TcpClient connect {}", self.description),
+        )
+        .await?;
+        self.stream = Some(stream);
         Ok(())
     }
 

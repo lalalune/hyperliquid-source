@@ -1,0 +1,31 @@
+     Running tests/time_lock_deadline.rs (work/lock7/target/debug/deps/time_lock_deadline-87d17432e018e806)
+
+running 2 tests
+test unrepresentable_deadline_falls_back_to_last_instant ... FAILED
+test social_check_starts_at_the_exact_deadline ... FAILED
+
+failures:
+
+---- unrepresentable_deadline_falls_back_to_last_instant stdout ----
+
+thread 'unrepresentable_deadline_falls_back_to_last_instant' (103491) panicked at tests/time_lock_deadline.rs:38:5:
+assertion `left == right` failed
+  left: TooEarly
+ right: Unverified
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- social_check_starts_at_the_exact_deadline stdout ----
+
+thread 'social_check_starts_at_the_exact_deadline' (103490) panicked at tests/time_lock_deadline.rs:27:9:
+assertion `left == right` failed
+  left: TooEarly
+ right: Unverified
+
+
+failures:
+    social_check_starts_at_the_exact_deadline
+    unrepresentable_deadline_falls_back_to_last_instant
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_deadline`

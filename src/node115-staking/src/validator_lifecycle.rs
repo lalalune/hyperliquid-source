@@ -1029,6 +1029,36 @@ impl crate::DelegationState {
 }
 
 impl ValidatorLifecycleState {
+    /// Registration callee 0x3c3d480 (register arm) against live staking
+    /// state, behind the merged front end of the owner 0x2c77640. Besides the
+    /// lifecycle profile it creates the [state+0x10] active row {0, 0}
+    /// (0x4225b80, 0x97 when present) and inserts or replaces the +0x288
+    /// runtime row with its flag clear (0x3c3d9aa..0x3c3ee59), as interpreted in
+    /// RE-010-node115-validator-registration-rows. No self-delegation is made.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_validator_live(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        profile: ValidatorProfileInput,
+        initial_wei: u64,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let available = live.available_to_delegate(&owner);
+        self.register_inner(
+            chain,
+            now,
+            owner,
+            profile,
+            initial_wei,
+            available,
+            skip_jail,
+            Some(live),
+        )
+    }
+
     /// 0x2c77a3c..0x2c77b83. Live balances and staking configuration
     /// supply the exchange inputs. If the delegation to self fails, 0x2c77b7e
     /// drops its error and 0x2c77a50 still reports success, so the
@@ -1061,17 +1091,8 @@ impl ValidatorLifecycleState {
         skip_jail: bool,
         history: Option<(&StakeHistory<StakeRow>, u64)>,
     ) -> Result<(), u16> {
-        self.register_inner(
-            chain,
-            now,
-            owner,
-            profile,
-            initial_wei,
-            live.available_to_delegate(&owner),
-            skip_jail,
-            Some(live),
-        )
-        .map_err(ValidatorLifecycleError::native_tag)?;
+        self.register_validator_live(live, chain, now, owner, profile, initial_wei, skip_jail)
+            .map_err(ValidatorLifecycleError::native_tag)?;
         if initial_wei != 0
             && live
                 .handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)

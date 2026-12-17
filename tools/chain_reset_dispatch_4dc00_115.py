@@ -157,12 +157,17 @@ def run(first_object, second_object, third_value, fourth_struct,
         acquire_arg = (first_object + 0x700) & MASK64
         acquire(acquire_arg)
         trace.append(("acquire", acquire_arg))
-        value = dispatch(produced.field8d8, lookup_result,
-                         third_value, fourth_struct)
-        trace.append(("dispatch", produced.field8d8, lookup_result,
-                      third_value, fourth_struct))
-        release(acquire_arg)
-        trace.append(("release", acquire_arg))
+        # The acquire/release pair wraps the dispatch: release runs
+        # even when the dispatch callee raises, so the acquired
+        # state is never leaked on the exception path.
+        try:
+            value = dispatch(produced.field8d8, lookup_result,
+                             third_value, fourth_struct)
+            trace.append(("dispatch", produced.field8d8, lookup_result,
+                          third_value, fourth_struct))
+        finally:
+            release(acquire_arg)
+            trace.append(("release", acquire_arg))
         # MOV EAX,EBX before release, then MOV EBX,EAX (AT&T order).
         return _exact(value, "dispatch return", 0xFFFFFFFF), trace
     value = dispatch(produced.field8d8, lookup_result,

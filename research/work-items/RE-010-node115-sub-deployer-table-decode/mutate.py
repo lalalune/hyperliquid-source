@@ -24,6 +24,14 @@ MUTATIONS = [
     ('star tags descending', ORD,
      '(self.is_hip3_star(), if self.is_hip3_star() { 7 - *self as u8 } else { *self as u8 })'
      '.cmp(&(other.is_hip3_star(), if other.is_hip3_star() { 7 - *other as u8 } else { *other as u8 }))'),
+    # Review of f885be1b3: both survive a replay that only uses non-empty marker sets.
+    ('empty sets dropped', CHECK, '            if addresses.is_empty() {\n                continue;\n            }\n' + CHECK),
+    ('equal repeats merged', CHECK,
+     '            if let Some(previous) = permissions.insert(action, addresses.clone()) {\n'
+     '                if previous != addresses {\n'
+     '                    return Err(SubDeployerTableError::DuplicateKey);\n'
+     '                }\n'
+     '            }\n'),
 ]
 
 

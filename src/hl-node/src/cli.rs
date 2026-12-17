@@ -469,38 +469,12 @@ where
         ChainError::Repeated => CliError::RepeatedOption("chain".to_string()),
     })?;
 
-    let aux_config = if sub.uses_common_run_options() {
-        let mut enabled_streams = Vec::new();
-        for (flag_name, stream_name) in [
-            ("write-trades", "node_trades"),
-            ("write-fills", "node_fills"),
-            ("write-raw-book-diffs", "node_raw_book_diffs"),
-            ("write-order-statuses", "node_order_statuses"),
-            ("write-misc-events", "misc_events"),
-            ("write-hip3-oracle-updates", "hip3_oracle_updates"),
-            (
-                "write-system-and-core-writer-actions",
-                "system_and_core_writer_actions",
-            ),
-        ] {
-            if flags.contains(flag_name) {
-                enabled_streams.push(stream_name);
-            }
-        }
-        if values.contains_key("write-user-clearinghouse-states") {
-            enabled_streams.push("dex_user_clearinghouse_states");
-        }
-        let cfg = AuxStreamConfig {
-            batch_by_block: flags.contains("batch-by-block"),
-            stream_with_block_info: flags.contains("stream-with-block-info"),
-            enabled_streams,
-        };
-        cfg.validate()
+    let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);
+    if let Some(config) = &aux_config {
+        config
+            .validate()
             .map_err(|e| CliError::AuxConfigConflict(e.to_string()))?;
-        Some(cfg)
-    } else {
-        None
-    };
+    }
 
     Ok(CliAction::Command(ParsedCommand {
         chain,

@@ -1,0 +1,351 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=rlib",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Ccodegen-units=1",
+    "-Crelocation-model=pie",
+    "--emit=obj",
+    "--crate-name=probe",
+    "-o",
+    "probe.o",
+    "probe.rs"
+  ],
+  "source_sha256": "1fa25e6a1d1122b9b0383f328dadcae69df0f1389c81b9b1ad7b35cc4aed4d7f",
+  "object_sha256": "5bcf9aeabae4afbf997440e2f7609839a5743d8204d1676f6bda1c76601c1033",
+  "records": [
+    {
+      "name": "<Nonce as serde::Deserialize>::deserialize forwarder (4d6dbd0)",
+      "start": 81189840,
+      "end": 81189857,
+      "component": "consensus",
+      "source_symbol": "_ZN5probe5Nonce11deserialize17hb04a7d8a9f636870E",
+      "source_offset": 0,
+      "source_body_sha256": "02ec2c640adb96ffd771a44ecd2356edda48e4d1408490660bd59aa09dba099b",
+      "target_body_sha256": "efcd9e38dfb3a802ce58aa6a971f0370724c175dee47cd4d42170bf85bfcf022",
+      "prediction_sha256": "efcd9e38dfb3a802ce58aa6a971f0370724c175dee47cd4d42170bf85bfcf022",
+      "name_literal_va": "0x9160e5",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<Round as serde::Deserialize>::deserialize forwarder (535ea20)",
+      "start": 87419424,
+      "end": 87419441,
+      "component": "serialization",
+      "source_symbol": "_ZN5probe5Round11deserialize17h681c4da77e415e44E",
+      "source_offset": 17,
+      "source_body_sha256": "02ec2c640adb96ffd771a44ecd2356edda48e4d1408490660bd59aa09dba099b",
+      "target_body_sha256": "2a9b658762a744902f0c943602a84ebfff013d7f9d4544232cfdd126706575b3",
+      "prediction_sha256": "2a9b658762a744902f0c943602a84ebfff013d7f9d4544232cfdd126706575b3",
+      "name_literal_va": "0x924d0a",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<BridgeEpoch as serde::Deserialize>::deserialize forwarder (535eb60)",
+      "start": 87419744,
+      "end": 87419761,
+      "component": "serialization",
+      "source_symbol": "_ZN5probe11BridgeEpoch11deserialize17ha2930e91927dd971E",
+      "source_offset": 34,
+      "source_body_sha256": "4141dfc9bf1a5a2315858591f71e0a4ad6671150d2fb7bae776133a048d55341",
+      "target_body_sha256": "82f7e1e28ce9fb7bf886a867b5e001cd0b554710877a7bbb5965491d210ea67f",
+      "prediction_sha256": "82f7e1e28ce9fb7bf886a867b5e001cd0b554710877a7bbb5965491d210ea67f",
+      "name_literal_va": "0x924d16",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<FpDecimal as serde::Deserialize>::deserialize forwarder (537f6e0)",
+      "start": 87553760,
+      "end": 87553777,
+      "component": "serialization",
+      "source_symbol": "_ZN5probe9FpDecimal11deserialize17ha749d4f6a93f685eE",
+      "source_offset": 51,
+      "source_body_sha256": "cd19ad1f5ff24ca677cd28c139511416c201b566be32e3eb700b16dbd6c813e8",
+      "target_body_sha256": "efeeeda0947e5a3807ec101f2f44a295ae7b5cc8bf3f626df68a48ff6a3b9484",
+      "prediction_sha256": "efeeeda0947e5a3807ec101f2f44a295ae7b5cc8bf3f626df68a48ff6a3b9484",
+      "name_literal_va": "0x924f08",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<Decibps as serde::Deserialize>::deserialize forwarder (53d4a10)",
+      "start": 87902736,
+      "end": 87902753,
+      "component": "serialization",
+      "source_symbol": "_ZN5probe7Decibps11deserialize17h31898ebff9eca360E",
+      "source_offset": 68,
+      "source_body_sha256": "c98e03372dd073faa674ec9a6c94cb97e1bea095004e9d028a57a77a5771a059",
+      "target_body_sha256": "0030778d9b3e9246cba36825445e1c627b65f83f9442112911d873294c761053",
+      "prediction_sha256": "0030778d9b3e9246cba36825445e1c627b65f83f9442112911d873294c761053",
+      "name_literal_va": "0x925483",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<Oid as serde::Deserialize>::deserialize forwarder (5913df0)",
+      "start": 93404656,
+      "end": 93404673,
+      "component": "serialization",
+      "source_symbol": "_ZN5probe3Oid11deserialize17hd609893782127cf2E",
+      "source_offset": 85,
+      "source_body_sha256": "3edbc0d0687155c568b7c83dd6db977133878fc05a548ea4137af6b73a73f901",
+      "target_body_sha256": "1e3ac7fce2df2b7028047e583f7b89fe8f767be4d74091453aee2776ee39ca8b",
+      "prediction_sha256": "1e3ac7fce2df2b7028047e583f7b89fe8f767be4d74091453aee2776ee39ca8b",
+      "name_literal_va": "0x93800f",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<TwapId as serde::Deserialize>::deserialize forwarder (5a0f570)",
+      "start": 94434672,
+      "end": 94434689,
+      "component": "serialization",
+      "source_symbol": "_ZN5probe6TwapId11deserialize17h3479eb7329e6880bE",
+      "source_offset": 102,
+      "source_body_sha256": "58d1ad0ae506d0d30b9e2fde6087388da0b58f047cfa719ec165237799ab2be1",
+      "target_body_sha256": "5e52271217eb06f2b70e27cc9396c771d2471f6782f62f7bd9a8514406acc0a4",
+      "prediction_sha256": "5e52271217eb06f2b70e27cc9396c771d2471f6782f62f7bd9a8514406acc0a4",
+      "name_literal_va": "0x93a73f",
+      "callee": "0x47a1da0",
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 3,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

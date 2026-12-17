@@ -401,7 +401,9 @@ dependencies = [
  "evm",
  "global-constants",
  "node115-block-number-text",
+ "node115-raw-response-translation",
  "node115-storage-key-builder",
+ "zmij 1.0.23",
 ]
 
 [[package]]
@@ -547,7 +549,29 @@ name = "node115-evm-tx-type-names"
 version = "0.1.0"
 
 [[package]]
+name = "node115-json-error-position"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
+name = "node115-raw-response-translation"
+version = "0.1.0"
+dependencies = [
+ "node115-json-error-position",
+ "node115-json-string-scanner",
+ "node115-replica-response-json",
+ "zmij 1.0.23",
+]
+
+[[package]]
 name = "node115-read-precompile-result"
+version = "0.1.0"
+
+[[package]]
+name = "node115-replica-response-json"
 version = "0.1.0"
 
 [[package]]
@@ -785,7 +809,7 @@ dependencies = [
  "memchr",
  "serde",
  "serde_core",
- "zmij",
+ "zmij 1.0.23 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
@@ -953,6 +977,10 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
 
 [[package]]
 name = "zmij"

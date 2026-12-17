@@ -1,0 +1,50 @@
+$ python3 check.py
+36 anchors match, and each rejects a changed byte
+
+$ cargo test --test info_state --test offline_server_and_state_api
+
+running 2 tests
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+
+running 2 tests
+test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: balance.total == 0 && balance.hold == 0 -> balance.total == 0
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+FAULT: balance.total == 0 && balance.hold == 0 -> balance.total == 0 && balance.hold == 0 && balance.entry_ntl == 0
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+FAULT: const NTL_UNIT: f64 = 1e8; -> const NTL_UNIT: f64 = 1e6;
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+FAULT: balance.hold as f64 / unit -> balance.hold as f64 / NTL_UNIT
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+FAULT: token.wei_decimals -> token.sz_decimals
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: if index == 0 { "USDC" } else { token.name.as_str() } -> token.name.as_str()
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+FAULT: {value:.10} -> {value:.8}
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+FAULT: token: Some(*token) -> token: None.or(if *token == 0 { None } else { Some(*token) })
+test spot_balances_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+FAULT: (rate * 100_000.0) -> (rate * 10_000.0)
+test requests_without_backing_state_fail_instead_of_reporting_zero ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
