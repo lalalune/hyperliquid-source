@@ -218,6 +218,16 @@ impl AwsName {
         }
     }
 
+    /// Classify a raw name as in the MessagePack byte visitor at 0x14bf120.
+    /// Invalid UTF-8 cannot match an ASCII spelling. Lossy conversion is
+    /// confined to the visitor's error diagnostic.
+    pub fn classify_bytes(bytes: &[u8]) -> u8 {
+        match std::str::from_utf8(bytes) {
+            Ok(name) => Self::classify_byte(name),
+            Err(_) => Self::UNKNOWN_SENTINEL,
+        }
+    }
+
     /// Trim Unicode `White_Space` (matching `0x1778840`) and parse as `AwsName`.
     pub fn from_trimmed_str(s: &str) -> Result<Self, VariantNotFound> {
         Self::from_str(s.trim())
