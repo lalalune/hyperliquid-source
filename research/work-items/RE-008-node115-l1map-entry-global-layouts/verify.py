@@ -56,6 +56,7 @@ IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0
 GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480: (0x6355830, "node115-native-w3-tls-0315"),
                 0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab"),
                 0x64DF490: (0x141E251, "node115-reserve-failure-141e251")}
+# A callee key may name an earlier CALLEES row (layout, pattern) as its caller: a second-level callee.
 CALLEES = [("g_p20_q4", r"vec\.\.spec_from_iter", 0x2376CB0), ("g_p20_q4", r"binary_search_by", 0x24C9AA0),
            ("g_p20_q4", r"BTreeMap.*FromIterator.*from_iter", 0x23A99D0), ("g_u32_u8", r"binary_search_by", 0x4553C50),
            ("g_u32_u8", r"BTreeMap.*FromIterator.*from_iter", 0x38921E0),
@@ -65,7 +66,8 @@ CALLEES = [("g_p20_q4", r"vec\.\.spec_from_iter", 0x2376CB0), ("g_p20_q4", r"bin
            ("g_i32_u64", r"binary_search_by", 0x24C7E50), ("g_i32_u64", r"binary_search_by", 0x57F5390),
            ("g_i32_u64", r"BTreeMap.*FromIterator.*from_iter", 0x23AC100), ("g_i32_u64", r"BTreeMap.*FromIterator.*from_iter", 0x5160660),
            ("g_ipp_u64", r"vec\.\.spec_from_iter", 0x2360440), ("g_ipp_u64", r"binary_search_by", 0x24C9EB0),
-           ("g_ipp_u64", r"search_tree", 0x1D662D0), ("g_ipp_u64", r"BTreeMap.*FromIterator.*from_iter", 0x23AD430)]
+           ("g_ipp_u64", r"search_tree", 0x1D662D0), ("g_ipp_u64", r"BTreeMap.*FromIterator.*from_iter", 0x23AD430),
+           (("g_ipp_u64", r"binary_search_by"), r"core5slice.*binary_search_by", 0x24B7100)]
 BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
 
@@ -352,7 +354,8 @@ def main():
             recs.append(rec)
     for name, pattern, start in CALLEES:
         sym = unsuffixed(built[(name, pattern)][0])
-        callers = [t for t in LAYOUTS[name]["targets"]
+        parents = LAYOUTS[name]["targets"] if isinstance(name, str) else [s for n, p, s in CALLEES if (n, p) == name]
+        callers = [t for t in parents
                    if {r["resolved_va"] for r in next(rp for rp in reports if rp["fde"][0] == hex(t))["relocations"]
                        if r["symbol"] == sym} == {hex(start)}]
         assert callers, (sym, hex(start))

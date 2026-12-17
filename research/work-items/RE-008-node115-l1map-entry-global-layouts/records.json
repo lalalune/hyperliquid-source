@@ -8385,6 +8385,66 @@
    "candidate_sha256": "af471fad6b77852f014d4ea26bc19b302a86fa079fe7c198907bf9d9f06db5a4",
    "upstream_sha256": "2b856a19aab01fb8d1cc722be3e3dfa504cce5a06504f5c823952a8c17b4af29",
    "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
+  },
+  {
+   "start": 38498560,
+   "end": 38499441,
+   "file_offset": 38494464,
+   "source_offset": 0,
+   "role": "callee _ZN4core5slice29_$LT$impl$u20$$u5b$T$u5d$$GT$16binary_search_by17hf4e2191196e2d85fE of 0x24c9eb0",
+   "symbol": "_ZN4core5slice29_$LT$impl$u20$$u5b$T$u5d$$GT$16binary_search_by17hf4e2191196e2d85fE",
+   "candidate": "candidate.rs",
+   "module": "src/node115-base/src/l1_map.rs",
+   "source": "source-24b7100.hex",
+   "source_body_sha256": "1ca64d276a191d9d0eb4d7c657770b1e47ca405b0d17ef236a3586a182d5f584",
+   "target_body_sha256": "1ca64d276a191d9d0eb4d7c657770b1e47ca405b0d17ef236a3586a182d5f584",
+   "relocations": [],
+   "resolved_relocations": [],
+   "build": [
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
+   ],
+   "candidate_sha256": "af471fad6b77852f014d4ea26bc19b302a86fa079fe7c198907bf9d9f06db5a4",
+   "upstream_sha256": "2b856a19aab01fb8d1cc722be3e3dfa504cce5a06504f5c823952a8c17b4af29",
+   "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
   }
  ]
 }
