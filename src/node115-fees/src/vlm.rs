@@ -435,3 +435,6 @@ impl VolumeBatches<'_> {
         &storage(address)[..count as usize]
     }
 }
+
+mod table_hash;
+pub use table_hash::VolumeHash;
