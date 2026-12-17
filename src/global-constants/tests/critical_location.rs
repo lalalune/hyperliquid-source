@@ -35,6 +35,26 @@ fn critical_location_dispatch() {
             "Ec" | "NodeTestnet" | "Ea" | "EaTx" | "HeavyTestnet" | "HeavyMainnet" | "Ee"
         );
         assert_eq!(should_count_critical_location(true, false), selected);
+        if should_count_critical_location(true, false) {
+            // The selected +0x160 lookup hashes a byte slice and a separate u32.
+            // These #115 vectors straddle the overlapping tail and paired-block loop.
+            let key: Vec<_> = (0..49).map(|i| (i * 197 + 123) as u8).collect();
+            for (len, hash) in [
+                (0, 0x5f14_c486_5f72_a7f2),
+                (3, 0x7816_cd69_e03d_4755),
+                (4, 0x0868_589a_15b0_9121),
+                (7, 0x2cad_2d88_737d_dcb8),
+                (8, 0xdc4e_c86c_9010_c6e1),
+                (16, 0xf222_de16_c4e4_28c2),
+                (17, 0xac8a_8df8_8453_0dfc),
+                (32, 0xd56f_d626_99f1_1076),
+                (33, 0x026c_9bc3_be27_5f92),
+                (48, 0xc957_748e_7e0e_d93e),
+                (49, 0xea39_d312_ba31_742f),
+            ] {
+                assert_eq!(location::location_hash(&key[..len], u32::MAX), hash);
+            }
+        }
         let expected = if name.is_empty() { "NvTestnet" } else { &name };
         assert_eq!(STATIC_CONFIG.aws_name.as_str(), expected);
         for first in [false, true] {
@@ -67,3 +87,6 @@ fn critical_location_dispatch() {
         );
     }
 }
+
+#[path = "critical_location/location.rs"]
+mod location;

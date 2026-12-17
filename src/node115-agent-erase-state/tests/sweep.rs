@@ -62,3 +62,29 @@ fn expired_and_absent_owners_are_released_after_grace() {
     assert_eq!(t.agents.linked.agent_to_user, vec![([1; 20], [8; 20])]);
     assert!(t.agents.linked.state.nonces.is_empty());
 }
+
+#[test]
+fn delayed_hours_select_the_old_counter_once() {
+    use node115_agent_erase_state::advance_sweep;
+    let at = |day, sec, ns| Moment::new(719_163 + day, sec, ns).unwrap();
+    let mut counter = 39;
+    let midnight = at(1, 0, 0);
+    let edge = at(1, 10, 0);
+    for (a, b) in [
+        (at(-1, 7200, 0), at(0, 0, 0)),
+        (at(0, 0, 0), at(0, 10, 0)),
+        (at(0, 86399, 1_999_999_999), midnight),
+        (midnight, at(1, 9, 999_999_999)),
+        (edge, at(2, 10, 0)),
+    ] {
+        assert_eq!(advance_sweep(a, b, &mut counter), None);
+        assert_eq!(counter, 39);
+    }
+    assert_eq!(advance_sweep(midnight, edge, &mut counter), Some(39));
+    assert_eq!(counter, 0);
+    assert_eq!(advance_sweep(edge, at(3, 7210, 0), &mut counter), Some(0));
+    assert_eq!(counter, 1);
+    counter = u64::MAX;
+    assert_eq!(advance_sweep(edge, midnight, &mut counter), Some(u64::MAX));
+    assert_eq!(counter, 15);
+}

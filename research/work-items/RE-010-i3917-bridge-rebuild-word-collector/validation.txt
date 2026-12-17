@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+
+running 2 tests
+test alternating_end_consumption_and_exhaustion ... ok
+test every_front_back_boundary_in_small_word_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (work/worker32/semantics/cargo/debug/deps/node115_bridge_word_flatten-897b80a0a7ef9637)
+
+running 3 tests
+test tests::exact_offsets_and_independent_storage ... ok
+test tests::boundary_bits_and_zero_input ... ok
+test tests::flatten_length_is_distinct_from_word_allocation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bridge_word_flatten
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: retained compiler body 562/602 raw; independent placement 594/594 outside TWO unresolved data fields (8 bytes); 8/10 fields; 25 rejection controls
+fresh minimal Rust collector: 606/602 bytes, two identical builds, extent mismatch retained
+No target execution; no gates or new first-party-byte claim.
+
+make doctor verify: passed; analysis_ready=true, exact_rebuild_ready=false
+
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9664 evidence-packet manifests and 70624 entries (1 grandfathered rows reference no committed file).
+
+make reproduce: passed
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Tools: rustc 1.95.0 (59807616e); LLVM 22.1.2; Capstone 5.0.7; pyelftools 0.33; GNU objdump 2.42
