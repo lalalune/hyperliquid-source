@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 594,012 | 895 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,616 | 73 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,645 | 81 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 23,860 | 87 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 24,276 | 88 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
@@ -62,7 +62,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: IpSemaphore constructor (0x47710e0) | transport | 1,402 | 902 | Unmatched; no aligned-byte comparison |
 | node115: IP admission lock diagnostics (0x4774c50) | transport | 603 | 103 | Unmatched; no aligned-byte comparison |
 | node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 1,289 | Unmatched; no aligned-byte comparison |
-| node115: IP registry UTC cadence (0x154ce40) | transport | 416 | 353 | Unmatched; no aligned-byte comparison |
 | node115: IP multiplier refresh (0x57d32a0) | transport | 598 | 421 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 1,602 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
@@ -80,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,428,125/83,719,936 bytes (37.53960%). Raw-equal positions: 30,887,678/83,719,936 (36.89405%). Whole ELF reproduced: no.
+Compared .text: 31,428,541/83,719,936 bytes (37.54009%). Raw-equal positions: 30,888,094/83,719,936 (36.89455%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,004 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,005 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5513,6 +5512,7 @@ Of 135,313 node #115 unwind-index entries, 81,004 start at the address of a comp
 | [Compression::get (0x4785a10)](../research/work-items/RE-012-node115-registry-keys/records.json) | `0x4785a10..0x4785e0d` | first-party rebuild | 873/1,021 (85.50%) |
 | [IpSemaphore global and per-IP try_acquire_owned (0x4770f40)](../research/work-items/RE-012-node115-ip-admission/records.json) | `0x4770f40..0x47710d9` | first-party rebuild | 363/409 (88.75%) |
 | [IP registry prune (0x476c260)](../research/work-items/RE-012-node115-ip-prune/records.json) | `0x476c260..0x476c5b3` | first-party rebuild | 817/851 (96.00%) |
+| [IP registry UTC cadence (0x154ce40)](../research/work-items/RE-012-node115-utc-cadence-order/records.json) | `0x154ce40..0x154cfe0` | first-party clean-room rebuild (relocations placed) | 416/416 (100.00%) |
 | [TCP greeting BroadcastGroup Debug (0x2b415d0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x2b415d0..0x2b41603` | Rust transport formatter placement | 51/51 (100.00%) |
 | [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2c7bc50..0x2c7bc69` | Rust transport formatter placement | 25/25 (100.00%) |
 | [IP rate-bucket reset (0x59db990)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db990..0x59dbc1d` | first-party rebuild | 622/653 (95.25%) |
