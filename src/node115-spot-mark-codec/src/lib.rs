@@ -7,6 +7,8 @@
 
 extern crate alloc;
 
+mod entry;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum SpotMarkKind {
     Spot,
