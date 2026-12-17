@@ -1,0 +1,9 @@
+PASS 9 FDE-contained ranges; complete writer 437 bytes; CFG branch destinations; 12 direct edges; 5 root relocations; 437 byte controls
+rustc 1.95.0 (59807616e 2026-04-14)
+REJECT source mutant counter-offset: 15168 differing cases
+REJECT source mutant date-low-byte: 5184 differing cases
+REJECT source mutant keys-mode: 9200 differing cases
+REJECT source mutant fixed-count: 7674 differing cases
+REJECT source mutant time-error: 1728 differing cases
+PASS 20746 callback/error comparisons at opt-level 0 and 2; every omission mask and callback failure position; uint boundaries; full date predicate; padding/absent payload controls
+No target execution, native byte-equivalence claim, or Time wire-codec implementation.
