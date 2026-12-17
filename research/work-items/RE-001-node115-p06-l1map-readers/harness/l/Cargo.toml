@@ -3,6 +3,9 @@ name = "p06rows"
 version = "0.0.0"
 edition = "2021"
 
+[features]
+second = []
+
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive"] }
 rmp = "=0.8.14"
