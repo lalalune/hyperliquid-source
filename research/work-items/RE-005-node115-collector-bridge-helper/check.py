@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 ELF = ROOT / "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-TARGETS = [("bridge_producer_consumer6helper", 0x3ebdd10, 0x3ebdf64), ("CollectReducer", 0x3657d50, 0x3657e80), ("drop_in_place$LT$rayon..iter..collect..consumer..CollectResult", 0x36d1860, 0x36d18e0)]
+TARGETS = [("bridge_producer_consumer6helper", 0x3ebdd10, 0x3ebdf64), ("CollectReducer", 0x3657d50, 0x3657e80), ("drop_in_place$LT$rayon..iter..collect..consumer..CollectResult", 0x36d1860, 0x36d18e0), ("collect..consumer..CollectResult$LT$T$GT$$u20$as$u20$core..ops..drop..Drop", 0x37bd9c0, 0x37bda40), ("UnsafeCell$LT$rayon_core..job..JobResult$LT$rayon..iter..collect", 0x36d45c0, 0x36d46d1), ("StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b", 0x3d14070, 0x3d14181), ("StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worke", 0x3cff390, 0x3cff557), ("StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch", 0x3f30f00, 0x3f310d7)]
 SHAPE = ROOT / "research/work-items/RE-005-node115-recovery-collector-shape"
 EXPECT = {0x3ebdd10: {0x8f: ("Folder12consume_iter", 0x3713300)}}
 Q = chr(39)
@@ -39,10 +39,15 @@ def read(blob, sg, va, n):
 
 def relocs(obj, sec):
     rel, cur = [], None
-    for l in sh("readelf", "-rW", obj).splitlines():
+    text = sh("readelf", "-rW", obj)
+    heads = [l.split(Q)[1] for l in text.splitlines() if l.startswith("Relocation section")]
+    want = ".rela" + sec
+    hit = [h for h in heads if h == want] or [h for h in heads if len(h) >= 200 and want.startswith(h)]
+    assert len(hit) <= 1, (sec, hit)
+    for l in text.splitlines():
         if l.startswith("Relocation section"):
             cur = l.split(Q)[1]
-        elif cur == ".rela" + sec and re.match(r"^[0-9a-f]{16} ", l):
+        elif hit and cur == hit[0] and re.match(r"^[0-9a-f]{16} ", l):
             p = l.split()
             rel.append((int(p[0], 16), p[2], p[4], int(p[-1], 16) if p[-2] == "+" else -int(p[-1], 16)))
     return rel

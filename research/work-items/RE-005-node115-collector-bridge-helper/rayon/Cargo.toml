@@ -6,6 +6,7 @@ edition = "2021"
 path = "src/lib.rs"
 crate-type = ["staticlib"]
 [dependencies]
+tikv-jemallocator = "=0.6.0"
 rayon = "=1.10.0"
 rayon-core = "=1.12.1"
 [profile.release]
