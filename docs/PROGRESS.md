@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,769,033/4,826,351 (98.81%) | 4,146/7,086 (58.51%) | 7,086/7,086 (100.00%) |
-| node115 | rust-core | 4,815,170/4,856,651 (99.15%) | 7,688/10,632 (72.31%) | 10,632/10,632 (100.00%) |
+| node115 | rust-core | 4,815,571/4,857,052 (99.15%) | 7,689/10,633 (72.31%) | 10,633/10,633 (100.00%) |
 | node115 | rust-std | 439,804/452,313 (97.23%) | 553/1,019 (54.27%) | 1,019/1,019 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,844,160/11,084,824 (97.83%) | 34,650/42,464 (81.60%) | 42,464/42,464 (100.00%) |
+| node115 | vendored-crates | 10,846,100/11,086,764 (97.83%) | 34,651/42,465 (81.60%) | 42,465/42,465 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -90,9 +90,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,229,353/83,719,936 bytes (36.10771%). Raw-equal positions: 29,766,172/83,719,936 (35.55446%). Whole ELF reproduced: no.
+Compared .text: 30,231,694/83,719,936 bytes (36.11051%). Raw-equal positions: 29,768,513/83,719,936 (35.55726%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,907 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,909 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79022,5 +79022,7 @@ Of 135,313 node #115 unwind-index entries, 78,907 start at the address of a comp
 | [Paired pre-settlement margin checks for child netting](../research/work-items/RE-007-node115-netting-margin/records.json) | `0x4486790..0x44868e7` | first-party clean-room rebuild | 330/343 (96.21%) |
 | [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
 | [Bridge ABI address and fixed 32-byte pair encoder](../research/work-items/RE-011-node115-bridge-identity-batch-5/records.json) | `0x4302cd0..0x4302e41` | Rust 1.95.0 clean-room ABI tuple encoder and ELF-based placement | 369/369 (100.00%) |
+| [Bridge validator set update tuple encoder](../research/work-items/RE-011-node115-bridge-identity-batch-6/records.json) | `0x44e8f00..0x44e9694` | Rust 1.95.0 token conversion and ELF-based placement | 1,940/1,940 (100.00%) |
+| [Bridge validator set partial token cleanup](../research/work-items/RE-011-node115-bridge-identity-batch-6/records.json) | `0x44e1830..0x44e19c1` | Rust 1.95.0 token conversion and ELF-based placement | 401/401 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
