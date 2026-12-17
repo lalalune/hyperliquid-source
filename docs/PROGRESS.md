@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 24,879 | 89 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 39,488 | 154 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,205 | 684 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,982 | 212 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,442,594/83,719,936 bytes (37.55688%). Raw-equal positions: 30,900,612/83,719,936 (36.90950%). Whole ELF reproduced: no.
+Compared .text: 31,443,237/83,719,936 bytes (37.55765%). Raw-equal positions: 30,901,167/83,719,936 (36.91017%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,138 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,141 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -233,6 +233,9 @@ Of 135,313 node #115 unwind-index entries, 81,138 start at the address of a comp
 | [ABCI restore publisher live 2 (0x2c7cba0)](../research/work-items/RE-009-node115-abci-execution-edges/compiled.json) | `0x2c7cba0..0x2c7cbf1` | first-party clean-room rebuild | 69/81 (85.19%) |
 | [ABCI replay visor state write (0x5942b40)](../research/work-items/RE-009-node115-abci-execution-edges/compiled.json) | `0x5942b40..0x5942bfa` | first-party clean-room rebuild | 156/186 (83.87%) |
 | [ABCI apply depth exit (0x150d9b0)](../research/work-items/RE-009-node115-abci-execution-edges/compiled.json) | `0x150d9b0..0x150d9c8` | first-party clean-room rebuild | 18/24 (75.00%) |
+| [ABCI restore boxed state drop (0x3d13b10)](../research/work-items/RE-009-node115-abci-restore-drop-helpers/compiled.json) | `0x3d13b10..0x3d13b4e` | first-party clean-room rebuild | 48/62 (77.42%) |
+| [ABCI state data path builder (0x38dbd80)](../research/work-items/RE-009-node115-abci-state-data-path/compiled.json) | `0x38dbd80..0x38dbee1` | first-party clean-room rebuild | 294/353 (83.29%) |
+| [ABCI state serialize wrapper (0x22ebdc0)](../research/work-items/RE-009-node115-abci-state-serialize-wrapper/compiled.json) | `0x22ebdc0..0x22ebea4` | first-party clean-room rebuild | 213/228 (93.42%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,310/4,334 (99.45%) |
