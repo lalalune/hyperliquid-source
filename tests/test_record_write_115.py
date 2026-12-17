@@ -482,6 +482,37 @@ def test_heap_key():
     check("key_buffer_freed" in events, "heap key freed")
 
 
+def test_dispatch_callable():
+    # A non-callable dispatch (the owner's virtual slot 0x40)
+    # must be refused at entry: before the fix it faulted only
+    # after the product-1 lookup and with the bucket write-lock
+    # already taken, stranding the lock and skipping the
+    # product-1 release.
+    found = make_found()
+    virt = make_virt(found=found, dispatch_code=0)
+    bucket = {"rc": 0, "locked": False}
+    virt["bucket_for"] = lambda s: bucket
+    virt["dispatch"] = 42
+    out = bytearray(b"\xaa" * 16)
+    try:
+        m.record_write(out, base_owner(), b"hello", 1, b"",
+                       None, virt, hash64=stub_hash())
+        check(False, "non-callable dispatch refused")
+    except ValueError:
+        check(True, "non-callable dispatch refused")
+    except Exception as exc:
+        check(False, "non-callable dispatch refused: wrong "
+              "exception %s" % type(exc).__name__)
+    check(virt["seen"]["find"] == [],
+          "non-callable dispatch refused before lookup")
+    check(bucket["locked"] is False,
+          "non-callable dispatch refused before bucket lock")
+    check(bytes(out) == b"\xaa" * 16,
+          "non-callable dispatch leaves out untouched")
+    check("released" not in virt["seen"],
+          "non-callable dispatch runs no epilogue")
+
+
 def main():
     test_varint()
     test_key_build()
@@ -499,6 +530,7 @@ def main():
     test_arm2_try_again()
     test_arm2_direct_none()
     test_heap_key()
+    test_dispatch_callable()
     print("ALL %d CHECKS PASSED" % CHECKS[0])
 
 

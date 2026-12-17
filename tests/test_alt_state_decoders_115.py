@@ -132,5 +132,9 @@ class ExchangeBookMulti(Packet, unittest.TestCase):
         self.assertTrue(all(w["dependency"] or w["component"] == "foundation" for w in self.doc["windows"]))
 
 
+class TopStateTrackers(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-top-state-trackers'
+
+
 if __name__ == '__main__':
     unittest.main()
