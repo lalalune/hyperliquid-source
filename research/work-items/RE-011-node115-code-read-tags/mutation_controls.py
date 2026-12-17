@@ -44,6 +44,13 @@ MUTATIONS = [
        "    account.code = Some(if account.code_hash != account.code_hash {\n")]),
     ("prep: present code is replaced (0x433c5d7 / 0x433c707)",
      [("    if account.code.is_some() {\n        return;\n    }\n    account.code = Some(", "    account.code = Some(")]),
+    # review finding (bytes): each half of the keccak256("") compare must be observed (pand at 0x433c60f / 0x433c73f)
+    ("prep: only hash bytes 16..32 are compared with keccak256(\"\") (0x433c5ff / 0x433c72f)",
+     [("    account.code = Some(if account.code_hash == KECCAK_EMPTY {\n",
+       "    account.code = Some(if account.code_hash[16..] == KECCAK_EMPTY[16..] {\n")]),
+    ("prep: only hash bytes 0..16 are compared with keccak256(\"\") (0x433c607 / 0x433c737)",
+     [("    account.code = Some(if account.code_hash == KECCAK_EMPTY {\n",
+       "    account.code = Some(if account.code_hash[..16] == KECCAK_EMPTY[..16] {\n")]),
 ]
 TESTS = 2
 
