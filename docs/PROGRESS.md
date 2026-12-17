@@ -16,11 +16,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 66,514 | 325 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 621,177 | 1,757 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 874,621 | 1,577 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 241,775 | 344 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 243,038 | 347 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 113,200 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,605 | 467 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,508 | 589 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,164 | 399 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,976 | 401 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 55,275 | 179 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 104,879 | 236 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,854,155/83,719,936 bytes (47.60414%). Raw-equal positions: 38,846,900/83,719,936 (46.40101%). Whole ELF reproduced: no.
+Compared .text: 39,856,230/83,719,936 bytes (47.60662%). Raw-equal positions: 38,848,779/83,719,936 (46.40326%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,634 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,639 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2185,6 +2185,9 @@ Of 135,313 node #115 unwind-index entries, 96,634 start at the address of a comp
 | [Action dispatch user_dex_abstraction router copy (recording copy) at 0x58c1c80](../research/work-items/RE-010-node115-recording-copies-3/records.json) | `0x58c1c80..0x58c1e1f` | first-party rebuild | 407/415 (98.07%) |
 | [Action dispatch user_portfolio_margin router copy (recording copy) at 0x58c1fc0](../research/work-items/RE-010-node115-recording-copies-3/records.json) | `0x58c1fc0..0x58c215e` | first-party rebuild | 406/414 (98.07%) |
 | [Action dispatch convert_to_multi_sig router copy (recording copy) at 0x58c2a80](../research/work-items/RE-010-node115-recording-copies-3/records.json) | `0x58c2a80..0x58c2b94` | first-party rebuild | 268/276 (97.10%) |
+| [Action dispatch pair clone handler at 0x283b2e0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-pair-clone-handlers/records.json) | `0x283b2e0..0x283b485` | first-party rebuild | 386/421 (91.69%) |
+| [Action dispatch pair clone handler at 0x532e770 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-pair-clone-handlers/records.json) | `0x532e770..0x532e915` | first-party rebuild | 386/421 (91.69%) |
+| [Action dispatch pair clone handler at 0x532e920 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-pair-clone-handlers/records.json) | `0x532e920..0x532eac5` | first-party rebuild | 386/421 (91.69%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
@@ -96735,5 +96738,7 @@ Of 135,313 node #115 unwind-index entries, 96,634 start at the address of a comp
 | [reward::reward_b (RE-004 i3908-b15 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b15-token-credit-events/README.md) | `0x54f3000..0x54f3228` | first-party clean-room rebuild | 500/552 (90.58%) |
 | [flags::set_flags_a (RE-004 i3908-b16 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b16-token-flag-maps/README.md) | `0x54c8710..0x54c897a` | first-party clean-room rebuild | 574/618 (92.88%) |
 | [flags::set_flags_b (RE-004 i3908-b16 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b16-token-flag-maps/README.md) | `0x54c8980..0x54c8bea` | first-party clean-room rebuild | 574/618 (92.88%) |
+| [extras::next_extra (RE-004 i3908-b17 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/README.md) | `0x294cb00..0x294cc5f` | first-party clean-room rebuild | 331/351 (94.30%) |
+| [balance::shown (RE-004 i3908-b17 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/README.md) | `0x2f0e5a0..0x2f0e76d` | first-party clean-room rebuild | 390/461 (84.60%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
