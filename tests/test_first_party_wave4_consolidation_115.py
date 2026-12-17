@@ -65,7 +65,13 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
             self.assertEqual(row['prior_candidate']['source']['body_sha256'], source['source_body_sha256'])
             self.assertTrue(row['raw_equal'])
             self.assertIsNone(row['relocations'])
-        original_deps = [r for r in deps if r['start'] not in owners]
+        # RE-005-node115-serialization-codec-closure/owner_review.py: core Debug bodies compiled
+        # in the bincode-fork unit. The fork's own error types stay first-party.
+        fork_core = {0x1607c70, 0x1607e10, 0x1607fc0, 0x1608170, 0x1608320, 0x1608340, 0x1608670,
+                     0x16090f0, 0x1609310, 0x1609330, 0x1609490, 0x1609640, 0x1609850}
+        self.assertEqual({r['start']: (r['component'], r['dependency']) for r in deps if r['start'] in fork_core},
+                         {start: ('serialization', 'rust-core') for start in fork_core})
+        original_deps = [r for r in deps if r['start'] not in owners and r['start'] not in fork_core]
         self.assertEqual({r['id'] for r in original_deps}, expected | {'node115-fp-w4-1609960'})
         drop, = [r for r in deps if r['id'] == 'node115-fp-w4-1609960']
         self.assertEqual((drop['component'], drop['dependency'], drop['bytes']), ('serialization', 'rust-core', 209))
