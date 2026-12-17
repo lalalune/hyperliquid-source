@@ -1,5 +1,6 @@
 //! First conversion at the 64-row registration boundary.
 use super::*;
+mod branch;
 use alloc::vec;
 
 /// Root followed by six leaves in key order. IDs are opaque allocation keys.
@@ -131,7 +132,7 @@ impl Layout {
     }
 }
 
-/// Register from two valid 64-row deques, including early rejections.
+/// Register from two valid 64-row deques or retry after a code collision, including early rejections.
 /// Only consumed IDs must be fresh. Missing split storage leaves both
 /// indexes unchanged. For a collision only address nodes are consumed.
 pub fn register_with_trees(
@@ -148,16 +149,12 @@ pub fn register_with_trees(
         return register_at_capacity(state, user, requested, reward, memory, storage.address);
     }
     let (a, b) = state[0xf8..].split_at_mut(32);
-    if word(a, 0)? == 1 << 63 || word(b, 0)? == 1 << 63 || word(a, 24)? != 64 || word(b, 24)? != 64
-    {
+    if word(b, 0)? == 1 << 63 || word(a, 24)? != 64 || word(b, 24)? != 64 {
         return Ok(Outcome::NeedsGrowthOrTree);
     }
     if word(a, 8)? == word(b, 8)? {
         return Err(InvalidLayout);
     }
-    let Entry::Vacant(x) = referrer(a, &view, &user)? else {
-        return Err(InvalidLayout);
-    };
     let Entry::Vacant(y) = code(b, &view, requested)? else {
         return Err(InvalidLayout);
     };
@@ -168,21 +165,46 @@ pub fn register_with_trees(
         copies,
     } = storage;
     let pair = rows(user, requested, 0, copies)?;
-    let mut ids = address.to_vec();
-    ids.extend(code);
-    for (rank, extra) in [x, y].into_iter().zip(split) {
-        if rank < 48 {
-            let Some(id) = extra else {
+    let mut ids = code.to_vec();
+    let mut rank = 0;
+    let pending = if word(a, 0)? == 1 << 63 {
+        let Some(write) = ADDRESS.stage(a, &view, &pair.referrer, split[0], |v| {
+            Ok(v[..20].cmp(&user))
+        })?
+        else {
+            return Ok(Outcome::NeedsGrowthOrTree);
+        };
+        ids.extend(write.extra);
+        Some(write)
+    } else {
+        let Entry::Vacant(x) = referrer(a, &view, &user)? else {
+            return Err(InvalidLayout);
+        };
+        rank = x;
+        ids.extend(address);
+        if x < 48 {
+            let Some(id) = split[0] else {
                 return Ok(Outcome::NeedsGrowthOrTree);
             };
-            ids.push(id);
+            ids.push(id)
         }
+        None
+    };
+    if y < 48 {
+        let Some(id) = split[1] else {
+            return Ok(Outcome::NeedsGrowthOrTree);
+        };
+        ids.push(id)
     }
     if !requested.is_empty() {
         ids.extend([copies.key, copies.value]);
     }
     validate(&ids, &view)?;
-    ADDRESS.build(a, memory, address, Some((x, &pair.referrer, split[0])))?;
+    if let Some(write) = pending {
+        write.apply(a, memory)
+    } else {
+        ADDRESS.build(a, memory, address, Some((rank, &pair.referrer, split[0])))?;
+    }
     CODE.build(b, memory, code, Some((y, &pair.code, split[1])))?;
     if !requested.is_empty() {
         for id in [copies.key, copies.value] {
@@ -211,6 +233,12 @@ pub fn register_at_capacity(
         None => return Ok(Outcome::NeedsGrowthOrTree),
     }
     let (a, b) = state[0xf8..].split_at_mut(32);
+    if word(a, 0)? == 1 << 63
+        && word(a, 24)? >= 32
+        && (word(b, 0)? != 1 << 63 || word(b, 24)? >= 32)
+    {
+        return Ok(Outcome::Reply(reply));
+    }
     if word(a, 0)? == 1 << 63 || word(b, 0)? == 1 << 63 || word(a, 24)? != 64 || word(b, 24)? != 64
     {
         return Ok(Outcome::NeedsGrowthOrTree);
