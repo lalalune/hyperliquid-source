@@ -101,3 +101,44 @@ mod tests {
 }
 
 pub mod envelope;
+
+pub mod bytes_adapter {
+    //! #115 byte-value adapter at ELF VA 0x531cd60. This recovers helper ordering
+    //! and error propagation, not helper encodings, allocation policy or native ABI.
+
+    /// The formatter's owned result is dropped on success, error and unwinding.
+    /// A concrete formatter and MessagePack header/string writers remain required.
+    pub trait BytesWriter {
+        type Formatted: AsRef<str>;
+        fn format_bytes(&mut self, bytes: &[u8]) -> Self::Formatted;
+        fn write_string(&mut self, text: &str) -> Result<(), [u64; 2]>;
+        fn write_binary_header(&mut self, length: u32) -> Result<(), [u64; 2]>;
+        fn remaining(&self) -> usize;
+        /// Must provide `additional` spare bytes or fail to return.
+        fn reserve(&mut self, additional: usize);
+        fn append_reserved(&mut self, bytes: &[u8]);
+    }
+
+    /// `human_readable` is the valid boolean at serializer +0x1a. A successful
+    /// native return writes only its tag; this safe API does not model padding.
+    pub fn write_bytes(
+        bytes: &[u8],
+        human_readable: bool,
+        writer: &mut impl BytesWriter,
+    ) -> Result<(), [u64; 3]> {
+        let result = if human_readable {
+            let formatted = writer.format_bytes(bytes);
+            writer.write_string(formatted.as_ref())
+        } else {
+            writer.write_binary_header(bytes.len() as u32).map(|()| {
+                if writer.remaining() < bytes.len() {
+                    writer.reserve(bytes.len());
+                }
+                if !bytes.is_empty() {
+                    writer.append_reserved(bytes);
+                }
+            })
+        };
+        result.map_err(|[code, payload]| [0x8000_0000_0000_0000, code, payload])
+    }
+}

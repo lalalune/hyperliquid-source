@@ -1,0 +1,53 @@
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Remote checkout: /home/user/jobs/6, Linux x86-64; static-only captured input.
+Base: 71c098885a37a2f97d55cabb4dd42f4412df89a6
+
+make doctor verify > work/worker36-doctor-verify.log 2>&1
+PASS, exit 0. Verified signatures, 39 imported files, pinned repositories,
+and 9660 existing packet manifests / 70598 entries.
+
+python3 -B research/work-items/RE-008-i3928-staking-rebuild-native-signer-scan/replay.py
+PASS, exit 0; repeated independently, identical comparison.json/original.txt.
+3 Rust test groups: 47060 ring comparisons, 1720 tree comparisons, composition
+and local boundary checks. All 3 source mutations compile and fail with 101.
+Two builds each of the historical caller/search and iterator comparisons pass.
+Only newly compiled Rust tests executed; no target execution/emulation.
+
+cmp research/work-items/RE-008-i3928-staking-rebuild-native-signer-scan/comparison.json work/worker36-native-signer-scan/comparison.json
+cmp research/work-items/RE-008-i3928-staking-rebuild-native-signer-scan/original.txt work/worker36-native-signer-scan/original.txt
+PASS, both exit 0 after independent final replay.
+
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/worker36-epoch-ring-target" cargo test --offline --locked -j 2 --manifest-path src/node115-validator-epoch-ring/Cargo.toml
+PASS, 9 unit + 2 integration tests; 0 doc tests. No ignored/skipped tests.
+
+rustfmt --edition 2024 --check src/node115-validator-epoch-ring/src/membership.rs research/work-items/RE-008-i3928-staking-rebuild-native-signer-scan/checks.rs
+git diff --check
+PASS, exit 0.
+
+Baseline control: compile lib.rs with membership.rs from 71c098885a37a2f97d55cabb4dd42f4412df89a6
+using rustc --edition=2024 --crate-type=rlib --crate-name=node115_validator_epoch_ring
+-Ccodegen-units=2, then compile the new checks.rs --test against that rlib.
+Expected compile failure E0599: no method named contains_signer for EpochLookup.
+Complete stderr retained under work/worker36-native-signer-before/compile.log.
+
+Final git fetch origin main: PASS, original unbounded fetch completed at
+432bf79d6e7fe10a6a022f9ce7d14f1ed4486f55. A concurrent bounded retry
+(timeout 30 git fetch origin main) timed out, exit 124; no error bypass.
+The successfully fetched main has no diff from base for either epoch-ring
+src/lib.rs or src/membership.rs. No merge/rebase/reset/switch/push performed.
+
+Exploratory inline/inline(always) tree wrappers produced 1088-byte callers at
+2 CGUs and 1120 at 16 CGUs; target 838. These are unmatched and not used as
+proof. Prior caller contracts and wrapper/extent gaps remain explicit.
+
+Full suite and catalogue are coordinator-owned per assignment. No inventory
+or literal-analysis changes; make reproduce is not applicable to this increment.
+
+make verify > work/worker36-final-verify.log 2>&1
+PASS, exit 0 after implementation and replay; existing imports/pins/manifests
+unchanged. New packet manifest separately checked after staging.
+
+Staged packet verifier: PASS, 9661 manifests / 70605 entries.
+Initial staged whitespace check found a trailing space on a ret disassembly
+line. Fixed the replay formatter with rstrip(), reran the complete replay,
+and regenerated original output, comparisons and manifest before commit.

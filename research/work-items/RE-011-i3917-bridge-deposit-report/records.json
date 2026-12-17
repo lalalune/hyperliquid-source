@@ -1,0 +1,365 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "-Csave-temps",
+    "-Cllvm-args=-import-instr-limit=40",
+    "--emit=obj"
+  ],
+  "caller": {
+    "0x44d65ad": {
+      "target": "0x3f0e280",
+      "instruction": "e8ce7ca3ff"
+    },
+    "0x44d65d7": {
+      "target": "0x3f0e670",
+      "instruction": "e89480a3ff"
+    },
+    "0x44d660b": {
+      "target": "0x3f0e670",
+      "instruction": "e86080a3ff"
+    }
+  },
+  "records": [
+    {
+      "start": 66118272,
+      "end": 66118519,
+      "symbol": "has_report",
+      "source_offset": 0,
+      "source_body_sha256": "9fb699296086be7ac715d2ccd1c88d938047fbc14652f869a1f430ae57ea804c",
+      "target_sha256": "e41eb71c5769f7bd2b3630b26d2372993431c1d21d0c15cf62f7d3519f0c9c1d",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h949f05dc40b8b181E",
+          "observed_destination": 56356000
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h2a5cade481e7f9dcE",
+          "observed_destination": 72696224
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc20931200acf8410E",
+          "observed_destination": 72697040
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hbb4205a2cde2b834E",
+          "observed_destination": 56355200
+        }
+      ],
+      "comparison": {
+        "bytes": 247,
+        "raw_equal_bytes": 233,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 231,
+        "equal_non_relocation_bytes": 231,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          109,
+          110,
+          111,
+          129,
+          130,
+          131,
+          223,
+          224,
+          225,
+          226
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "flips_rejected": 247,
+      "omissions_rejected": 4,
+      "redirects_rejected": 4
+    },
+    {
+      "start": 56356000,
+      "end": 56356376,
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h949f05dc40b8b181E",
+      "source_offset": 247,
+      "source_body_sha256": "6274e8fa19293680c560d31292f79d4c96e7b35b72c9e3fb6585184dc9e6891a",
+      "target_sha256": "3759d7cda10c26f48b7b9758843ba57691cb0ba724ce2c3fa82318bad97401d7",
+      "relocations": [
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        }
+      ],
+      "comparison": {
+        "bytes": 376,
+        "raw_equal_bytes": 372,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 372,
+        "equal_non_relocation_bytes": 372,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          223,
+          224,
+          225,
+          226
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "flips_rejected": 376,
+      "omissions_rejected": 1,
+      "redirects_rejected": 1
+    },
+    {
+      "start": 72696224,
+      "end": 72697036,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h2a5cade481e7f9dcE",
+      "source_offset": 623,
+      "source_body_sha256": "b55063747d9e2ea537c021f54ebb8a4cf230946b04a6e8492534207e7046edba",
+      "target_sha256": "a0ee02a4b2569d5cda72ea10202ad4b2920928792eb95a227219d11b2ccc0f65",
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        }
+      ],
+      "comparison": {
+        "bytes": 812,
+        "raw_equal_bytes": 792,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 792,
+        "equal_non_relocation_bytes": 792,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          80,
+          81,
+          82,
+          83,
+          232,
+          233,
+          234,
+          235,
+          390,
+          391,
+          392,
+          393,
+          544,
+          545,
+          546,
+          547,
+          749,
+          750,
+          751,
+          752
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "flips_rejected": 812,
+      "omissions_rejected": 5,
+      "redirects_rejected": 5
+    },
+    {
+      "start": 72697040,
+      "end": 72697351,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc20931200acf8410E",
+      "source_offset": 1435,
+      "source_body_sha256": "14bcdd44d2f13e16e0a87fa678aa1bd38488785bc31720afaefec531ccee1010",
+      "target_sha256": "f75c5e451ef2af38f2833875e46c28e0c1be07f1eb20646a005999574bc02ba4",
+      "relocations": [
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice29_$LT$impl$u20$$u5b$T$u5d$$GT$16binary_search_by17hc8bd2844b29cd26bE",
+          "observed_destination": 72634144
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core5slice29_$LT$impl$u20$$u5b$T$u5d$$GT$16binary_search_by17hc8bd2844b29cd26bE",
+          "observed_destination": 72634144
+        }
+      ],
+      "comparison": {
+        "bytes": 311,
+        "raw_equal_bytes": 299,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 299,
+        "equal_non_relocation_bytes": 299,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          181,
+          182,
+          183,
+          184,
+          228,
+          229,
+          230,
+          231,
+          281,
+          282,
+          283,
+          284
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "flips_rejected": 311,
+      "omissions_rejected": 3,
+      "redirects_rejected": 3
+    },
+    {
+      "start": 56355200,
+      "end": 56355472,
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hbb4205a2cde2b834E",
+      "source_offset": 1746,
+      "source_body_sha256": "bea563d00d5e5877030df787c459a911dc064ab489864f0e1b32e4a36e677468",
+      "target_sha256": "445818c14a8746e135ba12ffb5011cbeef2904c70b2bc8f28004029d0a6f729e",
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        }
+      ],
+      "comparison": {
+        "bytes": 272,
+        "raw_equal_bytes": 268,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 268,
+        "equal_non_relocation_bytes": 268,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          37,
+          38,
+          39,
+          40
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "flips_rejected": 272,
+      "omissions_rejected": 1,
+      "redirects_rejected": 1
+    },
+    {
+      "start": 72634144,
+      "end": 72634584,
+      "symbol": "_ZN4core5slice29_$LT$impl$u20$$u5b$T$u5d$$GT$16binary_search_by17hc8bd2844b29cd26bE",
+      "source_offset": 2018,
+      "source_body_sha256": "c9e6eef1bc68dc4a14a119927381acf56ca6ba6779e0220e27f9489584a00ec8",
+      "target_sha256": "9b7287229f6c43d9dcb3cb17410de18b9fd5971c0c42a86e7790dac749292844",
+      "relocations": [
+        {
+          "offset": 174,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        },
+        {
+          "offset": 386,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "observed_destination": 105773904
+        }
+      ],
+      "comparison": {
+        "bytes": 440,
+        "raw_equal_bytes": 432,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 432,
+        "equal_non_relocation_bytes": 432,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          174,
+          175,
+          176,
+          177,
+          386,
+          387,
+          388,
+          389
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "flips_rejected": 440,
+      "omissions_rejected": 2,
+      "redirects_rejected": 2
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}
