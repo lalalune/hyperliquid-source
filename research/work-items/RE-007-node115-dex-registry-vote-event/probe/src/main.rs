@@ -21,20 +21,67 @@ type Flag = std::cell::Cell<u64>;
 #[cfg(neg_freeze_state)]
 type Flag = u64;
 pub const MAX_AMT: u64 = 922337203685477580;
-#[inline(never)]
-pub fn dexreg_vote(st: &St, ctx: &Ctx, req: &Req) -> Result<(), L1Error> {
-    if !(req.amt < MAX_AMT) { return Err(L1Error::Amt(req.amt)); }
-    let Some(h) = vote_step(&st.bridge, req, ctx, &st.cfg, st.time)? else { return Ok(()); };
-    let a = req.amt as f64 / 1e6;
-    let n = req.f20;
-    let ch = st.chs.first().ok_or(L1Error::NoCh).unwrap();
-    let ev = Ev::V0 { a, n, b: ch.px as f64 / 1e6 };
-    st.sink.emit(vec![req.user], st.time, h, ev);
-    Ok(())
-}
+include!("clearinghouses.rs");
 fn main() {
     let f: fn(&St, &Ctx, &Req) -> Result<(), L1Error> = std::hint::black_box(dexreg_vote);
     let p: (&St, &Ctx, &Req) = std::hint::black_box(no_inputs());
     let _ = std::hint::black_box(f(p.0, p.1, p.2));
 }
 fn no_inputs() -> (&'static St, &'static Ctx, &'static Req) { panic!() }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn empty() -> St {
+        St {
+            _z: Default::default(),
+            _a: [0; 11],
+            time: Time { d: 1, s: 2, f: 3 },
+            _b: [0; 0x7c0 - 0x6c],
+            chs: Vec::new(),
+            _c: [0; 0xb9b - 0x7d8],
+            sink: Sink(0),
+            _d: [0; 4],
+            bridge: Bridge { x: 0 },
+            _e: [0; 0x3f08 - 0xba8],
+            cfg: Cfg { x: 0 },
+        }
+    }
+
+    fn request(amt: u64) -> Req {
+        Req {
+            _p: [0; 4],
+            f20: 1,
+            amt,
+            user: [2; 20],
+        }
+    }
+
+    #[test]
+    fn threshold_precedes_bridge_failure() {
+        let mut st = empty();
+        // Force Err from the ABI stand-in to distinguish the two paths.
+        st.bridge.x = 3;
+        let ctx = Ctx { x: 0 };
+        assert!(matches!(
+            dexreg_vote(&st, &ctx, &request(922337203685477579)),
+            Err(L1Error::Small(1, 2))
+        ));
+        for amount in [922337203685477580, u64::MAX] {
+            assert!(matches!(dexreg_vote(&st, &ctx, &request(amount)),
+                             Err(L1Error::Amt(value)) if value == amount));
+        }
+    }
+
+    #[test]
+    fn none_skips_empty_clearinghouse() {
+        assert!(dexreg_vote(&empty(), &Ctx { x: 0 }, &request(1)).is_ok());
+    }
+
+    #[test]
+    #[should_panic(expected = "NoCh")]
+    fn some_needs_first_clearinghouse() {
+        let _ = dexreg_vote(&empty(), &Ctx { x: 1 }, &request(1));
+    }
+}
