@@ -263,3 +263,98 @@ impl FinishedWithdrawals {
         Ok(())
     }
 }
+
+/// Owner-relative collection bases at 0x44d7e05 and 0x44d7daa.
+/// Each flat descriptor begins another 24 bytes into the collection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WithdrawalSide {
+    At80,
+    AtB8,
+}
+
+/// Initialized projection of the 104-byte slots. The value image is opaque,
+/// including embedded native addresses. No host pointer is constructed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WithdrawalRows {
+    side: WithdrawalSide,
+    slots: Vec<Option<(crate::BridgeRequestKey, [u8; 72])>>,
+    head: usize,
+    len: usize,
+}
+
+impl WithdrawalRows {
+    /// Import logical rows into a reserved ring. Invalid fixture geometry and
+    /// duplicate or unordered keys are rejected locally.
+    pub fn from_sorted(
+        side: WithdrawalSide,
+        capacity: usize,
+        head: usize,
+        rows: Vec<(crate::BridgeRequestKey, [u8; 72])>,
+    ) -> Option<Self> {
+        let len = rows.len();
+        if head >= capacity.max(1) || len > capacity || rows.windows(2).any(|w| w[0].0 >= w[1].0) {
+            return None;
+        }
+        let mut slots = vec![None; capacity];
+        for (i, row) in rows.into_iter().enumerate() {
+            slots[(head + i) % capacity] = Some(row);
+        }
+        Some(Self {
+            side,
+            slots,
+            head,
+            len,
+        })
+    }
+
+    pub fn head(&self) -> usize {
+        self.head
+    }
+
+    fn physical(&self, i: usize) -> usize {
+        (self.head + i) % self.slots.len()
+    }
+
+    pub fn entries(&self) -> impl Iterator<Item = &(crate::BridgeRequestKey, [u8; 72])> {
+        (0..self.len).map(|i| self.slots[self.physical(i)].as_ref().unwrap())
+    }
+
+    /// Flat removal plus the immediate caller's absence test. The caller
+    /// checks the tag only after the hit has changed the ring.
+    pub fn take(&mut self, key: &crate::BridgeRequestKey) -> Option<[u8; 72]> {
+        let mut lo = 0;
+        let mut hi = self.len;
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            let slot = self.physical(mid);
+            match self.slots[slot].as_ref().unwrap().0.cmp(key) {
+                std::cmp::Ordering::Less => lo = mid + 1,
+                std::cmp::Ordering::Greater => hi = mid,
+                std::cmp::Ordering::Equal => {
+                    let (_, value) = self.slots[slot].take().unwrap();
+                    self.len -= 1;
+                    if self.len - mid >= mid {
+                        for i in (0..mid).rev() {
+                            let pair = (self.physical(i), self.physical(i + 1));
+                            self.slots.swap(pair.0, pair.1);
+                        }
+                        self.head = self.physical(1);
+                    } else {
+                        for i in mid..self.len {
+                            let pair = (self.physical(i), self.physical(i + 1));
+                            self.slots.swap(pair.0, pair.1);
+                        }
+                    }
+                    let absent = match self.side {
+                        WithdrawalSide::At80 => value[..4] == 2_u32.to_le_bytes(),
+                        WithdrawalSide::AtB8 => {
+                            value[..8] == 0x8000_0000_0000_0001_u64.to_le_bytes()
+                        }
+                    };
+                    return (!absent).then_some(value);
+                }
+            }
+        }
+        None
+    }
+}
