@@ -1,0 +1,41 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc version 1.95.0 (59807616e 2026-04-14) LLD 22.1.2 59807616e1fa2540724bfbac14d7976d7e4a3860
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+libcore-120cbae4e86ec454.rlib ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2
+FDE 0x13cda6c 0x5cab3b0 0x5cab555
+body 0x5cab3b0 421 outside fields 361 _RNvXsi_NtNtCsjrHSEGnQ3l9_3std2io5stdioNtB5_10StdoutLockNtB7_5Write9write_all
+body 0x1681990 269 outside fields 253 _RNvNtNtCsgEmfK2I1SDS_4core5slice6memchr7memrchr
+body 0x1680e80 44 outside fields 40 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+body 0x5c93b50 328 outside fields 284 _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtB8_5stdio9StdoutRawE9flush_bufBa_
+body 0x5c93ad0 117 outside fields 105 _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtB8_5stdio9StdoutRawE14write_all_coldBa_
+body 0x5ca9820 260 outside fields 232 _RNvXs_NtNtCsjrHSEGnQ3l9_3std2io5stdioNtB4_9StdoutRawNtB6_5Write9write_all
+body 0x1680b70 47 outside fields 35 _RNvNtCsgEmfK2I1SDS_4core4cell22panic_already_borrowed
+import memcpy GLIBC_2.14 0x64df508
+import _Unwind_Resume GCC_3.0 0x64ee178
+body 0x5ca5c20 80 outside fields 68 _RNvXNvNtCsjrHSEGnQ3l9_3std2io17default_write_fmtINtB2_7AdapterNtNtB4_5stdio10StdoutLockENtNtCsgEmfK2I1SDS_4core3fmt5Write9write_strB6_
+xref 0x5ca5c30 0x64e1e08 0x5cab3b0
+body 0x5cad090 214 outside fields 202 _RNvYINtNvNtCsjrHSEGnQ3l9_3std2io17default_write_fmt7AdapterNtNtB7_5stdio10StdoutLockENtNtCsgEmfK2I1SDS_4core3fmt5Write10write_charB9_
+xref 0x5cad126 0x64e1e08 0x5cab3b0
+0x31 9 _RNvNtNtCsgEmfK2I1SDS_4core5slice6memchr7memrchr 0x64e12a0 bb5e8300
+0x7d 9 memcpy 0x64df508 d7408300
+0x8d 4 .text._RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtB8_5stdio9StdoutRawE9flush_bufBa_ 0x5c93b50 0f87feff
+0xac 4 .text._RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtB8_5stdio9StdoutRawE9flush_bufBa_ 0x5c93b50 f086feff
+0xdc 9 memcpy 0x64df508 78408300
+0xf1 9 _RNvXs_NtNtCsjrHSEGnQ3l9_3std2io5stdioNtB4_9StdoutRawNtB6_5Write9write_all 0x64ec8c0 1b148400
+0x11c 9 memcpy 0x64df508 38408300
+location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/stdio.rs 860 20
+0x13f 2 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.891 0x64c4260 6d8d8100
+0x145 9 _RNvNtCsgEmfK2I1SDS_4core4cell22panic_already_borrowed 0x64e12e0 e75d8300
+literal b'mid > len' copies 44 unique context
+0x14c 2 .rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.153 0x94928b 8bddc9fa
+location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/buffered/linewritershim.rs 278 41
+0x153 2 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.806 0x64c4108 018c8100
+0x15e 9 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x64df6b8 a6418300
+0x173 9 _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtB8_5stdio9StdoutRawE14write_all_coldBa_ 0x64ec8b8 91138400
+0x193 9 _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtB8_5stdio9StdoutRawE14write_all_coldBa_ 0x64ec8b8 71138400
+0x1a1 4 _Unwind_Resume 0x63f0a50 fb547400
+CFG 119 instructions 17 internal jumps
+raw diff [49, 50, 51, 125, 126, 127, 141, 142, 143, 144, 172, 173, 174, 175, 220, 221, 222, 241, 242, 243, 284, 285, 286, 319, 320, 321, 325, 326, 327, 332, 333, 334, 335, 339, 340, 341, 350, 351, 352, 371, 372, 373, 403, 404, 405, 417, 418, 419]
+linked 421 d1dc42ce6c26e996263faf39f0bcef70bacdebe12b3ae8328853c9cd6a0d647e differences 0
+rejected redirect flush -1 0x8d
+rejected newline comparison 0xa5

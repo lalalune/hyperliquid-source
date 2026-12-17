@@ -1,0 +1,25 @@
+{
+  "base": "1adeb7f9141e8f00ffc700769619bc631a1c700f",
+  "versions": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "checks": {
+    "make doctor verify": "passed",
+    "make reproduce": "passed",
+    "make verify final": "passed on a3b36188d87ce1d2586de20425b261b58850664f after regenerating stale README manifest",
+    "bincode-fork cargo test": "passed",
+    "upstream fetch": "precommit fetch and final ff-only pull passed; initial pull failed fetch-pack invalid index-pack output; intervening fetch timed out (124)",
+    "crate_test_passes": 101
+  },
+  "input_hashes": {
+    "src/bincode-fork/src/octet_flag_frame.rs": "30f7acf0275f6e4b4edfd5a85f5246c6b5db791e83ee3d7421ddc691f80438e7",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/harness/z_forks/bincode-fork/src/lib.rs": "1b2ed00301baabf9588fd5121ed6e778d736c84e35acf3cbee1d58882a892b9a",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/harness/z_forks/bincode-fork/src/de.rs": "55a5daeb50a7b9802d41f8f0b4a390d78cd911ecb6a992104906382478311a34",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/harness/z_forks/bincode-fork/src/enc/mod.rs": "67cf6fece07ef5b508e60deacac18a1978ac95e30f8e4b1b7b9cea710e222397",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/harness/z_forks/bincode-fork/src/enc/write.rs": "8f7dd3eeaa35cd1eeb9ff012716f49ef6e66f2721edb39d7bf57958431b34843"
+  },
+  "final_base": "a3b36188d87ce1d2586de20425b261b58850664f"
+}

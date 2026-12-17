@@ -1,0 +1,43 @@
+RE-007 #3916 / node #115 static range-wrapper validation
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+No captured binary executed. Builds sequential; no Cargo downloads.
+
+Commands: README Replay block; verifier records exact object build arguments.
+make doctor verify: exit 0 (work/worker24-followup-doctor-verify.log)
+make reproduce: exit 0 (work/worker24-followup-reproduce.log)
+
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9673 evidence-packet manifests and 70672 entries (1 grandfathered rows reference no committed file).
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Full extent mismatch: 437 source / 450 target; 35-byte prefix and 350-byte suffix compared
+27-state static guard partition agrees; 5 call sites bind to 3 relocation-qualified alloc helpers; controls: 16
+
+running 7 tests
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test margin_tiers::tests::native_offsets ... ok
+test range_tests::invalid_bounds_empty_tag_precedes_storage ... ok
+test range_tests::selected_rows_retain_borrowed_identity ... ok
+test range_tests::all_bound_kinds_endpoints_and_wrapped_storage ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+748/748 raw-equal bytes after 20 placements: 17 witnessed, 3 inferred; two identical builds
+26 operand/extent/opcode/VA controls and 4 alternate-pool controls rejected; no gates
+
+git diff --check: exit 0
+
+Expected negative result: full wrapper raw comparison remains unequal extent (437 vs 450).
+Exploratory compile variants did not match the complete target body. Retained comparator reports this failure without a mask or gate change.
+Verifier development caught missing FDEs on irrelevant aliased functions, the five-store permutation, tree internal relocations and an incorrect initial Location-path hypothesis; these were resolved with direct ELF records, not skipped checks.
+Full repository test suite and catalogue updates: delegated by assignment to coordinator, not claimed here.
+
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42

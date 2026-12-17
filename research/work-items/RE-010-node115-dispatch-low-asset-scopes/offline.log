@@ -1,0 +1,31 @@
+$ python3 -B research/work-items/RE-010-node115-dispatch-low-asset-scopes/verify.py --write
+Two fresh offline builds agree on all five linked bodies and destinations.
+RE-010-node115-dispatch-low-asset-scopes a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+asset_scope 0x25e3b00 323 raw 300 outside fields 299 rejected 13
+order 0x25e4260 548 raw 526 outside fields 524 rejected 13
+batch 0x25e4030 548 raw 525 outside fields 524 rejected 13
+cancel 0x2608f40 564 raw 541 outside fields 540 rejected 13
+cloid 0x250f3d0 580 raw 560 outside fields 556 rejected 13
+$ cargo test --offline --locked (empty CARGO_HOME, packet directory)
+running 3 tests
+test tests::collect_distinct_and_propagate_first_failure ... ok
+test tests::layout_and_group_boundary ... ok
+test tests::length_before_asset_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B -m unittest -v tests.test_dispatch_low_asset_scopes_115
+test_reject_relocation_substitutions (tests.test_dispatch_low_asset_scopes_115.AssetScopes.test_reject_relocation_substitutions) ... ok
+test_reject_wrong_cancel_bound (tests.test_dispatch_low_asset_scopes_115.AssetScopes.test_reject_wrong_cancel_bound) ... ok
+test_replay_and_bounds (tests.test_dispatch_low_asset_scopes_115.AssetScopes.test_replay_and_bounds) ... RE-010-node115-dispatch-low-asset-scopes a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+asset_scope 0x25e3b00 323 raw 300 outside fields 299 rejected 13
+order 0x25e4260 548 raw 526 outside fields 524 rejected 13
+batch 0x25e4030 548 raw 525 outside fields 524 rejected 13
+cancel 0x2608f40 564 raw 541 outside fields 540 rejected 13
+cloid 0x250f3d0 580 raw 560 outside fields 556 rejected 13
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.839s
+
+OK

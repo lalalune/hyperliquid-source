@@ -1,0 +1,33 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7 elftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+wave6 archive insert 5bd51a0 FDE 1224 literal 1152 Location 44eb36:150:20
+4345366 -> 64ea6f8 -> pair7; 43453a2 Cancun tag4(0); 43453d0 -> 5bccf90
+rustc +1.95.0 --edition=2024 --crate-type=lib -Ccodegen-units=1 -Copt-level=3 -Coverflow-checks=yes --emit=obj chain.rs -o <work-temp>/chain.o
+pair0 5bcc6c0 archive+0 size=240 raw_diff=26 literal_equal=200 5bcc70c=Frontier 5bcc75c=Dao
+ raw_sha256 3bed890f766c56c1eb7ef211f969edf5ee26c869f365a6d5bfaa72699609a4a6 target_sha256 b3bb7279719a12950470f5d9a8d5677c4f3bf88637f59b82a475f4866ef198bd
+ offset:kind:destination 30:9:64df508 77:4:5bd51a0 95:9:64df508 157:4:5bd51a0 174:9:64df508 203:4:5bce630 211:9:64df4c0 222:4:5bce630 230:4:63f0a50 236:9:64df4c0
+pair1 5bcce70 archive+240 size=274 raw_diff=26 literal_equal=234 5bccede=Homestead 5bccf27=Tangerine
+ raw_sha256 a36edda541cfbbfc7a17d01f0ee210f9b7787957f3a305b4a9272836d331886d target_sha256 d00cea7ba8f61f353142ef1a70bc3535c25c3e26e356c1e3fff153aa085478eb
+ offset:kind:destination 33:9:64df508 73:9:64ec1f8 111:4:5bd51a0 184:4:5bd51a0 201:9:64df508 232:4:5bce630 240:9:64df4c0 256:4:5bce630 264:4:63f0a50 270:9:64df4c0
+pair2 5bcc9f0 archive+514 size=274 raw_diff=26 literal_equal=234 5bcca5e=SpuriousDragon 5bccaa7=Byzantium
+ raw_sha256 ca5f9f4fab14f24e861c60023f83c3bdb27aa208c1880655f35fe16a59b1b463 target_sha256 81b83990e63be119ba7d3c7d200906e4218dec796d88c16fe339b70cc76fe660
+ offset:kind:destination 33:9:64df508 73:9:64ec220 111:4:5bd51a0 184:4:5bd51a0 201:9:64df508 232:4:5bce630 240:9:64df4c0 256:4:5bce630 264:4:63f0a50 270:9:64df4c0
+pair3 5bccb10 archive+788 size=274 raw_diff=26 literal_equal=234 5bccb7e=Constantinople 5bccbc7=Petersburg
+ raw_sha256 91583df1875f521ed5516f0fe5d6e176fc52ba569f5920c793d9a9e6352f6ea8 target_sha256 8a17e9bab9f4ad6312bc0d357cd3be332e0d7d26768f631e677cc2390a23c503
+ offset:kind:destination 33:9:64df508 73:9:64ec218 111:4:5bd51a0 184:4:5bd51a0 201:9:64df508 232:4:5bce630 240:9:64df4c0 256:4:5bce630 264:4:63f0a50 270:9:64df4c0
+pair4 5bccd50 archive+1062 size=274 raw_diff=26 literal_equal=234 5bccdbe=Istanbul 5bcce07=MuirGlacier
+ raw_sha256 63ac549d80099c3ea94bdb6531c99a29faf8ea1a6c472415da27a5f5704a493a target_sha256 ee9f6573ac82266fe75f56f9cba43c2f449787753c691d099946da4cc41a59e4
+ offset:kind:destination 33:9:64df508 73:9:64ec228 111:4:5bd51a0 184:4:5bd51a0 201:9:64df508 232:4:5bce630 240:9:64df4c0 256:4:5bce630 264:4:63f0a50 270:9:64df4c0
+pair5 5bcc7b0 archive+1336 size=274 raw_diff=26 literal_equal=234 5bcc81e=Berlin 5bcc867=London
+ raw_sha256 613fc8d9d7ee58678408ddb9231e7bba797924397f0ce4c067fefe4eaf30c064 target_sha256 7e9c5b9b6353a869b34fc808cde9334497f602d8975d8e17add58993012902fd
+ offset:kind:destination 33:9:64df508 73:9:64ec208 111:4:5bd51a0 184:4:5bd51a0 201:9:64df508 232:4:5bce630 240:9:64df4c0 256:4:5bce630 264:4:63f0a50 270:9:64df4c0
+pair6 5bccc30 archive+1610 size=274 raw_diff=26 literal_equal=234 5bccc9e=ArrowGlacier 5bccce7=GrayGlacier
+ raw_sha256 de111cd58defa30955bb737054f37644e99d517e4c62454d59886961e7bccf98 target_sha256 ae9964b0e30f541fdcb41dbb92b6a6f789719569ece52388988edb459b79aabd
+ offset:kind:destination 33:9:64df508 73:9:64ec200 111:4:5bd51a0 184:4:5bd51a0 201:9:64df508 232:4:5bce630 240:9:64df4c0 256:4:5bce630 264:4:63f0a50 270:9:64df4c0
+pair7 5bcc8d0 archive+1884 size=287 raw_diff=26 literal_equal=247 5bcc94b=Paris 5bcc994=Shanghai
+ raw_sha256 74e211d6d2710a84a3a875e3a4fd3f1ab862c6457bb17dffcd9fe2c7f5af6a8e target_sha256 2807ebfd78511c69ae9655c6998b0d1912c701ccb67593ed1e7519cec8fc60ba
+ offset:kind:destination 33:9:64df508 73:9:64ec210 124:4:5bd51a0 197:4:5bd51a0 214:9:64df508 245:4:5bce630 253:9:64df4c0 269:4:5bce630 277:4:63f0a50 283:9:64df4c0
+control 5bcc947 xor 1 rejected: literal
+control 5bcc919 xor 1 rejected: destination
+8 FDEs 2171 bytes 1851 literal equal 80 checked fields sha256 69f145baa9dd8692f47c6d2155788adce693aca44ccb81a29d07d4e8eef9ed67

@@ -155,9 +155,13 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
             &format!(r#"{{"type":"webData2","user":"{}"}}"#, format_hex_20(&maker_bid)),
         )
         .expect("webData2");
-        assert_eq!(wd2.status_code, 200);
-        assert!(wd2.body.contains(r#""HYPE":"102""#), "unexpected webData2 mids: {}", wd2.body);
-        assert!(wd2.body.contains(r#""oid":1001"#), "unexpected webData2 orders: {}", wd2.body);
+        assert_eq!(wd2.status_code, 500);
+        assert!(!wd2.body.contains("mids") && !wd2.body.contains("oid"));
+        {
+            let engine = shared.read().unwrap();
+            assert!(engine.all_book_mids().contains(&(1, Px(102))));
+            assert!(engine.open_orders_for_user(&maker_bid).iter().any(|(_, r)| r.oid == 1001));
+        }
 
         // The market of these orders has no stored name or decimals.
         for name in ["openOrders", "frontendOpenOrders"] {
@@ -180,11 +184,12 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
             serve_info: true,
             serve_evm_rpc: false,
         };
+        assert!(eng.open_orders_for_user(&maker_bid).iter().any(|(_, r)| r.oid == 1001));
         let server = LocalHttpServer::start(Arc::new(RwLock::new(eng)), config).expect("restart");
         let query = format!(r#"{{"type":"webData2","user":"{}"}}"#, format_hex_20(&maker_bid));
         let open = http_post(server.local_addr(), "/info", &query).expect("webData2");
-        assert_eq!(open.status_code, 200);
-        assert!(open.body.contains(r#""oid":1001"#), "order lost on restart: {}", open.body);
+        assert_eq!(open.status_code, 500);
+        assert!(!open.body.contains("oid"));
         server.stop();
     }
 

@@ -1,0 +1,27 @@
+RE-004 #3913 / Linux x86-64 node #115
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 8d9eabef1cbb8ede6e13a6819cba0beabf3cc68e
+Fetched origin/main once: a3b36188d87ce1d2586de20425b261b58850664f
+make doctor verify > work/worker28-doctor-verify.log 2>&1: exit 0
+make reproduce > work/worker28-traversal-reproduce.log 2>&1: exit 0
+python3 research/work-items/RE-004-i3913-fees-rebuild-traversal-abi/check.py: exit 0
+Two sequential rustc 1.95.0 object builds agree; 114 non-relocation bytes + 12 bound relocation bytes = 126/126.
+126 byte corruption, 3 destination and 2 extent controls rejected.
+Outer bridge candidate: 180 bytes vs target 188; retained extent mismatch.
+git diff --check: exit 0
+No target/candidate executable execution. No full-suite or catalogue claim; coordinator handles those.
+Initial controller heredoc failed: zsh could not create temp file (no space left on device). Retried the authorized ./run with its single-quoted form; all writes ran remotely.
+Exploratory reads of absent src/node115-fee-point-classifier/src/lib.rs and fees.json failed; corrected to crate-root lib.rs and actual sharded JSON catalogue.
+
+make verify tail:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9665 evidence-packet manifests and 70630 entries (1 grandfathered rows reference no committed file).
+
+make reproduce tail:
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

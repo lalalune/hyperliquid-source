@@ -160,6 +160,13 @@ def test_null_head_and_link_fault_instead_of_reading_null_records():
     assert chain_length(0x1000, {0x1000: 0x1000, 0: 0x9999}) == 0
     assert chain_length("h", {"h": "h", None: "ghost"}) == 0
 
+    # Unreachable records stay unread even when two of their
+    # spellings mask to one address, or a key is malformed: the
+    # self-loop walk reads only the head record and returns 0.
+    assert chain_length(0x1000, {0x1000: 0x1000, 0x2000: 0x2000,
+                                 (1 << 64) + 0x2000: 0x2000}) == 0
+    assert chain_length(0x1000, {0x1000: 0x1000, 2.5: 0x1000}) == 0
+
 
 def main():
     tests = [v for k, v in sorted(globals().items())

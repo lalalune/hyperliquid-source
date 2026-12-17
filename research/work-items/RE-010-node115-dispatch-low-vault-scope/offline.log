@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-010-node115-dispatch-low-vault-scope/verify.py --write
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-low-vault-scope a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 115 / 129 non-relocation equal 113 / 113
+Rejected mutations: 9
+$ cargo test --offline --locked (empty CARGO_HOME, packet directory)
+running 1 test
+test vault_scope_is_present_and_contains_only_group_zero ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B -m unittest -v tests.test_dispatch_low_vault_scope_115
+test_redirected_calls_and_tag (tests.test_dispatch_low_vault_scope_115.VaultScope.test_redirected_calls_and_tag) ... ok
+test_replay (tests.test_dispatch_low_vault_scope_115.VaultScope.test_replay) ... RE-010-node115-dispatch-low-vault-scope a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 115 / 129 non-relocation equal 113 / 113
+Rejected mutations: 9
+ok
+test_wrong_kind_or_symbol (tests.test_dispatch_low_vault_scope_115.VaultScope.test_wrong_kind_or_symbol) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.711s
+
+OK

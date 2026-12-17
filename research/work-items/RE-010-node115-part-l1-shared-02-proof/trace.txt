@@ -1,0 +1,62 @@
+RE-010 #3914 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x1297afc [0x421dc00,0x421e171)
+FDE 0x1108214 [0x23e88a0,0x23ea307)
+23e8f70 488d041a         lea rax, [rdx + rbx]
+23e8f74 48ffc0           inc rax
+23e8f77 48c1fb3f         sar rbx, 0x3f
+23e8f7b 4821c3           and rbx, rax
+23e8f7e 0f8427010000     je 0x23e90ab
+23e8f84 4883fb01         cmp rbx, 1
+23e8f88 0f854e010000     jne 0x23e90dc
+23e90dc b001             mov al, 1
+23e90de 4531ff           xor r15d, r15d
+23e90e1 e9c7030000       jmp 0x23e94ad
+23e8f8e 41837d0001       cmp dword ptr [r13], 1
+23e8f93 0f85a2040000     jne 0x23e943b
+23e8f99 498b4d08         mov rcx, qword ptr [r13 + 8]
+23e8f9d 498b5528         mov rdx, qword ptr [r13 + 0x28]
+23e8fa1 410fb6b59a0b0000 movzx esi, byte ptr [r13 + 0xb9a]
+23e8fa9 488dbc24c0020000 lea rdi, [rsp + 0x2c0]
+23e8fb1 4531c0           xor r8d, r8d
+23e8fb4 e8474ce301       call 0x421dc00
+23e8fb9 e990040000       jmp 0x23e944e
+23e943b 0f57c0           xorps xmm0, xmm0
+23e943e 0f298424d0020000 movaps xmmword ptr [rsp + 0x2d0], xmm0
+23e9446 0f298424c0020000 movaps xmmword ptr [rsp + 0x2c0], xmm0
+23e944e 0f288424c0020000 movaps xmm0, xmmword ptr [rsp + 0x2c0]
+23e9456 0f288c24d0020000 movaps xmm1, xmmword ptr [rsp + 0x2d0]
+23e945e 0f298c2400010000 movaps xmmword ptr [rsp + 0x100], xmm1
+23e9466 0f298424f0000000 movaps xmmword ptr [rsp + 0xf0], xmm0
+23e946e b001             mov al, 1
+23e9470 41b701           mov r15b, 1
+23e9473 eb38             jmp 0x23e94ad
+23e90ab 41837d0001       cmp dword ptr [r13], 1
+23e90b0 0f85bf030000     jne 0x23e9475
+23e90b6 4d8b4658         mov r8, qword ptr [r14 + 0x58]
+23e90ba 498b4d08         mov rcx, qword ptr [r13 + 8]
+23e90be 498b5528         mov rdx, qword ptr [r13 + 0x28]
+23e90c2 410fb6b59a0b0000 movzx esi, byte ptr [r13 + 0xb9a]
+23e90ca 488dbc24c0020000 lea rdi, [rsp + 0x2c0]
+23e90d2 e8294be301       call 0x421dc00
+23e90d7 e9ac030000       jmp 0x23e9488
+23e9475 0f57c0           xorps xmm0, xmm0
+23e9478 0f298424d0020000 movaps xmmword ptr [rsp + 0x2d0], xmm0
+23e9480 0f298424c0020000 movaps xmmword ptr [rsp + 0x2c0], xmm0
+23e9488 0f288424c0020000 movaps xmm0, xmmword ptr [rsp + 0x2c0]
+23e9490 0f288c24d0020000 movaps xmm1, xmmword ptr [rsp + 0x2d0]
+23e9498 0f298c2400010000 movaps xmmword ptr [rsp + 0x100], xmm1
+23e94a0 0f298424f0000000 movaps xmmword ptr [rsp + 0xf0], xmm0
+23e94a8 41b701           mov r15b, 1
+23e94ab 31c0             xor eax, eax
+calls 0x23e8fb4 0x23e90d2 mode=0xb9a r14+0x58 join=0x23e94ad
+FDE 0x1108268 [0x23ea310,0x23ebe9f)
+calls 0x23eaa34 0x23eaba0 mode=0xb9a rax+0x58 join=0x23eaf68
+FDE 0x138a644 [0x58fabd0,0x58fc76e)
+calls 0x58fb3ed 0x58fb7d3 mode=0x170a rax+0x58 join=0x58fb8dc
+FDE 0x138a698 [0x58fc770,0x58fe4cb)
+calls 0x58fd033 0x58fd3ef mode=0xb9a r13+0x58 join=0x58fd501
+FDE 0x138a6ec [0x58fe4d0,0x590006e)
+calls 0x58feced 0x58ff0d3 mode=0xb9a rax+0x58 join=0x58ff1dc
+FDE 0x138a740 [0x5900070,0x5901dcb)
+calls 0x5900933 0x5900cef mode=0x170a r13+0x58 join=0x5900e01
+rejected changed field displacement ('0x23e90b6', 'mov r8, qword ptr [r14 + 0x50]', 'mov r8, qword ptr [r14 + 0x58]')

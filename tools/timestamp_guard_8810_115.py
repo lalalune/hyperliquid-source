@@ -143,7 +143,7 @@ def timestamp_guard(factory, obj, describe, name, events):
             raise ValueError("resolve returned null object")
     target = describe(obj)
     events.append("describe called (vtable slot 0x28)")
-    if target is None:
+    if _is_null_pointer(target, "describe result"):
         raise ValueError("describe returned null")
     if _is_null_pointer(target["field_0x28"], "field_0x28"):
         events.append("gate: +0x28 null, OK status")

@@ -1,0 +1,59 @@
+RE-012 #3921 / node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+All commands ran via ./run in /home/user/jobs/7. Static analysis only.
+
+$ make doctor verify > work/worker42/doctor-verify.log 2>&1
+exit 0
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+$ make reproduce > work/worker42/reproduce.log 2>&1
+exit 0
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ CARGO_BUILD_JOBS=2 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR="$PWD/work/worker42/build3" cargo +1.95.0 build -j 2 --offline --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml
+exit 0
+   Compiling hl_node115_serialize_wave3_census v0.0.0 (/home/user/jobs/7/research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness)
+    Finished `release` profile [optimized] target(s) in 1m 44s
+
+$ CARGO_BUILD_JOBS=2 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR="$PWD/work/worker42/build3" cargo +1.95.0 build -j 2 --offline --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness/Cargo.toml
+exit 0
+   Compiling hl_node115_serialize_wave4_census v0.0.0 (/home/user/jobs/7/research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness)
+    Finished `release` profile [optimized] target(s) in 6.16s
+
+$ CARGO_BUILD_JOBS=2 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR="$PWD/work/worker42/repeat" cargo +1.95.0 build -j 2 --offline --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml
+exit 0
+   Compiling hl_node115_serialize_wave3_census v0.0.0 (/home/user/jobs/7/research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness)
+    Finished `release` profile [optimized] target(s) in 1m 09s
+
+$ CARGO_BUILD_JOBS=2 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR="$PWD/work/worker42/repeat" cargo +1.95.0 build -j 2 --offline --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness/Cargo.toml
+exit 0
+   Compiling hl_node115_serialize_wave4_census v0.0.0 (/home/user/jobs/7/research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness)
+    Finished `release` profile [optimized] target(s) in 6.14s
+
+$ ACCOUNT_LINKS_BUILD_DIR="$PWD/work/worker42/build3" bash research/work-items/RE-012-i3921-info-api-rebuild-account-links/reproduce.sh
+exit 0
+    Finished `release` profile [optimized] target(s) in 0.06s
+    Finished `release` profile [optimized] target(s) in 0.03s
+{"bytes": 1357, "new_relocations": 26, "full_bodies": 3, "raw_equal": true, "helper_raw_equal": 7, "helpers": 9}
+Independent builds: comparison.json, linked.bin and observations.txt byte-identical.
+Controls: 51 relocation +8 changes, 1357 single-byte changes and 6 shifted bounds rejected.
+GNU readelf 2.42; Capstone 5.0.7; pyelftools 0.33; rustc 1.95.0 (59807616e 2026-04-14).
+
+$ git pull --ff-only origin main
+exit 1: fatal: fetch-pack: invalid index-pack output
+$ timeout 60 git fetch origin main
+exit 124; empty output
+$ timeout 30 git fetch origin main
+exit 124; empty output
+HEAD and origin/main remained 1adeb7f9141e8f00ffc700769619bc631a1c700f.
+
+$ git diff --check
+exit 0
+
+Initial staged diff check rejected three trailing spaces after ret instructions.
+The observation renderer now strips trailing spaces; replay and staged diff check rerun.

@@ -465,7 +465,6 @@ fn handle_info_request(
 
     let eng = engine.read().expect("engine read lock");
     let wire_name = kind.as_wire_name();
-    let (acc_cs, _, stg_cs) = eng.lt_hashes().checksums();
     let payload = match request {
         // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
         InfoRequest::ExchangeStatus => {
@@ -526,63 +525,18 @@ fn handle_info_request(
         InfoRequest::ExtraAgents { user: User(user) } => {
             serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
         }
-        InfoRequest::WebData2 { user: Some(User(user)) } => {
-            let mut mids = serde_json::Map::new();
-            let tokens = eng.spot_tokens();
-            for (asset, mid) in eng.all_book_mids() {
-                let coin = tokens
-                    .get(asset as usize)
-                    .map(|t| t.name.clone())
-                    .unwrap_or_else(|| asset.to_string());
-                mids.insert(coin, serde_json::Value::String(mid.0.to_string()));
-            }
-            let open_orders: Vec<serde_json::Value> = eng.open_orders_for_user(user)
-                .into_iter()
-                .map(|(asset, rec)| {
-                    serde_json::json!({
-                        "asset": asset,
-                        "oid": rec.oid,
-                        "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
-                        "limitPx": rec.limit_px.0.to_string(),
-                        "sz": rec.sz.0.to_string(),
-                    })
-                })
-                .collect();
-            serde_json::json!({
-                "type": "webData2",
-                "chain": eng.chain_display(),
-                "height": eng.latest_height(),
-                "mids": serde_json::Value::Object(mids),
-                "openOrders": open_orders,
-            })
-            .to_string()
-        }
-        InfoRequest::DelegatorSummary { user: User(user) }
-        | InfoRequest::Delegations { user: User(user) } => {
-            format!(
-                "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"delegated\":{},\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
-                eng.latest_height(),
-                format_hex_20(user),
-                eng.delegations().user_total_delegated(user),
-                eng.staking_user_balance(user),
-                eng.staking_pending_for_user(user),
-                eng.pending_staking_withdrawals_count(),
-            )
+        InfoRequest::DelegatorSummary { user: User(user) } => {
+            let mut out = Vec::new();
+            eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");
+            String::from_utf8(out).expect("the writer emits UTF-8")
         }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        InfoRequest::FileSnapshot { .. } => format!(
-            "{{\"type\":\"fileSnapshot\",\"height\":{},\"abciStateRoot\":\"{}\",\"accountsHashChecksum\":\"{}\",\"storageHashChecksum\":\"{}\",\"restoredFrom\":{}}}",
-            eng.latest_height(),
-            eng.abci_state_root_hex(),
-            format_hex_32(&acc_cs),
-            format_hex_32(&stg_cs),
-            eng.restored_from_checkpoint()
-                .map_or_else(|| "null".to_string(), |h| h.to_string()),
-        ),
-        // A well-formed reply here would present missing state as a real value.
+        // A local book summary, staking totals and checkpoint checksums cannot
+        // supply webData2, delegations or fileSnapshot. Keep these requests on
+        // the unsupported path until their actual responses are available.
         // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {
             return (

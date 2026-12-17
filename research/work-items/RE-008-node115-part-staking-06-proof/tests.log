@@ -1,0 +1,65 @@
+    Checking node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+   Compiling node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running unittests lib.rs (target/debug/deps/node115_validator_unregister-a0dc192bb1f163d8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact.rs (target/debug/deps/compact-0f98b84b7340a282)
+
+running 2 tests
+test invalid_snapshot_dimensions ... ok
+test physical_history_matches_logical_transition ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/contract.rs (target/debug/deps/contract-0c0bd9c7605081b5)
+
+running 4 tests
+test empty_history_zero_and_full_twenty_byte_keys ... ok
+test ordered_history_and_same_related_key_replace_followup ... ok
+test blocked_precedes_missing_and_does_not_write ... ok
+test independent_list_state_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Doc-tests node115_validator_unregister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+    Finished `release` profile [optimized] target(s) in 2.93s
+     Running unittests lib.rs (target/release/deps/node115_validator_unregister-aaf68bd92f4419bc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact.rs (target/release/deps/compact-591332d0ac338c1a)
+
+running 2 tests
+test invalid_snapshot_dimensions ... ok
+test physical_history_matches_logical_transition ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (target/release/deps/contract-d68f73048a36013b)
+
+running 4 tests
+test empty_history_zero_and_full_twenty_byte_keys ... ok
+test blocked_precedes_missing_and_does_not_write ... ok
+test ordered_history_and_same_related_key_replace_followup ... ok
+test independent_list_state_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_validator_unregister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

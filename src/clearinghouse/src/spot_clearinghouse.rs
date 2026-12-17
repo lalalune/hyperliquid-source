@@ -359,17 +359,18 @@ pub fn reconcile_pro_rata_distribution(
             .checked_add(deficit)
             .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
     } else {
-        if !(0.0..=PRO_RATA_RATIO_MAX).contains(&max_clawback_frac) {
-            return Err(SpotClearinghouseError::RatioOutOfBounds);
-        }
         let mut excess_remaining = running_total - target_wei_to_distribute;
-        for (_, alloc) in &mut recipients {
-            let max_take = saturating_floor_u64((*alloc as f64) * max_clawback_frac);
-            let take = excess_remaining.min(max_take);
-            *alloc = alloc.saturating_sub(take);
-            excess_remaining -= take;
-            if excess_remaining == 0 {
-                break;
+        // #115 0x3bfd54d and 0x3bfd55f skip trimming on unordered or
+        // out-of-range fractions, leaving the full excess for the error below.
+        if (0.0..=PRO_RATA_RATIO_MAX).contains(&max_clawback_frac) {
+            for (_, alloc) in &mut recipients {
+                let max_take = saturating_floor_u64((*alloc as f64) * max_clawback_frac);
+                let take = excess_remaining.min(max_take);
+                *alloc = alloc.saturating_sub(take);
+                excess_remaining -= take;
+                if excess_remaining == 0 {
+                    break;
+                }
             }
         }
         if excess_remaining != 0 {

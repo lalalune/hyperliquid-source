@@ -73,6 +73,11 @@ use std::sync::Arc;
 use node115_base::l1_map::L1Map;
 use parking_lot::Mutex;
 
+#[cfg(feature = "tokio-permits")]
+mod rpc;
+#[cfg(feature = "tokio-permits")]
+pub use rpc::ConsensusRpcAdmission;
+
 /// Cap per (peer address, listener port): `cmp rcx, 2; setae` at 0x29f7444.
 pub const MAX_CONNECTIONS_PER_PEER: u64 = 2;
 

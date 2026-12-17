@@ -1,0 +1,47 @@
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+0x22b3160 0x22b3298 93 instructions 9d5a5e84ae58cbf70584e42af0321270acd95aca7af1edf7e69a8cfb8707ce19
+0x2913750 0x2914169 500 instructions 827bd25e4149df28194078ff2dcae48637aaac538ec080d16a6acf36d70d7669
+2913ee4 e877f299ff           call 0x22b3160
+22b3175 4c89eb               mov rbx, r13
+22b3178 4c29e3               sub rbx, r12
+22b317b 480f42d8             cmovb rbx, rax
+22b317f 4c8d3cdd00000000     lea r15, [rbx*8]
+22b3187 4889d9               mov rcx, rbx
+22b318a 48c1e93d             shr rcx, 0x3d
+22b318e 0f95c1               setne cl
+22b3191 48baf8ffffffffffff7f movabs rdx, 0x7ffffffffffffff8
+22b319b 4939d7               cmp r15, rdx
+22b319e 0f97c2               seta dl
+22b31a1 08ca                 or dl, cl
+22b31a3 740c                 je 0x22b31b1
+22b31a5 4889c7               mov rdi, rax
+22b31a8 4c89fe               mov rsi, r15
+22b31ab ff15e7c22204         call qword ptr [rip + 0x422c2e7]
+22b31f0 b810270000           mov eax, 0x2710
+22b31f5 48f76650             mul qword ptr [rsi + 0x50]
+22b31f9 704c                 jo 0x22b3247
+22b31fb 498d1404             lea rdx, [r12 + rax]
+22b31ff 4801ca               add rdx, rcx
+22b3202 4839c2               cmp rdx, rax
+22b3205 724f                 jb 0x22b3256
+22b3207 498914ce             mov qword ptr [r14 + rcx*8], rdx
+22b320b 48ffc1               inc rcx
+22b320e 4c89c0               mov rax, r8
+22b3211 4801c8               add rax, rcx
+22b3214 75da                 jne 0x22b31f0
+(1, 0, 0) ret [] []
+(1, 8, 3) ret [] []
+(1, 0, 4) ret [('ALLOC', 32)] [10000, 10001, 10002, 10003]
+(1, 9999, 10002) ret [('ALLOC', 24)] [19999, 20000, 20001]
+(1, 18446744073709551613, 18446744073709551615) panic:add [('ALLOC', 16), ('ADDP',)] None
+(1, 0, 1152921504606846976) panic:alloc-error [('ALLOCERR', 0, 9223372036854775808)] None
+(1, 7, 2305843009213693959) panic:alloc-error [('ALLOCERR', 0, 0)] None
+(1, 0, 18446744073709551615) panic:alloc-error [('ALLOCERR', 0, 18446744073709551608)] None
+(1, 18446744073709541614, 18446744073709541616) ret [('ALLOC', 16)] [18446744073709551614, 18446744073709551615]
+(1, 18446744073709541614, 18446744073709541617) panic:add [('ALLOC', 24), ('ADDP',)] None
+(1, 18446744073709541614, 18446744073709541618) panic:add [('ALLOC', 32), ('ADDP',)] None
+Rust agrees 57 {'ret': 23, 'panic:alloc-error': 18, 'panic:add': 10, 'panic:mul': 6}
+allocator stub only ('panic:alloc-error', [('ALLOC', 9223372036854775800), ('ALLOCERR', 8, 9223372036854775800)], None)
+shift bit flip at 0x22b318d lost allocator call ('panic:alloc-error', [('ALLOCERR', 0, 9223372036854775800)], None)
+stride bit flip at 0x22b31f1 rejected [10001, 10002, 10003, 10004] != [10000, 10001, 10002, 10003]

@@ -1,0 +1,35 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x44d9060 0x44d9504 1188 df3da260272dfb0cbad1b8132cc5b8b8b2d9acebdb60007508a754f57971ba4f
+0x44d91ec e87fd11c00 call 0x46a6370
+0x44d9201 e86ad11c00 call 0x46a6370
+FDE 0x37c5dd0 0x37c5ff4 548 d432da28c4e0d44464884d527f76f18bcfb4ef2f2d98d7df8dcedd021f41c5ec
+FDE 0x46a6370 0x46a685c 1260 557be5496bbbe26e6f8290228e3c44ec4cbc9752228b4fd9e01c4c6c2f3d6203
+0x46a64f3 488b00 mov rax, qword ptr [rax]
+0x46a64f9 48f7df neg rdi
+0x46a64fc 480f48f8 cmovs rdi, rax
+0x46a65c3 4d85ed test r13, r13
+0x46a65c6 0f841e010000 je 0x46a66ea
+0x46a65cf 49f7e5 mul r13
+0x46a65f8 4839dd cmp rbp, rbx
+0x46a65fb 0f830b010000 jae 0x46a670c
+0x46a6609 4c01f8 add rax, r15
+0x46a6623 0f854efeffff jne 0x46a6477
+0x46a6629 e972feffff jmp 0x46a64a0
+0x46a674b f7f7 div edi
+0x46a677b 4c01f9 add rcx, r15
+0x46a677e 0f82a3000000 jb 0x46a6827
+0x46a6788 4839c2 cmp rdx, rax
+0x46a678b 0f8367ffffff jae 0x46a66f8
+0x46a67a9 f7f1 div ecx
+0x46a6833 ff156fe6e301 call qword ptr [rip + 0x1e3e66f]
+deque (3, 10, 4, 29) {'ret': 4, 'events': []} Rust (4, 0)
+deque (3, 10, 4, 40) {'ret': 5, 'events': []} Rust (5, 0)
+deque (18446744073709551615, 10, 1, 10) {'ret': 0, 'events': [('overflow', 105461192)]} Rust (0, 1)
+deque 216 matches 29 prices 18 reports
+deque zero target {'fault': 'divide', 'events': []} Rust None (excluded)
+btree (3, 10, 4, 29) {'ret': 4, 'events': []} Rust (4, 0)
+btree (3, 10, 4, 40) {'ret': 5, 'events': []} Rust (5, 0)
+btree (18446744073709551615, 10, 1, 10) {'ret': 0, 'events': [('overflow', 105461192)]} Rust (0, 1)
+btree 216 matches 29 prices 18 reports
+btree zero target {'fault': 'divide', 'events': []} Rust None (excluded)
+mutant 0x46a65fc 83->82 {'fault': 'divide', 'events': []} detected

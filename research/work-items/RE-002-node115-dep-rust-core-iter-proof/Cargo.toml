@@ -1,0 +1,10 @@
+[package]
+name="imap"
+version="0.1.0"
+edition="2021"
+[profile.release]
+lto="thin"
+overflow-checks=true
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"

@@ -34,7 +34,7 @@ fn projects_twenty_keys_including_an_internal_separator() {
     );
     assert_eq!(
         nested_history_keys(&nodes, 1, 1, 21),
-        Err(KeyProjectionError::LongSortRequired)
+        Err(KeyProjectionError::CountMismatch)
     );
 }
 #[test]
@@ -60,4 +60,76 @@ fn nested_projection_requires_a_parentless_root() {
         Err(KeyProjectionError::InvalidNode)
     );
     assert_eq!(nested_history_keys(&nodes, 2, 0, 1).unwrap(), [key(1)]);
+}
+
+// Spread keys across equal-depth subtrees, including each internal separator.
+fn tree(image: &mut Vec<Vec<u8>>, parent: u64, edge: u16, keys: &[Key], fanouts: &[usize]) -> u64 {
+    let id = image.len() as u64 + 1;
+    image.push(Vec::new());
+    if let Some((&width, rest)) = fanouts.split_first() {
+        let mut separators = Vec::new();
+        let mut children = Vec::new();
+        let mut tail = keys;
+        for i in 0..width {
+            let n = (tail.len() + 1) / (width - i) - 1;
+            children.push(tree(image, id, i as u16, &tail[..n], rest));
+            tail = &tail[n..];
+            if let Some((first, remaining)) = tail.split_first() {
+                separators.push(*first);
+                tail = remaining;
+            }
+        }
+        image[id as usize - 1] = node(parent, edge, &separators, &children);
+    } else {
+        image[id as usize - 1] = node(parent, edge, keys, &[]);
+    }
+    id
+}
+
+#[test]
+fn long_history_projects_across_sort_boundaries() {
+    for n in [21, 64, 65, 204, 205] {
+        let fanouts: &[usize] = match n {
+            21 => &[3],
+            64 | 65 => &[7],
+            _ => &[3, 7],
+        };
+        let expected: Vec<_> = (0..n).map(key).collect();
+        let mut irregular = expected.clone();
+        irregular.reverse();
+        irregular[0] = key(0);
+        for (keys, want) in [
+            (&expected, &expected[..]),
+            (&irregular, &expected[..expected.len() - 1]),
+        ] {
+            let mut image = Vec::new();
+            let root = tree(&mut image, 0, 0, keys, fanouts);
+            let nodes = image
+                .iter()
+                .enumerate()
+                .map(|(i, bytes)| (i as u64 + 1, bytes.as_slice()))
+                .collect();
+            let actual = nested_history_keys(&nodes, root, fanouts.len(), keys.len()).unwrap();
+            assert_eq!(actual, want);
+            assert!(compare_keys(&actual, want).is_eq());
+        }
+    }
+}
+
+#[test]
+fn invalid_long_descriptors_are_bounded_before_walk() {
+    let bytes = node(0, 0, &[key(1)], &[]);
+    let nodes = BTreeMap::from([
+        (1, bytes.as_slice()),
+        (2, bytes.as_slice()),
+        (3, bytes.as_slice()),
+    ]);
+    assert_eq!(
+        nested_history_keys(&nodes, 1, 2, 21),
+        Err(KeyProjectionError::InvalidNode)
+    );
+    assert_eq!(
+        nested_history_keys(&nodes, 1, 0, usize::MAX),
+        Err(KeyProjectionError::CountMismatch)
+    );
 }

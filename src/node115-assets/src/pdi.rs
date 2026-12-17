@@ -103,19 +103,17 @@ impl Pdi {
         self.perp_checked(local_index)
     }
 
-    /// Materializes `[pdi * 10_000 + start .. pdi * 10_000 + end)` matching `#115` `0x22b3160`.
-    /// Returns `Ok(Vec::new())` when `start >= end`; returns `None` on multiplication or addition overflow.
+    /// Materialize the #115 range at 0x22b3160. Empty or reversed ranges
+    /// skip the PDI multiply. Map size, reservation and arithmetic failures
+    /// to None, discarding any prefix built before a late carry.
     pub fn perp_range(self, start: u64, end: u64) -> Option<Vec<PerpAsset>> {
-        if start >= end {
-            return Some(Vec::new());
-        }
-        let len = usize::try_from(end - start).ok()?;
-        let mut out = Vec::with_capacity(len);
-        for offset in 0..(end - start) {
-            let base = self.0.checked_mul(PDI_STRIDE)?;
-            let idx = start.checked_add(offset)?;
-            let id = base.checked_add(idx)?;
-            out.push(PerpAsset(id));
+        let range =
+            crate::quantity_preparation::pdi_range::PdiRange::new(start, end, self.0).ok()?;
+        let mut out = Vec::new();
+        out.try_reserve_exact(usize::try_from(range.len()).ok()?)
+            .ok()?;
+        for id in range {
+            out.push(PerpAsset(id.ok()?));
         }
         Some(out)
     }
