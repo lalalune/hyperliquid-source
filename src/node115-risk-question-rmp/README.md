@@ -1,0 +1,6 @@
+node115-risk-question-rmp
+
+Independently authored Rust (MIT) for the node #115 risk question-book MessagePack serializers 0x3c03730
+(4-key struct, rebuilt as QuestionSpec) and 0x3c0bfe0 (Question) via serde derive and rmp-serde 1.3.0.
+Evidence and comparison: research/work-items/RE-007-node115-risk-question-rmp. Cell<u64> and the set element
+types are stand-ins (see the packet README).
