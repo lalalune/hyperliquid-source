@@ -2,7 +2,7 @@
 //!
 //! Anchored to node #115 evidence packet `research/work-items/vaults-withdraw-gate-115`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use crate::{sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
 
@@ -101,11 +101,8 @@ where
     let mut sum_overflows = 0usize;
 
     if req.vault_tag == 2 && !req.child_vaults.is_empty() {
-        // A child listed twice (or the leader vault listed as its own
-        // child) is one vault: its equity enters the total once, not
-        // once per listing.
-        let mut seen = BTreeSet::from([req.vault_leader_key]);
-        for &child in req.child_vaults.iter().filter(|child| seen.insert(**child)) {
+        // 0x44ab6ea visits each stored key after the vault address lookup.
+        for &child in &req.child_vaults {
             let part = equity_of(child);
             let (grown, ovf) = sat_add_i64(total, part);
             if ovf {

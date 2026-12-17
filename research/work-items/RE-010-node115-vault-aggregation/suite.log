@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (GCC) 16.2.1 20260810
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+08bcbdd9e423797ce273d4177c6e491c686c13b547317ef7d5d50d435d86895a  src/vaults/Cargo.lock
+7e5cc5779fad5d9be2e43afd7535b4aa3ac9bf7d86a336c9fe57bddf9d908408  src/vaults/src/deposit.rs
+77415e704f213f83ab3e82fb9879001fd182cdafed3d82f6a3d002ffce1e4635  src/vaults/src/withdraw.rs
+e49988d917f7c2b41696158142f66f34ee1129621908fb97dbdafe84d9a83fd9  src/vaults/tests/integration.rs
++ cargo test --locked --offline --quiet --manifest-path src/vaults/Cargo.toml -- --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 15 tests
+...............
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo test --locked --offline --quiet --release --manifest-path src/vaults/Cargo.toml -- --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 15 tests
+...............
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
