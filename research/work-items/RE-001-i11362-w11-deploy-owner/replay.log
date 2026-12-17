@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "main_size": 23803,
+  "main_calls": 241,
+  "main_locations": 4,
+  "incoming_edges": [
+    {
+      "va": "0x52563be",
+      "bytes": "e85d663500",
+      "asm": "call 0x55aca20",
+      "target": "0x55aca20",
+      "caller_fde": "0x52562e0"
+    },
+    {
+      "va": "0x52564be",
+      "bytes": "e85dc23500",
+      "asm": "call 0x55b2720",
+      "target": "0x55b2720",
+      "caller_fde": "0x52563e0"
+    },
+    {
+      "va": "0x551e333",
+      "bytes": "e8a880d3ff",
+      "asm": "call 0x52563e0",
+      "target": "0x52563e0",
+      "caller_fde": "0x551dcf0"
+    },
+    {
+      "va": "0x55b5068",
+      "bytes": "e8b3330000",
+      "asm": "call 0x55b8420",
+      "target": "0x55b8420",
+      "caller_fde": "0x55b2720"
+    },
+    {
+      "va": "0x55fa998",
+      "bytes": "e843bac5ff",
+      "asm": "call 0x52563e0",
+      "target": "0x52563e0",
+      "caller_fde": "0x55f99b0"
+    }
+  ],
+  "twin_byte_different_instructions": 328
+}
