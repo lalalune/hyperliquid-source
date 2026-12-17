@@ -1,0 +1,573 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-l1map-drops-wave7",
+  "issue": "#3923",
+  "component": "abci",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "profile": "release (opt-level=3, lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0)",
+  "forbid_unsafe_code": true,
+  "window_count": 8,
+  "total_bytes": 2044,
+  "raw_equal_bytes": 1844,
+  "raw_equal_pct": 90.22,
+  "total_relocations": 52,
+  "total_masked_bytes": 208,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "3a248154b02ae7bb4f30fe0036f12e207a522d6621719beadf4c0ff65f947644",
+  "records": [
+    {
+      "id": "node115-fp-i3923-abci-w7-2930210",
+      "label": "abci drop_in_place<L1Map<K96, V96>> (copy 1) (0x2930210)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43188752,
+      "end": 43188954,
+      "size": 202,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K96$C$abci_drops_w7..V96$GT$$GT$",
+      "target_body_sha256": "a470bdf82b4507e05abde052428309694400230d37927c7168156392777b71c8",
+      "source_offset": 0,
+      "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 202,
+        "body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 182,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-2930b30",
+      "label": "abci drop_in_place<L1Map<K96, V96>> (copy 2) (0x2930b30)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43191088,
+      "end": 43191290,
+      "size": 202,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K96$C$abci_drops_w7..V96$GT$$GT$",
+      "target_body_sha256": "8bf20b9679d6000781a3267cbc84a58f0e98186d15cb10efdf1672231a9fc83c",
+      "source_offset": 0,
+      "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 202,
+        "body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 182,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-53d9b80",
+      "label": "abci drop_in_place<L1Map<K96, V96>> (copy 3) (0x53d9b80)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87923584,
+      "end": 87923786,
+      "size": 202,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K96$C$abci_drops_w7..V96$GT$$GT$",
+      "target_body_sha256": "15e30e2c6af9b91a3f07ec35926de5a40e73aac86637bd4e69a4328b38165764",
+      "source_offset": 0,
+      "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 202,
+        "body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 183,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-53da3d0",
+      "label": "abci drop_in_place<L1Map<K96, V96>> (copy 4) (0x53da3d0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87925712,
+      "end": 87925914,
+      "size": 202,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K96$C$abci_drops_w7..V96$GT$$GT$",
+      "target_body_sha256": "d313baa775599a201f3db4b620b4288bc20141f9581024cb9ed018f17fa4f986",
+      "source_offset": 0,
+      "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 202,
+        "body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 183,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-2930f20",
+      "label": "abci drop_in_place<L1Map<K80, V80>> (copy 1) (0x2930f20)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43192096,
+      "end": 43192405,
+      "size": 309,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K80$C$abci_drops_w7..V80$GT$$GT$",
+      "target_body_sha256": "f668e9f7ccf4c0c1bc62c7591a2a070ddaea68246ac672ba97a292896ddf0836",
+      "source_offset": 202,
+      "source_body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 202,
+        "length": 309,
+        "body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 150,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-29315e0",
+      "label": "abci drop_in_place<L1Map<K80, V80>> (copy 2) (0x29315e0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43193824,
+      "end": 43194133,
+      "size": 309,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K80$C$abci_drops_w7..V80$GT$$GT$",
+      "target_body_sha256": "d5f3aea928cf9f38e8fa76dac8c16cca4d9bc528ea0bbd9b6d296c27f6a8d8e0",
+      "source_offset": 202,
+      "source_body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 202,
+        "length": 309,
+        "body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 150,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-53da7c0",
+      "label": "abci drop_in_place<L1Map<K80, V80>> (copy 3) (0x53da7c0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87926720,
+      "end": 87927029,
+      "size": 309,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K80$C$abci_drops_w7..V80$GT$$GT$",
+      "target_body_sha256": "51a38228239ef15fcf54b96bbe233698953c3473e59499cf2a12d321ecdb32c6",
+      "source_offset": 202,
+      "source_body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 202,
+        "length": 309,
+        "body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 150,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 280,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-w7-53dae80",
+      "label": "abci drop_in_place<L1Map<K80, V80>> (copy 4) (0x53dae80)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87928448,
+      "end": 87928757,
+      "size": 309,
+      "symbol_needle": "L1Map$LT$abci_drops_w7..K80$C$abci_drops_w7..V80$GT$$GT$",
+      "target_body_sha256": "4973492f199bab997866fde7beb9c26e799fa90463628ca9fc6f424ebe0afddb",
+      "source_offset": 202,
+      "source_body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/bodies.bin",
+        "encoding": "binary",
+        "offset": 202,
+        "length": 309,
+        "body_sha256": "3f3b1d2792d523ffbefffe4dcf7669773973382c0891f3ca5b2ff4deaead0822"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-009-i3923-abci-l1map-drops-wave7/records.json",
+      "relocations": [
+        {
+          "offset": 150,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 280,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

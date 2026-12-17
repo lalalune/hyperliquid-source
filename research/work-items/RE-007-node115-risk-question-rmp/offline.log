@@ -14,7 +14,7 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 exit 0
 
 $ python3 research/work-items/RE-007-node115-risk-question-rmp/verify.py --write
-RE-007-node115-risk-question-rmp: 5/5 complete FDEs relocation-qualified (0 raw-equal), 2852 target bytes, 2634 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 15 negative controls rejected
+RE-007-node115-risk-question-rmp: 6/6 complete FDEs relocation-qualified (0 raw-equal), 3359 target bytes, 3120 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 18 negative controls rejected
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
  --> src/main.rs:3:5
@@ -30,16 +30,16 @@ $ python3 research/work-items/RE-007-node115-risk-question-rmp/verify.py --rebui
 node115-risk-question-rmp-3c03730 0x3c03730..0x3c038f1 status=relocation-qualified built=449 target=449
   reloc +0x0033 kind=4  addend=-4  built=00000000 target=69bf1400 -> 0x3d4f6d0 _ZN3rmp6encode13write_map_len17h2578ea046955427bE
   reloc +0x0062 kind=4  addend=-4  built=00000000 target=daca1400 -> 0x3d50270 _ZN3rmp6encode15write_array_len17h39819d25334bfd05E
-  reloc +0x0082 kind=2  addend=-4  built=00000000 target=167abbfc -> 0x7bb1cc .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.1
+  reloc +0x0082 kind=2  addend=-4  built=00000000 target=167abbfc -> 0x7bb1cc .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.1
   reloc +0x008f kind=4  addend=-4  built=00000000 target=4d295c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x00a7 kind=4  addend=-4  built=00000000 target=35295c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
-  reloc +0x00c7 kind=2  addend=-4  built=00000000 target=6e75bbfc -> 0x7bad69 .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.2
+  reloc +0x00c7 kind=2  addend=-4  built=00000000 target=6e75bbfc -> 0x7bad69 .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.2
   reloc +0x00d4 kind=4  addend=-4  built=00000000 target=08295c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x00ec kind=4  addend=-4  built=00000000 target=f0285c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
-  reloc +0x0104 kind=2  addend=-4  built=00000000 target=216fbbfc -> 0x7ba759 .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.3
+  reloc +0x0104 kind=2  addend=-4  built=00000000 target=216fbbfc -> 0x7ba759 .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.3
   reloc +0x0111 kind=4  addend=-4  built=00000000 target=cb285c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x0126 kind=4  addend=-4  built=00000000 target=86df1400 -> 0x3d517e0 _ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE
-  reloc +0x013e kind=2  addend=-4  built=00000000 target=2863bbfc -> 0x7b9b9a .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.4
+  reloc +0x013e kind=2  addend=-4  built=00000000 target=2863bbfc -> 0x7b9b9a .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4
   reloc +0x014b kind=4  addend=-4  built=00000000 target=91285c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x0163 kind=4  addend=-4  built=00000000 target=c9225700 -> 0x4175b60 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hd4211ab32d99517eE
   bytes=449 raw_equal=403 relocation_field=56 non_relocation_differences=[]
@@ -47,7 +47,7 @@ node115-risk-question-rmp-3c03900 0x3c03900..0x3c03c0d status=relocation-qualifi
   reloc +0x008e kind=4  addend=-4  built=00000000 target=7e2c5c00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x00e2 kind=4  addend=-4  built=00000000 target=2a2c5c00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x0135 kind=4  addend=-4  built=00000000 target=17da1400 -> 0x3d51450 _ZN3rmp6encode4uint10write_uint17h8d32d0ed6cac3b0aE
-  reloc +0x014d kind=2  addend=-4  built=00000000 target=4961bbfc -> 0x7b9b9a .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.4
+  reloc +0x014d kind=2  addend=-4  built=00000000 target=4961bbfc -> 0x7b9b9a .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4
   reloc +0x015a kind=4  addend=-4  built=00000000 target=b22b5c00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x0172 kind=4  addend=-4  built=00000000 target=ba545300 -> 0x4138f30 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h42cdbae1d6edb96aE
   reloc +0x01f1 kind=4  addend=-4  built=00000000 target=1b9e7b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
@@ -61,29 +61,29 @@ node115-risk-question-rmp-3c03900 0x3c03900..0x3c03c0d status=relocation-qualifi
 node115-risk-question-rmp-3c057a0 0x3c057a0..0x3c058b0 status=relocation-qualified built=272 target=272
   reloc +0x0032 kind=4  addend=-4  built=00000000 target=fa9e1400 -> 0x3d4f6d0 _ZN3rmp6encode13write_map_len17h2578ea046955427bE
   reloc +0x0061 kind=4  addend=-4  built=00000000 target=6baa1400 -> 0x3d50270 _ZN3rmp6encode15write_array_len17h39819d25334bfd05E
-  reloc +0x0079 kind=2  addend=-4  built=00000000 target=4343bbfc -> 0x7b9b60 anon.e5c7666613ddeea7ae3e3be0fb61a160.7.llvm.10019867383083786944
+  reloc +0x0079 kind=2  addend=-4  built=00000000 target=4343bbfc -> 0x7b9b60 anon.0e0b97180b11c69568d3e68480844cc1.7.llvm.9733922859778940615
   reloc +0x0086 kind=4  addend=-4  built=00000000 target=e6085c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x009b kind=4  addend=-4  built=00000000 target=a1bf1400 -> 0x3d517e0 _ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE
-  reloc +0x00bb kind=2  addend=-4  built=00000000 target=b242bbfc -> 0x7b9b11 anon.e5c7666613ddeea7ae3e3be0fb61a160.8.llvm.10019867383083786944
+  reloc +0x00bb kind=2  addend=-4  built=00000000 target=b242bbfc -> 0x7b9b11 anon.0e0b97180b11c69568d3e68480844cc1.8.llvm.9733922859778940615
   reloc +0x00c8 kind=4  addend=-4  built=00000000 target=a4085c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x00dc kind=4  addend=-4  built=00000000 target=90085c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   bytes=272 raw_equal=246 relocation_field=32 non_relocation_differences=[]
 node115-risk-question-rmp-3c0bfe0 0x3c0bfe0..0x3c0c1db status=relocation-qualified built=507 target=507
   reloc +0x0033 kind=4  addend=-4  built=00000000 target=b9361400 -> 0x3d4f6d0 _ZN3rmp6encode13write_map_len17h2578ea046955427bE
   reloc +0x0062 kind=4  addend=-4  built=00000000 target=2a421400 -> 0x3d50270 _ZN3rmp6encode15write_array_len17h39819d25334bfd05E
-  reloc +0x0082 kind=2  addend=-4  built=00000000 target=66f1bafc -> 0x7bb1cc .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.1
+  reloc +0x0082 kind=2  addend=-4  built=00000000 target=66f1bafc -> 0x7bb1cc .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.1
   reloc +0x008f kind=4  addend=-4  built=00000000 target=9da05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x00a7 kind=4  addend=-4  built=00000000 target=85a05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
-  reloc +0x00c7 kind=2  addend=-4  built=00000000 target=beecbafc -> 0x7bad69 .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.2
+  reloc +0x00c7 kind=2  addend=-4  built=00000000 target=beecbafc -> 0x7bad69 .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.2
   reloc +0x00d4 kind=4  addend=-4  built=00000000 target=58a05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x00ec kind=4  addend=-4  built=00000000 target=40a05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
-  reloc +0x0104 kind=2  addend=-4  built=00000000 target=71e6bafc -> 0x7ba759 .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.3
+  reloc +0x0104 kind=2  addend=-4  built=00000000 target=71e6bafc -> 0x7ba759 .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.3
   reloc +0x0111 kind=4  addend=-4  built=00000000 target=1ba05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x012a kind=4  addend=-4  built=00000000 target=d2561400 -> 0x3d517e0 _ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE
-  reloc +0x0142 kind=2  addend=-4  built=00000000 target=74dabafc -> 0x7b9b9a .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.4
+  reloc +0x0142 kind=2  addend=-4  built=00000000 target=74dabafc -> 0x7b9b9a .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4
   reloc +0x014f kind=4  addend=-4  built=00000000 target=dd9f5b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x0164 kind=4  addend=-4  built=00000000 target=98065700 -> 0x417c7e0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h3f68f200bc08d55eE
-  reloc +0x017c kind=2  addend=-4  built=00000000 target=f5e0bafc -> 0x7ba255 .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.5
+  reloc +0x017c kind=2  addend=-4  built=00000000 target=f5e0bafc -> 0x7ba255 .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.5
   reloc +0x0189 kind=4  addend=-4  built=00000000 target=a39f5b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
   reloc +0x01a1 kind=4  addend=-4  built=00000000 target=db995600 -> 0x4175b60 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hd4211ab32d99517eE
   bytes=507 raw_equal=451 relocation_field=68 non_relocation_differences=[]
@@ -91,10 +91,10 @@ node115-risk-question-rmp-3c0c360 0x3c0c360..0x3c0c6ab status=relocation-qualifi
   reloc +0x0092 kind=4  addend=-4  built=00000000 target=1aa25b00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x00e6 kind=4  addend=-4  built=00000000 target=c6a15b00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x0139 kind=4  addend=-4  built=00000000 target=b34f1400 -> 0x3d51450 _ZN3rmp6encode4uint10write_uint17h8d32d0ed6cac3b0aE
-  reloc +0x0155 kind=2  addend=-4  built=00000000 target=e1d6bafc -> 0x7b9b9a .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.4
+  reloc +0x0155 kind=2  addend=-4  built=00000000 target=e1d6bafc -> 0x7b9b9a .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4
   reloc +0x0162 kind=4  addend=-4  built=00000000 target=4aa15b00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x017b kind=4  addend=-4  built=00000000 target=c1575400 -> 0x4151ca0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h9af6a0a2132c05e5E
-  reloc +0x0193 kind=2  addend=-4  built=00000000 target=5eddbafc -> 0x7ba255 .rodata..Lanon.e5c7666613ddeea7ae3e3be0fb61a160.5
+  reloc +0x0193 kind=2  addend=-4  built=00000000 target=5eddbafc -> 0x7ba255 .rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.5
   reloc +0x01a0 kind=4  addend=-4  built=00000000 target=0ca15b00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
   reloc +0x01b8 kind=4  addend=-4  built=00000000 target=14ca5200 -> 0x4138f30 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h42cdbae1d6edb96aE
   reloc +0x0233 kind=4  addend=-4  built=00000000 target=79137b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
@@ -105,7 +105,16 @@ node115-risk-question-rmp-3c0c360 0x3c0c360..0x3c0c6ab status=relocation-qualifi
   reloc +0x0313 kind=4  addend=-4  built=00000000 target=99127b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
   reloc +0x033a kind=4  addend=-4  built=00000000 target=72127b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
   bytes=843 raw_equal=793 relocation_field=64 non_relocation_differences=[]
-RE-007-node115-risk-question-rmp: 5/5 complete FDEs relocation-qualified (0 raw-equal), 2852 target bytes, 2634 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 15 negative controls rejected, rebuild identical
+node115-risk-question-rmp-3c055a0 0x3c055a0..0x3c0579b status=relocation-qualified built=507 target=507
+  reloc +0x008c kind=4  addend=-4  built=00000000 target=20be1400 -> 0x3d51450 _ZN3rmp6encode4uint10write_uint17h8d32d0ed6cac3b0aE
+  reloc +0x00e1 kind=4  addend=-4  built=00000000 target=8b0f5c00 -> 0x41c6610 _ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E
+  reloc +0x0137 kind=4  addend=-4  built=00000000 target=35827b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
+  reloc +0x0158 kind=4  addend=-4  built=00000000 target=14827b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
+  reloc +0x0183 kind=4  addend=-4  built=00000000 target=e9817b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
+  reloc +0x01b1 kind=4  addend=-4  built=00000000 target=bb817b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
+  reloc +0x01e4 kind=4  addend=-4  built=00000000 target=88817b00 -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE
+  bytes=507 raw_equal=486 relocation_field=28 non_relocation_differences=[]
+RE-007-node115-risk-question-rmp: 6/6 complete FDEs relocation-qualified (0 raw-equal), 3359 target bytes, 3120 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 18 negative controls rejected, rebuild identical
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
  --> src/main.rs:3:5
@@ -126,6 +135,7 @@ c) Question key s: built 507 B, relocation_qualified=False
 d) QuestionSpec.u plain u64: built 793 B, target 449 B: extent mismatch (not qualified)
 d) QuestionSpec.u plain u64: built 452 B, target 449 B: extent mismatch (not qualified)
 e) TaggedName.t plain u64: built 275 B, target 272 B: extent mismatch (not qualified)
+e) TaggedName.t plain u64: built 519 B, target 272 B: extent mismatch (not qualified)
 negative variants rejected: 5/5
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
@@ -167,7 +177,7 @@ negative variants rejected: 5/5
 
 exit 0
 
-$ bash research/work-items/RE-007-node115-risk-question-rmp/cfi.sh > work/risk-question-rmp-cfi.txt && cat work/risk-question-rmp-cfi.txt
+$ bash research/work-items/RE-007-node115-risk-question-rmp/cfi.sh > work/RE-007-node115-risk-question-rmp-cfi.txt && cat work/RE-007-node115-risk-question-rmp-cfi.txt
 built FDE rows (pc ranges are section-relative)
 00000018 0000000000000048 0000001c FDE cie=00000000 pc=0000000000000000..000000000000034b
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
@@ -223,7 +233,26 @@ built FDE rows (pc ranges are section-relative)
 000000000000010d rsp+16   c-48  c-40  c-32  c-24  c-16  c-8   
 000000000000010f rsp+8    c-48  c-40  c-32  c-24  c-16  c-8   
 
-000000f0 0000000000000048 000000f4 FDE cie=00000000 pc=0000000000000000..000000000000030d
+000000f0 0000000000000048 000000f4 FDE cie=00000000 pc=0000000000000000..00000000000001fb
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000118 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000119 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000011b rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000011d rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000011f rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000121 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000122 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000123 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+0000013c 0000000000000048 00000140 FDE cie=00000000 pc=0000000000000000..000000000000030d
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
 0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
@@ -242,7 +271,7 @@ built FDE rows (pc ranges are section-relative)
 00000000000001a1 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 00000000000001a2 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 
-0000013c 0000000000000048 00000140 FDE cie=00000000 pc=0000000000000000..00000000000001c1
+00000188 000000000000004c 0000018c FDE cie=00000000 pc=0000000000000000..00000000000001c1
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
 0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
@@ -299,6 +328,25 @@ target FDE rows
 0000000003c03aa0 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 0000000003c03aa1 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 0000000003c03aa2 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+001a94d0 0000000000000048 001a94d4 FDE cie=00000000 pc=0000000003c055a0..0000000003c0579b
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000003c055a0 rsp+8    u     u     u     u     u     u     c-8   
+0000000003c055a1 rsp+16   u     u     u     u     u     u     c-8   
+0000000003c055a3 rsp+24   u     u     u     u     u     u     c-8   
+0000000003c055a5 rsp+32   u     u     u     u     u     u     c-8   
+0000000003c055a7 rsp+40   u     u     u     u     u     u     c-8   
+0000000003c055a9 rsp+48   u     u     u     u     u     u     c-8   
+0000000003c055aa rsp+56   u     u     u     u     u     u     c-8   
+0000000003c055ae rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056b8 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056b9 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056bb rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056bd rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056bf rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056c1 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056c2 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c056c3 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 
 001a951c 000000000000003c 001a9520 FDE cie=00000000 pc=0000000003c057a0..0000000003c058b0
    LOC           CFA      rbx   r12   r13   r14   r15   ra    
@@ -365,15 +413,15 @@ target FDE rows
 
 exit 0
 
-$ python3 research/work-items/RE-007-node115-risk-question-rmp/cfi_compare.py < work/risk-question-rmp-cfi.txt
-FDE size 0x110: 13 rows, equal to target: True
-FDE size 0x1c1: 16 rows, equal to target: True
-FDE size 0x1fb: 16 rows, equal to target: True
-FDE size 0x30d: 16 rows, equal to target: True
-FDE size 0x34b: 16 rows, equal to target: True
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/cfi_compare.py < work/RE-007-node115-risk-question-rmp-cfi.txt
+FDE size 0x110: 1 FDE(s), 13 rows, equal to target: True
+FDE size 0x1c1: 1 FDE(s), 16 rows, equal to target: True
+FDE size 0x1fb: 2 FDE(s), 16 rows, equal to target: True
+FDE size 0x30d: 1 FDE(s), 16 rows, equal to target: True
+FDE size 0x34b: 1 FDE(s), 16 rows, equal to target: True
 exit 0
 
-$ python3 research/work-items/RE-007-node115-risk-question-rmp/callers.py 0x3c03730 0x3c03900 0x3c057a0 0x3c0bfe0 0x3c0c360
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/callers.py 0x3c03730 0x3c03900 0x3c057a0 0x3c0bfe0 0x3c0c360 0x3c055a0
 0x3c03730 call/jmp rel32 sites 1 [('0x413e933', '0x413e790', 1243)]
 0x3c03730 R_X86_64_RELATIVE pointers 0 []
 0x3c03900 call/jmp rel32 sites 1 [('0x413e9cf', '0x413e790', 1243)]
@@ -384,6 +432,8 @@ $ python3 research/work-items/RE-007-node115-risk-question-rmp/callers.py 0x3c03
 0x3c0bfe0 R_X86_64_RELATIVE pointers 0 []
 0x3c0c360 call/jmp rel32 sites 1 [('0x415ea37', '0x415e620', 1957)]
 0x3c0c360 R_X86_64_RELATIVE pointers 0 []
+0x3c055a0 call/jmp rel32 sites 2 [('0x419c3d0', '0x419c310', 382), ('0x419c3f0', '0x419c310', 382)]
+0x3c055a0 R_X86_64_RELATIVE pointers 0 []
 exit 0
 
 $ python3 research/work-items/RE-007-node115-risk-question-rmp/callers.py 0x41c6610 | sed -E "s/(sites [0-9]+).*/\1/"
@@ -719,6 +769,144 @@ $ objdump -d --no-show-raw-insn -M intel --start-address=0x3c03900 --stop-addres
  3c03c00:	mov    rcx,QWORD PTR [r15+0x8]
  3c03c04:	mov    rsi,QWORD PTR [r15+0x10]
  3c03c08:	jmp    3c03a1f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144a11>
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c055a0 --stop-address=0x3c0579b artifacts/node/115/hl-node | tail -n +7
+0000000003c055a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142e90>:
+ 3c055a0:	push   rbp
+ 3c055a1:	push   r15
+ 3c055a3:	push   r14
+ 3c055a5:	push   r13
+ 3c055a7:	push   r12
+ 3c055a9:	push   rbx
+ 3c055aa:	sub    rsp,0x18
+ 3c055ae:	mov    r14,rdx
+ 3c055b1:	mov    r15,rsi
+ 3c055b4:	mov    rbx,rdi
+ 3c055b7:	movzx  ebp,BYTE PTR [rdx+0x1b]
+ 3c055bb:	mov    rsi,QWORD PTR [rdx+0x10]
+ 3c055bf:	xor    bpl,0x1
+ 3c055c3:	shl    bpl,0x4
+ 3c055c7:	or     bpl,0x82
+ 3c055cb:	cmp    QWORD PTR [rdx],rsi
+ 3c055ce:	je     3c056c3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d6d>
+ 3c055d4:	mov    rcx,QWORD PTR [r14+0x8]
+ 3c055d8:	mov    BYTE PTR [rcx+rsi*1],bpl
+ 3c055dc:	inc    rsi
+ 3c055df:	mov    QWORD PTR [r14+0x10],rsi
+ 3c055e3:	cmp    BYTE PTR [r14+0x1b],0x1
+ 3c055e8:	jne    3c05615 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142e1b>
+ 3c055ea:	mov    rax,QWORD PTR [r14]
+ 3c055ed:	cmp    rax,rsi
+ 3c055f0:	je     3c056e4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d4c>
+ 3c055f6:	mov    BYTE PTR [rcx+rsi*1],0xa1
+ 3c055fa:	inc    rsi
+ 3c055fd:	mov    QWORD PTR [r14+0x10],rsi
+ 3c05601:	cmp    rax,rsi
+ 3c05604:	je     3c0570c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d24>
+ 3c0560a:	mov    BYTE PTR [rcx+rsi*1],0x74
+ 3c0560e:	inc    rsi
+ 3c05611:	mov    QWORD PTR [r14+0x10],rsi
+ 3c05615:	movabs r12,0x8000000000000000
+ 3c0561f:	mov    rdx,QWORD PTR [r15+0x18]
+ 3c05623:	lea    rdi,[rsp+0x8]
+ 3c05628:	mov    rsi,r14
+ 3c0562b:	call   3d51450 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff6fe0>
+ 3c05630:	mov    rax,QWORD PTR [rsp+0x8]
+ 3c05635:	cmp    rax,0x2
+ 3c05639:	jne    3c05694 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d9c>
+ 3c0563b:	mov    rsi,QWORD PTR [r15+0x8]
+ 3c0563f:	mov    rdx,QWORD PTR [r15+0x10]
+ 3c05643:	cmp    BYTE PTR [r14+0x1b],0x1
+ 3c05648:	jne    3c0567d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142db3>
+ 3c0564a:	mov    r9,QWORD PTR [r14]
+ 3c0564d:	mov    rax,QWORD PTR [r14+0x10]
+ 3c05651:	cmp    r9,rax
+ 3c05654:	je     3c05734 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142cfc>
+ 3c0565a:	mov    rcx,QWORD PTR [r14+0x8]
+ 3c0565e:	mov    BYTE PTR [rcx+rax*1],0xa1
+ 3c05662:	inc    rax
+ 3c05665:	mov    QWORD PTR [r14+0x10],rax
+ 3c05669:	cmp    r9,rax
+ 3c0566c:	je     3c05767 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142cc9>
+ 3c05672:	mov    BYTE PTR [rcx+rax*1],0x6e
+ 3c05676:	inc    rax
+ 3c05679:	mov    QWORD PTR [r14+0x10],rax
+ 3c0567d:	mov    rdi,r14
+ 3c05680:	call   41c6610 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b81e20>
+ 3c05685:	cmp    rax,0x2
+ 3c05689:	jne    3c056a6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d8a>
+ 3c0568b:	add    r12,0x4
+ 3c0568f:	mov    QWORD PTR [rbx],r12
+ 3c05692:	jmp    3c056b1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d7f>
+ 3c05694:	mov    rcx,QWORD PTR [rsp+0x10]
+ 3c05699:	mov    QWORD PTR [rbx],r12
+ 3c0569c:	mov    QWORD PTR [rbx+0x8],rax
+ 3c056a0:	mov    QWORD PTR [rbx+0x10],rcx
+ 3c056a4:	jmp    3c056b1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142d7f>
+ 3c056a6:	mov    QWORD PTR [rbx],r12
+ 3c056a9:	mov    QWORD PTR [rbx+0x8],rax
+ 3c056ad:	mov    QWORD PTR [rbx+0x10],rdx
+ 3c056b1:	mov    rax,rbx
+ 3c056b4:	add    rsp,0x18
+ 3c056b8:	pop    rbx
+ 3c056b9:	pop    r12
+ 3c056bb:	pop    r13
+ 3c056bd:	pop    r14
+ 3c056bf:	pop    r15
+ 3c056c1:	pop    rbp
+ 3c056c2:	ret
+ 3c056c3:	mov    edx,0x1
+ 3c056c8:	mov    ecx,0x1
+ 3c056cd:	mov    r8d,0x1
+ 3c056d3:	mov    rdi,r14
+ 3c056d6:	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 3c056db:	mov    rsi,QWORD PTR [r14+0x10]
+ 3c056df:	jmp    3c055d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142e5c>
+ 3c056e4:	mov    edx,0x1
+ 3c056e9:	mov    ecx,0x1
+ 3c056ee:	mov    r8d,0x1
+ 3c056f4:	mov    rdi,r14
+ 3c056f7:	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 3c056fc:	mov    rsi,QWORD PTR [r14+0x10]
+ 3c05700:	mov    rax,QWORD PTR [r14]
+ 3c05703:	mov    rcx,QWORD PTR [r14+0x8]
+ 3c05707:	jmp    3c055f6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142e3a>
+ 3c0570c:	mov    edx,0x1
+ 3c05711:	mov    ecx,0x1
+ 3c05716:	mov    r8d,0x1
+ 3c0571c:	mov    rdi,r14
+ 3c0571f:	mov    rsi,rax
+ 3c05722:	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 3c05727:	mov    rcx,QWORD PTR [r14+0x8]
+ 3c0572b:	mov    rsi,QWORD PTR [r14+0x10]
+ 3c0572f:	jmp    3c0560a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142e26>
+ 3c05734:	mov    r15,rdx
+ 3c05737:	mov    edx,0x1
+ 3c0573c:	mov    ecx,0x1
+ 3c05741:	mov    r8d,0x1
+ 3c05747:	mov    rdi,r14
+ 3c0574a:	mov    r13,rsi
+ 3c0574d:	mov    rsi,rax
+ 3c05750:	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 3c05755:	mov    rdx,r15
+ 3c05758:	mov    rsi,r13
+ 3c0575b:	mov    r9,QWORD PTR [r14]
+ 3c0575e:	mov    rax,QWORD PTR [r14+0x10]
+ 3c05762:	jmp    3c0565a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142dd6>
+ 3c05767:	mov    r15,rdx
+ 3c0576a:	mov    edx,0x1
+ 3c0576f:	mov    ecx,0x1
+ 3c05774:	mov    r8d,0x1
+ 3c0577a:	mov    rdi,r14
+ 3c0577d:	mov    r13,rsi
+ 3c05780:	mov    rsi,r9
+ 3c05783:	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 3c05788:	mov    rdx,r15
+ 3c0578b:	mov    rsi,r13
+ 3c0578e:	mov    rcx,QWORD PTR [r14+0x8]
+ 3c05792:	mov    rax,QWORD PTR [r14+0x10]
+ 3c05796:	jmp    3c05672 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2142dbe>
 exit 0
 
 $ objdump -d --no-show-raw-insn -M intel --start-address=0x3c057a0 --stop-address=0x3c058b0 artifacts/node/115/hl-node | tail -n +7
@@ -1254,7 +1442,7 @@ $ objdump -d --no-show-raw-insn -M intel --start-address=0x41a2f00 --stop-addres
  41a306f:	ret
 exit 0
 
-$ python3 -c "d = open('artifacts/node/115/hl-node', 'rb').read(); [print(hex(a), d[a:a + 2]) for a in (0x7b9b60, 0x7b9b11, 0x7bb1cc, 0x7bad69, 0x7ba759, 0x7b9b9a, 0x7ba255)]"
+$ python3 -c "d = open(\"artifacts/node/115/hl-node\", \"rb\").read(); [print(hex(a), d[a:a + 2]) for a in (0x7b9b60, 0x7b9b11, 0x7bb1cc, 0x7bad69, 0x7ba759, 0x7b9b9a, 0x7ba255)]"
 0x7b9b60 b'tt'
 0x7b9b11 b'nk'
 0x7bb1cc b'Ns'
@@ -1264,7 +1452,7 @@ $ python3 -c "d = open('artifacts/node/115/hl-node', 'rb').read(); [print(hex(a)
 0x7ba255 b'so'
 exit 0
 
-$ python3 -c "import json, glob; T = (0x3d517e0, 0x417c7e0, 0x4175b60, 0x41c6110, 0x3d4f6d0, 0x3d50270); W = [w for p in ['research/byte-windows.json'] + sorted(glob.glob('research/byte-windows/*.json')) for w in json.load(open(p)).get('windows', []) if w.get('target') == 'node115']; [print(hex(t), [w['id'] for w in W if w['start'] <= t < w['end']]) for t in T]"
+$ python3 -c "import json, glob; T = (0x3d517e0, 0x417c7e0, 0x4175b60, 0x41c6110, 0x3d4f6d0, 0x3d50270); W = [w for p in [\"research/byte-windows.json\"] + sorted(glob.glob(\"research/byte-windows/*.json\")) for w in json.load(open(p)).get(\"windows\", []) if w.get(\"target\") == \"node115\"]; [print(hex(t), [w[\"id\"] for w in W if w[\"start\"] <= t < w[\"end\"]]) for t in T]"
 0x3d517e0 []
 0x417c7e0 []
 0x4175b60 []

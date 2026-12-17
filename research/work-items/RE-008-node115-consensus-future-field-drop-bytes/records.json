@@ -1,0 +1,239 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=1, tokio 1.53.1 (full), upstream path crate future-field-up owns the Arc payload types and one user of each, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place of Outer2 = { f: async move block future awaiting big(), inner: Inner = { e: E, g: G } }",
+   "start": 94638544,
+   "end": 94638680,
+   "target_body_sha256": "a700bb69833585c681464ab4d353cdba72ad5456935c560dbb49190dcbd85b4c",
+   "source_symbol": "_ZN4core3ptr105drop_in_place$LT$future_field_drop..Outer2$LT$future_field_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h2121ad4f0ede9e11E",
+   "source_va": 266288,
+   "source_offset": 0,
+   "source_length": 136,
+   "source_body_sha256": "f48c351bd237606d4f00f9257539dde188839414dcd1e2f95755888f326e3463",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "type": 4,
+     "addend": 51628
+    },
+    {
+     "offset": 48,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 65,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "type": 4,
+     "addend": 48396
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "type": 4,
+     "addend": 48396
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "type": 4,
+     "addend": 48892
+    },
+    {
+     "offset": 126,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN4core3ptr72drop_in_place$LT$future_field_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h36fbe274e6253eb7E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb54330732a37041cE",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9f18790e52c4d783E",
+    "_ZN4core3ptr41drop_in_place$LT$future_field_drop..G$GT$17h2e9631e41ff9fb5dE",
+    "_ZN4core3ptr41drop_in_place$LT$future_field_drop..G$GT$17h2e9631e41ff9fb5dE",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_ZN4core3ptr45drop_in_place$LT$future_field_drop..Inner$GT$17h3d71f862f9dc8955E",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 24,
+     "direct_call": 94610112
+    },
+    {
+     "offset": 48,
+     "got_slot": 105774536,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 97422752
+      }
+     ]
+    },
+    {
+     "offset": 65,
+     "got_slot": 105774520,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 97421008
+      }
+     ]
+    },
+    {
+     "offset": 84,
+     "direct_call": 94708880
+    },
+    {
+     "offset": 99,
+     "direct_call": 94708880
+    },
+    {
+     "offset": 107,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    },
+    {
+     "offset": 118,
+     "direct_call": 94643104
+    },
+    {
+     "offset": 126,
+     "direct_call": 104794704
+    },
+    {
+     "offset": 132,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 136,
+    "raw_equal_bytes": 109,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 100,
+    "equal_non_relocation_bytes": 100,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     24,
+     25,
+     26,
+     27,
+     48,
+     49,
+     50,
+     65,
+     66,
+     67,
+     84,
+     85,
+     86,
+     99,
+     100,
+     101,
+     107,
+     108,
+     109,
+     118,
+     119,
+     126,
+     127,
+     128,
+     132,
+     133,
+     134
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr105drop_in_place$LT$future_field_drop..Outer2$LT$future_field_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h330b0dace1126d0fE",
+     "source_length": 124,
+     "same_length": false,
+     "source_body_sha256": "985dc4169f4bb42f61815e9a83afb938b6ea5cc5ec0dc06df767e2631f82e630",
+     "name": "codegen-units=4"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr105drop_in_place$LT$future_field_drop..Outer2$LT$future_field_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17hf008491522ac5fa9E",
+     "source_length": 124,
+     "same_length": false,
+     "source_body_sha256": "57a189138a4a6796207bbf9c56a1147bf1d173beefc2c4772c62cd09b3187c88",
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94341636,
+     "opcode": 232
+    },
+    {
+     "pc": 94345135,
+     "opcode": 232
+    },
+    {
+     "pc": 94668454,
+     "opcode": 232
+    },
+    {
+     "pc": 94668523,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94638544,
+     "end": 94638680,
+     "lsda": 4084140,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

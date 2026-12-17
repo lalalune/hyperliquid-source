@@ -81,12 +81,20 @@ VIP_TWO = ((0.0004, 0.00012, 0.0006, 0.0003, 0, 0.9), (0.0003, 0.00006, 0.0005, 
 MM_TWO = ((0.001, -1e-6), (0.005, -1e-5))
 STAKE_THREE = ((10.0, 0.05), (100.0, 0.1), (1000.0, 0.2))
 STAKE_NAN = ((10.0, 0.05), (math.nan, 0.07), (100.0, 0.1), (1000.0, 0.2))
-# Review vectors (findings 2 and 3 on 88a9e0b58): every tier lane keeps the lower of the current
-# and the tier value. VIP lanes 1 and 3 above the base keep the base; an MM add above the VIP add
-# keeps the VIP add. Replacement would give (4e-4, 2e-4, 6e-4, 5e-4) and -1e-4 on lanes 1 and 3.
+# Review vectors (findings 2 and 3 on 88a9e0b58): VIP lanes 1 and 3 above the base keep the
+# base; an MM add above the VIP add keeps the VIP add. Replacement would give (4e-4, 2e-4, 6e-4,
+# 5e-4) and -1e-4 on lanes 1 and 3.
 VIP_MIXED = ((0.0004, 0.0002, 0.0006, 0.0005, 0, 0.9),)
 VIP_LOW_ADD = ((0.0004, -0.0002, 0.0006, -0.0002, 0, 0.9),)
 MM_ABOVE = ((0.005, -0.0001),)
+# Review vectors (finding 1 on 28cbbb0a4): every blend stores cmpunord(current) ? tier :
+# minsd(tier, current). VIP lanes 0 and 2 above the base keep the base; a NaN tier rate keeps
+# the base (minsd returns its source, the current lane, on an unordered pair); a NaN base lane
+# takes the VIP rate or the MM add. The last two need a base other than BASE (field 11).
+VIP_ABOVE_EVEN = ((0.0005, 0.0001, 0.0008, 0.0003, 0, 0.9),)
+VIP_NAN_EVEN = ((math.nan, 0.0001, math.nan, 0.0003, 0, 0.9),)
+BASE_NAN = (math.nan,) * 4
+BASE_NAN_ODD = (0.00045, math.nan, 0.0007, math.nan)
 
 
 def discounted(discount):
@@ -114,6 +122,14 @@ SCAN_CASES = [
      [((0.0004, 0.00015, 0.0006, 0.0004), 0.0, 0.9)], "selected"),
     ("an MM add above the VIP add keeps the VIP add", (), VIP_LOW_ADD, MM_ABOVE, (), (6_000_000, 0), 1_000_000_000,
      None, [((0.0004, -0.0002, 0.0006, -0.0002), 0.0, 0.9)], "selected"),
+    ("VIP lanes 0 and 2 above the base keep the base", (), VIP_ABOVE_EVEN, (), (), (300_000_000, 200_000_000), 0,
+     None, [((0.00045, 0.0001, 0.0007, 0.0003), 0.0, 0.9)], "selected"),
+    ("NaN VIP rates on lanes 0 and 2 keep the base", (), VIP_NAN_EVEN, (), (), (300_000_000, 200_000_000), 0,
+     None, [((0.00045, 0.0001, 0.0007, 0.0003), 0.0, 0.9)], "selected"),
+    ("NaN base lanes take the VIP rates", (), VIP_TWO[:1], (), (), (300_000_000, 200_000_000), 0, None,
+     [((0.0004, 0.00012, 0.0006, 0.0003), 0.0, 0.9)], "selected", BASE_NAN),
+    ("NaN base lanes 1 and 3 take the MM add", (), (), MM_ABOVE, (), (6_000_000, 0), 1_000_000_000, None,
+     [((0.00045, -0.0001, 0.0007, -0.0001), 0.0, 1.0)], "selected", BASE_NAN_ODD),
 ]
 CASES += SCAN_CASES
 
@@ -194,7 +210,8 @@ class Machine(x.Machine):
 class Run:
     def __init__(self, image, case, fn, patches=None):
         (self.label, self.index, vip, mm, stake, self.lanes, self.exchange_lane, staking,
-         self.expected, self.trace_rule) = case
+         self.expected, self.trace_rule) = case[:10]
+        base = case[10] if len(case) > 10 else BASE
         self.start, _, self.staked_vector_fn, self.shift = FUNCTIONS[fn]
         self.staking = staking
         self.trace = []
@@ -219,7 +236,7 @@ class Run:
             w(EXCHANGE + table + 8, 8, len(rows))
             for i, row in enumerate(rows):
                 mem.put_bytes(at + struct.calcsize(fmt) * i, struct.pack(fmt, *row))
-        mem.put_bytes(EXCHANGE + 0x840, struct.pack("<4d", *BASE))
+        mem.put_bytes(EXCHANGE + 0x840, struct.pack("<4d", *base))
         w(EXCHANGE + 0xFB0, 8, I64_MIN)
         w(EXCHANGE + 0x40A0, 8, I64_MIN)
         # +0x3ca0 index: entries vector (48-byte buckets: hash, key at +8, value at +0x1c),
@@ -377,8 +394,29 @@ CONTROLS = [
     (0x54C3498, 0x73, 0x72, "MM scan stops on the first row above lane 0"),
     (0x54C3CB0, 0x77, 0x73, "stake first-row test inclusive"),
     (0x54C3CD8, 0x76, 0x72, "stake scan stops on an equal threshold"),
-    (0x54C43EC, 0xC8, 0xC9, "VIP lane 1 blend takes the row value (minsd xmm1, xmm1)"),
-    (0x54C34E6, 0xD0, 0xD2, "MM lane 1 blend takes the add (minsd xmm2, xmm2)"),
+]
+
+# Blend controls with the exact cases each must change. The minsd modrm edits make a lane take
+# the tier value (replacement); predicate 3 -> 1 makes cmpunordsd a cmpltsd, which is false for
+# a lane compared with itself, so a NaN current lane keeps NaN instead of taking the tier value.
+VIP_ABOVE = ("VIP lanes 0 and 2 above the base keep the base", "NaN VIP rates on lanes 0 and 2 keep the base")
+BLEND_CONTROLS = [
+    (0x54C4382, 0xC8, 0xC9, "VIP lane 0 blend takes the row value (minsd xmm1, xmm1)", VIP_ABOVE),
+    (0x54C43EC, 0xC8, 0xC9, "VIP lane 1 blend takes the row value (minsd xmm1, xmm1)",
+     ("VIP lanes above the base keep the base",)),
+    (0x54C4456, 0xC8, 0xC9, "VIP lane 2 blend takes the row value (minsd xmm1, xmm1)", VIP_ABOVE),
+    (0x54C44C0, 0xC8, 0xC9, "VIP lane 3 blend takes the row value (minsd xmm1, xmm1)",
+     ("VIP lanes above the base keep the base",)),
+    (0x54C34E6, 0xD0, 0xD2, "MM lane 1 blend takes the add (minsd xmm2, xmm2)",
+     ("an MM add above the VIP add keeps the VIP add",)),
+    (0x54C3522, 0xC8, 0xC9, "MM lane 3 blend takes the add (minsd xmm1, xmm1)",
+     ("an MM add above the VIP add keeps the VIP add",)),
+    (0x54C4376, 0x03, 0x01, "VIP lane 0 NaN test made cmpltsd", ("NaN base lanes take the VIP rates",)),
+    (0x54C43E0, 0x03, 0x01, "VIP lane 1 NaN test made cmpltsd", ("NaN base lanes take the VIP rates",)),
+    (0x54C444A, 0x03, 0x01, "VIP lane 2 NaN test made cmpltsd", ("NaN base lanes take the VIP rates",)),
+    (0x54C44B4, 0x03, 0x01, "VIP lane 3 NaN test made cmpltsd", ("NaN base lanes take the VIP rates",)),
+    (0x54C34EB, 0x03, 0x01, "MM lane 1 NaN test made cmpltsd", ("NaN base lanes 1 and 3 take the MM add",)),
+    (0x54C3516, 0x03, 0x01, "MM lane 3 NaN test made cmpltsd", ("NaN base lanes 1 and 3 take the MM add",)),
 ]
 
 
@@ -402,6 +440,12 @@ def check(target=None):
         require(image.blob[image.offset(address)] == original, "control byte %#x" % address)
         mutated = [r for r, _ in run_cases(image, "0x54c2af0", {address: replacement})]
         require(mutated != base, "control not detected: " + label)
+        detected.append(label)
+    for address, original, replacement, label, aimed in BLEND_CONTROLS:
+        require(image.blob[image.offset(address)] == original, "control byte %#x" % address)
+        mutated = [r for r, _ in run_cases(image, "0x54c2af0", {address: replacement})]
+        changed = tuple(case[0] for case, one, two in zip(CASES, base, mutated) if one != two)
+        require(changed == aimed, "blend control %s changes %r" % (label, changed))
         detected.append(label)
     digest = hashlib.sha256(repr(base).encode()).hexdigest()
     return {"functions": list(FUNCTIONS), "cases": len(CASES), "gate_instructions": "%d of %d" % (reached, len(gate)),
