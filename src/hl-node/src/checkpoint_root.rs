@@ -10,6 +10,7 @@ mod agent_tracker;
 mod auctions;
 mod bridge2;
 mod bucket_guards;
+mod c_staking;
 mod clocks;
 mod exchange_msc;
 mod funding_error;
@@ -209,6 +210,7 @@ impl Node115RootReport {
             .chain(spot_books::rows(image, allocations))
             .chain(perp_dexs::rows(image, allocations))
             .chain(bridge2::rows(image, allocations))
+            .chain(c_staking::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
