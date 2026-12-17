@@ -113,7 +113,9 @@ macro_rules! exchange {
         pub struct $ex {
             _p0: [u8; 0x58],
             pub depth: core::cell::Cell<u64>,
-            _pa: [u8; 0x90 - 0x60],
+            /// 12-byte value at +0x60 copied into the order-entry record (0x2415580 family).
+            pub k: [u32; 3],
+            _pa: [u8; 0x90 - 0x6c],
             pub meta: Vec<Pair>,
             pub groups: Vec<Group>,
             _p2: [u8; 0x378 - 0xc0],
@@ -754,6 +756,83 @@ pub mod sweep {
     }
 }
 
+/// Near miss, no window: `l1/src/books.rs` order-entry step 0x2415580 (635 B; ExL twin 0x5938ac0 and
+/// ExM twin 0x5938d40 have the same shape). Takes an out pointer (passed through, no sret) and a
+/// by-value argument record; computes px = opt.unwrap_or(c), indexes the spot book by the order's
+/// asset, builds a 0xc8-byte entry (order copy, empty Vec, None, &meta, px, ex.k, user) for the
+/// callee 0x23da5f0, then calls 0x23171a0 with eight references and drops the 0xa8-byte result
+/// (0x2437740). The order copy is a branchy per-variant copy: rustc 1.95 folds a derived clone of
+/// a concrete enum into a plain copy at MIR level, so this rebuild converts into a second type
+/// (`O2`/`K2`) with per-arm pattern bindings. Field names, types and the conversion are
+/// devices, not recovered source. Remaining differences: `census.py --diff 0x2415580`.
+
+pub mod ordnew {
+    use core::hint::black_box;
+    use crate::{Book, ExM, Pair};
+
+    #[derive(Clone)]
+    #[repr(u8)]
+    pub enum Kind { A, B, C([u8; 6]) }
+
+    #[derive(Clone)]
+    #[repr(C)]
+    pub struct Order { pub a: u64, pub b: u64, pub c: u64, pub d: u8, pub k: Kind, pub f: u64, pub asset: usize, pub g: u8, pub h: u8, pub cl: Option<[u8; 16]> }
+
+    #[repr(u8)]
+    pub enum K2 { A, B, C([u8; 6]) }
+    #[repr(C)]
+    pub struct O2 { pub a: u64, pub b: u64, pub c: u64, pub d: u8, pub k: K2, pub f: u64, pub asset: usize, pub g: u8, pub h: u8, pub cl: Option<[u8; 16]> }
+    impl From<&Order> for O2 {
+        #[inline]
+        fn from(o: &Order) -> O2 {
+            { let (c, d, k) = match *o { Order { c, d, k: Kind::C(x), .. } => (c, d, K2::C(x)), Order { d, c, ref k, .. } => (c, d, if let Kind::A = k { K2::A } else { K2::B }) }; O2 { a: o.a, b: o.b, c, d, k, f: o.f, asset: o.asset, g: o.g, h: o.h, cl: match o.cl { Some(x) => Some(x), None => None } } }
+        }
+    }
+    #[repr(C)]
+    pub struct W { pub s: String, pub z: [u64; 4] }
+
+    #[repr(C)]
+    pub struct S<'a> { pub o: O2, pub v: Vec<u64>, pub w: Option<W>, pub meta: &'a Vec<Pair>, pub px: u64, pub k: [u32; 3], pub user: [u8; 20] }
+
+    pub struct R(pub [u64; 0x15]);
+    impl Drop for R {
+        #[inline(never)]
+        fn drop(&mut self) {
+            if black_box(self.0[0]) == 0xdead_beef { panic!("R"); }
+        }
+    }
+    pub struct Out(pub [u64; 8]);
+
+    #[repr(C)]
+    pub struct Env<'a> { pub g: &'a u8, pub x: &'a [u64; 2], pub ex: &'a ExM, pub c: &'a u64, pub px: &'a u64, pub r: &'a R, pub f: &'a f64, pub opt: &'a Option<u64> }
+
+    #[repr(C)]
+    pub struct Args<'a> { pub opt: Option<u64>, pub order: &'a Order, pub ex: &'a ExM, pub x: [u64; 2], pub c: u64, pub f: f64, pub user: [u8; 20] }
+
+    #[inline(never)]
+    pub fn mk(book: &Book, s: S) -> R {
+        if black_box(s.px) == u64::MAX { panic!("mk"); }
+        black_box((book, &s));
+        R(black_box([0; 0x15]))
+    }
+
+    #[inline(never)]
+    pub fn run(out: &mut Out, e: Env) {
+        if black_box(*e.c) == u64::MAX { panic!("run"); }
+        black_box((out, &e));
+    }
+
+    #[inline(never)]
+    pub fn ob_ordnew_t2415580(out: &mut Out, a: Args) {
+        let Args { x, c, opt, f, order, ex, user } = a;
+        let px = opt.unwrap_or(c);
+        let g = order.g;
+        let book = &ex.spot_books[order.asset];
+        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });
+        run(out, Env { g: &g, x: &x, ex, c: &c, px: &px, r: &r, f: &f, opt: &opt });
+    }
+}
+
 /// Keeps the entry points reachable from the throwaway bin.
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -767,6 +846,7 @@ pub static KEEP: (
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
     for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
     fn(&mut sweep::Env, usize, u64) -> bool,
+    fn(&mut ordnew::Out, ordnew::Args),
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -779,4 +859,5 @@ pub static KEEP: (
     pxctx::ob_ctx_mid_t3c11290,
     bookrefs::book_refs,
     sweep::ob_sweep_t3d987f0,
+    ordnew::ob_ordnew_t2415580,
 );

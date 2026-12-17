@@ -254,7 +254,7 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 19 / 19 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
+- 20 / 20 registered windows are relocation-qualified; 2 unmatched attempts are recorded in
   `windows.json` for this revision (below).
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
@@ -268,6 +268,18 @@ by its `_t<address>` suffix.
   module builds 315 B with 45 changed normalized lines (`census.py --diff 0x2360700`): register
   assignment and block placement of the empty-capacity path only; the loop body, allocation calls
   and unwind cleanup agree. No window is claimed; spellings and flags tried are in `offline.log`.
+- Unmatched, localized only: `0x2415580` (635 B; same shape in `0x5938ac0` ExL and
+  `0x5938d40` ExM, which call one shared callee pair) is an order-entry step: out pointer passed
+  through (no sret), by-value argument record {Option<u64>, &order, &exchange, 16 B, u64, f64,
+  [u8; 20]}, px = opt.unwrap_or(c), bounds-checked `spot_books[order.asset]`, a 0xc8-byte entry
+  record for callee `0x23da5f0`, an eight-reference record for `0x23171a0` and an
+  unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 627 B
+  with 152 changed normalized lines (`census.py --diff 0x2415580`). Observed: the order record
+  is copied per variant (payload copied only for tag 2, the Option<[u8; 16]> payload only for
+  flag 1). Measured on this toolchain: a derived `clone` of a concrete enum is folded to a
+  plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type;
+  still different: a/b scalar loads, entry store order, the tag copy in the non-payload arm and
+  the frame size. No window is claimed; tried spellings are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.
