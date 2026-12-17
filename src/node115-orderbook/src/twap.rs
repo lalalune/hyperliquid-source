@@ -96,6 +96,25 @@ impl TwapEngine {
         self.meta.remove(&(user, twap_id))
     }
 
+    /// Collect one #115 scheduler batch before calling execute_slice for its keys.
+    /// Discard canceled heads before testing time. A live future head stops the
+    /// scan, so entries behind it remain untouched until a later drain.
+    pub fn drain_due(&mut self, now: twap_adv::Moment) -> Vec<(UserAddress, u64)> {
+        let mut due = Vec::new();
+        while let Some(&std::cmp::Reverse(key)) = self.tracker.queue.peek() {
+            let live = self.tracker.users.get(&key.user)
+                .is_some_and(|orders| orders.contains_key(&key.order_id));
+            if live && (key.days, key.seconds, key.nanos) > now.fields() {
+                break;
+            }
+            self.tracker.queue.pop();
+            if live {
+                due.push((key.user, key.order_id));
+            }
+        }
+        due
+    }
+
     fn advance_or_finish(&mut self, user: UserAddress, twap_id: u64, now: twap_adv::Moment) -> bool {
         let outcome = twap_adv::advance(&mut self.tracker, user, twap_id, now);
         let finished = matches!(outcome, twap_adv::Outcome::Finish);
