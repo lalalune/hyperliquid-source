@@ -15,6 +15,7 @@
 python3 research/work-items/RE-006-node115-link-cgu-a-twins/verify.py
 python3 -m unittest tests.test_link_cgu_a_twins_115 -v
 bash research/work-items/RE-006-node115-link-cgu-a-twins/variants.sh
+python3 research/work-items/RE-006-node115-link-cgu-a-twins/dropglue.py
 (cd research/work-items/RE-006-node115-link-cgu-a-twins && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -46,7 +47,16 @@ at a time and prints the structural diff of the best `Slab::link` body. Raw outp
 - Build variants (`variants.sh`, structural lines against 0x23cd2d0 / 0x58df360): baseline harness
   44 / 0 (positive control: the harness reproduces cgu_b); `E::grow` replaced by a direct
   `add_alert` 72 / 8; `E::at(i)` replaced by `Some(i)` 46 / 2; crate-local ThinLTO
-  (`lto = false`) 44 / 0; `opt-level = 2` 126 / 84. None closes the cgu_a pair.
+  (`lto = false`) 44 / 0; `opt-level = 2` 126 / 84; `opt-level = 2` for the `l1` package only
+  44 / 0; `opt-level = 2` for the `bin` package only (the crate that runs the ThinLTO step) 126 / 84.
+  None closes the cgu_a pair.
+- Order drop glue (`dropglue.py`, needs cargo): the unchanged harness emits
+  `drop_in_place<Order>` as a 62 B body that relocation-qualifies against the cgu_a callee
+  `0x243a3b0` (62 B; two GOTPCREL fields, 8 B masked, not raw-equal). It cannot match the cgu_b
+  callee `0x5957f70` (57 B). All four direct `E8` edges (cgu_a link -> `0x243a3b0`, cgu_b link ->
+  `0x5957f70`) are confirmed. The same built body also relocation-qualifies against 27 other
+  62-byte `.text` FDEs (listed in `offline.log`): shared drop glue for an identical field layout,
+  not attributed to this component.
 
 ## Inferences
 
@@ -54,12 +64,19 @@ at a time and prints the structural diff of the best `Slab::link` body. Raw outp
   event sizes, same slot stride 0x110, same panic/unwind structure), compiled in a different codegen
   context. The different drop-glue bodies point at a different import or attribute context for the
   cgu_a copies rather than different link source.
+- Narrowed by `dropglue.py`: the harness profile reproduces the cgu_a drop-glue form, not the
+  cgu_b one, while its link body reproduces cgu_b. So the drop-glue difference does not by itself
+  identify the cgu_a link context; the harness `Order` type may not be the declaration behind the
+  cgu_b `test; jle` form. Per-package `opt-level = 2` changes the link body only when it is applied
+  to the crate that runs ThinLTO, and then it moves away from both twins.
 - Caller inlining alone is not the cause: inlining the ring-append caller into an outer function in
   the harness left the link body unchanged (exploration, not in variants.sh).
 
 ## Unknowns
 
-- Which codegen context gives the cgu_a register allocation. Candidates not yet tried: drop glue for a
-  differently declared order type (the order-drop difference), and the cgu_a insert FDEs as callers
-  in the same codegen unit.
+- Which codegen context gives the cgu_a register allocation. Candidates not yet tried: the cgu_a
+  insert FDEs as callers in the same codegen unit; which order declaration yields the 57 B cgu_b
+  drop glue `0x5957f70`.
+- `0x243a3b0` is not registered here: 62 B is below the 64 B window minimum that the RE-006 census
+  packets apply.
 - 2 x 1,061 B stay unmatched and unregistered.

@@ -694,14 +694,30 @@ def err_step(view, ins, err, st, pc=frozenset()):
     return frozenset(err)
 
 
-def taint_flow(view, start, roots, sinks, known_dst=None, removed=()):
+def alias_sites(ins, st, assumed):
+    """Record where the analysis relies on the no-alias assumption: a store through a base register
+    whose value set is unknown, or a non-memcpy call given an argument register of unknown value.
+    Neither is modelled as writing the frame."""
+    if ins.mnemonic == 'call':
+        if not is_memcpy(ins, st) and any(st.get(r) is None for r in ARG_REGS):
+            assumed['calls_with_unknown_argument_registers'].add(ins.address)
+        return
+    for op in ins.operands:
+        if op.type == x86.X86_OP_MEM and op.access & capstone.CS_AC_WRITE and op.mem.base not in (
+                x86.X86_REG_RSP, x86.X86_REG_RIP) and (op.mem.index != 0 or op.mem.base == 0 or
+                                                       st.get(canon(ins.reg_name(op.mem.base))) is None):
+            assumed['stores_through_unknown_bases'].add(ins.address)
+
+
+def taint_flow(view, start, roots, sinks, known_dst=None, removed=(), assumed=None):
     """Must-taint of the chain byte, path-split. `roots` maps a call address to the frame offsets its
     return taints (the callee's output block + displacement). A state is (tainted frame offsets,
     tainted register bytes, frame offsets holding an Err head qword 2); each instruction keeps the
     set of distinct states of its feasible incoming paths (more than STATE_CAP are met into one by
     intersection). Only paths that start at a root are followed. At each memcpy in `sinks`, every
     state is classified: 'err' if the copied block's head is an Err mark, 'chn' if the copy carries
-    the tainted byte to +CHN of the destination, 'lost' otherwise."""
+    the tainted byte to +CHN of the destination, 'lost' otherwise. With `assumed` (a dict of two
+    sets), the sites where a live taint relies on the no-alias assumption are recorded."""
     entry_consts, succ = const_prop(view, start)
     preds = preds_of(succ)
     _s, _e, rows, index = view.insns(start)
@@ -741,6 +757,8 @@ def taint_flow(view, start, roots, sinks, known_dst=None, removed=()):
         st = consts.get(a, {})
         out = set()
         for mem, regs, err, prsi, pc in incoming:
+            if assumed is not None and (mem or regs):
+                alias_sites(ins, st, assumed)
             rec = [] if a in sinks else None
             mem2, regs2 = taint_step(view, ins, (mem, regs), st, rec, (known_dst or {}).get(a))
             if rec is not None:
@@ -756,6 +774,12 @@ def taint_flow(view, start, roots, sinks, known_dst=None, removed=()):
         state_out[a] = out
         work.extend({b for S in out for b in feasible(view, start, a, st, dict(S[4]))})
     return state_in, events, consts, succ
+
+
+# Kill rules of taint_step. engine_mutants() switches each off in turn and requires a kill control to escape:
+# 'store' = a move into a frame byte replaces its taint, 'call' = a non-memcpy callee may overwrite CALLEE_WINDOW
+# bytes from each frame pointer argument, 'write' = any other instruction writing a frame byte clears it.
+KILL_RULES = {'store': True, 'call': True, 'write': True}
 
 
 def taint_step(view, ins, state, st, events, known=None):
@@ -787,7 +811,7 @@ def taint_step(view, ins, state, st, events, known=None):
             if events is not None:
                 events.append({'dst': list(d0) if single else None, 'src': list(s0) if single else None,
                                'size': size if single else None, 'tainted_dst_offsets': sorted(moved)})
-        else:
+        elif KILL_RULES['call']:
             for r in ARG_REGS:
                 for lo, hi in frame_ranges(st.get(r, ()), CALLEE_WINDOW):
                     mem = {o for o in mem if not lo <= o < hi}
@@ -800,7 +824,8 @@ def taint_step(view, ins, state, st, events, known=None):
             loc = mem_operand(ins, dst)
             if loc[0] == 'rsp':
                 d, size = loc[1], loc[2]
-                mem = {o for o in mem if not d <= o < d + size}
+                if KILL_RULES['store']:
+                    mem = {o for o in mem if not d <= o < d + size}
                 if src.type == x86.X86_OP_REG:
                     name = canon(ins.reg_name(src.reg))
                     mem |= {d + k for (r, k) in regs if r == name and k < size}
@@ -831,7 +856,7 @@ def taint_step(view, ins, state, st, events, known=None):
     for op in ops:
         if op.type == x86.X86_OP_MEM and op.access & capstone.CS_AC_WRITE:
             loc = mem_operand(ins, op)
-            if loc[0] == 'rsp':
+            if loc[0] == 'rsp' and KILL_RULES['write']:
                 mem = {o for o in mem if not loc[1] <= o < loc[1] + max(op.size, 1)}
     if ins.prefix[0] in (0xF2, 0xF3) and m.startswith(('movs', 'stos', 'rep')):
         raise Fail(f'string move inside the analysed region at {ins.address:#x}')
@@ -987,13 +1012,16 @@ def static_records(view, stages=STAGES):
 
     if 'locus_taint' in stages:
         rec.setdefault('locus', {})
-        flows = {}
+        flows, no_alias = {}, {}
         for root, slot in ((0x49ad0f7, 0xc71), (0x49aee0a, 0x611)):
-            _si, events, consts, succ = taint_flow(view, 0x49abeb0, {root: {slot}}, {0x49adac3})
+            assumed = new_assumed()
+            _si, events, consts, succ = taint_flow(view, 0x49abeb0, {root: {slot}}, {0x49adac3}, assumed=assumed)
             ev = events.get(0x49adac3, {})
             need('chn' in ev and 'lost' not in ev and ev['chn']['dst'] == ['arg', 'rdi'],
                  f'chn from {root:#x} does not reach Locus output +0xb9a: {ev}')
             flows[hex(root)] = ev
+            no_alias[hex(root)] = assumed_counts(assumed)
+        rec['locus']['no_alias_assumption_sites'] = no_alias
         succ, unresolved = cfg(view, 0x49abeb0)
         need(not unresolved, f'unresolved indirect jumps in 0x49abeb0: {unresolved}')
         # paths from the entry that avoid both chn decodes reach the output copy only with an Err block
@@ -1021,12 +1049,14 @@ def exchange_taint(view):
     known = {0x49dc052: ('out', 'qword [rsp+0xf8]')}
     for root, offset, label in ((0x49da643, 0x1098 + CHN, 'seq element 0 (Locus)'),
                                 (0x49da58c, 0x4060 + CHN, 'map visitor result')):
-        _si, events, consts, succ = taint_flow(view, 0x49da420, {root: {offset}}, set(sinks), known)
+        assumed = new_assumed()
+        _si, events, consts, succ = taint_flow(view, 0x49da420, {root: {offset}}, set(sinks), known, assumed=assumed)
         lost = {hex(k): ev for k, ev in events.items() if 'lost' in ev}
         good = sorted(hex(k) for k, ev in events.items() if 'chn' in ev and ev['chn']['dst'] == sinks[k])
         need(good and not lost, f'Locus chn does not reach Exchange output from {root:#x}: {events}')
         out[hex(root)] = {'from': label, 'tainted_offset': hex(offset), 'chn_reaches': good,
-                          'sink_paths': {hex(k): events[k] for k in sorted(events)}}
+                          'sink_paths': {hex(k): events[k] for k in sorted(events)},
+                          'no_alias_assumption_sites': assumed_counts(assumed)}
     _si, events, consts, succ = taint_flow(view, 0x49da420, {0x49da420: set()}, set(sinks), known,
                                            removed={0x49da643, 0x49da58c})
     kinds = sorted({kind for ev in events.values() for kind in ev})
@@ -1049,8 +1079,9 @@ def abci_taint(view):
     """AbciStateDe 0x4bacee0: both Exchange calls write rsp+0xa8; the chain byte at +0xb9a reaches the
     0x27a8-byte box through the copy of each arm, and no box copy runs without an Exchange call."""
     sinks = (0x4bada9e, 0x4bad0ca)
+    assumed = new_assumed()
     _si, events, consts, succ = taint_flow(view, 0x4bacee0, {0x4bad4c2: {0xa8 + CHN}, 0x4bad82b: {0xa8 + CHN}},
-                                           set(sinks))
+                                           set(sinks), assumed=assumed)
     need(not cfg(view, 0x4bacee0)[1], 'unresolved indirect jumps in 0x4bacee0')
     for sink in sinks:
         ev = events.get(sink, {})
@@ -1058,7 +1089,17 @@ def abci_taint(view):
              f'box copy {sink:#x}: {ev}')
     need(not set(sinks) & reachable(succ, [0x4bacee0], removed={0x4bad4c2, 0x4bad82b}),
          'box copy reachable without an Exchange decode')
-    return {hex(a): events[a] for a in sorted(events)}
+    out = {hex(a): events[a] for a in sorted(events)}
+    out['no_alias_assumption_sites'] = assumed_counts(assumed)
+    return out
+
+
+def new_assumed():
+    return {'stores_through_unknown_bases': set(), 'calls_with_unknown_argument_registers': set()}
+
+
+def assumed_counts(assumed):
+    return {k: len(v) for k, v in sorted(assumed.items())}
 
 
 # ---------------------------------------------------------------- emulation
@@ -1171,23 +1212,66 @@ CONTROLS = [
     ('M5 closure success tag', [(0x4d991e1, bytes.fromhex('b045'))], '0x4d991e1', 'closure_body'),
     # the end-of-map `chn` presence check compares against 5, so an absent chn (4) passes as a value
     ('M6 missing chn accepted', [(0x49ae783, bytes.fromhex('807c240f05'))], 'without a chn decode', 'locus_taint'),
+    # kill side (review finding 2). The 7-byte `mov eax, dword ptr [rsp + 0xf8]` after the positional store
+    # becomes `mov byte ptr [rsp + 0x280a], al`: a later store overwrites the chain byte
+    ('K1 chn byte overwritten by a store', [(0x49b1142, bytes.fromhex('8884240a280000'))],
+     'chn from 0x49aee0a does not reach', 'locus_taint'),
+    # ... or `xor byte ptr [rsp + 0x280a], al`: a non-move instruction rewrites it in place
+    ('K2 chn byte rewritten in place', [(0x49b1142, bytes.fromhex('3084240a280000'))],
+     'chn from 0x49aee0a does not reach', 'locus_taint'),
+    # the 15 bytes `movzx eax, word [r15 + 0x22]; cmp ax, -1; jne 0x49adaac` after the named-arm store become
+    # `lea rdi, [rsp + 0x7f]; call 0x487d520; jmp 0x49adaac`: a callee given a frame pointer below the byte
+    ('K3 callee clobbers the chn byte', 'k3', 'chn from 0x49ad0f7 does not reach', 'locus_taint'),
 ]
 
 
-def run_controls(view):
+def k3_patch():
+    """lea rdi, [rsp + 0x7f]; call 0x487d520; jmp 0x49adaac at 0x49b06eb (exactly the 15 bytes it replaces)."""
+    call_at, jmp_at = 0x49b06eb + 5, 0x49b06eb + 10
+    raw = bytes.fromhex('488d7c247f') + b'\xe8' + struct.pack('<i', 0x487d520 - (call_at + 5)) + \
+        b'\xe9' + struct.pack('<i', 0x49adaac - (jmp_at + 5))
+    return [(0x49b06eb, raw)]
+
+
+def run_controls(view, controls=None):
     results = []
-    for name, patch, expect, stage in CONTROLS:
+    for name, patch, expect, stage in (CONTROLS if controls is None else controls):
         if patch == 'table5':
             lea = view.at(0x49ac763)
             table = lea.address + lea.size + lea.operands[1].mem.disp
             six = struct.unpack_from('<i', view.blob, view.img.offset(table + 24))[0]
             patch = [(table + 20, struct.pack('<i', six))]
+        elif patch == 'k3':
+            patch = k3_patch()
+        for va, raw in patch:                          # code patches must replace whole instructions
+            try:
+                s, e = view.fde(va)
+            except Exception:
+                continue                               # data patch (jump-table entry)
+            index = view.insns(s)[3]
+            need(va in index and (va + len(raw) in index or va + len(raw) == e),
+                 f'control {name}: patch at {va:#x} splits an instruction')
         try:
             static_records(mutated(view, patch), (stage,))
             results.append([name, 'NOT CAUGHT'])
         except Fail as exc:
             results.append([name, 'caught' if expect in str(exc) else f'caught by another check: {exc}'])
     return results
+
+
+def engine_mutants(view):
+    """Switch each taint kill rule off in turn and run the K controls: the rule is exercised when at least
+    one of them is no longer caught (review finding 2: V1 store kill, V2 callee clobber, V5 other writes)."""
+    kills = [c for c in CONTROLS if c[0].startswith('K')]
+    out = {}
+    for rule in sorted(KILL_RULES):
+        KILL_RULES[rule] = False
+        try:
+            results = run_controls(view, kills)
+        finally:
+            KILL_RULES[rule] = True
+        out[rule] = sorted(name.split()[0] for name, outcome in results if outcome != 'caught')
+    return out
 
 
 def main():
@@ -1199,6 +1283,7 @@ def main():
     text, emu = emulate(img)
     records['emulation'] = emu
     records['controls'] = run_controls(view)
+    records['engine_mutants'] = engine_mutants(view)
     blob = json.dumps(records, indent=1, sort_keys=True) + '\n'
     if write:
         (HERE / 'records.json').write_text(blob)
@@ -1208,6 +1293,9 @@ def main():
     for name, outcome in records['controls']:
         print(f'{"PASS" if outcome == "caught" else "FAIL"}  control {name}: {outcome}')
         ok &= outcome == 'caught'
+    for rule, escaped in records['engine_mutants'].items():
+        print(f'{"PASS" if escaped else "FAIL"}  kill rule {rule!r} off: kill controls that escape {escaped}')
+        ok &= bool(escaped)
     print(f'{"PASS" if emu["rows_differing_from_0x2f35c20"] == 0 else "FAIL"}  0x478c610 rows equal the 0x2f35c20 rows '
           f'({emu["rows"]} rows, {emu["rows_differing_from_0x2f35c20"]} differ)')
     ok &= emu['rows_differing_from_0x2f35c20'] == 0

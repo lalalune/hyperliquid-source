@@ -480,10 +480,11 @@ fn e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue() {
     let big = http_post(
         addr,
         "/evm",
-        r#"{"jsonrpc":"2.0","id":1,"method":"eth_usingBigBlocks","params":[]}"#,
+        r#"{"jsonrpc":"2.0","id":1,"method":"eth_usingBigBlocks","params":["0x0101010101010101010101010101010101010101"]}"#,
     )
     .expect("eth_usingBigBlocks");
-    assert!(big.body.contains("\"result\":true"));
+    // The lane of the node says nothing about a user.
+    assert!(big.body.contains("\"result\":false"), "{}", big.body);
     server.stop();
 
     let _ = fs::remove_dir_all(&data_dir);

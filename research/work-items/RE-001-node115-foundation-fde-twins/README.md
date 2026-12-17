@@ -61,14 +61,14 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 116 |
-| Bytes compared | 17,077 |
-| Raw-equal bytes | 15,075 |
-| Raw-equal whole windows | 0 |
-| Canonical windows reused | 46 |
-| Relocation fields | 528 |
-| Fields resolving to the canonical's own destination | 321 |
-| Rejected trials: non-relocation byte difference | 257 |
+| Accepted twins | 134 |
+| Bytes compared | 20,594 |
+| Raw-equal bytes | 18,346 |
+| Raw-equal whole windows | 5 |
+| Canonical windows reused | 59 |
+| Relocation fields | 595 |
+| Fields resolving to the canonical's own destination | 363 |
+| Rejected trials: non-relocation byte difference | 212 |
 
 The same limitation applies: fields with a different destination are unverified callee/data identity.
 

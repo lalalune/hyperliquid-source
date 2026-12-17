@@ -1,0 +1,81 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-i3922-jsonrpc-result-drop",
+ "component": "evm-rpc",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.7.1, hashbrown 0.15.2, alloy-primitives 1.6.1; module rpc holds the extra Value and io::Error drop users",
+ "summary": {
+  "windows": 1,
+  "total_bytes": 196,
+  "raw_equal_bytes": 172,
+  "relocation_bytes": 28,
+  "relocation_qualified_windows": 1,
+  "non_relocation_differences": 0
+ },
+ "records": [
+  {
+   "symbol_key": "drop_in_place$LT$core..result..Result$LT$h174d1d0..rpc..JsonRpcResult$C$serde_json..error..Error$GT$$GT$",
+   "type": "drop_in_place::<Result<JsonRpcResult, serde_json::Error>>",
+   "start": 24433104,
+   "end": 24433300,
+   "source_offset": 0,
+   "start_va": "0x174d1d0",
+   "end_va": "0x174d294",
+   "size": 196,
+   "target_body_sha256": "3d4df8aaadf25bb8b14a4bfc2ee42d81fb7a2ad514d64ae08e8ecc8fa45ee951",
+   "source_body_sha256": "3fa5540214ab203040cb67b0f280220958282c50e898f7240ed54c24e612ef97",
+   "raw_equal_bytes": 172,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 65,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 90,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 133,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 142,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 192,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x1751429",
+    "0x1751447"
+   ],
+   "caller_note": "untagged JsonRpcResult deserializer FDE 0x1751380..0x17514d6 (drops the first and second failed variant attempts)"
+  }
+ ]
+}

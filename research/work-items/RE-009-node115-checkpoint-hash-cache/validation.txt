@@ -180,3 +180,26 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
 0x4648c20 258 275 size mismatch
 0x46545c0 151 151 129
 0x4670ae0 943 920 size mismatch
+
+2026-12-17 check-mode rerun (review finding: check.sh failed with ValueError: records.json in a fresh clone)
+Box b3, rustc 1.95.0 (59807616e 2026-04-14), offline, prebuilt RocksDB/Snappy archives.
+Before: the unmodified check.sh on a clean aceca269e, in a fresh target, exited 1 with ValueError: records.json,
+reproducing the finding.
+Only recorded compiler symbol names differed: legacy 17h<16 hex>E hashes and, in exact-evm-restore, one
+anonymous-constant index (.Lanon.137 in this clone, .Lanon.132 in a second tree at another path). Cargo hashes the
+absolute path of path dependencies outside the packet workspace into -C metadata.
+Fix: verify_properties.stable() drops those hashes and the anon.N/.Lanon.N indices from recorded names, and this
+verifier records stable(name). records.json was regenerated once with --write. The unmodified check.sh then ran
+against the committed files:
+  this clone on 6b89588ea2, existing target: exit 0
+  second tree at another absolute path (6b89588ea2 plus this change), fresh target: exit 0
+  this clone rebased on a29e710832 (29fdd25f80 changed src/node115-db publish.rs), existing target: exit 0
+0x3ef1790 277 277 260
+0x411f770 2989 2699 size mismatch
+0x40833f0 2972 2657 size mismatch
+0x3fd2880 1089 1085 size mismatch
+0x36c5cf0 555 555 494
+0x4648c20 258 275 size mismatch
+0x46545c0 151 151 129
+0x4670ae0 943 920 size mismatch
+rebuilt.hex unchanged.
