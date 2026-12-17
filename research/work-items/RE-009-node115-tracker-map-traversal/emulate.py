@@ -149,27 +149,50 @@ def ring_order(emu, stride, value_offset, cap, head, count):
     return out, got
 
 
+def iterator_layout(image, iterator):
+    """Node offsets read by a tree iterator, from its instructions: the ascend
+    loop loads the parent, reads the parent index and compares it with the
+    parent's length (`cmp cx, word ptr [parent + LEN]`); the descent follows
+    the edge array (the most frequent qword displacement)."""
+    import collections
+    import re
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    lo, hi = image.exact_fde(iterator)
+    off = image.offset(lo)
+    t = [f"{i.mnemonic} {i.op_str}" for i in md.disasm(bytes(image.blob[off:off + hi - lo]), lo)]
+    k = next(k for k, s in enumerate(t) if re.fullmatch(r"cmp \w+, word ptr \[\w+ \+ 0x[0-9a-f]+\]", s))
+    m = re.fullmatch(r"cmp (\w+), word ptr \[(\w+) \+ (0x[0-9a-f]+)\]", t[k])
+    pidx = [int(x[1], 16) for s in t[k - 4:k] if (x := re.fullmatch(r"movzx e\w+, word ptr \[\w+ \+ (0x[0-9a-f]+)\]", s))]
+    parent = [int(x[1] or "0", 16) for s in t[k - 8:k]
+              if (x := re.fullmatch(rf"mov {m[2]}, qword ptr \[\w+(?: \+ (0x[0-9a-f]+))?\]", s))]
+    disp = collections.Counter(int(x[1], 16) for s in t if (x := re.fullmatch(r"mov \w+, qword ptr \[\w+ \+ (0x[0-9a-f]+)\]", s)))
+    (edges, uses), = disp.most_common(1)
+    if len(pidx) != 1 or len(parent) != 1 or uses < 8:
+        raise Stop("iterator layout not recognised at %#x" % iterator)
+    return {"parent": parent[0], "parent_idx": pidx[0], "len": int(m[3], 16), "edges": edges, "instructions": len(t)}
+
+
 class Tree:
-    """B-tree node images in the layout read by iterator 0x51362c0 (u64 keys,
-    0x48-byte values): parent +0x0, keys +0x8, values +0x60, parent index
-    +0x378 (u16), length +0x37a (u16), edges +0x380 (internal nodes only)."""
+    """B-tree node images for one iterator layout. `shape` is nested: a leaf is
+    an int (its length); an internal node is a list of its children (its length
+    is the number of children minus one). Keys and values are left unwritten:
+    the iterators read only parent links, parent indexes, lengths and edges."""
 
-    PARENT, KEYS, VALUES, PARENT_IDX, LEN, EDGES = 0x0, 0x8, 0x60, 0x378, 0x37A, 0x380
-    KEY, VALUE, CAPACITY = 8, 0x48, 11
+    CAPACITY = 11
 
-    def __init__(self, shape):
-        """`shape` is a nested tuple: a leaf is an int (its length); an internal
-        node is a list of children (length = children - 1)."""
-        self.nodes, self.order = [], []
+    def __init__(self, shape, layout):
+        self.layout, self.nodes, self.order = layout, [], []
         self.root, self.height = self.build(shape, None, 0)
+        self.size = len(self.order)
 
     def build(self, shape, parent, parent_idx):
         at = NODES + NODE_SPACING * len(self.nodes)
         node = {"at": at, "parent": parent, "parent_idx": parent_idx, "edges": []}
         self.nodes.append(node)
         if isinstance(shape, int):
+            assert 1 <= shape <= self.CAPACITY
             node["len"] = shape
-            assert 0 <= shape <= self.CAPACITY
             self.order += [(at, i) for i in range(shape)]
             return at, 0
         assert 2 <= len(shape) <= self.CAPACITY + 1
@@ -185,23 +208,38 @@ class Tree:
         return at, heights.pop() + 1
 
     def images(self):
-        out = []
+        lay, out = self.layout, []
+        size = max(lay["edges"] + 8 * (self.CAPACITY + 1), lay["len"] + 2, lay["parent"] + 8)
+        assert size <= NODE_SPACING
         for node in self.nodes:
-            size = self.EDGES + 8 * (self.CAPACITY + 1)
             data = bytearray(b"\xa5" * size)
-            data[self.PARENT:self.PARENT + 8] = (node["parent"] or 0).to_bytes(8, "little")
-            data[self.PARENT_IDX:self.PARENT_IDX + 2] = node["parent_idx"].to_bytes(2, "little")
-            data[self.LEN:self.LEN + 2] = node["len"].to_bytes(2, "little")
+            data[lay["parent"]:lay["parent"] + 8] = (node["parent"] or 0).to_bytes(8, "little")
+            data[lay["parent_idx"]:lay["parent_idx"] + 2] = node["parent_idx"].to_bytes(2, "little")
+            data[lay["len"]:lay["len"] + 2] = node["len"].to_bytes(2, "little")
             for i, edge in enumerate(node["edges"]):
-                data[self.EDGES + 8 * i:self.EDGES + 8 * i + 8] = edge.to_bytes(8, "little")
+                data[lay["edges"] + 8 * i:lay["edges"] + 8 * i + 8] = edge.to_bytes(8, "little")
             out.append((node["at"], bytes(data)))
         return out
 
-    def expected(self, count):
-        return [(at + self.KEYS + self.KEY * i, at + self.VALUES + self.VALUE * i) for at, i in self.order[:count]]
 
-
-def tree_order(emu, tree, count, root=None):
+def tree_pairs(emu, tree, count, root=None):
+    """Key and value pointers the visitor hands over for a tree-tagged map."""
     words = (TREE_TAG, tree.root if root is None else root, tree.height, count)
     got = emu.run(words, tree.images())
-    return [(key, value) for (key, _), (value, _) in zip(got["keys"], got["values"])], got
+    return [(key, value) for (key, _), (value, _) in zip(got["keys"], got["values"])]
+
+
+def slot_map(emu, layout):
+    """Fit key and value pointers as node + offset + index * size from a leaf
+    of two entries; at least one of the two sizes must be non-zero."""
+    tree = Tree(2, layout)
+    (k0, v0), (k1, v1) = tree_pairs(emu, tree, 2)
+    fit = {"key_offset": k0 - tree.root, "key_size": k1 - k0, "value_offset": v0 - tree.root, "value_size": v1 - v0}
+    if not (fit["key_size"] or fit["value_size"]) or not all(0 <= fit[k] < NODE_SPACING for k in fit):
+        raise Stop("pointers are not affine in the slot index")
+    return fit
+
+
+def expected_pairs(fit, order):
+    return [(at + fit["key_offset"] + i * fit["key_size"], at + fit["value_offset"] + i * fit["value_size"])
+            for at, i in order]

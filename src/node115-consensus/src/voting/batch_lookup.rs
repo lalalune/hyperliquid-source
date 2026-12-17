@@ -57,12 +57,16 @@ impl BatchStore {
                 .map(|(_, v)| &v.batch),
             BatchMap::Tree(tree) => tree.get(key).map(|v| &v.batch),
         };
-        first.or_else(|| match &self.fallback {
-            BatchMap::Ring(rows) => search(rows, key)
-                .ok()
-                .and_then(|i| rows.get(i))
-                .map(|(_, v)| v),
-            BatchMap::Tree(tree) => tree.get(key),
-        })
+        if first.is_some() {
+            first
+        } else {
+            match &self.fallback {
+                BatchMap::Ring(rows) => search(rows, key)
+                    .ok()
+                    .and_then(|i| rows.get(i))
+                    .map(|(_, v)| v),
+                BatchMap::Tree(tree) => tree.get(key),
+            }
+        }
     }
 }

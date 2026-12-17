@@ -1,10 +1,10 @@
-# RE-008: node #115 `register_active_validator` (`0x4225b80..0x4225c74`): layout, call targets and reconstruction divergence
+# RE-008: node #115 `register_active_validator` (`0x4225b80..0x4225c74`): relocation-qualified byte match
 
 - Component ID: `staking` (identity gate, issue #3928)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: observations (binary anchors) + inferences (types/layouts) + **unresolved** (no byte match)
+- Claim status: observations (binary anchors, byte match, resolved relocations) + inferences (types/layouts, original source spelling)
 - Scope: the one FDE `0x4225b80..0x4225c74` (244 B, body SHA-256 `34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7`), its three direct callees as call-target boundaries, and its only direct caller. Callee bodies are excluded.
-- Progress: no gate change; no `research/byte-windows.json` registration (no candidate has the target extent).
+- Progress: no gate change. Registered as `research/byte-windows.json` window `node115-staking-register-active-validator-4225b80` (relocation-qualified, not raw-equal).
 
 ## Reproduce
 
@@ -15,7 +15,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-008-node115-register-ac
 
 `verify.py` authenticates the ELF digest, asserts every anchor below, compiles `candidate.rs` with
 `rustc 1.95.0 --edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes --emit=obj` (the
-first-party census flags) and prints the report saved as `verify-output.json`. Static analysis and compilation only.
+first-party census flags) and prints the report saved as `verify-output.json`. It also requires the object section
+of the matching candidate to reproduce the committed `source.hex` and `records.json` (`--write` regenerates
+them). Static analysis and compilation only.
 
 ## Observations (asserted by verify.py)
 
@@ -67,9 +69,40 @@ is what keeps the caller-side copy). Measured against the target body (PC32/PLT3
 
 ## Results and limitations
 
-- Raw-equal 0/1, normalized-only 0/1, unmatched 1/1 window (this FDE). No denominator change claimed.
+- Before candidate_x: raw-equal 0/1, relocation-qualified 0/1. Now: raw-equal 0/1, relocation-qualified 1/1 (see below). No denominator change claimed.
 - Recovered for the identity gate: exact extent, three call targets with extents, the panic data
   relocation target and the error/`Ok` encodings.
-- Unknown: the original source shape that yields the target head together with the merged tail; the type of `V`.
-- Next question: does a single-`into_mut` form whose occupied arm yields the error value (not
-  `None` or an early `return`) produce the `cmpb $0` head, for example an L1Map `try_insert(..) -> Result<&mut V, OccupiedEntry>` helper?
+- Answered below: the single-into_mut form whose occupied arm yields the error value, with a Result::map tail, matches. Still unknown: the type of V.
+
+## Byte match (`candidate_x_result_map`)
+
+`candidate_x_result_map` compiles to a 244-byte section equal to the target body at every byte outside its
+six 4-byte relocation fields (0 non-relocation differences). Source body SHA-256 and relocation rows are in
+`records.json`; the bytes are `source.hex`. The occupied arm yields the error as a value, both vacant arms
+yield `Ok(OccupiedEntry)` (the vacant entry is destructured in the outer pattern, so it is not copied), and
+one `Result::map` closure applies the bounds-checked `into_mut` to the merged entry. This produces the
+target head (`mov 0x97 to ax`, then `cmpb 0x0` and `jne`) together with the single merged tail.
+Shapes that return early, go through `Option`, or call `into_mut` per arm do not (see the table above
+and `verify-output.json`).
+
+Every masked field resolves in the #115 body (field + P - addend) to the recorded target (asserted by `verify.py`):
+
+| Source offset | Kind | Reconstruction symbol | #115 target |
+| ---: | --- | --- | --- |
+| `0x19` | PLT32 | `L1Map::entry` stand-in | `0x3cca750` (L1Map entry) |
+| `0x72` | PLT32 | `btree_insert_entry` stand-in | `0x37087b0` (`VacantEntry::insert_entry`) |
+| `0xba` | PLT32 | `deque_insert` stand-in | `0x454d470` (`VecDeque::insert`) |
+| `0xde` | PC32 | `.rodata` anon string | `0x7c624d` (Out of bounds access) |
+| `0xe5` | PC32 | `.data.rel.ro` anon `Location` | `0x647dc88` (`base/src/l1_map/entry.rs:64:17`) |
+| `0xf0` | GOTPCREL | `core::option::expect_failed` | GOT slot `0x64df770` (RELATIVE `0x1680bd0`, FDE `0x1680bd0..0x1680c04`) |
+
+Limits of this match:
+
+- The three callees are `inline(never)` stand-ins; their #115 bodies are not matched here. Identity of the
+  callees (L1Map entry, std BTree `insert_entry`, `VecDeque::insert` monomorphs) remains open.
+- The GOT target `0x1680bd0` is named `expect_failed` by inference from the argument registers
+  (rdi = message, esi = 20, rdx = Location); its body is not compared here.
+- The panic string and `Location` are checked by address and content, not registered as data windows.
+- No unwind comparison: the target FDE has no LSDA and this packet does not compare CFI instructions.
+- The original source spelling is not proven, only this compiled form. `V` (the 16-byte value) is still unnamed.
+- Counts for this FDE: raw-equal 0/1, relocation-qualified 1/1. No staking denominator is claimed.

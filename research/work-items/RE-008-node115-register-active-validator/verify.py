@@ -23,7 +23,19 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 START, END = 0x4225B80, 0x4225C74
 FLAGS = ["--edition=2021", "--crate-type=rlib", "--crate-name=re008_register_active_validator",
          "-C", "opt-level=3", "-C", "overflow-checks=yes", "--emit=obj"]
-CANDIDATES = ["candidate_a_nested", "candidate_b_split_into_mut", "candidate_g_merged_into_mut"]
+CANDIDATES = ["candidate_a_nested", "candidate_b_split_into_mut", "candidate_g_merged_into_mut",
+              "candidate_x_result_map"]
+MATCH = "candidate_x_result_map"
+KINDS = {"PC32": 2, "PLT32": 4, "GOTPCREL": 9}
+GOT_SLOT, GOT_TARGET = 0x64DF770, 0x1680BD0
+RELOC_TARGETS = [
+    ("L1Map$LT$K$C$V$GT$5entry", 0x3CCA750),
+    ("btree_insert_entry", 0x37087B0),
+    ("deque_insert", 0x454D470),
+    (".rodata..Lanon.", 0x7C624D),
+    (".data.rel.ro..Lanon.", 0x647DC88),
+    ("option13expect_failed", GOT_SLOT),
+]
 
 
 def load():
@@ -80,11 +92,15 @@ def compile_candidates(tmp):
         code = binp.read_bytes()
         rels = subprocess.run(["objdump", "-r", "-j", sec, str(obj)], capture_output=True, text=True, check=True).stdout
         mask = set()
+        rows = []
         for l in rels.splitlines():
-            m = re.match(r"([0-9a-f]{16}) R_X86_64_(PC32|PLT32|GOTPCREL)\b", l)
+            m = re.match(r"([0-9a-f]{16}) R_X86_64_(PC32|PLT32|GOTPCREL)\s+(\S+?)([-+]0x[0-9a-f]+)?$", l.strip())
             if m:
-                mask.update(range(int(m.group(1), 16), int(m.group(1), 16) + 4))
-        res[name] = (code, sorted(mask))
+                off = int(m.group(1), 16)
+                mask.update(range(off, off + 4))
+                rows.append({"offset": off, "kind": KINDS[m.group(2)], "width": 4,
+                             "addend": int(m.group(4) or "0", 16), "symbol": m.group(3)})
+        res[name] = (code, sorted(mask), rows)
     return ver, res
 
 
@@ -94,17 +110,56 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         ver, res = compile_candidates(tmp)
     rows = []
-    for name, (code, mask) in res.items():
+    for name, (code, mask, _) in res.items():
         n = min(len(code), len(body))
         diffs = [i for i in range(n) if code[i] != body[i] and i not in mask]
         prefix = next((i for i in range(n) if code[i] != body[i] and i not in mask), n)
         rows.append({"candidate": name, "source_length": len(code), "target_length": len(body),
                      "extent_equal": len(code) == len(body), "aligned_nonreloc_diffs": len(diffs),
                      "equal_prefix_bytes": prefix, "source_sha256": hashlib.sha256(code).hexdigest()})
+    qual = qualify(data, body, *res[MATCH])
     report = {"rustc": ver, "target_body_sha256": hashlib.sha256(body).hexdigest(), "anchors": anc, "candidates": rows,
-              "byte_match": any(r["extent_equal"] and r["aligned_nonreloc_diffs"] == 0 for r in rows)}
+              "byte_match": any(r["extent_equal"] and r["aligned_nonreloc_diffs"] == 0 for r in rows),
+              "match": qual}
+    assert report["byte_match"] and qual["relocations_resolved"] == len(qual["relocations"])
+    code = res[MATCH][0]
+    records = {
+        "work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,
+        "build": ["rustc", "+1.95.0", *FLAGS, "research/work-items/" + HERE.name + "/candidate.rs"],
+        "source_sha256": hashlib.sha256((HERE / "candidate.rs").read_bytes()).hexdigest(),
+        "records": [{"start": START, "end": END, "file_offset": va_off(data, START), "source_offset": 0,
+                     "symbol": MATCH, "source_body_sha256": hashlib.sha256(code).hexdigest(),
+                     "target_body_sha256": hashlib.sha256(body).hexdigest(),
+                     "relocations": [{k: r[k] for k in ("offset", "kind", "width", "addend")} for r in qual["relocations"]],
+                     "resolved_relocations": qual["relocations"]}],
+    }
+    if "--write" in sys.argv:
+        (HERE / "source.hex").write_text(code.hex() + "\n")
+        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    assert (HERE / "source.hex").read_text().strip() == code.hex(), "source.hex is stale"
+    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
     print(json.dumps(report, indent=1))
     return 0
+
+
+def qualify(data, body, code, mask, rels):
+    """Resolve every masked field in the #115 body and require it to name the expected target."""
+    assert len(code) == len(body) and all(code[i] == body[i] for i in range(len(code)) if i not in set(mask))
+    got = struct.unpack_from("<Q", data, va_off(data, GOT_SLOT))[0]
+    rela = subprocess.run(["readelf", "-rW", str(TARGET)], capture_output=True, text=True, check=True).stdout
+    slot = [l.split() for l in rela.splitlines() if l.lower().startswith("%016x" % GOT_SLOT)]
+    assert slot and slot[0][2] == "R_X86_64_RELATIVE" and int(slot[0][-1], 16) == GOT_TARGET, slot
+    fdes = {r["start"]: r["end"] for r in fde_extents(data)[1]}
+    out = []
+    for r in rels:
+        field = struct.unpack_from("<i", body, r["offset"])[0]
+        resolved = START + r["offset"] + field - r["addend"]
+        want = [va for tok, va in RELOC_TARGETS if tok in r["symbol"]]
+        assert len(want) == 1 and resolved == want[0], (r, hex(resolved))
+        out.append({**r, "resolved_va": hex(resolved)})
+    return {"candidate": MATCH, "relocations": out, "relocations_resolved": len(out),
+            "got_slot": {"va": hex(GOT_SLOT), "relative_addend": hex(GOT_TARGET), "static_word": hex(got),
+                         "fde_extent": [hex(GOT_TARGET), hex(fdes[GOT_TARGET])]}}
 
 
 if __name__ == "__main__":
