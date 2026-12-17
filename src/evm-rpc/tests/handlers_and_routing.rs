@@ -354,3 +354,48 @@ fn block_number_archive_routes() {
     }
     assert!(differences.is_empty(), "{differences:?}");
 }
+
+#[test]
+fn transaction_number_archive_routes() {
+    use evm_rpc::{parse_json, JsonVal};
+    let mut differences = Vec::new();
+    let hash = format!("0x{}", "c1".repeat(32));
+    for (input, count, first) in [
+        ("latest", Some("0x1"), Some(hash.as_str())),
+        ("safe", Some("0x1"), Some(hash.as_str())),
+        ("finalized", Some("0x1"), Some(hash.as_str())),
+        ("earliest", Some("0x0"), None),
+        ("pending", None, None),
+        ("0x0", Some("0x0"), None),
+        ("0x1", Some("0x1"), Some(hash.as_str())),
+        ("0x0000000000000000000000000000000000000000000000000000000000000001", Some("0x1"), Some(hash.as_str())),
+    ] {
+        for (method, suffix, expected) in [
+            ("eth_getBlockTransactionCountByNumber", "", count),
+            ("eth_getTransactionByBlockNumberAndIndex", r#","0x0""#, first),
+            ("eth_getTransactionByBlockNumberAndIndex", r#","0x1""#, None),
+        ] {
+            let mut srv = seeded_server();
+            let mut genesis = srv.backend.blocks_by_number.remove(&2).unwrap();
+            srv.backend.hash_to_number.remove(&genesis.hash);
+            genesis.number = 0;
+            srv.backend.insert_block(genesis);
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":9,"method":"{method}","params":["{input}"{suffix}]}}"#
+            );
+            let (status, reply) = srv.handle_http_body(body.as_bytes());
+            assert_eq!(status, 200);
+            let value = parse_json(&reply).unwrap();
+            let got = match value.get_field("result") {
+                Some(JsonVal::Null) => None,
+                Some(result) if suffix.is_empty() => Some(result.as_str().unwrap()),
+                Some(tx) => Some(tx.get_field("hash").unwrap().as_str().unwrap()),
+                None => Some("error"),
+            };
+            if got != expected {
+                differences.push((input, suffix, got.map(str::to_owned), expected));
+            }
+        }
+    }
+    assert!(differences.is_empty(), "{differences:?}");
+}

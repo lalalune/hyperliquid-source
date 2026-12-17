@@ -664,8 +664,7 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
-                Ok(match self.backend.blocks_by_number.get(&num) {
+                Ok(match self.backend.archive_block(blk_param)? {
                     Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
                     None => "null".to_string(),
                 })
@@ -693,16 +692,13 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
+                let block = self.backend.archive_block(blk_param)?;
                 let idx = params
                     .get(1)
                     .and_then(JsonVal::as_u64_strict)
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
-                let tx = self
-                    .backend
-                    .blocks_by_number
-                    .get(&num)
+                let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
                 Ok(match tx {
