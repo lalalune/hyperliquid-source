@@ -25,6 +25,77 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    // Record offsets include the tag. The address follows the two option
+    // bytes for vaultModify and both String descriptors for spot transfers.
+    let account = match action {
+        0xa5 => Some(("subAccountModify", 32, 3)),
+        0xa6 => Some(("subAccountTransfer", 16, 4)),
+        0xa7 => Some(("subAccountSpotTransfer", 56, 5)),
+        0xb0 => Some(("vaultDistribute", 16, 3)),
+        0xb1 => Some(("vaultModify", 10, 4)),
+        0xb2 => Some(("vaultTransfer", 16, 4)),
+        _ => None,
+    };
+    if let Some((variant, at, fields)) = account {
+        let address = address_hex(record.get(at..at + 20)?.try_into().ok()?);
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x80 } else { 0x90 } | fields);
+        field_str(&mut out, mode, "type", variant.as_bytes());
+        let key = if action < 0xb0 {
+            "subAccountUser"
+        } else {
+            "vaultAddress"
+        };
+        field_str(&mut out, mode, key, &address);
+        match action {
+            0xa5 => {
+                // 0x2914e6a branches before reading either pointer or length.
+                if word(8)? == 1 << 63 {
+                    if map {
+                        write_str(&mut out, b"name");
+                    }
+                    out.push(0xc0);
+                } else {
+                    field_str(&mut out, mode, "name", span(8)?);
+                }
+            }
+            0xb1 => {
+                for (key, value) in [
+                    ("allowDeposits", record[8]),
+                    ("alwaysCloseOnWithdraw", record[9]),
+                ] {
+                    if map {
+                        write_str(&mut out, key.as_bytes());
+                    }
+                    out.push(match value {
+                        0 | 1 => 0xc2 | value,
+                        2 => 0xc0,
+                        _ => return None,
+                    });
+                }
+            }
+            _ => {
+                if action != 0xb0 {
+                    let deposit = *record.get(at + 20)?;
+                    if deposit > 1 {
+                        return None;
+                    }
+                    if map {
+                        write_str(&mut out, b"isDeposit");
+                    }
+                    out.push(0xc2 | deposit);
+                }
+                if action == 0xa7 {
+                    field_str(&mut out, mode, "token", span(8)?);
+                    field_str(&mut out, mode, "amount", span(32)?);
+                } else {
+                    field_u64(&mut out, mode, "usd", word(8)?);
+                }
+            }
+        }
+        return Some(out);
+    }
     // Distinct dispatch arms, each with a single native String at payload +0.
     let text = match action {
         0x8c => Some(("createSubAccount", "name")),
@@ -295,6 +366,40 @@ pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn account_records_end_at_the_last_address_or_direction_byte() {
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
+        for (tag, len) in [
+            (0xa5, 52),
+            (0xa6, 37),
+            (0xa7, 77),
+            (0xb0, 36),
+            (0xb1, 30),
+            (0xb2, 37),
+        ] {
+            let mut record = [0; 77];
+            record[0] = tag;
+            for end in 0..len {
+                assert!(encode(&record[..end]).is_none());
+            }
+            let expected = encode(&record[..len]).unwrap();
+            record[len..].fill(255);
+            assert_eq!(encode(&record).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn vault_options_are_independent_and_keep_both_positions() {
+        let mut record = [0; 30];
+        record[0] = 0xb1;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
+        record[8..10].copy_from_slice(&[2, 1]);
+        assert!(encode(&record).unwrap().ends_with(&[0xc0, 0xc3]));
+        record[8..10].copy_from_slice(&[0, 2]);
+        assert!(encode(&record).unwrap().ends_with(&[0xc2, 0xc0]));
+        record[9] = 3;
+        assert!(encode(&record).is_none());
+    }
 
     #[test]
     fn names_and_codes_require_the_length_word_even_for_empty_values() {
