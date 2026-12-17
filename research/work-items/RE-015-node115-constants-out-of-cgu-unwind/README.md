@@ -1,4 +1,4 @@
-# RE-015 node 115: unwind identity of out-of-CGU constants windows (30 of 35 windows; partial)
+# RE-015 node 115: unwind identity of out-of-CGU constants windows (30 of 35 windows, 7 not compared before; partial)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Component: constants (issue 3909, identity gate, unwind item 5 of RE-001-node115-constants-scope-census).
@@ -36,6 +36,16 @@ CFA programs and LSDAs hold only function- or LSDA-relative offsets, so byte equ
   relocation-qualified body of the same size for them.
 - Body raw-equal counts in records.json are for pairing only; these windows were registered by earlier packets with
   their own sources and are not re-credited. Placed-operand windows (`0x15474d0`, `0x1568d80`) are left untouched.
+
+## Relation to earlier packets
+
+RE-015-node115-constants-codec-unwind already compared complete linked CIE/FDE records and LSDAs for 26 windows built
+from the cross-cgu-codec-placements harness. 23 of the 30 windows paired here are among them, so for those this packet is
+an independent re-check, not a new result. **New here: 7 windows**: `0x14be160`, `0x14be630`, `0x14bf120`, `0x14c07c0`, `0x14c12b0`, `0x15474d0`, `0x154aa00`
+(CFA equal for all 7, `0x154aa00` modulo 4 trailing nops; the 21-B LSDA of `0x14bf120` equal).
+The three unpaired 689-B serializers (`0x2674b80`, `0x467f2d0`, `0x57c1de0`) are among the 26 that packet
+already compared, so across both packets only `0x14c2880` and `0x1568d80` of the 35 out-of-CGU constants windows lack an unwind comparison.
+`unwind.py` prints the split; the unit test checks it.
 
 ## Not covered
 

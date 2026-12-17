@@ -32,6 +32,11 @@ class OutOfCguUnwindTests(unittest.TestCase):
         self.assertEqual(s["cies"], ["0x103d604", "0xca6ed8"])
         self.assertEqual(len(s["unpaired"]), 5)
 
+    def test_overlap_with_codec_unwind(self) -> None:
+        old, new = unwind.overlap_with_codec_unwind()
+        self.assertEqual(len(old), 23)
+        self.assertEqual(new, ["0x14be160", "0x14be630", "0x14bf120", "0x14c07c0", "0x14c12b0", "0x15474d0", "0x154aa00"])
+
 
 if __name__ == "__main__":
     unittest.main()
