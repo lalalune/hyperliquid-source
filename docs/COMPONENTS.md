@@ -170,7 +170,7 @@ Deposit/withdrawal requests and cross-chain signing.
 EVM state, database adapters, transaction execution and hashing.
 
 - Target: node115.
-- Implementation paths: `src/evm`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-sstore-journaled`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`, `src/node115-evm-scaled-precompile-selector`.
+- Implementation paths: `src/evm`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-sstore-journaled`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`, `src/node115-evm-scaled-precompile-selector`, `src/node115-l1-block-number-precompile`.
 - Observed diagnostic paths: 4.
 - First task: Identify reth/revm private fork boundaries and state transition inputs.
 
