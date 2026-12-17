@@ -90,3 +90,39 @@ but fails on the pre-existing packet digest mismatch for
 is unchanged. No broad suite or catalogue success is claimed. No inventory,
 literal analysis, registry, pins, shared tooling, or source implementation is
 modified. Manifest checking and `git diff --check` are required before commit.
+
+## Registry replay after the snapshot
+
+The original capture remains immutable. Its
+[observations](observations.json) and full input hash inventory are
+authenticated before reading the live registry. On integration base
+`28db14324bba70fec04fd2692ad2adbec7958044`, 35 index or shard files
+changed and 14 shards were added. The
+[registry comparison](registry-replay.json) retains the changed hashes.
+A second source root gave the same result.
+
+The four full registry rows remain identical. The verifier requires
+exactly one overlapping interval and one occurrence of each ID,
+including rows in every listed shard. The complete row, source path,
+source extent, source and target hashes, comparison evidence and
+relocation pointers must still agree. The live registry must pin every
+referenced file and the seed report. The replay also checks the raw
+`write_sint` link record by ID, source offset, length and digest. Its
+original relocation pointer was null, so that separate comparison
+file was absent from the old input list.
+
+The archived selection and the current selection each re-run all four
+body comparisons, four call checks and 32 corruption controls.
+Another 33 controls reject missing rows, overlaps, duplicate IDs,
+changed body hashes, shifted source offsets, replaced relocation
+references and broken source, evidence or seed pins. All non-registry
+hashes remain mandatory. Unrelated registry entries can evolve.
+The original Git snapshot is absent from this shallow checkout.
+Its complete registry files cannot be rehashed here. The archived
+rows and hash list remain part of the exact historical report.
+
+The normal command is unchanged. `--write` now saves fresh input
+hashes, results and changed registry paths to the ignored file
+`work/dex-pair-transitive/observations.json` and preserves the packet.
+Both roots passed as did 20 FDE tests and eight byte-progress tests.
+These checks make no new coverage claim.
