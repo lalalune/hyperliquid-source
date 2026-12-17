@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 62,689 | 296 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 126,794 | 457 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 122,505 | 555 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 64,374 | 283 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 69,617 | 291 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 53,426 | 150 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,976,392/83,719,936 bytes (39.38894%). Raw-equal positions: 32,399,490/83,719,936 (38.69985%). Whole ELF reproduced: no.
+Compared .text: 32,981,635/83,719,936 bytes (39.39520%). Raw-equal positions: 32,404,195/83,719,936 (38.70547%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,811 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,819 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -84910,5 +84910,13 @@ Of 135,313 node #115 unwind-index entries, 84,811 start at the address of a comp
 | [Wallet from Option<String> key, hl_node.rs:493-494 (0x564a410)](../research/work-items/RE-012-node115-wallet-key-loader/records.json) | `0x564a410..0x564a676` | first-party clean-room rebuild | 552/614 (89.90%) |
 | [Wallet from H256 key, anyhow invalid key (owning crate not identified) (0x1588540)](../research/work-items/RE-012-node115-wallet-key-loader/records.json) | `0x1588540..0x1588690` | first-party clean-room rebuild | 324/336 (96.43%) |
 | [map_err closure: anyhow invalid key, drops the signature error (0x1588690)](../research/work-items/RE-012-node115-wallet-key-loader/records.json) | `0x1588690..0x1588745` | first-party clean-room rebuild | 151/181 (83.43%) |
+| [withdraw::pending (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x28b5120..0x28b53bf` | first-party clean-room rebuild | 600/671 (89.42%) |
+| [withdraw::withdraw (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x2a80930..0x2a80bb5` | first-party clean-room rebuild | 574/645 (88.99%) |
+| [totals::transfer (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x2bfd0c0..0x2bfd357` | first-party clean-room rebuild | 594/663 (89.59%) |
+| [burn::burn (RE-004 i3908-b7 reconstruction; lead l1/src/qtys/mod.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x3bfc100..0x3bfc378` | first-party clean-room rebuild | 586/632 (92.72%) |
+| [withdraw::pending (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x537d0a0..0x537d33f` | first-party clean-room rebuild | 599/671 (89.27%) |
+| [withdraw::pending (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x537d340..0x537d5df` | first-party clean-room rebuild | 599/671 (89.27%) |
+| [withdraw::withdraw (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x5479b60..0x5479de5` | first-party clean-room rebuild | 576/645 (89.30%) |
+| [withdraw::withdraw (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x5479df0..0x547a075` | first-party clean-room rebuild | 577/645 (89.46%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
