@@ -1,0 +1,20 @@
+RE-010 #3914 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CARGO_TARGET_DIR=work/nonce3/target cargo test --offline --locked --manifest-path src/l1-shared/Cargo.toml --test integration nonce_set_ -- --test-threads=1
+Before (082b03ff3163d93f5149fa6f86cb70e79014c5a0)
+running 1 test
+test nonce_set_deserialization_and_state_guards_enforce_node115_invariants ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+After (1af2615036670a187b327c55e97b8e88d1faa72f plus regression test)
+running 2 tests
+test nonce_set_deserialization_and_state_guards_enforce_node115_invariants ... ok
+test nonce_set_validates_past_the_initial_messagepack_reserve ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+python3 -O research/work-items/RE-010-node115-l1-shared-closure/nonce-array-reserve/probe.py (expected exit 1)
+Refusing Python -O: checks require assertions

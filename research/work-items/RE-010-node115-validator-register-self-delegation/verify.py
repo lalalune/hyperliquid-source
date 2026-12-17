@@ -26,7 +26,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from x86_115 import (  # noqa: E402
-    HEAP_BASE, R8, R9, RAX, RCX, RDI, RDX, RSI, SHA256, Halt, Machine, decode_range, load_image,
+    HEAP_BASE, R8, R9, RAX, RCX, RDI, RDX, RSI, RSP, SHA256, Halt, Machine, decode_range, load_image,
 )
 
 VECTORS = HERE / "vectors.tsv"
@@ -39,6 +39,7 @@ SLOTS = {0x64E7F08: BALANCE, 0x64E7F10: REGISTER, 0x64E7E70: DELEGATE,
          0x64E7F00: 0x3C377B0, 0x64E4F48: 0x3C3F5A0}   # last two belong to the non-register arm
 CALL_SITES = {0x2C779C1: 0x64E7F08, 0x2C77A3C: 0x64E7F10, 0x2C6BB75: 0x64E7E70}
 DIRECT_SITES = {0x2C77996: DROP, 0x2C77A08: CLONE, 0x2C77AF7: WRAP, 0x2C77B7E: DROP, 0x2C6BB0A: DROP}
+DISCARD_RETURN = 0x2C77B83       # return address of the owner's drop of a failed wrapper's record
 
 # Raw instruction bytes the controls patch (VA -> bytes); each must be a decoded instruction boundary.
 WITNESS = {
@@ -121,6 +122,18 @@ SCENARIOS = (
     ("delegate_err_9b", dict(delegate=0x9B)),
     ("delegate_err_10c", dict(delegate=0x10C)),
     ("delegate_err_10b", dict(delegate=0x10B)),
+    # Two failing conditions per row, one row per pair of adjacent front-end checks, so that the table fixes their
+    # order: a model that runs any pair the other way round returns the later check's tag on that pair's row.
+    ("allowlist_miss_chain_local", dict(allowlist="leaf_miss", chain=0)),
+    ("chain_local_wei_bound", dict(chain=0, wei=0x0CCCCCCCCCCCCCCC)),
+    ("wei_bound_disabled", dict(wei=0x0CCCCCCCCCCCCCCC, disable=1)),
+    ("disabled_native_missing", dict(disable=1, native=0)),
+    ("native_missing_below_min", dict(native=0, wei=9_999)),
+    ("below_min_balance_short", dict(wei=9_999, balance=9_998)),
+    # Native-token tags wider than the low byte the owner tests at 0x2c77978; the wrapper compares all 32 bits.
+    ("owner_native_0x100", dict(native=0x100)),
+    ("owner_native_2", dict(native=2)),
+    ("owner_native_0x101", dict(native=0x101)),
     ("wrap_native_0", dict(route="wrapper", native=0)),
     ("wrap_native_1", dict(route="wrapper")),
     ("wrap_native_1_err_9b", dict(route="wrapper", delegate=0x9B)),
@@ -233,8 +246,12 @@ class Harness:
         def drop(mm):
             data = mem.bytes_at(mm.regs[RDI], RECORD)
             tag = int.from_bytes(data[:2], "little")
-            if state["delegate_record"] is not None and data == state["delegate_record"]:
+            from_delegate = state["delegate_record"] is not None and data == state["delegate_record"]
+            if from_delegate:
                 events.append("discard:%#x:delegate" % tag)
+            elif mem.read(mm.regs[RSP], 8) == DISCARD_RETURN:
+                # The wrapper's own refusal (it wrote only the tag), dropped by the owner at 0x2c77b7e.
+                events.append("discard:%#x:wrapper" % tag)
             elif tag == 0x10A:
                 events.append("drop10a")
             else:

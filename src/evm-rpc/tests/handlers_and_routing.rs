@@ -86,7 +86,13 @@ fn seeded_server() -> EvmRpcServer {
         gas_used: 1_500_000,
         base_fee_per_gas: 200_000_000,
         tx_hashes: vec![tx_hash],
-        system_tx_hashes: vec![sys_hash],
+        system_transactions: vec![RpcTransaction {
+            hash: sys_hash,
+            block_hash: [0; 32],
+            block_number: 99,
+            tx_index: 42,
+            ..backend.transactions[&tx_hash].clone()
+        }],
     });
     backend.insert_block(RpcBlock {
         number: 2,
@@ -98,7 +104,7 @@ fn seeded_server() -> EvmRpcServer {
         gas_used: 15_000_000,
         base_fee_per_gas: 300_000_000,
         tx_hashes: vec![],
-        system_tx_hashes: vec![],
+        system_transactions: vec![],
     });
 
     EvmRpcServer::new(backend, ExpensiveCallLimiter::new(2, 2, 5.0, 5.0))
@@ -434,6 +440,44 @@ fn system_archive_presence() {
             Some(JsonVal::Null) if expected.is_none() => {}
             Some(JsonVal::Array(rows)) if Some(rows.len()) == expected => {}
             _ => differences.push((kind, selector, reply)),
+        }
+    }
+    assert!(differences.is_empty(), "{differences:?}");
+}
+
+#[test]
+fn system_transaction_objects() {
+    use evm_rpc::parse_json;
+    let block_hash = format!("0x{}", "b1".repeat(32));
+    let mut differences = Vec::new();
+    for (kind, selector) in [("Number", "0x1"), ("Hash", block_hash.as_str())] {
+        let mut srv = seeded_server();
+        let block = srv.backend.blocks_by_number.get_mut(&1).unwrap();
+        let mut second = block.system_transactions[0].clone();
+        second.hash = [0xd2; 32];
+        block.system_transactions.push(second);
+        block.system_transactions.reverse();
+        let body = format!(
+            r#"{{"jsonrpc":"2.0","id":4,"method":"eth_getSystemTxsByBlock{kind}","params":["{selector}"]}}"#
+        );
+        let (status, reply) = srv.handle_http_body(body.as_bytes());
+        assert_eq!(status, 200);
+        let value = parse_json(&reply).unwrap();
+        let rows = value.get_field("result").unwrap().as_array().unwrap();
+        assert_eq!(rows.len(), 2);
+        for (row, byte, index) in [(&rows[0], "d2", "0x0"), (&rows[1], "d1", "0x1")] {
+            let hash = format!("0x{}", byte.repeat(32));
+            for (name, expected) in [
+                ("hash", hash.as_str()),
+                ("blockHash", &block_hash),
+                ("blockNumber", "0x1"),
+                ("transactionIndex", index),
+            ] {
+                if row.get_field(name).and_then(|v| v.as_str()) != Some(expected) {
+                    differences.push((kind, byte, name));
+                }
+            }
+            assert!(row.get_field("blockTimestamp").is_none());
         }
     }
     assert!(differences.is_empty(), "{differences:?}");

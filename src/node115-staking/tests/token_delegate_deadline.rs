@@ -141,8 +141,11 @@ fn every_interpreted_row_selects_the_same_mode_and_floor() {
         assert_eq!(got, expected, "{scenario}");
         count += 1;
     }
-    assert_eq!(count, 19);
-    assert_eq!(floors, [5, 5]);
+    assert_eq!(count, 20);
+    // The sixth requirement floor is `self_exempt_expired`: its registration
+    // lies 365.25 days and more in the past, so only the permanent
+    // self-delegation set (slot 0x64e7e80, lookup 0x243c970) keeps the floor.
+    assert_eq!(floors, [5, 6]);
 }
 
 #[test]

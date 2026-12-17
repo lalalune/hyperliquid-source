@@ -1,0 +1,4799 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-field-serializers-wave1",
+  "issue": 3923,
+  "component": "abci",
+  "target_release": "115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": "--edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes -C relocation-model=pie"
+  },
+  "bodies_sha256": "89181e7a74f2fbdf39b3c7045e334dd92c5cdef8b1636516f882d39a4f8df301",
+  "summary": {
+    "windows": 103,
+    "unique_compiled_templates": 53,
+    "bytes": 9552,
+    "raw_equal_bytes": 8304,
+    "relocation_count": 332,
+    "relocation_bytes": 1328,
+    "relocation_qualified_windows": 103,
+    "non_relocation_diffs": 0
+  },
+  "records": [
+    {
+      "id": "node115-abci-i3923-w1-serfield-2339c80",
+      "label": "abci rmp_serde serialize_field field 'soh' (field_92_val_first, 0x2339c80)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "soh",
+      "fn_name": "f92_soh",
+      "symbol": "_ZN25abci_field_serializers_w17f92_soh17hbade3de58dd6a545E",
+      "start": 36936832,
+      "end": 36936924,
+      "start_hex": "0x2339c80",
+      "end_hex": "0x2339cdc",
+      "bytes": 92,
+      "source_offset": 0,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "f8de3f0ffebae857211d7347af490d3eb9980b0829007bbe6c4e1005c8a51921",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2339e20",
+      "label": "abci rmp_serde serialize_field field 'spot_dusting_opted_out_users' (field_96_ser_first, 0x2339e20)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "spot_dusting_opted_out_users",
+      "fn_name": "f96_spot_dusting_opted_out_users",
+      "symbol": "_ZN25abci_field_serializers_w132f96_spot_dusting_opted_out_users17hcde6b3f13efcbe1bE",
+      "start": 36937248,
+      "end": 36937344,
+      "start_hex": "0x2339e20",
+      "end_hex": "0x2339e80",
+      "bytes": 96,
+      "source_offset": 92,
+      "source_body_sha256": "5e2439119c734c8a65077a6da91268fb8a7d62d83cc4db0ef70575a37052cda1",
+      "target_body_sha256": "c2435cf2a9d759d3bc53281e060be0d547c44bc4d4125ef4492c02450c1a5e63",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2339f50",
+      "label": "abci rmp_serde serialize_field field 'pmr' (field_92_val_first, 0x2339f50)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "pmr",
+      "fn_name": "f92_pmr",
+      "symbol": "_ZN25abci_field_serializers_w17f92_pmr17h4aea1c522d1e1b13E",
+      "start": 36937552,
+      "end": 36937644,
+      "start_hex": "0x2339f50",
+      "end_hex": "0x2339fac",
+      "bytes": 92,
+      "source_offset": 188,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "6069117c57094745bcf178a7a654652cde561516923ad2bce84f8e03d99349d5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-233a750",
+      "label": "abci rmp_serde serialize_field field 'eec' (field_92_val_first, 0x233a750)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "eec",
+      "fn_name": "f92_eec",
+      "symbol": "_ZN25abci_field_serializers_w17f92_eec17hdc8721fcaf092840E",
+      "start": 36939600,
+      "end": 36939692,
+      "start_hex": "0x233a750",
+      "end_hex": "0x233a7ac",
+      "bytes": 92,
+      "source_offset": 280,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "3226ca8deff2a31c25b77c54ee52984fceef448433cbe2571e0c171620951ab5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282e340",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_val_first, 0x282e340)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_val_first",
+      "field_name": "",
+      "fn_name": "field_86_val_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_val_first17h980eb3b6e02c7cffE",
+      "start": 42132288,
+      "end": 42132374,
+      "start_hex": "0x282e340",
+      "end_hex": "0x282e396",
+      "bytes": 86,
+      "source_offset": 372,
+      "source_body_sha256": "4ecdb9fefe864abc363b0a2e8369ebfc346f95c157eee1c199ec1dca741a3dda",
+      "target_body_sha256": "018fd517c74bf42394dd8daf062b85997e66452574c0d585c35675720a6ed2b6",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 78,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282e3a0",
+      "label": "abci rmp_serde serialize_field field 'tem' (field_92_val_first, 0x282e3a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "tem",
+      "fn_name": "f92_tem",
+      "symbol": "_ZN25abci_field_serializers_w17f92_tem17hd10a41c3a8ed4967E",
+      "start": 42132384,
+      "end": 42132476,
+      "start_hex": "0x282e3a0",
+      "end_hex": "0x282e3fc",
+      "bytes": 92,
+      "source_offset": 458,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "11c715a1581f8afc3c69b4029f01bd0b0da235125631b3400262edcc55f2d397",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282e480",
+      "label": "abci rmp_serde serialize_field field 'otq' (field_96_ser_first, 0x282e480)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "otq",
+      "fn_name": "f96_otq",
+      "symbol": "_ZN25abci_field_serializers_w17f96_otq17h157a7cb6bcb3127aE",
+      "start": 42132608,
+      "end": 42132704,
+      "start_hex": "0x282e480",
+      "end_hex": "0x282e4e0",
+      "bytes": 96,
+      "source_offset": 550,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "ca7b1cc04c928aefd88d74b6513e7ddaef310c13bc6bb908bbba39bcaa735ac8",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282e670",
+      "label": "abci rmp_serde serialize_field field 'utd' (field_96_ser_first, 0x282e670)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "utd",
+      "fn_name": "f96_utd",
+      "symbol": "_ZN25abci_field_serializers_w17f96_utd17h463e9a2ad190345fE",
+      "start": 42133104,
+      "end": 42133200,
+      "start_hex": "0x282e670",
+      "end_hex": "0x282e6d0",
+      "bytes": 96,
+      "source_offset": 646,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "02adc7fbc5623e842d35f3fe89c79a1eea5e2b89a58b431a4f417fc8f06d0821",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282ec30",
+      "label": "abci rmp_serde serialize_field field 'uobc' (field_92_val_first, 0x282ec30)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "uobc",
+      "fn_name": "f92_uobc",
+      "symbol": "_ZN25abci_field_serializers_w18f92_uobc17h445e54d064a29e7aE",
+      "start": 42134576,
+      "end": 42134668,
+      "start_hex": "0x282ec30",
+      "end_hex": "0x282ec8c",
+      "bytes": 92,
+      "source_offset": 742,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "7520a20d9a4d1c2e520189db6050e36ce1cbd57747392abed7eb0b608ecb96da",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282ee90",
+      "label": "abci rmp_serde serialize_field field 'qts' (field_96_ser_first, 0x282ee90)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "qts",
+      "fn_name": "f96_qts",
+      "symbol": "_ZN25abci_field_serializers_w17f96_qts17h25ba400b5d71c18eE",
+      "start": 42135184,
+      "end": 42135280,
+      "start_hex": "0x282ee90",
+      "end_hex": "0x282eef0",
+      "bytes": 96,
+      "source_offset": 834,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "a4ff49b2dc499cbc569f39b7269e0dbfc2b36d9cc12e7462ebc24ee7faefc44c",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282f1e0",
+      "label": "abci rmp_serde serialize_field field 'bog' (field_92_val_first, 0x282f1e0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "bog",
+      "fn_name": "f92_bog",
+      "symbol": "_ZN25abci_field_serializers_w17f92_bog17ha6fe3f629b7253adE",
+      "start": 42136032,
+      "end": 42136124,
+      "start_hex": "0x282f1e0",
+      "end_hex": "0x282f23c",
+      "bytes": 92,
+      "source_offset": 930,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "503ba3a54b3774bd558bcf21aaf0d64d9ee0bd6a9c7afd74877072e72abd0cdb",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282f3f0",
+      "label": "abci rmp_serde serialize_field field 'ots' (field_96_ser_first, 0x282f3f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "ots",
+      "fn_name": "f96_ots",
+      "symbol": "_ZN25abci_field_serializers_w17f96_ots17h8dbc48f0635e9104E",
+      "start": 42136560,
+      "end": 42136656,
+      "start_hex": "0x282f3f0",
+      "end_hex": "0x282f450",
+      "bytes": 96,
+      "source_offset": 1022,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "0619d621de2234058f9732b9ab0117e44ce2f58b4dab503395d8716f3ee4948e",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282f690",
+      "label": "abci rmp_serde serialize_field field 'b' (field_92_val_first, 0x282f690)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "b",
+      "fn_name": "f92_b",
+      "symbol": "_ZN25abci_field_serializers_w15f92_b17he55925cd6e49a700E",
+      "start": 42137232,
+      "end": 42137324,
+      "start_hex": "0x282f690",
+      "end_hex": "0x282f6ec",
+      "bytes": 92,
+      "source_offset": 1118,
+      "source_body_sha256": "783149f04b3708283991eb5357be6f1e0e1be6fd90968d47bb9d5c6cbaab680c",
+      "target_body_sha256": "c8df37ab7745fb42fcc70514e8e051c1b12eb331bb679e9e0a61297975e5b21d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282f9d0",
+      "label": "abci rmp_serde serialize_field field 'allowed_validators' (field_96_ser_first, 0x282f9d0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "allowed_validators",
+      "fn_name": "f96_allowed_validators",
+      "symbol": "_ZN25abci_field_serializers_w122f96_allowed_validators17h55ccccad5a4c2247E",
+      "start": 42138064,
+      "end": 42138160,
+      "start_hex": "0x282f9d0",
+      "end_hex": "0x282fa30",
+      "bytes": 96,
+      "source_offset": 1210,
+      "source_body_sha256": "a8fe56861cbf58ec2d28f92c4e8190cd2f41407cf2894ed6a476434d172ff830",
+      "target_body_sha256": "6db71c790d213496ea5c5dee596cf43ffec7d30cce8e7ed6ebe065a332ccf223",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282fbd0",
+      "label": "abci rmp_serde serialize_field field 'tto' (field_96_ser_first, 0x282fbd0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "tto",
+      "fn_name": "f96_tto",
+      "symbol": "_ZN25abci_field_serializers_w17f96_tto17hc22ea2f3b2807c1cE",
+      "start": 42138576,
+      "end": 42138672,
+      "start_hex": "0x282fbd0",
+      "end_hex": "0x282fc30",
+      "bytes": 96,
+      "source_offset": 1306,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "3fbfe7eb8946423ee65aa05b0eb37167ae7bed8e3f466b01851bc3d12f453bb9",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-282ffe0",
+      "label": "abci rmp_serde serialize_field field 'r' (field_92_val_first, 0x282ffe0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "r",
+      "fn_name": "f92_r",
+      "symbol": "_ZN25abci_field_serializers_w15f92_r17h912b49549178c7d0E",
+      "start": 42139616,
+      "end": 42139708,
+      "start_hex": "0x282ffe0",
+      "end_hex": "0x283003c",
+      "bytes": 92,
+      "source_offset": 1402,
+      "source_body_sha256": "783149f04b3708283991eb5357be6f1e0e1be6fd90968d47bb9d5c6cbaab680c",
+      "target_body_sha256": "fe137fb700327e2bece671cfd55aff9de2fc6c5ce66bda57800cc0183bccce43",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-293c4c0",
+      "label": "abci rmp_serde serialize_field field 'dtl' (field_96_ser_first, 0x293c4c0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "dtl",
+      "fn_name": "f96_dtl",
+      "symbol": "_ZN25abci_field_serializers_w17f96_dtl17h817e5ade7430c3ebE",
+      "start": 43238592,
+      "end": 43238688,
+      "start_hex": "0x293c4c0",
+      "end_hex": "0x293c520",
+      "bytes": 96,
+      "source_offset": 1494,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "36ab98561b95c2bb55267994895883dc6112c12949dd95e55bb4c4390d02858f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-293dc80",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_ser_first, 0x293dc80)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_ser_first",
+      "field_name": "",
+      "fn_name": "field_86_ser_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_ser_first17h128e88666aca263eE",
+      "start": 43244672,
+      "end": 43244758,
+      "start_hex": "0x293dc80",
+      "end_hex": "0x293dcd6",
+      "bytes": 86,
+      "source_offset": 1590,
+      "source_body_sha256": "681b640dde03ff77b5f5c4eed3a0bc3329b1cacfb5ec907627f0dec58f795d39",
+      "target_body_sha256": "96aee3967ca5b02ba69b6b6cef12078dca6f0f6f9cbf5e0f2c709d04309487e8",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 78,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-293ee10",
+      "label": "abci rmp_serde serialize_field field 'outr' (field_92_val_first, 0x293ee10)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "outr",
+      "fn_name": "f92_outr",
+      "symbol": "_ZN25abci_field_serializers_w18f92_outr17h79b2ee7a62ecd024E",
+      "start": 43249168,
+      "end": 43249260,
+      "start_hex": "0x293ee10",
+      "end_hex": "0x293ee6c",
+      "bytes": 92,
+      "source_offset": 1676,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "ec492d14d5f6d408b541082c5a13216f56bdba47819244ea33c99b48b9c801cc",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2a1d240",
+      "label": "abci rmp_serde serialize_field field 'l1_to_evm_native_token_queue' (field_96_ser_first, 0x2a1d240)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "l1_to_evm_native_token_queue",
+      "fn_name": "f96_l1_to_evm_native_token_queue",
+      "symbol": "_ZN25abci_field_serializers_w132f96_l1_to_evm_native_token_queue17h2faca83345bf6c7cE",
+      "start": 44159552,
+      "end": 44159648,
+      "start_hex": "0x2a1d240",
+      "end_hex": "0x2a1d2a0",
+      "bytes": 96,
+      "source_offset": 1768,
+      "source_body_sha256": "5e2439119c734c8a65077a6da91268fb8a7d62d83cc4db0ef70575a37052cda1",
+      "target_body_sha256": "b2878d36f25562ecd8b3370043744650bc3622fcadfeb89a3b7f627947430b37",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2a1d3c0",
+      "label": "abci rmp_serde serialize_field field 'l1_to_evm_erc20_queue' (field_96_ser_first, 0x2a1d3c0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "l1_to_evm_erc20_queue",
+      "fn_name": "f96_l1_to_evm_erc20_queue",
+      "symbol": "_ZN25abci_field_serializers_w125f96_l1_to_evm_erc20_queue17h6542daa2a16916b1E",
+      "start": 44159936,
+      "end": 44160032,
+      "start_hex": "0x2a1d3c0",
+      "end_hex": "0x2a1d420",
+      "bytes": 96,
+      "source_offset": 1864,
+      "source_body_sha256": "8a642fa35adf12a2043c3a8460f5b955519dfbe74f893956baf9b8b09a8c02f4",
+      "target_body_sha256": "9f3018f31282341ae140887dfd36826438690440935a2cb059e25e8503f3e267",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2a1d540",
+      "label": "abci rmp_serde serialize_field field 'ub' (field_92_val_first, 0x2a1d540)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "ub",
+      "fn_name": "f92_ub",
+      "symbol": "_ZN25abci_field_serializers_w16f92_ub17h8e34749d2f48b40eE",
+      "start": 44160320,
+      "end": 44160412,
+      "start_hex": "0x2a1d540",
+      "end_hex": "0x2a1d59c",
+      "bytes": 92,
+      "source_offset": 1960,
+      "source_body_sha256": "3599f3c28023c3513e78cee65088713f15e4466793c3d629a62b29095c808e59",
+      "target_body_sha256": "e05fc1054a64abd8dcfcaa487e41e0adf21c7c7f63bddb9d899098cd3c2971a8",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2a1d5a0",
+      "label": "abci rmp_serde serialize_field field 'disabled_core_writer_actions' (field_96_ser_first, 0x2a1d5a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_core_writer_actions",
+      "fn_name": "f96_disabled_core_writer_actions",
+      "symbol": "_ZN25abci_field_serializers_w132f96_disabled_core_writer_actions17h794be17f17a67909E",
+      "start": 44160416,
+      "end": 44160512,
+      "start_hex": "0x2a1d5a0",
+      "end_hex": "0x2a1d600",
+      "bytes": 96,
+      "source_offset": 2052,
+      "source_body_sha256": "5e2439119c734c8a65077a6da91268fb8a7d62d83cc4db0ef70575a37052cda1",
+      "target_body_sha256": "cf1707d7a5de5ecaea2e0bd443ec888b301f67318ba50ca82477a640d6adaee1",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2b70a40",
+      "label": "abci rmp_serde serialize_field field 'msc' (field_92_val_first, 0x2b70a40)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "msc",
+      "fn_name": "f92_msc",
+      "symbol": "_ZN25abci_field_serializers_w17f92_msc17h96f85ad78d3257adE",
+      "start": 45550144,
+      "end": 45550236,
+      "start_hex": "0x2b70a40",
+      "end_hex": "0x2b70a9c",
+      "bytes": 92,
+      "source_offset": 2148,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "04ef2600abd16a59537abcde58b4fb60b89a1fe6846592d5950f63db939591f4",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2b70aa0",
+      "label": "abci rmp_serde serialize_field field 'ctr' (field_92_val_first, 0x2b70aa0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "ctr",
+      "fn_name": "f92_ctr",
+      "symbol": "_ZN25abci_field_serializers_w17f92_ctr17hfcd50bd115d711f1E",
+      "start": 45550240,
+      "end": 45550332,
+      "start_hex": "0x2b70aa0",
+      "end_hex": "0x2b70afc",
+      "bytes": 92,
+      "source_offset": 2240,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "e821251cbbc70e7317d658f26eff47c7ea75290ae35485e55b0f04a0a669231c",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2b70b00",
+      "label": "abci rmp_serde serialize_field field 'qus' (field_96_ser_first, 0x2b70b00)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "qus",
+      "fn_name": "f96_qus",
+      "symbol": "_ZN25abci_field_serializers_w17f96_qus17h00cfb269ad222ea7E",
+      "start": 45550336,
+      "end": 45550432,
+      "start_hex": "0x2b70b00",
+      "end_hex": "0x2b70b60",
+      "bytes": 96,
+      "source_offset": 2332,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "c88e921929ace3aa10c803450712714f2ced5ac6a52f54c29606c4803bd19012",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2b70d60",
+      "label": "abci rmp_serde serialize_field field 'blp' (field_92_val_first, 0x2b70d60)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "blp",
+      "fn_name": "f92_blp",
+      "symbol": "_ZN25abci_field_serializers_w17f92_blp17h78b48ebad0c6f0ccE",
+      "start": 45550944,
+      "end": 45551036,
+      "start_hex": "0x2b70d60",
+      "end_hex": "0x2b70dbc",
+      "bytes": 92,
+      "source_offset": 2428,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "5905a7f85f147ca31f19737004532d174858dff1f0ae9c70cea85dacc3c1961e",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2b70dc0",
+      "label": "abci rmp_serde serialize_field field 'uac' (field_96_ser_first, 0x2b70dc0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "uac",
+      "fn_name": "f96_uac",
+      "symbol": "_ZN25abci_field_serializers_w17f96_uac17hc4dac984209895f7E",
+      "start": 45551040,
+      "end": 45551136,
+      "start_hex": "0x2b70dc0",
+      "end_hex": "0x2b70e20",
+      "bytes": 96,
+      "source_offset": 2520,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "c0953b362aa8b81492e81191d951fd6d1bf2022437020c99daa06388096569c3",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce68d0",
+      "label": "abci rmp_serde serialize_field field 'disabled_precompiles' (field_96_ser_first, 0x2ce68d0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_precompiles",
+      "fn_name": "f96_disabled_precompiles",
+      "symbol": "_ZN25abci_field_serializers_w124f96_disabled_precompiles17h76709dc4deb86afcE",
+      "start": 47081680,
+      "end": 47081776,
+      "start_hex": "0x2ce68d0",
+      "end_hex": "0x2ce6930",
+      "bytes": 96,
+      "source_offset": 2616,
+      "source_body_sha256": "3b7f3b5ee2977e6c1a81be8c23e6139270afe5a3863f5df77b960d2748005090",
+      "target_body_sha256": "98bf3c96e03c12681ea06656bb5fc7cf1921402b4031d4d332935f015e4726ba",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce6930",
+      "label": "abci rmp_serde serialize_field field 'action_delayer' (field_92_val_first, 0x2ce6930)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "action_delayer",
+      "fn_name": "f92_action_delayer",
+      "symbol": "_ZN25abci_field_serializers_w118f92_action_delayer17hff6a7127c4c34640E",
+      "start": 47081776,
+      "end": 47081868,
+      "start_hex": "0x2ce6930",
+      "end_hex": "0x2ce698c",
+      "bytes": 92,
+      "source_offset": 2712,
+      "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+      "target_body_sha256": "7e836ce964c627be926b2f0539e2ef1a2bb2386fc80b6c6f5a14c64d2cad5f38",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce6d80",
+      "label": "abci rmp_serde serialize_field field 'disabled_validators' (field_96_ser_first, 0x2ce6d80)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_validators",
+      "fn_name": "f96_disabled_validators",
+      "symbol": "_ZN25abci_field_serializers_w123f96_disabled_validators17hd869440963067152E",
+      "start": 47082880,
+      "end": 47082976,
+      "start_hex": "0x2ce6d80",
+      "end_hex": "0x2ce6de0",
+      "bytes": 96,
+      "source_offset": 2804,
+      "source_body_sha256": "5511daccf0a8970e12797d21d371fbd85284b0e4c4f08c39ec588445b6e30f3e",
+      "target_body_sha256": "c6d5e3e435fca8898d3cbff72f0a5df622a43a05d92ebce60968edd62d11db3e",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce6de0",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_ser_first, 0x2ce6de0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_ser_first",
+      "field_name": "",
+      "fn_name": "field_86_ser_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_ser_first17h128e88666aca263eE",
+      "start": 47082976,
+      "end": 47083062,
+      "start_hex": "0x2ce6de0",
+      "end_hex": "0x2ce6e36",
+      "bytes": 86,
+      "source_offset": 1590,
+      "source_body_sha256": "681b640dde03ff77b5f5c4eed3a0bc3329b1cacfb5ec907627f0dec58f795d39",
+      "target_body_sha256": "6402712631602b2251869e400074cf9b5b8d21fedfb3d2bf5a42b590548653e2",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 78,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce7060",
+      "label": "abci rmp_serde serialize_field field 'bridge2' (field_92_val_first, 0x2ce7060)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "bridge2",
+      "fn_name": "f92_bridge2",
+      "symbol": "_ZN25abci_field_serializers_w111f92_bridge217h75e1a8ddbd378bd8E",
+      "start": 47083616,
+      "end": 47083708,
+      "start_hex": "0x2ce7060",
+      "end_hex": "0x2ce70bc",
+      "bytes": 92,
+      "source_offset": 2900,
+      "source_body_sha256": "dec1179c75013849dc1aede4e3dcaf7c9c8687e3ee4dd3db1636bb64d48493b2",
+      "target_body_sha256": "c8d5bf807281bf1a5ec91f0488da464d2a63459f3f0f05c0fc31c0aae1110884",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce7510",
+      "label": "abci rmp_serde serialize_field field 'jailed_signers' (field_92_val_first, 0x2ce7510)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "jailed_signers",
+      "fn_name": "f92_jailed_signers",
+      "symbol": "_ZN25abci_field_serializers_w118f92_jailed_signers17hb3d4ff7b4a54caf5E",
+      "start": 47084816,
+      "end": 47084908,
+      "start_hex": "0x2ce7510",
+      "end_hex": "0x2ce756c",
+      "bytes": 92,
+      "source_offset": 2992,
+      "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+      "target_body_sha256": "a0dd75354a8738bf777beee6cf727511003337166bc2110f7ba0f8f6871c1c84",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce7570",
+      "label": "abci rmp_serde serialize_field field 'validator_l1_stream_tracker' (field_92_val_first, 0x2ce7570)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "validator_l1_stream_tracker",
+      "fn_name": "f92_validator_l1_stream_tracker",
+      "symbol": "_ZN25abci_field_serializers_w131f92_validator_l1_stream_tracker17h7226eb7b2f4cb43fE",
+      "start": 47084912,
+      "end": 47085004,
+      "start_hex": "0x2ce7570",
+      "end_hex": "0x2ce75cc",
+      "bytes": 92,
+      "source_offset": 3084,
+      "source_body_sha256": "d6e47af38385a5eb7a8f93211fa06d2001617684e5dc549c6f31e6d02b4f803d",
+      "target_body_sha256": "36298885d8eb7c19bba08d8d6fa2fca99fcdcd42d803d1c8a71cf953cc17a6bc",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce76f0",
+      "label": "abci rmp_serde serialize_field field 'hyperliquidity' (field_92_val_first, 0x2ce76f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "hyperliquidity",
+      "fn_name": "f92_hyperliquidity",
+      "symbol": "_ZN25abci_field_serializers_w118f92_hyperliquidity17h234df6667c294a5dE",
+      "start": 47085296,
+      "end": 47085388,
+      "start_hex": "0x2ce76f0",
+      "end_hex": "0x2ce774c",
+      "bytes": 92,
+      "source_offset": 3176,
+      "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+      "target_body_sha256": "0aafcf0b5a0f9b24ad6161f3c8eb1d060cf2bd5375e7ca4f0d1f6b700a049215",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8360",
+      "label": "abci rmp_serde serialize_field field 'funding_err_dur_guard' (field_92_val_first, 0x2ce8360)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "funding_err_dur_guard",
+      "fn_name": "f92_funding_err_dur_guard",
+      "symbol": "_ZN25abci_field_serializers_w125f92_funding_err_dur_guard17h4aa85f1ab0bc3a78E",
+      "start": 47088480,
+      "end": 47088572,
+      "start_hex": "0x2ce8360",
+      "end_hex": "0x2ce83bc",
+      "bytes": 92,
+      "source_offset": 3268,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_body_sha256": "19bf17ba88c4fad099ceb47ba17d7452e40b62479e59b05f17c1ad5bb2d036ec",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce84f0",
+      "label": "abci rmp_serde serialize_field field 'pvs' (field_92_val_first, 0x2ce84f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "pvs",
+      "fn_name": "f92_pvs",
+      "symbol": "_ZN25abci_field_serializers_w17f92_pvs17h44b084d1a1d187adE",
+      "start": 47088880,
+      "end": 47088972,
+      "start_hex": "0x2ce84f0",
+      "end_hex": "0x2ce854c",
+      "bytes": 92,
+      "source_offset": 3360,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "9f9b10a38764a6716c8a2e3ad4f6a2d84819624d16852b9cd6dd0dbb8b33da44",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8550",
+      "label": "abci rmp_serde serialize_field field 'vtg' (field_92_val_first, 0x2ce8550)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "vtg",
+      "fn_name": "f92_vtg",
+      "symbol": "_ZN25abci_field_serializers_w17f92_vtg17h50ca1f5f64251ff3E",
+      "start": 47088976,
+      "end": 47089068,
+      "start_hex": "0x2ce8550",
+      "end_hex": "0x2ce85ac",
+      "bytes": 92,
+      "source_offset": 3452,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "36376b23421390acb4c1ee412d90e30743e90e094a615e2065503f3590f374e5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce86f0",
+      "label": "abci rmp_serde serialize_field field 'advt' (field_92_val_first, 0x2ce86f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "advt",
+      "fn_name": "f92_advt",
+      "symbol": "_ZN25abci_field_serializers_w18f92_advt17h444310d152d91576E",
+      "start": 47089392,
+      "end": 47089484,
+      "start_hex": "0x2ce86f0",
+      "end_hex": "0x2ce874c",
+      "bytes": 92,
+      "source_offset": 3544,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "83dad5e3574679462e00b56ddb96e8aa480500db3aaee639569106bd81e9d400",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8750",
+      "label": "abci rmp_serde serialize_field field 'staking_link_tracker' (field_92_val_first, 0x2ce8750)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "staking_link_tracker",
+      "fn_name": "f92_staking_link_tracker",
+      "symbol": "_ZN25abci_field_serializers_w124f92_staking_link_tracker17hb4eede4957e9b81bE",
+      "start": 47089488,
+      "end": 47089580,
+      "start_hex": "0x2ce8750",
+      "end_hex": "0x2ce87ac",
+      "bytes": 92,
+      "source_offset": 3636,
+      "source_body_sha256": "e26a5a3ec0f82c82bd2c074dac5e67a85fd1bd9bc860c818ec60a121410e8ca2",
+      "target_body_sha256": "fa2fa0986db26451401a5d7da334c98856956ff71f1a3ae70a5bf393a824288f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8890",
+      "label": "abci rmp_serde serialize_field field 'reserve_accumulators' (field_92_val_first, 0x2ce8890)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "reserve_accumulators",
+      "fn_name": "f92_reserve_accumulators",
+      "symbol": "_ZN25abci_field_serializers_w124f92_reserve_accumulators17hf2a844b8b2f57507E",
+      "start": 47089808,
+      "end": 47089900,
+      "start_hex": "0x2ce8890",
+      "end_hex": "0x2ce88ec",
+      "bytes": 92,
+      "source_offset": 3728,
+      "source_body_sha256": "e26a5a3ec0f82c82bd2c074dac5e67a85fd1bd9bc860c818ec60a121410e8ca2",
+      "target_body_sha256": "05ac9a49e533131bffd67a6d6bb897971dc965604ca32bedccf1e92e6a8ef398",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8a50",
+      "label": "abci rmp_serde serialize_field field 'lhvt' (field_92_val_first, 0x2ce8a50)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "lhvt",
+      "fn_name": "f92_lhvt",
+      "symbol": "_ZN25abci_field_serializers_w18f92_lhvt17h0458d888216ef8ebE",
+      "start": 47090256,
+      "end": 47090348,
+      "start_hex": "0x2ce8a50",
+      "end_hex": "0x2ce8aac",
+      "bytes": 92,
+      "source_offset": 3820,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "3c4804f09d872b8cf7c7aea86eda0dfe096bdfc29f3a5880e1682c10e1929155",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8ce0",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_val_first, 0x2ce8ce0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_val_first",
+      "field_name": "",
+      "fn_name": "field_86_val_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_val_first17h980eb3b6e02c7cffE",
+      "start": 47090912,
+      "end": 47090998,
+      "start_hex": "0x2ce8ce0",
+      "end_hex": "0x2ce8d36",
+      "bytes": 86,
+      "source_offset": 372,
+      "source_body_sha256": "4ecdb9fefe864abc363b0a2e8369ebfc346f95c157eee1c199ec1dca741a3dda",
+      "target_body_sha256": "963f5705b00e5072355f8b682d7ad4b477007233cc91d76475591c1bad514411",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 78,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8d40",
+      "label": "abci rmp_serde serialize_field field 'pending_withdrawals' (field_92_val_first, 0x2ce8d40)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "pending_withdrawals",
+      "fn_name": "f92_pending_withdrawals",
+      "symbol": "_ZN25abci_field_serializers_w123f92_pending_withdrawals17h15ecbf8450209f55E",
+      "start": 47091008,
+      "end": 47091100,
+      "start_hex": "0x2ce8d40",
+      "end_hex": "0x2ce8d9c",
+      "bytes": 92,
+      "source_offset": 3912,
+      "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+      "target_body_sha256": "2d286479a177df7658283e262debb666b86c2c22390ed754575edad4a46a189d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8ec0",
+      "label": "abci rmp_serde serialize_field field 'spot_twap_tracker' (field_92_val_first, 0x2ce8ec0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "spot_twap_tracker",
+      "fn_name": "f92_spot_twap_tracker",
+      "symbol": "_ZN25abci_field_serializers_w121f92_spot_twap_tracker17hc17f231c6d98d1feE",
+      "start": 47091392,
+      "end": 47091484,
+      "start_hex": "0x2ce8ec0",
+      "end_hex": "0x2ce8f1c",
+      "bytes": 92,
+      "source_offset": 4004,
+      "source_body_sha256": "62d1f40031ff9d3bf2a2e2f5ddcdd041ad79ca071e03d583551bd2226b2b617c",
+      "target_body_sha256": "1a4ff8b39618a5b47d4e161671c71209f108844a6ba545bca8e908b536e9b427",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8f20",
+      "label": "abci rmp_serde serialize_field field 'multi_sig_tracker' (field_92_val_first, 0x2ce8f20)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "multi_sig_tracker",
+      "fn_name": "f92_multi_sig_tracker",
+      "symbol": "_ZN25abci_field_serializers_w121f92_multi_sig_tracker17h7bf9e98890a67874E",
+      "start": 47091488,
+      "end": 47091580,
+      "start_hex": "0x2ce8f20",
+      "end_hex": "0x2ce8f7c",
+      "bytes": 92,
+      "source_offset": 4096,
+      "source_body_sha256": "62d1f40031ff9d3bf2a2e2f5ddcdd041ad79ca071e03d583551bd2226b2b617c",
+      "target_body_sha256": "f1e756bc3faff3cae76337ac9cd9e3e1dcedd2411f38506c0bc5b71c69185c0f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8f80",
+      "label": "abci rmp_serde serialize_field field 'staking' (field_92_val_first, 0x2ce8f80)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "staking",
+      "fn_name": "f92_staking",
+      "symbol": "_ZN25abci_field_serializers_w111f92_staking17h28d98877865f930fE",
+      "start": 47091584,
+      "end": 47091676,
+      "start_hex": "0x2ce8f80",
+      "end_hex": "0x2ce8fdc",
+      "bytes": 92,
+      "source_offset": 4188,
+      "source_body_sha256": "dec1179c75013849dc1aede4e3dcaf7c9c8687e3ee4dd3db1636bb64d48493b2",
+      "target_body_sha256": "431d7da2d066a8463a3f52eae3c5f91ed1d0eb3c60dacca032f28a84429d91c2",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce8fe0",
+      "label": "abci rmp_serde serialize_field field 'hyper_evm' (field_92_val_first, 0x2ce8fe0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "hyper_evm",
+      "fn_name": "f92_hyper_evm",
+      "symbol": "_ZN25abci_field_serializers_w113f92_hyper_evm17h0efeeb96aa91db03E",
+      "start": 47091680,
+      "end": 47091772,
+      "start_hex": "0x2ce8fe0",
+      "end_hex": "0x2ce903c",
+      "bytes": 92,
+      "source_offset": 4280,
+      "source_body_sha256": "e18048f72fa05f278989fcdf5759cf92c274d4843f922442e16bb479be2e0e91",
+      "target_body_sha256": "c1dec201f29bedddfab245f8a0fec75b53c3cf84f6b0ee5b028d08326aaf965a",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce93a0",
+      "label": "abci rmp_serde serialize_field field 'disabled_node_ips' (field_96_ser_first, 0x2ce93a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_node_ips",
+      "fn_name": "f96_disabled_node_ips",
+      "symbol": "_ZN25abci_field_serializers_w121f96_disabled_node_ips17h30791f7b9b95e70fE",
+      "start": 47092640,
+      "end": 47092736,
+      "start_hex": "0x2ce93a0",
+      "end_hex": "0x2ce9400",
+      "bytes": 96,
+      "source_offset": 4372,
+      "source_body_sha256": "0bf7fe1b374f53875fef61fa06ef9ae398f52952648f0c2f703e83e92365c6a9",
+      "target_body_sha256": "2848c423a906ffb69caa8954a60cb989225ca6711724512d9c8d346f47808fe1",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2ce9de0",
+      "label": "abci rmp_serde serialize_field field 'jvt' (field_92_val_first, 0x2ce9de0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "jvt",
+      "fn_name": "f92_jvt",
+      "symbol": "_ZN25abci_field_serializers_w17f92_jvt17h1b28f10acb365165E",
+      "start": 47095264,
+      "end": 47095356,
+      "start_hex": "0x2ce9de0",
+      "end_hex": "0x2ce9e3c",
+      "bytes": 92,
+      "source_offset": 4468,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "a7dcc84dbea2ccd1b38a051894ca97cefba12fc9f50235ab48e2e0b3fb557c40",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2cea710",
+      "label": "abci rmp_serde serialize_field field 'validator_l1_vote_tracker' (field_92_val_first, 0x2cea710)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "validator_l1_vote_tracker",
+      "fn_name": "f92_validator_l1_vote_tracker",
+      "symbol": "_ZN25abci_field_serializers_w129f92_validator_l1_vote_tracker17hd0d42a42acb19399E",
+      "start": 47097616,
+      "end": 47097708,
+      "start_hex": "0x2cea710",
+      "end_hex": "0x2cea76c",
+      "bytes": 92,
+      "source_offset": 4560,
+      "source_body_sha256": "a6dfcf3b39e347ebdb94624677ec78e8f58122bab209d470ee47ceac31442d51",
+      "target_body_sha256": "b29f73ac2dd2fc78c39de56a4f4f761df791d9157944f6ec6762c0d5bc34190a",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2cea860",
+      "label": "abci rmp_serde serialize_field field 'default_hip3_limits' (field_92_val_first, 0x2cea860)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "default_hip3_limits",
+      "fn_name": "f92_default_hip3_limits",
+      "symbol": "_ZN25abci_field_serializers_w123f92_default_hip3_limits17h1cb7339c58031299E",
+      "start": 47097952,
+      "end": 47098044,
+      "start_hex": "0x2cea860",
+      "end_hex": "0x2cea8bc",
+      "bytes": 92,
+      "source_offset": 4652,
+      "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+      "target_body_sha256": "79548579993bd48679f7aa2081bf19e4d4391db99786d68c7b560f5358ce44f1",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-2cea8c0",
+      "label": "abci rmp_serde serialize_field field 'sub_account_tracker' (field_92_val_first, 0x2cea8c0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "sub_account_tracker",
+      "fn_name": "f92_sub_account_tracker",
+      "symbol": "_ZN25abci_field_serializers_w123f92_sub_account_tracker17h181c6ac52da4fff3E",
+      "start": 47098048,
+      "end": 47098140,
+      "start_hex": "0x2cea8c0",
+      "end_hex": "0x2cea91c",
+      "bytes": 92,
+      "source_offset": 4744,
+      "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+      "target_body_sha256": "f8f12c37639fb4e95edce8768aa0ea74e981a44900324162bdbf6255fc43a5c6",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-4e0c3a0",
+      "label": "abci rmp_serde serialize_field field 'utd' (field_96_ser_first, 0x4e0c3a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "utd",
+      "fn_name": "f96_utd",
+      "symbol": "_ZN25abci_field_serializers_w17f96_utd17h463e9a2ad190345fE",
+      "start": 81839008,
+      "end": 81839104,
+      "start_hex": "0x4e0c3a0",
+      "end_hex": "0x4e0c400",
+      "bytes": 96,
+      "source_offset": 646,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "7aa283114882e9b17ac9412f0910a32e847cc1198de1fc30a076d236d77a6548",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-4e0d980",
+      "label": "abci rmp_serde serialize_field field 'otq' (field_96_ser_first, 0x4e0d980)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "otq",
+      "fn_name": "f96_otq",
+      "symbol": "_ZN25abci_field_serializers_w17f96_otq17h157a7cb6bcb3127aE",
+      "start": 81844608,
+      "end": 81844704,
+      "start_hex": "0x4e0d980",
+      "end_hex": "0x4e0d9e0",
+      "bytes": 96,
+      "source_offset": 550,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "0f7e41dead58df02b3af59d384758bff144f20674cbe559ecc5fbdcb86946a07",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-4e0d9e0",
+      "label": "abci rmp_serde serialize_field field 'ots' (field_96_ser_first, 0x4e0d9e0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "ots",
+      "fn_name": "f96_ots",
+      "symbol": "_ZN25abci_field_serializers_w17f96_ots17h8dbc48f0635e9104E",
+      "start": 81844704,
+      "end": 81844800,
+      "start_hex": "0x4e0d9e0",
+      "end_hex": "0x4e0da40",
+      "bytes": 96,
+      "source_offset": 1022,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "166b8bcc1e7a77659c1cd5bc9e2f13ed205f70c55bbe8ec02963e4a8c04af0d5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-4e0df60",
+      "label": "abci rmp_serde serialize_field field 'tem' (field_92_val_first, 0x4e0df60)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "tem",
+      "fn_name": "f92_tem",
+      "symbol": "_ZN25abci_field_serializers_w17f92_tem17hd10a41c3a8ed4967E",
+      "start": 81846112,
+      "end": 81846204,
+      "start_hex": "0x4e0df60",
+      "end_hex": "0x4e0dfbc",
+      "bytes": 92,
+      "source_offset": 458,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "134c5dcc0618533ce4bd5e92798b82df0236a6f47fcd64ed9dcc63c125f6b2b9",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-4e0ecf0",
+      "label": "abci rmp_serde serialize_field field 'tto' (field_96_ser_first, 0x4e0ecf0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "tto",
+      "fn_name": "f96_tto",
+      "symbol": "_ZN25abci_field_serializers_w17f96_tto17hc22ea2f3b2807c1cE",
+      "start": 81849584,
+      "end": 81849680,
+      "start_hex": "0x4e0ecf0",
+      "end_hex": "0x4e0ed50",
+      "bytes": 96,
+      "source_offset": 1306,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "f7661289509b246bc438e60cd27b0db57007ea31b1dd39f153c67043307ec352",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-4e0f910",
+      "label": "abci rmp_serde serialize_field field 'qts' (field_96_ser_first, 0x4e0f910)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "qts",
+      "fn_name": "f96_qts",
+      "symbol": "_ZN25abci_field_serializers_w17f96_qts17h25ba400b5d71c18eE",
+      "start": 81852688,
+      "end": 81852784,
+      "start_hex": "0x4e0f910",
+      "end_hex": "0x4e0f970",
+      "bytes": 96,
+      "source_offset": 834,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "892c7dc45e05e7af0c3e618777acd6839293051f09a27bf4a0bbf42b36eb50f3",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-520a4d0",
+      "label": "abci rmp_serde serialize_field field 'allowed_validators' (field_96_ser_first, 0x520a4d0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "allowed_validators",
+      "fn_name": "f96_allowed_validators",
+      "symbol": "_ZN25abci_field_serializers_w122f96_allowed_validators17h55ccccad5a4c2247E",
+      "start": 86025424,
+      "end": 86025520,
+      "start_hex": "0x520a4d0",
+      "end_hex": "0x520a530",
+      "bytes": 96,
+      "source_offset": 1210,
+      "source_body_sha256": "a8fe56861cbf58ec2d28f92c4e8190cd2f41407cf2894ed6a476434d172ff830",
+      "target_body_sha256": "15a0665369dacb845a28e408fd7617c0f03168615dfff3ed31846cba9fa5583d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 83,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673650",
+      "label": "abci rmp_serde serialize_field field 'spot_twap_tracker' (field_92_val_first, 0x5673650)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "spot_twap_tracker",
+      "fn_name": "f92_spot_twap_tracker",
+      "symbol": "_ZN25abci_field_serializers_w121f92_spot_twap_tracker17hc17f231c6d98d1feE",
+      "start": 90650192,
+      "end": 90650284,
+      "start_hex": "0x5673650",
+      "end_hex": "0x56736ac",
+      "bytes": 92,
+      "source_offset": 4004,
+      "source_body_sha256": "62d1f40031ff9d3bf2a2e2f5ddcdd041ad79ca071e03d583551bd2226b2b617c",
+      "target_body_sha256": "7232f28c551723378fdd806ed47bdceaab154ecde826a2ea8ff7ef9d01be14a5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673740",
+      "label": "abci rmp_serde serialize_field field 'funding_err_dur_guard' (field_92_val_first, 0x5673740)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "funding_err_dur_guard",
+      "fn_name": "f92_funding_err_dur_guard",
+      "symbol": "_ZN25abci_field_serializers_w125f92_funding_err_dur_guard17h4aa85f1ab0bc3a78E",
+      "start": 90650432,
+      "end": 90650524,
+      "start_hex": "0x5673740",
+      "end_hex": "0x567379c",
+      "bytes": 92,
+      "source_offset": 3268,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_body_sha256": "684d586d5a291a65536fdadbe77d532cf27c078e247b8300108960a501b127da",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56737a0",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_val_first, 0x56737a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_val_first",
+      "field_name": "",
+      "fn_name": "field_86_val_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_val_first17h980eb3b6e02c7cffE",
+      "start": 90650528,
+      "end": 90650614,
+      "start_hex": "0x56737a0",
+      "end_hex": "0x56737f6",
+      "bytes": 86,
+      "source_offset": 372,
+      "source_body_sha256": "4ecdb9fefe864abc363b0a2e8369ebfc346f95c157eee1c199ec1dca741a3dda",
+      "target_body_sha256": "0a705351f4153ed0e91f61c26e35111846258ba467291deeac69f1e8168e9c6b",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 79,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673800",
+      "label": "abci rmp_serde serialize_field field 'l1_to_evm_erc20_queue' (field_96_ser_first, 0x5673800)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "l1_to_evm_erc20_queue",
+      "fn_name": "f96_l1_to_evm_erc20_queue",
+      "symbol": "_ZN25abci_field_serializers_w125f96_l1_to_evm_erc20_queue17h6542daa2a16916b1E",
+      "start": 90650624,
+      "end": 90650720,
+      "start_hex": "0x5673800",
+      "end_hex": "0x5673860",
+      "bytes": 96,
+      "source_offset": 1864,
+      "source_body_sha256": "8a642fa35adf12a2043c3a8460f5b955519dfbe74f893956baf9b8b09a8c02f4",
+      "target_body_sha256": "089bfce08e26458e54497ea55d50bfc00ad89c9bd4a8615b6db950df0118e26c",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56738f0",
+      "label": "abci rmp_serde serialize_field field 'validator_l1_vote_tracker' (field_92_val_first, 0x56738f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "validator_l1_vote_tracker",
+      "fn_name": "f92_validator_l1_vote_tracker",
+      "symbol": "_ZN25abci_field_serializers_w129f92_validator_l1_vote_tracker17hd0d42a42acb19399E",
+      "start": 90650864,
+      "end": 90650956,
+      "start_hex": "0x56738f0",
+      "end_hex": "0x567394c",
+      "bytes": 92,
+      "source_offset": 4560,
+      "source_body_sha256": "a6dfcf3b39e347ebdb94624677ec78e8f58122bab209d470ee47ceac31442d51",
+      "target_body_sha256": "e58bbecffea8d9df4d65f9268b551872a886b057f3487773743a21bda88e4146",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673950",
+      "label": "abci rmp_serde serialize_field field 'jailed_signers' (field_92_val_first, 0x5673950)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "jailed_signers",
+      "fn_name": "f92_jailed_signers",
+      "symbol": "_ZN25abci_field_serializers_w118f92_jailed_signers17hb3d4ff7b4a54caf5E",
+      "start": 90650960,
+      "end": 90651052,
+      "start_hex": "0x5673950",
+      "end_hex": "0x56739ac",
+      "bytes": 92,
+      "source_offset": 2992,
+      "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+      "target_body_sha256": "ae365ec9bb9b879002d082a2b5a39c8c2ddf5a121b286eba7890e8dcf7814516",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673b30",
+      "label": "abci rmp_serde serialize_field field 'jvt' (field_92_val_first, 0x5673b30)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "jvt",
+      "fn_name": "f92_jvt",
+      "symbol": "_ZN25abci_field_serializers_w17f92_jvt17h1b28f10acb365165E",
+      "start": 90651440,
+      "end": 90651532,
+      "start_hex": "0x5673b30",
+      "end_hex": "0x5673b8c",
+      "bytes": 92,
+      "source_offset": 4468,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "c8edc8f7d41ad613e77ec9ac6ace7a22d895712ab57465343222db7b94c310f7",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673f30",
+      "label": "abci rmp_serde serialize_field field 'pvs' (field_92_val_first, 0x5673f30)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "pvs",
+      "fn_name": "f92_pvs",
+      "symbol": "_ZN25abci_field_serializers_w17f92_pvs17h44b084d1a1d187adE",
+      "start": 90652464,
+      "end": 90652556,
+      "start_hex": "0x5673f30",
+      "end_hex": "0x5673f8c",
+      "bytes": 92,
+      "source_offset": 3360,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "e63601c1c6583d3cc5584d7c8716408f93bbcc54e9c5af8a213167da3f24ab03",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5673f90",
+      "label": "abci rmp_serde serialize_field field 'ub' (field_92_val_first, 0x5673f90)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "ub",
+      "fn_name": "f92_ub",
+      "symbol": "_ZN25abci_field_serializers_w16f92_ub17h8e34749d2f48b40eE",
+      "start": 90652560,
+      "end": 90652652,
+      "start_hex": "0x5673f90",
+      "end_hex": "0x5673fec",
+      "bytes": 92,
+      "source_offset": 1960,
+      "source_body_sha256": "3599f3c28023c3513e78cee65088713f15e4466793c3d629a62b29095c808e59",
+      "target_body_sha256": "7e4b01247edbc9dcd988f93a92f4e2aaef08850d31e9c67ff8faaa00b6a6bd3f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5674660",
+      "label": "abci rmp_serde serialize_field field 'disabled_validators' (field_96_ser_first, 0x5674660)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_validators",
+      "fn_name": "f96_disabled_validators",
+      "symbol": "_ZN25abci_field_serializers_w123f96_disabled_validators17hd869440963067152E",
+      "start": 90654304,
+      "end": 90654400,
+      "start_hex": "0x5674660",
+      "end_hex": "0x56746c0",
+      "bytes": 96,
+      "source_offset": 2804,
+      "source_body_sha256": "5511daccf0a8970e12797d21d371fbd85284b0e4c4f08c39ec588445b6e30f3e",
+      "target_body_sha256": "69b53fef8f7ac8713fc73964be2890f9ee28379da09b4d02c2ce60fbf55d640c",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5675030",
+      "label": "abci rmp_serde serialize_field field 'staking_link_tracker' (field_92_val_first, 0x5675030)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "staking_link_tracker",
+      "fn_name": "f92_staking_link_tracker",
+      "symbol": "_ZN25abci_field_serializers_w124f92_staking_link_tracker17hb4eede4957e9b81bE",
+      "start": 90656816,
+      "end": 90656908,
+      "start_hex": "0x5675030",
+      "end_hex": "0x567508c",
+      "bytes": 92,
+      "source_offset": 3636,
+      "source_body_sha256": "e26a5a3ec0f82c82bd2c074dac5e67a85fd1bd9bc860c818ec60a121410e8ca2",
+      "target_body_sha256": "87a82d4e36dd6d5293de2dd98f8587549343cb8d2ae8c01b32be77e6a999bcc7",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5675790",
+      "label": "abci rmp_serde serialize_field field 'validator_l1_stream_tracker' (field_92_val_first, 0x5675790)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "validator_l1_stream_tracker",
+      "fn_name": "f92_validator_l1_stream_tracker",
+      "symbol": "_ZN25abci_field_serializers_w131f92_validator_l1_stream_tracker17h7226eb7b2f4cb43fE",
+      "start": 90658704,
+      "end": 90658796,
+      "start_hex": "0x5675790",
+      "end_hex": "0x56757ec",
+      "bytes": 92,
+      "source_offset": 3084,
+      "source_body_sha256": "d6e47af38385a5eb7a8f93211fa06d2001617684e5dc549c6f31e6d02b4f803d",
+      "target_body_sha256": "6e3c5536332f24fef6c56b63f97bf9c63acea3340d240abf1203d2a714d1e22f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56757f0",
+      "label": "abci rmp_serde serialize_field field 'l1_to_evm_native_token_queue' (field_96_ser_first, 0x56757f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "l1_to_evm_native_token_queue",
+      "fn_name": "f96_l1_to_evm_native_token_queue",
+      "symbol": "_ZN25abci_field_serializers_w132f96_l1_to_evm_native_token_queue17h2faca83345bf6c7cE",
+      "start": 90658800,
+      "end": 90658896,
+      "start_hex": "0x56757f0",
+      "end_hex": "0x5675850",
+      "bytes": 96,
+      "source_offset": 1768,
+      "source_body_sha256": "5e2439119c734c8a65077a6da91268fb8a7d62d83cc4db0ef70575a37052cda1",
+      "target_body_sha256": "e90c1a0328125e5b593f8e5a21f92bbb63f66139aaaedf18112518cc92e8a87e",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5675d30",
+      "label": "abci rmp_serde serialize_field field 'delegations' (field_92_val_first, 0x5675d30)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "delegations",
+      "fn_name": "f92_delegations",
+      "symbol": "_ZN25abci_field_serializers_w115f92_delegations17h76aed03fb852ae30E",
+      "start": 90660144,
+      "end": 90660236,
+      "start_hex": "0x5675d30",
+      "end_hex": "0x5675d8c",
+      "bytes": 92,
+      "source_offset": 4836,
+      "source_body_sha256": "e349980f3c2a39b33465d7538e2859d960cb488c623117dea222a9608dba76ed",
+      "target_body_sha256": "6fb61a4cdfa6f4f2a550a3d678930c8d489e9294b459604a227d3279c5e19115",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5675e30",
+      "label": "abci rmp_serde serialize_field field 'disabled_node_ips' (field_96_ser_first, 0x5675e30)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_node_ips",
+      "fn_name": "f96_disabled_node_ips",
+      "symbol": "_ZN25abci_field_serializers_w121f96_disabled_node_ips17h30791f7b9b95e70fE",
+      "start": 90660400,
+      "end": 90660496,
+      "start_hex": "0x5675e30",
+      "end_hex": "0x5675e90",
+      "bytes": 96,
+      "source_offset": 4372,
+      "source_body_sha256": "0bf7fe1b374f53875fef61fa06ef9ae398f52952648f0c2f703e83e92365c6a9",
+      "target_body_sha256": "09c898657622cf943712f21f829eb6267a72c3496a0ca3d38c0bd2552000564a",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5675fc0",
+      "label": "abci rmp_serde serialize_field field 'action_delayer' (field_92_val_first, 0x5675fc0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "action_delayer",
+      "fn_name": "f92_action_delayer",
+      "symbol": "_ZN25abci_field_serializers_w118f92_action_delayer17hff6a7127c4c34640E",
+      "start": 90660800,
+      "end": 90660892,
+      "start_hex": "0x5675fc0",
+      "end_hex": "0x567601c",
+      "bytes": 92,
+      "source_offset": 2712,
+      "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+      "target_body_sha256": "09853620daf4294886ac1c0a9089a0455398ae65888059c27996f690353b436d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5676140",
+      "label": "abci rmp_serde serialize_field field 'pending_withdrawals' (field_92_val_first, 0x5676140)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "pending_withdrawals",
+      "fn_name": "f92_pending_withdrawals",
+      "symbol": "_ZN25abci_field_serializers_w123f92_pending_withdrawals17h15ecbf8450209f55E",
+      "start": 90661184,
+      "end": 90661276,
+      "start_hex": "0x5676140",
+      "end_hex": "0x567619c",
+      "bytes": 92,
+      "source_offset": 3912,
+      "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+      "target_body_sha256": "f3e135b66aa9540ad09f9bdf4fd74b32274f7c986bfd3a7276249311e550c047",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5676f80",
+      "label": "abci rmp_serde serialize_field field 'reserve_accumulators' (field_92_val_first, 0x5676f80)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "reserve_accumulators",
+      "fn_name": "f92_reserve_accumulators",
+      "symbol": "_ZN25abci_field_serializers_w124f92_reserve_accumulators17hf2a844b8b2f57507E",
+      "start": 90664832,
+      "end": 90664924,
+      "start_hex": "0x5676f80",
+      "end_hex": "0x5676fdc",
+      "bytes": 92,
+      "source_offset": 3728,
+      "source_body_sha256": "e26a5a3ec0f82c82bd2c074dac5e67a85fd1bd9bc860c818ec60a121410e8ca2",
+      "target_body_sha256": "20d649bef43f35e2dd6df0e666864cb728c253afcc7dce6233f59d096e969599",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5677130",
+      "label": "abci rmp_serde serialize_field field 'multi_sig_tracker' (field_92_val_first, 0x5677130)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "multi_sig_tracker",
+      "fn_name": "f92_multi_sig_tracker",
+      "symbol": "_ZN25abci_field_serializers_w121f92_multi_sig_tracker17h7bf9e98890a67874E",
+      "start": 90665264,
+      "end": 90665356,
+      "start_hex": "0x5677130",
+      "end_hex": "0x567718c",
+      "bytes": 92,
+      "source_offset": 4096,
+      "source_body_sha256": "62d1f40031ff9d3bf2a2e2f5ddcdd041ad79ca071e03d583551bd2226b2b617c",
+      "target_body_sha256": "9b211c2e0e1d44751b5c59f01d9cb6243fec7ebbc44f428d78b4cda0213e1e1f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5677190",
+      "label": "abci rmp_serde serialize_field field 'uobc' (field_92_val_first, 0x5677190)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "uobc",
+      "fn_name": "f92_uobc",
+      "symbol": "_ZN25abci_field_serializers_w18f92_uobc17h445e54d064a29e7aE",
+      "start": 90665360,
+      "end": 90665452,
+      "start_hex": "0x5677190",
+      "end_hex": "0x56771ec",
+      "bytes": 92,
+      "source_offset": 742,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "94c1a59198c56e9a3778e2e3e0a51b641ebc609ef8d42b63d635b51bce7be575",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56773a0",
+      "label": "abci rmp_serde serialize_field field 'disabled_precompiles' (field_96_ser_first, 0x56773a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_precompiles",
+      "fn_name": "f96_disabled_precompiles",
+      "symbol": "_ZN25abci_field_serializers_w124f96_disabled_precompiles17h76709dc4deb86afcE",
+      "start": 90665888,
+      "end": 90665984,
+      "start_hex": "0x56773a0",
+      "end_hex": "0x5677400",
+      "bytes": 96,
+      "source_offset": 2616,
+      "source_body_sha256": "3b7f3b5ee2977e6c1a81be8c23e6139270afe5a3863f5df77b960d2748005090",
+      "target_body_sha256": "9e3f25d97232196be24bb97b2580de96e1d282b5abd78731adc5065601c9a635",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5677400",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_ser_first, 0x5677400)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_ser_first",
+      "field_name": "",
+      "fn_name": "field_86_ser_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_ser_first17h128e88666aca263eE",
+      "start": 90665984,
+      "end": 90666070,
+      "start_hex": "0x5677400",
+      "end_hex": "0x5677456",
+      "bytes": 86,
+      "source_offset": 1590,
+      "source_body_sha256": "681b640dde03ff77b5f5c4eed3a0bc3329b1cacfb5ec907627f0dec58f795d39",
+      "target_body_sha256": "326c6c8722fa4ff4262e54456f85d8cd73cd4031f72580957f44b23181fc27af",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 79,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5677460",
+      "label": "abci rmp_serde serialize_field field 'hyperliquidity' (field_92_val_first, 0x5677460)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "hyperliquidity",
+      "fn_name": "f92_hyperliquidity",
+      "symbol": "_ZN25abci_field_serializers_w118f92_hyperliquidity17h234df6667c294a5dE",
+      "start": 90666080,
+      "end": 90666172,
+      "start_hex": "0x5677460",
+      "end_hex": "0x56774bc",
+      "bytes": 92,
+      "source_offset": 3176,
+      "source_body_sha256": "05f87a6a5e17f4d63f966cbff991bfaa48ea7cdea9db6b3bedb23515e94d0905",
+      "target_body_sha256": "975a4194087e97404843bff8e8432a70214605f84dc7b8a1979d5734905358fc",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56778e0",
+      "label": "abci rmp_serde serialize_field field 'advt' (field_92_val_first, 0x56778e0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "advt",
+      "fn_name": "f92_advt",
+      "symbol": "_ZN25abci_field_serializers_w18f92_advt17h444310d152d91576E",
+      "start": 90667232,
+      "end": 90667324,
+      "start_hex": "0x56778e0",
+      "end_hex": "0x567793c",
+      "bytes": 92,
+      "source_offset": 3544,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "26da1be470e3316ef266823b381cd230200f7c8592e7a29f9460ec3cbf77b115",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5677f60",
+      "label": "abci rmp_serde serialize_field field 'sub_account_tracker' (field_92_val_first, 0x5677f60)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "sub_account_tracker",
+      "fn_name": "f92_sub_account_tracker",
+      "symbol": "_ZN25abci_field_serializers_w123f92_sub_account_tracker17h181c6ac52da4fff3E",
+      "start": 90668896,
+      "end": 90668988,
+      "start_hex": "0x5677f60",
+      "end_hex": "0x5677fbc",
+      "bytes": 92,
+      "source_offset": 4744,
+      "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+      "target_body_sha256": "979f4355754cfb86cd626b705991f870b44221dee1ec40a1db5a27c51d3f0cca",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5678110",
+      "label": "abci rmp_serde serialize_field field 'disabled_core_writer_actions' (field_96_ser_first, 0x5678110)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "disabled_core_writer_actions",
+      "fn_name": "f96_disabled_core_writer_actions",
+      "symbol": "_ZN25abci_field_serializers_w132f96_disabled_core_writer_actions17h794be17f17a67909E",
+      "start": 90669328,
+      "end": 90669424,
+      "start_hex": "0x5678110",
+      "end_hex": "0x5678170",
+      "bytes": 96,
+      "source_offset": 2052,
+      "source_body_sha256": "5e2439119c734c8a65077a6da91268fb8a7d62d83cc4db0ef70575a37052cda1",
+      "target_body_sha256": "a6ff74a1e9c2b9ab16d9fe872367a0db5cb6f82916bb8897e3f87cf99cd341d7",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56781f0",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_val_first, 0x56781f0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_val_first",
+      "field_name": "",
+      "fn_name": "field_86_val_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_val_first17h980eb3b6e02c7cffE",
+      "start": 90669552,
+      "end": 90669638,
+      "start_hex": "0x56781f0",
+      "end_hex": "0x5678246",
+      "bytes": 86,
+      "source_offset": 372,
+      "source_body_sha256": "4ecdb9fefe864abc363b0a2e8369ebfc346f95c157eee1c199ec1dca741a3dda",
+      "target_body_sha256": "cac5e22425ff53e48c7ef22e8e82109ad990a12377ce36fb3c827d66f280bd23",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 79,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5678250",
+      "label": "abci rmp_serde serialize_field field 'staking' (field_92_val_first, 0x5678250)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "staking",
+      "fn_name": "f92_staking",
+      "symbol": "_ZN25abci_field_serializers_w111f92_staking17h28d98877865f930fE",
+      "start": 90669648,
+      "end": 90669740,
+      "start_hex": "0x5678250",
+      "end_hex": "0x56782ac",
+      "bytes": 92,
+      "source_offset": 4188,
+      "source_body_sha256": "dec1179c75013849dc1aede4e3dcaf7c9c8687e3ee4dd3db1636bb64d48493b2",
+      "target_body_sha256": "376705eeb2419ad29e0872e3cd3d725c0ad23ec1fffaebbe84523a1e8f9dba4a",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56782b0",
+      "label": "abci rmp_serde serialize_field field 'bridge2' (field_92_val_first, 0x56782b0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "bridge2",
+      "fn_name": "f92_bridge2",
+      "symbol": "_ZN25abci_field_serializers_w111f92_bridge217h75e1a8ddbd378bd8E",
+      "start": 90669744,
+      "end": 90669836,
+      "start_hex": "0x56782b0",
+      "end_hex": "0x567830c",
+      "bytes": 92,
+      "source_offset": 2900,
+      "source_body_sha256": "dec1179c75013849dc1aede4e3dcaf7c9c8687e3ee4dd3db1636bb64d48493b2",
+      "target_body_sha256": "4a2eba3eec3e6ddbabd99c37be746a0754ad3722b7399b3b13042e92df5c6ac7",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56784c0",
+      "label": "abci rmp_serde serialize_field field 'vtg' (field_92_val_first, 0x56784c0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "vtg",
+      "fn_name": "f92_vtg",
+      "symbol": "_ZN25abci_field_serializers_w17f92_vtg17h50ca1f5f64251ff3E",
+      "start": 90670272,
+      "end": 90670364,
+      "start_hex": "0x56784c0",
+      "end_hex": "0x567851c",
+      "bytes": 92,
+      "source_offset": 3452,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "01abee1b1ab492d2c02454b9b46dcded430720c2868f723ddf0906b82924d81c",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-56787b0",
+      "label": "abci rmp_serde serialize_field field 'lhvt' (field_92_val_first, 0x56787b0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "lhvt",
+      "fn_name": "f92_lhvt",
+      "symbol": "_ZN25abci_field_serializers_w18f92_lhvt17h0458d888216ef8ebE",
+      "start": 90671024,
+      "end": 90671116,
+      "start_hex": "0x56787b0",
+      "end_hex": "0x567880c",
+      "bytes": 92,
+      "source_offset": 3820,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "224206773aaeb50851b5d43e33a6816242ce50fd5ce29df3a9044022c95b41b5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5678c70",
+      "label": "abci rmp_serde serialize_field field 'uac' (field_96_ser_first, 0x5678c70)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "uac",
+      "fn_name": "f96_uac",
+      "symbol": "_ZN25abci_field_serializers_w17f96_uac17hc4dac984209895f7E",
+      "start": 90672240,
+      "end": 90672336,
+      "start_hex": "0x5678c70",
+      "end_hex": "0x5678cd0",
+      "bytes": 96,
+      "source_offset": 2520,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "f957f7559333720e98bd4bac4925a9f3d681ae340eb021369e0af8afa17ba49d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5678e40",
+      "label": "abci rmp_serde serialize_field field 'r' (field_92_val_first, 0x5678e40)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "r",
+      "fn_name": "f92_r",
+      "symbol": "_ZN25abci_field_serializers_w15f92_r17h912b49549178c7d0E",
+      "start": 90672704,
+      "end": 90672796,
+      "start_hex": "0x5678e40",
+      "end_hex": "0x5678e9c",
+      "bytes": 92,
+      "source_offset": 1402,
+      "source_body_sha256": "783149f04b3708283991eb5357be6f1e0e1be6fd90968d47bb9d5c6cbaab680c",
+      "target_body_sha256": "38a0f55edf29ef2adf931cb4093118a575127fbaf0e2b23ff9895291f36f9ae5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 82,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5678fb0",
+      "label": "abci rmp_serde serialize_field field 'b' (field_92_val_first, 0x5678fb0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "b",
+      "fn_name": "f92_b",
+      "symbol": "_ZN25abci_field_serializers_w15f92_b17he55925cd6e49a700E",
+      "start": 90673072,
+      "end": 90673164,
+      "start_hex": "0x5678fb0",
+      "end_hex": "0x567900c",
+      "bytes": 92,
+      "source_offset": 1118,
+      "source_body_sha256": "783149f04b3708283991eb5357be6f1e0e1be6fd90968d47bb9d5c6cbaab680c",
+      "target_body_sha256": "260236fab858fdd10dc33fafddd51de8bbe91795ba187e0a43c83fd44e1e6346",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5679b90",
+      "label": "abci rmp_serde serialize_field field 'default_hip3_limits' (field_92_val_first, 0x5679b90)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "default_hip3_limits",
+      "fn_name": "f92_default_hip3_limits",
+      "symbol": "_ZN25abci_field_serializers_w123f92_default_hip3_limits17h1cb7339c58031299E",
+      "start": 90676112,
+      "end": 90676204,
+      "start_hex": "0x5679b90",
+      "end_hex": "0x5679bec",
+      "bytes": 92,
+      "source_offset": 4652,
+      "source_body_sha256": "c5132c718ff1fc07530d118c1467cb60d64084809d139a7ed72d41b136483beb",
+      "target_body_sha256": "72b3802b108ab863a9b7fae6223103e16ac3a7d512e92b5cc72fb05506f80209",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 81,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5aad9a0",
+      "label": "abci rmp_serde serialize_field dynamic field (field_86_ser_first, 0x5aad9a0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_86_ser_first",
+      "field_name": "",
+      "fn_name": "field_86_ser_first",
+      "symbol": "_ZN25abci_field_serializers_w118field_86_ser_first17h128e88666aca263eE",
+      "start": 95082912,
+      "end": 95082998,
+      "start_hex": "0x5aad9a0",
+      "end_hex": "0x5aad9f6",
+      "bytes": 86,
+      "source_offset": 1590,
+      "source_body_sha256": "681b640dde03ff77b5f5c4eed3a0bc3329b1cacfb5ec907627f0dec58f795d39",
+      "target_body_sha256": "52fceb856a1f090b926de8f941fd3e78228653b49fc738b51af07c5e6db75ffe",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 78,
+      "relocation_count": 2,
+      "relocation_bytes": 8,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5aaf9b0",
+      "label": "abci rmp_serde serialize_field field 'dtl' (field_96_ser_first, 0x5aaf9b0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "dtl",
+      "fn_name": "f96_dtl",
+      "symbol": "_ZN25abci_field_serializers_w17f96_dtl17h817e5ade7430c3ebE",
+      "start": 95091120,
+      "end": 95091216,
+      "start_hex": "0x5aaf9b0",
+      "end_hex": "0x5aafa10",
+      "bytes": 96,
+      "source_offset": 1494,
+      "source_body_sha256": "81e128853a56aed042ca6ec4384e1dbc0413ccb755160930e9fa2e5e7bfde675",
+      "target_body_sha256": "be88dc8aa928c3a148f5419bf6c91e24b553e05ca746e9c96de3984a034bb8e5",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5aafca0",
+      "label": "abci rmp_serde serialize_field field 'outr' (field_92_val_first, 0x5aafca0)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "outr",
+      "fn_name": "f92_outr",
+      "symbol": "_ZN25abci_field_serializers_w18f92_outr17h79b2ee7a62ecd024E",
+      "start": 95091872,
+      "end": 95091964,
+      "start_hex": "0x5aafca0",
+      "end_hex": "0x5aafcfc",
+      "bytes": 92,
+      "source_offset": 1676,
+      "source_body_sha256": "f4795abab72a0d5d27868e09761dbabad31270f7ed174594a1627b287eb493ff",
+      "target_body_sha256": "d75831a71d3e7baea9ced6fa35ea0de09fbd53c878c2418702f7f8cfdcb5c36e",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5b69960",
+      "label": "abci rmp_serde serialize_field field 'soh' (field_92_val_first, 0x5b69960)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "soh",
+      "fn_name": "f92_soh",
+      "symbol": "_ZN25abci_field_serializers_w17f92_soh17hbade3de58dd6a545E",
+      "start": 95852896,
+      "end": 95852988,
+      "start_hex": "0x5b69960",
+      "end_hex": "0x5b699bc",
+      "bytes": 92,
+      "source_offset": 0,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "d5e036a9592235d89251354dd7174c9f236d39752e12d0efe3b930ab069e1acd",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5b6b090",
+      "label": "abci rmp_serde serialize_field field 'eec' (field_92_val_first, 0x5b6b090)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "eec",
+      "fn_name": "f92_eec",
+      "symbol": "_ZN25abci_field_serializers_w17f92_eec17hdc8721fcaf092840E",
+      "start": 95858832,
+      "end": 95858924,
+      "start_hex": "0x5b6b090",
+      "end_hex": "0x5b6b0ec",
+      "bytes": 92,
+      "source_offset": 280,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "2aa67c595285f0dd99355006c0adb90a0ba1a8e8d9d58f7e0cde60a4a224258f",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5b6b750",
+      "label": "abci rmp_serde serialize_field field 'spot_dusting_opted_out_users' (field_96_ser_first, 0x5b6b750)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_96_ser_first",
+      "field_name": "spot_dusting_opted_out_users",
+      "fn_name": "f96_spot_dusting_opted_out_users",
+      "symbol": "_ZN25abci_field_serializers_w132f96_spot_dusting_opted_out_users17hcde6b3f13efcbe1bE",
+      "start": 95860560,
+      "end": 95860656,
+      "start_hex": "0x5b6b750",
+      "end_hex": "0x5b6b7b0",
+      "bytes": 96,
+      "source_offset": 92,
+      "source_body_sha256": "5e2439119c734c8a65077a6da91268fb8a7d62d83cc4db0ef70575a37052cda1",
+      "target_body_sha256": "e30e3c053b6cefc6f156c01e06abd175473af9d0296f67e47cfd7ccbd6833649",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-abci-i3923-w1-serfield-5b6bc90",
+      "label": "abci rmp_serde serialize_field field 'pmr' (field_92_val_first, 0x5b6bc90)",
+      "component": "abci",
+      "target": "node115",
+      "kind": "field_92_val_first",
+      "field_name": "pmr",
+      "fn_name": "f92_pmr",
+      "symbol": "_ZN25abci_field_serializers_w17f92_pmr17h4aea1c522d1e1b13E",
+      "start": 95861904,
+      "end": 95861996,
+      "start_hex": "0x5b6bc90",
+      "end_hex": "0x5b6bcec",
+      "bytes": 92,
+      "source_offset": 188,
+      "source_body_sha256": "9be55ffcddbcac89550ffb9deb9cd5d85b39c33ce88319496f4d1da9297a8edb",
+      "target_body_sha256": "fde701c608e3c8dc15fdbdf308358444cf63c45943d5d0a49ab397d597f1103a",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "raw_equal": false,
+      "raw_equal_bytes": 80,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

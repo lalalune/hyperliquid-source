@@ -32,6 +32,7 @@ capstone and numpy:
 bash research/work-items/RE-005-node115-action-serialize-dispatch/build.sh work/re005-action-serialize/build
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py --build-dir work/re005-action-serialize/build
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py   # committed packet only, about 4 s
+python3 research/work-items/RE-005-node115-action-serialize-dispatch/crosscheck.py   # tables on main, about 5 s
 ```
 
 `build.sh` checks that `render(arms.tsv)` equals `action_serialize.rs`. It
@@ -176,6 +177,79 @@ EIP-712 `Agent(string source,bytes32 connectionId)` digest. The domain is
 `b` otherwise. All 16 rows equal that packet's model-derived `noop.tsv`.
 Three corruptions per row are rejected (48): nonce 43, a flipped vault flag,
 and `"Noop"` in place of `"noop"`. No key material is used.
+
+## Cross-check against the Action tag tables on main
+
+`crosscheck.py` (about 5 s) compares the arm table, re-derived from the ELF by
+`verify.derive_arms`, with every per-index `Action` table that other packets
+and crates on `main` record. It checks bytes and tables only. `crosscheck.tsv`
+holds one row per index and one column per source; `crosscheck.log` holds the
+output. It was written against `origin/main`
+`1c67038e9` (2026-12-17). Contradictions found: **none**.
+
+- Index rule, re-derived from each function's own instructions: all 13
+  recorded dispatchers subtract `0x86` and send tags below `0x86` to index
+  20. The 13 are the seven serializer copies below, the method dispatcher
+  `0x36c3180`, the central router `0x2bda7c0`, the direct switch `0x2bdbaa0`,
+  the timed router `0x55f99b0` (table `0x927b08`), the selector `0x2bdb5b0`
+  and the classifier `0x36c30f0`. The central router and the direct switch
+  hold a second selector for the flag-50 gate:
+  `lea ecx,[rax+0x7a]; cmp rax,0x86; movzx; mov eax,0x14; cmovae`. Its
+  byte index and default are the same. Each table has 92 entries inside its
+  FDE.
+- Serializer copies. The unmodified RE-010 decoder
+  `tools/action_tag_serialize_115.py` finds 11 FDEs with its form-A/B
+  prologue:
+  - the six it already decodes: `0x2bce570`, `0x36aef70`, `0x36b3f80`,
+    `0x4d84400`, `0x4d86d80`, `0x4d89700`;
+  - this packet's `0x36b1600`;
+  - `0x2bc95f0`, `0x2bcbbf0`, `0x2bd0ef0` and `0x4d81e00`.
+
+  In all 11, every index carries the same Rust identifier, wire name and
+  unit-struct name as our table, and the payload position fits each arm
+  class. The decoder's tag-word evaluation of `0x36b1600` equals its own
+  reconstruction and our table on all 227 tag words: 134 niche words, 92 arms
+  and the first out-of-table word. Our copy inlines `ValidatorL1Stream` as
+  loads of `+16`/`+24`, like `0x36b3f80`.
+- Name tables:
+  - the crosswalk of the method dispatcher `0x36c3180`, whose 92 targets are
+    re-derived here;
+  - the five `visit_bytes` deserializer copies and the two `type`-string
+    matchers (wire name to index);
+  - the two serde `VARIANTS` slices at `0x644cc40` and `0x6467f98`, read from
+    the ELF through their `R_X86_64_RELATIVE` pointers. They hold the 92 wire
+    names in our index order. Entry 92 is the next static,
+    `"variant index 0 <= i < 92"`.
+- Payload positions in the routers:
+  - `action-dispatch-router-115` and `router.rs` agree with each other. Their
+    fourth argument is none for 0, 5, 64 and 72 (unit and zero-sized), the tag
+    pointer for 20 (niche), loads of `+16`/`+24` for 22 (the `String`), and
+    `+8` or deeper for the other 86;
+  - the timed router hands on no `+8` pointer at exactly 0, 5, 20, 64 and 72;
+  - in the selector `0x2bdb5b0`, every `fwd8` arm is one of our `call` arms;
+  - `dispatch.rs` types `()` at 0, 5, 64 and 72, `V` at 20 and `[u64; 3]`
+    at 22.
+- Switches and admission:
+  - in `RE-010-node115-dispatch-switches-aligned`, the central, direct and
+    timed variant names equal our identifiers in snake case;
+  - every recorded arm address equals the re-derived table target;
+  - every recorded call target equals the decoded `call`, including the GOT
+    slots of indices 16, 41 and 63 in the direct and timed switches;
+  - the admission handler addresses (`action-dispatch-shared-admission-115`,
+    `RE-010-node115-dispatch-admission`) equal the central router's callees.
+- Smaller checks:
+  - `variants.rs` constants (`0x86`, `0xe1`, 20);
+  - the six digest-vote arm labels of tags `0xdc` and `0xdd`;
+  - `MULTISIG_ARM_INDEX` 52;
+  - 13 index/name pairs stated in `router.rs` and `admission.rs` docs.
+- Negative controls are all rejected: 91 adjacent name swaps, 10 arm-class
+  changes, and a default index of 21 at each of the 13 dispatchers.
+
+Observation, not a contradiction: `RE-010-action-serialize-tag-dispatch-115`
+lists `RegisterReferrer`/`SetReferrer` as a pair that shares a serializer in
+some copy. That holds in `0x4d84400` and `0x4d86d80`. In `0x36b1600` the two
+call different bodies, `0x46cd3a0` and `0x44b4eb0`; that packet defines
+sharing per copy.
 
 ## Results and limitations
 

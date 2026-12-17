@@ -39,8 +39,8 @@ binary, and requires 33 corruption controls to be rejected. It then runs `reader
 interprets all 71 instructions of `0x3c18260` with the shared offline interpreter
 `tools/x86_115.py` on nine cases and requires ten code mutations to change an output, and
 `selection_emu.py`, which interprets `0x54c2af0` and `0x54c4510` (with the reader and the index
-lookup `0x3ed25b0` as real code) on six cases and requires eight code mutations to change an
-output. Runtime is about three seconds. The binary is never executed. Rust checks used toolchain 1.95.0 from
+lookup `0x3ed25b0` as real code) on fourteen cases and requires twelve code mutations to change
+an output. Runtime is about three seconds. The binary is never executed. Rust checks used toolchain 1.95.0 from
 `rust-toolchain.toml`.
 
 ## Evidence
@@ -136,8 +136,8 @@ callees are hooks that check their arguments: hash `0x4717440` (fixed value), fe
 case's lanes), report slot `0x64e4ea8` and vector growth slot `0x64e7988`. The twin gets the
 same memory with its argument 0xb70 lower. The shared decoder lacks `cmpunordsd`, the packed
 `cmp` predicates 0, 1, 3 and 4, `shufps`, `movmskps` and `minpd`, so these are decoded locally at
-the 20 recorded sites. With one VIP row (cutoff 5,000,000,009,999, factor 0.25) and lanes
-`(3e8, 2e8)`, both functions give the same results on six cases:
+the 24 recorded sites. Both functions give the same results on all fourteen cases. With one VIP
+row (cutoff 5,000,000,009,999, factor 0.25) and lanes `(3e8, 2e8)`, the index cases are:
 
 | `+0x3ca0` index | records | hooks reached |
 | --- | --- | --- |
@@ -148,8 +148,29 @@ the 20 recorded sites. With one VIP row (cutoff 5,000,000,009,999, factor 0.25) 
 | three keys without it | one, as above | hash, then as above |
 | empty, lanes `(299,999,999, 2e8)` | none: the base state equals the default | state, sub-accounts, volume, window |
 
-Every gate instruction is reached. Eight one-byte mutations are each detected: the four gate
-branches, the one-key key offset, the length offset, the lookup's hit value and its key offset.
+The eight scan cases use an empty index, base rates `(0.00045, 0.00015, 0.0007, 0.0004)` and,
+for the stake rows, hooks that supply the staked amount and an empty vector, so that
+`0x54c3a9d..0x54c3b07` computes the level from `staked / 10,000`:
+
+| tables and inputs | record |
+| --- | --- |
+| VIP rows `(4e-4, 1.2e-4, 6e-4, 3e-4; 0; 0.9)`, `(3e-4, 6e-5, 5e-4, 2e-4; 5e12; 0.5)`, lanes `(3e8, 2e8)` | second row: rates `(3e-4, 6e-5, 5e-4, 2e-4)`, factor 0.5 |
+| same rows, lanes `(3e8, 199,999,999)` | first row, factor 0.9 |
+| MM rows `(0.001, -1e-6)`, `(0.005, -1e-5)`, exchange lane `1e9`, lane 0 `6e6` | add `-1e-5` on lanes 1 and 3 |
+| same, lane 0 `2e6` | add `-1e-6` |
+| same, lane 0 `999,999` | none: the default state |
+| stake rows `(10, 0.05)`, `(100, 0.1)`, `(1000, 0.2)`, staked 100 | level 100.0, discount 0.1 (taker rate 0.000405) |
+| stake rows `(10, 0.05)`, `(NaN, 0.07)`, `(100, 0.1)`, `(1000, 0.2)`, staked 100 | level 100.0, discount 0.1 |
+| same NaN rows, staked 10 | level 10.0, discount 0.07 (taker rate 0.0004185) |
+
+So the VIP and MM scans take the last qualifying row: a forward first match would give factor
+0.9 and add `-1e-6`. A threshold equal to the level keeps its row, and a NaN threshold never
+stops the scan. An inclusive stop would give 0.05 at level 100 and 0.0 at level 10.
+
+Every gate instruction is reached. Twelve one-byte mutations are each detected: the four gate
+branches, the one-key key offset, the length offset, the lookup's hit value and its key offset,
+the VIP and MM scan branches (`0x54c327f`, `0x54c3498`) and the stake first-row and scan
+branches (`0x54c3cb0` `ja` made `jae`, `0x54c3cd8` `jbe` made `jb`).
 In a pushed record the trial words `+0x30..+0x70` hold stale frame values when the date at
 `+0x70` is zero. Readers copy them only for a nonzero date.
 
@@ -229,15 +250,18 @@ apply at `0x54c8213..0x54c827f` does. The reader goes through `current_state`. S
 users, absent users and users without a record keep their earlier results. The trial branch
 is unchanged and not re-derived.
 
-`src/node115-fees/tests/tier_selection.rs` has eleven tests. They cover the window edges and
+`src/node115-fees/tests/tier_selection.rs` has twelve tests. They cover the window edges and
 carries, spot doubling and DEX/sub-account sums, the exchange lane, the VIP floor boundary
 through the taker/maker debit, the MM truncation and conversion boundaries through rebate and
 charge, stake scan order and NaN rows, positive-only discount, min-blend NaN and signed zero,
 special users, trial refusal, NaN change detection, and quote clamp, sign and panic edges. The
 tenth runs the `reader.py` cases through the corrected lifecycle reader and carries the floored
 VIP state from selection through that reader to the 493,827 taker debit. The eleventh runs the
-six `selection_emu.py` cases through `select_user`. An indexed user keeps the base taker debit
-of 555,555, where the same lanes otherwise give 493,827.
+six `selection_emu.py` index cases through `select_user`. An indexed user keeps the base taker
+debit of 555,555, where the same lanes otherwise give 493,827. The twelfth asserts the eight
+interpreted scan cases through `vip_index`, `mm_index`, `stake_level_bps`, `stake_discount` and
+`select_state`. Forward VIP or MM scans, an inclusive stake stop, or `select_user` without the
+gate each fail a test.
 `verify.py` recomputes the 28 boundary values used there (4 VIP, 9 MM, 13 quote, 2 level). It
 uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
 constants and the divisor read from the target. This is not a binary-equivalence claim.
@@ -248,8 +272,8 @@ constants and the divisor read from the target. This is not a binary-equivalence
   sets (`0x3674670` 6, `0x3c15ba0` 2, `0x54c2af0` 1, `0x54c4510` 1, `0x54c7b10` 5,
   `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
   38/38 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
-  mutations detected. `selection_emu.py`: 6 cases on each function with equal results, 41 of
-  41 gate instructions interpreted, 20 local decode sites, 8/8 mutations detected. Rust: 11/11
+  mutations detected. `selection_emu.py`: 14 cases on each function with equal results, 41 of
+  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 12/12
   tests in `tier_selection`; all other crate tests and strict Clippy also pass, and rustfmt
   accepts the changed files.
 - No progress gate is requested. The packet covers the no-trial standard perp path only.

@@ -6,7 +6,7 @@ use crate::{
 };
 
 /// Nonzero mode on paired trees, or the existing conversion path. Requires
-/// consistent, disjoint indexes. Unsupported deletion shapes and insufficient
+/// consistent, disjoint indexes. Small trees requiring demotion and insufficient
 /// split storage leave the snapshot untouched.
 pub fn modify(
     state: &mut [u8],
@@ -103,13 +103,17 @@ pub fn modify(
     rows_left.remove(i);
     changed.insert(id, rewrite(node, &rows_left));
     let mut retired = Vec::new();
-    if n == 5 && !repair(&view, &mut changed, &mut retired, id, false)? {
-        return Ok(NeedsStorageOrTree);
+    let mut header = b[..32].to_vec();
+    if n == 5 {
+        if let Some(root) = repair(&view, &mut changed, &mut retired, id, false)? {
+            // 3712ee4..3712f09 promotes edge zero before reinsertion.
+            put(&mut header, 8, root);
+            put(&mut header, 16, word(b, 16)? - 1);
+        }
     }
     for (&id, updated) in &changed {
         view.insert(id, updated);
     }
-    let mut header = b[..32].to_vec();
     put(&mut header, 24, count - 1);
     let copies = storage.copies;
     let pair = rows(user, requested, quota, copies)?;
@@ -130,9 +134,9 @@ pub fn modify(
     }
     validate(&ids, &view)?;
     drop(view);
-    // Keep the retired ID reserved through storage validation.
-    for right in retired {
-        memory.remove(&right);
+    // Keep retired IDs reserved through storage validation.
+    for id in retired {
+        memory.remove(&id);
     }
     memory.extend(changed);
     write.apply(&mut header, memory);
@@ -194,7 +198,7 @@ fn repair(
     retired: &mut Vec<u64>,
     id: u64,
     internal: bool,
-) -> Result<bool, SnapshotError> {
+) -> Result<Option<u64>, SnapshotError> {
     let node = &changed[&id];
     let parent = word(node, 0)?;
     let slot = node[0x1ec] as usize;
@@ -216,21 +220,27 @@ fn repair(
     let (mut a, mut first) = load(left)?;
     let (mut b, mut second) = load(right)?;
     if a.len() + 1 + b.len() < 12 {
-        if internal || keys.len() == 1 {
-            return Ok(false);
-        }
         let ascend = keys.len() == 5 && word(branch, 0)? != 0;
         a.push(keys.remove(cut));
         a.extend(b);
+        // 35a3074..35a30af copies every right edge, including the last.
+        first.extend(second);
         links.remove(cut + 1);
         stage_node(view, changed, left, &a, &first);
-        stage_node(view, changed, parent, &keys, &links);
         changed.remove(&right);
         retired.push(right);
+        if keys.is_empty() {
+            // Only the root can have started with a single separator.
+            put(changed.get_mut(&left).unwrap(), 0, 0);
+            changed.remove(&parent);
+            retired.push(parent);
+            return Ok(Some(left));
+        }
+        stage_node(view, changed, parent, &keys, &links);
         return if ascend {
             repair(view, changed, retired, parent, true)
         } else {
-            Ok(true)
+            Ok(None)
         };
     }
     // 35a31b6 and 35a31d0 request five minus the deficient length.
@@ -249,5 +259,5 @@ fn repair(
     changed.insert(parent, rewrite(branch, &keys));
     stage_node(view, changed, left, &a, &first);
     stage_node(view, changed, right, &b, &second);
-    Ok(true)
+    Ok(None)
 }

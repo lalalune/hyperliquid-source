@@ -356,14 +356,15 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn(int(va, 16), matched, va)
                 # Subsequent storage and Foundation builds resolved some
                 # previously uncovered FDEs. Verify their exact target bodies
-                # without changing the original classification.
+                # without changing the original classification. 7 more were
+                # covered by RE-001-node115-upper-twins masked-twin windows.
                 start = int(va, 16)
                 if is_covered(start):
                     w = by_start[start]
                     self.assertFalse(w['id'].startswith(PREFIX))
                     self.assertEqual(sha(self.read(start, w['end'] - start)), w['target_body_sha256'])
                     later[va] = w['id']
-        self.assertEqual(len(later), 54)
+        self.assertEqual(len(later), 61)
         counts = {k: sum(v['verdict'] == k for v in second.values()) for k in ('std', 'non-sysroot', 'undetermined')}
         self.assertEqual(counts, {'std': 1008, 'non-sysroot': 376, 'undetermined': 805})
 

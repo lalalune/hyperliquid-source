@@ -1,0 +1,13 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test fee_history_block_native
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/fee_history_block_native.rs (src/evm-rpc/target/debug/deps/fee_history_block_native-368234e587b1d286)
+
+running 4 tests
+test near_miss_models_are_rejected ... ok
+test tail_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test body_entries_match_every_native_vector ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+exit 0

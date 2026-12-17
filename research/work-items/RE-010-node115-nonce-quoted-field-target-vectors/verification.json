@@ -1,0 +1,121 @@
+{
+ "fde_ends": {
+  "0x141e080": "0x141e0db",
+  "0x1d75420": "0x1d75486",
+  "0x1d77b20": "0x1d77b67",
+  "0x1e3e180": "0x1e3e2a3",
+  "0x26fa2a0": "0x26fa3a8",
+  "0x2cf8390": "0x2cf83e5",
+  "0x2eabce0": "0x2eabed0",
+  "0x5c55f50": "0x5c5610a",
+  "0x5c56110": "0x5c565f6",
+  "0x5c56600": "0x5c56652",
+  "0x5c56660": "0x5c566af",
+  "0x5c566b0": "0x5c566f6",
+  "0x5c56760": "0x5c567b1",
+  "0x5c567c0": "0x5c56919",
+  "0x5c569e0": "0x5c56a2a",
+  "0x5c56b60": "0x5c56dcb",
+  "0x5c571d0": "0x5c572a5",
+  "0x5c57df0": "0x5c57e7e"
+ },
+ "kinds": {
+  "byte": 1116,
+  "len": 184,
+  "ok": 235,
+  "syntax": 1822,
+  "type": 514
+ },
+ "patch_controls": [
+  {
+   "bytes": "26->24",
+   "rows_changed": 238,
+   "va": "0x1e3e1ab",
+   "what": "reader whitespace mask without TAB (bit 9)"
+  },
+  {
+   "bytes": "22->27",
+   "rows_changed": 3345,
+   "va": "0x1e3e1f7",
+   "what": "reader opening quote 0x22 -> 0x27"
+  },
+  {
+   "bytes": "10->00",
+   "rows_changed": 643,
+   "va": "0x1e3e20a",
+   "what": "reader clears scratch capacity instead of length"
+  },
+  {
+   "bytes": "5c->2f",
+   "rows_changed": 1560,
+   "va": "0x5c56be5",
+   "what": "scanner backslash 0x5c -> 0x2f"
+  },
+  {
+   "bytes": "20->10",
+   "rows_changed": 96,
+   "va": "0x5c56a12",
+   "what": "scalar tail control bound 0x20 -> 0x10"
+  },
+  {
+   "bytes": "0a->0b",
+   "rows_changed": 71,
+   "va": "0x5c55ff0",
+   "what": "escape n writes 0x0b"
+  },
+  {
+   "bytes": "03->04",
+   "rows_changed": 3,
+   "va": "0x5c571eb",
+   "what": "four-digit EOF bound 3 -> 4"
+  },
+  {
+   "bytes": "dc->d8",
+   "rows_changed": 145,
+   "va": "0x5c56157",
+   "what": "strict initial low-surrogate test 0xdc00 -> 0xd800"
+  },
+  {
+   "bytes": "75->55",
+   "rows_changed": 73,
+   "va": "0x5c5620b",
+   "what": "second surrogate escape letter u -> U"
+  },
+  {
+   "bytes": "74->75",
+   "rows_changed": 1530,
+   "va": "0x5c56c68",
+   "what": "borrowed result when scratch is empty -> when nonempty"
+  },
+  {
+   "bytes": "22->23",
+   "rows_changed": 6,
+   "va": "0x5c56843",
+   "what": "SWAR quote pattern, byte lane 0: 0x22 -> 0x23"
+  }
+ ],
+ "rows": 3871,
+ "rust_corruption_controls": [
+  {
+   "line": 20,
+   "rust_test_exit": 101,
+   "what": "success key nibble"
+  },
+  {
+   "line": 19,
+   "rust_test_exit": 101,
+   "what": "final cursor after a scanner error"
+  },
+  {
+   "line": 547,
+   "rust_test_exit": 101,
+   "what": "scratch after an escaped field"
+  },
+  {
+   "line": 1,
+   "rust_test_exit": 101,
+   "what": "invalid-type position"
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

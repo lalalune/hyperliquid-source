@@ -69,7 +69,7 @@ fn nested_first_error_reaches_delayed_caller() {
             } else {
                 let row = &failures[stop - 1];
                 let status = result.unwrap().unwrap_err();
-                assert_eq!(calls, (stop + 1) / 2);
+                assert_eq!(calls, stop.div_ceil(2));
                 assert_eq!(out, wire[..row[3].parse().unwrap()]);
                 assert_eq!(
                     status
