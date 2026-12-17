@@ -2,6 +2,7 @@ import hashlib
 import json
 import subprocess
 import tempfile
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -37,6 +38,30 @@ class ProgressReview20261211(unittest.TestCase):
                                capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('3/3 negative controls rejected', r.stdout)
+
+
+
+class ProgressReview20261211ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-progress-review-2026-12-11', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.summarize(_D({'components': []}))
+        with self.assertRaises(ValueError):
+            tool.readme_rows(_S('## Component status\n'))
+        self.assertEqual(tool.summarize({'components': []})[0]['paths'], 0)
+        self.assertEqual(tool.readme_rows('## Component status\n\n## Next\n'), {})
+
 
 
 if __name__ == '__main__':
