@@ -33,14 +33,15 @@ pub struct Book<'a> {
 }
 
 impl<'a> Book<'a> {
-    /// Supply the result of 0x3bf0630 over the whole slice. The descriptor
-    /// represents the final native vector, independent of Rust allocation.
+    /// Supply the result of 0x3bf0630 over the whole slice. Pass a fixed
+    /// descriptor or Storage::Track to project allocation and release calls.
+    /// Cold exits stop the trace before any unwinding.
     /// Only successful groups transfer ownership of the prepared prefix.
-    pub fn prepare(
+    pub fn prepare<'h>(
         &self,
         input: &[u8; 88],
         rows: &[InputRow],
-        descriptor: [u64; 2],
+        descriptor: impl Into<super::storage::Storage<'h>>,
         snapshot: &mut impl Snapshot<'a>,
         output: &mut Image,
         precheck: impl FnOnce(&[InputRow], u32) -> Image,
@@ -48,7 +49,7 @@ impl<'a> Book<'a> {
         super::run(
             input,
             rows,
-            descriptor,
+            descriptor.into(),
             snapshot,
             output,
             |_, rows, priority| precheck(rows, priority),

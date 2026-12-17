@@ -1,0 +1,129 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "existing_windows": [
+    {
+      "address": "0x141e264",
+      "size": 21,
+      "label": "rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "id": "node115-std-141e264",
+      "dependency": "rust-alloc",
+      "source": {
+        "path": "research/work-items/RE-001-node115-reserve-growth/linked.bin",
+        "encoding": "binary",
+        "offset": 67,
+        "length": 21,
+        "body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+      },
+      "raw_equal": true,
+      "edges": [
+        "0x5962b4e"
+      ]
+    },
+    {
+      "address": "0x5962af0",
+      "size": 100,
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hcbf7471ed8a0e9a5E",
+      "id": "node115-coll-w12-5962af0",
+      "dependency": "rust-alloc",
+      "source": {
+        "path": "research/work-items/RE-002-node115-vecdeque-growth-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 5400,
+        "length": 100,
+        "body_sha256": "3ebdd56de4a1c13b58d4b8b0425624b5bfa3a187e609ac4c9322bb7499328355"
+      },
+      "raw_equal": true,
+      "edges": [
+        "0x5931919"
+      ]
+    },
+    {
+      "address": "0x5963650",
+      "size": 233,
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE",
+      "id": "node115-coll-w12-5963650",
+      "dependency": "rust-alloc",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-vector-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 54578,
+        "length": 233,
+        "body_sha256": "2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896"
+      },
+      "raw_equal": true,
+      "edges": [
+        "0x5962b25"
+      ]
+    },
+    {
+      "address": "0x6355830",
+      "size": 194,
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc",
+      "id": "node115-native-w3-tls-0315",
+      "dependency": "native-libraries",
+      "source": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 50066,
+        "length": 194,
+        "body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+      },
+      "raw_equal": true,
+      "edges": [
+        "0x5963701"
+      ]
+    },
+    {
+      "address": "0x635a7a0",
+      "size": 7975,
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_realloc",
+      "id": "node115-native-w3-tls-0318",
+      "dependency": "native-libraries",
+      "source": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 70359,
+        "length": 7975,
+        "body_sha256": "6b5a96317e55871400a859fb0185014ab4bc0b6b20ebe3fc7a7c5db40f68f1c1"
+      },
+      "raw_equal": true,
+      "edges": [
+        "0x59636cb"
+      ]
+    },
+    {
+      "address": "0x635de30",
+      "size": 165,
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx",
+      "id": "node115-native-w3-tls-0320",
+      "dependency": "native-libraries",
+      "source": {
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 84307,
+        "length": 165,
+        "body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+      },
+      "raw_equal": true,
+      "edges": [
+        "0x59319a5",
+        "0x59319e2",
+        "0x5931bf1",
+        "0x5931c19",
+        "0x59322ac",
+        "0x59322cd"
+      ]
+    }
+  ],
+  "standalone_probe": {
+    "address": "0x5962af0",
+    "target_size": 100,
+    "source_size": 38,
+    "source_sha256": "5da4c21cd72c827beb3cc8eb40e132a2d2e5b95c43dc5ffdca76e37c5e46f124",
+    "compiler_hex": "50488b37e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000",
+    "offset": 0,
+    "raw_equal": false,
+    "dependency": "rust-alloc",
+    "label": "standalone Vec<[u64;9]>::push grow_one"
+  }
+}
