@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,740,480/5,844,933 (98.21%) | 5,520/9,233 (59.79%) | 9,154/9,233 (99.14%) |
+| node115 | rust-alloc | 5,741,516/5,845,995 (98.21%) | 5,520/9,235 (59.77%) | 9,156/9,235 (99.14%) |
 | node115 | rust-core | 5,988,677/6,119,157 (97.87%) | 9,574/16,438 (58.24%) | 16,220/16,438 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,219,709/83,719,936 bytes (65.95766%). Raw-equal positions: 53,193,190/83,719,936 (63.53706%). Whole ELF reproduced: no.
+Compared .text: 55,220,771/83,719,936 bytes (65.95893%). Raw-equal positions: 53,194,226/83,719,936 (63.53830%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,758 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,760 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22033,6 +22033,8 @@ Of 135,313 node #115 unwind-index entries, 111,758 start at the address of a com
 | [<alloc::vec::Vec<indexmap::Bucket<alt_state_decode::exch::SettledOutcome, alt_state_decode::exch::SettledOutcomeSpec>> as core::ops::drop::Drop>::drop (0x5b4ceb0)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5b4ceb0..0x5b4cf53` | sysroot and published-crate rebuild | 160/163 (98.16%) |
 | [<alloc::vec::Vec<indexmap::Bucket<alt_state_decode::exch::Question, alt_state_decode::exch::QuestionSpec>> as core::ops::drop::Drop>::drop (0x5b4d480)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5b4d480..0x5b4d534` | sysroot and published-crate rebuild | 152/180 (84.44%) |
 | [<alloc::vec::Vec<indexmap::Bucket<alt_state_decode::exch::Outcome, alt_state_decode::exch::OutcomeSpec>> as core::ops::drop::Drop>::drop (0x5b50690)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x5b50690..0x5b5070b` | sysroot and published-crate rebuild | 120/123 (97.56%) |
+| [Vec IntoIter fold client-ID cancellations (0x5864a40)](../research/work-items/RE-006-i3915-client-batch-collect/README.md) | `0x5864a40..0x5864c53` | Rust 1.95.0 alloc specialization | 518/531 (97.55%) |
+| [Vec IntoIter fold client-ID cancellations (0x5866670)](../research/work-items/RE-006-i3915-client-batch-collect/README.md) | `0x5866670..0x5866883` | Rust 1.95.0 alloc specialization | 518/531 (97.55%) |
 | [Vec SpecFromIterNested convert requests (0x5b31050)](../research/work-items/RE-006-i3915-client-batch-collect/README.md) | `0x5b31050..0x5b311a4` | Rust 1.95.0 alloc specialization | 325/340 (95.59%) |
 | [Vec SpecFromIterNested collect cancel results (0x5b31ea0)](../research/work-items/RE-006-i3915-client-batch-collect/README.md) | `0x5b31ea0..0x5b31fb9` | Rust 1.95.0 alloc specialization | 255/281 (90.75%) |
 | [Vec SpecFromIterNested collect cancel results (0x5b320d0)](../research/work-items/RE-006-i3915-client-batch-collect/README.md) | `0x5b320d0..0x5b321e9` | Rust 1.95.0 alloc specialization | 255/281 (90.75%) |

@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import io
 import json
-import re
 import struct
 import subprocess
 import sys
@@ -29,6 +28,8 @@ ROUTES = {"large": (0x5133120, 0x556f2c0, 0x5b31ea0, 0x5864a40, 0x55f77c0),
           "small": (0x5132f80, 0x556f420, 0x5b320d0, 0x5866670, 0x55f8530)}
 GOT = {"handle_error": (0x64df498, 0x141e264), "_rjem_malloc": (0x64df480, 0x6355830),
        "_rjem_sdallocx": (0x64df4a0, 0x635de30), "panic_in_cleanup": (0x64df4c0, 0x1680cab)}
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -51,7 +52,8 @@ def build():
                     continue
                 section = elf.get_section(rel["sh_info"])
                 name = section.name.removeprefix(".text.")
-                if name not in ROUTES and "SpecFromIterNested" not in name:
+                if (name not in ROUTES and "SpecFromIterNested" not in name
+                        and not ("IntoIter" in name and "4fold17h" in name)):
                     continue
                 symbols = elf.get_section(rel["sh_link"])
                 sym, = symbols.get_symbol_by_name(name)
@@ -64,14 +66,16 @@ def build():
                         for r in rel.iter_relocations()]
                 functions[name] = raw, rows
     result = {}
-    for mode, (_, _, collector, _, _) in ROUTES.items():
+    for mode, (_, _, collector, loop, _) in ROUTES.items():
         raw, rows = functions[mode]
         check(len(raw) == 332, "unexpected unclaimed batch extent")
         mapper, collect = [r["symbol"] for r in rows if "SpecFromIterNested" in r["symbol"]]
         for base, name in [(CONVERT, mapper), (collector, collect)]:
             check(base not in result or result[base][0] == name, "converter disagreement")
             result[base] = (name, *functions[name])
-    check(len(set(v[0] for v in result.values())) == 3, "collector alias")
+        fold, = [r["symbol"] for r in functions[collect][1] if "4fold17h" in r["symbol"]]
+        result[loop] = fold, *functions[fold]
+    check(len(set(v[0] for v in result.values())) == 5, "collector alias")
     return result
 
 
@@ -99,11 +103,14 @@ def compare(base, loop, raw, rows, target):
     if base == CONVERT:
         expected = [(0x66, "handle_error"), (0x7d, "_rjem_malloc"), (0xe0, "_rjem_sdallocx"),
                     (0x148, "_rjem_sdallocx"), (0x150, "_Unwind_Resume")]
+    elif base in {path[3] for path in ROUTES.values()}:
+        expected = [(0x138, "item"), (0x1c7, "_rjem_sdallocx"),
+                    (0x207, "_rjem_sdallocx"), (0x20f, "_Unwind_Resume")]
     else:
         expected = [(0x2c, "handle_error"), (0x47, "_rjem_malloc"), (0xb7, "fold"),
                     (0xe2, "drop_in_place"), (0xea, "panic_in_cleanup"), (0xfe, "_Unwind_Resume"),
                     (0x10d, "_rjem_sdallocx"), (0x115, "_Unwind_Resume")]
-    check(len(raw) == len(target) == (340 if base == CONVERT else 281), "extent")
+    check(len(raw) == len(target) == {5: 340, 4: 531, 8: 281}[len(expected)], "extent")
     check(len(rows) == len(expected), "RELA count")
     destinations = []
     for r, (i, role) in zip(rows, expected):
@@ -114,12 +121,15 @@ def compare(base, loop, raw, rows, target):
             dest = GOT[role][0]
         else:
             check(r["kind"] == 4 and raw[i-1] == 0xe8, "PLT32")
-            if role == "fold":
+            if role == "item":
+                check(name.startswith("_ZN5batch4item17h"), "per-item callback")
+                dest = loop
+            elif role == "fold":
                 check("IntoIter" in name and "4fold17h" in name, "iterator loop")
                 dest = loop
             elif role == "drop_in_place":
                 check("drop_in_place" in name and "vec..Vec" in name and
-                      "result..Result" in name and "batch..L1Err" in name, "result drop")
+                      "option..Option" in name and "batch..L1Err" in name, "result drop")
                 dest = DROP
             else:
                 check(name == "_Unwind_Resume", "resume")
@@ -160,7 +170,7 @@ def main():
     print(rust.strip())
     builds = [build(), build()]
     check(builds[0] == builds[1], "unstable code or RELA")
-    print("two fresh offline locked builds identical for three sections and RELA")
+    print("two fresh offline locked builds identical for five sections and RELA")
     elf = ELFFile(io.BytesIO(node))
     text = elf.get_section_by_name(".text")
     fdes = {f["start"]: f["end"] for f in fde_extents.eh_frame_records(node)[1]}
@@ -181,7 +191,7 @@ def main():
 
     records, entries = [], []
     payload = b""
-    loops = {CONVERT: None}
+    bindings = {CONVERT: None}
     for mode, (dispatch, batch, collector, loop, cancel) in ROUTES.items():
         edge(dispatch, dispatch+0xba, batch)
         edge(batch, batch+0x7f, CONVERT)
@@ -189,10 +199,11 @@ def main():
         edge(collector, collector+0xb6, loop)
         edge(collector, collector+0xe1, DROP)
         edge(loop, loop+0x137, cancel)
-        loops[collector] = loop
+        bindings[collector] = loop
+        bindings[loop] = cancel
         print(mode, hex(dispatch), "->", hex(batch), "->", hex(CONVERT), "then",
               hex(collector), "->", hex(loop), "->", hex(cancel))
-    for base, loop in loops.items():
+    for base, loop in sorted(bindings.items()):
         name, raw, rows = builds[0][base]
         target = body(base)
         stats, destinations = compare(base, loop, raw, rows, target)
@@ -202,13 +213,15 @@ def main():
             reject(base, loop, raw, rows, bad)
         reject(base, loop, raw, rows[:-1], target)
         if loop:
-            other, = (v for v in loops.values() if v and v != loop)
+            column = 3 if base in {path[2] for path in ROUTES.values()} else 4
+            other, = (path[column] for path in ROUTES.values() if path[column] != loop)
             reject(base, other, raw, rows, target)
         print(hex(base), len(raw), "bytes", stats["raw_equal_bytes"], "raw equal",
               len(rows), "bindings", len(rows)+2+int(bool(loop)), "controls rejected")
-        role = "convert requests" if base == CONVERT else "collect cancel results"
+        role = {5: "Vec SpecFromIterNested convert requests", 8: "Vec SpecFromIterNested collect cancel results",
+                4: "Vec IntoIter fold client-ID cancellations"}[len(rows)]
         entries.append(dict(
-            id=f"node115-cloid-collect-{base:x}", label=f"Vec SpecFromIterNested {role} ({base:#x})",
+            id=f"node115-cloid-collect-{base:x}", label=f"{role} ({base:#x})",
             component="orderbook", dependency="rust-alloc", target="node115", start=base, end=fdes[base],
             target_body_sha256=digest(target), source_kind="Rust 1.95.0 alloc specialization",
             boundary_basis="Complete #115 FDE, client-ID batch call sites, ThinLTO STT_FUNC and verified RELA",
@@ -216,7 +229,7 @@ def main():
                         body_sha256=digest(raw)), evidence=PREFIX+"/README.md",
             relocations=dict(path=PREFIX+"/records.json", pointer=["records", len(records), "relocations"])))
         records.append(dict(source_offset=len(payload), source_body_sha256=digest(raw), symbol=name,
-                            start=base, end=fdes[base], loop=loop, relocations=rows,
+                            start=base, end=fdes[base], callback=loop, relocations=rows,
                             destinations=destinations, comparison=stats))
         payload += raw
     data = {"target_sha256": SHA, "records": records}
