@@ -513,6 +513,31 @@ impl SpotClearinghouse {
         Ok(())
     }
 
+    /// Apply the balance writes of an admitted token genesis update.
+    ///
+    /// Node #115 calls 0x3bf9360 (users) then 0x3bfbef0 (existing tokens).
+    /// Both insert on first sight and overwrite in input order, including zero.
+    /// This models the map effects only. Admission, blacklist changes and the
+    /// shared Once path on changed values are outside these writes.
+    pub fn stage_genesis_balances(
+        &mut self,
+        token: usize,
+        user_and_wei: &[(Address, u64)],
+        existing_token_and_wei: &[(usize, u64)],
+    ) {
+        // Both writers check the slice length before creating the outer entry.
+        if user_and_wei.is_empty() && existing_token_and_wei.is_empty() {
+            return;
+        }
+        let genesis = self.token_to_genesis.entry(token).or_default();
+        for &(user, wei) in user_and_wei {
+            genesis.user_balances.insert(user, wei);
+        }
+        for &(existing, wei) in existing_token_and_wei {
+            genesis.existing_token_balances.insert(existing, wei);
+        }
+    }
+
     /// Reconstructs `#66488` (`0x3bf5120..0x3bf5fb3`): validates genesis max supply (`>= 100M lots`),
     /// staged genesis existence, Hyperliquidity rules (`[0xff; 20]` == 0 if `no_hyperliquidity`,
     /// else `>= max_supply / 100` unless token name is `"HYPE"`), and exact total supply equality.
