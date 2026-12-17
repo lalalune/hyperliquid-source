@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,999,784/5,055,889 (98.89%) | 4,993/7,597 (65.72%) | 7,597/7,597 (100.00%) |
-| node115 | rust-core | 5,154,042/5,222,887 (98.68%) | 8,305/12,633 (65.74%) | 12,633/12,633 (100.00%) |
+| node115 | rust-core | 5,154,356/5,223,201 (98.68%) | 8,307/12,635 (65.75%) | 12,635/12,635 (100.00%) |
 | node115 | rust-std | 443,150/455,942 (97.19%) | 570/1,056 (53.98%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 12,453,681/12,769,679 (97.53%) | 34,793/44,494 (78.20%) | 44,494/44,494 (100.00%) |
+| node115 | vendored-crates | 12,453,392/12,769,386 (97.53%) | 34,793/44,493 (78.20%) | 44,493/44,493 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,493,616/83,719,936 bytes (41.20120%). Raw-equal positions: 33,811,471/83,719,936 (40.38640%). Whole ELF reproduced: no.
+Compared .text: 34,493,637/83,719,936 bytes (41.20122%). Raw-equal positions: 33,811,496/83,719,936 (40.38643%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,248 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,249 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -76466,7 +76466,6 @@ Of 135,313 node #115 unwind-index entries, 87,248 start at the address of a comp
 | [tokio (1.53.1) _ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ed082ae5ab7920fE](../research/work-items/RE-002-node115-tokio-peer-link/linked-comparison.json) | `0x150d9f0..0x150da30` | Rust Tokio task methods | 64/64 (100.00%) |
 | [h2 (0.3.26) _ZN67_$LT$h2..frame..stream_id..StreamId$u20$as$u20$core..fmt..Debug$GT$3fmt17h54930045546c2311E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x152eab0..0x152ebd5` | peer-relocation vendored-crate placement | 293/293 (100.00%) |
 | [h2 (0.3.26) _ZN69_$LT$h2..proto..streams..state..State$u20$as$u20$core..fmt..Debug$GT$3fmt17h80ede9ad4d65fa12E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x152ebe0..0x152ec91` | peer-relocation vendored-crate placement | 165/177 (93.22%) |
-| [http (0.2.12) _ZN63_$LT$http..uri..InvalidUriParts$u20$as$u20$core..fmt..Debug$GT$3fmt17hc052a83bada53014E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x155c410..0x155c535` | peer-relocation vendored-crate placement | 289/293 (98.63%) |
 | [http (0.2.12) _ZN4http6header3map15hash_elem_using17h6677037c36742a5bE](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x156c2c0..0x156c57d` | peer-relocation vendored-crate placement | 697/701 (99.43%) |
 | [http (0.2.12) _ZN4http6header3map18HeaderMap$LT$T$GT$3get17hc9631365ff4634a4E](../research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json) | `0x156cdc0..0x156cfb0` | peer-relocation vendored-crate placement | 488/496 (98.39%) |
 | [http (0.2.12) _ZN4http6header3map18HeaderMap$LT$T$GT$5entry17hcafd936851b84107E](../research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json) | `0x156cfb0..0x156d257` | published-crate rebuild | 635/679 (93.52%) |
@@ -87347,5 +87346,7 @@ Of 135,313 node #115 unwind-index entries, 87,248 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h087f23490bd8c6a3E](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1698d10..0x1698d27` | sysroot generic rebuild | 19/23 (82.61%) |
 | [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x46dcf90..0x46dcf99` | sysroot generic rebuild | 5/9 (55.56%) |
 | [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x56161a0..0x56161a9` | sysroot generic rebuild | 6/9 (66.67%) |
+| [core::num::TryFromIntError as Debug (rustc 1.95.0, 0x155c410)](../research/work-items/RE-001-node115-foundation-hour/records.json) | `0x155c410..0x155c535` | Rust sysroot ThinLTO rebuild with target-bound placement | 293/293 (100.00%) |
+| [Debug for &() in TryFromIntError (rustc 1.95.0, 0x15eb8a0)](../research/work-items/RE-001-node115-foundation-hour/records.json) | `0x15eb8a0..0x15eb8b5` | Rust sysroot ThinLTO rebuild with target-bound placement | 21/21 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
