@@ -7,15 +7,19 @@ The captured binary is never executed: tools/x86_115.py interprets the bytes of 
 and of the helpers listed in EXECUTED (the drift helper 0x1567ba0 with chrono's
 signed_duration_since 0x162a290, the time addition 0x1570f30 with its three helpers, the
 vote data builder 0x59608b0, the block clone 0x2e32e60, the ancestor walk 0x2e20b00, the
-signed vote wrapper 0x2786530 and the queue push 0x2e223f0). Every other callee is a
-recording stub. The state starts from the constructor values of 0x2e1b6b0: earliest vote
-time (+0xb90) and clock (+0xb9c) at 1970-01-01 00:00:00 (0xf6401a, 0, 0) unless a vector
-overrides them. The default mode re-derives facts.tsv, vote.tsv and controls.tsv and fails
-on any difference; --write regenerates them.
+signed vote wrapper 0x2786530, the queue push 0x2e223f0 and the pending ring search
+0x24c5ba0). Every other callee is a recording stub; memcmp (GLOB_DAT slot 0x64dfb50) is served
+by a byte comparison. The state starts from the constructor values of 0x2e1b6b0: earliest
+vote time (+0xb90) and clock (+0xb9c) at 1970-01-01 00:00:00 (0xf6401a, 0, 0) unless a vector
+overrides them. Vectors V47..V70 add ancestors to the pending ring, so the parent time order
+at 0x2e07eeb..0x2e07f48 runs on real lookups. The default mode re-derives facts.tsv, vote.tsv
+and controls.tsv and fails on any difference; --write regenerates them.
 """
 from __future__ import annotations
 
 import argparse
+import calendar
+import datetime
 import hashlib
 import struct
 import sys
@@ -29,7 +33,9 @@ import x86_115 as x  # noqa: E402
 VOTE, VOTE_END = 0x2E07A00, 0x2E08745
 HASH, ANCESTORS, CLONE, SIGNED_VOTE, PUSH = 0x57E8D40, 0x2E20B00, 0x2E32E60, 0x2786530, 0x2E223F0
 DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x246FA80, 0x2DFC290, 0x2DFA490
+SEARCH_RING, REQUEST = 0x24C5BA0, 0x2E20050  # ring binary search (executed), request (stub)
 DRIFT_CMP = 0x2E0849C  # ucomisd .rodata 0x459518, xmm0
+PARENT_CMP, GENESIS_CMP = 0x2E07EEB, 0x2E07E7D  # the two entries of the time comparison
 SLOTS = {  # slot -> R_X86_64_RELATIVE target
     0x64E1278: 0x1567BA0,  # |block time - clock| as f64 seconds (executed)
     0x64E0FC0: 0x162A290,  # NaiveDateTime::signed_duration_since (executed)
@@ -50,9 +56,9 @@ SLOTS = {  # slot -> R_X86_64_RELATIVE target
     0x64DF830: 0x1680C10,  # overflow panic
 }
 EXECUTED = frozenset({0x1567BA0, 0x162A290, 0x1570F30, 0x15ED960, 0x162A9A0, 0x16290D0, 0x59608B0,
-                      ANCESTORS, CLONE, SIGNED_VOTE, PUSH})
-MEMCPY_SLOT = 0x64DF508  # imported symbol, no RELATIVE record
-MEMCPY_MARK = x.MARK_BASE + 0x500
+                      ANCESTORS, CLONE, SIGNED_VOTE, PUSH, SEARCH_RING})
+MEMCPY_SLOT, MEMCMP_SLOT = 0x64DF508, 0x64DFB50  # imported symbols, no RELATIVE record
+MEMCPY_MARK, MEMCMP_MARK = x.MARK_BASE + 0x500, x.MARK_BASE + 0x600
 DRIFT_LIMIT, PACING_F64, NANOS_F64, ABS_MASK = 0x459518, 0x459038, 0x458D50, 0x450180
 YEAR_DELTAS, FALLBACK_TIME = 0x46BCAA, 0x4679D0
 NONE_QC = 0x8000000000000001  # justification tag of a QC block (+0x18) and empty extra QC (+0xa8)
@@ -68,6 +74,7 @@ QUEUE_CAP = 4
 SELF = bytes(range(0x31, 0x31 + 20))
 OTHER = bytes(range(0x61, 0x61 + 20))
 BLOCK_KEY = bytes([0x4B]) * 32
+ELEMENT = 0x198  # ring element: 32-byte key, then the 0x178-byte block
 
 EPOCH = 0xF6401A  # 1970-01-01 as year << 13 | ordinal << 4 | flags
 D_2026_12_16 = 2026 << 13 | 350 << 4 | 0o12
@@ -82,6 +89,18 @@ D_2101_01_01 = 2101 << 13 | 1 << 4 | 0o14
 D_2400_01_01 = 2400 << 13 | 1 << 4 | 0o04
 D_YEAR_M1 = (-1 << 13) | 1 << 4 | 0o13  # -0001-01-01: negative as i32
 T0 = (D_2026_12_16, 100, 0)  # 2026-12-16 00:01:40
+
+
+def packed_date(year, ordinal):
+    """chrono's packed date for years 1..9999: year << 13 | ordinal << 4 | flags, the flags
+    being 8 in common years plus the dominical letter of January 1 (A=5, B=4, C=3, D=2, E=1,
+    F=7, G=6)."""
+    letter = {7: 5, 6: 4, 5: 3, 4: 2, 3: 1, 2: 7, 1: 6}[datetime.date(year, 1, 1).isoweekday()]
+    return year << 13 | ordinal << 4 | (0 if calendar.isleap(year) else 8) | letter
+
+
+D_2026_12_15 = packed_date(2026, 349)
+D_1969_12_31 = packed_date(1969, 365)
 
 
 class Mismatch(Exception):
@@ -142,6 +161,10 @@ class LocalMachine(x.Machine):
     def step(self, row):
         if row.va == DRIFT_CMP:
             self.drift_bits = self.xmm[0] & x.MASK[8]
+        elif row.va == PARENT_CMP:
+            self.order.append("p")
+        elif row.va == GENESIS_CMP:
+            self.order.append("g")
         if row.op == "movmskps":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, sum((value >> (32 * lane + 31) & 1) << lane for lane in range(4)))
@@ -163,11 +186,14 @@ class Run:
         self.img, self.case, self.events = img, case, []
         m = LocalMachine(img, patches)
         m.drift_bits = None
+        m.order = []
         m.real = EXECUTED
         for slot, target in SLOTS.items():
             m.memory.statics[slot] = target
         m.memory.statics[MEMCPY_SLOT] = MEMCPY_MARK
+        m.memory.statics[MEMCMP_SLOT] = MEMCMP_MARK
         m.calls[HASH] = self.on_hash
+        m.calls[REQUEST] = self.on_request
         m.calls[DROP_SET] = lambda cpu: self.events.append(("drop_set",))
         m.calls[DROP_JUSTIFICATION] = lambda cpu: self.events.append(("drop_justification",))
         m.calls[DROP_ERROR] = lambda cpu: self.events.append(("drop_error", cpu.memory.read(cpu.regs[x.RDI], 1)))
@@ -178,10 +204,10 @@ class Run:
         m.slots[0x1560A40] = lambda cpu: self.events.append(("lazy",))
         m.slots[0x635DE30] = lambda cpu: self.events.append(("free", cpu.regs[x.RSI]))
         m.slots[MEMCPY_MARK] = self.on_memcpy
+        m.slots[MEMCMP_MARK] = self.on_memcmp
         for target in (0x59631F0, 0x6355830, 0x1681E40, 0x1680C10):
             m.slots[target] = self.on_unexpected
-        for target in (0x2E20050, 0x2E1F740):
-            m.calls[target] = self.on_unexpected
+        m.calls[0x2E1F740] = self.on_unexpected
         m.memory.reset()
         self.m = m
 
@@ -234,15 +260,41 @@ class Run:
         mem.copy(r[x.RDI], r[x.RSI], r[x.RDX])
         cpu.regs[x.RAX] = r[x.RDI]
 
+    def on_memcmp(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        a, b = mem.bytes_at(r[x.RDI], r[x.RDX]), mem.bytes_at(r[x.RSI], r[x.RDX])
+        cpu.regs[x.RAX] = 0 if a == b else 1 if a > b else x.MASK[8]
+
+    def on_request(self, cpu):
+        # 0x2e082a4: (out, state+0xb8, clock copy, parent hash, reason); no message returned.
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RSI] == STATE + 0xB8, "request state pointer")
+        wanted = mem.bytes_at(r[x.RCX], 32)
+        require(wanted == bytes([wanted[0]]) * 32, "request hash")
+        self.events.append(("request", r[x.R8] & 0xFF, "%02x" % wanted[0]))
+        mem.write(r[x.RDI], 1, 0)
+
+
+def anc(key=0x77, qc=(8, 7, 6), time=(D_2026_12_16, 99, 0), absent=False):
+    """An ancestor of the candidate: ring key byte, QC (round, f38, f40), packed time; an
+    absent ancestor is linked to but not stored in the ring."""
+    return dict(key=key, qc=qc, time=time, absent=absent)
+
 
 def cases():
     """cur/voted/committed/zero: state+0xae0/+0xae8/+0x380/+0x388; min/clock: packed
     (date, second, nanosecond) at +0xb90/+0xb9c; pacing: byte +0xbd4; qc: (round, f38, f40)
-    of the block's QC; parent: zero or nonzero parent hash; time: packed block time at block
-    +0x110; stake/member/timed_out/proposer: stub answers and the byte at +0x8d0."""
+    of the block's QC; time: packed block time at block +0x110; chain: the ancestors the
+    parent hashes link, nearest first (empty: zero parent hash); ring: (capacity, head) of the
+    pending ring, None for the default; stake/member/timed_out/proposer: stub answers and the
+    byte at +0x8d0."""
     epoch = (EPOCH, 0, 0)
     base = dict(cur=10, voted=9, committed=8, zero=8, min=epoch, clock=T0, pacing=1,
-                qc=(9, 8, 7), time=T0, stake=True, member=True, timed_out=0, proposer="other")
+                qc=(9, 8, 7), time=T0, chain=(), ring=None, stake=True, member=True, timed_out=0,
+                proposer="other")
+    d16, d17 = D_2026_12_16, D_2026_12_17
+    leap = (d16, 86_399, 1_500_000_000)  # 23:59:60.5
+    m1 = (D_YEAR_M1, 0, 0)
     rows = [
         # Constructor state: both times at the epoch; the block is one second later.
         ("V01", dict(clock=epoch, time=(EPOCH, 1, 0))),
@@ -301,6 +353,47 @@ def cases():
         ("V44", dict(clock=(D_2101_01_01, 0, 0), time=(D_2100_12_31, 0, 0))),
         ("V45", dict(clock=(D_2400_01_01, 0, 0), time=(EPOCH, 0, 1))),
         ("V46", dict(min=(D_YEAR_M1, 0, 0), clock=(D_YEAR_M1, 0, 0), time=(EPOCH, 0, 1))),
+        # Parent time order (0x2e07eeb..0x2e07f48) with the parent found by 0x24c5ba0. The
+        # parent (round 9) is above the committed round 8 unless stated, so its own zero
+        # parent hash also meets the genesis bound. Voting vectors keep the clock at the
+        # block time.
+        ("V47", dict(chain=(anc(),))),
+        ("V48", dict(chain=(anc(time=T0),))),
+        ("V49", dict(chain=(anc(time=(d16, 100, 1)),))),
+        ("V50", dict(time=(d16, 100, 1), chain=(anc(time=T0),))),
+        ("V51", dict(chain=(anc(time=(d16, 99, 999_999_999)),))),
+        ("V52", dict(clock=(d16, 0, 0), time=(d16, 0, 0), chain=(anc(time=(D_2026_12_15, 86_399, 0)),))),
+        # Leap seconds: the nanosecond field is compared as stored, at least 1e9 inside one.
+        ("V53", dict(clock=(d17, 0, 0), time=(d17, 0, 0), chain=(anc(time=leap),))),
+        ("V54", dict(clock=(d16, 86_399, 1_000_000_000), time=(d16, 86_399, 1_000_000_000),
+                     chain=(anc(time=(d16, 86_399, 999_999_999)),))),
+        ("V55", dict(clock=leap, time=leap, chain=(anc(time=leap),))),
+        ("V56", dict(clock=(d16, 86_399, 999_999_999), time=(d16, 86_399, 999_999_999),
+                     chain=(anc(time=(d16, 86_399, 1_000_000_000)),))),
+        ("V57", dict(clock=(d16, 60, 0), time=(d16, 60, 0), chain=(anc(time=(d16, 59, 1_500_000_000)),))),
+        # Before 1970: a parent at the committed round 9 is compared but not bounded (the
+        # earliest vote time moves to year -1 where the clock does).
+        ("V58", dict(committed=9, zero=9, clock=epoch, time=epoch,
+                     chain=(anc(time=(D_1969_12_31, 86_399, 999_999_999)),))),
+        ("V59", dict(committed=9, zero=9, min=m1, clock=(D_1969_12_31, 86_399, 0),
+                     time=(D_1969_12_31, 86_399, 0), chain=(anc(time=m1),))),
+        ("V60", dict(committed=9, zero=9, min=m1, clock=m1, time=m1, chain=(anc(time=(D_1969_12_31, 0, 0)),))),
+        ("V61", dict(clock=(EPOCH, 0, 1), time=(EPOCH, 0, 1),
+                     chain=(anc(time=(D_1969_12_31, 86_399, 999_999_999)),))),
+        ("V62", dict(clock=(EPOCH, 0, 2), time=(EPOCH, 0, 2), chain=(anc(time=(EPOCH, 0, 1)),))),
+        # Field signedness; the stake error stops the vote before the drift.
+        ("V63", dict(time=(d16, 1, 0), stake=False, chain=(anc(time=(d16, 0x8000_0000, 0)),))),
+        ("V64", dict(time=(d16, 100, 0x8000_0000), stake=False, chain=(anc(time=(d16, 100, 1)),))),
+        # A parent hash the ring does not hold goes to the request at 0x2e082a4 (reason 4).
+        ("V65", dict(chain=(anc(absent=True),))),
+        # Ring layouts: wrapped (capacity 2, head 1) and the parent key below the candidate's.
+        ("V66", dict(chain=(anc(),), ring=(2, 1))),
+        ("V67", dict(chain=(anc(key=0x22),))),
+        # Three blocks above the committed round 7: every edge is compared, then the bound.
+        ("V68", dict(committed=7, zero=7, chain=(anc(), anc(key=0x22, qc=(7, 6, 5), time=(d16, 98, 0))))),
+        ("V69", dict(committed=7, zero=7, chain=(anc(), anc(key=0x22, qc=(7, 6, 5), time=(d16, 99, 0))))),
+        # The committed parent ends the walk; its own parent is never looked up.
+        ("V70", dict(committed=9, zero=9, chain=(anc(), anc(key=0x22, absent=True)))),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 
@@ -320,6 +413,38 @@ def fmt_time(t):
     return "%#x:%d:%d" % (t[0] & 0xFFFFFFFF, t[1], t[2])
 
 
+def put_block(mem, block, qc_rounds, parent, time):
+    """A 0x178-byte block without transactions and with a QC justification whose signature
+    collection is an empty tree; parent is the 32-byte hash in the QC (+0x48)."""
+    w = mem.write
+    w(block + 0x00, 8, 0)
+    w(block + 0x08, 8, 1)
+    w(block + 0x10, 8, 0)
+    w(block + 0x18, 8, NONE_QC)
+    qc = block + 0x20
+    w(qc + 0x00, 8, TREE)
+    w(qc + 0x08, 8, 0)
+    w(qc + 0x10, 8, 0)
+    w(qc + 0x18, 8, 0)
+    mem.put_bytes(qc + 0x20, bytes(range(0xC0, 0xD0)))
+    w(qc + 0x30, 8, qc_rounds[0])
+    w(qc + 0x38, 8, qc_rounds[1])
+    w(qc + 0x40, 8, qc_rounds[2])
+    mem.put_bytes(qc + 0x48, parent)
+    w(block + 0xA8, 8, NONE_QC)
+    put_time(mem, block + 0x110, time)
+    mem.put_bytes(block + 0x11C, bytes(range(0xE0, 0xF4)))
+
+
+def ring_elements(c):
+    """(key, QC rounds, parent hash, time) of the candidate and every stored ancestor."""
+    chain = c["chain"]
+    link = [bytes([a["key"]]) * 32 for a in chain] + [bytes(32)]
+    rows = [(BLOCK_KEY, c["qc"], link[0], c["time"])]
+    rows += [(link[i], a["qc"], link[i + 1], a["time"]) for i, a in enumerate(chain) if not a["absent"]]
+    return sorted(rows, key=lambda row: row[0])
+
+
 def setup(run):
     c, mem = run.case, run.m.memory
     w = mem.write
@@ -332,36 +457,22 @@ def setup(run):
     w(STATE + 0xBD4, 1, c["pacing"])
     w(STATE + 0x8D0, 1, c["timed_out"])
     mem.put_bytes(STATE + 0xBC0, SELF)
-    # Pending blocks at +0x2c0 in the ring form: capacity, buffer, head, length.
-    w(STATE + 0x2C0, 8, 2)
+    # Pending blocks at +0x2c0 in the ring form: capacity, buffer, head, length. Elements are
+    # sorted by key in logical order; logical i sits at physical (head + i) mod capacity.
+    elements = ring_elements(c)
+    cap, head = c["ring"] or (max(2, len(elements)), 0)
+    w(STATE + 0x2C0, 8, cap)
     w(STATE + 0x2C8, 8, RING)
-    w(STATE + 0x2D0, 8, 0)
-    w(STATE + 0x2D8, 8, 1)
+    w(STATE + 0x2D0, 8, head)
+    w(STATE + 0x2D8, 8, len(elements))
     # Outbound queue at +0x3c0: capacity, buffer, length.
     w(STATE + 0x3C0, 8, QUEUE_CAP)
     w(STATE + 0x3C8, 8, QUEUE)
     w(STATE + 0x3D0, 8, 0)
-    # One 0x198-byte ring element: 32-byte key, then the block. No transactions; a QC
-    # justification whose signature collection is an empty tree.
-    mem.put_bytes(RING, BLOCK_KEY)
-    block = RING + 0x20
-    w(block + 0x00, 8, 0)
-    w(block + 0x08, 8, 1)
-    w(block + 0x10, 8, 0)
-    w(block + 0x18, 8, NONE_QC)
-    qc = block + 0x20
-    w(qc + 0x00, 8, TREE)
-    w(qc + 0x08, 8, 0)
-    w(qc + 0x10, 8, 0)
-    w(qc + 0x18, 8, 0)
-    mem.put_bytes(qc + 0x20, bytes(range(0xC0, 0xD0)))
-    w(qc + 0x30, 8, c["qc"][0])
-    w(qc + 0x38, 8, c["qc"][1])
-    w(qc + 0x40, 8, c["qc"][2])
-    mem.put_bytes(qc + 0x48, bytes(32) if c.get("parent", "zero") == "zero" else bytes([0x77]) * 32)
-    w(block + 0xA8, 8, NONE_QC)
-    put_time(mem, block + 0x110, c["time"])
-    mem.put_bytes(block + 0x11C, bytes(range(0xE0, 0xF4)))
+    for i, (key, qc_rounds, parent, time) in enumerate(elements):
+        at = RING + (head + i) % cap * ELEMENT
+        mem.put_bytes(at, key)
+        put_block(mem, at + 0x20, qc_rounds, parent, time)
 
 
 def run_case(img, ident, case, patches=None):
@@ -396,6 +507,7 @@ def run_case(img, ident, case, patches=None):
     else:
         out["message"] = "-"
     out["drift"] = "-" if run.m.drift_bits is None else repr(x.to_float(run.m.drift_bits))
+    out["order"] = ",".join(run.m.order) or "-"
     out["exit"] = classify(run.m.seen)
     out["events"] = run.events
     return out
@@ -406,6 +518,7 @@ EXITS = [  # (label, first address that the path must reach, first address it mu
     ("voted", 0x2E07A67, 0x2E07A7B),
     ("committed", 0x2E07A7B, 0x2E07A88),
     ("no_block", 0x2E07A88, 0x2E07D0A),
+    ("parent_missing", 0x2E082A4, 0x2E07F5D),
     ("time_order", 0x2E07D0A, 0x2E07F5D),
     ("ancestors", 0x2E0808B, 0x2E0809A),
     ("stake", 0x2E0840D, 0x2E08421),
@@ -428,13 +541,23 @@ def describe(out):
     effects = []
     for ev in out["events"]:
         effects.append(":".join(str(v) for v in ev))
-    return {"exit": out["exit"], "voted_out": out["voted"], "min_out": out["min"], "drift": out["drift"],
-            "message": out["message"], "effects": ";".join(effects) or "-"}
+    return {"exit": out["exit"], "order": out["order"], "voted_out": out["voted"], "min_out": out["min"],
+            "drift": out["drift"], "message": out["message"], "effects": ";".join(effects) or "-"}
 
 
-COLUMNS = ("id", "cur", "voted", "committed", "zero", "min", "clock", "pacing", "qc", "time", "stake",
-           "member", "timed_out", "proposer",
-           "exit", "voted_out", "min_out", "drift", "message", "effects")
+COLUMNS = ("id", "cur", "voted", "committed", "zero", "min", "clock", "pacing", "qc", "time", "chain", "ring",
+           "stake", "member", "timed_out", "proposer",
+           "exit", "order", "voted_out", "min_out", "drift", "message", "effects")
+
+
+def fmt_chain(chain):
+    return ",".join("%02x/absent" % a["key"] if a["absent"] else
+                    "%02x/%d:%d:%d/%s" % (a["key"], *a["qc"], fmt_time(a["time"])) for a in chain) or "-"
+
+
+def fmt_ring(c):
+    cap, head = c["ring"] or (max(2, len(ring_elements(c))), 0)
+    return "%d/%d" % (cap, head)
 
 
 def vote_table(img, patches=None):
@@ -442,6 +565,7 @@ def vote_table(img, patches=None):
     for ident, c in cases():
         head = (ident, str(c["cur"]), str(c["voted"]), str(c["committed"]), str(c["zero"]), fmt_time(c["min"]),
                 fmt_time(c["clock"]), str(c["pacing"]), "%d:%d:%d" % c["qc"], fmt_time(c["time"]),
+                fmt_chain(c["chain"]), fmt_ring(c),
                 "ok" if c["stake"] else "err", str(int(c["member"])), str(c["timed_out"]), c["proposer"])
         try:
             fields = describe(run_case(img, ident, c, patches))
@@ -457,7 +581,7 @@ CONTROLS = [
     ("C02", 0x2E07A31, "0f92", "0f9c", "setb->setl: signed second comparison in the pacing gate"),
     ("C03", 0x2E07A42, "73", "77", "jae->ja: an equal clock no longer passes the pacing gate"),
     ("C04", 0x2E07A75, "0f86", "0f82", "jbe->jb: a current round equal to the last voted round passes"),
-    ("C05", 0x2E07F2F, "77", "73", "ja->jae: a block at the genesis parent time passes"),
+    ("C05", 0x2E07F2F, "77", "73", "ja->jae: an equal time passes the genesis bound and the parent order"),
     ("C06", 0x2E084A4, "0f87", "0f83", "ja->jae: a drift of exactly 3.5 s is rejected"),
     ("C07", 0x2E0854D, "0f85", "0f84", "pacing byte sense inverted for the earliest vote time"),
     ("C08", 0x2E08463, "00", "01", "timeout byte compared with 1"),
@@ -465,6 +589,11 @@ CONTROLS = [
     ("C10", 0x1567BFC, "7c", "7d", "jl->jge: every finite drift becomes 0.0"),
     ("C11", 0x162A37B, "01", "00", "no forward leap-second adjustment in 0x162a290"),
     ("C12", 0x162A2E3, "c3", "c4", "leap-day table at 0x46bcaa read one entry later"),
+    ("C13", 0x2E07F08, "400f9ec6", "400f96c6", "setle->setbe: unsigned date order against the parent"),
+    ("C14", 0x2E07F14, "400f96c6", "400f9ec6", "setbe->setle: signed second order in the time comparison"),
+    ("C15", 0x2E07F2F, "77", "7f", "ja->jg: signed nanosecond order in the time comparison"),
+    ("C16", 0x2E07EAD, "0f85", "0f84", "the ring search result read inverted: found parents missing"),
+    ("C17", 0x24C5C8F, "4d0f4fec", "4d0f4cec", "cmovg->cmovl: the ring binary search halves the wrong way"),
 ]
 
 
@@ -480,6 +609,28 @@ def control_table(img, base):
     return rows
 
 
+def dynamic_names(blob):
+    """GLOB_DAT relocation offset -> dynamic symbol name, from the section headers."""
+    shoff, = struct.unpack_from("<Q", blob, 0x28)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", blob, 0x3A)
+    headers = [struct.unpack_from("<IIQQQQIIQQ", blob, shoff + i * shentsize) for i in range(shnum)]
+    names = headers[shstrndx][4]
+
+    def name_at(table, at):
+        end = blob.find(b"\0", table + at)
+        return bytes(blob[table + at:end]).decode()
+
+    sections = {name_at(names, h[0]): h for h in headers}
+    rela, dynsym, dynstr = sections[".rela.dyn"], sections[".dynsym"], sections[".dynstr"]
+    out = {}
+    for off in range(rela[4], rela[4] + rela[5], 24):
+        r_offset, r_info, _ = struct.unpack_from("<QQq", blob, off)
+        if r_info & 0xFFFFFFFF == 6:  # R_X86_64_GLOB_DAT
+            st_name, = struct.unpack_from("<I", blob, dynsym[4] + (r_info >> 32) * 24)
+            out[r_offset] = name_at(dynstr[4], st_name)
+    return out
+
+
 def static_facts(img):
     rows = []
     for start in (VOTE, *sorted(EXECUTED)):
@@ -487,11 +638,18 @@ def static_facts(img):
         body = img.blob[img.offset(s):img.offset(e)]
         rows.append(("fde", f"{s:#x}", f"{e:#x}", str(e - s), hashlib.sha256(body).hexdigest()))
     require(img.fde(VOTE)[1] == VOTE_END, "vote extent")
+    require((packed_date(1970, 1), packed_date(2026, 350), packed_date(2027, 1), packed_date(2024, 366),
+             packed_date(2100, 365), packed_date(2400, 1)) ==
+            (EPOCH, D_2026_12_16, D_2027_01_01, D_2024_12_31, D_2100_12_31, D_2400_01_01), "packed dates")
     rel = img.relative()
     for slot, target in sorted(SLOTS.items()):
         require(rel.get(slot) == target, f"slot {slot:#x}")
         rows.append(("slot", f"{slot:#x}", f"{target:#x}", "R_X86_64_RELATIVE", "-"))
-    require(MEMCPY_SLOT not in rel, "memcpy slot is an import")
+    require(MEMCPY_SLOT not in rel and MEMCMP_SLOT not in rel, "memcpy and memcmp slots are imports")
+    names = dynamic_names(img.blob)
+    for slot, name in ((MEMCMP_SLOT, "memcmp"), (MEMCPY_SLOT, "memcpy")):
+        require(names.get(slot) == name, f"import name at {slot:#x}")
+        rows.append(("import", f"{slot:#x}", "R_X86_64_GLOB_DAT", name, "-"))
     for va in (DRIFT_LIMIT, PACING_F64, NANOS_F64):
         raw = img.blob[img.offset(va):img.offset(va) + 8]
         rows.append(("f64", f"{va:#x}", repr(struct.unpack("<d", raw)[0]), raw.hex(), "-"))

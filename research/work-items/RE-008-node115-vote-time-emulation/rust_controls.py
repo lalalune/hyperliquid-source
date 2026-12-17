@@ -59,6 +59,27 @@ CONTROLS = [
     ("R13 the earliest vote time grows from its old value", VOTING,
      "        round_state.min_vote_time = packed_add_subsecond(round_state.clock, pacing as u32);",
      "        round_state.min_vote_time = packed_add_subsecond(round_state.min_vote_time, pacing as u32);"),
+    ("R14 an equal parent time passes", VOTING,
+     "            if child.time <= parent.time {",
+     "            if child.time < parent.time {"),
+    ("R15 parent dates compare unsigned", VOTING,
+     "            if child.time <= parent.time {",
+     "            if (child.time.0 as u32, child.time.1, child.time.2)\n"
+     "                <= (parent.time.0 as u32, parent.time.1, parent.time.2) {"),
+    ("R16 parent seconds compare signed", VOTING,
+     "            if child.time <= parent.time {",
+     "            if (child.time.0, child.time.1 as i32, child.time.2)\n"
+     "                <= (parent.time.0, parent.time.1 as i32, parent.time.2) {"),
+    ("R17 parent nanoseconds compare signed", VOTING,
+     "            if child.time <= parent.time {",
+     "            if (child.time.0, child.time.1, child.time.2 as i32)\n"
+     "                <= (parent.time.0, parent.time.1, parent.time.2 as i32) {"),
+    ("R18 the walk stops after the first parent", VOTING,
+     "            child = parent;\n",
+     "            let _ = parent;\n            break;\n"),
+    ("R19 a missing parent is reported as an incomplete chain", VOTING,
+     "                return if child.parent_hash == block.parent_hash {",
+     "                return if false {"),
 ]
 
 
