@@ -80,3 +80,10 @@ p=research/work-items/RE-009-node115-route-writer-release
 bash "$p/check.sh"
 (cd "$p" && sha256sum --quiet -c MANIFEST.sha256)
 ```
+
+check.sh compares the regenerated records.json with legacy symbol hashes
+(`17h<16 hex>E`) and `.llvm.<N>` suffixes normalized. The probe's first-party
+crates are path dependencies outside this packet's workspace, so Cargo derives
+those hashes from the absolute checkout path and they differ between clones.
+Every other field and rebuilt.hex must match exactly; `--write` leaves the
+files unchanged when only those hashes differ.
