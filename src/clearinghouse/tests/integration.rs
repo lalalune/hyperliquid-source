@@ -865,3 +865,56 @@ fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
     assert_eq!(remaining, 1_023);
     assert!(!a.saturated);
 }
+
+#[test]
+fn existing_holder_weight_uses_only_wei_above_dust() {
+    use clearinghouse::spot_clearinghouse::{SpotBalance, SpotClearinghouse};
+
+    let mut ch = SpotClearinghouse::new();
+    let small = [1; 20];
+    let large = [2; 20];
+    for (user, total) in [(small, 1_001), (large, 1_003), ([3; 20], 999)] {
+        ch.user_states.entry(user).or_default().insert(
+            1,
+            SpotBalance {
+                total,
+                ..Default::default()
+            },
+        );
+    }
+
+    // #115 0x38db1a0 subtracts floor(supply * 1e-6). Weights 3 and 1
+    // yield 7.5 and 2.5 wei, then 0x3bfd848 gives the first row the spare wei.
+    ch.token_to_max_supply.insert(1, 1_000_999_999);
+    let distribute = |ch: &SpotClearinghouse| ch.distribute_to_existing_token_holders(2, 1, 10, 0);
+    assert_eq!(distribute(&ch), Ok(vec![(large, 8), (small, 2)]));
+
+    // One more supply wei raises the cutoff to 1,001. Equality skips the row.
+    ch.token_to_max_supply.insert(1, 1_001_000_000);
+    assert_eq!(distribute(&ch), Ok(vec![(large, 10)]));
+}
+
+#[test]
+fn existing_holder_weight_skips_only_the_exact_system_address() {
+    use clearinghouse::spot_clearinghouse::{
+        SpotBalance, SpotClearinghouse, HYPERLIQUIDITY_ADDRESS,
+    };
+
+    let mut ch = SpotClearinghouse::new();
+    ch.token_to_max_supply.insert(1, 100_000_000);
+    let mut near = HYPERLIQUIDITY_ADDRESS;
+    near[19] -= 1;
+    for user in [HYPERLIQUIDITY_ADDRESS, near] {
+        ch.user_states.entry(user).or_default().insert(
+            1,
+            SpotBalance {
+                total: 101,
+                ..Default::default()
+            },
+        );
+    }
+    assert_eq!(
+        ch.distribute_to_existing_token_holders(2, 1, 10, 1),
+        Ok(vec![(near, 10)])
+    );
+}

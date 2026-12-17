@@ -1,0 +1,16 @@
+     Running tests/checkpoint_execution.rs (work/3923/target/debug/deps/checkpoint_execution-c87c5733f15e1680)
+
+running 3 tests
+test compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard ... ok
+test compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead ... ok
+test compact_begin_empty_block_cannot_complete_with_zero_period ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+exit 0
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead ... ok
+test compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard ... ok
+test compact_begin_empty_block_cannot_complete_with_zero_period ... ok
+suite: reports 43 passed 172 failed 0 ignored 1
+suite exit 0

@@ -1,0 +1,20 @@
+running 1 test
+test distribution_basis_rounding_at_binary64_integer_boundary ... FAILED
+
+failures:
+
+---- distribution_basis_rounding_at_binary64_integer_boundary stdout ----
+
+thread 'distribution_basis_rounding_at_binary64_integer_boundary' (38687) panicked at tests/integration.rs:1029:9:
+assertion `left == right` failed: offset 3
+  left: -1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    distribution_basis_rounding_at_binary64_integer_boundary
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
