@@ -43,7 +43,7 @@ pub enum RegistryError {
     InvalidMainDexOrder,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
-    /// DEX is disabled (user or validator disabled).
+    /// DEX is disabled by the user, validators or quote-token migration.
     DexDisabled(DisabledState),
 }
 
@@ -157,8 +157,15 @@ impl<C> DexRegistry<C> {
         self.name_to_pdi.get(name).copied()
     }
 
-    /// Checks whether `caller` is authorized to execute `action` on HIP-3 DEX `pdi`
-    /// and that the DEX is not disabled (unless the action itself is `DisableDex`).
+    fn require_enabled(disabled: DisabledState) -> Result<(), RegistryError> {
+        match disabled {
+            DisabledState::Na => Ok(()),
+            state => Err(RegistryError::DexDisabled(state)),
+        }
+    }
+
+    /// Checks the caller's permission and the HIP-3 DEX state.
+    /// For `DisableDex`, an already disabled DEX takes precedence.
     pub fn authorize_hip3_action(
         &self,
         pdi: Pdi,
@@ -169,28 +176,31 @@ impl<C> DexRegistry<C> {
         match &slot.metadata {
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
+                // Raw action 14 checks the state at 0x2c4835f before
+                // comparing the owner or testing selector 0x13.
+                if action == Hip3DeployAction::DisableDex {
+                    Self::require_enabled(state.disabled_state)?;
+                }
                 if !schema
                     .sub_deployers
                     .is_authorized(&schema.deployer, action, caller)
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
-                if state.disabled_state != DisabledState::Na
-                    && action != Hip3DeployAction::DisableDex
-                {
-                    return Err(RegistryError::DexDisabled(state.disabled_state));
+                if action != Hip3DeployAction::DisableDex {
+                    Self::require_enabled(state.disabled_state)?;
                 }
                 Ok(schema)
             }
         }
     }
 
-    /// Transitions a HIP-3 DEX's [`DisabledState`] after verifying deployer or
-    /// `Hip3DeployAction::DisableDex` (selector `0x13`, `0x469e170`) authorization.
+    /// For a non-override request to set `UserDisabled`, apply the registry
+    /// checks for `disableDex` and the 0-to-1 write at 0x2c4b080. The exchange
+    /// checks the halted markets separately. See RE-010-node115-dex-disable-precedence.
     ///
-    /// Mirrors node #115's `disableDex` state write (`RE-007-node115-hip3-disabled-state-writer`,
-    /// `RE-008-node115-hip3-permission-membership`), setting `DisabledState::UserDisabled`
-    /// on deployer/sub-deployer disable or `DisabledState::ValidatorDisabled` on validator override.
+    /// Other requested states and the override flag are separate registry
+    /// operations outside the recovered `disableDex` arm.
     pub fn set_disabled_state(
         &mut self,
         pdi: Pdi,
@@ -202,6 +212,9 @@ impl<C> DexRegistry<C> {
         match &mut slot.metadata {
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
+                if !is_validator_override && new_state == DisabledState::UserDisabled {
+                    Self::require_enabled(state.disabled_state)?;
+                }
                 if !is_validator_override
                     && !schema.sub_deployers.is_authorized(
                         &schema.deployer,

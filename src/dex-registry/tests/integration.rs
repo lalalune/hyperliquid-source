@@ -236,24 +236,65 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert!(reg.any_slot(|s| s.clearinghouse == 200));
     assert!(!reg.any_slot(|s| s.clearinghouse == 999));
 
-    // disableDex authorization (selector 0x13, 0x469e170) & disabled-state transition.
+    // Raw action 14 uses permission selector 0x13. The oracle delegate
+    // lacks this permission and the second delegate has it.
+    let disable_sub = [0x33; 20];
+    let DexMetadata::Hip3 { schema, .. } = &mut reg.get_mut(pdi1).unwrap().metadata else {
+        unreachable!()
+    };
+    schema
+        .sub_deployers
+        .grant(Hip3DeployAction::DisableDex, disable_sub);
+    assert!(reg
+        .authorize_hip3_action(pdi1, Hip3DeployAction::DisableDex, &disable_sub)
+        .is_ok());
     assert_eq!(
         reg.set_disabled_state(pdi1, &oracle_sub, DisabledState::UserDisabled, false),
         Err(RegistryError::UnauthorizedDeployer)
     );
     assert_eq!(
+        reg.clone()
+            .set_disabled_state(pdi1, &disable_sub, DisabledState::UserDisabled, false),
+        Ok(DisabledState::Na)
+    );
+    assert_eq!(
         reg.set_disabled_state(pdi1, &deployer, DisabledState::UserDisabled, false),
         Ok(DisabledState::Na)
     );
-    // Once UserDisabled, regular actions like SetOracle are rejected with DexDisabled,
-    // while DisableDex itself remains reachable for the authorized caller.
     assert_eq!(
         reg.authorize_hip3_action(pdi1, Hip3DeployAction::SetOracle, &oracle_sub),
         Err(RegistryError::DexDisabled(DisabledState::UserDisabled))
     );
-    assert!(reg
-        .authorize_hip3_action(pdi1, Hip3DeployAction::DisableDex, &deployer)
-        .is_ok());
+
+    // At 0x2c4835f all three nonzero bytes reject before the owner and
+    // permission checks, even for a caller lacking the disable selector.
+    for initial in [
+        DisabledState::ValidatorDisabled,
+        DisabledState::UserDisabled,
+        DisabledState::M,
+    ] {
+        let mut trial = reg.clone();
+        let DexMetadata::Hip3 { state, .. } = &mut trial.get_mut(pdi1).unwrap().metadata else {
+            unreachable!()
+        };
+        state.disabled_state = initial;
+        for caller in [deployer, disable_sub, oracle_sub] {
+            assert_eq!(
+                trial.set_disabled_state(pdi1, &caller, DisabledState::UserDisabled, false),
+                Err(RegistryError::DexDisabled(initial)),
+                "initial={initial:?}, caller={caller:?}"
+            );
+            assert_eq!(
+                trial.authorize_hip3_action(pdi1, Hip3DeployAction::DisableDex, &caller),
+                Err(RegistryError::DexDisabled(initial)),
+            );
+            let DexMetadata::Hip3 { state, .. } = &trial.get(pdi1).unwrap().metadata else {
+                unreachable!()
+            };
+            assert_eq!(state.disabled_state, initial);
+        }
+    }
+
     // A deployer transition cannot forge the validator-disabled state.
     assert_eq!(
         reg.set_disabled_state(pdi1, &deployer, DisabledState::ValidatorDisabled, false),
@@ -276,7 +317,7 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     );
     assert_eq!(
         reg.set_disabled_state(pdi1, &deployer, DisabledState::UserDisabled, false),
-        Err(RegistryError::UnauthorizedDeployer)
+        Err(RegistryError::DexDisabled(DisabledState::ValidatorDisabled))
     );
     assert_eq!(
         reg.authorize_hip3_action(pdi1, Hip3DeployAction::SetOracle, &oracle_sub),
