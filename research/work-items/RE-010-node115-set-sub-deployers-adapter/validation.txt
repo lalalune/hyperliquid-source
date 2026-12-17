@@ -126,6 +126,23 @@ chain control image tag 0xb -> 0xc (mov byte at 0x2946bd5)       29/29 records c
 chain control arm 11 jmp 0x294766f -> 0x294766c (rdi = rbx)      29/29 records change
     ok-grant               0xe -> halt: write outside stack and heap: 0x3
     ok-no-items            0xe -> halt: write outside stack and heap: 0x3
+gate byte 0    0/0:call 0/1:call 0/128:call 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 1    0/0:call 0/1:call 0/128:call 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 2    0/0:call 0/1:call 0/128:call 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 3    0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate byte 4    0/0:0xf:0x185 0/1:0xf:0x185 0/128:0xf:0x185 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 5    0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate byte 128  0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate byte 255  0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate control bound 3 -> 2 (cmp al, 3 at 0x294683c)            3/72 records change (2/0/0, 2/1/0, 2/128/0)
+gate control byte 4 -> 5 (cmp al, 4 at 0x294681d)             8/72 records change (4/0/1, 4/0/128, 4/1/0, 4/128/0)
+gate control second test reads +0x7b8 (or al at 0x2946841, disp 0x7b9 -> 0x7b8) 16/72 records change (3/0/1, 3/0/128, 3/1/0, 3/128/0)
 records.tsv sha256 7b3360737985bf6d12a66652386c8645a34bfd929350a0a89ea74328fd841250
-OK: records.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes
+gate.tsv sha256 95349a4e8cf4d738f4985ff4b9e8474683f57de3b46cd12e7835b3d0fabeb299
+OK: records.tsv and gate.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes
 digest control: verify.py refuses another input
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+deploy_account_gate_emulated (gate.tsv and records.tsv): 2 passed
+mutation bound 3 -> 2: fails: gate-2	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 2; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+mutation byte 4 reads +0x7b9: fails: gate-4-7b8	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 4; +0x7b8 1; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+mutation other bytes read +0x7b8: fails: gate-3-7b9	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 3; +0x7b8 0; +0x7b9 1	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3

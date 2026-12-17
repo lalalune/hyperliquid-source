@@ -177,6 +177,19 @@ VECTORS = [
 ]
 CAP_WORDS = [0, 0xffffffffffffffff, 0x4142434445464748]
 
+# Account-gate grid on the abc-one-item value: every record byte +0x3c below
+# with every pair of state bytes +0x7b8, +0x7b9 below. gate.tsv holds the
+# records; src/dex-registry/tests/deploy_account_gate_emulated.rs replays them
+# against registry::deploy_account_gate_allows.
+GATE = HERE / 'gate.tsv'
+GATE_BYTES = [0, 1, 2, 3, 4, 5, 0x80, 0xff]
+GATE_FLAGS = [0, 1, 0x80]
+GATE_CONTROLS = [
+    ({0x294683d: 0x02}, 'bound 3 -> 2 (cmp al, 3 at 0x294683c)'),
+    ({0x294681e: 0x05}, 'byte 4 -> 5 (cmp al, 4 at 0x294681d)'),
+    ({0x2946844: 0xb8}, 'second test reads +0x7b8 (or al at 0x2946841, disp 0x7b9 -> 0x7b8)'),
+]
+
 
 def code_controls():
     """(patches {VA: byte}, data overrides {VA: dword}, what changes)."""
@@ -474,6 +487,29 @@ def derive_capture(image, patches=None, data=None, safe=False):
     return rows, cap
 
 
+def derive_gate(image, patches=None):
+    cap = Capture(image, patches)
+    rows = []
+    for byte in GATE_BYTES:
+        for b8 in GATE_FLAGS:
+            for b9 in GATE_FLAGS:
+                r = cap.run(b'abc', 3, [(1, 9, 'B')], 1, (byte, b8, b9))
+                if cap.call is not None:
+                    same = cap.call['rdi'] == r['out'] and cap.call['image'][0] == 11
+                    outcome = 'call' if same else 'call, other arguments'
+                else:
+                    res = r['result']
+                    outcome = '%#x:%#x' % (res[0], struct.unpack_from('<H', res, 0x10)[0])
+                rows.append(['%d' % byte, '%d' % b8, '%d' % b9, outcome])
+    return rows
+
+
+def render_gate(rows):
+    head = ('# record byte +0x3c\tstate byte +0x7b8\tstate byte +0x7b9\tadapter 0x29467e0 (call: the '
+            'dispatcher is called with rdi = out and a tag-11 image; 0xf:0x185: out +0 and +0x10, no call)')
+    return '\n'.join([head] + ['\t'.join(r) for r in rows]) + '\n'
+
+
 def render(rows):
     head = ('# vector\tHip3DeployAction value\tidentity record byte +0x3c; state bytes\tadapter result'
             '\tdispatcher arguments at 0x294767d\timage +0\timage +1..+7\timage name (+8 cap, +0x10 buffer, +0x18 len)'
@@ -557,7 +593,7 @@ def coverage(image, machine):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--target', default=str(x.BINARY))
-    ap.add_argument('--write', action='store_true', help='rewrite records.tsv')
+    ap.add_argument('--write', action='store_true', help='rewrite records.tsv and gate.tsv')
     args = ap.parse_args()
     try:
         image = x.load_image(args.target)
@@ -619,16 +655,38 @@ def main():
         if not changed:
             failures.append('chain control %s not detected' % what)
 
+    gate_rows = derive_gate(image)
+    summary = {}
+    for byte, b8, b9, outcome in gate_rows:
+        summary.setdefault(byte, []).append('%s/%s:%s' % (b8, b9, 'call' if outcome == 'call' else outcome))
+    for byte in summary:
+        print('gate byte %-4s %s' % (byte, ' '.join(summary[byte])))
+    if any(o not in ('call', '0xf:0x185') for *_, o in gate_rows):
+        failures.append('gate grid: an outcome other than call or 0xf:0x185')
+    for patches, what in GATE_CONTROLS:
+        other = derive_gate(image, patches)
+        changed = [a for a, b in zip(gate_rows, other) if a != b]
+        print('gate control %-48s %d/%d records change (%s)' % (
+            what, len(changed), len(gate_rows), ', '.join('%s/%s/%s' % tuple(r[:3]) for r in changed[:4])))
+        if not changed:
+            failures.append('gate control %s not detected' % what)
+    gate_text = render_gate(gate_rows)
+
     out = render(rows)
     if args.write:
         RECORDS.write_text(out)
-    elif not RECORDS.exists() or RECORDS.read_text() != out:
-        failures.append('records.tsv differs from the re-derived records')
+        GATE.write_text(gate_text)
+    else:
+        if not RECORDS.exists() or RECORDS.read_text() != out:
+            failures.append('records.tsv differs from the re-derived records')
+        if not GATE.exists() or GATE.read_text() != gate_text:
+            failures.append('gate.tsv differs from the re-derived records')
     print('records.tsv sha256 %s' % hashlib.sha256(out.encode()).hexdigest())
+    print('gate.tsv sha256 %s' % hashlib.sha256(gate_text.encode()).hexdigest())
     if failures:
         print('\n'.join('FAIL ' + f for f in failures))
         sys.exit(1)
-    print('OK: records.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes')
+    print('OK: records.tsv and gate.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes')
 
 
 if __name__ == '__main__':

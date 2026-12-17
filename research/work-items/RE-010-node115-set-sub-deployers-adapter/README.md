@@ -17,10 +17,13 @@
     [`RE-007-node115-hip3-disabled-state-writer`](../RE-007-node115-hip3-disabled-state-writer/README.md)
     (Action+8 at `0x2bd3405` and through `0x2c1c680`).
   - Open: what the record byte values mean, and the lookup's hash path (more than one element).
+  - `registry::deploy_account_gate_allows` is independently written and only compared with
+    [`gate.tsv`](gate.tsv) and `records.tsv`.
 - Scope included: the adapter from its entry: the identity copy, the lookup `0x2a8a770` on its
   one-element path, the account gate, the arm dispatch on the value's byte 0 (table `0x5fe548`),
   arm 11 `0x2946ad2`, the join `0x294766f` and the call at `0x294767d`. Two modes: the dispatcher
-  call hooked (10 records), and the dispatcher run from its bytes on the 29 vectors of
+  call hooked (10 records, and a 72-run grid of the account gate in `gate.tsv`), and the
+  dispatcher run from its bytes on the 29 vectors of
   [`RE-010-node115-set-sub-deployers-action`](../RE-010-node115-set-sub-deployers-action/README.md).
   The call site in `0x2c1c680` and the `Hip3DeployAction` serializer `0x28c25c0` are decoded only.
 - Scope excluded: the other 17 arms (arm 14 serves only as a control); the checks `0x2c1c680` makes
@@ -94,6 +97,12 @@ value, allocating or calling the dispatcher. Status 0x185 is tag 389 of the acti
 | 3 | 0 | 1 | calls the dispatcher |
 | 3 | 1 | 0 | 0xf, 0x185 |
 
+[`gate.tsv`](gate.tsv) crosses the record bytes 0, 1, 2, 3, 4, 5, 0x80 and 0xff with the state bytes
+0, 1 and 0x80 at +0x7b8 and +0x7b9 (72 runs). Bytes 0, 1 and 2 always pass (27). Byte 4 passes
+exactly when +0x7b8 is nonzero (6 of 9). Bytes 3, 5, 0x80 and 0xff pass exactly when +0x7b9 is
+nonzero (6 of 9 each). Every other run returns 0xf with 0x185 (15). Any nonzero state byte counts,
+0x80 included.
+
 The registration gate in `0x2c46270` reads the same byte with another bound
 (`cmp al, 2` at `0x2c4693c`). `AssetRegistration::check_creation_class` in `src/dex-registry`
 models that one (bytes 0 and 1 pass), not this one, where byte 2 passes too.
@@ -146,6 +155,9 @@ adapter and the lookup); no other code runs. 235,121 steps.
   - arm table `0x5fe548` entry 11 pointed at arm 14 `0x2946a93` (data override): 8/10, with image
     tag 14 and no item Vec.
 - **Capacity words:** the 3 substitute words above, 3/3 in each record that reaches the call.
+- **Gate grid, code:** 3 of 3 change records: the bound 3 → 2 (`0x294683d`) 3/72, byte 4 → 5
+  (`0x294681e`) 8/72, and the second test's displacement 0x7b9 → 0x7b8 (`0x2946844`) 16/72.
+- **Rust:** the 3 mutations of `deploy_account_gate_allows` listed below fail the replay.
 - **Chain, code:** the tag immediate and the `jmp` byte each change 29/29 records. With tag 12
   the dispatcher leaves raw 11's path (`ok-grant` halts at an unmodelled call to `0x2c672c0` from
   `0x2c47b7f`). With the `jmp` byte it writes its result to the name length taken as an address
@@ -161,29 +173,45 @@ sh research/work-items/RE-010-node115-set-sub-deployers-adapter/replay.sh
 
 `verify.py` imports the action packet's `verify.py`, which imports
 `RE-010-node115-sub-deployer-table-insert/verify.py`, so both re-check their FDE extents and
-digests. Python 3.12.3 with capstone 5.0.7. Under 2 s.
+digests. Python 3.12.3 with capstone 5.0.7. `verify.py` takes under 2 s; `replay.sh` also builds
+`dex-registry` from a scratch copy, once and for each of three mutations.
 
 ## Implementation and comparison
 
-No new Rust. Arm 11 adds no raw 11 semantics: it clones the value. The chain run shows that
-the dispatcher returns the same 29 records whether it starts from the hand-built image or from the
-adapter. `src/dex-registry/tests/set_sub_deployers_action_emulated.rs` replays those records against
+Arm 11 adds no raw 11 semantics: it clones the value. The chain run shows that the dispatcher
+returns the same 29 records whether it starts from the hand-built image or from the adapter.
+`src/dex-registry/tests/set_sub_deployers_action_emulated.rs` replays those records against
 `DexRegistry::set_sub_deployers`, so that replay now holds from the adapter entry too.
 
-The account gate (0x185) is not modelled for `Hip3DeployAction`s in `src/dex-registry`;
-`AssetRegistration::check_creation_class` there models the registration gate (bound 2).
+`src/dex-registry/src/registry.rs` adds `DEPLOY_ACCOUNT_GATE_STATUS` (0x185) and
+`deploy_account_gate_allows(record_byte, flag_7b8, flag_7b9)`: byte 4 needs `flag_7b8`; any other
+byte passes below 3 or with `flag_7b9`; a flag is set when nonzero. It is not yet called from a
+deploy entry, because no Rust model holds the caller's record (the `0x2a8a770` table at state
++0x970). `AssetRegistration::check_creation_class` remains the model of the registration gate
+(bound 2).
+
+`src/dex-registry/tests/deploy_account_gate_emulated.rs` replays the 72 grid records (57 calls,
+15 refusals with `0xf:0x185`) and the 10 capture records. `replay.sh` builds it from a scratch
+copy of the staged crate (cargo 1.95.0, `--offline --locked`) and then makes three mutations of the
+gate in that copy. Each one fails the replay:
+
+- the bound 3 lowered to 2 (`gate-2` and 3 grid records disagree);
+- byte 4 reading +0x7b9;
+- the other bytes reading +0x7b8.
 
 ## Results and limitations
 
-- 10/10 capture records and 29/29 chain records match. 4/4 capture controls, 2/2 chain controls
-  and the digest control are detected.
+- 10/10 capture records, 72/72 gate records and 29/29 chain records match. 4/4 capture controls,
+  3/3 gate controls (bound 3 → 2 at `0x294683d`: 3/72; byte 4 → 5 at `0x294681e`: 8/72;
+  +0x7b9 → +0x7b8 at `0x2946844`: 16/72), 2/2 chain controls, the digest control and 3/3 Rust
+  mutations are detected. 2/2 Rust tests pass on the unmutated crate.
 - Modelled: the allocator and libc (the insert packet's models), the lookup's state (one element)
   and the fallback record's Once word as 0. The file holds 3 there; in a running node the
   initializer would have run first. The hash path and the fallback record itself are not run.
 - What the record byte values mean is open. Only the 0x185 text, `Action disabled when unified
   account is active`, suggests an account mode.
 - Only arm 11 is emulated. The other arms are only decoded through the sweep.
-- **Next question:** model the account gate in Rust for the `Hip3DeployAction`s that reach
-  `0x29467e0` (0x185 when the byte is 4 without state +0x7b8, or any byte from 3 up other than 4
-  without +0x7b9), and test it against `records.tsv`. Which variants reach this adapter, and does
-  any other path to the deploy dispatcher skip it?
+- **Next question:** which `Hip3DeployAction` variants reach `0x29467e0`, and does any other path
+  to the deploy dispatcher `0x2c47660` skip the account gate? Its callers other than `0x2c1c9e1`
+  would answer that. Once the caller's record (state +0x970/+0x978) is modelled, the Rust deploy
+  entry can call `deploy_account_gate_allows` before `DexRegistry::set_sub_deployers`.
