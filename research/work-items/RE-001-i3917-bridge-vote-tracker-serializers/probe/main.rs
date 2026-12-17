@@ -7,6 +7,7 @@ fn main() {
     let b: Wf = mk();
     let c: Vs = mk();
     let d: Vf = mk();
-    let n = enc(&a).len() + enc(&b).len() + enc(&c).len() + enc(&d).len() + enc_c(&a).len() + enc_c(&c).len();
+    let e: Ds = VoteTrackerInner { name: String::new(), hsc: HardQuorumPolicy { q: 0.0, i: 0.0 }, i: L1Map::Small(Default::default()) };
+    let n = enc(&a).len() + enc(&b).len() + enc(&c).len() + enc(&d).len() + enc_c(&a).len() + enc_c(&c).len() + enc(&e).len() + enc_c(&e).len();
     std::process::exit(n as i32);
 }

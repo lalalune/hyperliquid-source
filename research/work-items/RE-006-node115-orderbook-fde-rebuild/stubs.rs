@@ -94,6 +94,24 @@ pub enum SpotEv2c8 {
 
 const _: [(); 0x2c8] = [(); core::mem::size_of::<SpotEv2c8>()];
 
+/// 0x2b8-byte book event as seen by the perp cancel op (`0x2c31910`): same shape as
+/// `SpotEv2c8` with a 0x10-byte shorter payload variant.
+#[repr(C, u64)]
+pub enum SpotEv2b8 {
+    A(UnwindDrop) = 0,
+    B(UnwindDrop) = 1,
+    C([u8; 0x2a8], UnwindDrop) = 2,
+    Marker(SpotNiche) = 3,
+}
+
+const _: [(); 0x2b8] = [(); core::mem::size_of::<SpotEv2b8>()];
+
+/// Instantiates `RawVec::<_>::grow_one` for the 0x2b8-byte marker event type in this crate.
+#[inline(never)]
+pub fn force_push_spot2b8(v: &mut Vec<SpotEv2b8>, x: SpotEv2b8) {
+    v.push(x);
+}
+
 /// Instantiates `RawVec::<_>::grow_one` for the spot event type in this crate.
 #[inline(never)]
 pub fn force_push_spot(v: &mut Vec<SpotEv2c8>, x: SpotEv2c8) {

@@ -493,3 +493,12 @@ exit status 0
 == 128-byte value with a String at 0x50 runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py s128nfar --all ==
 sw_k64_vs128n u64 | S128n len 1453 same-len-candidates 6 best (485, '0x2db7800') hits [] 
 exit status 0
+== [u8; 20] key, 104-byte value with a Vec runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py b104bare --all ==
+sw_ka20_vv104 [u8; 20] | V104 len 1521 same-len-candidates 4 best (1362, '0x2959330') hits [] 
+exit status 0
+== [u8; 20] key, 104-byte value with a Vec runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py b104far --all ==
+sw_ka20_vv104 [u8; 20] | V104 len 1522 same-len-candidates 10 best (0, '0x3cd5240') hits ['0x3cd5240'] 
+exit status 0
+== [u8; 20] key, 104-byte value with a Vec runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py b104offfar --all ==
+sw_ka20_vv104o [u8; 20] | V104o len 1522 same-len-candidates 10 best (6, '0x3cd5240') hits [] 
+exit status 0

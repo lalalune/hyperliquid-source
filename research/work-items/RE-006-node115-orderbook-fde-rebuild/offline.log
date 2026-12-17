@@ -1247,3 +1247,168 @@ $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py _
 variant=ff_whole: built 986 B, 86 changed lines
 variant=ff_rebuild: built 976 B, 86 changed lines
 variant=ff_rebuild_destr: built 976 B, 86 changed lines
+== run 2026-12-17 n: scope extension 0x22f5f50 / 0x22f5ff0 (origin/main @ 93e7caac37) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 23 windows / 14686 B (13535 raw-equal), 19 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 23/23 complete-FDE windows relocation-qualified, 14686 B (13535/14686 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x22f5ff0
+no built body named for 0x22f5ff0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 182 uncovered 110 (710304 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x22f5f50 --stop-address=0x22f6087 artifacts/node/115/hl-node | grep call
+ 22f5f67:	call   22eea60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a599d0>
+ 22f5f7c:	call   22eea60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a599d0>
+ 22f5f9b:	call   r15
+ 22f5fb3:	call   r15
+ 22f5fc1:	call   r15
+ 22f5fda:	call   2312360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a360d0>
+ 22f5fe2:	call   63f0a50 <_Unwind_Resume@plt>
+ 22f6007:	call   22eef90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a594a0>
+ 22f601c:	call   22eef90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a594a0>
+ 22f603b:	call   r15
+ 22f6053:	call   r15
+ 22f6061:	call   r15
+ 22f607a:	call   2312360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a360d0>
+ 22f6082:	call   63f0a50 <_Unwind_Resume@plt>
+
+== run 2026-12-17 n (b): perp cancel 0x2c31910 / 0x55739e0 / 0x5573810 (origin/main @ 4131a87612) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/callers.py
+0x22f5ff0 151 0x22eef90
+0x2c31910 454 0x2c68a80
+0x5573810 454 0x55e9dd0
+0x55739e0 454 0x55e9f00
+0x3c059f0 499 0x46deb90
+0x366ce20 990 0x3d987f0
+0x2703da0 1858 0x2c2de60
+0x2948700 2759 0x2c53550 0x2c55040
+0x5439240 2864 0x55c49c0 0x55c7b00
+0x5439d70 2864 0x55c46c0 0x55c7e10
+0x555d440 7297 0x55e9f00
+0x555f0d0 7297 0x55e9dd0
+0x2c26ca0 7431 0x2c68a80
+0x2c3f5e0 8487 0x2c68a80
+0x5594f60 8961 0x55e9dd0
+0x55988f0 8985 0x55e9f00
+0x23d4790 12076 0x22f5f50
+0x23f0a80 18899 0x25da200
+0x23ebea0 19413 0x25da3e0
+0x2bf2ed0 23556 0x2c3f390
+0x54d57b0 23748 0x5593ec0
+0x54cfa90 23828 0x559cb10
+0x538cd30 44573 0x55c46c0
+0x5397b50 44573 0x55c49c0
+0x28cd7a0 45860 0x2c53550
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 26 windows / 16048 B (14723 raw-equal), 21 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 26/26 complete-FDE windows relocation-qualified, 16048 B (14723/16048 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c31910
+0x2c31910 target 454 B, built _ZN6ob_pie11perp_cancel9m_2c3191023ob_perp_cancel_t2c3191017h191c57e5e879f4fdE 454 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x55739e0
+0x55739e0 target 454 B, built _ZN6ob_pie11perp_cancel9m_55739e023ob_perp_cancel_t55739e017he42fd62a33c65838E 454 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x5573810
+0x5573810 target 454 B, built _ZN6ob_pie11perp_cancel9l_557381023ob_perp_cancel_t557381017hfba1efa18fe2a417E 454 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x22f5ff0
+no built body named for 0x22f5ff0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py perpcancel_variants.json
+variant=committed: built 454 B, 0 changed lines
+variant=helper_inlined_in_arm: built 477 B, 97 changed lines
+variant=no_cold_path: built 450 B, 18 changed lines
+variant=asset_lt_10000_instead_of_dex_eq_0: built 454 B, 4 changed lines
+variant=flush_with_caller_ex: built 444 B, 54 changed lines
+variant=pattern_pending_first: built 454 B, 4 changed lines
+variant=dex_let_before_flush: built 454 B, 6 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 185 uncovered 110 (710304 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x2c31910 (454 B) | grep -E call|cmp
+ 2c3193a:	call   2c68a80 
+ 2c3196b:	call   23cdb30 
+ 2c3198f:	cmp    rbx,QWORD PTR [rsp]
+ 2c31998:	call   QWORD PTR [rip+0x38b408a]        # 64e5a28 
+ 2c319b4:	call   QWORD PTR [rip+0x38adb4e]        # 64df508 
+ 2c319f2:	call   2419810 
+ 2c319fb:	cmp    bpl,0x2
+ 2c31a06:	cmp    r13,QWORD PTR [r15+0x7d0]
+ 2c31a1b:	call   44e0810 
+ 2c31a20:	cmp    r14,0x270f
+ 2c31a33:	cmp    r14,0x5f45a5f
+ 2c31a8b:	call   QWORD PTR [rip+0x38adc0f]        # 64df6a0 
+ 2c31a9b:	call   44e0810 
+ 2c31aa2:	call   QWORD PTR [rip+0x38ada18]        # 64df4c0 
+ 2c31ab0:	call   2429fd0 
+ 2c31ab7:	call   QWORD PTR [rip+0x38ada03]        # 64df4c0 
+ 2c31ac3:	call   2c86c40 
+ 2c31acb:	call   63f0a50 
+ 2c31ad0:	call   QWORD PTR [rip+0x38ad9ea]        # 64df4c0 
++ objdump -d -M intel --start-address=0x55739e0 (454 B) | grep -E call|cmp
+ 5573a0a:	call   55e9f00 
+ 5573a3b:	call   58e0280 
+ 5573a5f:	cmp    rbx,QWORD PTR [rsp]
+ 5573a68:	call   QWORD PTR [rip+0xf71fba]        # 64e5a28 
+ 5573a84:	call   QWORD PTR [rip+0xf6ba7e]        # 64df508 
+ 5573ac2:	call   593a7a0 
+ 5573acb:	cmp    bpl,0x2
+ 5573ad6:	cmp    r13,QWORD PTR [r15+0x7d0]
+ 5573aeb:	call   44e0810 
+ 5573af0:	cmp    r14,0x270f
+ 5573b03:	cmp    r14,0x5f45a5f
+ 5573b5b:	call   QWORD PTR [rip+0xf6bb3f]        # 64df6a0 
+ 5573b6b:	call   44e0810 
+ 5573b72:	call   QWORD PTR [rip+0xf6b948]        # 64df4c0 
+ 5573b80:	call   5947550 
+ 5573b87:	call   QWORD PTR [rip+0xf6b933]        # 64df4c0 
+ 5573b93:	call   56238f0 
+ 5573b9b:	call   63f0a50 
+ 5573ba0:	call   QWORD PTR [rip+0xf6b91a]        # 64df4c0 
++ objdump -d -M intel --start-address=0x5573810 (454 B) | grep -E call|cmp
+ 557383a:	call   55e9dd0 
+ 557386b:	call   58e0fa0 
+ 557388f:	cmp    rbx,QWORD PTR [rsp]
+ 5573898:	call   QWORD PTR [rip+0xf7218a]        # 64e5a28 
+ 55738b4:	call   QWORD PTR [rip+0xf6bc4e]        # 64df508 
+ 55738f2:	call   593b2f0 
+ 55738fb:	cmp    bpl,0x2
+ 5573906:	cmp    r13,QWORD PTR [r15+0x1340]
+ 557391b:	call   44e0810 
+ 5573920:	cmp    r14,0x270f
+ 5573933:	cmp    r14,0x5f45a5f
+ 557398b:	call   QWORD PTR [rip+0xf6bd0f]        # 64df6a0 
+ 557399b:	call   44e0810 
+ 55739a2:	call   QWORD PTR [rip+0xf6bb18]        # 64df4c0 
+ 55739b0:	call   5947550 
+ 55739b7:	call   QWORD PTR [rip+0xf6bb03]        # 64df4c0 
+ 55739c3:	call   56238f0 
+ 55739cb:	call   63f0a50 
+ 55739d0:	call   QWORD PTR [rip+0xf6baea]        # 64df4c0 
+
+== run 2026-12-17 n (c): rebased onto origin/main @ 199fd771c5 (other worker 0x2c3cf30 commits) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 26/26 complete-FDE windows relocation-qualified, 16048 B (14723/16048 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py perpcancel_variants.json
+variant=committed: built 454 B, 0 changed lines
+variant=helper_inlined_in_arm: built 477 B, 97 changed lines
+variant=no_cold_path: built 450 B, 18 changed lines
+variant=asset_lt_10000_instead_of_dex_eq_0: built 454 B, 4 changed lines
+variant=flush_with_caller_ex: built 444 B, 54 changed lines
+variant=pattern_pending_first: built 454 B, 4 changed lines
+variant=dex_let_before_flush: built 454 B, 6 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 2
+candidates 185 uncovered 102 (698899 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16

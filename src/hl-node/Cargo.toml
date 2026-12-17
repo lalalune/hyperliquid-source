@@ -23,7 +23,7 @@ info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
 node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
 node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
-net-utils = { path = "../net-utils" }
+net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream"] }
 node-runtime = { path = "../node-runtime" }
 node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
@@ -168,3 +168,17 @@ parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
 parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
 scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
 smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+
+# Offline resolution for net-utils async transport features (async-tcp, channels, peer-stream).
+anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
+bytes = { path = "../net-utils/vendor/bytes-1.12.2" }
+futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
+futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
+futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
+mio = { path = "../net-utils/vendor/mio-1.2.5" }
+pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
+pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
+socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
+tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
+zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
