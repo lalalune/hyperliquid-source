@@ -1,0 +1,21 @@
+Before the perpDexStatus branch on c3e44f4add8dc60a7db986b12a878f64c30165ac
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib restored_perp_dex_status
+assertion `left == right` failed: {"error":"perpDexStatus requires state that is not loaded"}
+  left: 500
+ right: 200
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 137 filtered out; finished in 0.10s
+After adding the branch
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test agents --test info_request --test info_state --test delegations --test margin_table --lib
+     Running unittests src/lib.rs (src/hl-node/target/debug/deps/hl_node-55da3eec48476913)
+test trades::perp_dex_status_tests::restored_perp_dex_status_reads_the_signed_aggregate ... ok
+test result: ok. 138 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.36s
+     Running tests/agents.rs (src/hl-node/target/debug/deps/agents-f78a964edfb9619b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+     Running tests/delegations.rs (src/hl-node/target/debug/deps/delegations-89409558d627ac5c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/info_request.rs (src/hl-node/target/debug/deps/info_request-c3bee38468552ed2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/info_state.rs (src/hl-node/target/debug/deps/info_state-447137b65e003a7d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/margin_table.rs (src/hl-node/target/debug/deps/margin_table-ba95ce3aa5b597af)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
