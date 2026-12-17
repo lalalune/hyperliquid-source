@@ -1,4 +1,4 @@
-# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390 (relocation-qualified)
+# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390 and its two conversion folds (relocation-qualified)
 
 Linux x86-64 hl-node #115 SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -6,13 +6,18 @@ Linux x86-64 hl-node #115 SHA-256
 0x154d390..0x154e96a (5,594 B, one complete .eh_frame FDE) was the largest unregistered bridge FDE in
 the [RE-011 bridge closure](../RE-011-node115-bridge-closure/) list. Its embedded Arbitrum addresses
 were already described in [bridge-contracts-and-state-layout-115](../bridge-contracts-and-state-layout-115/).
-This packet rebuilds the function body.
+This packet rebuilds that function body and the two conversion folds it reaches through its `collect`:
+0x155c8d0 (386 B, per chain) and 0x155cd10 (439 B, per entry; the row builder named in
+[node115-shortstring-intern](../../../src/node115-shortstring-intern/README.md)).
 
 ## Observations
 
 - [probe/](probe/) is a Rust 1.95.0 model (opt-level 3, overflow checks, ThinLTO, 16 codegen units,
   jemalloc, cdylib). Its `contract_addresses` section is 5,594 B with 90 RELA fields (360 B) and
   **0 differing bytes outside those fields** (relocation-qualified).
+- The same probe build also gives `Map<IntoIter<EvmChain, ..>, _>::fold` (386 B, 6 RELA fields) and
+  `Map<IntoIter<&str, &str>, _>::fold` (439 B, 12 RELA fields) with 0 differing bytes outside their
+  fields against 0x155c8d0 and 0x155cd10.
 - [verify.py](verify.py) reads the destination the target encodes in each field and checks it against a
   constraint that does not come from that field. Results per field are in [records.json](records.json):
   - 22 direct calls: 14 distinct targets, each an .eh_frame FDE start (`_Unwind_Resume` is its PLT
@@ -28,6 +33,9 @@ This packet rebuilds the function body.
     references whose non-relocated words equal the probe vtable; the `String` `Display` function
     pointer 0x15433a0 (an FDE start); and 5 references to one 24-byte lazy static at 0x64f01c0
     (data at +0, `Once` state at +0x18).
+- In the row fold, the key and parse calls go through GOT slots 0x64dff40 and 0x64e0b88, which hold
+  RELATIVE entries to 0x1546aa0 (the name-to-key function) and 0x150d640 (the 20-byte parser); the
+  parse result is unwrapped at base/src/cid.rs 28:73.
 - Key enum: `Display` 0x1603620 jumps through a table at 0x46a0bc to 11 names: Localhost, Mainnet,
   Arbitrum, ArbitrumTestnet, Optimism, Base, HlUnitTest, HlLocal, HlSandbox, HlTestnet, HlMainnet.
   The registry inserts keys 2 and 3 and the overlay loop runs `0..=10`.
@@ -58,7 +66,9 @@ This packet rebuilds the function body.
 
 - The field destinations are read from the target and checked, not derived independently from
   symbols, so the window is registered as relocation-qualified, not raw-equal.
-- The callees (collect, read_json monomorph, BTreeMap helpers) are not rebuilt here. The exact source
+- The two `BTreeMap::from_iter` bodies 0x1533700 (760 B) and 0x1533a00 (817 B) are not matched: at
+  16 codegen units the probe keeps the `Vec` collection out of line. The read_json monomorph and the
+  other callees are not rebuilt here. The exact source
   spelling, the outer error type and what the 0x64f01c0 lazy holds are not established.
 - The LSDA is not compared byte for byte, though the probe was tuned until its landing pads matched.
 - No gate change. The bridge identity gate stays false.

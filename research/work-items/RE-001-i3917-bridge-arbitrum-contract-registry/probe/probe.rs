@@ -29,7 +29,7 @@ pub fn contract_addresses() -> Result<BTreeMap<EvmChain, BTreeMap<Cid, H160>>, u
     };
     let mut res: BTreeMap<EvmChain, BTreeMap<Cid, H160>> = m
         .into_iter()
-        .map(|(c, kv)| (c, kv.into_iter().map(|(k, v)| (Cid(ext::short_key(k)), H160(ext::parse_h160(v)))).collect()))
+        .map(|(c, kv)| (c, kv.into_iter().map(|(k, v)| (Cid(ext::short_key(k)), H160(ext::parse_h160(v).unwrap()))).collect()))
         .collect();
     for chain in EvmChain::iter() {
         let path = format!("{}/contract_addresses/{}.json", CFG.dir, chain);
