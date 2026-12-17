@@ -61,9 +61,10 @@ class ReplicaBucketLookupTests(unittest.TestCase):
         self.assertIn("check: records.json reproduces", log)
 
     def test_registry_entry(self) -> None:
-        shard = json.loads((ROOT / "research/byte-windows/fp-constants.json").read_text(encoding="utf-8"))
+        shard = json.loads((ROOT / "research/byte-windows/fp-foundation.json").read_text(encoding="utf-8"))
         hits = [w for w in shard["windows"] if w["id"] == WINDOW_ID]
         self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["component"], "foundation")
         self.assertEqual((hits[0]["start"], hits[0]["end"]), (verify.FN_VA, verify.FN_END))
         self.assertEqual(hits[0]["target_body_sha256"], self.rec["function"]["node_sha256"])
         self.assertEqual(hits[0]["source"]["path"], "research/work-items/RE-015-node115-replica-bucket-lookup/ours.bin")

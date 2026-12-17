@@ -12,15 +12,17 @@ macro_rules! newtype { ($($name:ident $inner:ty),*) => {$(
     #[derive(Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord)]
     pub struct $name(pub $inner);
 )*} }
-newtype!(SideNames [Text; 2], MaxLeverage NonZeroU8, Spot usize, RawMarginTableId NonZeroU32, MarginTableId RawMarginTableId, AssetWire u32, PerpCoin Unvalidated<DecimalString>, Str DecimalString, Text UnvalidatedCollection<String>, DecimalString String, Nonce u64, Units u64, GasUnits u64, ContractNonce u64, InitialWei u64, SpotIndex u64, CounterIndex u64, RestartPeriod NonZeroU64, TierBound u64, EscrowSpot u64, NewEpoch NewEpochInner, TokenName String, SignedUnits i64, TokenIndex usize, Token TokenIndex, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
+newtype!(SideNames [Text; 2], MaxLeverage NonZeroU8, Spot usize, RawMarginTableId NonZeroU32, MarginTableId RawMarginTableId, AssetWire u32, PerpCoin Unvalidated<DecimalString>, Str DecimalString, Text UnvalidatedCollection<String>, DecimalString String, Nonce u64, Units u64, GasUnits u64, ContractNonce u64, InitialWei u64, SpotIndex u64, CounterIndex u64, RestartPeriod NonZeroU64, TierBound u64, EscrowSpot u64, NewEpoch NewEpochInner, TokenName String, SignedUnits i64, TokenIndex usize, Token usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
          Amount DecimalString, AgentName String, Hash H256, Cloid H128,  NewEpochInner u64, OrderAsset u32, TwapAsset u32);
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Address(pub H160);
 #[derive(Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct Unvalidated<T>(pub T);
 #[derive(Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct UnvalidatedCollection<T>(pub T);
 #[derive(Deserialize)] pub struct UnvalidatedVec<T>(pub UnvalidatedCollection<Vec<T>>);
+impl<T> Default for UnvalidatedVec<T> { fn default() -> Self { Self(UnvalidatedCollection(Vec::new())) } }
 #[derive(Deserialize)] pub struct UnvalidatedSet<T: Ord>(pub UnvalidatedCollection<BTreeSet<T>>);
 #[derive(Deserialize)] #[serde(bound(deserialize = "K: Deserialize<'de> + Ord, V: Deserialize<'de>"))] pub struct UnvalidatedMap<K, V>(pub UnvalidatedCollection<L1Map<K, V>>);
+#[derive(Deserialize)] pub struct SideMap<T>(pub [T; 2]);
 #[derive(Deserialize)] pub struct Rows(pub L1Map<String, String>);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct H128(pub [u8; 16]);

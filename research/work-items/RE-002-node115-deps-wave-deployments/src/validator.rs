@@ -32,6 +32,7 @@ pub struct CValidatorProfile {
 pub enum CValidatorAction {
     Register {
         profile: Unvalidated<CValidatorProfile>,
+        #[serde(default)]
         unjailed: bool,
         initial_wei: InitialWei,
     },
@@ -39,6 +40,7 @@ pub enum CValidatorAction {
         node_ip: Option<NodeIp>,
         name: Option<Text>,
         description: Option<Text>,
+        #[serde(default)]
         unjailed: bool,
         disable_delegations: Option<bool>,
         commission_bps: Option<Units>,

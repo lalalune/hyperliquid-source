@@ -44,7 +44,8 @@ class CodecUnwind(unittest.TestCase):
         rows = {r["start"]: r for r in placed["records"] if r["start"] not in V["VISITORS"]}
         self.assertEqual([r["start"] for r in self.report["records"]], sorted(rows))
         registry = V["REGISTRY"](ROOT)
-        windows = {w["start"]: w for w in registry["windows"] if w["component"] == "constants"}
+        windows = {w["start"]: w for w in registry["windows"]
+                   if w["component"] == "constants" or w["id"].startswith("node115-fp-spot-mark-rmp-")}
         total = before = count = lsda = 0
         for result in self.report["records"]:
             va, end = result["start"], result["end"]
