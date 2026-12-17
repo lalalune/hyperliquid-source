@@ -9,3 +9,7 @@ path = "lib.rs"
 
 [dependencies]
 node115-daycount-date = { path = "../node115-daycount-date" }
+node115-nonce-key-decode = { path = "../node115-nonce-key-decode", optional = true, features = ["tuple"] }
+
+[features]
+tracker = ["dep:node115-nonce-key-decode"]
