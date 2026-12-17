@@ -18,7 +18,7 @@ dex-registry = { path = "../dex-registry" }
 evm = { path = "../evm" }
 evm-rpc = { path = "../evm-rpc" }
 exchange = { path = "../exchange" }
-global-constants = { path = "../global-constants" }
+global-constants = { path = "../global-constants", features = ["node-json"] }
 info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
 node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
