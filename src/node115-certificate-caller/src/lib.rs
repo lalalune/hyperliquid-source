@@ -23,6 +23,8 @@ mod signed;
 pub use signed::{SignedGates, replay_signed};
 mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
+mod timeout_lane;
+pub use timeout_lane::timeout_lane;
 mod timeout_storage;
 mod timeout_verify;
 pub use timeout_verify::{replay_timeout_ring, replay_timeout_tree};
