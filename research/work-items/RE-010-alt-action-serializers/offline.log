@@ -20,3 +20,19 @@ test tests::orders_use_short_keys_and_decimal_strings ... ok
 test tests::votes_are_tagged_by_type_and_short_name ... ok
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+
+
+== audit follow-up: neutral attribution of library generics (#3912), base 244864821d, host x86_64-unknown-linux-gnu, 2026-12-17T10:09:05Z ==
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py --write
+{"recorded_operands": 21393, "by_code": 1371, "functions": 2502, "bytes": 1094818, "raw_equal": 999036, "checked_operands": 4826, "by_caller": 78, "by_literals": 1053}
+registered functions, bytes: 1513 716612
+$ python3 (tally of node115-alt-action-serialize-* windows by component, dependency, label head)
+('action-wire', 'None', 'Serialize for <type>') 640 385153
+('action-wire', 'vendored-crates', 'Serializer generic instantiated for an Action payload') 165 68239
+('foundation', 'vendored-crates', 'serde/rmp-serde generic instance, caller not established') 708 263220
+$ python3 tools/byte_window_overlaps.py
+(end of overlap scan)
+$ python3 -B tests/test_alt_action_serializers_115.py
+Ran 9 tests in 0.520s
+
+OK
