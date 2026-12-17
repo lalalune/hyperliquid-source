@@ -219,3 +219,76 @@ impl Clock {
         ))
     }
 }
+
+/// Non-tree pending storage at tracker +0x60. Capacity is the slice length.
+/// Only the logical prefix starting at head needs initialized clock fields.
+/// The trailing four bytes per slot are opaque and travel with swaps.
+pub struct PendingRing<'a> {
+    pub slots: &'a mut [[u8; 24]],
+    pub head: usize,
+    pub len: usize,
+}
+
+impl PendingRing<'_> {
+    fn index(&self, offset: usize) -> usize {
+        let raw = self.head + offset;
+        if raw >= self.slots.len() {
+            raw - self.slots.len()
+        } else {
+            raw
+        }
+    }
+
+    fn entry(&self, offset: usize) -> (u64, Clock) {
+        let bytes = &self.slots[self.index(offset)];
+        let height = u64::from_le_bytes(bytes[..8].try_into().unwrap());
+        let inserted = Clock(
+            i32::from_le_bytes(bytes[8..12].try_into().unwrap()),
+            u32::from_le_bytes(bytes[12..16].try_into().unwrap()),
+            u32::from_le_bytes(bytes[16..20].try_into().unwrap()),
+        );
+        (height, inserted)
+    }
+}
+
+impl TrackerProjection {
+    /// Non-sentinel dispatch at 0x4de05f7. Reject invalid descriptors and
+    /// noncanonical clocks before changing storage or draining the queue.
+    pub fn replay_pending_ring(
+        &mut self,
+        pending: &mut PendingRing<'_>,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+        local_history: &BTreeMap<u64, Digest>,
+    ) -> Option<ReplayHandoff> {
+        now.validate()?;
+        if pending.len > pending.slots.len() || pending.head >= pending.slots.len().max(1) {
+            return None;
+        }
+        for offset in 0..pending.len {
+            pending.entry(offset).1.validate()?;
+        }
+        let delay = delay_nanos(delay_seconds);
+        let mut budget = Budget::new(pending.len);
+        let mut retained = 0;
+        for offset in 0..pending.len {
+            let (height, inserted) = pending.entry(offset);
+            match budget.decide(now, inserted.deadlines(delay)) {
+                Action::Extract => self.extract_selected(height, registry, context),
+                Action::Evict => {}
+                Action::Keep => {
+                    if retained != offset {
+                        let from = pending.index(offset);
+                        let to = pending.index(retained);
+                        pending.slots.swap(from, to);
+                    }
+                    retained += 1;
+                }
+            }
+        }
+        pending.len = retained;
+        Some(replay_handoff(&self.drain_ready(), local_history))
+    }
+}
