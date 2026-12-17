@@ -97,6 +97,31 @@ pub enum CheckpointPrefix<'a> {
     Deferred,
 }
 
+impl CheckpointPrefix<'_> {
+    /// The top-level AbciStateDe visitor rejects even valid strings.
+    /// Return an offline handle from store for the owned tag-6 diagnostic.
+    /// Invalid UTF-8 replaces the temporary byte-array rejection at
+    /// 0x3267579, so no text allocation needs to escape in that case.
+    pub fn string_rejection(&self, store: impl FnOnce(String) -> u64) -> Option<DecoderError> {
+        let Self::Str(bytes) = self else {
+            return None;
+        };
+        let words = match std::str::from_utf8(bytes) {
+            Ok(text) => {
+                let message = format!("invalid type: string {text:?}, expected struct AbciStateDe");
+                let capacity = message.capacity() as u64;
+                let len = message.len() as u64;
+                [6, capacity, store(message), len]
+            }
+            Err(error) => {
+                let reason = error.error_len().map_or(0, |n| 1 | ((n as u64) << 8));
+                [7, error.valid_up_to() as u64, reason, 0]
+            }
+        };
+        Some(DecoderError::Rmp(words))
+    }
+}
+
 impl<'a> DecoderInput<'a> {
     /// Read one fresh marker at 0x3266520. Only the second span advances.
     /// The error image zeros unused padding and retains ELF descriptor VAs.

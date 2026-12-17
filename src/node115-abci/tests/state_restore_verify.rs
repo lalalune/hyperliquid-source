@@ -914,3 +914,30 @@ fn scalar_reads_keep_visitor_width_and_drain_short_fields() {
         })
         .unwrap();
 }
+
+#[test]
+fn state_string_rejection_owns_only_valid_text_diagnostics() {
+    use node115_abci::state::restore::CheckpointPrefix::{Binary, Str};
+    let mut stored = String::new();
+    let error = Str(b"x\"\n").string_rejection(|s| {
+        stored = s;
+        42
+    }).unwrap();
+    assert_eq!(stored, r#"invalid type: string "x\"\n", expected struct AbciStateDe"#);
+    assert_eq!(
+        error,
+        DecoderError::Rmp([6, stored.capacity() as u64, 42, stored.len() as u64])
+    );
+    assert_eq!(Binary(b"x").string_rejection(|_| panic!()), None);
+    for (bytes, reason, detail) in [
+        (&b"x\xf0\x90"[..], 0, "incomplete utf-8 byte sequence from index 1"),
+        (&b"x\xf0\x90\x80!"[..], 769, "invalid utf-8 sequence of 3 bytes from index 1"),
+    ] {
+        let error = Str(bytes).string_rejection(|_| panic!()).unwrap();
+        assert_eq!(error, DecoderError::Rmp([7, 1, reason, 0]));
+        assert_eq!(
+            error.checkpoint_detail(|_| panic!()),
+            Some(format!("string found to be invalid utf8: {detail}"))
+        );
+    }
+}
