@@ -331,8 +331,28 @@ def test_native_width_fields():
     check(b.count == 0, "record count wraps as dword")
 
 
+def test_record_value_shape():
+    # put/merge/putentity need a value and deleterange its
+    # second key: a missing one refuses and leaves the batch
+    # untouched instead of appending a truncated record.
+    for op in ("put", "merge", "putentity", "deleterange"):
+        b = WriteBatch()
+        check_raises(lambda op=op: b.append_record(op, 0, b"k"),
+                     "%s without value refused" % op)
+        check(b.count == 0 and b.flags == 0 and len(b.rep) == 12,
+              "%s refusal leaves batch untouched" % op)
+    # delete/singledelete ignore the value slot: no value
+    # field is encoded even when one is passed.
+    for op, want in (("delete", b"\x00\x01k"),
+                     ("singledelete", b"\x07\x01k")):
+        b = WriteBatch()
+        rec, _path = b.append_record(op, 0, b"k", b"junk")
+        check(rec == want, "%s ignores passed value" % op)
+
+
 def main():
     test_batch_init()
+    test_record_value_shape()
     test_varint32()
     test_records()
     test_timestamp_suffix()
