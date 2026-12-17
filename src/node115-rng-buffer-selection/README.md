@@ -4,10 +4,12 @@ Independently authored MIT `no_std` Rust. It reconstructs the buffered-u32 draw,
 entropy/refill selection and reseed policy field transitions observed in Linux
 x86-64 node #115 SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-It does not obtain entropy or implement CPU dispatch. A caller that has already
-established that native dispatch selected the four-block fallback may use
-`RefillRequest::complete_four_block_fallback`; accelerated alternatives and
-provider behavior remain separate boundaries.
+It does not obtain entropy or implement CPU dispatch.
+`RefillRequest::complete_four_block_fallback` computes the four-block refill.
+On 24 emulated vectors, every one of the five native dispatch arms produced
+the same words and state, so the result no longer depends on knowing which arm
+ran. That is vector evidence, not a proof; provider behavior remains a separate
+boundary.
 
 `begin(&mut State, observed_epoch)` consumes a buffered u32 when available;
 otherwise it returns an owned pending entropy or refill request. An entropy
@@ -24,8 +26,12 @@ A refill request exposes the exact policy state and native argument six.
 The bounded `complete_four_block_fallback` adapter maps the 48 state bytes as
 eight little-endian key words and four tail words, applies the existing
 #115-bound four-block fallback, installs its advanced counter and 64 output
-words, returns word zero, and leaves cursor one. It must only be used after the
-fallback branch has been established; it does not choose CPU alternatives.
+words, returns word zero, and leaves cursor one. It does not choose CPU
+alternatives. `tests/target_refill.rs` checks it against the 24 target-derived
+refill rows in `../node115-rng-refill/tests/target_emulation.tsv`
+(`research/work-items/RE-001-node115-rng-refill-emulation`). That packet runs
+the fallback and the `0x200`, `0x400`, `0x4000` and bit-15 arms with every
+instruction executed.
 Dropping a request does not synthesize output or roll back state. The probe's
 arbitrary synthetic boundary fixtures are not RNG evidence.
 

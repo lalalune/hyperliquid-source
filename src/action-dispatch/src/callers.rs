@@ -172,7 +172,7 @@ impl CallerState {
 
 /// Keep typed payloads and the caller's conversion byte when a converter
 /// still needs arguments or the continuation owns the downstream reply.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub enum StreamReply<R> {
     Success(crate::reply::SuccessReply),
     Error(crate::reply::ErrorReply),

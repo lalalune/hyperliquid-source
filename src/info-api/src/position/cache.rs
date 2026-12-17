@@ -100,7 +100,7 @@ fn occupied<'a>(
 }
 
 impl PositionContext {
-    /// Include early zero returns and nonzero-token ring values on a miss. Resolve the
+    /// Include early zero returns and nonzero-token values on a miss. Resolve the
     /// initialized user default by ELF VA 0x64fd9b0, including its guard at +64.
     /// The token default at 0x64fd958 has its initialization guard at +80.
     /// Assumes insertion succeeds. Projects one response without mutating storage.
@@ -219,7 +219,7 @@ fn mode_two<'a>(
     let header = hit.unwrap_or(default);
     let cap = word(header, 0)?;
     if cap == 1 << 63 {
-        return Err(GroupModeTwo);
+        return token_tree(header, token, limit, resolve);
     }
     let len = word(header, 24)?;
     if len == 0 {
@@ -253,4 +253,54 @@ fn mode_two<'a>(
 fn token_amount(value: &[u8], limit: i64) -> Result<i64, CallerStop> {
     let delta = word(value, 0)?.saturating_sub(word(value, 8)?);
     Ok(((delta / 100) as i64).min(limit))
+}
+
+// 0x2a88793 searches keys separately from the 24-byte value array.
+// Internal separators hold values too. Only a miss consumes a height level.
+fn token_tree<'a>(
+    header: &[u8],
+    token: u64,
+    limit: i64,
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<i64, CallerStop> {
+    let mut ptr = word(header, 8)?;
+    if ptr == 0 {
+        return Ok(0);
+    }
+    let mut height = word(header, 16)?;
+    if height >= 64 {
+        return Err(ContextSnapshot);
+    }
+    loop {
+        let node = resolve(ptr).ok_or(ContextSnapshot)?;
+        let count = u16::from_le_bytes(
+            node.get(362..364)
+                .ok_or(ContextSnapshot)?
+                .try_into()
+                .unwrap(),
+        ) as usize;
+        if count > 11 {
+            return Err(ContextSnapshot);
+        }
+        let mut slot = 0;
+        while slot < count {
+            let key = word(node, 8 + slot * 8)?;
+            if token == key {
+                let value = node.get(96 + slot * 24..).ok_or(ContextSnapshot)?;
+                return token_amount(value, limit);
+            }
+            if token < key {
+                break;
+            }
+            slot += 1;
+        }
+        if height == 0 {
+            return Ok(0);
+        }
+        ptr = word(node, 368 + slot * 8)?;
+        if ptr == 0 {
+            return Err(ContextSnapshot);
+        }
+        height -= 1;
+    }
 }

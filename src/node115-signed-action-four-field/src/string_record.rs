@@ -257,21 +257,29 @@ pub fn encode_string_record(
         field_str(&mut out, mode, key, value);
         return Some(out);
     }
-    if action == 0xa8 {
-        // 0x2408af0 serializes the validator before both native integers.
-        let chain = HyperliquidChain::from_byte(*record.get(76)?)?;
-        let undelegate = *record.get(77)?;
-        if undelegate > 1 {
+    if matches!(action, 0x91 | 0xa8) {
+        // 0x2d3ea40 has no wei word. At 0x2408af0 it precedes nonce
+        // in memory but follows the validator address on the wire.
+        let (variant, address_key, flag_key, nonce_at, count) = match action {
+            0x91 => ("linkStakingUser", "user", "isFinalize", 40, 6),
+            _ => ("tokenDelegate", "validator", "isUndelegate", 48, 7),
+        };
+        let address_at = nonce_at + 8;
+        let chain_at = address_at + 20;
+        let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
+        let flag = *record.get(chain_at + 1)?;
+        if flag > 1 {
             return None;
         }
         let mut out = prefix.to_vec();
-        if mode == ContainerMode::Map {
-            out.push(0x87);
-            write_str(&mut out, b"type");
-        } else {
-            out.push(0x97);
-        }
-        write_str(&mut out, b"tokenDelegate");
+        out.push(
+            if mode == ContainerMode::Map {
+                0x80
+            } else {
+                0x90
+            } | count,
+        );
+        field_str(&mut out, mode, "type", variant.as_bytes());
         field_str(
             &mut out,
             mode,
@@ -287,15 +295,17 @@ pub fn encode_string_record(
         field_str(
             &mut out,
             mode,
-            "validator",
-            &address_hex(record[56..76].try_into().ok()?),
+            address_key,
+            &address_hex(record[address_at..chain_at].try_into().ok()?),
         );
-        field_u64(&mut out, mode, "wei", word(40)?);
-        if mode == ContainerMode::Map {
-            write_str(&mut out, b"isUndelegate");
+        if action == 0xa8 {
+            field_u64(&mut out, mode, "wei", word(40)?);
         }
-        out.push(0xc2 | undelegate);
-        field_u64(&mut out, mode, "nonce", word(48)?);
+        if mode == ContainerMode::Map {
+            write_str(&mut out, flag_key.as_bytes());
+        }
+        out.push(0xc2 | flag);
+        field_u64(&mut out, mode, "nonce", word(nonce_at)?);
         return Some(out);
     }
     if action == 0xd4 {
@@ -671,6 +681,28 @@ mod tests {
         let out = encode(&record).unwrap();
         assert!(out.starts_with(b"\x9a\xa9sendAsset"));
         assert!(out.ends_with(b"\xa1a\xa1b\xa1c\xa1d\xa1e\xa1f\x7f"));
+    }
+
+    #[test]
+    fn staking_link_uses_shorter_address_and_flag_offsets() {
+        let mut r = [0; 70];
+        r[0] = 0x91;
+        r[40] = 128;
+        r[67] = 0xaf;
+        r[68] = 3;
+        r[69] = 1;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
+        for end in 0..70 {
+            assert_eq!(encode(&r[..end]), None);
+        }
+        let bytes = encode(&r).unwrap();
+        assert!(bytes.starts_with(b"\x96\xaflinkStakingUser\xa30x0\xa7Mainnet\xd9\x2a0x"));
+        assert!(bytes.ends_with(b"00af\xc3\xcc\x80"));
+        r[69] = 2;
+        assert_eq!(encode(&r), None);
+        r[69] = 0;
+        r[0] = 0xa8;
+        assert_eq!(encode(&r), None);
     }
 
     #[test]

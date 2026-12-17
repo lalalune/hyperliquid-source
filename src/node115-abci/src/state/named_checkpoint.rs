@@ -81,8 +81,8 @@ const EXCHANGE: [&str; ROOT_CAPTURE_SLOT_COUNT - 1] = [
     "msc",
 ];
 
-fn key(out: &mut Vec<u8>, name: &'static str) {
-    // All keys in this schema fit fixstr or str8.
+fn write_string(out: &mut Vec<u8>, name: &'static str) {
+    // All literals in this schema fit fixstr or str8.
     let len = u8::try_from(name.len()).unwrap();
     if len < 32 {
         out.push(0xa0 | len);
@@ -100,20 +100,20 @@ pub fn encode_named_checkpoint<E>(
 ) -> Result<Vec<u8>, E> {
     let mut out = Vec::with_capacity(STATE_SERIALIZE_BUF_CAPACITY);
     out.push(0x81);
-    key(&mut out, "exchange");
+    write_string(&mut out, "exchange");
     out.push(0xde);
     out.extend_from_slice(&(ROOT_CAPTURE_SLOT_COUNT as u16).to_be_bytes());
-    key(&mut out, "locus");
+    write_string(&mut out, "locus");
     out.push(0xde);
     out.extend_from_slice(&((LOCUS.len() + 1) as u16).to_be_bytes());
     for (index, name) in LOCUS.into_iter().enumerate() {
-        key(&mut out, name);
+        write_string(&mut out, name);
         encode(CheckpointField::Locus { index, key: name }, &mut out)?;
     }
-    key(&mut out, "aux");
+    write_string(&mut out, "aux");
     out.push(0x90);
     for (index, name) in EXCHANGE.into_iter().enumerate() {
-        key(&mut out, name);
+        write_string(&mut out, name);
         encode(
             CheckpointField::Exchange {
                 slot: index + 1,
@@ -123,4 +123,57 @@ pub fn encode_named_checkpoint<E>(
         )?;
     }
     Ok(out)
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum CompactEncodeError<E> {
+    /// Local input validation for a materialized image with an invalid tag.
+    InvalidTag {
+        field: CheckpointField,
+        value: u8,
+    },
+    Child(E),
+}
+
+/// Encode the two Locus enums and five flags directly from a compact image.
+/// Dispatch the remaining 67 values to the caller in wire order. The flags
+/// use MessagePack booleans here, even where root leaves hash a plain 0 or 1.
+pub fn encode_compact_checkpoint<E>(
+    image: &[u8; super::COMPACT_STATE_BYTES],
+    mut encode: impl FnMut(CheckpointField, &mut Vec<u8>) -> Result<(), E>,
+) -> Result<Vec<u8>, CompactEncodeError<E>> {
+    use CheckpointField::{Exchange, Locus};
+    use node115_chain_name_codec::ChainName;
+
+    encode_named_checkpoint(|field, out| {
+        let offset = match field {
+            Locus { index: 5, .. } => 0xb9a,
+            Locus { index: 6, .. } => 0xb98,
+            Locus { index: 13, .. } => 0xb99,
+            Exchange { slot: 23, .. } => 0x42ac,
+            Exchange { slot: 38, .. } => 0x42ad,
+            Exchange { slot: 46, .. } => 0x42ae,
+            Exchange { slot: 50, .. } => 0x42af,
+            _ => return encode(field, out).map_err(CompactEncodeError::Child),
+        };
+        let value = image[offset];
+        let invalid = || CompactEncodeError::InvalidTag { field, value };
+        match field {
+            Locus { index: 5, .. } => ChainName::from_tag(value)
+                .ok_or_else(invalid)?
+                .append_msgpack_fixstr(out),
+            Locus { index: 13, .. } => write_string(
+                out,
+                match value {
+                    0 => "disabled",
+                    1 => "reduceOnly",
+                    2 => "enabled",
+                    _ => return Err(invalid()),
+                },
+            ),
+            _ if value <= 1 => out.push(0xc2 | value),
+            _ => return Err(invalid()),
+        }
+        Ok(())
+    })
 }

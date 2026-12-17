@@ -2,6 +2,7 @@
 //! word, including in the selector at 0x2bdb5b0. The caller supplies borrowed
 //! referents for pointer fields. No integer from an action is dereferenced.
 
+mod preflight;
 use crate::{
     admission::{MULTISIG_ARM_INDEX, PRIOR_KEY_REJECT_CODE},
     aliases::{AliasError, AliasTable, Overrides},

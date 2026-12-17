@@ -1,6 +1,6 @@
 {
  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
- "unmutated_tests_passed": 8,
+ "unmutated_tests_passed": 11,
  "mutations": [
   {
    "mutation": "loader: no original refresh on a slow-path hit (0x4e33680/0x433bcf0)",
@@ -94,31 +94,37 @@
   {
    "mutation": "state read: storage read for an absent account (0x43c89a0)",
    "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
     "family_b_loader_with_inline_state_read_matches_validated_model",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
     "folding_state_reads_from_0x43c89a0_and_0x43c8f80"
    ]
   },
   {
    "mutation": "cache: state bit 1 tested (0x5442136)",
    "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
     "cache_database_rules_from_0x5441fe0"
    ]
   },
   {
    "mutation": "cache: not-existing account not inserted (0x544214a -> 0x5442165)",
    "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
     "cache_database_rules_from_0x5441fe0"
    ]
   },
   {
    "mutation": "cache: found account stored with state 2 (0x5be5b3c)",
    "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
     "cache_database_rules_from_0x5441fe0"
    ]
   },
   {
    "mutation": "cache: vacant-slot read not cached (0x54422f8)",
    "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
     "cache_database_rules_from_0x5441fe0"
    ]
   },
@@ -138,15 +144,130 @@
    "mutation": "revert: touch undo exempts every address (0x5be35a7)",
    "failing_tests": [
     "journal_undo_arms_and_faults",
-    "journal_undo_from_0x5be3400_after_a_cold_store"
+    "journal_undo_from_0x5be3400_after_a_cold_store",
+    "undo_arms_match_executed_0x5be3400"
    ]
   },
   {
    "mutation": "revert: tag 9 undo leaves the slot warm (0x5be3585)",
    "failing_tests": [
     "journal_undo_arms_and_faults",
-    "journal_undo_from_0x5be3400_after_a_cold_store"
+    "journal_undo_from_0x5be3400_after_a_cold_store",
+    "undo_arms_match_executed_0x5be3400"
    ]
+  },
+  {
+   "mutation": "cache: not-existing account gets a nonzero balance (0x5be5c20)",
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0"
+   ]
+  },
+  {
+   "mutation": "basic read: nonce not copied (0x43c90a6)",
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "cache_database_rules_from_0x5441fe0",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80",
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80"
+   ]
+  },
+  {
+   "mutation": "revert: tag 8 undo restores the original value (0x5be3977)",
+   "failing_tests": [
+    "journal_undo_arms_and_faults",
+    "journal_undo_from_0x5be3400_after_a_cold_store",
+    "undo_arms_match_executed_0x5be3400"
+   ]
+  }
+ ],
+ "target_code_controls": [
+  {
+   "control": "cache state bit 0 -> bit 1 test (0x5442136)",
+   "changed_vectors": [
+    "emulated-cache.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0"
+   ]
+  },
+  {
+   "control": "found account state 3 -> 1 (0x5be5b3c)",
+   "changed_vectors": [
+    "emulated-cache.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0"
+   ]
+  },
+  {
+   "control": "not-existing state 0 -> 2 (0x5be5d0b)",
+   "changed_vectors": [
+    "emulated-cache.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0"
+   ]
+  },
+  {
+   "control": "occupied slot treated as vacant (0x5442102 je -> nop)",
+   "generator_rejected": "Halt: read outside every mapping: 0x0"
+  },
+  {
+   "control": "storage tag odd test -> bit 1 (0x43c8ab3)",
+   "changed_vectors": [
+    "emulated-cache.txt",
+    "emulated-reads.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80"
+   ]
+  },
+  {
+   "control": "basic read Some tag 1 -> 0 (0x43c902d)",
+   "generator_rejected": "Fail: balance outside the pool"
+  },
+  {
+   "control": "account absent read as found (0x43c8a20 je -> jne)",
+   "changed_vectors": [
+    "emulated-cache.txt",
+    "emulated-reads.txt"
+   ],
+   "failing_tests": [
+    "cache_database_matches_executed_0x5441fe0",
+    "folding_reads_match_executed_0x43c89a0_and_0x43c8f80"
+   ]
+  },
+  {
+   "control": "touch undo clears 0x08 (0x5be35d0)",
+   "changed_vectors": [
+    "emulated-undo.txt"
+   ],
+   "failing_tests": [
+    "undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "control": "precompile exemption compares 0x..02 (0x5be35a7)",
+   "changed_vectors": [
+    "emulated-undo.txt"
+   ],
+   "failing_tests": [
+    "undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "control": "tag 9 undo leaves the slot warm (0x5be3585)",
+   "changed_vectors": [
+    "emulated-undo.txt"
+   ],
+   "failing_tests": [
+    "undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "control": "tag 8 undo writes the original (0x5be3972)",
+   "generator_rejected": "Fail: word outside the pool"
   }
  ]
 }

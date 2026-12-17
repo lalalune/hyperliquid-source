@@ -146,3 +146,38 @@ fn one_exchange_clock_drives_expiry_and_scheduling() {
         assert!(!gate.accounts.validator_status.contains_key(&OWNER));
     }
 }
+
+#[test]
+fn filled_stream_replies_keep_partial_equality_and_wire_text() {
+    use action_dispatch::reply::{response_json, OrderStatusReply};
+
+    let vectors = include_str!(
+        "../../../research/work-items/RE-010-node115-order-cancel-replies/quantity-vectors.tsv"
+    );
+    let mut nan_count = 0;
+    for row in vectors.lines().skip(1) {
+        let (bits, expected) = row.split_once('\t').unwrap();
+        let value = f64::from_bits(u64::from_str_radix(bits, 16).unwrap());
+        let reply = |size| {
+            StreamReply::<()>::Success(SuccessReply::Order(vec![OrderStatusReply::Filled {
+                total_size: size,
+                average_price: 1.0,
+                order_id: 0,
+                client_order_id: None,
+            }]))
+        };
+        let observed = reply(value);
+        let nan = expected == "NaN";
+        nan_count += usize::from(nan);
+        assert_eq!(observed == reply(value), !nan, "{bits}");
+        let StreamReply::Success(success) = observed else {
+            unreachable!()
+        };
+        let json = response_json(Ok(&success)).unwrap();
+        assert!(
+            json.contains(&format!(r#""totalSz":"{expected}""#)),
+            "{bits}"
+        );
+    }
+    assert_eq!(nan_count, 2);
+}

@@ -186,7 +186,15 @@ impl MarginState {
         let magnitude = size.checked_abs().ok_or(InvalidState)?;
         *total = total.saturating_sub(magnitude).saturating_add(magnitude);
         if !keep_isolated && old_leverage != Some(TERMS.leverage) {
-            leverage_aggregate::update(&mut self.leverage_index, &user, asset.0, TERMS.leverage)
+            // 0x4201cd1 and the funding residual at 0x4204018 notify
+            // the same +0xa8 store. Select a complete user as settlement
+            // does, even when only the funding snapshot supplied it.
+            let index = if self.leverage_index.contains_key(&user) {
+                &mut self.leverage_index
+            } else {
+                &mut ledger.leverage_users
+            };
+            leverage_aggregate::update(index, &user, asset.0, TERMS.leverage)
                 .map_err(|_| InvalidState)?;
         }
         Ok(())

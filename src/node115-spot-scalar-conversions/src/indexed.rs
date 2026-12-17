@@ -1,6 +1,6 @@
 //! Indexed path of the batch metadata lookup (0x3c087b0).
 
-use super::{AssetLinks, batch_asset_key, batch_pair};
+use super::{AssetLinks, batch_pair, pair_asset_key};
 
 #[path = "../../node115-u64-key-hash/lib.rs"]
 mod hash;
@@ -75,13 +75,22 @@ pub fn indexed_asset_key(
     let Some(pair) = batch_pair(record) else {
         return Ok(None);
     };
+    indexed_pair_key(pair, pairs, tokens, sides).map(Some)
+}
+
+fn indexed_pair_key(
+    pair: u64,
+    pairs: &[[u64; 2]],
+    tokens: &LinkTable<'_, 2>,
+    sides: &LinkTable<'_, 3>,
+) -> Result<String, LookupError> {
     let [base, _] = *pairs.get(pair as usize).ok_or(LookupError::PairIndex)?;
     let token = tokens.find(base)?;
     let sides = match token {
         Some([_, id]) => sides.find(id)?,
         None => None,
     };
-    batch_asset_key(record, pairs, AssetLinks { token, sides }).map_err(|_| LookupError::PairIndex)
+    pair_asset_key(pair, pairs, AssetLinks { token, sides }).map_err(|_| LookupError::PairIndex)
 }
 
 /// Normal-return values written by 0x2a80cb0, excluding padding and
@@ -218,5 +227,36 @@ impl BatchJournal {
             output,
         });
         Ok(Some(index))
+    }
+}
+
+impl From<super::Stop> for BatchError {
+    fn from(stop: super::Stop) -> Self {
+        Self::Scalar(stop)
+    }
+}
+
+impl super::SideTwoStore {
+    /// The running view at 0x2a81550 reads both indices after removal.
+    /// Only the removed pair is looked up. Errors leave the removal committed.
+    pub fn process_indexed_quantities(
+        &mut self,
+        event: super::SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        times: [[u8; 12]; 3],
+        heap: &mut Vec<[u8; 40]>,
+    ) -> Result<
+        (
+            super::QuantityEffect,
+            super::QuantityContinuation,
+            Option<super::TerminalEntry>,
+        ),
+        BatchError,
+    > {
+        self.process_with_key(event, pairs, decimals, times, heap, |pair| {
+            indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)
+        })
     }
 }

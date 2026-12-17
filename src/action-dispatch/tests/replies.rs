@@ -5,9 +5,9 @@ use action_dispatch::{
     callers::{CallerState, StreamAction},
     checks::{DexState, TradingState},
     reply::{
-        error_reply, error_reply_class, public_error_code, response_json, static_error_reply,
-        ErrorReply, ErrorReplyClass, OrderStatusReply, SuccessReply, DEFAULT_REPLY_TAG,
-        MASKED_PREFIX, ORDER_STATUS_NAMES, SUCCESS_TYPE_NAMES,
+        error_reply, error_reply_class, public_error_code, quantity_text, response_json,
+        static_error_reply, ErrorReply, ErrorReplyClass, OrderStatusReply, SuccessReply,
+        DEFAULT_REPLY_TAG, MASKED_PREFIX, ORDER_STATUS_NAMES, SUCCESS_TYPE_NAMES,
     },
     selection::{
         ActionView, Admission,
@@ -27,6 +27,9 @@ const WIRE: &str =
     include_str!("../../../research/work-items/RE-010-node115-order-cancel-replies/wire.tsv");
 const VECTORS: &str = include_str!(
     "../../../research/work-items/RE-010-node115-order-cancel-replies/json-vectors.tsv"
+);
+const QUANTITIES: &str = include_str!(
+    "../../../research/work-items/RE-010-node115-order-cancel-replies/quantity-vectors.tsv"
 );
 const USER: Address = [1; 20];
 const ALIAS: Address = [2; 20];
@@ -223,7 +226,7 @@ fn route(
     )
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 enum Reply {
     Success(SuccessReply),
     Error(ErrorReply),
@@ -438,12 +441,23 @@ fn reply_names_follow_the_json_records() {
     assert_eq!(order, ORDER_STATUS_NAMES);
     assert_eq!(cancel, [("none", "success"), ("some", "error")]);
     let items = [
+        OrderStatusReply::Filled {
+            total_size: 1.0,
+            average_price: 2.0,
+            order_id: 3,
+            client_order_id: None,
+        },
+        OrderStatusReply::Resting {
+            order_id: 3,
+            client_order_id: None,
+        },
         OrderStatusReply::WaitingForFill,
         OrderStatusReply::WaitingForTrigger,
         OrderStatusReply::Error(static_error_reply(0x158, 0).unwrap()),
     ];
-    for item in &items {
-        let name = ORDER_STATUS_NAMES[item.tag() as usize];
+    for (tag, item) in items.iter().enumerate() {
+        assert_eq!(usize::from(item.tag()), tag);
+        let name = ORDER_STATUS_NAMES[tag];
         assert!(json(&Reply::Success(SuccessReply::Order(vec![item.clone()]))).contains(name));
     }
     let replies = [
@@ -461,6 +475,51 @@ fn reply_names_follow_the_json_records() {
     }
 }
 
+/// (bit pattern, text) rows of quantity-vectors.tsv, in emulated order.
+fn quantity_rows() -> Vec<(u64, &'static str)> {
+    QUANTITIES
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let (bits, text) = line.split_once('\t').unwrap();
+            (u64::from_str_radix(bits, 16).unwrap(), text)
+        })
+        .collect()
+}
+
+fn filled(size: f64, price: f64, oid: u64, cloid: Option<[u8; 16]>) -> OrderStatusReply {
+    OrderStatusReply::Filled {
+        total_size: size,
+        average_price: price,
+        order_id: oid,
+        client_order_id: cloid,
+    }
+}
+
+fn resting(oid: u64, cloid: Option<[u8; 16]>) -> OrderStatusReply {
+    OrderStatusReply::Resting {
+        order_id: oid,
+        client_order_id: cloid,
+    }
+}
+
+/// The reply of case `order_re017`, the fixture of
+/// RE-017-node115-replica-order-json.
+fn re017_reply() -> SuccessReply {
+    let mut af = [0; 16];
+    af[15] = 0xaf;
+    SuccessReply::Order(vec![
+        filled(0.0, 12.5, 128, Some(af)),
+        OrderStatusReply::WaitingForFill,
+        resting(u64::MAX, None),
+        OrderStatusReply::WaitingForTrigger,
+        OrderStatusReply::Error(ErrorReply {
+            text: "bad\n\"price \u{b5}".into(),
+            forces_static_config: false,
+        }),
+    ])
+}
+
 #[test]
 fn json_replies_match_the_emulated_writer() {
     let vectors: BTreeMap<&str, &str> = VECTORS
@@ -475,7 +534,38 @@ fn json_replies_match_the_emulated_writer() {
         forces_static_config: false,
     };
     let rejected = HandlerResult::<()>::OrderRejected(0x158);
-    let cases: [(&str, Result<SuccessReply, ErrorReply>); 9] = [
+    let mix = [
+        0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32,
+        0x10,
+    ];
+    let oids = [
+        0,
+        1,
+        9,
+        10,
+        99,
+        100,
+        12345,
+        u64::from(u32::MAX),
+        1 << 32,
+        9_999_999_999_999_999_999,
+        1 << 63,
+        u64::MAX,
+    ];
+    let quantities: Vec<_> = quantity_rows()
+        .chunks(2)
+        .enumerate()
+        .map(|(k, pair)| {
+            assert_eq!(pair[1].0, pair[0].0 ^ (1 << 63));
+            filled(
+                f64::from_bits(pair[0].0),
+                f64::from_bits(pair[1].0),
+                k as u64,
+                None,
+            )
+        })
+        .collect();
+    let cases: Vec<(&str, Result<SuccessReply, ErrorReply>)> = vec![
         ("error", Err(plain.clone())),
         ("error_masked", Err(static_error_reply(0x81, 0).unwrap())),
         ("error_escapes", Err(escapes)),
@@ -495,6 +585,22 @@ fn json_replies_match_the_emulated_writer() {
         ("order_empty", Ok(SuccessReply::Order(vec![]))),
         ("cancel", Ok(SuccessReply::Cancel(vec![None, Some(plain)]))),
         ("cancel_empty", Ok(SuccessReply::Cancel(vec![]))),
+        ("order_re017", Ok(re017_reply())),
+        (
+            "order_cloids",
+            Ok(SuccessReply::Order(vec![
+                resting(0, Some([0; 16])),
+                resting(1, Some([0xff; 16])),
+                filled(1.0, -2.0, 2, Some(mix)),
+            ])),
+        ),
+        (
+            "order_oids",
+            Ok(SuccessReply::Order(
+                oids.iter().map(|&oid| resting(oid, None)).collect(),
+            )),
+        ),
+        ("order_quantities", Ok(SuccessReply::Order(quantities))),
     ];
     assert_eq!(vectors.len(), cases.len());
     for (name, reply) in cases {
@@ -510,5 +616,99 @@ fn json_replies_match_the_emulated_writer() {
         SuccessReply::ProposalCreated([6; 32]),
     ] {
         assert_eq!(response_json(Ok(&success)), None);
+    }
+}
+
+#[test]
+fn quantity_text_follows_the_emulated_helper() {
+    let rows = quantity_rows();
+    assert_eq!(rows.len(), 80);
+    for &(bits, text) in &rows {
+        assert_eq!(quantity_text(f64::from_bits(bits)), text, "{bits:016x}");
+    }
+    // Controls: each step of 0x44a61d0 is needed by at least one vector.
+    let trim = |mut text: String| {
+        while text.ends_with('0') && !text.ends_with(".0") {
+            text.pop();
+        }
+        text
+    };
+    let differs = |render: &dyn Fn(f64) -> String| {
+        rows.iter()
+            .any(|&(bits, text)| render(f64::from_bits(bits)) != text)
+    };
+    assert!(differs(&|v| v.to_string()), "plain Display");
+    assert!(differs(&|v| format!("{v:.10}")), "no trimming");
+    assert!(differs(&|v| trim(format!("{v:.9}"))), "precision 9");
+    assert!(differs(&|v| trim(format!("{v:.11}"))), "precision 11");
+    assert!(differs(&|v| trim(format!("{v:.10}"))), "no -0.0 rule");
+    assert!(
+        differs(&|v| {
+            let text = format!("{v:.10}");
+            let text = text.trim_end_matches('0').trim_end_matches('.');
+            if text == "-0" {
+                "0".into()
+            } else {
+                text.into()
+            }
+        }),
+        "the older #94 rule that drops the final .0"
+    );
+    // A text without a fraction would lose integer zeros; {:.10} never gives one.
+    assert_eq!(trim("100".into()), "1");
+    assert_eq!(quantity_text(100.0), "100.0");
+}
+
+#[test]
+fn filled_and_resting_fields_reach_the_json() {
+    let expected: BTreeMap<&str, &str> = VECTORS
+        .lines()
+        .skip(1)
+        .map(|line| line.split_once('\t').unwrap())
+        .collect();
+    let text = |reply: &SuccessReply| response_json(Ok(reply)).unwrap();
+    let good = re017_reply();
+    assert_eq!(text(&good), expected["order_re017"]);
+    let SuccessReply::Order(items) = &good else {
+        unreachable!()
+    };
+    // Each field reaches the bytes: every mutation changes them.
+    let cloid = items_cloid(&items[0]);
+    let mutations: [(usize, OrderStatusReply); 6] = [
+        (0, filled(12.5, 0.0, 128, cloid)),
+        (0, filled(0.0, 12.5, 129, cloid)),
+        (0, filled(0.0, 12.5, 128, None)),
+        (2, resting(u64::MAX, Some([0; 16]))),
+        (2, resting(u64::MAX - 1, None)),
+        (1, OrderStatusReply::WaitingForTrigger),
+    ];
+    for (k, item) in mutations {
+        let mut changed = items.clone();
+        changed[k] = item;
+        assert_ne!(
+            text(&SuccessReply::Order(changed)),
+            expected["order_re017"],
+            "mutation of item {k}"
+        );
+    }
+    // Quantities that round to a signed zero are not mutations.
+    for zero in [-0.0, -1e-11, 1e-11] {
+        let mut same = items.clone();
+        same[0] = filled(zero, 12.5, 128, cloid);
+        assert_eq!(text(&SuccessReply::Order(same)), expected["order_re017"]);
+    }
+    // An absent cloid is omitted, not written as null.
+    assert!(!text(&SuccessReply::Order(vec![resting(5, None)])).contains("cloid"));
+}
+
+fn items_cloid(item: &OrderStatusReply) -> Option<[u8; 16]> {
+    match item {
+        OrderStatusReply::Filled {
+            client_order_id, ..
+        }
+        | OrderStatusReply::Resting {
+            client_order_id, ..
+        } => *client_order_id,
+        _ => None,
     }
 }

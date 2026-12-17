@@ -62,7 +62,9 @@ fn entropy_resume_write_ordering_and_unavailable_contract() {
     assert_eq!(&s.key_state[..32], &[0x33; 32]);
     assert_eq!(&s.key_state[32..], &[0x00; 16]);
     assert_eq!(s.observed_epoch, 77);
-    assert_eq!(s.remaining, 0);
+    // A seed stores the base budget as the remaining budget at 0x5bb996d before the
+    // checked subtraction (RE-001-node115-rng-reseed-emulation), so overflow leaves it.
+    assert_eq!(s.remaining, i64::MIN + 255);
 
     // Exact boundary base_budget == i64::MIN + 256 succeeds with remaining == i64::MIN,
     // and EntropyOutcome::Unavailable leaves key_state untouched.

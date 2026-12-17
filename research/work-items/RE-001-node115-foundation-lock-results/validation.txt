@@ -1,0 +1,75 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build a
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+6 additional scopes among 140, 16 matching support bodies.
+{'bytes': 14312, 'raw_equal_bytes': 12523, 'relocation_bytes': 1908, 'non_relocation_bytes': 12404, 'equal_non_relocation_bytes': 12404, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+4 distinct payload destinations.
+Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.
+Rejected 12 capacity bound mutations.
+Rejected 6 opcode changes and detected 450 redirects, including 6 broken payload pairs.
+7 direct calls in 5 FDEs clear the worker exemption.
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+6 additional scopes among 140, 16 matching support bodies.
+{'bytes': 14312, 'raw_equal_bytes': 12523, 'relocation_bytes': 1908, 'non_relocation_bytes': 12404, 'equal_non_relocation_bytes': 12404, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+4 distinct payload destinations.
+Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.
+Rejected 12 capacity bound mutations.
+Rejected 6 opcode changes and detected 450 redirects, including 6 broken payload pairs.
+7 direct calls in 5 FDEs clear the worker exemption.
+
+running 8 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Recursive worker unwind restored the outer stack and final release emptied it.
+[error] recursive lock @@ [self: LockId { inner: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 15 } }, LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 22 } }]] n_occurrences=1
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 15 } }, LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 22 } }]] n_occurrences=1
+Offline build b
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+6 additional scopes among 140, 16 matching support bodies.
+{'bytes': 14312, 'raw_equal_bytes': 12523, 'relocation_bytes': 1908, 'non_relocation_bytes': 12404, 'equal_non_relocation_bytes': 12404, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+4 distinct payload destinations.
+Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.
+Rejected 12 capacity bound mutations.
+Rejected 6 opcode changes and detected 450 redirects, including 6 broken payload pairs.
+7 direct calls in 5 FDEs clear the worker exemption.
+
+running 8 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.09s
+
+Recursive worker unwind restored the outer stack and final release emptied it.
+[error] recursive lock @@ [self: LockId { inner: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 15 } }, LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 22 } }]] n_occurrences=1
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 15 } }, LockLocation { id: Id(snapshot, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 11 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-snapshot/snapshot.rs", line: 22 } }]] n_occurrences=1

@@ -1,0 +1,196 @@
+RE-008. Offline Linux x86-64 revalidation of five node #115 packets
+Source and tests from Shaw Walters, commits
+224d1a3020521d27d75dfd5ea79575ed3e97e55c and
+aa3f809232a9bc21b84802f8733004e7b913e34c.
+Base 6db0590d1e0349cead3be882449011d09258651d with the selected 16
+RE-008 byte-window entries from the second revision. All input object
+sections and original records are unchanged. Only Rust tests execute.
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7
+artifacts/node/115/hl-node: OK
+
+Before linked_inputs.py all six comparison commands reached
+RE-008-node115-consensus-number-fields/replay.py line 232 in load_registry
+    path = ref["path"]
+TypeError: 'NoneType' object is not subscriptable
+
+Current registry checks run with no network. The Cargo cache contains
+the offline sources for the pinned allocator. Transcript excerpts below
+are the last 18 lines per command, with exit status.
+export CARGO_NET_OFFLINE=true
+python3 -B research/work-items/RE-008-node115-consensus-timeout-writers/replay_timed.py
+exit 0
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test checked_count_at_round_and_recovery ... ok
+test round_widths_and_signature_offset ... ok
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58263c0 tc_buffer raw 511/525 RELA 4 full layout equal
+0x58267a0 tc_count raw 472/489 RELA 5 full layout equal
+0x5827c90 tc_borrow raw 463/480 RELA 5 full layout equal
+0x542c7d0 round_count raw 170/176 RELA 2 full layout equal
+0x542cb90 round_ref raw 170/176 RELA 2 full layout equal
+5 FDEs, 1846 bytes, 18 operands, 8 registered callees verified, opcode and displacement controls rejected
+Direct comparisons 279 / 300, 105816 / 121063 bytes
+python3 -B research/work-items/RE-008-node115-consensus-tree-writers/replay_trees.py
+exit 0
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51ff790 write_tree raw 756/781 RELAs 7 full layout equal
+0x542d2c0 write_set raw 699/721 RELAs 6 full layout equal
+0x542d860 count_set raw 649/676 RELAs 7 full layout equal
+0x5200e60 timeout_ref raw 713/743 RELAs 8 full layout equal
+0x5200190 count_tree unequal extent 781/761
+0x51ffaa0 cert_write unequal extent 829/832
+0x5201150 cert_count unequal extent 829/927
+0x51ff410 cert_ref unequal extent 817/886
+0x51ffde0 timeout_write unequal extent 816/940
+0x5200810 timeout_count unequal extent 816/800
+2921 bytes, 7 registered callees, 3 Locations, opcode, displacement and pointer controls rejected
+{'total': 300, 'matched': 283, 'total_bytes': 121063, 'matched_bytes': 108737}
+python3 -B research/work-items/RE-008-node115-consensus-tree-writers/replay_trees.py --associated
+exit 0
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51ff790 write_tree raw 756/781 RELAs 7 full layout equal
+0x542d2c0 write_set raw 699/721 RELAs 6 full layout equal
+0x542d860 count_set raw 649/676 RELAs 7 full layout equal
+0x5200e60 timeout_ref raw 713/743 RELAs 8 full layout equal
+0x5200190 count_tree raw 736/761 RELAs 7 full layout equal
+0x5200810 timeout_count raw 775/800 RELAs 7 full layout equal
+0x51ffaa0 cert_write unequal extent 829/832
+0x5201150 cert_count unequal extent 813/927
+0x51ff410 cert_ref unequal extent 817/886
+0x51ffde0 timeout_write unequal extent 816/940
+4482 bytes, 9 registered callees, 3 Locations, opcode, displacement and pointer controls rejected
+{'total': 300, 'matched': 285, 'total_bytes': 121063, 'matched_bytes': 110298}
+python3 -B research/work-items/RE-008-node115-consensus-timed-map/replay_map.py
+exit 0
+
+running 5 tests
+test map_cases::borrowed_timeout_partial_count ... ok
+test map_cases::ordered_keys_and_values ... ok
+test map_cases::timeout_after_removal_and_reinsertion ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+control differing bytes outside relocations 196
+0x51ffde0 raw 920 / 940 6 RELAs, full layout equal, opcode, displacement and pointer controls rejected
+{'0x1680c10': 'node115-std-1680c10', '0x58221e0': 'node115-fp-w6-serialization-58221e0', '0x5822910': 'node115-fp-w6-serialization-5822910', '0x59681d0': 'node115-fp-consensus-signing-59681d0'}
+{'total': 300, 'matched': 286, 'total_bytes': 121063, 'matched_bytes': 111238}
+python3 -B research/work-items/RE-008-node115-consensus-attachment-reader/replay_attachment.py
+exit 0
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+running 3 tests
+test cases::every_prefix_and_budget ... 24448 attachment prefix/limit cases
+ok
+test cases::payload_bypasses_byte_callback ... ok
+test cases::raw_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 30f33a4883a39979a455af0ddb17796d081702d9531dce0226a873de5e4536d6
+bodies.bin 6db9e5534c8837afb181daca9d7864b5b01edef26b055eb024a05a05e43301db
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4e04e90 7 RELAs {'bytes': 296, 'raw_equal_bytes': 271, 'equal_non_relocation_bytes': 268}
+0x5b56950 0 RELAs {'bytes': 89, 'raw_equal_bytes': 89, 'equal_non_relocation_bytes': 89}
+PASS whole row, byte, prior hash, GOT/PLT, operand and opcode controls
+Unqualified blob 248/249 bytes, local u64 226/229 bytes
+{'total': 300, 'matched': 276, 'total_bytes': 121063, 'matched_bytes': 104322}
+python3 -B research/work-items/RE-008-node115-consensus-blob-reader/replay_blob.py
+exit 0
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+running 3 tests
+test cases::every_prefix_and_budget ... 24448 attachment prefix/limit cases
+ok
+test cases::payload_bypasses_byte_callback ... ok
+test cases::raw_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5824b60 raw 236/249, 4 RELAs, full layout equal
+PASS two caller edges, registered children, GOT, memcpy and corruption controls
+Nested only. Local u64 still 226/229 bytes.
+
+Linked and archived helper checks, one changed byte per input
+python3 -B - <<'PY'
+import sys
+from types import SimpleNamespace
+sys.path.insert(0, "research/work-items/RE-008-node115-consensus-attachment-reader")
+import replay_attachment as row
+import linked_inputs as li
+target = row.Target()
+reg = li.load_registry(li.LINKED)
+for bad in sorted(li.LINKED):
+    li.registered_body(reg, target, bad)
+    def damaged(va):
+        data = target.body(va)
+        return bytes([data[0]^1])+data[1:] if va == bad else data
+    try:
+        li.registered_body(reg, SimpleNamespace(ends=target.ends, body=damaged), bad)
+    except ValueError as e:
+        if e.args != (("full linked body", hex(bad)),):
+            raise
+        print("Rejected linked helper", hex(bad))
+    else:
+        raise ValueError(("accepted changed linked body", hex(bad)))
+original = li.archive
+for bad in sorted(v for v, _ in row.GOT.values()):
+    li.attachment_input(reg, target, bad)
+    tag = "format" if bad == 0x141e251 else "std" if bad == 0x141e264 else "native"
+    records, binary = original(tag)
+    off, = [r["source_offset"] for r in records if r["start"] == bad]
+    altered = binary[:off]+bytes([binary[off]^1])+binary[off+1:]
+    li.archive = lambda name: (records, altered) if name == tag else original(name)
+    try:
+        li.attachment_input(reg, target, bad)
+    except ValueError as e:
+        if e.args != (("previous helper", hex(bad)),):
+            raise
+        print("Rejected archived helper", hex(bad))
+    else:
+        raise ValueError(("accepted changed archived body", hex(bad)))
+    finally:
+        li.archive = original
+PY
+Rejected linked helper 0x141e251
+Rejected linked helper 0x141e264
+Rejected linked helper 0x1680c10
+Rejected linked helper 0x1681da0
+Rejected linked helper 0x5963a10
+Rejected linked helper 0x6355830
+Rejected linked helper 0x6355900
+Rejected linked helper 0x635de30
+Rejected archived helper 0x141e251
+Rejected archived helper 0x141e264
+Rejected archived helper 0x6355830
+Rejected archived helper 0x6355900
+Rejected archived helper 0x635de30

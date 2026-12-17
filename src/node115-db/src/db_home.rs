@@ -31,6 +31,9 @@ pub use retention::checkpoint_removal_paths;
 mod restore;
 pub use restore::{COPY_HEIGHT_FILE, RestoreWrites};
 
+pub mod publish;
+pub use publish::Staging;
+
 /// Subdirectory name checked at `0x4469a72` (`rodata 0x459a58`) and `node115-restore-copy`.
 pub const EVM_STATE_SUBDIR: &str = "EvmState";
 

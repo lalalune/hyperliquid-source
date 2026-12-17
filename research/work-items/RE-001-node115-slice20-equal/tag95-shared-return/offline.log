@@ -1,0 +1,81 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+7b6e37e6b2461c15a4314ee5abc597526b4a27513e0ae660501c3c5ab7e32f40  Cargo.lock
+cf02a750c60bafba5f206166a43a801799296f84e1805ef4f9126af82e57ad1e  Cargo.toml
+89071341cdd1c48b6af58eb82a17a8a89afd375dd3b99d4dee0de27ab605e84c  src/lib.rs
+a6ea70560538d216faaf4d5eb50ae86c938fd9d54852927fed37294d1fe91ce5  src/main.rs
+0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050  src/tag95_native.rs
+65e5097bc2990415c4f420814af961d45712c04a57543ec96aa25d74d7f97a37  src/tag95_payload.rs
+d2c9e2795792ff18667e03dd4ec490268174188b8aad518a909b2cfbd70bbfed  a.o
+d2c9e2795792ff18667e03dd4ec490268174188b8aad518a909b2cfbd70bbfed  b.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+002d3050 0000000000000034 002d3054 FDE cie=00000000 pc=00000000053dc0b0..00000000053dc16b
+006a5244 0000000000000134 0030eb1c FDE cie=0039672c pc=00000000053dbda0..00000000053dc0ab
+00687b70 000000000000004c 002f1448 FDE cie=0039672c pc=00000000051dcbd0..00000000051dcf7a
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+0x53dbf19 4883c708 add rdi, 8
+0x53dbf1d 4883c408 add rsp, 8
+0x53dbf21 5b pop rbx
+0x53dbf22 415e pop r14
+0x53dbf24 e987010000 jmp 0x53dc0b0
+target 48b80000000000000080488b37488d48014839ce0f83a00000004839c675454156534883ec68488b4f084885c9744a488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb194885f67451488b7f0848c1e60531d2ff257733100131c931c048894c240848894c24284889442448488d5c24504c8d742408662e0f1f8400000000004889df4c89f6e8750ae0ff48837c24500075ed4883c4685b415ec3
+0x53dc0b0 48b80000000000000080 movabs rax, 0x8000000000000000
+0x53dc0ba 488b37 mov rsi, qword ptr [rdi]
+0x53dc0bd 488d4801 lea rcx, [rax + 1]
+0x53dc0c1 4839ce cmp rsi, rcx
+0x53dc0c4 0f83a0000000 jae 0x53dc16a
+0x53dc0ca 4839c6 cmp rsi, rax
+0x53dc0cd 7545 jne 0x53dc114
+0x53dc0cf 4156 push r14
+0x53dc0d1 53 push rbx
+0x53dc0d2 4883ec68 sub rsp, 0x68
+0x53dc0d6 488b4f08 mov rcx, qword ptr [rdi + 8]
+0x53dc0da 4885c9 test rcx, rcx
+0x53dc0dd 744a je 0x53dc129
+0x53dc0df 488b5710 mov rdx, qword ptr [rdi + 0x10]
+0x53dc0e3 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x53dc0e7 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x53dc0f0 48894c2418 mov qword ptr [rsp + 0x18], rcx
+0x53dc0f5 4889542420 mov qword ptr [rsp + 0x20], rdx
+0x53dc0fa 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+0x53dc103 48894c2438 mov qword ptr [rsp + 0x38], rcx
+0x53dc108 4889542440 mov qword ptr [rsp + 0x40], rdx
+0x53dc10d b901000000 mov ecx, 1
+0x53dc112 eb19 jmp 0x53dc12d
+0x53dc114 4885f6 test rsi, rsi
+0x53dc117 7451 je 0x53dc16a
+0x53dc119 488b7f08 mov rdi, qword ptr [rdi + 8]
+0x53dc11d 48c1e605 shl rsi, 5
+0x53dc121 31d2 xor edx, edx
+0x53dc123 ff2577331001 jmp qword ptr [rip + 0x1103377]
+0x53dc129 31c9 xor ecx, ecx
+0x53dc12b 31c0 xor eax, eax
+0x53dc12d 48894c2408 mov qword ptr [rsp + 8], rcx
+0x53dc132 48894c2428 mov qword ptr [rsp + 0x28], rcx
+0x53dc137 4889442448 mov qword ptr [rsp + 0x48], rax
+0x53dc13c 488d5c2450 lea rbx, [rsp + 0x50]
+0x53dc141 4c8d742408 lea r14, [rsp + 8]
+0x53dc146 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x53dc150 4889df mov rdi, rbx
+0x53dc153 4c89f6 mov rsi, r14
+0x53dc156 e8750ae0ff call 0x51dcbd0
+0x53dc15b 48837c245000 cmp qword ptr [rsp + 0x50], 0
+0x53dc161 75ed jne 0x53dc150
+0x53dc163 4883c468 add rsp, 0x68
+0x53dc167 5b pop rbx
+0x53dc168 415e pop r14
+0x53dc16a c3 ret
+0000000000000000 l     F .text._ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E	00000000000000bb _ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E
+0000000000000000 l     F .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h50794a9c8a06a0f0E	00000000000003aa _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h50794a9c8a06a0f0E
+0000000000000000 g     F .text._ZN9cleanup9513tag95_payload7Payload12retain_match17h75d1ec0523b59e2bE	00000000000001db _ZN9cleanup9513tag95_payload7Payload12retain_match17h75d1ec0523b59e2bE
+compiler cleanup reference ['00000000000001c9', 'R_X86_64_PLT32', '.text._ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E-0x0000000000000004']
+detected one-bit changes at all 187 offsets
+{"component": "l1-shared", "dependency": "rust-core", "target": "node115", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "label": "_ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E", "section": ".text._ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E", "offset": 0, "start": 87933104, "end": 87933291, "size": 187, "compiler_hex": "48b80000000000000080488b37488d48014839ce0f83a00000004839c675454156534883ec68488b4f084885c9744a488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb194885f67451488b7f0848c1e60531d2ff250000000031c931c048894c240848894c24284889442448488d5c24504c8d742408662e0f1f8400000000004889df4c89f6e80000000048837c24500075ed4883c4685b415ec3", "source_sha256": "ccf7575adb8255d2e67a1fbdabc9d8566b2697036986ab3dd1fa6cd906803a63", "inputs": {"lib.rs": "89071341cdd1c48b6af58eb82a17a8a89afd375dd3b99d4dee0de27ab605e84c", "main.rs": "a6ea70560538d216faaf4d5eb50ae86c938fd9d54852927fed37294d1fe91ce5", "tag95_native.rs": "0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050", "tag95_payload.rs": "65e5097bc2990415c4f420814af961d45712c04a57543ec96aa25d74d7f97a37"}, "raw_equal": false, "raw_differences": [117, 118, 119, 120, 167, 168, 169, 170], "relocations": [{"offset": 117, "type": "R_X86_64_GOTPCREL", "symbol": "_rjem_sdallocx", "destination": "0x64df4a0", "addend": -4}, {"offset": 167, "type": "R_X86_64_PLT32", "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h50794a9c8a06a0f0E", "destination": "0x51dcbd0", "addend": -4}], "masks": [], "target_body_sha256": "f5a55c4e7c7b8adf704360d938eb26d9bb6a10cfa8943fe79ab4496281a3e45e", "placed_sha256": "f5a55c4e7c7b8adf704360d938eb26d9bb6a10cfa8943fe79ab4496281a3e45e", "placed_equal": true}

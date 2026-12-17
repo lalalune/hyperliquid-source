@@ -180,16 +180,77 @@ pub fn register_with_trees(
     if reply.error.is_some() {
         return register_at_capacity(state, user, requested, reward, memory, storage.address);
     }
+    drop(view);
+    Ok(
+        if insert_trees(state, user, requested, 0, memory, storage)? {
+            Outcome::Reply(reply)
+        } else {
+            Outcome::NeedsGrowthOrTree
+        },
+    )
+}
+
+/// Nonzero mode with a vacant address at conversion or in existing trees.
+/// A taken code can still commit the address conversion. Existing records
+/// require the separate old-code removal path. Assumes consistent indexes.
+pub fn modify_with_trees(
+    state: &mut [u8],
+    user: Address,
+    requested: &str,
+    quota: u64,
+    memory: &mut BTreeMap<u64, Vec<u8>>,
+    storage: TreeStorage,
+) -> Result<ModifyOutcome, SnapshotError> {
+    use crate::Status;
+    use ModifyOutcome::*;
+    if requested.len() > 100 {
+        return Ok(Complete(Status::CodeTooLong));
+    }
+    let a = state.get(0xf8..).ok_or(Truncated)?;
+    let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
+    if word(a, 0)? == 1 << 63 && word(a, 24)? < 32 {
+        return Ok(NeedsStorageOrTree);
+    }
+    if super::super::lookup_referrer(a, &view, &user)?.occupied {
+        return Ok(ExistingReferrer);
+    }
+    let b = a.get(32..).ok_or(Truncated)?;
+    if super::super::lookup_code(b, &view, requested)?.occupied {
+        return Ok(if convert_collision(state, memory, storage.address)? {
+            Complete(Status::CodeTaken)
+        } else {
+            NeedsStorageOrTree
+        });
+    }
+    drop(view);
+    Ok(
+        if insert_trees(state, user, requested, quota, memory, storage)? {
+            Complete(Status::Accepted)
+        } else {
+            NeedsStorageOrTree
+        },
+    )
+}
+
+fn insert_trees(
+    state: &mut [u8],
+    user: Address,
+    requested: &str,
+    quota: u64,
+    memory: &mut BTreeMap<u64, Vec<u8>>,
+    storage: TreeStorage,
+) -> Result<bool, SnapshotError> {
+    let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
     let (a, b) = state[0xf8..].split_at_mut(32);
     let n = word(a, 24)?;
     if n < 32 || n != word(b, 24)? {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     }
     if word(a, 8)? == word(b, 8)? {
         return Err(InvalidLayout);
     }
     let copies = storage.copies;
-    let pair = rows(user, requested, 0, copies)?;
+    let pair = rows(user, requested, quota, copies)?;
     let prepare = |i: usize,
                    h: &[u8],
                    layout: &Layout,
@@ -232,10 +293,10 @@ pub fn register_with_trees(
         }
     };
     let Some(address) = prepare(0, a, &ADDRESS, &pair.referrer, storage.address)? else {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     };
     let Some(reverse) = prepare(1, b, &CODE, &pair.code, storage.code)? else {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     };
     let mut ids = Vec::new();
     address.collect(&mut ids);
@@ -251,7 +312,7 @@ pub fn register_with_trees(
             memory.insert(id, requested.as_bytes().to_vec());
         }
     }
-    Ok(Outcome::Reply(reply))
+    Ok(true)
 }
 
 /// Apply the address conversion even on a later code collision. For a
@@ -272,21 +333,34 @@ pub fn register_at_capacity(
         Some(_) => return Ok(Outcome::Reply(reply)),
         None => return Ok(Outcome::NeedsGrowthOrTree),
     }
+    Ok(if convert_collision(state, memory, address)? {
+        Outcome::Reply(reply)
+    } else {
+        Outcome::NeedsGrowthOrTree
+    })
+}
+
+fn convert_collision(
+    state: &mut [u8],
+    memory: &mut BTreeMap<u64, Vec<u8>>,
+    address: Nodes,
+) -> Result<bool, SnapshotError> {
+    let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
     let (a, b) = state[0xf8..].split_at_mut(32);
     if word(a, 0)? == 1 << 63
         && word(a, 24)? >= 32
         && (word(b, 0)? != 1 << 63 || word(b, 24)? >= 32)
     {
-        return Ok(Outcome::Reply(reply));
+        return Ok(true);
     }
     if word(a, 0)? == 1 << 63 || word(b, 0)? == 1 << 63 || word(a, 24)? != 64 || word(b, 24)? != 64
     {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     }
     if word(a, 8)? == word(b, 8)? {
         return Err(InvalidLayout);
     }
     validate(&address, &view)?;
     ADDRESS.build(a, memory, address, None)?;
-    Ok(Outcome::Reply(reply))
+    Ok(true)
 }

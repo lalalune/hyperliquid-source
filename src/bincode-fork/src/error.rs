@@ -100,7 +100,8 @@ pub enum DecodeError {
     /// Tag 11: attempted to decode an uninhabited enum.
     EmptyEnum { type_name: &'static str },
     /// Tag 12: invalid `Duration` fields (e.g. `nanos >= 1_000_000_000`).
-    InvalidDuration { secs: i64, nanos: u32 },
+    /// Node #115 formats `secs` through the unsigned 64-bit formatter (vtable `0x64032a8` -> `0x1607e10`).
+    InvalidDuration { secs: u64, nanos: u32 },
     /// Tag 13: invalid `SystemTime` offset from UNIX epoch.
     InvalidSystemTime { duration: Duration },
     /// Tag 14: interior NUL byte while decoding `CString`.

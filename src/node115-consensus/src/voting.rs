@@ -9,6 +9,7 @@ pub mod batch_lookup;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
+pub mod request;
 use proposal_order::ProposalBatch;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -613,6 +614,7 @@ impl HotStuffVoteState {
             proposers,
             |state, key| state.batch_size(key).copied(),
             |size| size,
+            |_| {},
         )
     }
 
@@ -634,6 +636,7 @@ impl HotStuffVoteState {
             proposers,
             |_, key| store.lookup(key),
             |batch| resolve_size(batch.backing),
+            |_| {},
         )
     }
 
@@ -645,6 +648,7 @@ impl HotStuffVoteState {
         proposers: &P,
         lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
         mut size: impl FnMut(T) -> u64,
+        mut request: impl FnMut([u8; 32]),
     ) -> TryVoteOutcome<P::Error> {
         if now_nanos < self.min_vote_time_nanos {
             return TryVoteOutcome::VotePacingNotElapsed;
@@ -670,6 +674,7 @@ impl HotStuffVoteState {
             // The lookup loop at 0x2e07d80 runs before each parent lookup.
             for tx_hash in &child.tx_hashes {
                 if lookup(self, tx_hash).is_none() {
+                    request(child.block_hash);
                     return TryVoteOutcome::MissingTxBatch(*tx_hash);
                 }
             }

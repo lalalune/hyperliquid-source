@@ -1,6 +1,8 @@
 //! Admission before 0x368c02f. The outer header starts at state + 24.
 //! Addresses are tokens in an immutable caller-provided view, never pointers.
+mod count;
 use super::TREE;
+pub use count::{allows_member, pending_votes};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InvalidStore;

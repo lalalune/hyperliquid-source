@@ -377,7 +377,7 @@ impl EvmRpcServer {
         let Ok(text) = std::str::from_utf8(body) else {
             return (200, error_envelope("null", JSONRPC_PARSE_ERROR, MSG_PARSE_ERROR));
         };
-        let Ok((val, empty_params)) = parse_requests(text) else {
+        let Ok((val, raw_params)) = parse_requests(text) else {
             return (200, error_envelope("null", JSONRPC_PARSE_ERROR, MSG_PARSE_ERROR));
         };
 
@@ -394,12 +394,12 @@ impl EvmRpcServer {
                     if idx != 0 {
                         out.push(',');
                     }
-                    out.push_str(&self.handle_single_value(&item, empty_params[idx]));
+                    out.push_str(&self.handle_single_value(&item, raw_params[idx]));
                 }
                 out.push(']');
                 (200, out)
             }
-            JsonVal::Object(_) => (200, self.handle_single_value(&val, empty_params[0])),
+            JsonVal::Object(_) => (200, self.handle_single_value(&val, raw_params[0])),
             _ => (
                 200,
                 error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
@@ -407,7 +407,7 @@ impl EvmRpcServer {
         }
     }
 
-    fn handle_single_value(&mut self, req: &JsonVal, exact_empty: bool) -> String {
+    fn handle_single_value(&mut self, req: &JsonVal, raw_params: &[u8]) -> String {
         let JsonVal::Object(_) = req else {
             return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
         };
@@ -431,7 +431,7 @@ impl EvmRpcServer {
         if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
             // 0x16b3fb8 collapses only the two bytes "[]". A missing slice
             // takes the same 0x173f7f8 constructor with quoted error data.
-            if supplied.is_none() || exact_empty {
+            if supplied.is_none() || raw_params == b"[]" {
                 return Self::forward_response(
                     &id_json,
                     Response::Error {
@@ -442,6 +442,16 @@ impl EvmRpcServer {
                         data: Some(br#""No more params""#.to_vec()),
                     },
                 );
+            }
+            if let Some(JsonVal::Object(fields)) = supplied {
+                if !fields.iter().any(|(key, _)| key == "bytes") {
+                    // 0x1700a96 consumes the brace before 0x1707fbc fixes the position.
+                    let error = node115_raw_response_translation::invalid_params_at(
+                        "missing field `bytes`",
+                        raw_params,
+                    );
+                    return Self::forward_response(&id_json, error);
+                }
             }
             return self
                 .handle_forward(&id_json, supplied)
@@ -1177,26 +1187,26 @@ pub fn parse_json(input: &str) -> Result<JsonVal, ()> {
 
 // Keep lexical information for the last params key of each request.
 // JsonVal alone cannot distinguish [] from [ ] after whitespace removal.
-fn parse_requests(input: &str) -> Result<(JsonVal, Vec<bool>), ()> {
+fn parse_requests(input: &str) -> Result<(JsonVal, Vec<&[u8]>), ()> {
     let mut p = JsonParser {
         bytes: input.as_bytes(),
         pos: 0,
         depth: 0,
         request_depth: 1,
-        empty_params: Vec::new(),
+        raw_params: Vec::new(),
     };
     p.skip_ws();
     if p.peek() == Some(b'[') {
         p.request_depth = 2;
     } else {
-        p.empty_params.push(false);
+        p.raw_params.push(b"");
     }
     let v = p.parse_val()?;
     p.skip_ws();
     if p.pos != p.bytes.len() {
         return Err(());
     }
-    Ok((v, p.empty_params))
+    Ok((v, p.raw_params))
 }
 
 struct JsonParser<'a> {
@@ -1204,7 +1214,7 @@ struct JsonParser<'a> {
     pos: usize,
     depth: usize,
     request_depth: usize,
-    empty_params: Vec<bool>,
+    raw_params: Vec<&'a [u8]>,
 }
 
 impl<'a> JsonParser<'a> {
@@ -1348,7 +1358,7 @@ impl<'a> JsonParser<'a> {
         }
         loop {
             if self.depth == 1 {
-                self.empty_params.push(false);
+                self.raw_params.push(b"");
             }
             items.push(self.parse_val()?);
             self.skip_ws();
@@ -1382,12 +1392,12 @@ impl<'a> JsonParser<'a> {
                 return Err(());
             }
             self.pos += 1;
-            if self.depth == self.request_depth && k == "params" {
-                self.skip_ws();
-                let exact = self.bytes[self.pos..].starts_with(b"[]");
-                *self.empty_params.last_mut().ok_or(())? = exact;
-            }
+            self.skip_ws();
+            let start = self.pos;
             let v = self.parse_val()?;
+            if self.depth == self.request_depth && k == "params" {
+                *self.raw_params.last_mut().ok_or(())? = &self.bytes[start..self.pos];
+            }
             entries.push((k, v));
             self.skip_ws();
             match self.peek().ok_or(())? {

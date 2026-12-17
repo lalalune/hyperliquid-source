@@ -7,7 +7,9 @@
   `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit / reference commit: investigation base
-  `43e703fb2f955a3a2d314979f91aef8a6e66050b`. No reference source was used.
+  `43e703fb2f955a3a2d314979f91aef8a6e66050b`; the filled, resting, quantity
+  and growth additions use base `e4c86e43c865d6e347115b7055c6d019213b6a78`.
+  No reference source was used.
 - Claim status: `verify.py` re-reads the observations: FDE bodies, jump
   tables, serde variant records and literals. It also re-derives the bytes
   the target's own JSON writer produces when `tools/x86_115.py` interprets it
@@ -19,11 +21,11 @@
   - the cancel item path `0x3d72990 -> 0x3d3a360`;
   - the serde_json chain from `0x59227c0`: the envelope, the 15
     `FActionSuccess` labels, and the order and cancel status arrays;
-  - nine emulated JSON vectors.
+  - the filled and resting item fields, the quantity text helper
+    `0x44a61d0` and the writer's buffer growth;
+  - 13 emulated JSON vectors and 80 emulated quantity texts.
 - Scope excluded:
-  - the fields of filled and resting statuses, which
-    [RE-017-node115-replica-order-json](../RE-017-node115-replica-order-json/README.md)
-    maps and which are not emulated here;
+  - quantities from 1e78 up (see Results);
   - the MessagePack writer, covered by
     [RE-017-abci-res-variants-115](../RE-017-abci-res-variants-115/README.md);
   - the data writers of tags 2 to 13;
@@ -48,12 +50,14 @@ The following packets already describe parts of the JSON writer:
 This packet re-checks only the writer facts that the Rust model consumes. It
 adds two things: the converter step that produces the order and cancel items,
 and the target writer's output on concrete inputs. Those outputs agree with
-every statement of these packets that the nine cases reach.
+every statement of these packets that the cases reach. Case `order_re017` is
+the fixture of RE-017-node115-replica-order-json, and the emulated bytes equal
+the `res` object that its `order_wire.rs` expects.
 
 ## Reproduce
 
 From the repository root on Linux x86-64, with Python 3.12.3, Capstone 5.0.7
-and rustc 1.95.0 (59807616e 2026-04-14). The run takes about 3 s.
+and rustc 1.95.0 (59807616e 2026-04-14). The run takes about 13 s.
 
 ```sh
 p=research/work-items/RE-010-node115-order-cancel-replies
@@ -62,11 +66,11 @@ python3 -B "$p/verify.py" > work/order-cancel-replies.log && cmp work/order-canc
 CARGO_TARGET_DIR=work/target/action-dispatch cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test replies
 ```
 
-`verify.py --write` regenerates `wire.tsv` and `json-vectors.tsv`. The
-default mode requires both files to equal the derived tables. It then
-requires all 19 corruption controls to fail. Sixteen controls are static.
-The other three patch code bytes or a jump table word and re-run the
-emulation.
+`verify.py --write` regenerates `wire.tsv`, `json-vectors.tsv` and
+`quantity-vectors.tsv`. The default mode requires the three files to equal
+the derived tables. It then requires all 31 corruption controls to fail.
+Twenty-one controls are static. The other ten patch code or data bytes and
+re-run the emulation of the cases they affect.
 
 ## Evidence
 
@@ -134,21 +138,132 @@ Each record holds an enum name, a variant name and a `u32` index. Inference:
 they are serde `AdjacentlyTaggedEnumVariant` values, so `FSignedActionResult`
 and `FActionSuccess` are derive-generated adjacently tagged enums.
 
+### Filled and resting items: `0x51899c0`
+
+Arms 0 (`0x51899e5`) and 1 (`0x5189cdc`) of table `0x91d23c` both start with
+`movzx ebp, byte ptr [r14 + 1]`, the presence byte of the client order ID.
+Each writes `{"name":{` and then a serde struct state `0x100` at `[rsp]` or
+`[rsp + 0x10]`.
+
+| Arm | Key | Literal | Value | Field writer |
+| --- | --- | --- | --- | --- |
+| filled | `totalSz` | `0x91f2d7` | binary64 at +0x18 | `0x507efc0` |
+| filled | `avgPx` | `0x91f2de` | binary64 at +0x20 | `0x507efc0` |
+| filled | `oid` | `0x91e438` | `u64` at +0x28 | `0x5077210` |
+| filled | `cloid` | `0x91e452` | 16 bytes at +2 | `0x5241910 -> 0x507edc0` |
+| resting | `oid` | `0x91e438` | `u64` at +0x18 | `0x5077210` |
+| resting | `cloid` | `0x91e452` | 16 bytes at +2 | `0x507edc0` |
+
+Both arms skip `cloid` when `bpl` is zero (`test bpl, bpl`). `0x5241950`
+closes the two objects of the filled arm. `0x507edc0` writes `"0x"` and 32
+lowercase hex digits through `0x4e1c250` (buffer 0x22 bytes, 16 input bytes).
+It would write `null` for an absent ID, but the item writers never call it
+then. These offsets match the order item converter above, which copies +0x20,
++0x28 and +0x30 of the result to +0x18, +0x20 and +0x28.
+
+### Quantity text: `0x507efc0 -> 0x57cdcf0 -> 0x44a61d0`
+
+`0x507efc0` writes the key and tail-calls `0x57cdcf0`. That function runs
+`movsd xmm0, qword ptr [rdi]` and calls slot `0x64e5bd8` (RELATIVE
+`0x44a61d0`) to get a `String`. It writes the `String` as a JSON string
+through `0x50a3510`. It then frees the `String` through slot `0x64df4a0`
+with pointer, capacity and 0.
+
+`0x44a61d0` stores the value and the argument formatter from slot
+`0x64e0a78` (`0x1688740`). It then calls slot `0x64df6e8` (`0x141e3a0`) with
+template `0x459898` = `c5 20 00 00 70 0a 00 00`.
+
+- Observation: `0x141e3a0` reads byte `0xc5` as one argument with a 4-byte
+  flags word and a 2-byte precision. The flags are `0x70000020` and the
+  precision is 10. A zero byte ends the template.
+- Observation: `0x1688740` tests flag `0x10000000`. When it is set, it jumps
+  to `0x167bc20` with the precision from formatter +0x16.
+- Inference: the template is `{:.10}`, as
+  [RE-015-node115-delegator-summary-json](../RE-015-node115-delegator-summary-json/README.md)
+  found by compiling probes. The emulated texts below agree.
+
+The helper then trims the text:
+
+- while the last byte is `0` (`cmp byte ptr [r14 + rax - 1], 0x30`) and
+  the last two bytes are not `.0` (`cmp word ptr [r14 + rax - 2], 0x302e`),
+  it drops the last byte;
+- a length-1 text `0` becomes empty, a case `{:.10}` never produces;
+- a 4-byte text equal to `-0.0` (`cmp dword ptr [r14], 0x302e302d`) is
+  replaced by a new 3-byte `String` `0.0`, and the old one is freed.
+
+This is the post-format rule of
+[RE-001-node115-order-status-nested-fields](../RE-001-node115-order-status-nested-fields/README.md).
+That packet left the initial formatting open. The emulation runs it.
+
+### Served calls and buffer growth
+
+The helper allocates, so the emulation now serves these calls:
+
+- `memcpy`, `memmove` and `memset` are served through their dynamic
+  relocations.
+- The allocator slots are served by a bump allocator that never reuses
+  memory. `0x64df480` (`0x6355830`) is served as `malloc`, `0x64df588`
+  (`0x635a7a0`) as `realloc` and `0x64df4a0` (`0x635de30`) as `sdallocx`.
+- A free must name a live block, give its allocated size and pass flags 0.
+- The slots `0x64df590`, `0x64df580` and `0x64df498` stop the emulation.
+  None of them is called.
+
+Inference: the roles follow from `finish_grow` `0x5963650`. It calls
+`0x64df588` with the old pointer and the new size when the old capacity is
+nonzero. Otherwise it calls `0x64df480` with the size. It uses the other two
+slots only when the alignment is above 16 or above the size. The `String`
+drops pass pointer, capacity and 0.
+
+Each case runs twice.
+
+1. The first run uses a `Vec<u8>` of capacity 0x10000 at a fixed address.
+   It must neither reallocate nor leave a live block.
+2. The second run starts from `Vec::new()`: capacity 0 and pointer 1. The
+   writer grows it through `0x5963a10` and `0x5963650`. Afterwards the only
+   live block must be the final buffer, with its capacity as size.
+
+Both runs must give the same bytes. `verify.log` lists the final capacities,
+from 64 for `default` to 4096 for `order_quantities`. All `String`s of the
+helper are freed with their exact capacities.
+
 ### Emulated vectors
 
 `tools/x86_115.py` interprets `0x59227c0` with `rdi` set to a constructed
-reply. `rsi` points to one word, a pointer to a `Vec<u8>` of capacity
-0x2000.
+reply. `rsi` points to one word, a pointer to the `Vec<u8>`.
 
-- Every call to an FDE start runs as target code.
+- Every call to an FDE start other than the served allocator entries runs as
+  target code. The formatting machinery of `core` is target code too.
 - Relocated data slots read their RELATIVE addends.
-- The only stub is `memcpy`, found through its dynamic relocation.
+- Item bytes that the converter does not write keep the marker `0xa5`. An
+  absent client order ID keeps 16 bytes of `0x5a`.
 
-The run executed 15 functions, listed in `verify.log`. The vector never
-reallocated. `json-vectors.tsv` holds the nine outputs.
+The run executed 43 functions, listed in `verify.log`.
+`json-vectors.tsv` holds the 13 outputs.
+
+| Case | Content |
+| --- | --- |
+| first nine | as before: errors, `default`, error and waiting order items, cancel items |
+| `order_re017` | the RE-017 fixture: all five item tags, a cloid ending in `af`, `u64::MAX`, escaped error text |
+| `order_cloids` | IDs of all zero bytes, all `ff` bytes and mixed bytes |
+| `order_oids` | 12 order IDs from 0 to `u64::MAX` |
+| `order_quantities` | 40 values `v` as `totalSz` and `-v` (sign bit flipped) as `avgPx` |
+
+`quantity-vectors.tsv` lists the 80 bit patterns of `order_quantities` with
+their emulated text.
 
 The vectors show:
 
+- Filled fields come in the order `totalSz`, `avgPx`, `oid`, `cloid`, and
+  resting fields in the order `oid`, `cloid`. An absent `cloid` is omitted.
+- A `cloid` keeps leading zero bytes: `0x` and 32 lowercase hex digits.
+- Order IDs are unsigned decimal.
+- Quantities are quoted strings with at least one fraction digit: `12.5`,
+  `100.0`, `0.0000000001`, `1000000000000000.0`, `1.0` for 0.99999999999.
+- Rounding to 10 places takes exact ties to even: 2^-11 gives `0.0004882812`
+  and 3·2^-11 gives `0.0014648438`.
+- Values that round to zero lose their sign: `-0.0`, `-1e-11` and `-5e-324`
+  give `0.0`. NaN gives `NaN` for either sign, and the infinities give `inf`
+  and `-inf`.
 - The output contains no whitespace. Keys come in the order `status`,
   `response` and `type`, `data`.
 - Error text uses the short escapes for `"`, `\`, newline and tab. Byte
@@ -157,13 +272,25 @@ The vectors show:
 - A failed order item is `{"error": text}` and a successful cancel item is
   `"success"`.
 
-The three emulated controls fail:
+The ten emulated controls fail:
 
 - Changing the envelope immediate from 15 to 14 sends the first error reply
   down the `ok` path, and the emulation stops on a read outside every
   mapping.
 - Changing the length of `"success"` from 7 to 6 changes the vectors.
 - Retargeting order table word 2 to arm 3 changes the vectors.
+- A template precision of 9 changes the quantity vectors.
+- Comparing the stop rule with `.1` changes the vectors (`100.`).
+- Comparing the zero rule with `+0.0` changes the vectors (`-0.0` stays).
+- Reading `avgPx` from +0x18 changes `order_re017`.
+- Making the cloid skip unconditional changes `order_re017`.
+- Reading the resting `oid` from +0x20 changes `order_oids`.
+- Storing the grown pointer at +0x18 of the `Vec` stops the growth run on a
+  write to address 1.
+
+The five new static controls change the `avgPx` offset, the presence byte
+offset, the template precision, the stop rule constant and the realloc slot
+of `finish_grow`.
 
 ## Implementation and comparison
 
@@ -171,8 +298,12 @@ The three emulated controls fail:
 
 - `SuccessReply::Order(Vec<OrderStatusReply>)` for tag 0 and
   `SuccessReply::Cancel(Vec<Option<ErrorReply>>)` for tag 1.
-  `OrderStatusReply` models item tags 2, 3 and 4. Filled and resting items
-  are not modelled.
+  `OrderStatusReply` models all five item tags. `Filled` holds two `f64`
+  quantities, the order ID and an optional 16-byte client order ID.
+  `Resting` holds the order ID and the optional ID. Because of the `f64`
+  fields, `OrderStatusReply` and `SuccessReply` no longer derive `Eq`.
+- `quantity_text`, the text of `0x44a61d0`: `format!("{value:.10}")`, the
+  trim loop and the `-0.0` rule, written from the observed algorithm.
 - `from_result`, which now maps `HandlerResult::OrderRejected(code)` to an
   order reply with one error item. The item comes from
   `static_error_reply(code, flag)`, since the tables of copy 2 equal those of
@@ -180,30 +311,46 @@ The three emulated controls fail:
 - `SUCCESS_TYPE_NAMES`, `ORDER_STATUS_NAMES` and `SuccessReply::type_name`.
 - `response_json`, which writes the JSON form through serde derive with
   `tag = "status", content = "response"` and `tag = "type", content =
-  "data"`. It returns None for the data writers it does not model: tags 2,
-  5, 7, 10 and 11.
+  "data"`. Filled and resting items are struct variants. Their quantities
+  go through `quantity_text` and their client order IDs through a
+  prefixed lowercase hex writer, with `skip_serializing_if` for an absent
+  ID. It returns None for the data writers it does not model: tags 2, 5, 7,
+  10 and 11.
 
 `tests/replies.rs` adds the following checks:
 
 - The names must equal `wire.tsv`.
-- The nine model replies must be byte-equal to `json-vectors.tsv`.
+- The 13 model replies must be byte-equal to `json-vectors.tsv`. The
+  `order_quantities` reply is built from the bit patterns of
+  `quantity-vectors.tsv`.
+- `quantity_text` must give all 80 texts. Six alternative renderers must
+  each miss at least one: plain Display, no trimming, precision 9,
+  precision 11, no `-0.0` rule, and a rule that also drops the final `.0`.
+- Six field mutations of the `order_re017` reply must change its bytes.
+  Quantities that round to a signed zero must not.
 - The SetReferrer trace now also checks the JSON of all nine receipts.
 - `OrderRejected(0x158)` with flag 1 must give one error item that forces
   `StaticConfig`.
 
 [`node115-replica-response-json`](../../../src/node115-replica-response-json/src/entry.rs)
 writes the error, default, token, spot and validatorVote arms by hand. It
-has no order or cancel arm. This packet does not change it.
+has no order or cancel arm. This packet does not change it. The order arm of
+RE-017-node115-replica-order-json exists only in that packet. It takes the
+quantities as already normalized text, and its fixture equals case
+`order_re017`.
 
 ## Results and limitations
 
 Change types: non-ui
 
-Test results: on base `43e703fb2`, `verify.py` passed with 9 emulated cases,
-15 executed functions and 19 of 19 controls rejected (`verify.log`). The full
-`action-dispatch` debug suite passed 256 tests in 26 binaries, 6 of them in
-`replies`. Clippy `--all-targets -D warnings` and rustfmt passed on both
-changed Rust files.
+Test results: on base `e4c86e43c`, `verify.py` passed with 13 emulated
+cases in both buffer modes, 43 executed functions and 31 of 31 controls
+rejected (`verify.log`). The full `action-dispatch` debug suite passed 263
+tests in 28 binaries, 8 of them in `replies`. Clippy `--all-targets` reported
+nothing in the two changed Rust files, and rustfmt passed on both.
+
+The first version of this packet, on base `43e703fb2`, passed with 9 cases,
+15 functions and 19 controls. Its nine vectors are unchanged.
 
 Proof of change: before this packet, `OrderRejected` had no reply model and
 replies had no JSON form. The static controls fail validation, and the three
@@ -214,16 +361,22 @@ visor were not executed. `tools/x86_115.py` interprets selected functions
 from the ELF bytes. No network, keys or chain actions were used.
 
 - Counts: 2 envelope variants, 15 success labels, 5 order item tags, 2
-  cancel item forms and 9 emulated vectors. Of the 15 success arms, 8 have a
-  reply model and 3 (tags 0, 1 and 14) have a JSON model.
+  cancel item forms, 13 emulated vectors and 80 emulated quantity texts.
+  Of the 15 success arms, 8 have a reply model and 3 (tags 0, 1 and 14) have
+  a JSON model. All five order item tags have a JSON model.
+- Limit: `1e78`, `1e80`, `1e100`, `1e200`, `1e300` and `f64::MAX` stop at
+  `movss xmm1, xmm3` (`0x167df48`). That instruction is in the SSE shift loop
+  of `0x167de30`, the bignum `mul_pow2` behind the exact formatter, and
+  `tools/x86_115.py` does not decode it. The tested values up to `1e77` do
+  not reach the loop. For larger values `quantity_text` relies on the
+  inference that the target formats with the same `core` algorithm.
 - Unknown:
-  - which handlers produce filled and resting items, and the text of their
-    quantities (the normalization helper is not emulated);
+  - which handlers produce filled and resting items;
   - which MessagePack mode and which transport the exchange API uses;
-  - the data writers of tags 2 to 13.
+  - the data writers of tags 2 to 13;
+  - error texts with arguments, which have no reply model.
 - No progress gate is requested.
 
-Next question: what does `0x51899c0` write for filled and resting items? To
-answer it, emulate the filled and resting arms on 0x30-byte items, including
-the quantity helper. Then compare the result with the field list of
-RE-017-node115-replica-order-json.
+Next question: which handler results become filled and resting items? To
+answer it, trace the writers of item tag bytes 0 and 1 at +8 of the 0x70-byte
+results that `0x3d72170` consumes. Then map them to `HandlerResult`.

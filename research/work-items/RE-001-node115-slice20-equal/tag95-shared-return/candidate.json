@@ -1,0 +1,51 @@
+{
+  "component": "l1-shared",
+  "dependency": "rust-core",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "label": "_ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E",
+  "section": ".text._ZN4core3ptr54drop_in_place$LT$cleanup95..tag95_payload..Payload$GT$17h480115a984feae11E",
+  "offset": 0,
+  "start": 87933104,
+  "end": 87933291,
+  "size": 187,
+  "compiler_hex": "48b80000000000000080488b37488d48014839ce0f83a00000004839c675454156534883ec68488b4f084885c9744a488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb194885f67451488b7f0848c1e60531d2ff250000000031c931c048894c240848894c24284889442448488d5c24504c8d742408662e0f1f8400000000004889df4c89f6e80000000048837c24500075ed4883c4685b415ec3",
+  "source_sha256": "ccf7575adb8255d2e67a1fbdabc9d8566b2697036986ab3dd1fa6cd906803a63",
+  "inputs": {
+    "lib.rs": "89071341cdd1c48b6af58eb82a17a8a89afd375dd3b99d4dee0de27ab605e84c",
+    "main.rs": "a6ea70560538d216faaf4d5eb50ae86c938fd9d54852927fed37294d1fe91ce5",
+    "tag95_native.rs": "0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050",
+    "tag95_payload.rs": "65e5097bc2990415c4f420814af961d45712c04a57543ec96aa25d74d7f97a37"
+  },
+  "raw_equal": false,
+  "raw_differences": [
+    117,
+    118,
+    119,
+    120,
+    167,
+    168,
+    169,
+    170
+  ],
+  "relocations": [
+    {
+      "offset": 117,
+      "type": "R_X86_64_GOTPCREL",
+      "symbol": "_rjem_sdallocx",
+      "destination": "0x64df4a0",
+      "addend": -4
+    },
+    {
+      "offset": 167,
+      "type": "R_X86_64_PLT32",
+      "symbol": ".text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h50794a9c8a06a0f0E",
+      "destination": "0x51dcbd0",
+      "addend": -4
+    }
+  ],
+  "masks": [],
+  "target_body_sha256": "f5a55c4e7c7b8adf704360d938eb26d9bb6a10cfa8943fe79ab4496281a3e45e",
+  "placed_sha256": "f5a55c4e7c7b8adf704360d938eb26d9bb6a10cfa8943fe79ab4496281a3e45e",
+  "placed_equal": true
+}

@@ -571,31 +571,85 @@ impl Admitted<'_> {
         aux: [u8; 12],
         mut report: impl FnMut(SettlementEvent),
     ) -> Result<f64, amount::BaseStop> {
-        let t = self.transfer;
+        self.move_balances(balance, &mut |m, b, _| apply(m, b), &mut |event| {
+            if let LedgerEvent::Settlement(e) = event {
+                report(e);
+            }
+        });
+        self.finish(map, aux, report, |key, report| {
+            post_credit.amount_with_parameters(key, parameters, report)
+        })
+    }
+
+    /// Apply both helpers to the same base rows used at admission. Row
+    /// overflow precedes the corresponding aggregate check. No rollback
+    /// occurs if a later weight lookup stops.
+    pub fn settle_ledger(
+        self,
+        balance: &mut i64,
+        ledger: &mut BaseLedger,
+        inputs: &LedgerInputs<'_>,
+        map: &mut BTreeMap<[u8; 20], Value>,
+        aux: [u8; 12],
+        mut report: impl FnMut(LedgerEvent),
+    ) -> Result<f64, amount::BaseStop> {
+        self.move_balances(
+            balance,
+            &mut |movement, _, emit| {
+                ledger.apply(movement, || emit(LedgerEvent::RowOverflow(movement)));
+            },
+            &mut report,
+        );
+        self.finish(
+            map,
+            aux,
+            |e| report(LedgerEvent::Settlement(e)),
+            |key, emit| ledger.amount(key, inputs, emit),
+        )
+    }
+
+    fn move_balances(
+        &self,
+        balance: &mut i64,
+        apply: &mut impl FnMut(Movement, &mut i64, &mut dyn FnMut(LedgerEvent)),
+        emit: &mut dyn FnMut(LedgerEvent),
+    ) {
+        let t = &self.transfer;
         let amount = t.delta as u64; // Nonnegative by admission.
-        apply(Movement::Debit(t.source, amount), balance);
+        apply(Movement::Debit(t.source, amount), balance, emit);
         *balance = balance.checked_sub(t.delta).unwrap_or_else(|| {
-            report(SettlementEvent::DebitOverflow);
+            emit(LedgerEvent::Settlement(SettlementEvent::DebitOverflow));
             i64::MIN
         });
-        apply(Movement::Credit(t.vault, amount), balance);
+        apply(Movement::Credit(t.vault, amount), balance, emit);
         *balance = balance.checked_add(t.delta).unwrap_or_else(|| {
-            report(SettlementEvent::CreditOverflow);
+            emit(LedgerEvent::Settlement(SettlementEvent::CreditOverflow));
             i64::MAX
         });
+    }
 
+    fn finish(
+        self,
+        map: &mut BTreeMap<[u8; 20], Value>,
+        aux: [u8; 12],
+        mut report: impl FnMut(SettlementEvent),
+        mut lookup: impl FnMut(
+            [u8; 20],
+            &mut dyn FnMut(amount::IndexedOverflow),
+        ) -> Result<i64, amount::BaseStop>,
+    ) -> Result<f64, amount::BaseStop> {
+        let t = self.transfer;
         let owner = AmountOwner {
             key: t.vault,
             mode: t.mode as u32,
             children: Some(t.children),
         };
-        let change = WeightChange::prepare_indexed(
+        let change = WeightChange::try_prepare::<_, &mut dyn FnMut(WeightOverflow)>(
             self.initial,
             t.delta,
             owner,
-            post_credit,
-            parameters,
-            |event| report(SettlementEvent::Weight(event)),
+            |key, emit| lookup(key, &mut |site| (*emit)(WeightOverflow::Lookup(key, site))),
+            &mut |event| report(SettlementEvent::Weight(event)),
         )?;
         Ok(change
             .settle_transfer(map, t.source, aux, |event| {
@@ -645,4 +699,40 @@ fn same_base_row_saturates_before_credit() {
     ledger.apply(Movement::Debit(key, 1), || reports += 1);
     ledger.apply(Movement::Credit(key, 1), || reports += 1);
     assert_eq!((reports, ledger.rows[&key].start), (1, i64::MIN + 1));
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum LedgerEvent {
+    RowOverflow(Movement),
+    Settlement(SettlementEvent),
+}
+
+/// Read-only inputs shared by admission and post-credit amount conversion.
+pub struct LedgerInputs<'a> {
+    pub held: amount::AmountIndex<'a, amount::HeldFallback>,
+    pub third: amount::ThirdAmounts<'a>,
+    pub parameters: &'a [[u64; 12]],
+}
+
+impl BaseLedger {
+    /// A missing base contributes the empty default without materialization.
+    pub fn amount(
+        &self,
+        key: [u8; 20],
+        inputs: &LedgerInputs<'_>,
+        mut report: impl FnMut(amount::IndexedOverflow),
+    ) -> Result<i64, amount::BaseStop> {
+        use amount::IndexedOverflow;
+        let total = match self.rows.get(&key) {
+            Some(row) => {
+                row.convert_rows(inputs.parameters, |e| report(IndexedOverflow::Base(e)))?
+                    .total
+            }
+            None => 0,
+        };
+        let held = inputs.held.lookup(&key).balances.held();
+        Ok(inputs
+            .third
+            .finish(&key, total, held, |e| report(IndexedOverflow::Amount(e))))
+    }
 }

@@ -23,7 +23,9 @@
 //! result is either the word 0x1a2 at +0 or a native error, which goes
 //! through copy `0x46de430` with the converter's flag byte. The serde_json
 //! writers `0x59227c0` (`FSignedActionResult`) and `0x4d8e0a0`
-//! (`FActionSuccess`) give the JSON form of a reply.
+//! (`FActionSuccess`) give the JSON form of a reply. Filled and resting
+//! items carry binary64 quantities, which the JSON writer turns into text
+//! through `0x44a61d0` (see [`quantity_text`]).
 //! Evidence: `research/work-items/RE-010-node115-order-cancel-replies`.
 
 use crate::selection::HandlerResult;
@@ -200,10 +202,39 @@ pub fn static_error_reply(tag: u16, flag: u8) -> Option<ErrorReply> {
     })
 }
 
-/// One order item reply, a 0x30-byte slot written by `0x420ca80`. Item tags
-/// 0 (filled) and 1 (resting) copy fields that this module does not model.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The text `0x44a61d0` makes of a binary64 quantity. It formats the value
+/// with template `0x459898`, which is `{:.10}`, and then drops final `0`
+/// bytes while the text does not end in `.0`. A text that is then exactly
+/// `-0.0` becomes `0.0`. NaN gives `NaN` for either sign.
+pub fn quantity_text(value: f64) -> String {
+    let mut text = format!("{value:.10}");
+    while text.ends_with('0') && !text.ends_with(".0") {
+        text.pop();
+    }
+    if text == "-0.0" {
+        text.remove(0);
+    }
+    text
+}
+
+/// One order item reply, a 0x30-byte slot written by `0x420ca80`. The
+/// optional client order ID of tags 0 and 1 is the tag byte at +1 and 16
+/// bytes at +2, copied from +9 of the item result.
+#[derive(Clone, Debug, PartialEq)]
 pub enum OrderStatusReply {
+    /// Item tag 0. `0x420ca80` copies +0x20, +0x28 and +0x30 of the result
+    /// to +0x18 (`totalSz`), +0x20 (`avgPx`) and +0x28 (`oid`).
+    Filled {
+        total_size: f64,
+        average_price: f64,
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+    },
+    /// Item tag 1. `0x420ca80` copies +0x20 of the result to +0x18 (`oid`).
+    Resting {
+        order_id: u64,
+        client_order_id: Option<[u8; 16]>,
+    },
     /// Item tag 2, copied from the byte at +8 of a successful item.
     WaitingForFill,
     /// Item tag 3, copied in the same way.
@@ -216,6 +247,8 @@ impl OrderStatusReply {
     /// The item tag at +0 of the 0x30-byte slot.
     pub const fn tag(&self) -> u8 {
         match self {
+            Self::Filled { .. } => 0,
+            Self::Resting { .. } => 1,
             Self::WaitingForFill => 2,
             Self::WaitingForTrigger => 3,
             Self::Error(_) => 4,
@@ -226,7 +259,7 @@ impl OrderStatusReply {
 /// Success replies whose `0x36aec00` arm is established for a modelled
 /// handler result. TWAP order results (tag 4) go through a callee that this
 /// module does not model.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum SuccessReply {
     /// Tag 0, arm `0x36aed8e`: `0x3d72170` maps each item through `0x420ca80`.
     Order(Vec<OrderStatusReply>),
@@ -304,10 +337,28 @@ pub fn response_json(reply: Result<&SuccessReply, &ErrorReply>) -> Option<String
         SuccessReply::Order(items) => ActionSuccess::Order(Statuses {
             statuses: items
                 .iter()
-                .map(|item| match item {
+                .map(|item| match *item {
+                    OrderStatusReply::Filled {
+                        total_size,
+                        average_price,
+                        order_id,
+                        client_order_id,
+                    } => OrderItem::Filled {
+                        total_sz: total_size,
+                        avg_px: average_price,
+                        oid: order_id,
+                        cloid: client_order_id,
+                    },
+                    OrderStatusReply::Resting {
+                        order_id,
+                        client_order_id,
+                    } => OrderItem::Resting {
+                        oid: order_id,
+                        cloid: client_order_id,
+                    },
                     OrderStatusReply::WaitingForFill => OrderItem::WaitingForFill,
                     OrderStatusReply::WaitingForTrigger => OrderItem::WaitingForTrigger,
-                    OrderStatusReply::Error(error) => OrderItem::Error(&error.text),
+                    OrderStatusReply::Error(ref error) => OrderItem::Error(&error.text),
                 })
                 .collect(),
         }),
@@ -348,12 +399,53 @@ struct Statuses<T> {
     statuses: Vec<T>,
 }
 
+/// `0x51899c0`. Filled writes `totalSz` and `avgPx` through `0x507efc0`,
+/// `oid` through `0x5077210` and, when the byte at +1 is set, `cloid`
+/// through `0x507edc0` as `0x` and 32 lowercase hex digits.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 enum OrderItem<'a> {
+    #[serde(rename_all = "camelCase")]
+    Filled {
+        #[serde(serialize_with = "quantity")]
+        total_sz: f64,
+        #[serde(serialize_with = "quantity")]
+        avg_px: f64,
+        oid: u64,
+        #[serde(skip_serializing_if = "Option::is_none", serialize_with = "cloid_hex")]
+        cloid: Option<[u8; 16]>,
+    },
+    Resting {
+        oid: u64,
+        #[serde(skip_serializing_if = "Option::is_none", serialize_with = "cloid_hex")]
+        cloid: Option<[u8; 16]>,
+    },
     WaitingForFill,
     WaitingForTrigger,
     Error(&'a str),
+}
+
+/// `0x57cdcf0`: the text of `0x44a61d0` as a JSON string.
+fn quantity<S: serde::Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(&quantity_text(*value))
+}
+
+/// `0x507edc0`: `null` for an absent ID, which the item writer never reaches.
+fn cloid_hex<S: serde::Serializer>(
+    value: &Option<[u8; 16]>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let Some(bytes) = value else {
+        return serializer.serialize_none();
+    };
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut text = String::with_capacity(34);
+    text.push_str("0x");
+    for byte in bytes {
+        text.push(char::from(HEX[usize::from(byte >> 4)]));
+        text.push(char::from(HEX[usize::from(byte & 15)]));
+    }
+    serializer.serialize_str(&text)
 }
 
 /// `0x51837d0`: `"success"` for the capacity niche, else `{"error":..}`.

@@ -819,3 +819,65 @@ pub fn park_timer(
     park(timeout)?;
     Ok(now())
 }
+
+/// Occupancy snapshot under the timer driver lock. Levels are ordered
+/// from one millisecond per slot to 2^30 milliseconds per slot.
+#[derive(Default)]
+pub struct TimerWheel {
+    pub elapsed: u64,
+    pub occupied: [u64; 6],
+    pub pending_head: bool,
+    pub pending_tail: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Expiration {
+    pub level: usize,
+    pub slot: u32,
+    pub tick: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WheelError {
+    TailWithoutHead,
+    SlotOverflow,
+    TickOverflow,
+}
+
+impl TimerWheel {
+    /// The tick feeds park_timer. Diagnostic exits are exposed as errors.
+    pub fn next_expiration(&self) -> Result<Option<Expiration>, WheelError> {
+        if self.pending_head {
+            return Ok(Some(Expiration {
+                level: 0,
+                slot: 0,
+                tick: self.elapsed,
+            }));
+        }
+        if self.pending_tail {
+            return Err(WheelError::TailWithoutHead);
+        }
+        for (level, &bits) in self.occupied.iter().enumerate() {
+            if bits == 0 {
+                continue;
+            }
+            let width = 1u64 << (level * 6);
+            let cursor = self.elapsed / width;
+            let distance = bits.rotate_right(cursor as u32).trailing_zeros();
+            let slot = (cursor
+                .checked_add(u64::from(distance))
+                .ok_or(WheelError::SlotOverflow)?
+                % 64) as u32;
+            let period = width * 64;
+            let boundary = self.elapsed / period * period + u64::from(slot) * width;
+            // Occupancy of the current slot denotes its next revolution.
+            let tick = if boundary <= self.elapsed {
+                boundary.checked_add(period).ok_or(WheelError::TickOverflow)?
+            } else {
+                boundary
+            };
+            return Ok(Some(Expiration { level, slot, tick }));
+        }
+        Ok(None)
+    }
+}

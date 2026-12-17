@@ -799,6 +799,7 @@ impl Encode for crate::de::GossipStatusWire {
 /// Borrowed response branches supported by both #115 writer passes.
 #[derive(Clone, Copy)]
 pub enum GossipResponseRef<'a> {
+    ClientBlocks(&'a [crate::de::ClientWire]),
     ClientBlocksError(&'a crate::de::ClientBlocksErrorWire),
     Addresses(&'a crate::peers::PeerSet),
     Status(Option<&'a crate::de::GossipStatusWire>),
@@ -807,6 +808,15 @@ pub enum GossipResponseRef<'a> {
 impl Encode for GossipResponseRef<'_> {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         match self {
+            Self::ClientBlocks(rows) => {
+                encoder.write_u32(0)?;
+                encoder.write_u32(0)?;
+                encoder.write_usize(rows.len())?;
+                for row in *rows {
+                    row.encode(encoder)?;
+                }
+                Ok(())
+            }
             Self::ClientBlocksError(error) => {
                 use crate::de::ClientBlocksErrorWire::{Pair, Unit};
 
@@ -931,5 +941,64 @@ impl Encode for crate::de::BlockParentWire {
                 extra.encode(encoder)
             }
         }
+    }
+}
+
+// #115 0x4ecaba0 / 0x4ecacb0. Use the admitted calendar word directly.
+// Euclidean division counts complete Gregorian cycles even before year one.
+fn header_seconds(packed_date: u32, second_of_day: u32) -> i64 {
+    let years = i64::from((packed_date as i32) >> 13) - 1;
+    let ordinal = i64::from((packed_date >> 4) & 511);
+    let days =
+        365 * years + years.div_euclid(4) - years.div_euclid(100) + years.div_euclid(400) + ordinal;
+    (days - 719_163) * 86_400 + i64::from(second_of_day)
+}
+
+impl Encode for crate::de::BlockHeaderWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_bytes(&self.address)?;
+        encoder.write_usize(self.hashes.len())?;
+        for hash in &self.hashes {
+            encoder.write_bytes(hash)?;
+        }
+        encoder.write_i64(header_seconds(self.packed_date, self.second_of_day))?;
+        encoder.write_u32(self.nanoseconds)?;
+        self.parent.encode(encoder)
+    }
+}
+
+impl Encode for crate::de::CommitProofWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.signature.encode(encoder)?;
+        self.header.encode(encoder)?;
+        self.quorum.encode(encoder)
+    }
+}
+
+impl Encode for crate::de::BlockWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.signature.encode(encoder)?;
+        self.header.encode(encoder)?;
+        self.commit_proof.encode(encoder)
+    }
+}
+
+// Unlike replay, the client row always includes the attachment count.
+impl Encode for crate::de::ClientWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.block.encode(encoder)?;
+        self.attachments.encode(encoder)
+    }
+}
+
+impl Encode for crate::de::GossipResponse {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        let response = match self {
+            Self::ClientBlocks(Ok(rows)) => GossipResponseRef::ClientBlocks(rows),
+            Self::ClientBlocks(Err(error)) => GossipResponseRef::ClientBlocksError(error),
+            Self::Addresses(peers) => GossipResponseRef::Addresses(peers),
+            Self::Status(status) => GossipResponseRef::Status(status.as_ref()),
+        };
+        response.encode(encoder)
     }
 }

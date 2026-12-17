@@ -24,8 +24,6 @@ fn word(row: &[u8], at: usize) -> u64 {
 }
 
 impl SpotIndex<'_> {
-    // 0x3ed2180 and 0x3ed2b10. Probe all matching lanes before
-    // consulting the empty mask, even for an unaligned group.
     fn find<const N: usize>(
         &self,
         rows: &[[u8; N]],
@@ -33,9 +31,20 @@ impl SpotIndex<'_> {
         at: usize,
         value: usize,
     ) -> Result<Option<u64>, IndexError> {
+        Ok(self.find_row(rows, key, at)?.map(|row| word(row, value)))
+    }
+
+    // 0x3ed2180, 0x3ed2280 and 0x3ed2b10. Probe all matching lanes before
+    // consulting the empty mask, even for an unaligned group.
+    pub(crate) fn find_row<'a, const N: usize>(
+        &self,
+        rows: &'a [[u8; N]],
+        key: u64,
+        at: usize,
+    ) -> Result<Option<&'a [u8; N]>, IndexError> {
         match rows {
             [] => return Ok(None),
-            [one] => return Ok((word(one, at) == key).then(|| word(one, value))),
+            [one] => return Ok((word(one, at) == key).then_some(one)),
             _ => {}
         }
         let count = self.buckets.len();
@@ -60,7 +69,7 @@ impl SpotIndex<'_> {
                     count: rows.len(),
                 })?;
                 if word(row, at) == key {
-                    return Ok(Some(word(row, value)));
+                    return Ok(Some(row));
                 }
             }
             if group.contains(&255) {

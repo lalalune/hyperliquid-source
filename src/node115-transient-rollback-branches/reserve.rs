@@ -327,3 +327,39 @@ impl SlotWrite<'_, '_> {
         Ok(previous)
     }
 }
+
+impl Image<'_> {
+    /// #115 0x5be3a0c. For a decoded zero-old record, return the value
+    /// projected by 0x5be3340. A missing address needs no inner image.
+    /// On a hit supply the valid allocation named by that address row.
+    pub fn erase_zero(
+        &mut self,
+        seeds: AddressSeeds,
+        record: &crate::Journal,
+        slots: &mut Image<'_>,
+    ) -> Option<crate::Word> {
+        assert_eq!(record.old, [0; 32]);
+        let address = self.find_address(&record.address, seeds.hash(&record.address))?;
+        let header = &mut self.rows[address][24..];
+        assert_eq!(header[..32], slots.slot_header());
+        let seed = u64::from_le_bytes(header[32..].try_into().unwrap());
+        let hash = slot_hash(&record.key, seed, seeds.shared);
+        let index = slots.find_key(&record.key, hash)?;
+        let mut growth = slots.guard.growth_left as u64;
+        let mut items = slots.guard.items as u64;
+        crate::erase_controls(
+            slots.guard.controls,
+            slots.rows.len() - 1,
+            index,
+            &mut growth,
+            &mut items,
+        )
+        .expect("occupied slot in a valid allocation");
+        slots.guard.growth_left = growth as usize;
+        slots.guard.items = items as usize;
+        header[..32].copy_from_slice(&slots.slot_header());
+        // Only controls and counters change. Even the last erase leaves
+        // the allocation and address in place for a subsequent restore.
+        Some(slots.rows[index][32..].try_into().unwrap())
+    }
+}
