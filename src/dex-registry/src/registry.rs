@@ -186,25 +186,6 @@ impl<C> DexRegistry<C> {
             DexMetadata::Main { .. } if migration => Err(RegistryError::MainDexMigration),
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
-                // Raw tags 2..=10, 12..=15 and 17 reach 0x2c48356
-                // with AL=1. Batch helpers set result+0x28 on success.
-                let state_first = action.is_hip3_star()
-                    || matches!(
-                        action,
-                        Hip3DeployAction::SetOracle
-                            | Hip3DeployAction::HaltTrading
-                            | Hip3DeployAction::InsertMarginTable
-                            | Hip3DeployAction::SetFeeRecipient
-                            | Hip3DeployAction::SetMarginTableIds
-                            | Hip3DeployAction::SetOpenInterestCaps
-                            | Hip3DeployAction::SetFundingMultipliers
-                            | Hip3DeployAction::SetMarginModes
-                            | Hip3DeployAction::SetDeployerFees
-                            | Hip3DeployAction::SetFundingInterestRates
-                            | Hip3DeployAction::SetFundingClamps
-                            | Hip3DeployAction::DisableDex
-                            | Hip3DeployAction::SetPerpAnnotation
-                    );
                 if migration {
                     // Only state 1 jumps straight to the owner check (0x2c481aa).
                     match state.disabled_state {
@@ -215,7 +196,9 @@ impl<C> DexRegistry<C> {
                         }
                         DisabledState::M => return Err(RegistryError::DexAlreadyMigrated),
                     }
-                } else if state_first {
+                } else {
+                    // Existing-row registration (raw 0/1) also sets AL=1
+                    // at 0x2c47b01 before selector 8 joins 0x2c48356.
                     Self::require_enabled(state.disabled_state)?;
                 }
                 if !schema
@@ -223,9 +206,6 @@ impl<C> DexRegistry<C> {
                     .is_authorized(&schema.deployer, action, caller)
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
-                }
-                if !state_first && !migration {
-                    Self::require_enabled(state.disabled_state)?;
                 }
                 Ok(schema)
             }

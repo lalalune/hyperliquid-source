@@ -330,16 +330,21 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 
     // Selectors reached with AL=1 after successful preparation. Include
     // the nested selectors and both sides of the owner comparison.
-    let selectors = [
-        0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22,
-    ];
+    let ordinary = Hip3DeployAction::ALL.into_iter().filter(|&a| a != migrate);
+    let register = Hip3DeployAction::RegisterAsset;
+    let asset_sub = [0x55; 20];
     let mut enabled = reg.clone();
-    let DexMetadata::Hip3 { state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
+    let DexMetadata::Hip3 { schema, state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
         unreachable!()
     };
     state.disabled_state = DisabledState::Na;
-    for tag in selectors {
-        let action = Hip3DeployAction::from_tag(tag).unwrap();
+    schema.sub_deployers.grant(register, asset_sub);
+    assert!(enabled.authorize_hip3_action(pdi1, register, &asset_sub).is_ok());
+    assert_eq!(
+        enabled.authorize_hip3_action(pdi1, register, &oracle_sub),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    for action in ordinary.clone() {
         assert!(enabled.authorize_hip3_action(pdi1, action, &deployer).is_ok());
         assert_eq!(
             enabled.authorize_hip3_action(pdi1, action, &stranger),
@@ -354,14 +359,13 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         DisabledState::UserDisabled,
         DisabledState::M,
     ] {
-        let mut trial = reg.clone();
+        let mut trial = enabled.clone();
         let DexMetadata::Hip3 { state, .. } = &mut trial.get_mut(pdi1).unwrap().metadata else {
             unreachable!()
         };
         state.disabled_state = initial;
-        for tag in selectors {
-            let action = Hip3DeployAction::from_tag(tag).unwrap();
-            for caller in [deployer, stranger] {
+        for action in ordinary.clone() {
+            for caller in [deployer, stranger, asset_sub] {
                 assert_eq!(
                     trial.authorize_hip3_action(pdi1, action, &caller),
                     Err(RegistryError::DexDisabled(initial)),
