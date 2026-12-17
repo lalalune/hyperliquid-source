@@ -1,0 +1,28 @@
+RE-007 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+
+running 3 tests
+test tests::clean_before_membership ... ok
+test tests::cutover ... ok
+test tests::vetoes_and_swaps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::clean_before_membership ... ok
+test tests::cutover ... ok
+test tests::vetoes_and_swaps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+16 CFI rows each, main CFA source rsp+416 target rsp+336
+two equal builds, extent mismatch 1103 vs 1061
+target destinations 0x3c6d7b0 0x64e95e8 0x39094e0 0x4715d00 0x64df4a0 0x3905a40 0x64df4a0 0x390e190 0x64df4a0 0x39094e0 0x46ee9d0 0x64df4c0 0x3d0f040 0x3d02c90 0x63f0a50 0x64df4c0 0x64df4c0
+source RELA fields 16
+instructions 223 vs 224
+rejected call displacement at 0x3bf6561
+rejected call displacement at 0x3bf66ec
+rejected call displacement at 0x3bf6944
+rejected shifted start
+prune.bin d72b7b1e749e7f7d4b40555b1a7c8a2b00b7d9095dc7a6c628daa9092b8dd0ea
+records.json 2947d57577567f4890ab0a6443dd53ba7870b9b8a4bbcaf7e92ff9c086c32638
