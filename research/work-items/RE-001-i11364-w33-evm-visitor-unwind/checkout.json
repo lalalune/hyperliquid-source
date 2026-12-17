@@ -1,0 +1,46 @@
+{
+  "head": "f008455cfb379bf4ae4ff888d0f40334af3ffbbe",
+  "origin_main": "0950eb3690130d187e3066a11819e5fa925b8080",
+  "compared_paths": [
+    "research/byte-windows/fp-evm.json",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/rebuild.py",
+    "research/work-items/RE-005-node115-bincode-fork-unwind-records/verify.py",
+    "src/node115-first-party-byte-census/src/assets_wave3.rs",
+    "src/node115-first-party-byte-census/src/enums_wave3.rs",
+    "src/node115-first-party-byte-census/src/expecting_wave3.rs",
+    "src/node115-first-party-byte-census/src/fields_wave3.rs",
+    "src/node115-first-party-byte-census/src/lib.rs",
+    "tools/elf_index.py"
+  ],
+  "diff_empty": true,
+  "command": [
+    "git",
+    "diff",
+    "f008455cfb379bf4ae4ff888d0f40334af3ffbbe",
+    "0950eb3690130d187e3066a11819e5fa925b8080",
+    "--",
+    "research/byte-windows/fp-evm.json",
+    "research/work-items/RE-005-node115-bincode-fork-cross-cgu-reloc-placements/rebuild.py",
+    "research/work-items/RE-005-node115-bincode-fork-unwind-records/verify.py",
+    "src/node115-first-party-byte-census/src/assets_wave3.rs",
+    "src/node115-first-party-byte-census/src/enums_wave3.rs",
+    "src/node115-first-party-byte-census/src/expecting_wave3.rs",
+    "src/node115-first-party-byte-census/src/fields_wave3.rs",
+    "src/node115-first-party-byte-census/src/lib.rs",
+    "tools/elf_index.py"
+  ],
+  "overlap_search_command": [
+    "git",
+    "grep",
+    "-l",
+    "-E",
+    "22dc290|22dde20|2692a20|44458a0|4445960|5ae3fc0",
+    "0950eb3690130d187e3066a11819e5fa925b8080",
+    "--",
+    "research/work-items/*unwind*",
+    "research/work-items/*lsda*"
+  ],
+  "overlap_search_exit_code": 1,
+  "overlap_search_matches": [],
+  "fetch_recovery": "One overlapping fetch failed with a ref compare-and-swap conflict; the final sequential fetch in fetch.log succeeded. No merge or branch change."
+}
