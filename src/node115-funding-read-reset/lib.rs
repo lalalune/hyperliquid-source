@@ -99,6 +99,35 @@ fn visit_rates(
     Ok(())
 }
 
+/// A stop preserves completed rows. The failing settlement can already
+/// have changed external balances, but its samples have not been cleared.
+#[derive(Debug, PartialEq, Eq)]
+pub enum DistributionStop<E> {
+    Read(KeyFault),
+    Settlement { row: usize, error: E },
+}
+
+/// Enter after the distribution gate. All paired rows contribute to one
+/// map before settlement begins. The callback includes result cleanup.
+pub fn distribute<E>(
+    rows: &mut [Row],
+    configs: &[Config<'_>],
+    exclusions: &[BTreeSet<u64>],
+    mut settle: impl FnMut(usize, &BTreeMap<u64, f64>) -> Result<(), E>,
+) -> Result<(), DistributionStop<E>> {
+    let mut batch = FundingBatch::default();
+    batch
+        .read_into(rows, configs, exclusions)
+        .map_err(DistributionStop::Read)?;
+    drop(batch.missing_keys);
+    for (index, row) in rows.iter_mut().enumerate() {
+        settle(index, &batch.rates)
+            .map_err(|error| DistributionStop::Settlement { row: index, error })?;
+        reset_after_normal_helper(row);
+    }
+    Ok(())
+}
+
 /// Resume at the native selected reset after the intervening per-row helper
 /// and its result cleanup have returned normally. All existing map entries are
 /// retained; only each vector's logical length changes to zero.
