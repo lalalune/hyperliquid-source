@@ -22,11 +22,11 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 125,682 | 561 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 80,815 | 319 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 44,688 | 164 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 43,628 | 150 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 54,660 | 151 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 292,881 | 459 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 191,596 | 369 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 192,380 | 371 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,170 | 97 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 36,864 | 35 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,469,841/83,719,936 bytes (41.17280%). Raw-equal positions: 33,788,948/83,719,936 (40.35950%). Whole ELF reproduced: no.
+Compared .text: 34,471,520/83,719,936 bytes (41.17480%). Raw-equal positions: 33,790,455/83,719,936 (40.36130%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,211 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,214 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4755,6 +4755,8 @@ Of 135,313 node #115 unwind-index entries, 87,211 start at the address of a comp
 | [serde library helper called by dex-registry encoders (0x2cea800)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x2cea800..0x2cea85c` | Published serde crates instantiated by an independent Rust harness | 81/92 (88.04%) |
 | [serde library helper called by dex-registry encoders (0x44f9180)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x44f9180..0x44f91dc` | Published serde crates instantiated by an independent Rust harness | 80/92 (86.96%) |
 | [serde library helper called by dex-registry encoders (0x5678cd0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json) | `0x5678cd0..0x5678d2c` | Published serde crates instantiated by an independent Rust harness | 81/92 (88.04%) |
+| [l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x7c0, second codegen-unit copy) (0x557d9f0)](../research/work-items/RE-007-node115-dex-registry-register-generic/records.json) | `0x557d9f0..0x557dbb7` | first-party clean-room rebuild | 421/455 (92.53%) |
+| [l1/dex_registry name len guard + get_by_name? + pdi -> clearinghouse lookup + state predicate (0x434fae0)](../research/work-items/RE-007-node115-dex-registry-name-guard/records.json) | `0x434fae0..0x434fc29` | first-party clean-room rebuild | 295/329 (89.67%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
@@ -87310,5 +87312,6 @@ Of 135,313 node #115 unwind-index entries, 87,211 start at the address of a comp
 | [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b93f40..0x5b940f4` | sysroot-crate rebuild | 405/436 (92.89%) |
 | [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b94100..0x5b942b4` | sysroot-crate rebuild | 405/436 (92.89%) |
 | [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b9a9e0..0x5b9ab94` | sysroot-crate rebuild | 405/436 (92.89%) |
+| [vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-3/windows.json) | `0x44a9430..0x44a97af` | first-party clean-room rebuild | 791/895 (88.38%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
