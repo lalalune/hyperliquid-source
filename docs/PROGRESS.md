@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,486 | 391 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 66,903 | 197 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 72,846 | 197 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 111,496 | 241 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 131,245 | 247 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 462,751 | 267 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 629,425 | 530 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 378,504 | 447 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,473,156/83,719,936 bytes (56.70472%). Raw-equal positions: 45,959,853/83,719,936 (54.89714%). Whole ELF reproduced: no.
+Compared .text: 47,492,905/83,719,936 bytes (56.72831%). Raw-equal positions: 45,979,386/83,719,936 (54.92047%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 103,713 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 103,719 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7118,6 +7118,12 @@ Of 135,313 node #115 unwind-index entries, 103,713 start at the address of a com
 | [bridge node115-i3917-bridge-w7-4550fd0 (0x4550fd0)](../research/work-items/RE-011-i3917-bridge-fde-wave7/comparison.json) | `0x4550fd0..0x45510ca` | first-party clean-room rebuild | 250/250 (100.00%) |
 | [bridge node115-i3917-bridge-w7-36d9080 (0x36d9080)](../research/work-items/RE-011-i3917-bridge-fde-wave7/comparison.json) | `0x36d9080..0x36d9172` | first-party clean-room rebuild | 230/242 (95.04%) |
 | [bridge node115-i3917-bridge-w7-4531830 (0x4531830)](../research/work-items/RE-011-i3917-bridge-fde-wave7/comparison.json) | `0x4531830..0x45318fa` | first-party clean-room rebuild | 202/202 (100.00%) |
+| [bridge node115-i3917-bridge-w8-34c8cd0 (0x34c8cd0)](../research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json) | `0x34c8cd0..0x34ca290` | first-party clean-room rebuild | 5,488/5,568 (98.56%) |
+| [bridge node115-i3917-bridge-w8-34e97b0 (0x34e97b0)](../research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json) | `0x34e97b0..0x34eab8e` | first-party clean-room rebuild | 5,034/5,086 (98.98%) |
+| [bridge node115-i3917-bridge-w8-34f1740 (0x34f1740)](../research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json) | `0x34f1740..0x34f2b05` | first-party clean-room rebuild | 5,009/5,061 (98.97%) |
+| [bridge node115-i3917-bridge-w8-4d1f5f0 (0x4d1f5f0)](../research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json) | `0x4d1f5f0..0x4d20329` | first-party clean-room rebuild | 3,353/3,385 (99.05%) |
+| [bridge node115-i3917-bridge-w8-57f2610 (0x57f2610)](../research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json) | `0x57f2610..0x57f2826` | first-party clean-room rebuild | 534/534 (100.00%) |
+| [bridge node115-i3917-bridge-w8-4c2cf60 (0x4c2cf60)](../research/work-items/RE-011-i3917-bridge-fde-wave8/comparison.json) | `0x4c2cf60..0x4c2cfd3` | first-party clean-room rebuild | 115/115 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
