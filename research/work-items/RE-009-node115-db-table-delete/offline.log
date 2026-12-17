@@ -1,0 +1,32 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object Tables::delete: 282 B, equals rebuilt.bin and named relocations: True
+Tables::delete 0x3d4c6a0..0x3d4c7ba: 282 B, raw equal 226, masked 60, unmasked equal True, relocations bound 8/15
+  UNBOUND +0x11 rocksdb_writebatch_create -> 0x64e7390 unbound: no registered window expected for this symbol
+  UNBOUND +0x81 rocksdb_writebatch_delete -> 0x64e96b0 unbound: no registered window expected for this symbol
+  UNBOUND +0x9f rocksdb_writebatch_count -> 0x64e96b8 unbound: no registered window expected for this symbol
+  UNBOUND +0xb8 sdb..db..DBWithThreadModeInner$GT$5write17h8d1de0b3198543caE -> 0x3d5eba0 unbound: no registered window expected for this symbol
+  UNBOUND +0xda rocksdb_writebatch_destroy -> 0x64e6f80 unbound: no registered window expected for this symbol
+  UNBOUND +0xfa rocksdb_writebatch_destroy -> 0x64e6f80 unbound: no registered window expected for this symbol
+  UNBOUND +0x10e rocksdb_writebatch_destroy -> 0x64e6f80 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+Tables::delete 0x3d4c6a0..0x3d4c7ba: 282 B, raw equal 226, masked 60, unmasked equal True, relocations bound 8/15
+  UNBOUND +0x11 rocksdb_writebatch_create -> 0x64e7390 unbound: no registered window expected for this symbol
+  UNBOUND +0x81 rocksdb_writebatch_delete -> 0x64e96b0 unbound: no registered window expected for this symbol
+  UNBOUND +0x9f rocksdb_writebatch_count -> 0x64e96b8 unbound: no registered window expected for this symbol
+  UNBOUND +0xb8 sdb..db..DBWithThreadModeInner$GT$5write17h8d1de0b3198543caE -> 0x3d5eba0 unbound: no registered window expected for this symbol
+  UNBOUND +0xda rocksdb_writebatch_destroy -> 0x64e6f80 unbound: no registered window expected for this symbol
+  UNBOUND +0xfa rocksdb_writebatch_destroy -> 0x64e6f80 unbound: no registered window expected for this symbol
+  UNBOUND +0x10e rocksdb_writebatch_destroy -> 0x64e6f80 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: target 282 B, rebuilt sizes [282], match True
+control let-underscore-result: target 282 B, rebuilt sizes [287], match False
+control db-without-strings: target 282 B, rebuilt sizes [282], match False
+control no-other-key-callers: target 282 B, rebuilt sizes [681], match False
+[exit 0]
