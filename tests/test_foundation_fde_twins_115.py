@@ -165,7 +165,9 @@ class ComponentFdeTwins(FoundationFdeTwins):
             # evm-rpc forwarder drop glue for http/hyper/h2/futures-channel types was re-tagged as
             # vendored-crates after review (3922); its twins follow the canonical tag.
             tagged = {'node115-fp-w4-17785b0'} | {'node115-fp-i3922-forwarder-drop-' + a for a in FWD_DEP}
-            upstream = 'vendored-crates' if r['canonical'] in tagged else None
+            # Arc::drop_slow is alloc code (RE-002-node115-alloc-owner-corrections).
+            upstream = ('vendored-crates' if r['canonical'] in tagged else
+                        'rust-alloc' if r['canonical'] == 'node115-fp-consensus-5a8c0f0' else None)
             self.assertEqual(c.get('dependency'), upstream)
             self.assertNotIn('twin', c['id'])
             self.assertEqual(self.reg[r['id']].get('dependency'), upstream)
