@@ -60,6 +60,16 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
 
 
+def test_only_module(path: Path) -> bool:
+    """Whether the module above declares this file under `#[cfg(test)]`."""
+    parents = [path.parent / name for name in ('mod.rs', 'lib.rs', 'main.rs')]
+    parents.append(path.parent.with_suffix('.rs'))
+    declared = re.compile(r'((?:#\[[^\]]*\]\s*)*)(?:pub(?:\([^)]*\))?\s+)?mod\s+' + re.escape(path.stem) + r'\s*;')
+    found = [m[1] for p in parents if p.is_file() and p != path
+             for m in declared.finditer(p.read_text(encoding='utf-8'))]
+    return bool(found) and all('#[cfg(test)]' in attributes for attributes in found)
+
+
 def without_test_functions(text: str) -> str:
     """Blank `#[test]` functions, keeping line numbers.
 
@@ -147,6 +157,7 @@ def build_bom(repo_root: Path) -> dict:
     manifest_records = []
     vendored_records = []
     missing_license_field = []
+    workspace_roots = []
     missing_vendor_license_files = []
     non_permissive_vendor_licenses = []
     external_dep_specifiers = []
@@ -200,7 +211,9 @@ def build_bom(repo_root: Path) -> dict:
                 'manifest_sha256': sha256_file(m),
             })
         else:
-            if not lic:
+            if 'package' not in doc and 'workspace' in doc:
+                workspace_roots.append(rel_manifest)  # no package to license; members are checked
+            elif not lic:
                 missing_license_field.append(rel_manifest)
                 license_counts_first_party['(inherited-repo-MIT)'] = (
                     license_counts_first_party.get('(inherited-repo-MIT)', 0) + 1
@@ -303,6 +316,7 @@ def build_bom(repo_root: Path) -> dict:
             'tests' in rs.relative_to(src_dir).parts
             or rs.name.endswith('_tests.rs')
             or rs.name == 'tests.rs'
+            or test_only_module(rs)
         )
         text = rs.read_text(encoding='utf-8', errors='replace')
         if '#![forbid(unsafe_code)]' in text:
@@ -390,6 +404,7 @@ def build_bom(repo_root: Path) -> dict:
             'vendored_manifests': len(vendored_manifests),
             'first_party_license_counts': dict(sorted(license_counts_first_party.items())),
             'vendored_license_counts': dict(sorted(license_counts_vendored.items())),
+            'first_party_workspace_roots': workspace_roots,
             'first_party_missing_explicit_license_count': len(missing_license_field),
             'first_party_missing_explicit_license': missing_license_field,
             'vendored_missing_license_files': missing_vendor_license_files,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify six evm-rpc write-forwarder drop-glue FDEs in node 115 against a clean-room
+"""Verify twelve evm-rpc write-forwarder drop-glue FDEs in node 115 against a clean-room
 rustc 1.95.0 ThinLTO rebuild (Refs 3922). MIT.
 WINDOWS rows are (start, end, symbol key, type, callers, caller note)."""
 import argparse, glob, hashlib, json, os, subprocess, sys, tempfile
@@ -13,26 +13,38 @@ from byte_progress import compare  # noqa: E402
 from elf_index import sections  # noqa: E402
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 BIN = "h174d300"
-TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 1.6.0, http 1.5.0"
-RESP = "drop_in_place$LT$http..response..Response$LT$hyper..body..incoming..Incoming$GT$$GT$"
+ANCHOR = "drop_174d300"
+ANCHORS = ("drop_174d300", "drop_174eff0")
+TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 0.14.16 (client http1 http2 stream), http 0.2.12, h2 0.3.27, bytes 1.11.1, futures 0.3.31; module md2 holds the Request/Parts/Uri drop users"
+RESP = "drop_in_place$LT$http..response..Response$LT$hyper..body..body..Body$GT$$GT$"
+BODY = "drop_in_place$LT$hyper..body..body..Body$GT$"
+EXTRA = "drop_in_place$LT$core..option..Option$LT$alloc..boxed..Box$LT$hyper..body..body..Extra$GT$$GT$$GT$"
 ONESHOT = "drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap$GT$$GT$"
 MPSC = "drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes$C$hyper..error..Error$GT$$GT$$GT$"
 EXT = "drop_in_place$LT$http..extensions..Extensions$GT$"
+HMAP = "drop_in_place$LT$http..header..map..HeaderMap$GT$"
+RECV = "drop_in_place$LT$h2..share..RecvStream$GT$"
+PARTS = "drop_in_place$LT$http..request..Parts$GT$"
+WINDOW_ANCHOR = dict([(PARTS, "drop_174eff0"), ("drop_174eff0", "drop_174eff0")])
 FORWARDER = "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e"
-INCOMING = "0x174e090..0x174e346 drop_in_place::<Incoming>, tail-called by 0x174f040"
+BODYDROP = "0x174e090..0x174e346 drop_in_place::<hyper::Body>"
 WINDOWS = [
-    (0x174D300, 0x174D3C9, "drop_174d300", "drop_in_place::<Result<Response<Incoming>, hyper::Error>>", [0x174B581], FORWARDER),
-    (0x174F040, 0x174F0C0, RESP, "drop_in_place::<http::Response<hyper::body::Incoming>>", [0x174A97F, 0x174B106, 0x174BB7F, 0x174D37D], FORWARDER + "; tail jmp from 0x174d300"),
-    (0x174F360, 0x174F41B, ONESHOT, "drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>>", [0x174E319], INCOMING),
-    (0x174D520, 0x174D57A, MPSC, "drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>>", [0x174E2C3], INCOMING),
+    (0x174D300, 0x174D3C9, "drop_174d300", "drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>>", [0x174B581], FORWARDER),
+    (0x174F040, 0x174F0C0, RESP, "drop_in_place::<http::Response<hyper::Body>>", [0x174A97F, 0x174B106, 0x174BB7F, 0x174D37D], FORWARDER + "; tail jmp from 0x174d300"),
+    (0x174E090, 0x174E346, BODY, "drop_in_place::<hyper::Body>", [0x174F07A, 0x1749AB9], "tail jmp from 0x174f040; forwarder 0x1749ab9"),
+    (0x174FE20, 0x174FF07, EXTRA, "drop_in_place::<Option<Box<hyper::body::body::Extra>>>", [0x174E260, 0x174E333], BODYDROP),
+    (0x174F360, 0x174F41B, ONESHOT, "drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>>", [0x174E319], BODYDROP),
+    (0x174D520, 0x174D57A, MPSC, "drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>>", [0x174E2C3], BODYDROP),
     (0x174E620, 0x174E66B, EXT, "drop_in_place::<http::Extensions>", [0x174F09B, 0x174DEB1], "landing pad of 0x174f040; 0x174de10"),
     (0x174E5D0, 0x174E61B, EXT, "drop_in_place::<http::Extensions> (second identical copy)", [0x174EC70], "0x174ec20, called from 0x174d4f7/0x174d506"),
+    (0x174E670, 0x174E7AE, HMAP, "drop_in_place::<http::HeaderMap>", [0x174F048, 0x174DE47, 0x174DEA5], "0x174f040 and 0x174de10"),
+    (0x174DEF0, 0x174DF5C, RECV, "drop_in_place::<h2::share::RecvStream>", [0x174E0EC, 0x174E291], BODYDROP),
+    (0x174EFF0, 0x174F032, "drop_174eff0", "drop_in_place::<http::Request<hyper::Body>>", [0x174B609], FORWARDER),
+    (0x174DE10, 0x174DEC4, PARTS, "drop_in_place::<http::request::Parts>", [0x174EFF7, 0x1749616, 0x174B962], FORWARDER + "; called by 0x174eff0"),
 ]
 CHAIN = [
-    (0x174F07A, 0x174E090, "0x174f040 tail-jumps to drop_in_place::<Incoming> 0x174e090"),
     (0x174D4F7, 0x174EC20, "0x174d4f7 jumps to 0x174ec20 (caller of 0x174e5d0)"),
     (0x174D506, 0x174EC20, "0x174d506 calls 0x174ec20"),
-    (0x174B962, 0x174DE10, "forwarder 0x174b962 calls 0x174de10 (caller of 0x174e620)"),
 ]
 
 
@@ -107,19 +119,36 @@ def build(harness):
         found = {}
         keys = set(w[2] for w in WINDOWS)
         for o in sorted(glob.glob(tmp + "/release/deps/%s-*.rcgu.o" % BIN)):
-            for syms, code, rels in object_functions(Path(o).read_bytes()):
+            fns = list(object_functions(Path(o).read_bytes()))
+            anchors = frozenset(syms[0] for syms, code, rels in fns if syms and syms[0] in ANCHORS)
+            for syms, code, rels in fns:
                 if not syms:
                     continue
                 for key in keys:
                     if syms[0] == key or (key.startswith("drop_in_place$") and key + "17h" in syms[0]):
-                        found.setdefault(key, []).append((code, [[r[0], r[1], r[2]] for r in rels]))
+                        found.setdefault(key, []).append((anchors, code, [[r[0], r[1], r[2]] for r in rels]))
     return found
 
 
-def unique(found, key):
+def pick(found, key):
+    """Pick the copy emitted in the codegen unit that defines the window anchor (ANCHOR, or
+    WINDOW_ANCHOR[key]); a key with no copy there must have exactly one distinct
+    (body, relocations) across all codegen units. Returns (code, rels) or an error string."""
+    anchor = WINDOW_ANCHOR.get(key, ANCHOR)
     hits = found.get(key, [])
-    check(len(hits) == 1, "exactly one rebuilt symbol for %s (got %d)" % (key, len(hits)))
-    return hits[0]
+    here = [(c, r) for a, c, r in hits if anchor in a]
+    if len(here) == 1:
+        return here[0]
+    distinct = set((bytes(c), json.dumps(r)) for a, c, r in hits)
+    if not here and len(distinct) == 1:
+        return hits[0][1], hits[0][2]
+    return "missing" if not hits else "ambiguous"
+
+
+def unique(found, key):
+    got = pick(found, key)
+    check(not isinstance(got, str), "one rebuilt body for %s (%s)" % (key, got))
+    return got
 
 
 def write():

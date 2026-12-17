@@ -6,8 +6,14 @@ license = "MIT"
 
 [dependencies]
 tikv-jemallocator = "=0.6.0"
-http = "=1.5.0"
-hyper = { version = "=1.6.0", features = ["client", "http1"] }
+futures-core = "=0.3.31"
+futures-util = "=0.3.31"
+futures-channel = "=0.3.31"
+futures-task = "=0.3.31"
+futures-sink = "=0.3.31"
+bytes = "=1.11.1"
+http = "=0.2.12"
+hyper = { version = "=0.14.16", features = ["client", "http1", "http2", "stream"] }
 
 [profile.release]
 opt-level = 3

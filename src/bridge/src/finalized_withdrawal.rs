@@ -138,7 +138,12 @@ pub const LOCAL_TIME_SHIFT_NANOS: i64 = 100_000_000;
 /// One update as `0x51fb310` lays it out at `rsp+0x1c0` (0xf8 bytes): users
 /// at +0x00, the delta at +0x18, the hash at +0xc8 and the block time at
 /// +0xe8. The event-line serializer `0x51cb290` writes `time` (+0xe8),
-/// `hash` (+0xc8) and `inner` (+0x00).
+/// `hash` (+0xc8) and `inner` (+0x00). `inner` is variant 3,
+/// `LedgerUpdate { users, delta }`, of the 8-variant enum that `0x51cbc40`
+/// serializes (`CDeposit`, `Delegation`, `CWithdrawal`, `LedgerUpdate`,
+/// `ValidatorRewards`, `Funding`, `GossipPriorityAuctionRestart`,
+/// `CreateSubAccount`). A non-negative first word (the users capacity)
+/// selects it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LedgerRecord {
     pub users: Vec<[u8; 20]>,
@@ -158,13 +163,28 @@ pub struct BlockLine<'a> {
     pub block_time: Clock,
 }
 
-/// The line writers that `0x51ca4e0` calls with the recorder (state
-/// +0xf58) as receiver. Their file handling is outside this model.
+/// The line the end-of-block drain `0x51fd0d0` builds for a buffer
+/// (`0x51fde9b..0x51fe08e`). The serializer `0x51cd590` writes `local_time`
+/// (+0x20), `block_time` (+0x2c), `block_number` (+0x18) and `events` (the
+/// taken vector at +0x00).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EventsLine<'a> {
+    pub events: &'a [LedgerRecord],
+    pub block_number: u64,
+    pub local_time: Clock,
+    pub block_time: Clock,
+}
+
+/// The line writers called with the recorder (state +0xf58) as receiver:
+/// two by `0x51ca4e0` and one by the drain `0x51fd0d0`. Their file handling
+/// is outside this model.
 pub trait LineWriter {
     /// `0x4e3c5a0`, given the collector's clock reading.
     fn event_line(&mut self, now: &Clock, record: &LedgerRecord);
     /// `0x4e3be20`, given `local_time` and the block line.
     fn block_line(&mut self, local_time: &Clock, line: &BlockLine<'_>);
+    /// `0x4e3d4a0`, given `local_time` and the drained buffer's line.
+    fn events_line(&mut self, local_time: &Clock, line: &EventsLine<'_>);
 }
 
 /// The word at recorder +0xb0 (state +0x1008), with its niche in a vector
@@ -197,11 +217,13 @@ pub struct RecordingLedger<W, C> {
     /// without a clock read.
     pub recorder: Option<LedgerRecorder<W>>,
     /// The u64 at state +0x1310 (`self+0xb50`), the block line's
-    /// `block_number`.
+    /// `block_number`. `0x5483f50` stores the state height (+0x28) plus one,
+    /// `u64::MAX` on wrap, here and at +0x28 (`0x5483fd3..0x5484024`).
     pub block_number: u64,
     /// The `Option<NaiveDateTime>` at state +0x1318 (`self+0xb58`), the
     /// block line's `block_time`. It is `None` when its date word is 0
-    /// (`0x51ca582`).
+    /// (`0x51ca582`). `0x5483f50` stores the block's 12 time bytes here
+    /// (`0x548402b..0x5484039`).
     pub block_time: Option<Clock>,
     /// The byte at state +0x1328 (`self+0xb68`). If it is nonzero, the block
     /// line's `local_time` is 0.1 s later (`0x51ca5a3`).
@@ -248,6 +270,197 @@ impl<W: LineWriter, C: FnMut() -> Clock> LedgerSink for RecordingLedger<W, C> {
                 recorder.writer.block_line(&local_time, &line);
             }
         }
+    }
+}
+
+impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
+    /// This recorder's step of the end-of-block drain `0x51fd0d0` (slot
+    /// `0x64ebc78`, called by `0x5486720` at `0x5488eab` with RDI = state
+    /// +0x7c0). Without a block time nothing is drained (`0x51fd0e1`). A
+    /// `None` recorder (`0x51fdea0`) or a non-buffer mode (`0x51fdead`) is
+    /// skipped. Otherwise the vector is taken and left empty
+    /// (`0x51fdedb..0x51fdef1`), the clock is read once, shifted by 0.1 s if
+    /// the shift byte is set, and `0x4e3d4a0` receives one line with every
+    /// buffered record, even when there is none. The records are then
+    /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag
+    /// only adds writer sync calls, which this model omits.
+    pub fn drain_block(&mut self) {
+        let Some(block_time) = self.block_time else {
+            return;
+        };
+        let Some(recorder) = self.recorder.as_mut() else {
+            return;
+        };
+        let RecorderMode::Buffer(records) = &mut recorder.mode else {
+            return;
+        };
+        let events = std::mem::take(records);
+        let now = (self.clock)();
+        let local_time = if self.shift == 0 {
+            now
+        } else {
+            shifted_local_time(now)
+        };
+        let block_number = self.block_number;
+        let line = EventsLine {
+            events: &events,
+            block_number,
+            local_time,
+            block_time,
+        };
+        recorder.writer.events_line(&local_time, &line);
+    }
+}
+
+/// `0x51d0aba`: the constructor panics with this message (Location
+/// `0x64a3660`, `node/src/aux.rs:262:13`) when both mode flags are set. The
+/// test at `0x51cf3fb` runs before any writer is built and after the flush
+/// byte is stored.
+pub const MODE_CONFLICT_PANIC: &str = "cannot set both batch_by_block and stream_with_block_info";
+
+/// The argument bytes of the recorder constructor `0x51cf360` (slot
+/// `0x64e7428`) that decide the eight recorders. The bytes are `+0x19..+0x1f`
+/// for the seven `write-*` flags in field order, `+0x21` for `batch-by-block`
+/// and `+0x22` for `stream-with-block-info`. The names follow
+/// RE-008-output-flags-path-115, where the pollers build this argument from
+/// the run command's flags.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RecorderFlags {
+    pub write_trades: bool,
+    pub write_fills: bool,
+    pub write_raw_book_diffs: bool,
+    pub write_order_statuses: bool,
+    pub write_misc_events: bool,
+    pub write_hip3_oracle_updates: bool,
+    pub write_system_and_core_writer_actions: bool,
+    pub batch_by_block: bool,
+    pub stream_with_block_info: bool,
+}
+
+/// The single mode `0x51cf360` gives every recorder, kept in `bl`. It is 1
+/// for `batch-by-block` (`0x51cf3f7`). Otherwise it is twice the
+/// `stream-with-block-info` byte (`add cl, cl` at `0x51cf4ac`), 0 or 2.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutputMode {
+    /// `bl` = 0: the base name and mode word `0x8000000000000000`.
+    EventLine,
+    /// `bl` = 1: the name formatted with template `0x44aec9` (`{}_by_block`)
+    /// and an empty vector (0, 8, 0) as the mode.
+    ByBlock,
+    /// `bl` = 2: the name formatted with template `0x4415a7` (`{}_streaming`)
+    /// and mode word `0x8000000000000002`.
+    Streaming,
+}
+
+impl OutputMode {
+    /// Both flags set is the panic at `0x51d0aba`.
+    pub fn from_flags(
+        batch_by_block: bool,
+        stream_with_block_info: bool,
+    ) -> Result<Self, &'static str> {
+        match (batch_by_block, stream_with_block_info) {
+            (true, true) => Err(MODE_CONFLICT_PANIC),
+            (true, false) => Ok(Self::ByBlock),
+            (false, true) => Ok(Self::Streaming),
+            (false, false) => Ok(Self::EventLine),
+        }
+    }
+
+    /// The directory name handed to the writer helper `0x1546700`.
+    pub fn directory(self, base: &str) -> String {
+        match self {
+            Self::EventLine => base.to_owned(),
+            Self::ByBlock => format!("{base}_by_block"),
+            Self::Streaming => format!("{base}_streaming"),
+        }
+    }
+
+    /// The recorder's mode word, as `0x51ca4e0` and the drain read it.
+    pub fn recorder_mode(self) -> RecorderMode {
+        match self {
+            Self::EventLine => RecorderMode::EventLine,
+            Self::ByBlock => RecorderMode::Buffer(Vec::new()),
+            Self::Streaming => RecorderMode::BlockLine,
+        }
+    }
+}
+
+/// The base names of the eight recorders in slot order, `self+0x3b0 +
+/// 0xc8 * i`. The gather copies at `0x51d073c..0x51d0800` place them there.
+/// The construction order differs: TWAP statuses are built right after
+/// fills, before raw book diffs.
+pub const RECORDER_SLOTS: [&str; 8] = [
+    "node_trades",
+    "node_fills",
+    "node_raw_book_diffs",
+    "node_twap_statuses",
+    "node_order_statuses",
+    "misc_events",
+    "hip3_oracle_updates",
+    "system_and_core_writer_actions",
+];
+
+/// The slot of the withdraw recorder, `self+0x798` (state `+0xf58`).
+pub const MISC_EVENTS_SLOT: usize = 5;
+
+impl RecorderFlags {
+    /// Whether slot `slot` gets a recorder. The fills byte also enables the
+    /// TWAP statuses (`0x51cf4cf`, `0x51cf960`). A disabled slot keeps only
+    /// the first word `i64::MIN` (None).
+    pub fn enabled(&self, slot: usize) -> bool {
+        match slot {
+            0 => self.write_trades,
+            1 | 3 => self.write_fills,
+            2 => self.write_raw_book_diffs,
+            4 => self.write_order_statuses,
+            5 => self.write_misc_events,
+            6 => self.write_hip3_oracle_updates,
+            7 => self.write_system_and_core_writer_actions,
+            _ => false,
+        }
+    }
+
+    /// Every slot's directory name and mode, in slot order.
+    pub fn recorders(&self) -> Result<[Option<(String, OutputMode)>; 8], &'static str> {
+        let mode = OutputMode::from_flags(self.batch_by_block, self.stream_with_block_info)?;
+        Ok(std::array::from_fn(|slot| {
+            self.enabled(slot)
+                .then(|| (mode.directory(RECORDER_SLOTS[slot]), mode))
+        }))
+    }
+}
+
+impl<W, C> RecordingLedger<W, C> {
+    /// The recording ledger as `0x51cf360` leaves it for slot
+    /// `MISC_EVENTS_SLOT`. `open` stands for the writer helpers `0x1546700`
+    /// and `0x1546000`, given the directory name; their file handling is
+    /// outside this model. `replica_s3_bucket` is the result of the lookup
+    /// `0x154aa00` (slot `0x64e1058`). If it is present, even empty, the
+    /// shift byte is set. At `0x51d0a80` rbp is `i64::MIN` on every path, so
+    /// the byte is `first word != i64::MIN`. The date word is 0
+    /// (`0x51d0a75`), so there is no block time. The block number at
+    /// `+0xb50` is not written. It is read only after `0x5483f50` stores it
+    /// together with a block time.
+    pub fn new(
+        flags: &RecorderFlags,
+        replica_s3_bucket: Option<&str>,
+        open: impl FnOnce(&str) -> W,
+        clock: C,
+    ) -> Result<Self, &'static str> {
+        let recorders = flags.recorders()?;
+        let recorder = recorders[MISC_EVENTS_SLOT]
+            .as_ref()
+            .map(|(directory, mode)| LedgerRecorder {
+                writer: open(directory),
+                mode: mode.recorder_mode(),
+            });
+        Ok(Self {
+            recorder,
+            block_number: 0,
+            block_time: None,
+            shift: u8::from(replica_s3_bucket.is_some()),
+            clock,
+        })
     }
 }
 

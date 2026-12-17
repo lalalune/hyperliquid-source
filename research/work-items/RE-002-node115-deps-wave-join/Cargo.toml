@@ -1,0 +1,24 @@
+[package]
+name = "deps_join"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem_abi = { path = "jem" }
+rayon-core = "=1.12.1"
+
+[workspace]
+members = ["jem"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+crossbeam-deque = { path = "../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+rayon-core = { path = "../../../src/net-utils/vendor/rayon-core-1.12.1" }

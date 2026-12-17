@@ -54,7 +54,12 @@ fn the_configured_base_holds_the_staged_files() -> io::Result<()> {
         height: 12,
         path: selected,
     };
-    let mut staging = Staging::new(utf8(&base)).with_names(sequence(&["first", "second"]));
+    let mut staging = Staging::new(utf8(&base)).with_names(sequence(&[
+        "first",
+        "marker-out",
+        "second",
+        "height-out",
+    ]));
     let mut moves = Vec::new();
     let writes = home.restore_evm_checkpoint_staged(
         &row,
@@ -89,9 +94,61 @@ fn the_configured_base_holds_the_staged_files() -> io::Result<()> {
             ],
         ]
     );
+    // Even tag zero prepares the output directory, but writes no output file.
+    assert_eq!(fs::read_dir(base.join("tmp/shell_rs_out"))?.count(), 0);
     assert!(!live.join("tmp").exists());
     assert_eq!(fs::read(live.join("cp_checkpoint_height"))?, b"12");
     assert_eq!(fs::read(marker)?, b"");
+    Ok(())
+}
+
+#[test]
+fn blocked_runner_parent_preserves_old_height_and_staged_decimal() -> io::Result<()> {
+    let tree = tree();
+    // On Linux /../ and the fallback /tmp//../ both resolve to /.
+    // Keep both attempts inside the same private fixture.
+    let base = Path::new("/..")
+        .join(tree.0.strip_prefix("/").unwrap())
+        .join("base");
+    let home = DbHome::new(&tree.0.join("live")).unwrap();
+    fs::create_dir(home.root())?;
+    let height = home.root().join("cp_checkpoint_height");
+    fs::write(&height, b"8")?;
+    let row = CheckpointCandidate {
+        height: 9,
+        path: tree.0.join("row"),
+    };
+    fs::create_dir_all(row.path.join("EvmState"))?;
+
+    // Both attempts fail, so 0x1502f90 returns the primary for 0x1536072.
+    let blocked = base.join("tmp/shell_rs_out");
+    fs::create_dir_all(base.join("tmp"))?;
+    fs::write(&blocked, b"")?;
+    let mut staging = Staging::new(utf8(&base)).with_names(sequence(&["height", "out"]));
+    let mut moves = 0;
+    let writes = home.restore_evm_checkpoint_staged(
+        &row,
+        CheckpointMode::Zero,
+        &mut staging,
+        execute,
+        |_| {
+            moves += 1;
+            Ok(())
+        },
+        |_| unreachable!(),
+    )?;
+    assert_eq!(moves, 0);
+    let error = writes.height.unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .starts_with(&format!("ensure_dirs {}: ", blocked.display()))
+    );
+    assert_eq!(fs::read(height)?, b"8");
+    assert_eq!(
+        fs::read(base.join("tmp").join(STAGING_DIR).join("height"))?,
+        b"9"
+    );
     Ok(())
 }
 
@@ -270,7 +327,7 @@ fn a_failing_mv_is_an_error_and_keeps_the_staged_bytes() -> io::Result<()> {
     let tree = tree();
     let base = tree.0.join("base");
     let target = tree.0.join("y".repeat(300));
-    let mut staging = Staging::new(utf8(&base)).with_names(sequence(&["kept"]));
+    let mut staging = Staging::new(utf8(&base)).with_names(sequence(&["kept", "out"]));
     let result = staging.write_bytes_to_file(b"9", &target, &mut execute);
     assert!(result.is_err());
     assert_eq!(

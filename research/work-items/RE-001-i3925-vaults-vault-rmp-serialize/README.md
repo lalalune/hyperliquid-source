@@ -51,6 +51,10 @@ Inferences
    newtype). The previously analysed 808-B FDE `0x28b9e30` calls an out-of-line
    `serialize_newtype_struct` for that field instead; this packet does not match it.
 
+Revision: the literal check of the sibling packet `RE-001-i3925-vaults-vault-field-serializers`
+showed the `s` enum variant order is `{D, U}`; the harness now declares it so. The three bodies here are
+unchanged; `records.json` now compares each `.rodata` literal only up to its symbol size.
+
 Unknowns
 --------
 

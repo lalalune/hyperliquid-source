@@ -33,7 +33,9 @@ class TestNodeRuntimeI3927PeerRelocations115(unittest.TestCase):
         staged_dir = REPO_ROOT / "work/i3927"
         staged_dir.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", suffix=".json", dir=staged_dir) as tmp:
-            json.dump(bp.load_registry(REPO_ROOT), tmp)
+            reg_flat = bp.load_registry(REPO_ROOT)
+            reg_flat.pop("shards", None)
+            json.dump(reg_flat, tmp)
             tmp.flush()
             res = subprocess.run(
                 [sys.executable, "-B", str(PACKET_DIR / "rebuild.py"), "--self-test", "--registry", tmp.name],
@@ -51,6 +53,7 @@ class TestNodeRuntimeI3927PeerRelocations115(unittest.TestCase):
         comp_sha = hashlib.sha256((PACKET_DIR / "comparison.json").read_bytes()).hexdigest()
 
         reg = bp.load_registry(REPO_ROOT)
+        reg.pop("shards", None)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         packet_rel = "research/work-items/RE-012-i3927-node-runtime-peer-relocations"
@@ -66,8 +69,11 @@ class TestNodeRuntimeI3927PeerRelocations115(unittest.TestCase):
             self.assertIn(wid, by_id, f"Window not found in byte-windows.json: {wid}")
             existing = reg["windows"][by_id[wid]]
             prior = existing
-            while prior.get("evidence") == comp_rel:
-                prior = prior["prior_candidate"]
+            while prior.get("evidence") == comp_rel and isinstance(prior.get("prior_candidate"), dict):
+                pc = prior["prior_candidate"]
+                merged = {k: v for k, v in prior.items() if k != "prior_candidate"}
+                merged.update(pc)
+                prior = merged
             reg["windows"][by_id[wid]] = {
                 "id": prior["id"],
                 "label": prior["label"],

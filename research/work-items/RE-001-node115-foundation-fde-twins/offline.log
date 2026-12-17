@@ -1,35 +1,88 @@
 $ make fde-index
-$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register   (summary JSON follows)
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register   (summary JSON follows; 2026-12-17 rerun: canonical prior_candidate versions are tried)
 {
- "twins": 1184,
- "bytes": 283959,
- "raw_equal_bytes": 259897,
+ "twins": 1325,
+ "bytes": 303771,
+ "raw_equal_bytes": 277596,
  "raw_equal_windows": 13,
- "canonical_windows": 221,
- "relocation_fields": 6354,
- "relocation_fields_same_destination_as_canonical": 3949,
+ "canonical_windows": 257,
+ "relocation_fields": 6915,
+ "relocation_fields_same_destination_as_canonical": 4340,
  "rejected_candidate_trials": {
-  "non-relocation byte difference": 12076
+  "non-relocation byte difference": 2852
  }
 }
 $ python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py
-[('text: different source bodies', 944), ('text: neither registered', 589), ('non-text', 499), ('text: twin dest unregistered', 233), ('text: same source body', 102), ('text: canonical dest unregistered', 38)]
-records with differing dests 989 all text dests same-body 28
+[('text: different source bodies', 1094), ('non-text', 515), ('text: neither registered', 481), ('text: twin dest unregistered', 310), ('text: same source body', 124), ('text: canonical dest unregistered', 51)]
+records with differing dests 1086 all text dests same-body 38
 
-$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register   (summary JSON follows)
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register   (summary JSON follows; 2026-12-17 rerun with prior_candidate versions)
 {
- "twins": 116,
- "bytes": 17077,
- "raw_equal_bytes": 15075,
- "raw_equal_windows": 0,
- "canonical_windows": 46,
- "relocation_fields": 528,
- "relocation_fields_same_destination_as_canonical": 321,
+ "twins": 137,
+ "bytes": 20954,
+ "raw_equal_bytes": 18613,
+ "raw_equal_windows": 5,
+ "canonical_windows": 60,
+ "relocation_fields": 619,
+ "relocation_fields_same_destination_as_canonical": 378,
  "rejected_candidate_trials": {
-  "non-relocation byte difference": 257
+  "non-relocation byte difference": 212
+ }
+}
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --reregister   (after rebasing onto main; drops twins that newly registered windows overlap)
+{
+ "twins": 134,
+ "bytes": 20594,
+ "raw_equal_bytes": 18346,
+ "raw_equal_windows": 5,
+ "canonical_windows": 59,
+ "relocation_fields": 595,
+ "relocation_fields_same_destination_as_canonical": 363,
+ "rejected_candidate_trials": {
+  "dropped on reregister: overlap or changed canonical window": 3,
+  "non-relocation byte difference": 212
  }
 }
 $ python3 -m unittest tests/test_foundation_fde_twins_115.py
 Ran 7 tests in 2.536s
 
 OK
+
+== --component mode (audit lane, #3929), registry at 508271777 + this change, 2026-12-17T07:54:30Z ==
+$ make fde-index; python3 -B research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register
+{
+ "twins": 393,
+ "bytes": 89604,
+ "raw_equal_bytes": 77898,
+ "raw_equal_windows": 0,
+ "canonical_windows": 96,
+ "relocation_fields": 3052,
+ "relocation_fields_same_destination_as_canonical": 2016,
+ "rejected_candidate_trials": {
+  "non-relocation byte difference": 1630
+ }
+}
+$ overlaps.py (node115 window overlap scan; prints nothing when clean)
+(no output)
+$ python3 -c per-canonical-component breakdown of windows-component.json
+[('action-wire', 31, 31741), ('evm-rpc', 160, 24150), ('abci', 56, 17920), ('dex-registry', 22, 6823), ('consensus', 36, 3373), ('assets', 46, 2618), ('exchange', 20, 1056), ('orderbook', 17, 831), ('risk', 2, 705), ('storage', 2, 362), ('constants', 1, 25)]
+length range 25 10621
+twins with every destination equal to canonical 61
+fields with a different destination 1036
+$ python3 -B -m pytest -q tests/test_foundation_fde_twins_115.py
+11 passed in 4.67s
+
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --reregister   (after rebasing onto main; drops twins that newly registered windows overlap)
+{
+ "twins": 1323,
+ "bytes": 303271,
+ "raw_equal_bytes": 277133,
+ "raw_equal_windows": 13,
+ "canonical_windows": 257,
+ "relocation_fields": 6904,
+ "relocation_fields_same_destination_as_canonical": 4334,
+ "rejected_candidate_trials": {
+  "dropped on reregister: overlap or changed canonical window": 2,
+  "non-relocation byte difference": 2852
+ }
+}

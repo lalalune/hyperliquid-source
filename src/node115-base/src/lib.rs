@@ -15,6 +15,7 @@ pub mod cadence;
 pub mod calendar_hour;
 pub mod cid;
 pub mod crit_msg;
+pub mod curl;
 pub mod fod_age;
 pub mod daily_liner;
 pub mod data_cache;
@@ -38,10 +39,12 @@ pub mod registration;
 pub mod restart;
 pub mod rfc2822;
 pub mod posix_recurrence;
+pub mod production;
 
 pub mod runtime_utils;
 pub mod scheduled;
 pub mod short_string;
+pub mod sleep_retry;
 pub mod time;
 pub mod wallet_result;
 

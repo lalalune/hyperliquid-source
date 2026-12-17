@@ -33,7 +33,11 @@ def register(packet):
     registry = json.loads(path.read_text())
     prefix = mod.WINDOW_PREFIX
     kept = [w for w in registry["windows"] if not w["id"].startswith(prefix)]
-    spans = sorted((w["start"], w["end"], w["id"]) for w in kept if w["target"] == "node115")
+    shard_rows = []
+    for shard in registry.get("shards", []):
+        shard_rows.extend(json.loads((ROOT / shard).read_text())["windows"])
+    spans = sorted((w["start"], w["end"], w["id"]) for w in kept + shard_rows
+                   if w["target"] == "node115" and not w["id"].startswith(prefix))
     starts = [s for s, _, _ in spans]
     added = []
     for w in delta["windows"]:

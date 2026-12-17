@@ -1,0 +1,812 @@
+{
+ "work_item": "RE-007-node115-risk-question-rmp",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-question-rmp",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_question_rmp",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "tikv-jemallocator 0.6.0 global allocator",
+   "serde 1.0.229 derive, rmp-serde 1.3.0, rmp 0.8.14 (vendored path patches)",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 6,
+  "target_bytes": 3359,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 6,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 3120,
+  "relocation_bytes": 300,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-question-rmp-3c03730",
+   "function": "..QuestionSpec$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq)",
+   "attribution": "Same keys N/D/u/o and offsets as the registered pretty-JSON serializer 0x3c03c10 (RE-007-node115-risk-question-json); QuestionSpec is a candidate name only.",
+   "start": 62928688,
+   "end": 62929137,
+   "start_hex": "0x3c03730",
+   "end_hex": "0x3c038f1",
+   "target_fde_bytes": 449,
+   "built_bytes": 449,
+   "source_offset": 0,
+   "source_body_sha256": "78068b85b18b6d18b7b28ca65465fdc985b8ab1fd06f153b411eb9e4f33b538a",
+   "target_body_sha256": "af3136988737241d3fe3a8c8848389ab1c08b91f26b5eefa44f0d3043738d2ed",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 51,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode13write_map_len17h2578ea046955427bE",
+     "resolved": "0x3d4f6d0"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h39819d25334bfd05E",
+     "resolved": "0x3d50270"
+    },
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.1",
+     "resolved": "0x7bb1cc"
+    },
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 199,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.2",
+     "resolved": "0x7bad69"
+    },
+    {
+     "offset": 212,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.3",
+     "resolved": "0x7ba759"
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE",
+     "resolved": "0x3d517e0"
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4",
+     "resolved": "0x7b9b9a"
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hd4211ab32d99517eE",
+     "resolved": "0x4175b60"
+    }
+   ],
+   "bytes": 449,
+   "raw_equal_bytes": 403,
+   "relocation_bytes": 56,
+   "non_relocation_bytes": 393,
+   "equal_non_relocation_bytes": 393,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-question-rmp-3c03900",
+   "function": "..QuestionSpec$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived Serialize of the 4-key struct (QuestionSpec) into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4138f30",
+   "attribution": "Same keys and field offsets as 0x3c03730/0x3c03c10; called next to 0x3c03730 from 0x413e790.",
+   "start": 62929152,
+   "end": 62929933,
+   "start_hex": "0x3c03900",
+   "end_hex": "0x3c03c0d",
+   "target_fde_bytes": 781,
+   "built_bytes": 781,
+   "source_offset": 449,
+   "source_body_sha256": "596db18d7aaf981989b5b98aef9d9d8e19910dbbbe608ef29fd5d62f2e24616c",
+   "target_body_sha256": "c4dcc90cc75fd03ffb34491d70efa5865b821e04603864053ab1a870ac62b35b",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 142,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17h8d32d0ed6cac3b0aE",
+     "resolved": "0x3d51450"
+    },
+    {
+     "offset": 333,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4",
+     "resolved": "0x7b9b9a"
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 370,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h42cdbae1d6edb96aE",
+     "resolved": "0x4138f30"
+    },
+    {
+     "offset": 497,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 533,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 582,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 682,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 725,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 764,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    }
+   ],
+   "bytes": 781,
+   "raw_equal_bytes": 741,
+   "relocation_bytes": 52,
+   "non_relocation_bytes": 729,
+   "equal_non_relocation_bytes": 729,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-question-rmp-3c057a0",
+   "function": "..TaggedName$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110)",
+   "attribution": "Placement inside the risk question-book serializer cluster (0x3c03730..0x3c0c1db) and the same late +0x18 load pattern as the question serializers. Its only caller 0x41a2f00 serializes two consecutive 0x20-byte values inside an rmp-serde serialize_newtype_struct. The type name is unknown.",
+   "start": 62936992,
+   "end": 62937264,
+   "start_hex": "0x3c057a0",
+   "end_hex": "0x3c058b0",
+   "target_fde_bytes": 272,
+   "built_bytes": 272,
+   "source_offset": 1230,
+   "source_body_sha256": "6e713b8fb91a67d471d1eb2baf5c7a9faa85158e631e7005ea5313e6fb66e4e8",
+   "target_body_sha256": "170e69cd8266c9b68423313c6dfb880d434e57cea16c0fd2b175d3517c658b2e",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode13write_map_len17h2578ea046955427bE",
+     "resolved": "0x3d4f6d0"
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h39819d25334bfd05E",
+     "resolved": "0x3d50270"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.0e0b97180b11c69568d3e68480844cc1.7.llvm.9733922859778940615",
+     "resolved": "0x7b9b60"
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE",
+     "resolved": "0x3d517e0"
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.0e0b97180b11c69568d3e68480844cc1.8.llvm.9733922859778940615",
+     "resolved": "0x7b9b11"
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    }
+   ],
+   "bytes": 272,
+   "raw_equal_bytes": 246,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 240,
+   "equal_non_relocation_bytes": 240,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-question-rmp-3c0bfe0",
+   "function": "..Question$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60)",
+   "attribution": "Same keys N/D/u/o/so and offsets as the registered Question pretty-JSON serializer 0x3c0c1e0 and the Question layout of the question-settle/add packets.",
+   "start": 62963680,
+   "end": 62964187,
+   "start_hex": "0x3c0bfe0",
+   "end_hex": "0x3c0c1db",
+   "target_fde_bytes": 507,
+   "built_bytes": 507,
+   "source_offset": 1502,
+   "source_body_sha256": "fdee2e68cc4d9bfe97693d50a34074aae50f1665d3404d96fe879f8b9fdf5782",
+   "target_body_sha256": "29f8f88d8f1ac3edee5668b5ceb21dd6dcf1b54f6edffeccd4fe43f64676db7c",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 51,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode13write_map_len17h2578ea046955427bE",
+     "resolved": "0x3d4f6d0"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h39819d25334bfd05E",
+     "resolved": "0x3d50270"
+    },
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.1",
+     "resolved": "0x7bb1cc"
+    },
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 199,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.2",
+     "resolved": "0x7bad69"
+    },
+    {
+     "offset": 212,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.3",
+     "resolved": "0x7ba759"
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 298,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE",
+     "resolved": "0x3d517e0"
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4",
+     "resolved": "0x7b9b9a"
+    },
+    {
+     "offset": 335,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 356,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h3f68f200bc08d55eE",
+     "resolved": "0x417c7e0"
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.5",
+     "resolved": "0x7ba255"
+    },
+    {
+     "offset": 393,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 417,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hd4211ab32d99517eE",
+     "resolved": "0x4175b60"
+    }
+   ],
+   "bytes": 507,
+   "raw_equal_bytes": 451,
+   "relocation_bytes": 68,
+   "non_relocation_bytes": 439,
+   "equal_non_relocation_bytes": 439,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-question-rmp-3c0c360",
+   "function": "..Question$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30",
+   "attribution": "Same keys and field offsets as 0x3c0bfe0/0x3c0c1e0; called next to 0x3c0bfe0 from 0x415e620.",
+   "start": 62964576,
+   "end": 62965419,
+   "start_hex": "0x3c0c360",
+   "end_hex": "0x3c0c6ab",
+   "target_fde_bytes": 843,
+   "built_bytes": 843,
+   "source_offset": 2009,
+   "source_body_sha256": "58bdd4496dd3e66e87b5c0701257a0ae4230e39f12658906076c868d1c5ecec4",
+   "target_body_sha256": "110cb0d10182d1a4994fd743ea60ea829d7ea7f4329d116d9cfd62b38c7fd32a",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 146,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 230,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17h8d32d0ed6cac3b0aE",
+     "resolved": "0x3d51450"
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.4",
+     "resolved": "0x7b9b9a"
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h9af6a0a2132c05e5E",
+     "resolved": "0x4151ca0"
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.0e0b97180b11c69568d3e68480844cc1.5",
+     "resolved": "0x7ba255"
+    },
+    {
+     "offset": 416,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h42cdbae1d6edb96aE",
+     "resolved": "0x4138f30"
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 644,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 693,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 744,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 787,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 826,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    }
+   ],
+   "bytes": 843,
+   "raw_equal_bytes": 793,
+   "relocation_bytes": 64,
+   "non_relocation_bytes": 779,
+   "equal_non_relocation_bytes": 779,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-question-rmp-3c055a0",
+   "function": "..TaggedName$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived Serialize of the 2-key struct (TaggedName) into the buffering rmp_serde::Serializer<Vec<u8>> of rmp-serde MaybeUnknownLengthCompound: header byte from the flag at +0x1b, keys t and n inline as 0xa1 + letter, +0x18 field through write_uint 0x3d51450, String through write_str 0x41c6610",
+   "attribution": "Second monomorph of the same impl as 0x3c057a0 (keys t/n, same field offsets); placement in the risk question-book serializer cluster.",
+   "start": 62936480,
+   "end": 62936987,
+   "start_hex": "0x3c055a0",
+   "end_hex": "0x3c0579b",
+   "target_fde_bytes": 507,
+   "built_bytes": 507,
+   "source_offset": 2852,
+   "source_body_sha256": "9e65e173b0fbbb71e1e6186b217fac3131f47c13e6d1c689a4382e125d68ff96",
+   "target_body_sha256": "15d62f2eaa04f41c7d778105b9a099d2e2c95448f7c1e9ebc8cab8c49a552e58",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17h8d32d0ed6cac3b0aE",
+     "resolved": "0x3d51450"
+    },
+    {
+     "offset": 225,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h5bd8893fba9fb145E",
+     "resolved": "0x41c6610"
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 387,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 433,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h07226738ee6b910cE",
+     "resolved": "0x43bd910"
+    }
+   ],
+   "bytes": 507,
+   "raw_equal_bytes": 486,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 479,
+   "equal_non_relocation_bytes": 479,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

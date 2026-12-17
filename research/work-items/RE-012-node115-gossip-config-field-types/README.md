@@ -98,6 +98,19 @@ Runtime is about 3 s.
     allocation immediates equal the std node arithmetic for a 4-byte key
   - `RootNodeIp` entries print as the recorded `Ip(..)` tuple inside the recorded list delimiters
   - a list-shaped field does not match the records (negative control)
+  - decoded reserved addresses reach the runtime config whole (review fix). The input
+    `["10.0.0.2","9.0.0.7","10.0.0.2"]` is given as named and positional JSON and as named and
+    positional MessagePack. Each form goes through `into_runtime()` and yields the set
+    `{9.0.0.7, 10.0.0.2}`, printed with the recorded delimiters. A startup override file followed
+    by a newer file read through `poll_override_at` keeps every distinct address.
+
+    The expectation rests on two earlier packets. Each entry goes through the ordered insert
+    `0x51d3ca0` ([decoder packet](../RE-012-node115-gossip-config-decoder/README.md)). The tracker
+    stores all `0x48` decoded bytes at `0x57d3148..0x57d3178`
+    ([override cadence packet](../RE-012-node115-gossip-override-cadence/README.md)).
+
+    These tests reject two mutations of `file.rs` that the earlier suite let through: keeping only
+    the first decoded address, and dropping the set.
 
 ## Results and limitations
 

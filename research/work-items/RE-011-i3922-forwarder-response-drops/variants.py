@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild config/source variants of the forwarder drop harness and report, per variant,
-which of the six node 115 windows stay relocation-qualified (Refs 3922). MIT."""
+which of the node 115 windows stay relocation-qualified (Refs 3922). MIT."""
 import shutil, sys, tempfile
 from pathlib import Path
 PACKET = Path(__file__).resolve().parent
@@ -19,8 +19,18 @@ def cut_users(text, names):
     return text
 
 
+def alt(name):
+    def apply(h):
+        for f in ("Cargo.toml", "Cargo.lock"):
+            shutil.copyfile(h / "alt" / name / f, h / f)
+    return apply
+
+
 VARIANTS = {
     "final": lambda h: None,
+    "futures_0_3_34": alt("futures_0_3_34"),
+    "hyper_0_14_32": alt("hyper_0_14_32"),
+    "bytes_1_12_2": alt("bytes_1_12_2"),
     "default_cgus": lambda h: (h / "Cargo.toml").write_text((h / "Cargo.toml").read_text().replace("codegen-units = 256\n", "")),
     "no_headermap_users": lambda h: (h / "src/main.rs").write_text(cut_users((h / "src/main.rs").read_text(), ["u3", "u4"])),
     "no_extra_users": lambda h: (h / "src/main.rs").write_text(cut_users((h / "src/main.rs").read_text(), ["u1", "u2", "u3", "u4"])),
@@ -37,11 +47,11 @@ def run(name):
         found = verify.build(h)
     out = []
     for start, end, key, typ, callers, note in verify.WINDOWS:
-        hits = found.get(key, [])
-        if len(hits) != 1:
-            out.append("%s:missing" % hex(start))
+        got = verify.pick(found, key)
+        if isinstance(got, str):
+            out.append("%s:%s" % (hex(start), got))
             continue
-        code, rels = hits[0]
+        code, rels = got
         tgt = verify.va_bytes(data, secs, start, end - start)
         rd = [dict(offset=r[0], type=r[1], addend=r[2], width=4) for r in rels]
         ok = len(code) == len(tgt) and compare(code, tgt, rd)["relocation_qualified"]

@@ -25,8 +25,7 @@ impl HotStuffVoteState {
     /// Block hashes must be the projected outputs of 0x57e8d40.
     pub fn try_vote_with_requests<P: BlockProposerProvider>(
         &mut self,
-        rounds: &RoundState,
-        now_nanos: u64,
+        rounds: &mut RoundState,
         active: &impl VoteMembership,
         proposers: &P,
         store: &BatchStore,
@@ -35,7 +34,6 @@ impl HotStuffVoteState {
     ) -> TryVoteOutcome<P::Error> {
         self.vote_with_lookup(
             rounds,
-            now_nanos,
             active,
             proposers,
             |_, key| store.lookup(key),

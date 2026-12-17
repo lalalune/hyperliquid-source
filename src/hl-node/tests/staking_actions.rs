@@ -1,4 +1,4 @@
-//! Staking withdrawals from the signed `cWithdraw` to the spot balance.
+//! Staking deposits, and withdrawals up to their payout to the spot balance.
 
 use std::fs;
 use std::path::PathBuf;
@@ -65,10 +65,19 @@ fn signed(action: &[u8], nonce: u64) -> SignedAction<'_> {
 }
 
 fn withdrawal(wei: u64, nonce: u64) -> (Vec<u8>, Address) {
+    body(UserAction::CWithdraw { wei, nonce })
+}
+
+fn deposit(wei: u64, nonce: u64) -> (Vec<u8>, Address) {
+    body(UserAction::CDeposit { wei, nonce })
+}
+
+/// A signed body and its signer.
+fn body(action: UserAction<'_>) -> (Vec<u8>, Address) {
     let mut signature_chain_id_le = [0; 32];
     signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
     let chain = ChainSelector::Testnet;
-    let action = UserAction::CWithdraw { wei, nonce };
+    let nonce = action.nonce();
     let body = UserSignedAction { signature_chain_id_le, chain, action }
         .encode(ContainerMode::Map, DataMode::Binary)
         .unwrap();
@@ -213,4 +222,64 @@ fn a_state_without_the_begin_block_period_takes_no_withdrawal() {
     engine.begin_block_guard_mut().bucket_millis = 1;
     assert_ne!(engine.abci_state_root(), root);
     assert_eq!(run(&mut engine, NOW, &body, NOW).unwrap(), APPLIED);
+}
+
+#[test]
+fn a_deposit_moves_the_native_token_into_staking() {
+    const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+    let dir = Dir::new("deposit");
+    // A deposit needs no begin-block work.
+    let mut engine = dir.start(0);
+    let rejected = ActionResult::Rejected;
+    let mut nonce = NOW;
+    let mut attempt = |wei: u64, total: u64, staked: u64| {
+        nonce += 1;
+        let (body, user) = deposit(wei, nonce);
+        // The other token does not count.
+        engine.credit_spot_user_balance(user, 0, u64::MAX).unwrap();
+        if total != 0 {
+            engine.credit_spot_user_balance(user, 1, total).unwrap();
+        }
+        engine.credit_staking_balance(user, staked);
+        let result = run(&mut engine, nonce, &body, nonce).unwrap();
+        let left = spot(&engine, &user).get(1).map_or(0, |row| row.1);
+        let moved = engine.staking_user_balance(&user) - staked;
+        assert_eq!((total - left, moved), if result == APPLIED { (wei, wei) } else { (0, 0) });
+        result
+    };
+    assert_eq!(attempt(4, 10, 3), APPLIED);
+    assert_eq!(attempt(10, 10, 0), APPLIED);
+    assert_eq!(attempt(LIMIT - 1, u64::MAX, 0), APPLIED);
+    assert_eq!(attempt(LIMIT, u64::MAX, 0), rejected(0x154));
+    assert_eq!(attempt(0, 10, 0), rejected(0x30));
+    assert_eq!(attempt(11, 10, 0), rejected(0x2d));
+    assert_eq!(attempt(1, 0, 0), rejected(0x2d));
+    assert_eq!(attempt(2, 10, u64::MAX - 1), rejected(0xc3));
+
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+    assert_eq!(dir.open().abci_state_root(), root);
+
+    // Without the token, the amount is not looked at.
+    let dir = Dir::new("deposit-no-native");
+    let (body, _) = deposit(LIMIT, NOW);
+    assert_eq!(run(&mut dir.open(), NOW, &body, NOW).unwrap(), rejected(0x10a));
+}
+
+#[test]
+fn a_deposit_can_be_withdrawn_and_paid_out() {
+    let dir = Dir::new("round");
+    let mut engine = dir.start(1);
+    let (out, user) = withdrawal(5, NOW);
+    engine.credit_staking_balance(user, 5);
+    run(&mut engine, NOW, &out, NOW).unwrap();
+    // The payout of this block is what a deposit in it can use.
+    let later = NOW + DELAY + 1;
+    let (back, saver) = deposit(5, later);
+    let at = node115_staking::jailing::JailingTime::new(739_252, 0, 0);
+    engine.credit_staking_balance(saver, 5);
+    engine.queue_staking_withdrawal(at, saver, 5).unwrap();
+    assert_eq!(run(&mut engine, later, &back, later).unwrap(), APPLIED);
+    assert_eq!((spot(&engine, &user), engine.staking_user_balance(&user)), (vec![(1, 5)], 0));
+    assert_eq!((spot(&engine, &saver), engine.staking_user_balance(&saver)), (vec![(1, 0)], 5));
 }

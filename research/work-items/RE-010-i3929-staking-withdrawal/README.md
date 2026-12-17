@@ -45,8 +45,8 @@ for a lock, `0x142` for too small a balance, `0x143` for a sixth row.
 - `hl-node` has no spot pairs, so the entry value never changes.
 - It has no delegations, deployments or validators. Their stake requirements, which
   #115 adds to the amount, are therefore 0.
-- It has no way to set a long-term lock. The `0x141` case is tested only in
-  `node115-staking`.
+- It has no action that sets a long-term lock. The `0x141` case has a unit test in
+  `block_actions.rs`.
 - The begin-block work does nothing else here. In particular it does not advance TWAP
   orders, which `hl-node` stores.
 - Blocks with opaque payloads carry no time and pay nothing out.

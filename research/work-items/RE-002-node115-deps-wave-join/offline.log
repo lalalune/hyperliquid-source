@@ -1,0 +1,25 @@
+$ bash research/work-items/RE-002-node115-deps-wave-join/build.sh ../join-a
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+test tests::every_result_kind_covers_the_input ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 20.27s
+    Finished `release` profile [optimized] target(s) in 27.10s
+    Finished `release` profile [optimized] target(s) in 21.28s
+    Finished `release` profile [optimized] target(s) in 22.03s
+$ bash research/work-items/RE-002-node115-deps-wave-join/build.sh ../join-b
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+test tests::every_result_kind_covers_the_input ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 21.19s
+    Finished `release` profile [optimized] target(s) in 28.86s
+    Finished `release` profile [optimized] target(s) in 21.91s
+    Finished `release` profile [optimized] target(s) in 22.57s
+$ python3 research/work-items/RE-002-node115-deps-wave-join/census.py --write ../join-a ../join-b
+2 identical builds; excluded {'probe or sysroot symbol': 10}
+verified {"fdes": 206, "bytes": 70285, "raw_equal_bytes": 61535, "shapes": 33}
+$ python3 research/work-items/RE-002-node115-deps-wave-join/census.py
+verified {"fdes": 206, "bytes": 70285, "raw_equal_bytes": 61535, "shapes": 33}

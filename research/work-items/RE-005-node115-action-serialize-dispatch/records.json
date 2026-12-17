@@ -9881,6 +9881,280 @@
       "note": "serde_core SerializeMap::serialize_entry for rmp_serde MaybeUnknownLengthCompound (called by 0x471c040); in the 16-CGU build it re-checks the compound state after the known-length key write; the entry-context build reproduces it (record 4)"
     }
   ],
+  "build_profiles": {
+    "main": [
+      {
+        "start_va": "0x36b1600",
+        "function": "Action::serialize",
+        "target_bytes": 10621,
+        "compiled": [
+          {
+            "bytes": 10621,
+            "cgu": "cgu.06"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x36ab7f0",
+        "function": "ValidatorL1StreamAction::serialize",
+        "target_bytes": 284,
+        "compiled": [
+          {
+            "bytes": 284,
+            "cgu": "cgu.06"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x471c040",
+        "function": "TaggedSerializer::serialize_unit_struct",
+        "target_bytes": 283,
+        "compiled": [
+          {
+            "bytes": 283,
+            "cgu": "cgu.10"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x41b1ac0",
+        "function": "SerializeMap::serialize_entry::<str, str>",
+        "target_bytes": 219,
+        "compiled": [
+          {
+            "bytes": 222,
+            "cgu": "cgu.07"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x41c6110",
+        "function": "rmp::encode::write_str (serializer)",
+        "target_bytes": 1270,
+        "compiled": [
+          {
+            "bytes": 532,
+            "cgu": "cgu.03"
+          },
+          {
+            "bytes": 1270,
+            "cgu": "cgu.03"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x41c6610",
+        "function": "rmp::encode::write_str (Vec<u8> buffer)",
+        "target_bytes": 532,
+        "compiled": [
+          {
+            "bytes": 532,
+            "cgu": "cgu.03"
+          },
+          {
+            "bytes": 1270,
+            "cgu": "cgu.03"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x3d4f6d0",
+        "function": "rmp::encode::write_map_len",
+        "target_bytes": 713,
+        "compiled": [
+          {
+            "bytes": 713,
+            "cgu": "cgu.05"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x41aba50",
+        "function": "MaybeUnknownLengthCompound::end",
+        "target_bytes": 438,
+        "compiled": [
+          {
+            "bytes": 438,
+            "cgu": "cgu.07"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x43bd910",
+        "function": "RawVec::do_reserve_and_handle",
+        "target_bytes": 142,
+        "compiled": [
+          {
+            "bytes": 142,
+            "cgu": "cgu.04"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x46d72c0",
+        "function": "ReassessFeesAction::serialize",
+        "target_bytes": 201,
+        "compiled": [
+          {
+            "bytes": 198,
+            "cgu": "cgu.00"
+          }
+        ],
+        "matched": false
+      }
+    ],
+    "entry-context": [
+      {
+        "start_va": "0x36b1600",
+        "function": "Action::serialize",
+        "target_bytes": 10621,
+        "compiled": [
+          {
+            "bytes": 10621,
+            "cgu": "cgu.1"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x36ab7f0",
+        "function": "ValidatorL1StreamAction::serialize",
+        "target_bytes": 284,
+        "compiled": [
+          {
+            "bytes": 575,
+            "cgu": "cgu.1"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x471c040",
+        "function": "TaggedSerializer::serialize_unit_struct",
+        "target_bytes": 283,
+        "compiled": [
+          {
+            "bytes": 241,
+            "cgu": "cgu.2"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x41b1ac0",
+        "function": "SerializeMap::serialize_entry::<str, str>",
+        "target_bytes": 219,
+        "compiled": [
+          {
+            "bytes": 219,
+            "cgu": "cgu.2"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x41c6110",
+        "function": "rmp::encode::write_str (serializer)",
+        "target_bytes": 1270,
+        "compiled": [
+          {
+            "bytes": 536,
+            "cgu": "cgu.2"
+          },
+          {
+            "bytes": 1271,
+            "cgu": "cgu.2"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x41c6610",
+        "function": "rmp::encode::write_str (Vec<u8> buffer)",
+        "target_bytes": 532,
+        "compiled": [
+          {
+            "bytes": 536,
+            "cgu": "cgu.2"
+          },
+          {
+            "bytes": 1271,
+            "cgu": "cgu.2"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x3d4f6d0",
+        "function": "rmp::encode::write_map_len",
+        "target_bytes": 713,
+        "compiled": [
+          {
+            "bytes": 672,
+            "cgu": "cgu.1"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x41aba50",
+        "function": "MaybeUnknownLengthCompound::end",
+        "target_bytes": 438,
+        "compiled": [
+          {
+            "bytes": 457,
+            "cgu": "cgu.2"
+          }
+        ],
+        "matched": false
+      },
+      {
+        "start_va": "0x43bd910",
+        "function": "RawVec::do_reserve_and_handle",
+        "target_bytes": 142,
+        "compiled": [
+          {
+            "bytes": 142,
+            "cgu": "cgu.1"
+          }
+        ],
+        "matched": true
+      },
+      {
+        "start_va": "0x46d72c0",
+        "function": "ReassessFeesAction::serialize",
+        "target_bytes": 201,
+        "compiled": [
+          {
+            "bytes": 198,
+            "cgu": "cgu.0"
+          }
+        ],
+        "matched": false
+      }
+    ]
+  },
+  "cgu_name_order": {
+    "main": {
+      "objects": 16,
+      "adjacent_pairs": 132,
+      "descending_pairs": 0
+    },
+    "entry-context": {
+      "objects": 5,
+      "adjacent_pairs": 143,
+      "descending_pairs": 0
+    }
+  },
   "summary": {
     "fdes": 4,
     "total_bytes": 11407,

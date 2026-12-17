@@ -10,9 +10,9 @@ use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
 use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker, UserRewardEntry};
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
-    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
-    exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp, rolling_window,
-    select_state, stake_discount, stake_level_bps, vip_index,
+    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, credited_lane,
+    current_state, exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp,
+    rolling_window, select_state, stake_discount, stake_level_bps, vip_index,
 };
 use node115_fees::tiers::{BaseFeeRates, FeeSchedule, MmFeeTier, StakeDiscountTier, VipFeeTier};
 
@@ -479,9 +479,13 @@ fn indexed_users_get_no_records_before_selection() {
 /// The scan cases `selection_emu.py` interprets through `0x54c2af0` and `0x54c4510`. VIP and MM
 /// rows are searched from the last row (a forward first match picks factor 0.9 and add -1e-6),
 /// and a stake threshold equal to the level keeps its row (an inclusive stop gives 0.05 at level
-/// 100 and 0.0 at level 10). Each tier lane keeps the lower value (`minsd` blends at
-/// `0x54c4360..0x54c44c1` and `0x54c34e3`/`0x54c351f`): replacement gives lanes 1 and 3 of
-/// `(4e-4, 2e-4, 6e-4, 5e-4)` and `-1e-4`.
+/// 100 and 0.0 at level 10). Every blend (`0x54c4360..0x54c44d5` for the four VIP lanes,
+/// `0x54c34d0..0x54c3534` for the MM add on lanes 1 and 3) stores
+/// `cmpunord(current) ? tier : minsd(tier, current)`. The six blend rows pin both branches on
+/// every blended lane: a tier value above the current lane keeps the current lane, a NaN tier
+/// rate keeps lanes 0 and 2, and a NaN base lane takes the VIP rate (all four lanes) or the MM
+/// add (lanes 1 and 3). Replacement gives `(4e-4, 2e-4, 6e-4, 5e-4)`, `-1e-4` or lanes 0 and 2
+/// of `(5e-4, 1e-4, 8e-4, 3e-4)`; a blend without the NaN test leaves the NaN lane.
 #[test]
 fn scans_follow_the_interpreted_selection() {
     let default = FeeState::default_for(BASE);
@@ -539,7 +543,8 @@ fn scans_follow_the_interpreted_selection() {
     let below = select_state(&t, (999_999, 0), exchange, 0.0, &default, &mut sink).unwrap();
     assert!(!map.update(USER, below));
 
-    // VIP lanes 1 and 3 above the base keep the base; an MM add above the VIP add keeps it.
+    // VIP lanes 1 and 3, then 0 and 2, above the base keep the base; an MM add above the VIP
+    // add keeps it; NaN VIP rates keep the base; a NaN base lane takes the VIP rate or MM add.
     let vip_row = |rates| VipRow {
         rates,
         ntl_cutoff: 0,
@@ -547,29 +552,66 @@ fn scans_follow_the_interpreted_selection() {
     };
     let mixed = [vip_row([0.0004, 0.0002, 0.0006, 0.0005])];
     let low_add = [vip_row([0.0004, -0.0002, 0.0006, -0.0002])];
+    let above_even = [vip_row([0.0005, 0.0001, 0.0008, 0.0003])];
+    let nan_even = [vip_row([f64::NAN, 0.0001, f64::NAN, 0.0003])];
+    let plain = [vip_row([0.0004, 0.00012, 0.0006, 0.0003])];
     let mm_above = [MmRow {
         maker_fraction_cutoff: 0.005,
         add: -0.0001,
     }];
-    for (vip, mm, lanes, exchange, rates) in [
+    let vip_lanes = (300_000_000, 200_000_000);
+    let kept_even = [BASE[0], 0.0001, BASE[2], 0.0003];
+    let nan_odd = [BASE[0], f64::NAN, BASE[2], f64::NAN];
+    let mm_rates = [BASE[0], -0.0001, BASE[2], -0.0001];
+    for (base, vip, mm, lanes, exchange, rates, factor) in [
         (
-            &mixed,
+            BASE,
+            &mixed[..],
             &[][..],
-            (300_000_000, 200_000_000),
+            vip_lanes,
             0,
             [0.0004, BASE[1], 0.0006, BASE[3]],
+            0.9,
         ),
         (
-            &low_add,
+            BASE,
+            &low_add[..],
             &mm_above[..],
             (6_000_000, 0),
             exchange,
             low_add[0].rates,
+            0.9,
+        ),
+        (BASE, &above_even[..], &[][..], vip_lanes, 0, kept_even, 0.9),
+        (BASE, &nan_even[..], &[][..], vip_lanes, 0, kept_even, 0.9),
+        (
+            [f64::NAN; 4],
+            &plain[..],
+            &[][..],
+            vip_lanes,
+            0,
+            plain[0].rates,
+            0.9,
+        ),
+        (
+            nan_odd,
+            &[][..],
+            &mm_above[..],
+            (6_000_000, 0),
+            exchange,
+            mm_rates,
+            1.0,
         ),
     ] {
-        let t = tables(vip, mm, &[]);
+        let t = TierTables {
+            base,
+            ..tables(vip, mm, &[])
+        };
         let state = select_state(&t, lanes, exchange, 0.0, &default, &mut sink).unwrap();
-        assert_eq!((state.rates, state.level, state.factor), (rates, 0.0, 0.9));
+        assert_eq!(
+            (state.rates, state.level, state.factor),
+            (rates, 0.0, factor)
+        );
     }
 
     let rows = |pairs: &[(f64, f64)]| -> Vec<StakeRow> {
@@ -942,4 +984,81 @@ fn standard_perp_quotes_match_the_interpreted_netting_records() {
         checked[usize::from(quote.debit != 0) + 2 * usize::from(quote.rebate != 0)] += 1;
     }
     assert_eq!(checked, [28, 25, 18]);
+}
+
+/// `research/work-items/RE-004-node115-volume-maker-lane-115/cases.tsv`: its `verify.py`
+/// interprets the perp volume writer `0x44896f0` (then the readers `0x3674670` and `0x5b015a0`
+/// on the windows it wrote), the perp fee pass `0x44859a0` up to its quote call and the spot fee
+/// pass `0x3c0e500` up to its spot quote call, for sides 0 and 1 and markers 0, 1 and 255.
+const VOLUME_LANE_CASES: &str =
+    include_str!("../../../research/work-items/RE-004-node115-volume-maker-lane-115/cases.tsv");
+
+#[test]
+fn volume_lanes_follow_the_interpreted_fill_writers() {
+    let mut windows: BTreeMap<&str, BTreeMap<i32, (u64, u64)>> = BTreeMap::new();
+    let mut today = 0;
+    let mut seen = [0; 3];
+    for line in VOLUME_LANE_CASES
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let n = |i: usize| f[i].parse::<u64>().unwrap();
+        let side_marker = || (f[2].parse::<u8>().unwrap(), f[3].parse::<u8>().unwrap());
+        match f[0] {
+            "today" => today = f[1].parse().unwrap(),
+            "row" => {
+                let rows = windows.entry(f[1]).or_default();
+                rows.insert(f[2].parse().unwrap(), (n(3), n(4)));
+            }
+            "writer" => {
+                let (side, marker) = side_marker();
+                assert_eq!(n(4), u64::from(side), "{line}");
+                // Only the credited lane of the fill date row moves.
+                let lane = credited_lane(side, marker);
+                let amount = [n(5), n(6)][lane];
+                assert_eq!(n(5) + n(6), amount, "{line}");
+                let mut user = windows["user"].clone();
+                let row = user.get_mut(&(today - 1)).unwrap();
+                *[&mut row.0, &mut row.1][lane] += amount;
+                let mut sink = RecordingOverflowSink::default();
+                let read = rolling_window(&user, today, WINDOW_DAYS, &mut sink);
+                assert_eq!(read, Ok((n(12), n(13))), "{line}");
+                // The side 1 call adds the same amount to the aggregate lane 0 read by 0x5b015a0.
+                let mut aggregate = windows["aggregate"].clone();
+                if side == 1 {
+                    assert_eq!(n(10), amount, "{line}");
+                    let row = aggregate.get_mut(&(today - 1)).unwrap();
+                    *row = (row.0 + n(10), row.1 + n(11));
+                } else {
+                    assert_eq!((n(10), n(11)), (0, 0), "{line}");
+                }
+                let read = rolling_window(&aggregate, today, WINDOW_DAYS, &mut sink);
+                assert_eq!(read.map(|lanes| lanes.0), Ok(n(14)), "{line}");
+                assert!(sink.events.is_empty());
+                seen[0] += 1;
+            }
+            "perp quote" => {
+                // The side credited lane 1 is the side quoted at the cross rate.
+                let (side, marker) = side_marker();
+                assert_eq!(n(4), u64::from(side), "{line}");
+                assert_eq!(n(5) == 1, credited_lane(side, marker) == 1, "{line}");
+                seen[1] += 1;
+            }
+            "spot quote" => {
+                // The same for markers 0 and 1; marker 255 makes both spot flags nonzero.
+                let (side, marker) = side_marker();
+                assert_eq!(n(4), u64::from(side), "{line}");
+                let cross = n(5) != 0;
+                assert_eq!(
+                    cross,
+                    marker > 1 || credited_lane(side, marker) == 1,
+                    "{line}"
+                );
+                seen[2] += 1;
+            }
+            other => panic!("unknown row {other}"),
+        }
+    }
+    assert_eq!(seen, [12, 6, 6]);
 }

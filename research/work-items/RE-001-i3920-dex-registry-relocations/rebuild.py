@@ -483,9 +483,12 @@ def decode_bc_visit_str_arm_literals(
 def load_original_dex_window(w: dict) -> dict:
     # Later upgrades may store only the replaced evidence, source and relocations;
     # the address range and label are then those of the window itself.
-    cur = w
-    while "prior_candidate" in cur:
-        cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **cur["prior_candidate"]}
+    cur = dict(w)
+    while isinstance(cur.get("prior_candidate"), dict):
+        pc = cur["prior_candidate"]
+        if "path" in pc and "pointer" in pc and "source" not in pc:
+            break
+        cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **pc}
     return cur
 
 
@@ -565,12 +568,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     for raw_w in wins:
         if raw_w["component"] == "dex-registry" or raw_w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
-        w = raw_w
+        w = dict(raw_w)
         while isinstance(w.get("prior_candidate"), dict) and "source" in w["prior_candidate"]:
-            pc = w["prior_candidate"]
+            pc = w.pop("prior_candidate")
             w = {**w, **pc}
-            if "prior_candidate" not in pc:
-                w.pop("prior_candidate", None)
         rels = get_relocs(w)
         if not rels:
             continue

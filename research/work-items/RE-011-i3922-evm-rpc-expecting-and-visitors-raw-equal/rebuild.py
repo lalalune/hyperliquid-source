@@ -98,14 +98,30 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def unwrap_original(w: dict, ev_cache: dict) -> dict:
+    """Return the pre-promotion window entry (unwrapping any inline or indirect prior_candidate chain)."""
+    cur = w
+    while isinstance(cur.get("prior_candidate"), dict):
+        pc = cur["prior_candidate"]
+        if set(pc.keys()) == {"path", "pointer"}:
+            path = pc["path"]
+            if path not in ev_cache:
+                ev_cache[path] = json.loads((ROOT / path).read_text())
+            val = ev_cache[path]
+            for k in pc["pointer"]:
+                val = val[k]
+            pc = val
+        merged = {k: v for k, v in cur.items() if k != "prior_candidate"}
+        merged.update(pc)
+        cur = merged
+    return cur
+
+
 def resolve_rels(w: dict, ev_cache: dict, prefer_unlinked: bool = False) -> list:
-    base = w
-    if prefer_unlinked:
-        while isinstance(base.get("prior_candidate"), dict):
-            base = base["prior_candidate"]
+    base = unwrap_original(w, ev_cache) if prefer_unlinked else w
     rref = base.get("relocations")
     if rref is None and isinstance(base.get("prior_candidate"), dict):
-        rref = base["prior_candidate"].get("relocations")
+        rref = unwrap_original(base, ev_cache).get("relocations")
     if rref is None:
         return []
     if isinstance(rref, list):
@@ -221,7 +237,7 @@ def recover_json_unknown_field_witness(data: bytes, ttext: dict, w: dict, ev_cac
     return s + off + disp - add
 
 
-def build_or_check(check_only: bool) -> None:
+def build_or_check(check_only: bool, registry_path: str | None = None) -> None:
     target_path = ROOT / TARGET_REL
     data = target_path.read_bytes()
     actual_sha = sha256_bytes(data)
@@ -235,7 +251,10 @@ def build_or_check(check_only: bool) -> None:
     ro_va = tro["address"]
     rel_map = parse_rela_dyn_relative(data, secs)
 
-    bw = load_registry(ROOT)
+    if registry_path is not None:
+        bw = json.loads(Path(registry_path).read_text())
+    else:
+        bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     ev_cache: dict = {}
 
@@ -286,8 +305,12 @@ def build_or_check(check_only: bool) -> None:
     total_shift8 = 0
     total_jt_shift4 = 0
 
+    any_promoted = False
     for wid in TARGET_WINDOW_IDS:
-        base = by_id[wid]
+        raw_entry = by_id[wid]
+        if isinstance(raw_entry.get("prior_candidate"), dict):
+            any_promoted = True
+        base = unwrap_original(raw_entry, ev_cache)
         s, e = base["start"], base["end"]
         sz = e - s
         tbody = data[ttext["offset"] + (s - ttext["address"]) : ttext["offset"] + (e - ttext["address"])]
@@ -459,7 +482,14 @@ def build_or_check(check_only: bool) -> None:
     if check_only:
         check((PACKET_DIR / "placed.bin").read_bytes() == bytes(placed_buf), "placed.bin drift")
         check((PACKET_DIR / "comparison.json").read_text() == comp_text, "comparison.json drift")
-        check((PACKET_DIR / "previous.json").read_text() == prev_text, "previous.json drift")
+        if any_promoted:
+            stored_prev = json.loads((PACKET_DIR / "previous.json").read_text())
+            check(len(stored_prev) == len(previous_entries), "previous.json length drift")
+            for exp, got in zip(stored_prev, previous_entries, strict=True):
+                for key in ("id", "component", "target", "start", "end", "target_body_sha256", "source", "relocations"):
+                    check(got.get(key) == exp.get(key), f"previous.json {key} drift for {exp['id']}")
+        else:
+            check((PACKET_DIR / "previous.json").read_text() == prev_text, "previous.json drift")
         print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
         return
 
@@ -473,5 +503,6 @@ def build_or_check(check_only: bool) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--registry", default=None)
     args = ap.parse_args()
-    build_or_check(check_only=args.check)
+    build_or_check(check_only=args.check, registry_path=args.registry)

@@ -2,21 +2,25 @@
   "task": "RE-006",
   "issue": 3915,
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "fdes": 11,
-  "fde_bytes": 41547,
+  "fdes": 16,
+  "fde_bytes": 45743,
   "counts": {
-    "calls": 14,
+    "calls": 26,
     "slot_calls": 0,
-    "insns": 46,
+    "insns": 165,
     "census": 5,
-    "paths": 6,
-    "reaching": 13,
-    "import_calls": 1,
-    "frame_slots": 1,
+    "paths": 8,
+    "reaching": 91,
+    "import_calls": 2,
+    "frame_slots": 10,
     "incoming": 2,
     "dominators": 2,
     "regions": 9,
-    "guards": 4
+    "guards": 4,
+    "literals": 10,
+    "reciprocals": 1,
+    "str_slots": 2,
+    "unreachable": 17
   },
   "incoming": [
     [
@@ -164,12 +168,15 @@
     {
       "label": "shared insert clobbers the journal register (0x58df37a mov r13, rdx)",
       "rejected_by": [
-        "reaching: reaching shared insert: journal at the length load"
+        "insns: instruction third argument spilled to [rsp+0x30]",
+        "reaching: reaching shared insert: journal at the length load",
+        "frame_slots: frame slot writes shared insert third-argument spill"
       ]
     },
     {
       "label": "ring append writes its journal spill again (0x59118cc mov [rsp+0x20], rcx)",
       "rejected_by": [
+        "insns: instruction spill [book+0x110] to [rsp+0x18]",
         "reaching: reaching ring append: journal spill at the outgoing-area sub",
         "frame_slots: frame slot writes ring append journal spill"
       ]
@@ -179,6 +186,7 @@
       "rejected_by": [
         "insns: instruction record kind 2",
         "reaching: reaching shared insert: journal at the length load",
+        "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)",
         "dominators: dominator journal length store before the free-head load",
         "regions: region blocks shared insert to the free-head load"
       ]
@@ -225,6 +233,7 @@
     {
       "label": "ring append == 1 arm clobbers the journal register before the call (0x5911a33 mov r8,rbp -> mov rcx,rbp)",
       "rejected_by": [
+        "insns: instruction accumulator r8, == 1 arm",
         "paths: path register write ring append == 1 arm: journal reload to shared insert 0x5911a33",
         "reaching: reaching ring append == 1 arm: journal register at the shared-insert call"
       ]
@@ -242,6 +251,131 @@
         "reaching: reaching ring append: journal spill at the outgoing-area sub",
         "regions: region target unreachable 0x5911890",
         "guards: guard shape ring append == 1 arm"
+      ]
+    },
+    {
+      "label": "ring append loads [rdi+0x118] instead of [rdi+0x110] (0x59118c8 10->18)",
+      "rejected_by": [
+        "insns: instruction load [book+0x110]"
+      ]
+    },
+    {
+      "label": "shared insert spills the third argument to [rsp+0x38] (0x58df37e 30->38)",
+      "rejected_by": [
+        "insns: instruction third argument spilled to [rsp+0x30]",
+        "reaching: reaching rsp moves 0x58df36a",
+        "frame_slots: frame slot writes shared insert third-argument spill"
+      ]
+    },
+    {
+      "label": "shared insert stores record +0x20 instead of +0x28 (0x58df4b6 68->60)",
+      "rejected_by": [
+        "insns: instruction record +0x28 = third argument",
+        "reaching: reaching rsp moves 0x58df36a",
+        "frame_slots: frame slot writes shared insert record +0x28"
+      ]
+    },
+    {
+      "label": "ring append overwrites [rsp+0x20] after the sub (0x59119b9 mov [rsp+0x20],rbx; nop)",
+      "rejected_by": [
+        "insns: instruction slab rdi, != 1 arm",
+        "paths: path stack write ring append != 1 arm: [book+0x110] slot across the sub to the rdx reload, then rdx to the call 0x59119b9",
+        "reaching: reaching ring append != 1 arm: slab rdi at the call",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "insert_order writes [rsp+8] again before the ring-append call (0x5903f4b mov [rsp+8],rax)",
+      "rejected_by": [
+        "reaching: reaching insert_order: book slot at the reload",
+        "frame_slots: frame slot writes insert_order book slot"
+      ]
+    },
+    {
+      "label": "book step uses stride 0x90 (0x559c818 shl 5 -> 4)",
+      "rejected_by": [
+        "insns: instruction index * 0x120"
+      ]
+    },
+    {
+      "label": "book step reciprocal constant + 1 (0x559c79e 4b->4c)",
+      "rejected_by": [
+        "insns: instruction reciprocal of 10000",
+        "reciprocals: reciprocal exactness book step dex = asset / 10000"
+      ]
+    },
+    {
+      "label": "Book serialize reads the asset value at self+0x118 (0x5913fbe 10->18)",
+      "rejected_by": [
+        "insns: instruction asset value = u64 self+0x110"
+      ]
+    },
+    {
+      "label": "Book serialize key lea moves one byte (\"sset...\") (0x5913fa0 c2->c3)",
+      "rejected_by": [
+        "literals: literal address Book serialize asset"
+      ]
+    },
+    {
+      "label": "Book visit_seq stores element 4 at +0x108 (0x2fad00a 10->08)",
+      "rejected_by": [
+        "insns: instruction output +0x110 = element 4"
+      ]
+    },
+    {
+      "label": "Book visit_seq expected slot points at the length word (0x2facd43 79->81)",
+      "rejected_by": [
+        "str_slots: str slot address invalid_length(4) expected"
+      ]
+    },
+    {
+      "label": "shared insert reuse-path jmp loops back before the record copy (0x58df60a jmp 0x58df4df)",
+      "rejected_by": [
+        "reaching: reaching shared insert: journal at the buffer load",
+        "regions: region blocks shared insert to the free-head load",
+        "unreachable: unreachable shared insert append copy cannot reach the record copy"
+      ]
+    },
+    {
+      "label": "unlink writes its fourth-argument spill again (0x58dffbb mov [rsp+0x38],rbp)",
+      "rejected_by": [
+        "reaching: reaching unlink: fourth-argument spill at the reload",
+        "frame_slots: frame slot writes unlink fourth-argument spill"
+      ]
+    },
+    {
+      "label": "removal passes [book+0x108] as rcx (0x58e314e 10->08)",
+      "rejected_by": [
+        "insns: instruction removal passes [book+0x110] as rcx"
+      ]
+    },
+    {
+      "label": "Book visit_seq overwrites the element-4 result word (0x2facc8b mov [rsp+0x98],rax)",
+      "rejected_by": [
+        "paths: path stack write Book visit_seq: element-4 result word unchanged from the call to the save 0x2facc8b"
+      ]
+    },
+    {
+      "label": "ring append != 1 arm: SSE store to the [book+0x110] slot after the sub (0x59119b9 movups [rsp+0x20], xmm0; nop)",
+      "rejected_by": [
+        "insns: instruction slab rdi, != 1 arm",
+        "paths: path stack write ring append: journal reload to shared insert 0x59119b9",
+        "reaching: reaching ring append != 1 arm: slab rdi at the call",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "shared insert: SSE store over record +0x20..+0x30 before the copy (0x58df4b7 movups [rsp+0x60], xmm0)",
+      "rejected_by": [
+        "insns: instruction record +0x30 = oid",
+        "reaching: reaching shared insert: record +0x28 at the record copy",
+        "frame_slots: frame slot writes shared insert record +0x28"
+      ]
+    },
+    {
+      "label": "shared insert: an extra record store before the copy (0x58df45e mov [rsp+0x50], rax)",
+      "rejected_by": [
+        "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)"
       ]
     }
   ],

@@ -3,29 +3,41 @@
 - Component ID: `orderbook` (acceptance issue 3915, task RE-006)
 - Target: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Question: which still-unmatched FDEs of `RE-006-node115-orderbook-closure` can be reproduced
-  byte-for-byte, at their exact `.eh_frame` extent, from independently authored Rust?
+- Question: which still-unmatched FDEs of `RE-006-node115-orderbook-closure`, and helpers those
+  FDEs call directly, can be reproduced byte-for-byte, at their exact `.eh_frame` extent, from independently authored Rust?
 - Claim status: observation (byte comparison) for the listed windows; names, types and field
   meanings are inferences. No gate is requested and `identity` stays open.
 
 ## Result
 
-**12 windows / 7,479 B, all complete FDEs, 0 non-relocation differences, 6,902 B raw-equal.**
-Eleven windows (7,164 B) are first-party functions. One (315 B) is a sysroot generic instantiated
+**23 windows / 14,358 B, all complete FDEs, 0 non-relocation differences, 13,538 B raw-equal.**
+22 windows (14,043 B) are first-party functions. One (315 B) is a sysroot generic instantiated
 over a reconstructed closure; it carries a `dependency` tag and gets no first-party credit.
 
-| Target FDE | Size | Reconstruction (`harness/l1/src`) | Kind |
+| Target FDE | Size | Reconstruction (`harness/l1/src`, or the `harness/` path given) | Kind |
 |---|---:|---|---|
 | `0x2c31ae0`, `0x5573bb0` (spot books at `+0x3ad8`), `0x5573680` (`+0x4648`) | 3 x 392 | `spot_cancel.rs` | first-party |
 | `0x556c5e0` (`+0x3ad8`), `0x556c780` (`+0x4648`) | 2 x 404 | `order_quote.rs` | first-party |
 | `0x58dfbc0` (0x2c8-byte events), `0x58dff20` (0x2b8) | 2 x 860 | `unlink.rs` | first-party |
 | `0x58df360` (0x2b8-byte events), `0x58df790` (0x2c8) | 2 x 1,067 | `link.rs` | first-party |
 | `0x5911890` (0x2b8-byte events), `0x5911b30` (0x2c8) | 2 x 663 | `insert.rs` | first-party |
+| `0x50bcc80`, `0x50bd240` | 2 x 1,461 | `top/src/lib.rs` | first-party |
+| `0x50eadd0`, `0x50eae70` (helpers) | 2 x 153 | `top/src/lib.rs` | first-party |
+| `0x4da39a0`, `0x2d55a60` (helpers) | 2 x 200 | `book/src/l1_map.rs` | first-party |
+| `0x50ea570` (`+0x4648`), `0x50eab10` (`+0x3ad8`) | 2 x 704 | `book/src/market.rs` | first-party |
+| `0x50eb8f0` (helper) | 808 | `book/src/pair.rs`, closure in `side_levels.rs` | first-party |
+| `0x57cba00` (helper) | 530 | `book/src/own_orders.rs` | first-party |
+| `0x518f040` (helper) | 505 | `book/src/level.rs` | first-party |
 | `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
 
 `0x46deb90` was matched here too; `RE-006-node115-orderbook-fde-rebuild` registers it.
 
-Closure inventory after this packet: 49 / 180 FDEs have a window; 131 (730,202 B) do not.
+The seven helpers are not rows of the closure dossier. `targets.json` names a closure FDE and the
+address of a direct call in it for each, and `census.py` checks that call: `0x58e8970` and
+`0x58e74c0` call the two-sided getter, `0x5901dd0` and `0x23ebea0` the map iterator, `0x5af2180`
+the price and take-level functions. `0x518f040` is tied in through `0x57cba00`.
+
+Closure inventory after this packet: 64 / 180 FDEs have a window; 116 (717,824 B) do not.
 
 ## Recovered semantics
 
@@ -78,6 +90,32 @@ Closure inventory after this packet: 49 / 180 FDEs have a window; 131 (730,202 B
   first. A derived `Ord` would then sort by priority before order id (inference).
 - **Slab node**. The landing pad releases `node + 0x20`, so the links wrap a separate 0xf0-byte
   order type instead of being fields of it.
+- **Top order** (`0x50bcc80`, `0x50bd240`, `book/mod.rs` 1148-1149). Takes a side, walks the level
+  map of the *other* side, and returns a full copy of the order at the head of its first level.
+  An empty side (1148:79), a level without a head (1149:54) and a dead slab slot (1149:64) all
+  panic. `0x50eadd0` / `0x50eae70` call it for side 0, then side 1, and return the two 0x110-byte
+  orders as one array, so they need a resting order on both sides.
+- **Level map** (`0x4da39a0`, `0x2d55a60`). Each side (stride 0x20 from book `+0xa8`) is either a
+  B-tree or, with the first word not `0x8000000000000000`, a ring of 0x88-byte `(price, level)`
+  pairs in order. `iter` returns a tagged iterator over the active form.
+- **Level view** (`0x518f040`). Walks one level's queue for a user and returns `{ids, px, others, own}`
+  (0x30 bytes): the user's order ids in queue order, the price, the total size of everyone else's
+  orders and the total size of the user's. Each sum is checked; an overflow is reported
+  (`qtys/mod.rs` 831) and saturates. A vacant slot ends the walk without a panic.
+- **Two-sided market** (`0x50ea570`, `0x50eab10`). For side 0, then 1, takes one of two spot assets,
+  and walks the *other* side of that asset's book as `Peekable` level views of one user.
+- **Best price per side** (`0x50eb8f0`). Peeks each side. An empty side gives no price. Where the
+  captured side equals the side, the result is the level price; otherwise it is the price from
+  `0x3c06980`, which finds the paired asset and returns it with `100,000,000 - px`, or an error
+  byte (0, 1, 3, 4, 8 or 9 observed). So one market reads the book of an asset and the mirrored
+  book of its pair. That the pair is a two-outcome market is an inference from the price relation.
+- **Take a level** (`0x57cba00`). Advances a walk by one level and appends `(asset, order id)` for
+  each of the user's own orders there; returns the level view.
+- **Order layout** (0x110 bytes). One flat record: previous and next slot `+0`, `+0x10`; a nested
+  0xb8-byte record `+0x20` (the part with drop glue, `0x50f2320`); priority `+0xd8`, size `+0xe0`,
+  order id `+0xf0`, user `+0xf8`, flags `+0x10c`, `+0x10d`. The write order of the copy gives the
+  declaration order used in `order.rs`. Names such as `w00`, `b98`, `bec` mark fields whose
+  meaning is unknown; the other names are inferences.
 - **Book list** (`0x5b840b0`). Collects `(asset, &books[asset])` pairs.
 
 The two `spot` offsets match the perp dex vectors already recorded at `+0x3ac0` / `+0x4630`
@@ -94,7 +132,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_orderbook_ws_thinlto_11
 
 `--generate` rewrites `windows.json` and `bodies.bin`; `--register` applies them to
 `research/byte-windows.json`. Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, `opt-level = 3`,
-`overflow-checks = true`, `lto = "thin"`, `codegen-units = 256` for the `l1` harness crate, and the
+`overflow-checks = true`, `lto = "thin"`, `codegen-units = 256` for the `l1` harness crate and 8 for
+the `book` harness crate, and the
 locked `tikv-jemallocator 0.6.0` global allocator (the profile established by
 `RE-004-node115-wave20-fp-l1-census`). Bodies are read from the post-ThinLTO objects. No captured
 binary is executed.
@@ -118,6 +157,20 @@ binary is executed.
 - `unlink.rs` tests the two queue ends through a trait resolved only at instantiation, and a second
   function owns an `Order`. The first sets the block order, the second keeps the order's drop glue
   out of line. Neither is claimed as source structure.
+- The two copies of the getter, its caller and the map iterator differ only in relocated fields, so
+  one source function stands for both. What makes the target emit two copies is not established.
+- `book/` and `top/` are separate crates with 10 and 8 codegen units. That decides which small
+  sysroot units share one with the code using them: the tree iterator (`0x5138500`, registered
+  elsewhere) stays out of line, and `Vec<u64>::drop` is visible where `both_sides` drops a walk.
+  These are modelling devices, not evidence of crate boundaries or unit counts. The `Ring`-first
+  variant order of the private iterator enum, the newtype around it and the manual `Clone` field
+  order of `Terms` are likewise only the forms that reproduce the bytes.
+- `side_levels.rs::walk` only calls the functions above with the target's types. It stands in for
+  `0x5af2180` / `0x5af3990` and does not model their logic. `ext::mirror` is a placeholder.
+- The peek closure re-reads the error from the kept result (`as_ref().ok()`, then `unwrap_err`).
+  A plain `match` or `?` gives 794 to 802 bytes. The source form is not unique.
+- `consume_terms` is an unused second owner of `Terms`. It keeps that type's drop glue out of line
+  and is not claimed as source structure.
 - `with_books` uses one closure twice so the sysroot generic stays out of line.
 - Source text that reproduces a body is not unique; these devices are not recovered source.
 
@@ -131,5 +184,10 @@ binary is executed.
 - `0x23cd2d0` and `0x23cd700` (1,061 B) are `Slab::link` for the other exchange layout. `link.rs`
   gives 1,067 bytes: it computes `node + 0x20` at entry, the target only on the landing pads.
   They stay unmatched.
+- With the order's drop glue not split at `+0x20` (no second owner of `Terms`), the two-sided getter
+  is 151 bytes, not 153.
+- `0x57cbc20` (526 B, `crossing.rs::take_own`) is not matched. In this build it is 512 bytes and
+  differs only in the last release, a call here and a tail jump in the target.
+- A helper is rejected when its call address or calling FDE is wrong.
 - The tests require failure for a flipped non-relocation byte, a shifted window, a dropped
   relocation record and swapped compiled symbols.

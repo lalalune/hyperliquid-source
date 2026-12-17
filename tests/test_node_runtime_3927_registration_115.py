@@ -16,7 +16,10 @@ PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-dis
            'RE-012-node115-node-checkpoint-worker': None,
            'RE-012-node115-node-time-lock-directory': None, 'RE-012-node115-abci-latency-record': None,
            'RE-012-node115-json-line-writer': None, 'RE-012-node115-tuple-line-writers': None,
-           'RE-012-node115-hl-node-arguments': None}
+           'RE-012-node115-hl-node-arguments': None, 'RE-012-node115-node-runtime-rejection-task': None}
+
+# Greeting drops published first by RE-012-i3927-node-runtime-first-party-logic-wave7.
+WAVE7 = (0x5a50710, 0x5638bd0, 0x2c9d340, 0x2ab9810)
 
 
 def recorded(row, evidence):
@@ -37,7 +40,8 @@ class NodeRuntimeRegistration(unittest.TestCase):
         rows = {w['start']: w for w in load_registry(ROOT)['windows']}
         for packet, dependency in PACKETS.items():
             for record in json.loads((ITEMS / packet / 'records.json').read_bytes())['records']:
-                if record['function'] in ('earlier_startup', 'wallet'):  # Other packets register these.
+                if record['function'] in ('earlier_startup', 'wallet', 'maps') \
+                        or record['start'] in WAVE7:  # Other packets register these.
                     continue
                 with self.subTest(packet=packet, start=hex(record['start'])):
                     row = rows[record['start']]

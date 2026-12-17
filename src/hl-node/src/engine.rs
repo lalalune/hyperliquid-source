@@ -814,6 +814,7 @@ impl NodeEngine {
         self.feature_version = version;
     }
 
+    /// The lane of the local block. `eth_usingBigBlocks` is about a user.
     pub fn using_big_blocks(&self) -> bool {
         self.ledgers.using_big_blocks
     }
@@ -821,6 +822,19 @@ impl NodeEngine {
     pub fn set_using_big_blocks(&mut self, enabled: bool) {
         self.ledgers.using_big_blocks = enabled;
         self.refresh_state_root();
+    }
+
+    /// What the last `evmUserModify` of this user asked for.
+    pub fn user_has_big_blocks(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.settings.big_block_users.contains(user)
+    }
+
+    pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
+        self.ledgers.settings.names.get(user).map(String::as_str)
+    }
+
+    pub fn opted_out_of_spot_dusting(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.spot.spot_dusting_opted_out_users.contains(user)
     }
 
     pub fn evm_block_gas_limit(&self) -> u64 {
@@ -1180,6 +1194,19 @@ impl NodeEngine {
         self.ledgers.spot.tokens.push(spec);
         self.refresh_state_root();
         idx
+    }
+
+    /// Set the identifier that names `token` in a `spotSend` and in `spotMeta`.
+    pub fn set_spot_token_id(&mut self, token: usize, id: [u8; 16]) {
+        self.ledgers.token_ids.retain(|_, other| *other != token);
+        self.ledgers.token_ids.insert(id, token);
+        self.refresh_state_root();
+    }
+
+    /// Zero if it is not known.
+    pub fn spot_token_id(&self, token: usize) -> [u8; 16] {
+        let ids = &self.ledgers.token_ids;
+        ids.iter().find(|&(_, other)| *other == token).map_or([0; 16], |(id, _)| *id)
     }
 
     pub fn spot_token_count(&self) -> usize {
@@ -1543,7 +1570,7 @@ impl NodeEngine {
                 sz_decimals: spec.sz_decimals,
                 wei_decimals: spec.wei_decimals,
                 index: index as u64,
-                token_id: [0u8; 16],
+                token_id: self.spot_token_id(index),
                 is_canonical: index == 0,
                 evm_contract: None,
                 full_name: Some(spec.name.as_str()),

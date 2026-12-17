@@ -1,0 +1,71 @@
+{
+ "work_item": "RE-007-node115-risk-user-pos-apply",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-user-pos-apply",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 16
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 490,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 0,
+  "unmatched_windows": 1,
+  "raw_equal_bytes": 0,
+  "relocation_bytes": 0,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-user-pos-apply-4487db0",
+   "function": "Ch::apply (clearinghouse per-user position event push)",
+   "component": "risk",
+   "role": "per-user position event: user state lookup (IndexMap get wrapper 0x4716be0, LazyLock empty default), L1Map<u64,Pos> leverage/szi lookup with default-leverage fallback 0x420adb0, oracle.rs:433 row mark, push of a 0x41-byte record via 0x4483bb0 (extent mismatch: built size differs from 490 B)",
+   "attribution": "Panic location l1/src/clearinghouse/oracle/oracle.rs:433 for the row index; callees 0x4716be0, 0x420adb0, 0x4483bb0, 0x455cb20 (VecDeque binary_search_by) and 0x35be560 (BTree search_tree, called in the target, inlined in the build).",
+   "dependency": null,
+   "start": 71859632,
+   "end": 71860122,
+   "start_hex": "0x4487db0",
+   "end_hex": "0x4487f9a",
+   "target_fde_bytes": 490,
+   "built_bytes": 553,
+   "source_offset": 0,
+   "source_body_sha256": "d0d48fa4ed41442c63027f19ec29c0811e0c56e4199085808bc8352a17cc750a",
+   "target_body_sha256": "e868d36c074312b8d965d5d615b4341bf24dd811e0342542f011daebd2dc2988",
+   "status": "unmatched-extent",
+   "relocations": null
+  }
+ ]
+}

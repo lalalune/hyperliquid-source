@@ -421,7 +421,9 @@ impl PerpLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::usd;
     use action_wire::user::orders::Quantity;
+    use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 
     const NOW: u64 = 1_735_689_600_000;
     const USER: Address = [1; 20];
@@ -484,5 +486,26 @@ mod tests {
             perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch))
         };
         assert_eq!(run(&mut perps, &[order(true, 10_000, None)]), Ok(Ok(vec![Ok(98)])));
+    }
+
+    #[test]
+    fn the_margin_of_resting_orders_cannot_leave() {
+        let (mut perps, mut books) = (ledger(), Books::new());
+        let mut spot = SpotClearinghouse::default();
+        let batch = batch(&[order(true, 10_000, None)], Grouping::Na, false).unwrap();
+        perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch)).unwrap().unwrap();
+        // 1.5 USD, of which the order holds 1.
+        let mut withdraw = |perps: &mut PerpLedger, amount| {
+            perps.with_exchange(&mut books, |ex, _, _| {
+                let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+                usd::class_transfer(house, &mut spot, USER, amount, false)
+            })
+        };
+        assert_eq!(withdraw(&mut perps, "0.500001"), Ok(Err(0x34)));
+        assert_eq!(perps.balances[&USER], 1_500_000);
+        assert_eq!(withdraw(&mut perps, "0.5"), Ok(Ok(())));
+        assert_eq!(withdraw(&mut perps, "0.000001"), Ok(Err(0x34)));
+        assert_eq!((perps.balances[&USER], perps.reserved_margin(&USER)), (1_000_000, 1_000_000));
+        assert_eq!(spot.user_balance(&USER, 0).total, 50_000_000);
     }
 }

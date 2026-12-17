@@ -1,0 +1,278 @@
+//! `spotSend`: a token moves from one spot balance to another.
+//!
+//! The admission is that of the reconstructed #115 dispatcher (`0x2c09980`,
+//! `0x245b750`, `0x2c00460`). The steps of `0x2bfd360` follow below. Evidence:
+//! `research/work-items/RE-010-i3929-spot-send`.
+
+use std::collections::BTreeMap;
+
+use action_wire::Address;
+use clearinghouse::spot_clearinghouse::{HYPERLIQUIDITY_ADDRESS, SpotClearinghouse};
+use exchange::action_dispatch::accounts::AccountState;
+use exchange::action_dispatch::selection::{ActionView, DispatchError, HandlerArgs, SelectorState};
+use exchange::action_dispatch::transfers::Transfer;
+use exchange::orchestrator::PerpDexClearinghouse;
+
+use crate::usd::{self, NATIVE_SYSTEM, TAG_SEND_TO_SELF, TAG_SYSTEM_ADDRESS};
+
+/// The tag word of router arm 29.
+const SPOT_SEND: u64 = 0x86 + 29;
+const TAG_BLOCKED_DESTINATION: u16 = 0x1c;
+const TAG_SPECIAL_DESTINATION: u16 = 0x171;
+const TAG_BALANCE: u16 = 0x106;
+
+/// Index of each token by its identifier, as at +0x268 of the spot metadata.
+pub(crate) type TokenIds = BTreeMap<[u8; 16], usize>;
+
+/// The fields of a `spotSend`. #115 uses the time only in what it reports.
+#[derive(Debug)]
+pub(crate) struct Send {
+    pub destination: String,
+    pub token: String,
+    pub amount: String,
+    pub time: u64,
+}
+
+/// `0x46dbba0`. `None` is a text that names no token. There are no outcome
+/// tokens here, so `outcomeToken0` and the like name none.
+fn token_index(
+    text: &str,
+    spot: &SpotClearinghouse,
+    ids: &TokenIds,
+) -> Result<Option<usize>, String> {
+    let index = match text.split_once(':') {
+        // A second colon is not a digit. #115 wants exactly two parts.
+        Some((name, id)) => {
+            let Some(id) = token_id(id) else {
+                return Ok(None);
+            };
+            match ids.get(&id) {
+                Some(&index) if spot.tokens.get(index).is_some_and(|t| t.name == name) => index,
+                // #115 knows the identifier of each token.
+                None if ids.len() < spot.tokens.len() => {
+                    return Err("a token without an identifier".into());
+                }
+                _ => return Ok(None),
+            }
+        }
+        None if text == "USDC" => 0,
+        None if text == "PURR" => 1,
+        None => return Ok(None),
+    };
+    // #115 panics for `PURR` without a second token.
+    if index < spot.tokens.len() { Ok(Some(index)) } else { Err(format!("no token {index}")) }
+}
+
+/// `0x5bb84d0` reads 16 bytes after an optional `0x`, and `0x5c4dab0` skips this
+/// white space anywhere between the digits.
+fn token_id(text: &str) -> Option<[u8; 16]> {
+    let digits = text.strip_prefix("0x").unwrap_or(text).chars();
+    let digits: Option<Vec<u8>> = digits
+        .filter(|c| !matches!(c, '\t' | '\n' | '\r' | ' '))
+        .map(|c| c.to_digit(16).map(|digit| digit as u8))
+        .collect();
+    let digits: [u8; 32] = digits?.try_into().ok()?;
+    Some(std::array::from_fn(|i| digits[2 * i] << 4 | digits[2 * i + 1]))
+}
+
+/// The outer error refuses the block, and the inner one is a #115 tag.
+pub(crate) fn send(
+    house: &PerpDexClearinghouse,
+    spot: &mut SpotClearinghouse,
+    ids: &TokenIds,
+    native_token: Option<usize>,
+    user: Address,
+    request: &Send,
+) -> Result<Result<(), u16>, String> {
+    let strings = [(8, &request.destination), (0x20, &request.token), (0x38, &request.amount)];
+    let mut bytes = [0; 0x78];
+    bytes[..8].copy_from_slice(&SPOT_SEND.to_le_bytes());
+    for (at, text) in strings {
+        bytes[at + 0x10..at + 0x18].copy_from_slice(&(text.len() as u64).to_le_bytes());
+    }
+    bytes[0x70..].copy_from_slice(&request.time.to_le_bytes());
+    let strings = strings.map(|(at, text)| (at, text.as_bytes()));
+    let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
+    let named = token_index(&request.token, spot, ids)?;
+    let selector = SelectorState {
+        token_names: named.map(|index| (request.token.clone().into_bytes(), index)).into_iter().collect(),
+        ..Default::default()
+    };
+    let decimals = spot.tokens.iter().map(|token| token.wei_decimals).enumerate().collect();
+    let accounts = &mut AccountState::default();
+    let plan = usd::admitted(accounts, action, user, &selector, decimals, |_, call, _| {
+        match call.arguments {
+            HandlerArgs::Transfer(Transfer::Spot { destination, token, amount, .. }) => {
+                Ok((destination, token, amount))
+            }
+            _ => Err(DispatchError::InvalidRows),
+        }
+    });
+    let (to, token, amount) = match usd::tagged(plan)? {
+        Ok(plan) => plan,
+        Err(tag) => return Ok(Err(tag)),
+    };
+
+    // `0x2bfd360`.
+    if to == user {
+        return Ok(Err(TAG_SEND_TO_SELF));
+    }
+    if to == HYPERLIQUIDITY_ADDRESS {
+        return Ok(Err(TAG_BLOCKED_DESTINATION));
+    }
+    // `0x421a740`, only for sends that a user signs.
+    if usd::exempt(&to) {
+        return Ok(Err(TAG_SPECIAL_DESTINATION));
+    }
+    let system =
+        if native_token == Some(token) { NATIVE_SYSTEM } else { usd::prefixed(0x20, token as u64) };
+    if to == system {
+        return Err("a transfer to the EVM is not implemented".into());
+    }
+    if to == NATIVE_SYSTEM || usd::is_token_system(&to) {
+        return Ok(Err(TAG_SYSTEM_ADDRESS));
+    }
+    if !spot.spot_hold_fits_total(&user, token, amount) {
+        return Ok(Err(TAG_BALANCE));
+    }
+    if usd::activation_fee(house, spot, user, to) != 0 {
+        // `0x2bfc4e0` looks for a token that can pay it.
+        return Err("the fee for a new account is not implemented".into());
+    }
+    // `0x3bf4b00` puts the amount on hold and `0x3bfa910` takes it from both. It
+    // makes the rows it does not find, also for an amount of 0. As for staking,
+    // there is no price.
+    let mut change = |user, debit| {
+        let balance = spot.user_states.entry(user).or_default().entry(token).or_default();
+        if debit {
+            balance.hold += amount;
+        }
+        balance.apply_delta(token, debit, amount, false, |_| None).map_err(|e| format!("{e:?}"))
+    };
+    change(user, true)?;
+    change(to, false)?;
+    Ok(Ok(()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+
+    const USER: Address = [1; 20];
+    const KNOWN: Address = [2; 20];
+    const ABC: &str = "ABC:0x000102030405060708090a0b0c0d0e0f";
+
+    /// USDC, then ABC with five decimals as the native token. `USER` has 10 USDC,
+    /// of which 1 is on hold, and `KNOWN` has an account without a balance.
+    struct State {
+        house: PerpDexClearinghouse,
+        spot: SpotClearinghouse,
+        ids: TokenIds,
+    }
+
+    impl State {
+        fn new() -> Self {
+            let token = |name: &str, wei_decimals| SpotTokenSpec { name: name.into(), sz_decimals: 2, wei_decimals };
+            let mut spot = SpotClearinghouse { tokens: vec![token("USDC", 8), token("ABC", 5)], ..Default::default() };
+            let balance = SpotBalance { total: 1_000_000_000, hold: 100_000_000, entry_ntl: 0 };
+            spot.user_states.entry(USER).or_default().insert(0, balance);
+            let mut house = PerpDexClearinghouse::default();
+            house.funding.accounts.entry(KNOWN).or_default();
+            let id = std::array::from_fn(|i| i as u8);
+            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into() }
+        }
+
+        fn text(&mut self, to: &str, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
+            let request = Send { destination: to.into(), token: token.into(), amount: amount.into(), time: 0 };
+            send(&self.house, &mut self.spot, &self.ids, Some(1), USER, &request)
+        }
+
+        fn send(&mut self, to: Address, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
+            self.text(&crate::engine::format_hex_20(&to), token, amount)
+        }
+
+        fn row(&self, user: Address, token: usize) -> Option<(u64, u64)> {
+            let balance = self.spot.user_states.get(&user)?.get(&token)?;
+            Some((balance.total, balance.hold))
+        }
+    }
+
+    #[test]
+    fn the_checks_come_in_the_order_of_node_115() {
+        let mut s = State::new();
+        let long = "1".repeat(101);
+        assert_eq!(s.text(&long, &long, &long), Ok(Err(0x158)));
+        assert_eq!(s.text(&long, "x", "x"), Ok(Err(0x107)));
+        assert_eq!(s.text(&long, "USDC", "x"), Ok(Err(0x158)));
+        assert_eq!(s.text("x", "USDC", &long), Ok(Err(0xbb)));
+        assert_eq!(s.send(USER, "USDC", &long), Ok(Err(0x158)));
+        assert_eq!(s.send(USER, "USDC", "x"), Ok(Err(0xb0)));
+        assert_eq!(s.send(USER, "USDC", "99"), Ok(Err(0xed)));
+        assert_eq!(s.send([0xff; 20], "USDC", "99"), Ok(Err(0x1c)));
+        for prefix in [0x30, 0x31, 0x32] {
+            assert_eq!(s.send(usd::prefixed(prefix, 5), "USDC", "99"), Ok(Err(0x171)));
+        }
+        // The address of this token leads to the EVM, and those of others nowhere.
+        let evm = Err("a transfer to the EVM is not implemented".to_owned());
+        assert_eq!(s.send(usd::prefixed(0x20, 0), "USDC", "1"), evm);
+        assert_eq!(s.send(NATIVE_SYSTEM, ABC, "1"), evm);
+        assert_eq!(s.send(NATIVE_SYSTEM, "USDC", "99"), Ok(Err(0x15f)));
+        assert_eq!(s.send(usd::prefixed(0x20, 0), ABC, "99"), Ok(Err(0x15f)));
+        assert_eq!(s.send(usd::prefixed(0x20, 1), ABC, "99"), Ok(Err(0x15f)));
+        // The balance comes before the fee.
+        assert_eq!(s.send([3; 20], "USDC", "9.00000001"), Ok(Err(0x106)));
+        assert!(s.send([3; 20], "USDC", "9").unwrap_err().contains("fee for a new account"));
+        assert_eq!(s.row(USER, 0), Some((1_000_000_000, 100_000_000)));
+        assert_eq!((s.spot.user_states.len(), s.row([3; 20], 0)), (1, None));
+    }
+
+    #[test]
+    fn a_send_leaves_what_is_on_hold() {
+        let mut s = State::new();
+        assert_eq!(s.send(KNOWN, "USDC", "9.00000001"), Ok(Err(0x106)));
+        assert_eq!(s.send(KNOWN, "USDC", "9"), Ok(Ok(())));
+        assert_eq!(s.row(USER, 0), Some((100_000_000, 100_000_000)));
+        assert_eq!(s.row(KNOWN, 0), Some((900_000_000, 0)));
+        assert_eq!(s.send(KNOWN, "USDC", "0.00000001"), Ok(Err(0x106)));
+        // Nothing can be sent, and that makes the rows.
+        assert_eq!(s.send(KNOWN, ABC, "0"), Ok(Ok(())));
+        assert_eq!((s.row(USER, 1), s.row(KNOWN, 1)), (Some((0, 0)), Some((0, 0))));
+        // The amount has the decimals of the token.
+        s.spot.user_states.entry(USER).or_default().insert(1, SpotBalance { total: 250_000, hold: 0, entry_ntl: 0 });
+        assert_eq!(s.send(KNOWN, ABC, "2.5"), Ok(Ok(())));
+        assert_eq!((s.row(USER, 1), s.row(KNOWN, 1)), (Some((0, 0)), Some((250_000, 0))));
+    }
+
+    #[test]
+    fn a_token_is_named_with_its_identifier() {
+        let mut s = State::new();
+        let index = |s: &State, text: &str| token_index(text, &s.spot, &s.ids);
+        for (text, want) in [
+            ("USDC", Some(0)),
+            ("PURR", Some(1)),
+            (ABC, Some(1)),
+            ("ABC:000102030405060708090A0B0C0D0E0F", Some(1)),
+            ("ABC:0x 0001020\t30405060708090a0b0c0d0e0f\r\n", Some(1)),
+            ("ABC", None),
+            ("usdc", None),
+            ("", None),
+            ("outcomeToken0", None),
+            ("ABD:0x000102030405060708090a0b0c0d0e0f", None),
+            ("ABC:0x000102030405060708090a0b0c0d0e0e", None),
+            ("ABC:0x000102030405060708090a0b0c0d0e0", None),
+            ("ABC:0x000102030405060708090a0b0c0d0e0f00", None),
+            ("ABC:0X000102030405060708090a0b0c0d0e0f", None),
+            (":ABC:0x000102030405060708090a0b0c0d0e0f", None),
+            ("ABC:0x000102030405060708090a0b0c0d0e0f:", None),
+        ] {
+            assert_eq!(index(&s, text), Ok(want), "{text:?}");
+        }
+        // An identifier that is not stored could be that of any such token.
+        s.ids.remove(&[0xff; 16]);
+        assert_eq!(index(&s, ABC), Ok(Some(1)));
+        assert!(index(&s, "ABC:0x000102030405060708090a0b0c0d0e0e").is_err());
+        s.spot.tokens.pop();
+        assert!(index(&s, "PURR").is_err());
+    }
+}

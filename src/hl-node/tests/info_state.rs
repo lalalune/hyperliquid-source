@@ -81,6 +81,9 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
     let usdc = SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 };
     engine.write().unwrap().register_spot_token(usdc);
     assert!(ask("spotMeta").body.contains(r#""name":"USDC""#));
+    assert!(ask("spotMeta").body.contains(&format!(r#""tokenId":"0x{}""#, "00".repeat(16))));
+    engine.write().unwrap().set_spot_token_id(0, [0x6d; 16]);
+    assert!(ask("spotMeta").body.contains(&format!(r#""tokenId":"0x{}""#, "6d".repeat(16))));
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

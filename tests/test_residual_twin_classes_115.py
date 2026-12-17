@@ -53,5 +53,17 @@ class ResidualTwinClasses115(unittest.TestCase):
         self.assertFalse(classes.normalize(md, bytes.fromhex("e81122"), 0x1000)[1])
 
 
+    def test_priorities_snapshot_is_consistent(self):
+        doc = json.loads((PACKET / "priorities.json").read_text())
+        classes = {r["members"][0]: r for r in self.rows}
+        totals = [r["total_bytes"] for r in doc["top"]]
+        self.assertEqual(totals, sorted(totals, reverse=True))
+        for r in doc["top"]:
+            c = classes[r["first_member"]]
+            self.assertEqual((r["all_members"], r["size"]), (c["members"], c["size"]))
+            self.assertEqual(r["total_bytes"], r["members"] * r["size"])
+        self.assertLessEqual(doc["open_classes"], doc["classes"])
+
+
 if __name__ == "__main__":
     unittest.main()

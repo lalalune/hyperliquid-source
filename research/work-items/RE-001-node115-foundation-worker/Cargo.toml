@@ -1,0 +1,15 @@
+[workspace]
+[package]
+name = "worker-inputs"
+edition = "2024"
+version = "0.1.0"
+[lib]
+path = "lib.rs"
+[dependencies]
+futures-util = { version = "=0.3.31", default-features = false, features = ["alloc"] }
+rustc-hash = "=2.1.1"
+tracing = { version = "=0.1.41", default-features = false, features = ["std"] }
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 64

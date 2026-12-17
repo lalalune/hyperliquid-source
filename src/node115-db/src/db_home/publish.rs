@@ -153,6 +153,8 @@ impl Staging {
 
 impl<N: FnMut() -> String> Staging<N> {
     /// Replace the clock and word with a caller-supplied sequence.
+    /// Each staged write draws one name, then the move runner draws another
+    /// if the write, destination preparation and metadata check succeed.
     pub fn with_names<M: FnMut() -> String>(self, name: M) -> Staging<M> {
         Staging {
             base: self.base,
@@ -189,6 +191,12 @@ impl<N: FnMut() -> String> Staging<N> {
         // Exactly three arguments, without an option terminator.
         let mut command = Command::new("mv");
         command.arg(&staged).arg(path);
+
+        // 0x1535fd0 prepares shell_rs_out before testing the output tag.
+        // Even a discard-only move rechecks the chosen parent at 0x1536072
+        // because staging_path drops both directory creation errors.
+        let output = staging_path(&self.base, &format!("shell_rs_out/{}", (self.name)()));
+        ensure_dirs(Path::new(&output))?;
         run(command)
     }
 

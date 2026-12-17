@@ -1,0 +1,7 @@
+$ python3 research/work-items/RE-004-node115-referral-total/verify.py
+total_volume 0x3c1ec40 {'bytes': 429, 'raw_equal_bytes': 417, 'relocation_qualified': True} 3 relocations bound, 429 one-bit corruptions rejected
+negative control: {'change': 'tree_next without black_box', 'bytes': 589, 'relocation_qualified': False}
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical objects, 1 function, 429 bytes
+$ (cd src/node115-fees && cargo test -q --offline --lib referral_total)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+$ overlaps.py  (node115 window overlaps; empty output = none)

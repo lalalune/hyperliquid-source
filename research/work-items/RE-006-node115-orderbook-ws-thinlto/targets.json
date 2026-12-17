@@ -10,5 +10,16 @@
  "0x58df360": {"symbol": "link.*Slab.*4link17", "label": "Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events)"},
  "0x58df790": {"symbol": "link.*Slab.*4link17", "label": "Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events)"},
  "0x5911890": {"symbol": "insert.*BookCore.*4rest17", "label": "Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events)"},
- "0x5911b30": {"symbol": "insert.*BookCore.*4rest17", "label": "Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events)"}
+ "0x5911b30": {"symbol": "insert.*BookCore.*4rest17", "label": "Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events)"},
+ "0x50bcc80": {"symbol": "ob_top14first_opposite", "label": "Book: copy of the first order resting opposite a side (first copy)"},
+ "0x50bd240": {"symbol": "ob_top14first_opposite", "label": "Book: copy of the first order resting opposite a side (second copy)"},
+ "0x50eadd0": {"symbol": "ob_top10top_orders", "label": "Book: the first resting order of both sides (first copy)", "caller": ["0x58e8970", "0x58e9d81"]},
+ "0x50eae70": {"symbol": "ob_top10top_orders", "label": "Book: the first resting order of both sides (second copy)", "caller": ["0x58e74c0", "0x58e88d1"]},
+ "0x4da39a0": {"symbol": "l1_map.*L1Map.*4iter17", "label": "L1Map::iter: price-ordered walk of one book side, tree or ring (first copy)", "caller": ["0x5901dd0", "0x5902d3b"]},
+ "0x2d55a60": {"symbol": "l1_map.*L1Map.*4iter17", "label": "L1Map::iter: price-ordered walk of one book side, tree or ring (second copy)", "caller": ["0x23ebea0", "0x23ecd75"]},
+ "0x50ea570": {"symbol": "market10both_sides", "label": "Both sides of an outcome market as peekable level walks (exchange layout L)"},
+ "0x50eab10": {"symbol": "market10both_sides", "label": "Both sides of an outcome market as peekable level walks (exchange layout M)"},
+ "0x50eb8f0": {"symbol": "pair.*7map_mut", "label": "Best price of both sides, mirrored from the paired outcome asset", "caller": ["0x5af2180", "0x5af2bb2"]},
+ "0x57cba00": {"symbol": "own_orders10take_level", "label": "Take the next level and record the user's own orders on it", "caller": ["0x5af2180", "0x5af2c75"]},
+ "0x518f040": {"symbol": "level5Level4view", "label": "Level: a user's own order ids, own size and other users' size", "caller": ["0x57cba00", "0x57cbaed"]}
 }

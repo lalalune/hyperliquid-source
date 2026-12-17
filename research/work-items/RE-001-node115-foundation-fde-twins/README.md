@@ -1,6 +1,6 @@
 # RE-001: Foundation FDE twins in node #115
 
-- Component ID: foundation (window attribution inherited from each canonical window; 1,115 of 1,184 carry the canonical's public `dependency` tag)
+- Component ID: foundation (window attribution inherited from each canonical window; 1,233 of 1,323 carry the canonical's public `dependency` tag)
 - Target release and full SHA-256: Linux x86-64 hl-node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Claim status: observation (byte comparison) plus explicit unresolved relocation identity
 - Registry: windows are written to the shard `research/byte-windows/fde-twins-foundation.json`, listed in `research/byte-windows.json`.
@@ -15,10 +15,12 @@ Which unwind-indexed functions that are not yet in the measured denominator have
 ```sh
 make fde-index
 python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register
+python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register
+python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register
 python3 -m unittest tests/test_foundation_fde_twins_115.py
 ```
 
-`--reregister` skips the search: it reloads `windows.json`, drops any twin that a newer registered window now overlaps or whose canonical window was removed or re-sourced (counted under rejected trials) and registers the rest. It is used to resolve registry merge conflicts; a full `--register` run finds a superset.
+`--reregister` skips the search: it reloads `windows.json`, drops any twin that a newer registered window now overlaps or whose canonical window was removed, or whose compiler bytes no longer appear in the canonical row or its `prior_candidate` chain (counted under rejected trials) and registers the rest. It is used to resolve registry merge conflicts; a full `--register` run finds a superset.
 
 `make fde-index` writes `work/index/node-115-fde.tsv` from a static `.eh_frame` parse. The script authenticates the ELF digest, reads section headers, the FDE index and `research/byte-windows.json`. It never executes captured code. Candidates are found by FDE length plus an instruction shape (capstone 5) that masks only RIP-relative displacements and rel32 call/jump immediates; the shape is a filter only.
 
@@ -27,20 +29,20 @@ python3 -m unittest tests/test_foundation_fde_twins_115.py
 A candidate is accepted only if all of the following hold:
 
 1. It is one complete FDE extent and overlaps no non-twin registered node #115 window.
-2. Its length equals the canonical window, and `tools/byte_progress.compare` on the canonical window's own pinned compiler bytes and relocation records returns `relocation_qualified` (every byte outside the recorded relocation fields is equal).
+2. Its length equals the canonical window, and `tools/byte_progress.compare` on the canonical window's own pinned compiler bytes (the current row or an earlier version in its `prior_candidate` chain, recorded as `canonical_version`; a later link placement may replace a canonical row's source with linked bytes) and relocation records returns `relocation_qualified` (every byte outside the recorded relocation fields is equal).
 3. Every relocation is PC-relative (kinds 2, 4, 9, 41, 42) with no relaxation, and each resolved destination falls in the same ELF section as the canonical's; every `.text` PLT32/PC32 destination is itself an FDE start.
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 1,184 |
-| Bytes compared | 283,959 |
-| Raw-equal bytes | 259,897 |
+| Accepted twins | 1,323 |
+| Bytes compared | 303,271 |
+| Raw-equal bytes | 277,133 |
 | Raw-equal whole windows | 13 |
-| Canonical windows reused | 221 |
-| Relocation fields | 6,354 |
-| Fields resolving to the canonical's own destination | 3,949 |
-| Twins whose every destination equals the canonical (includes the 13 without relocations) | 195 |
-| Rejected trials: non-relocation byte difference | 12,076 |
+| Canonical windows reused | 257 |
+| Relocation fields | 6,904 |
+| Fields resolving to the canonical's own destination | 4,334 |
+| Twins whose every destination equals the canonical (includes the 13 without relocations) | 239 |
+| Rejected trials: non-relocation byte difference | 2,852 |
 | Length range (bytes) | 25 to 2,427 |
 
 Raw log: `offline.log` holds the register summary and destcheck output behind these numbers.
@@ -59,32 +61,53 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 116 |
-| Bytes compared | 17,077 |
-| Raw-equal bytes | 15,075 |
-| Raw-equal whole windows | 0 |
-| Canonical windows reused | 46 |
-| Relocation fields | 528 |
-| Fields resolving to the canonical's own destination | 321 |
-| Rejected trials: non-relocation byte difference | 257 |
+| Accepted twins | 134 |
+| Bytes compared | 20,594 |
+| Raw-equal bytes | 18,346 |
+| Raw-equal whole windows | 5 |
+| Canonical windows reused | 59 |
+| Relocation fields | 595 |
+| Fields resolving to the canonical's own destination | 363 |
+| Rejected trials: non-relocation byte difference | 212 |
 
 The same limitation applies: fields with a different destination are unverified callee/data identity.
 
+## First-party twins owned by other components (`--component`)
+
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register` (added by the audit lane, #3929) runs the same search and acceptance rules with a third canonical set. Canonicals are registered offset-aligned windows of a component other than foundation that carry no `dependency` tag, are not twin windows themselves (no `twin` in the id, no "reused for an FDE twin" source kind), and are at least 24 bytes. As in `--dependency`, candidates are limited to FDEs below the `.text` midpoint 0x3c04e80, because the upper half belongs to RE-001-node115-upper-twins. The twins go to `research/byte-windows/fde-twins-component.json` with the prefix `node115-fde-comptwin-`, and the records to `windows-component.json`. The gap was found by [RE-001-node115-residual-twin-classes](../RE-001-node115-residual-twin-classes/README.md): 435 lower-half members of residual twin classes had a registered first-party sibling of another component, and neither of the earlier canonical sets covered them.
+
+| Metric | Value |
+| --- | ---: |
+| Accepted twins | 393 |
+| Bytes compared | 89,604 |
+| Raw-equal bytes | 77,898 |
+| Raw-equal whole windows | 0 |
+| Canonical windows reused | 96 |
+| Relocation fields | 3,052 |
+| Fields resolving to the canonical's own destination | 2,016 |
+| Twins whose every destination equals the canonical | 61 |
+| Rejected trials: non-relocation byte difference | 1,630 |
+| Length range (bytes) | 25 to 10,621 |
+
+By canonical component (twins / bytes): action-wire 31 / 31,741; evm-rpc 160 / 24,150; abci 56 / 17,920; dex-registry 22 / 6,823; consensus 36 / 3,373; assets 46 / 2,618; exchange 20 / 1,056; orderbook 17 / 831; risk 2 / 705; storage 2 / 362; constants 1 / 25.
+
+The limitations above apply in full. Component attribution is inherited from the canonical and is not caller-proven. 1,036 relocation fields reach a destination other than the canonical's own, so those twins are distinct monomorphizations whose callee/data identity is unverified, and each label says so. These windows add relocation-qualified bytes. They do not recover source for the differing callees, and no gate changes.
+
 ## Destination check (negative result)
 
-`python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py` classifies every relocation field whose destination differs from the canonical's. Result at 1,184 twins (989 with a differing destination):
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py` classifies every relocation field whose destination differs from the canonical's. Result at 1,325 twins, before the reregister recorded at the end of offline.log (1,086 with a differing destination):
 
 | Differing destination | Fields |
 | --- | ---: |
-| `.text`, both destinations registered, different source bodies | 944 |
-| `.text`, neither destination registered | 589 |
-| non-`.text` (data, rodata, GOT) | 499 |
-| `.text`, twin destination unregistered | 233 |
-| `.text`, both registered with the same source body | 102 |
-| `.text`, canonical destination unregistered | 38 |
+| `.text`, both destinations registered, different source bodies | 1,094 |
+| `.text`, neither destination registered | 481 |
+| non-`.text` (data, rodata, GOT) | 515 |
+| `.text`, twin destination unregistered | 310 |
+| `.text`, both registered with the same source body | 124 |
+| `.text`, canonical destination unregistered | 51 |
 
-Only 28 twins have every differing `.text` destination in a window with the same source body as the canonical's callee. The rest call distinct registered functions, so these twins are separate monomorphizations, and the canonical's source does not identify their callees. Function-level relocation identity stays unverified for those twins.
+Only 38 twins have every differing `.text` destination in a window with the same source body as the canonical's callee. The rest call distinct registered functions, so these twins are separate monomorphizations, and the canonical's source does not identify their callees. Function-level relocation identity stays unverified for those twins.
 
 ## Next question
 
-Open: the 822 unregistered `.text` destinations above are candidate windows. For the 989 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
+Open: the 791 unregistered `.text` destination fields above (481 + 310) are candidate windows. For the 1,086 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.

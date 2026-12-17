@@ -1,20 +1,22 @@
-{"recorded_operands": 21166, "by_code": 1356, "functions": 2453, "bytes": 1084764, "raw_equal": 990348, "checked_operands": 4689, "by_caller": 69, "by_literals": 1028}
+{"recorded_operands": 21393, "by_code": 1371, "functions": 2502, "bytes": 1094818, "raw_equal": 999036, "checked_operands": 4826, "by_caller": 78, "by_literals": 1053}
 test_changed_code_and_bounds_are_rejected (__main__.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (__main__.ActionSerializers.test_enum_order_is_the_targets) ... ok
 test_every_record_replays (__main__.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (__main__.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
 test_library_generic_needs_enough_code (__main__.ActionSerializers.test_library_generic_needs_enough_code) ... ok
 test_other_literal_or_jump_table_is_rejected (__main__.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
 test_registered_windows_come_from_records (__main__.ActionSerializers.test_registered_windows_come_from_records) ... ok
 test_same_code_with_other_keys_is_not_matched (__main__.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in Xs
+Ran 8 tests in Xs
 
 OK
 test tests::false_flags_are_omitted ... ok
-test tests::numbers_drop_leading_zeros_and_byte_strings_keep_them ... ok
-test tests::orders_use_short_keys_and_decimal_strings ... ok
-test tests::maps_are_lists_of_pairs_in_both_representations ... ok
-test tests::votes_are_tagged_by_type_and_short_name ... ok
 test tests::decimals_above_the_signed_range_panic - should panic ... ok
+test tests::numbers_drop_leading_zeros_and_byte_strings_keep_them ... ok
+test tests::maps_are_lists_of_pairs_in_both_representations ... ok
+test tests::orders_use_short_keys_and_decimal_strings ... ok
+test tests::votes_are_tagged_by_type_and_short_name ... ok
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs

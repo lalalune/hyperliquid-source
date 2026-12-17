@@ -1,0 +1,98 @@
+$ python3 research/work-items/RE-010-i3929-usd-send/check.py
+48 anchors match, and each rejects a changed byte
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test class_transfer
+     Running unittests src/lib.rs
+running 19 tests
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/class_transfer.rs
+running 5 tests
+test a_state_without_a_market_takes_no_transfer ... ok
+test a_block_with_a_send_to_a_new_account_is_refused ... ok
+test a_send_is_in_the_checkpoint_with_its_time ... ok
+test usdc_moves_both_ways_and_survives_a_restart ... ok
+test transfers_are_refused_with_the_tags_of_node_115 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: if at <= last_sends -> if at < last_sends
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test usd::tests::each_send_is_later_than_the_last ... FAILED
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+FAULT: last_sends.insert(user, at); -> let _ = at;
+test usd::tests::each_send_is_later_than_the_last ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test a_send_is_in_the_checkpoint_with_its_time ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: if units == 0 { -> if false {
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+FAULT: if to == user { -> if false {
+test usd::tests::each_send_is_later_than_the_last ... FAILED
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+FAULT: native_token != Some(0) && to -> to
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+FAULT: if units <= fee { -> if units < fee {
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test a_block_with_a_send_to_a_new_account_is_refused ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: if available < units { -> if available < units - fee {
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+FAULT: if fee != 0 { -> if false {
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test a_block_with_a_send_to_a_new_account_is_refused ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: *balance = balance.saturating_add(delta); -> let _ = balance;
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test usd::tests::each_send_is_later_than_the_last ... FAILED
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 16 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test a_send_is_in_the_checkpoint_with_its_time ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: || spot.user_states.contains_key(&to) -> 
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test a_send_is_in_the_checkpoint_with_its_time ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: in_range(&to, 0x20, 99_999) || -> in_range(&to, 0x20, 100_000) ||
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+FAULT: || exempt(&from) -> 
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+FAULT: (0x32, 99_999)]         .iter -> (0x32, 1_000_000)]         .iter
+test usd::tests::only_new_accounts_have_a_fee ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+FAULT: out.usd_sends = take::<Amounts>(input)?.into_iter().collect(); -> let _ = take::<Amounts>(input)?;
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test a_send_is_in_the_checkpoint_with_its_time ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: ("usdSend", _) if !ledgers.perps.markets.is_empty() && -> ("usdSend", _) if
+test a_state_without_a_market_takes_no_transfer ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: ("usdSend", _) if !ledgers.perps.markets.is_empty() && !ledgers.spot.tokens.is_empty() -> ("usdSend", _) if !ledgers.perps.markets.is_empty()
+test a_state_without_a_market_takes_no_transfer ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s

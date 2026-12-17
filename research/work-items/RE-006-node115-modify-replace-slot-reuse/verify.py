@@ -257,10 +257,24 @@ def writes_reg(ins, reg_names):
     return bool(written_families(ins, reg_names))
 
 
+# Capstone 5.0.7 marks the memory destination of SSE stores as read only, for
+# example `movups xmmword ptr [rsp + 0x78], xmm0` at 0x58df479. A memory first
+# operand of a multi-operand instruction is therefore also treated as written,
+# unless the instruction only compares it.
+COMPARE_FIRST = frozenset({'cmp', 'test', 'bt'})
+
+
+def mem_written(ins, index, op):
+    """Whether memory operand `index` of `ins` is written."""
+    if op.access & capstone.CS_AC_WRITE:
+        return True
+    return index == 0 and len(ins.operands) > 1 and ins.mnemonic not in COMPARE_FIRST
+
+
 def writes_stack(ins, lo, hi):
-    for op in ins.operands:
+    for i, op in enumerate(ins.operands):
         if op.type == X86_OP_MEM and op.mem.base == X86_REG_RSP and op.mem.index == 0:
-            if op.access & capstone.CS_AC_WRITE:
+            if mem_written(ins, i, op):
                 s, e = op.mem.disp, op.mem.disp + op.size
                 if s < hi and lo < e:
                     return True
@@ -366,20 +380,27 @@ def cfg_predecessors(ctx, fde):
     Edges are fallthroughs (also after calls: called routines are assumed to
     return) and direct jmp/jcc targets inside the body, each of which must be a
     decoded instruction start. ret/ud2/int3/hlt and direct jumps that leave the
-    body end a path. Any indirect jump would make the graph incomplete and is
-    rejected.
+    body end a path. An indirect `jmp reg` contributes the entries of its switch
+    table, resolved exactly as build_cfg resolves them (lea base; movsxd
+    [base+idx*4]; jmp reg). Any other indirect jump would make the graph
+    incomplete and is rejected.
     """
     if fde not in ctx._preds:
         rows, by_addr = ctx.decode(fde)
         f = ctx.fde_of(fde)
         preds = {r.address: [] for r in rows}
+        tables = None
         for ins in rows:
             succ = []
             if ins.mnemonic in BRANCH_STOP:
                 pass
+            elif ins.group(capstone.CS_GRP_JUMP) and direct_target(ins) is None:
+                if tables is None:
+                    tables = build_cfg(ctx, fde)[2]
+                require(ins.address in tables, f'reaching indirect jump {ins.address:#x}')
+                succ.extend(tables[ins.address][1])
             elif ins.group(capstone.CS_GRP_JUMP):
                 t = direct_target(ins)
-                require(t is not None, f'reaching indirect jump {ins.address:#x}')
                 if f['start'] <= t < f['end']:
                     require(t in by_addr, f'reaching branch into an instruction {ins.address:#x}')
                     succ.append(t)
@@ -653,14 +674,14 @@ def check_incoming(ctx, packet):
         writes, high, off_base, strings = [], [], [], []
         for ins in rows:
             d = depth[ins.address]
-            for op in ins.operands:
+            for i, op in enumerate(ins.operands):
                 if op.type == X86_OP_MEM and op.mem.base == X86_REG_RSP:
                     require(op.mem.index == 0, f'incoming indexed frame access {label} {ins.address:#x}')
                     at = d + op.mem.disp
                     if ins.mnemonic == 'lea':
                         if at >= top:
                             high.append(f'{ins.address:#x}')
-                    elif op.access & capstone.CS_AC_WRITE and at < arg + 8 and arg < at + op.size:
+                    elif mem_written(ins, i, op) and at < arg + 8 and arg < at + op.size:
                         writes.append(f'{ins.address:#x}')
             if ins.mnemonic == 'mov' and ins.op_str.endswith(', rsp') and d >= top:
                 high.append(f'{ins.address:#x}')
@@ -950,8 +971,40 @@ def check_guards(ctx, packet):
         require(not any(s in reachable(True) for s in sites), f'guard sites cut {row["label"]}')
 
 
+def check_str_slots(ctx, packet, relocs):
+    """A RIP lea of a relocated &str: the slot's R_X86_64_RELATIVE addend is the text, slot+8 its length."""
+    for row in packet['str_slots']:
+        ins = ctx.insn(int(row['fde'], 16), int(row['address'], 16))
+        mem = [o for o in ins.operands if o.type == X86_OP_MEM and o.mem.base == X86_REG_RIP]
+        require(ins.mnemonic == 'lea' and len(mem) == 1, f'str slot lea {row["label"]}')
+        slot = ins.address + ins.size + mem[0].mem.disp
+        require(slot == int(row['slot'], 16), f'str slot address {row["label"]}')
+        r = relocs.get(slot)
+        require(r is not None and (r[0] & 0xffffffff) == 8, f'str slot relocation {row["label"]}')
+        length = struct.unpack('<Q', ctx.image.get(slot + 8, 8))[0]
+        text = ctx.image.get(r[1], length).decode('utf-8', 'replace')
+        require(text == row['text'], f'str slot text {row["label"]}')
+
+
+def check_unreachable(ctx, packet):
+    """No CFG path (fallthrough, direct jumps, resolved switch tables) leads from `from` to `to`."""
+    for row in packet['unreachable']:
+        fde, frm, to = int(row['fde'], 16), int(row['from'], 16), int(row['to'], 16)
+        succ = cfg_successors(ctx, fde)
+        require(frm in succ and to in succ, f'unreachable addresses {row["label"]}')
+        seen, work = set(), [frm]
+        while work:
+            a = work.pop()
+            if a in seen:
+                continue
+            seen.add(a)
+            work.extend(succ[a])
+        require(to not in seen, f'unreachable {row["label"]}')
+
+
 FAMILIES = ('fdes', 'calls', 'slot_calls', 'insns', 'census', 'paths', 'reaching', 'import_calls',
-            'frame_slots', 'incoming', 'dominators', 'regions', 'guards')
+            'frame_slots', 'incoming', 'dominators', 'regions', 'guards', 'literals', 'reciprocals',
+            'str_slots', 'unreachable')
 
 
 def families(ctx, packet, relocs, text, reach, hashes=True):
@@ -969,6 +1022,10 @@ def families(ctx, packet, relocs, text, reach, hashes=True):
         'dominators': lambda: check_dominators(ctx, packet),
         'regions': lambda: check_regions(ctx, packet, reach, relocs),
         'guards': lambda: check_guards(ctx, packet),
+        'literals': lambda: check_literals(ctx, packet),
+        'reciprocals': lambda: check_reciprocals(ctx, packet),
+        'str_slots': lambda: check_str_slots(ctx, packet, relocs),
+        'unreachable': lambda: check_unreachable(ctx, packet),
     }
     return [(name, run[name]) for name in FAMILIES]
 

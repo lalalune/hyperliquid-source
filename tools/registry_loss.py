@@ -2,6 +2,11 @@
 
     python3 tools/registry_loss.py OLD NEW          e.g. 1aa5c00fc 2b3694743
     python3 tools/registry_loss.py --merge MERGE    compare each parent with the merge result
+    python3 tools/registry_loss.py --merge MERGE --files   also list files the merge set back to the base
+
+--files compares git blobs: a path counts as lost when one parent changed it since the merge
+base (added, edited or deleted) and the merge result holds the base version again. Generated
+catalogue outputs and the registry files themselves are skipped (the registry is checked by id).
 
 Reads research/byte-windows.json and every listed shard at each revision with git show,
 so it works on any revision present locally. Exit status 1 when ids are missing or window
@@ -52,6 +57,32 @@ def merge_loss(base, parents, merged):
     return sorted(lost), sorted(reverted)
 
 
+GENERATED = ("README.md", "docs/PROGRESS.md", "docs/COMPONENTS.md", "docs/assets/research-progress.svg")
+GENERATED_PREFIXES = ("research/catalogue/", "research/byte-windows")
+
+
+def file_loss(base, parents, merged):
+    """Paths a parent changed since the base (blob maps: path -> blob id) that the merge set back."""
+    lost = set()
+    for pf in parents:
+        for path in set(pf) | set(base):
+            if path in GENERATED or path.startswith(GENERATED_PREFIXES):
+                continue
+            if pf.get(path) != base.get(path) and merged.get(path) == base.get(path):
+                lost.add(path)
+    return sorted(lost)
+
+
+def blobs(rev):
+    out = subprocess.run(["git", "ls-tree", "-r", "-z", rev], capture_output=True, check=True).stdout
+    res = {}
+    for rec in out.split(bytes(1)):
+        if rec:
+            meta, path = rec.split(b"\t", 1)
+            res[path.decode()] = meta.split()[2].decode()
+    return res
+
+
 def report(label, old, new):
     missing, changed = compare(old, new)
     print(f"{label}: {len(old)} -> {len(new)} windows; missing {len(missing)}; changed {len(changed)}")
@@ -64,6 +95,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("revs", nargs="*")
     ap.add_argument("--merge")
+    ap.add_argument("--files", action="store_true", help="with --merge: also check every file by blob")
     a = ap.parse_args()
     bad = False
     if a.merge:
@@ -76,6 +108,12 @@ def main():
         for i in lost[:20]:
             print("  lost", i)
         bad = bool(lost or reverted)
+        if a.files:
+            fl = file_loss(blobs(base), [blobs(p) for p in parents], blobs(a.merge))
+            print(f"merge {a.merge[:10]}: files set back to base {len(fl)}")
+            for path in fl[:40]:
+                print("  file", path)
+            bad = bad or bool(fl)
     elif len(a.revs) == 2:
         bad = bool(report(a.revs[0] + " -> " + a.revs[1], windows(a.revs[0]), windows(a.revs[1])))
     else:

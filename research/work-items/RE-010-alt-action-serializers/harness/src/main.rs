@@ -7,6 +7,9 @@ static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn compact(a: &Action) -> serde_json::Result<Vec<u8>> {
     node115_alt_trading_action_serialize::to_json(a)
 }
+fn compact_here(a: &Action) -> serde_json::Result<Vec<u8>> {
+    serde_json::to_vec(a)
+}
 fn pretty(a: &Action) -> serde_json::Result<Vec<u8>> {
     serde_json::to_vec_pretty(a)
 }
@@ -35,6 +38,7 @@ fn displayed(value: &u64) -> serde_json::Result<[Vec<u8>; 2]> {
 fn main() {
     black_box(displayed as fn(&_) -> _);
     black_box(compact as fn(&_) -> _);
+    black_box(compact_here as fn(&_) -> _);
     black_box(pretty as fn(&_) -> _);
     black_box(named as fn(&_) -> _);
     black_box(owned as fn(&_) -> _);
