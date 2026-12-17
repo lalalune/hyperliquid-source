@@ -1,0 +1,31 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-type=lib --emit=obj -o work/<temp>/visitor.o work/<temp>/visitor.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-type=lib --emit=obj -o work/<temp>/visitor.o work/<temp>/visitor.rs
+digest 30 same-length FDEs, matches 0x532e3b0 0x532e4f0
+0x532e3b0 raw 285 / 305 outside fields 285 bound 5 unwind equal all single-byte controls passed
+0x532e4f0 raw 285 / 305 outside fields 285 bound 5 unwind equal all single-byte controls passed
+value 30 same-length FDEs, matches 0x532e630
+0x532e630 raw 285 / 305 outside fields 285 bound 5 unwind padding all single-byte controls passed
+unit 202 same-length FDEs, matches 0x430b920 0x45a8d00 0x4d3f7f0 0x4ff2800 0x586a160
+0x430b920 raw 12 / 12 outside fields 12 bound 0 unwind equal all single-byte controls passed
+0x45a8d00 raw 12 / 12 outside fields 12 bound 0 unwind equal all single-byte controls passed
+0x4d3f7f0 raw 12 / 12 outside fields 12 bound 0 unwind equal all single-byte controls passed
+0x4ff2800 raw 12 / 12 outside fields 12 bound 0 unwind equal all single-byte controls passed
+0x586a160 raw 12 / 12 outside fields 12 bound 0 unwind equal all single-byte controls passed
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-type=lib --emit=obj -o work/<temp>/visitor.o work/<temp>/visitor.rs
+rejected digest d.tag != 1 -> d.tag != 2 size 305
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-type=lib --emit=obj -o work/<temp>/visitor.o work/<temp>/visitor.rs
+rejected value d.tag != 0x86 -> d.tag != 0x85 size 305
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-type=lib --emit=obj -o work/<temp>/visitor.o work/<temp>/visitor.rs
+rejected value get_mut(0) -> get_mut(2) size 260
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-type=lib --emit=obj -o work/<temp>/visitor.o work/<temp>/visitor.rs
+rejected unit Err(Error::ExpectedLeaf) -> Err(Error::Missing) size 13
+bodies.bin 9d182037c3a67ae8c586af506b6df9ecf22012a273632f785b84f4a4b3a99c41
+census.json cdb4ff1527eb63814a2495fbfc84ea8e6b812c8c15f29c393670ac1d386f2671

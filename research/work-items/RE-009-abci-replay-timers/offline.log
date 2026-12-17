@@ -1,0 +1,48 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 build --release --offline --locked -j4 --manifest-path research/work-items/RE-001-i3917-bridge-retain-predicates/probe/Cargo.toml -p support --target-dir work/<temp>
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/a work/<temp>/a/timers.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/b work/<temp>/b/timers.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --cfg payload_drop --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/c work/<temp>/c/timers.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --cfg payload_drop --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/d work/<temp>/d/timers.rs
+0x51520f0 raw 1903 / 2059 outside 30 fields 1898 / 1939 unwind equal both iterator cases and all row sources checked, displacement, row and LSDA controls passed
+0x57d44d0 raw 1429 / 1562 outside 29 fields 1406 / 1446 unwind padding both iterator cases and all row sources checked, displacement, row and LSDA controls passed
+0x51515f0 raw 1904 / 2059 outside 30 fields 1898 / 1939 unwind equal both iterator cases and all row sources checked, displacement, row and LSDA controls passed
+0x57d3eb0 baseline 1562 vs 1565, switching to separately exported payload drop
+0x57d3eb0 raw 1431 / 1565 outside 29 fields 1409 / 1449 unwind equal both iterator cases and all row sources checked, displacement, row and LSDA controls passed
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=2 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/e work/<temp>/e/timers.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=2 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/f work/<temp>/f/timers.rs
+0x51b2160 raw 164 / 171 outside 2 fields 163 / 163 unwind equal
+0x57d86d0 raw 164 / 171 outside 2 fields 163 / 163 unwind equal
+0x51dda90 raw 906 / 938 outside 8 fields 906 / 906 unwind equal
+0x51dda90 crossed iterator rejected at 230 unmasked bytes
+0x51b1a10 raw 148 / 155 outside 2 fields 147 / 147 unwind equal
+0x57d8190 raw 148 / 155 outside 2 fields 147 / 147 unwind equal
+0x51dfbc0 raw 906 / 938 outside 8 fields 906 / 906 unwind equal
+0x51dfbc0 crossed iterator rejected at 230 unmasked bytes
+0x51b0710 raw 338 / 362 outside 7 fields 334 / 334 unwind equal
+0x57d8f70 raw 338 / 362 outside 7 fields 334 / 334 unwind equal
+0x57e5b20 raw 338 / 362 outside 7 fields 334 / 334 unwind equal
+control ('advance(t, 60.)', 'advance(t, 61.)')
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/literal work/<temp>/literal/timers.rs
+ExtractIf 61 seconds rejected from pool despite identical object text
+ring 61 seconds rejected from pool despite identical object text
+control ('*s.count < *s.budget', '*s.count <= *s.budget')
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/budget work/<temp>/budget/timers.rs
+ExtractIf rejected budget 2082 bytes, first differences [953, 1243, 1367, 1428, 1452, 1454, 1455, 1456]
+ring rejected budget 1585 bytes, first differences [472, 596, 653, 680, 1037, 1047, 1073, 1074]
+control ('*s.now >= advance(t, *s.delay)', '*s.now > advance(t, *s.delay)')
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-61598f2ee8ba4390.rlib --extern support=work/<temp>/release/deps/libsupport-2cff8be1aba58231.rlib --out-dir work/<temp>/time work/<temp>/time/timers.rs
+ExtractIf rejected time 2059 bytes, first differences [478, 519, 530, 540]
+ring rejected time 1575 bytes, first differences [339, 344, 386, 390, 401, 405, 416, 417]
+cleanup.bin 75923f38cab9df9f08d0c3aef61fb6db158e8b40b0e0d30ac953f84e0565f0f5
+comparison.json 93733bcded4f4b2ed964f51cbb1ae41fe4d10268a991ba8e93035244a0f89a0e
+tree.bin ba5db3e5ad228b8420ac1a101041c5d5cdd2f7b7c21f36b5f3baf089b1e60417
+ring.bin 064ff09648ffa248594d5087f885432c0f7dd9f34bb1d0d3b4de5e4b7ba2a683
+payload-ring.bin 9c783d5e5e13d8be2b70299251cdd6f83836711029eb448a9f741ad94295bc93
