@@ -12,3 +12,7 @@ Zero-peeking relocation placement wave (Wave 1) for **173** registered first-par
 
 - `python3 -B -O research/work-items/RE-011-i3922-evm-rpc-relocations-wave1-115/rebuild.py --check`
 - `python3 -B -O -m unittest tests/test_evm_rpc_i3922_relocations_wave1_115.py`
+
+## Rule (h) retirement of 125 inputs (RE-001, 2026-12-17)
+
+125 of the 173 input windows were FDE component twins (`node115-fde-comptwin-*`) of evm-rpc canonical windows. AGENTS rule (h) audit (`research/work-items/RE-001-node115-foundation-fde-twins/rule_h_twins.py`) showed that each of them reaches at least one callee or literal other than the canonical, so the canonical bodies.bin source does not describe them. 63 of them are no longer registered. The other 62 stay registered only because 1f24c4dd8b (PR 11234) promoted them to RE-002 `*-link` placed bodies. Their records are held in `windows-component-promoted-hold.json` until the placed-operand policy decision (list of all 125: `rule-h-component-before.json` in that packet). This packet was never registered and places predicted operands (rule (g) policy review), so no registry credit changes. `rebuild.py --check` and the tests now re-add those 125 entries from the self-contained `previous.json` through `with_rule_h_retired()`, which fails on any other missing entry. The placement replay and its pinned outputs are unchanged.

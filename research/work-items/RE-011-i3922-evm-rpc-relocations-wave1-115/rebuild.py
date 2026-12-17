@@ -584,12 +584,32 @@ def verify_manifest() -> None:
         check(actual == expected, f"MANIFEST mismatch for {rel}: {actual} != {expected}")
 
 
+RULE_H_RETIRED = ROOT / "research/work-items/RE-001-node115-foundation-fde-twins/rule-h-component-before.json"
+
+
+def with_rule_h_retired(prior_entries: list[dict], pinned_entries: list[dict]) -> list[dict]:
+    """Re-add pinned entries whose registry window RE-001 retired under AGENTS rule (h).
+
+    The 125 evm-rpc FDE component twins in this wave reach other callees/literals than their canonical
+    window, so RE-001-node115-foundation-fde-twins retired them from the registry. Their pinned
+    previous.json entries are self-contained, so the placement replay stays reproducible; any other
+    missing entry is still an error.
+    """
+    live = set(e["id"] for e in prior_entries)
+    missing = [e for e in pinned_entries if e["id"] not in live]
+    if missing:
+        retired = set(r["id"] for r in json.loads(RULE_H_RETIRED.read_text(encoding="utf-8"))["retired"])
+        check(set(e["id"] for e in missing) <= retired, "previous.json entries missing from the registry and not rule-(h) retired")
+    return sorted(prior_entries + missing, key=lambda x: (x["start"], x["id"]))
+
+
 def verify_all(registry_path: str = "research/byte-windows.json") -> dict:
     bin_data, secs = load_binary()
     elf = ElfSymbolTables(bin_data, secs)
     pinned_prev = json.loads(PREVIOUS_PATH.read_text(encoding="utf-8"))
     allowed_ids = {str(e["id"]) for e in pinned_prev["entries"]}
     prior_entries, foundation_by_id = discover_prior_entries(registry_path, allowed_ids=allowed_ids)
+    prior_entries = with_rule_h_retired(prior_entries, pinned_prev["entries"])
     check(pinned_prev["entries"] == prior_entries, "previous.json semantic mismatch against registry")
     comp, placed_bytes = run_placement(prior_entries, foundation_by_id, bin_data, secs, elf)
     pinned_comp = json.loads(COMPARISON_PATH.read_text(encoding="utf-8"))

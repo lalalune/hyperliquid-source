@@ -168,11 +168,12 @@ class ComponentFdeTwins(FoundationFdeTwins):
             self.assertNotIn('twin', c['id'])
             self.assertEqual(self.reg[r['id']].get('dependency'), upstream)
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
-            self.assertIn('relocation destinations unverified', self.reg[r['id']]['label'])
+            if 'prior_candidate' not in self.reg[r['id']]:  # promoted entries keep the label their promotion set
+                self.assertIn('every relocation destination equals the canonical one', self.reg[r['id']]['label'])
 
     def test_strict_components_keep_canonical_destinations(self):
         for r in self.doc['records']:
-            if self.reg[r['canonical']]['component'] in ('action-wire', 'abci'):
+            if True:  # rule (h) applies to every component canonical since the #3929 follow-up
                 self.assertTrue(all(d['same_destination'] for d in r['relocation_destinations']), r['id'])
         self.assertNotIn('node115-fde-comptwin-36b1600', self.reg)
         self.assertNotIn('node115-fde-comptwin-2bcbbf0', self.reg)
