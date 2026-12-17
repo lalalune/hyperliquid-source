@@ -1,5 +1,5 @@
 RE-001 Result<SmallMap<K, V>, serde_json::Error> drop glue: raw log (static only; the captured binary is never executed)
-2026-12-17T13:15Z
+2026-12-17T13:41Z
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 
@@ -7,33 +7,33 @@ $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 
 $ python3 research/work-items/RE-001-node115-foundation-smallmap-result-drops/build.py --generate
-models 376
+models 412
 
 $ git diff --stat -- research/work-items/RE-001-node115-foundation-smallmap-result-drops/harness/src/main.rs
+ .../harness/src/main.rs                            | 36 ++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)
 
 $ python3 research/work-items/RE-001-node115-foundation-smallmap-result-drops/build.py --build
-bodies 1504 drops 752 bytes 764516
+bodies 1648 drops 824 bytes 837700
 
 $ sha256sum research/work-items/RE-001-node115-foundation-smallmap-result-drops/bodies.bin
-1d1c2f757279854fc410a821ee08d51ec87daf75ffc1d5ceae8094ed9ce6cf88  research/work-items/RE-001-node115-foundation-smallmap-result-drops/bodies.bin
+25b3902971beaf003ef65dbc43de6f9d2dc250e4623c478d7d18f977e5d47b93  research/work-items/RE-001-node115-foundation-smallmap-result-drops/bodies.bin
 
 $ python3 research/work-items/RE-001-node115-foundation-smallmap-result-drops/build.py --match
 binding reference {'sdallocx': ['0x64df4a0'], 'io5error': ['0x2df7230'], '_Unwind_Resume': ['0x63f0a50']}
 binding value {'sdallocx': ['0x64df4a0'], 'io5error': ['0x3d09c10'], '_Unwind_Resume': ['0x63f0a50']}
 {
- "windows": 24,
- "bytes": 4108,
- "raw_equal_bytes": 3566,
- "compiled_drop_bodies": 752,
- "already_registered_controls": 30,
- "rejected": 6
+ "windows": 25,
+ "bytes": 4281,
+ "raw_equal_bytes": 3716,
+ "compiled_drop_bodies": 824,
+ "already_registered_controls": 31,
+ "rejected": 4
 }
-rejected 0x2de6980 relocation destination check (24 qualified bodies)
-rejected 0x3cf77c0 relocation destination check (23 qualified bodies)
-rejected 0x3cffee0 relocation destination check (22 qualified bodies)
-rejected 0x3f27850 relocation destination check (23 qualified bodies)
-rejected 0x4deb4d0 relocation destination check (23 qualified bodies)
-rejected 0x4dec1e0 relocation destination check (18 qualified bodies)
+rejected 0x3cf77c0 relocation destination check (25 qualified bodies)
+rejected 0x3f27850 relocation destination check (25 qualified bodies)
+rejected 0x4deb4d0 relocation destination check (25 qualified bodies)
+rejected 0x4dec1e0 relocation destination check (24 qualified bodies)
 
 $ python3 -c import json;d=json.load(open('research/work-items/RE-001-node115-foundation-smallmap-result-drops/windows.json'));print(json.dumps(d['fixed_destinations'],indent=1));[print('control',hex(c['start']),c['registered_by'],c['comparison']['raw_equal_bytes']) for c in d['already_registered_controls']];[print(r['id'],r['end']-r['start'],r['build'],r['comparison']['raw_equal_bytes'],r['comparison']['relocation_bytes'],[(x['fde_start'],x['callee_criterion']) for x in r['relocation_destinations'] if x['role']=='callee']) for r in d['records']]
 {
@@ -85,6 +85,7 @@ control 0x3cfcb30 ['node115-foundation-l1map-drop-w2-3cfcb30'] 148
 control 0x3cfcc50 ['node115-foundation-l1map-drop-w2-3cfcc50'] 147
 control 0x3cfd150 ['node115-dex-decode10-3cfd150'] 147
 control 0x3cfed10 ['node115-dex-decode10-3cfed10'] 147
+control 0x3cffee0 ['node115-foundation-l1map-drop-w2-3cffee0'] 147
 control 0x3d01600 ['node115-foundation-l1map-drop-w2-3d01600'] 147
 control 0x3d032c0 ['node115-fp-elf-json-small-map-3d032c0'] 147
 control 0x3d03430 ['node115-fp-elf-json-small-map-3d03430'] 151
@@ -103,6 +104,7 @@ node115-smallmap-result-drop-2de51a0 169 reference 146 24 [('0x2470760', 'instru
 node115-smallmap-result-drop-2de5570 169 reference 146 24 [('0x2471240', 'instruction-multiset')]
 node115-smallmap-result-drop-2de60b0 173 reference 150 24 [('0x2470e10', 'instruction-multiset')]
 node115-smallmap-result-drop-2de66d0 173 reference 150 24 [('0x2470e10', 'instruction-multiset')]
+node115-smallmap-result-drop-2de6980 173 reference 150 24 [('0x2477960', 'instruction-multiset')]
 node115-smallmap-result-drop-2de6e50 173 reference 150 24 [('0x2477600', 'instruction-multiset')]
 node115-smallmap-result-drop-2de73a0 169 reference 147 24 [('0x2470760', 'instruction-multiset')]
 node115-smallmap-result-drop-2de7c30 173 reference 151 24 [('0x2479f10', 'instruction-multiset')]
@@ -116,8 +118,8 @@ node115-smallmap-result-drop-3cfa5c0 173 value 151 24 [('0x392ea10', 'instructio
 node115-smallmap-result-drop-3cffce0 173 value 151 24 [('0x392e6b0', 'instruction-multiset')]
 
 $ python3 -c import sys,re;sys.argv=['x'];exec(open('research/work-items/RE-001-node115-foundation-smallmap-result-drops/build.py').read());img,fdes,blob,bodies=setup();d=0x2474870;n=fdes[d]-d;t=multiset(img.rd(d,n));same=[b for b in bodies if b['role']=='callee' and b['length']==n and '8BTreeMap' in b['symbol']];[print(bd,'compiled',n,'B BTreeMap drops',len({b['symbol'] for b in same if b['build']==bd}),'multiset-equal to 0x2474870:',sorted({re.search(r'8BTreeMap(.*?)ENtNtNt',b['symbol']).group(1) for b in same if b['build']==bd and multiset(blob[b['offset']:b['offset']+n])==t})) for bd in ('value','reference')]
-value compiled 845 B BTreeMap drops 174 multiset-equal to 0x2474870: ['Ahj14_Amj3_', 'Amj2_Ayj3_', 'Amj3_Ahj14_', 'Amj3_Amj5_', 'Amj5_Amj3_', 'Ayj3_Amj2_', 'Ayj3_y', 'yAyj3_']
-reference compiled 845 B BTreeMap drops 174 multiset-equal to 0x2474870: ['Ahj14_Amj3_', 'Amj2_Ayj3_', 'Amj3_Ahj14_', 'Amj3_Amj5_', 'Amj5_Amj3_', 'Ayj3_Amj2_', 'Ayj3_y', 'yAyj3_']
+value compiled 845 B BTreeMap drops 194 multiset-equal to 0x2474870: ['Ahj14_Amj3_', 'Amj2_Ayj3_', 'Amj3_Ahj14_', 'Amj3_Amj5_', 'Amj5_Amj3_', 'Ayj3_Amj2_', 'Ayj3_y', 'yAyj3_']
+reference compiled 845 B BTreeMap drops 194 multiset-equal to 0x2474870: ['Ahj14_Amj3_', 'Amj2_Ayj3_', 'Amj3_Ahj14_', 'Amj3_Amj5_', 'Amj5_Amj3_', 'Ayj3_Amj2_', 'Ayj3_y', 'yAyj3_']
 
 $ overlaps.py (node115 overlapping windows; empty = none)
 
@@ -127,7 +129,7 @@ $ python3 -m unittest tests/test_foundation_smallmap_result_drops_115.py
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 1.674s
+Ran 4 tests in 2.493s
 
 OK
 
