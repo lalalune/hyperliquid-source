@@ -130,11 +130,15 @@ def run(directory=None):
 
 def controls(directory):
     """The same source with other unit counts. Reported, not asserted: only the listed count is claimed."""
-    target, first = insert.Target(), json.loads((HERE/'layouts.json').read_text())[0]
-    start = int(first['windows'][0], 16)
+    target, layouts = insert.Target(), json.loads((HERE/'layouts.json').read_text())
+    first = layouts[0]
+    held = next(x for x in layouts if '0x3db2f90' in x['windows'])
     trials = [dict(first, name=f'units{n}', units=n) for n in (1, 2, 3, 4, 6, 8, 16)]
+    trials += [dict(held, name=f'held{n}', units=n) for n in (2, 3, 4, 6, 8, 16)]
     build(directory, trials)
     for trial in trials:
+        source = held if trial['name'].startswith('held') else first
+        start = 0x3db2f90 if source is held else int(source['windows'][0], 16)
         verdicts = []
         for symbol, code, links, table in converted(directory/trial['name']):
             try:
@@ -142,7 +146,7 @@ def controls(directory):
                 verdicts.append((len(code), 'equal'))
             except ValueError:
                 verdicts.append((len(code), 'different'))
-        print(json.dumps(dict(layout=first['name'], window=hex(start), units=trial['units'], functions=verdicts)))
+        print(json.dumps(dict(layout=source['name'], window=hex(start), units=trial['units'], functions=verdicts)))
 
 
 def main():

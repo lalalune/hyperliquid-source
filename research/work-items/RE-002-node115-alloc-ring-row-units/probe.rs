@@ -47,6 +47,31 @@ pub enum E3 {
     B,
     C,
 }
+/// Opaque value of N words. Its drop is a call that may unwind.
+pub struct O<const N: usize>([u64; N]);
+impl<const N: usize> Drop for O<N> {
+    #[inline(never)]
+    fn drop(&mut self) {
+        unsafe { opaque(self.0.as_mut_ptr()) }
+    }
+}
+/// Opaque value of N words. Its drop is a call that cannot unwind.
+pub struct Q<const N: usize>([u64; N]);
+impl<const N: usize> Drop for Q<N> {
+    #[inline(never)]
+    fn drop(&mut self) {
+        cquiet(self.0.as_mut_ptr())
+    }
+}
+/// One field X at word offset A of a value, with Z words after it.
+#[repr(C)]
+pub struct P<const A: usize, X, const Z: usize>([u64; A], X, [u64; Z]);
+unsafe extern "Rust" {
+    fn opaque(p: *mut u64);
+}
+unsafe extern "C" {
+    safe fn cquiet(p: *mut u64);
+}
 type K = KEY;
 type V = VAL;
 
