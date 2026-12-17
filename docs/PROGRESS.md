@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,272,979 | 1,655 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,279,475 | 1,670 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 29,019 | 120 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,930 | 93 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,131,839/5,194,128 (98.80%) | 5,411/7,900 (68.49%) | 7,900/7,900 (100.00%) |
-| node115 | rust-core | 5,321,934/5,394,699 (98.65%) | 9,175/13,229 (69.36%) | 13,229/13,229 (100.00%) |
+| node115 | rust-alloc | 5,131,926/5,194,228 (98.80%) | 5,411/7,901 (68.49%) | 7,901/7,901 (100.00%) |
+| node115 | rust-core | 5,322,725/5,395,600 (98.65%) | 9,175/13,234 (69.33%) | 13,234/13,234 (100.00%) |
 | node115 | rust-std | 443,337/455,942 (97.24%) | 586/1,056 (55.49%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 12,968,003/13,296,480 (97.53%) | 36,112/45,265 (79.78%) | 45,265/45,265 (100.00%) |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,417,040/83,719,936 bytes (43.49865%). Raw-equal positions: 35,674,581/83,719,936 (42.61181%). Whole ELF reproduced: no.
+Compared .text: 36,424,537/83,719,936 bytes (43.50760%). Raw-equal positions: 35,680,904/83,719,936 (42.61936%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,380 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7573,6 +7573,21 @@ Of 135,313 node #115 unwind-index entries, 90,380 start at the address of a comp
 | [box discard (executed rows, 0x2c86fc0)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x2c86fc0..0x2c86ffe` | Rust sysroot generic over a clean-room layout | 48/62 (77.42%) |
 | [box discard (executed rows, 0x485bc90)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x485bc90..0x485bcce` | Rust sysroot generic over a clean-room layout | 46/62 (74.19%) |
 | [box discard (executed rows, 0x4875640)](../research/work-items/RE-009-node115-abci-executed-rows/compiled.json) | `0x4875640..0x487567e` | Rust sysroot generic over a clean-room layout | 46/62 (74.19%) |
+| [Rolling record writer, append with the current time (0x4e3d890)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x4e3d890..0x4e3db0a` | first-party clean-room rebuild | 584/634 (92.11%) |
+| [Drop of the rolling record writer, with its last flush (0x5a4d200)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x5a4d200..0x5a4d368` | first-party clean-room rebuild | 293/360 (81.39%) |
+| [Rolling record writer, append with the current time, copy (0x2d4cc20)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x2d4cc20..0x2d4ce9a` | first-party clean-room rebuild | 583/634 (91.96%) |
+| [Rolling record writer, append with the current time, copy (0x2d4e2a0)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x2d4e2a0..0x2d4e51a` | first-party clean-room rebuild | 583/634 (91.96%) |
+| [Rolling record writer, append with the current time, copy (0x4e3fb80)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x4e3fb80..0x4e3fdfa` | first-party clean-room rebuild | 584/634 (92.11%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x2437900)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x2437900..0x2437a68` | first-party clean-room rebuild | 279/360 (77.50%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x29ed880)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x29ed880..0x29ed9e8` | first-party clean-room rebuild | 278/360 (77.22%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x38f9130)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x38f9130..0x38f9298` | first-party clean-room rebuild | 279/360 (77.50%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x4780d00)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x4780d00..0x4780e68` | first-party clean-room rebuild | 279/360 (77.50%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x4783970)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x4783970..0x4783ad8` | first-party clean-room rebuild | 278/360 (77.22%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x4c321d0)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x4c321d0..0x4c32338` | first-party clean-room rebuild | 279/360 (77.50%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x4df6090)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x4df6090..0x4df61f8` | first-party clean-room rebuild | 280/360 (77.78%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x51c3960)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x51c3960..0x51c3ac8` | first-party clean-room rebuild | 279/360 (77.50%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x57e1f80)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x57e1f80..0x57e20e8` | first-party clean-room rebuild | 294/360 (81.67%) |
+| [Drop of the rolling record writer, with its last flush, copy (0x5b1f1c0)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x5b1f1c0..0x5b1f328` | first-party clean-room rebuild | 293/360 (81.39%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -8037,6 +8052,8 @@ Of 135,313 node #115 unwind-index entries, 90,380 start at the address of a comp
 | [core::ptr::drop_in_place::<PadNicheVec48> (node-runtime CGU 1, #3927 wave7)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/records.json) | `0x2abf9f0..0x2abfa1c` | first-party clean-room rebuild | 44/44 (100.00%) |
 | [core::ptr::drop_in_place::<PadNicheVec40> (node-runtime instance 1, #3927 wave7)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/records.json) | `0x5a451c0..0x5a451ec` | first-party clean-room rebuild | 44/44 (100.00%) |
 | [core::ptr::drop_in_place::<PadNicheVec40> (node-runtime instance 2, #3927 wave7)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/records.json) | `0x5a5aca0..0x5a5accc` | first-party clean-room rebuild | 44/44 (100.00%) |
+| [Drop of the rejection greeting task, connections.rs:571 (0x5a3d8e0)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x5a3d8e0..0x5a3da4d` | sysroot-crate rebuild | 314/365 (86.03%) |
+| [Arc::drop_slow of the locked rejection log (0x5a8c110)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x5a8c110..0x5a8c174` | sysroot-crate rebuild | 87/100 (87.00%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
@@ -9771,6 +9788,10 @@ Of 135,313 node #115 unwind-index entries, 90,380 start at the address of a comp
 | [transport net_utils/src/rw_lock.rs maybe_block_in_place (sret, 0x4e46b50)](../research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/comparison.json) | `0x4e46b50..0x4e46e3c` | first-party clean-room rebuild | 739/748 (98.80%) |
 | [transport net_utils/src/rw_lock.rs maybe_block_in_place (sret, 0x4e47060)](../research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/comparison.json) | `0x4e47060..0x4e4734c` | first-party clean-room rebuild | 739/748 (98.80%) |
 | [transport net_utils/src/rw_lock.rs maybe_block_in_place (sret, 0x4e47ca0)](../research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/comparison.json) | `0x4e47ca0..0x4e47f8c` | first-party clean-room rebuild | 739/748 (98.80%) |
+| [Drop of a typed frame write (0x5a40000)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x5a40000..0x5a40066` | sysroot-crate rebuild | 90/102 (88.24%) |
+| [Drop of a typed frame write, copy (0x2a9ce70)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x2a9ce70..0x2a9ced6` | sysroot-crate rebuild | 87/102 (85.29%) |
+| [Drop of the ABCI stream greeting, copy (0x26b1a50)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x26b1a50..0x26b1af6` | sysroot-crate rebuild | 148/166 (89.16%) |
+| [Drop of the ABCI stream greeting, copy (0x57e2a70)](../research/work-items/RE-012-node115-node-runtime-rejection-task/records.json) | `0x57e2a70..0x57e2b16` | sysroot-crate rebuild | 152/166 (91.57%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x28675e0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x28675e0..0x286765e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4447b20)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4447b20..0x4447b9e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4d63590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d63590..0x4d6360e` | first-party clean-room rebuild | 126/126 (100.00%) |
