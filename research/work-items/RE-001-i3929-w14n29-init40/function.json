@@ -1,0 +1,33 @@
+{
+  "start": 72530736,
+  "end": 72530758,
+  "file_offset": 72526640,
+  "hex": "4889f80f57c00f110748c74710080000000f114718c3",
+  "sha256": "010dce1ef1bcf5283bf456e9af65a0195e59c1310a908357a71a5be504592ef3",
+  "instructions": [
+    [
+      "mov",
+      "rax, rdi"
+    ],
+    [
+      "xorps",
+      "xmm0, xmm0"
+    ],
+    [
+      "movups",
+      "xmmword ptr [rdi], xmm0"
+    ],
+    [
+      "mov",
+      "qword ptr [rdi + 0x10], 8"
+    ],
+    [
+      "movups",
+      "xmmword ptr [rdi + 0x18], xmm0"
+    ],
+    [
+      "ret",
+      ""
+    ]
+  ]
+}
