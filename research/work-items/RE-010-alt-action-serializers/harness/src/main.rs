@@ -18,7 +18,22 @@ fn owned(a: &Action) -> Result<Vec<u8>, Error> {
     a.serialize(&mut s)?;
     Ok(s.into_inner())
 }
+/// The node also writes displayed values, which keeps the string writer a shared function.
+struct Displayed<'a>(&'a u64);
+impl Serialize for Displayed<'_> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self.0)
+    }
+}
+fn displayed(value: &u64) -> serde_json::Result<[Vec<u8>; 2]> {
+    let value = Displayed(value);
+    Ok([
+        serde_json::to_vec(&value)?,
+        serde_json::to_vec_pretty(&value)?,
+    ])
+}
 fn main() {
+    black_box(displayed as fn(&_) -> _);
     black_box(compact as fn(&_) -> _);
     black_box(pretty as fn(&_) -> _);
     black_box(named as fn(&_) -> _);

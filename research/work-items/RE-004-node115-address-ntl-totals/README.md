@@ -1,20 +1,22 @@
-# RE-004: node 115 address-keyed Ntl totals (0x54e5aa0, 0x54e5c20), complete-FDE matches
+# RE-004: node 115 address-keyed Ntl totals (0x54e0ec0, 0x54e1040, 0x54e5aa0, 0x54e5c20), complete-FDE matches
 
 Target: Linux x86-64 node 115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Component: `assets` (RE-004, issue 3908). Both FDEs are in the assets closure list
-(`RE-004-node115-assets-closure/records.json`) through `l1/src/qtys/impl_ntl.rs`.
+Component: `assets` (RE-004, issue 3908). All four FDEs are in the assets closure list
+(`RE-004-node115-assets-closure/records.json`) through `l1/src/qtys/impl_ntl.rs` or `l1/src/qtys/mod.rs`.
 
 ## Result
 
 | FDE | Bytes | Raw equal | Relocation bytes (count) | Non-relocation bytes | Differences |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| `0x54e0ec0..0x54e103b` | 379 | 345 | 40 (10) | 339 | 0 |
+| `0x54e1040..0x54e11bb` | 379 | 345 | 40 (10) | 339 | 0 |
 | `0x54e5aa0..0x54e5c11` | 369 | 347 | 28 (7) | 341 | 0 |
 | `0x54e5c20..0x54e5d91` | 369 | 346 | 28 (7) | 341 | 0 |
 
-Both windows (`node115-re004-ntltot-assets-54e5aa0`, `node115-re004-ntltot-assets-54e5c20`)
-are new: no registered node 115 window overlapped either extent when they were
-generated (the census checks every shard through `byte_progress.load_registry`).
+All four windows (`node115-re004-ntltot-assets-` plus the start address) are new: no
+registered node 115 window overlapped any of the extents when they were
+generated or rechecked (the census checks every shard through `byte_progress.load_registry`).
 Numbers come from `windows.json` and `offline.log`.
 
 ## Observations (from the target bytes)
@@ -32,16 +34,30 @@ Numbers come from `windows.json` and `offline.log`.
   calls the GOT slot 0x64e4ea8 with `edi = 0` and Location 0x6493a00
   (`l1/src/qtys/impl_ntl.rs:683:1`), then stores the saturated sum.
 
+## Observations for 0x54e0ec0 / 0x54e1040 (map at +0x968 / +0x14d8)
+
+- Arguments: state, key pointer, three values passed straight through, and an
+  unsigned amount in `r9`.
+- First a direct call to the local function 0x3bfa910 (761 B, not matched here) with
+  `state + 0x80`, a stack copy of the key, the three values and a literal 0 in `ecx`.
+- Then `test rbx,rbx; js` on the amount: a negative i64 view panics through
+  `Result::unwrap` (message length 43, Location 0x64a9900 = `l1/src/qtys/mod.rs:847:1`).
+- Then the same hash / find / `or_default` calls as above, an unsigned division by 10_000,
+  negation, and one alerting add into value +0x18.
+
 ## Inferences (not proven by bytes)
 
 - Key type: a 20-byte address hashed by its raw bytes. Value type: 64 bytes with two
   signed Ntl fields at +0x10/+0x18 and a `NaiveDateTime` default at +0x30; other fields
   are placeholders.
 - The flag is byte 0 of an 8-byte by-value aggregate, modelled as `repr(C) Ctx { flag, b, n }`.
-  The negative control in `offline.log` drops `repr(C)`; rustc then puts the flag at bit 32
-  and both bodies become 371 B.
-- The two FDEs come from one source shape on two state types; the real names and the
-  meaning of the amount and the flag are unknown.
+  Negative control 1 in `offline.log` drops `repr(C)`; rustc then puts the flag at bit 32
+  and both `add` bodies become 371 B.
+- Each pair comes from one source shape on two state types. `0x54e0ec0`/`0x54e1040` are
+  modelled as `Ntli::from(Ntl)` then `t.y += -(v / 10_000)`; `sub_note` stands in for
+  0x3bfa910 and must consume the key (negative control 2: 353 B when it does not).
+- The real names and the meaning of the amount, the flag and the three passed-through
+  values are unknown.
 - The harness `od*` and `exercise` functions stand in for the other users of these
   indexmap instances, so `hash` and `or_default` stay out of line as in the target.
 
@@ -63,6 +79,5 @@ python3 -m unittest tests.test_assets_address_ntl_totals_115
 ## Unknowns
 
 - Callers and the business meaning (which totals, which amount) are not traced.
-- Related shape 0x54e0ec0 / 0x54e1040 (379 B each: unsigned amount converted with
-  `try_into().unwrap()`, one add, extra call 0x3bfa910) is not matched here.
+- 0x3bfa910 itself (761 B) is not matched.
 - The `assets` identity gate stays open.

@@ -37,3 +37,11 @@ work item, or attributable to `fees`, are left out.
 ## Reproduce
 
     python3 build.py && python3 verify.py
+
+## Retired windows
+
+b1146ad27 (RE-008-alt-state-decoders) later registered byte-for-byte rebuilt
+decoder windows at 0x4d46540, 0x4d46650, 0x4d466e0, 0x4d46870 and 0x4d47040,
+which this packet had registered as masked twins. The rebuilt windows are the
+stronger evidence, so these five records stay in `comparison.json` as evidence
+but are no longer registered: 128 registered windows remain from this packet.

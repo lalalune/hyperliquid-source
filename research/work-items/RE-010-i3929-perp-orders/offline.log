@@ -1,0 +1,32 @@
+$ cargo +1.95.0 test --offline --locked (src/hl-node)
+128 passed, 0 failed
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test every_ledger_change_moves_the_root ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test altered_missing_or_foreign_ledgers_are_refused ... ok
+test orders_rest_until_the_margin_is_used_up ... ok
+test a_block_that_would_trade_changes_nothing ... ok
+test each_order_is_checked_on_its_own_and_an_invalid_batch_as_a_whole ... ok
+test restarts_between_blocks_do_not_change_the_results ... ok
+== fault: a refused block keeps its first orders
+test a_block_that_would_trade_changes_nothing ... FAILED
+test restarts_between_blocks_do_not_change_the_results ... FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+== fault: reserved margin is lost after a block
+test perp_ledger::tests::cancelled_orders_return_their_margin ... FAILED
+test restarts_between_blocks_do_not_change_the_results ... FAILED
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+== fault: order IDs start again in each block
+test a_block_that_would_trade_changes_nothing ... FAILED
+test each_order_is_checked_on_its_own_and_an_invalid_batch_as_a_whole ... FAILED
+test orders_rest_until_the_margin_is_used_up ... FAILED
+test perp_ledger::tests::cancelled_orders_return_their_margin ... FAILED
+test restarts_between_blocks_do_not_change_the_results ... FAILED
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+== fault: a crossing order is passed on
+test a_block_that_would_trade_changes_nothing ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

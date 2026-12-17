@@ -1,0 +1,122 @@
+$ python3 research/work-items/RE-005-node115-error-drop-glue/check.py
+ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+== outer u16 tag at +0x0: destination block -> tags (0..418 inclusive; 418 = first out-of-range value)
+  0x36dae5d   2 126,137
+  0x36dae90   1 261
+  0x36daef5   3 61,200,392
+  0x36daf09  12 62,82,104,134-135,189,199,240,263,265,367,381
+  0x36daf27   1 193
+  0x36daf69   1 194
+  0x36daf92   1 192
+  0x36dafba   2 215-216
+  0x36dafcc   1 352
+  0x36dafea 395 0-60,63-81,83-103,105-125,127-133,136,138-188,190-191,195-198,201-214,217-239,241-260,262,264,266-351,353-366,368-380,382-391,393-418
+== tag 192, u8 tag at +0x8: jump table 0x79bd28 (7 entries), out-of-range -> default
+  0x36dafac 0-1
+  0x36dafba 5-6
+  0x36dafea 2-4
+== tag 352, u8 tag at +0x10: jump table 0x79bc98 (36 entries), out-of-range -> default
+  0x36dafea 0-2,4-14,16-20,22-26,28,32-33,35
+  0x36db006 21,27,29-30
+  0x36db018 15
+  0x36db026 3
+  0x36db06b 34
+  0x36db0c9 31
+== T drop 0x36dfe60: u64 tag, cmp 0x24 then bt 0x1fff3fffff; tags without drop: 0-21,24-36; dropping: 22-23; >0x24 Box<dyn>
+== io::Error (tagged-pointer Repr) drop called by value from tags 192/193: 0x36db3e0
+== Error drop 0x36dae30: target 842 B / 235 ins, candidate 802 B / 225 ins, equal normalized ins: 164 with relative jump targets, 198 with jump targets masked
+  replace T 17 ja +1ba
+          C 17 ja +1b6
+  replace T 4a ja +1ba
+          C 4a ja +1b6
+  replace T 85 je +1ba
+          C 85 je +1b6
+  replace T a1 je +19c
+          C a1 je +198
+  replace T ae jmp +1ba
+          C ae jmp +1b6
+  replace T bf jne +1ba
+          C bf jne +1b6
+  replace T cc js +1ba
+          C cc js +1b6
+  replace T d4 jmp +1ba
+          C d4 jmp +1b6
+  replace T e0 je +1ba
+          C e0 je +1b6
+  replace T fb movabs rcx, 0x8000000000000002; 105 add rcx, -2
+          C fb movabs rcx, 0x8000000000000000
+  replace T 120 jb +1ba
+          C 11c jb +1b6
+  replace T 134 jmp +5b0; 139 mov r14, qword ptr [rdi + 8]; 13d mov rax, qword ptr [r14]
+          C 130 jmp +135; 135 mov rbx, qword ptr [rdi + 8]; 139 mov rax, qword ptr [rbx]
+  replace T 144 je +1c0
+          C 140 je +1bc
+  replace T 149 jne +1c9; 14b mov rsi, qword ptr [r14 + 0x10]
+          C 145 jne +1c5; 147 mov rsi, qword ptr [rbx + 0x10]
+  replace T 152 je +1c9; 154 mov rdi, qword ptr [r14 + 8]
+          C 14e je +1c5; 150 mov rdi, qword ptr [rbx + 8]
+  replace T 160 jmp +1c9
+          C 15c jmp +1c5
+  replace T 16a ja +1ba
+          C 166 ja +1b6
+  replace T 185 jmp +5b0
+          C 181 jmp +186
+  replace T 191 je +1ba
+          C 18d je +1b6
+  replace T 1a4 ja +2af
+          C 1a0 ja +29a
+  replace T 1c0 mov rdi, qword ptr [r14 + 8]
+          C 1bc mov rdi, qword ptr [rbx + 8]
+  replace T 1ce mov rdi, r14
+          C 1ca mov rdi, rbx
+  replace T 1dd je +1ba
+          C 1d9 je +1b6
+  replace T 1f1 jmp +5030
+          C 1ed jmp +1f2
+  replace T 20f jb +1ba; 211 je +2f7
+          C 20b jb +1b6; 20d je +2e2
+  replace T 21b je +1ba; 21d mov r14, qword ptr [rdi + 0x28]
+          C 217 je +1b6; 219 mov rbx, qword ptr [rdi + 0x28]
+  replace T 22b je +2c4; 231 mov rdi, r14
+          C 227 je +2af; 22d mov rdi, rbx
+  replace T 236 jmp +2c4
+          C 232 jmp +2af
+  replace T 23f movabs rax, 0x8000000000000002; 249 add rax, -2; 24d cmp rsi, rax; 250 je +26c; 252 test rsi, rsi; 255 je +26c
+          C 238 mov rax, rsi; 23b neg rax; 23e jo +257; 240 jae +257
+  replace T 26c mov rax, qword ptr [rdi + 0x28]; 270 cmp rax, 2; 274 je +1ba
+          C 257 cmp qword ptr [rdi + 0x28], 0; 25c je +1b6; 262 mov rax, qword ptr [rdi + 0x30]
+  replace T 27d je +1ba
+          C 269 je +1b6
+  replace T 28a je +1ba; 290 mov rdi, qword ptr [rdi + 0x30]
+          C 276 je +1b6; 27c mov rdi, rax
+  replace T 2a0 je +1ba
+          C 28b je +1b6
+  replace T 2af mov r14, qword ptr [rdi + 0x18]
+          C 29a mov rbx, qword ptr [rdi + 0x18]
+  replace T 2bd je +2c4; 2bf mov rdi, r14
+          C 2a8 je +2af; 2aa mov rdi, rbx
+  replace T 2cb je +1ba
+          C 2b6 je +1b6
+  replace T 2e9 mov rdi, r14
+          C 2d4 mov rdi, rbx
+  replace T 2ff jmp +5030; 304 jmp +306; 306 mov rbx, rax; 309 mov rsi, qword ptr [r15 + 8]; 30d test rsi, rsi; 310 je +342; 312 mov rax, qword ptr [r15 + 0x10]; 316 tzcnt rcx, rax; 31b xor edx, edx; 31d cmp rax, rsi; 320 cmova edx, ecx; 323 cmp rax, 0x11; 327 cmovae edx, ecx
+          C 2ea jmp +2ef; 2ef jmp +2f1; 2f1 mov r14, rax; 2f4 mov rdi, rbx; 2f7 mov rsi, r15; 2fa call REL
+  replace T 32d jmp +33c; 32f mov rbx, rax
+          C 302 call REL; 307 mov r14, rax
+  replace T 337 mov rdi, r14
+          C 30f mov rdi, rbx
+  replace T 342 mov rdi, rbx
+          C 31a mov rdi, r14
+== T drop 0x36dfe60: target 226 B / 74 ins, candidate 195 B / 65 ins, equal normalized ins: 57 with relative jump targets, 57 with jump targets masked
+  replace T 6d mov r15, qword ptr [rdi + 0x10]; 71 mov rax, qword ptr [r15]
+          C 6d mov r14, qword ptr [rdi + 0x10]; 71 mov rax, qword ptr [r14]
+  replace T 7e mov rsi, qword ptr [r15 + 8]
+          C 7e mov rsi, qword ptr [r14 + 8]
+  replace T 87 mov rax, qword ptr [r15 + 0x10]
+          C 87 mov rax, qword ptr [r14 + 0x10]
+  replace T ad mov r14, rax; b0 mov rsi, qword ptr [r15 + 8]; b4 test rsi, rsi; b7 je +da; b9 mov rax, qword ptr [r15 + 0x10]; bd tzcnt rcx, rax; c2 xor edx, edx; c4 cmp rax, rsi; c7 cmova edx, ecx; ca cmp rax, 0x11; ce cmovae edx, ecx
+          C ad mov r15, rax
+  replace T d4 call qword ptr [rip]; da mov rdi, r14
+          C b3 mov rsi, r14
+  insert T 
+         C bb mov rdi, r15; be call REL

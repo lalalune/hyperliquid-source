@@ -8,17 +8,16 @@ original ELF virtual addresses. The captured node was only read, never executed.
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
 three indented JSON and six MessagePack. One independent Rust description of the payload
-types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 514 whole
-`.text` functions (173,892 bytes) outside their relocation fields.
+types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 1,283 whole
+`.text` functions (575,138 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a payload type written here | 256 | 97,237 |
-| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 258 | 76,655 |
+| `Serialize` of a payload type written here | 676 | 353,560 |
+| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 607 | 221,578 |
 
-Raw equality is 158,070 of 173,892 bytes. Other packets already hold some of these
-functions. 332 of them, 115,649 bytes, had no window when this packet was written; only
-functions without one are registered.
+Raw equality is 522,704 of 575,138 bytes. Other packets already hold some of these
+functions. This packet registers the 759 that no other packet holds, 386,489 bytes.
 
 ## What counts as a match
 
@@ -31,12 +30,28 @@ not identify a function. `rebuild.py` also checks what each operand refers to:
   table, or an accepted caller that calls it at that place.
 - A library generic makes no claim about a type and needs 128 or more bytes of code.
 
-1,039 operands are checked this way. The other 3,319 are only recorded: calls, panic
-locations and vtables. Many callees do not match yet, for example the address writer.
+3,233 operands are checked this way. The other 11,158 are only recorded: calls, panic
+locations and vtables. Some callees do not match yet, for example the address writer.
 
-This rejects 137 functions that equal one of the bodies outside relocations. 0x53af860, for
-example, equals `Cancel {a, o}` but writes other keys. Another 240 are left out
+This rejects 154 functions that equal one of the bodies outside relocations. 0x53af860, for
+example, equals `Cancel {a, o}` but writes other keys. Another 342 are left out
 because nothing identifies them.
+
+## What the code shows about the source
+
+These choices were tested by compiling both ways. Only the stated one gives the target's code.
+
+- `Action` and its payload structs are in different modules. In one module, the payload
+  functions become private and LLVM changes how they take their arguments.
+- Payload fields have newtypes such as `Nonce(u64)` and `Asset(u32)`. With plain integers
+  and strings, the value is loaded before the key is written.
+- Flags that are left out when false use a generic `is_default` from another module.
+- The hexadecimal writers are outside the module of the fixed-size values, as they would
+  be in `primitive-types`.
+- The program also writes a displayed value as JSON. This keeps the string writer of
+  serde_json a shared function. The harness does the same for that reason only.
+
+No optimization setting other than the build below is needed.
 
 ## Established wire details
 
@@ -58,8 +73,9 @@ because nothing identifies them.
   non-zero here because its position needs a niche; the real constraint is unknown.
 - `hex.rs` is an independent stand-in for `primitive-types`, which is not in the offline
   registry. Its own writer does not match the target.
-- Most indented JSON and MessagePack bodies of the payloads still differ, as do `Modify`,
-  `SetGlobal` and `MultiSig` in every copy.
+- `SetGlobal` differs in every copy. `Liquidate`, `SystemSendAsset`, `NetChildVaultPositions`,
+  `UpdateIsolatedMargin` and `EvmRawTx` differ in most. The first compact JSON copy has
+  other sizes for payloads that contain a chain.
 - Not modelled: `VoteGlobal`, `ValidatorL1Vote`, `SpotDeploy`, `Hip3Deploy`, `CValidator`,
   `CSigner`, `UserOutcome`, `SpotUser`, `ActivateOutcomeDeployer`, `FinalizeEvmContract`,
   `AuthorizeAqav2Role`, `ReassessFees`.

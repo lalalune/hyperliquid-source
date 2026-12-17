@@ -22,6 +22,9 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_digest_gate(self):
         self.check("RE-010-node115-exchange-snapshot-gate", [0x5a6db30], 511)
 
+    def test_settle_outcome(self):
+        self.check("RE-010-node115-exchange-settle-outcome", [0x55d4150, 0x55d4420], 1412)
+
     def check(self, name, starts, size):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")

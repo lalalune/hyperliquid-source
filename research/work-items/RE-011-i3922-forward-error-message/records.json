@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-forward-error-message",
+  "component": "evm-rpc",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units default",
+  "summary": {
+    "windows": 1,
+    "total_bytes": 375,
+    "raw_equal_bytes": 323,
+    "relocation_bytes": 52,
+    "relocation_qualified_windows": 1,
+    "non_relocation_differences": 0
+  },
+  "records": [
+    {
+      "symbol": "rpc_174c7b0",
+      "start": 24430512,
+      "end": 24430887,
+      "source_offset": 0,
+      "start_va": "0x174c7b0",
+      "end_va": "0x174c927",
+      "size": 375,
+      "target_body_sha256": "d5cb2d0a5a9a0817b31dd454401928ec9a37e8be9afcda19c6d7798047bf78e1",
+      "source_body_sha256": "a0c0ba4f11f8ad640e277584f7c00524ddfd586d00c28c1216f753a398eacada",
+      "raw_equal_bytes": 323,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 90,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 101,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 108,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 134,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 192,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 204,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 218,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 240,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 299,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 306,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 320,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 363,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 371,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "callers": [
+        "0x17482b0",
+        "0x174ab15",
+        "0x174ace8"
+      ],
+      "caller_fde": "0x17480e0 (evm_write_forwarder.rs Locations)",
+      "rodata": {
+        "0x480c7e": "Unable to send transaction.",
+        "0x480c99": "Invalid transaction response.",
+        "0x449bd4": "rustc 1.95 fmt template: len-prefixed piece 0x17 + Unexpected error (code= then one u32 Display argument (stack value 30000)"
+      },
+      "lazy_static_got": "0x64e0918 -> 0x64f06c0 (LazyLock, Once state at +0x50)",
+      "std_location": "0x6411248 once.rs:219:20"
+    }
+  ]
+}

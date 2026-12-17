@@ -3,19 +3,28 @@
 //! Field order, keys, enum variants and container kinds follow the target's serializers.
 //! [`OutcomeDeployOperation`] and [`Rows`] are not modelled: they only reproduce size and
 //! alignment, so their wire form here says nothing about the target's.
-pub use crate::hex::{Address, Cloid, EvmBytes, Hash, U256};
+pub use crate::bytes::{Cloid, EvmBytes, Hash, H160, U256};
+pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection};
 use serde::{Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::num::NonZeroU32;
 
+pub fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
+}
+
 macro_rules! newtype {
     ($($name:ident $inner:ty),*) => {$(
-        #[derive(Clone, Serialize)]
+        #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
         pub struct $name(pub $inner);
     )*};
 }
-newtype!(Units u64, TokenIndex u64, Epoch u64, Oid u64, Index u64, ChainId u32, Leverage NonZeroU32,
+newtype!(Text String, DecimalString String, Nonce u64, Units u64, TokenIndex u64, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
          Amount String, AgentName String, EthTxHash Hash);
+
+/// Account address. The target names this wrapper around its 20 bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct Address(pub H160);
 
 macro_rules! opaque {
     ($($name:ident $words:literal),*) => {$(
@@ -155,13 +164,13 @@ pub struct ValidatorSignature {
 
 #[derive(Serialize)]
 pub struct Cancel {
-    pub a: u32,
+    pub a: Asset,
     pub o: Oid,
 }
 
 #[derive(Serialize)]
 pub struct CancelByCloid {
-    pub asset: u32,
+    pub asset: Asset,
     pub cloid: Cloid,
 }
 
@@ -336,31 +345,31 @@ impl From<Twap> for TwapWire {
 
 #[derive(Serialize)]
 pub struct TwapTrigger {
-    pub p: String,
+    pub p: Text,
     pub a: bool,
 }
 
 #[derive(Serialize)]
 pub struct TwapDetails {
     pub t: Option<TwapTrigger>,
-    pub s: Option<String>,
+    pub s: Option<Text>,
 }
 
 #[derive(Serialize)]
-pub enum LiquidationRequest {
+pub enum LiquidateRequest {
     Isolated {
-        asset: u32,
+        asset: Asset,
     },
     Cross {
-        liquidator_to_assets: Option<L1Map<Address, BTreeSet<u32>>>,
+        liquidator_to_assets: Option<L1Map<Address, BTreeSet<Asset>>>,
     },
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ScalarUpdates {
-    pub usdt_usdc_px: Option<String>,
-    pub native_px: Option<String>,
+    pub usdt_usdc_px: Option<DecimalString>,
+    pub native_px: Option<DecimalString>,
 }
 
 /// One validator of a bridge set, written as `power-validator-signer`.
@@ -415,7 +424,7 @@ pub struct MultiSigPayload {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub enum Retracement {
-    Pct(String),
-    Px(String),
+pub enum RetracementWire {
+    Pct(Text),
+    Px(Text),
 }

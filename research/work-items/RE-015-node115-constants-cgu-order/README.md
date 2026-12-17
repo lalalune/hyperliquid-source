@@ -35,7 +35,7 @@ Inferred: each segment is one rustc codegen unit (rustc emits a CGU's items sort
 - Absolute addresses. Only order and function-for-function equality are checked: inter-function padding and the CGU's position in the whole `.text` are not.
 - The real identifier of `0x17783e0` (see 4). The crate that provides the derives is inferred from symbol order plus the `Matching variant not found` string, not from a crate path.
 - Consumer side (inference only): in the harness the `global_constants` Once closure/shim carry `.llvm.<n>` promoted names, so another module references them after ThinLTO import. In the node the Once vtable `0x6411220` is used from about 180 LEA sites across crates. That fits consumers that inline a `global_constants` accessor through ThinLTO import rather than instantiate `LazyLock::force` themselves. Not verified.
-- The unwind and reference-census packets were not re-run against this harness. Only the code, data-block and order checks shown here were re-run.
+- Sibling packets: `verify.py --siblings` re-derives the [unwind](../RE-015-node115-constants-cgu-unwind-identity/README.md) and [reference-census](../RE-015-node115-constants-cgu-reference-census/README.md) summaries on this build. Every summary key equals the committed value (offline.log). Those packets still pin the data-identity harness as their own source.
 
 ## Negative results
 
@@ -54,6 +54,7 @@ Earlier run (not re-logged here): moving `cham_dir`/`home_dir`/`read_aws_name`/`
 ```
 python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py
 python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --rebuild
+python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --siblings work/re015-cgu-order/target/release/app
 python3 -m pytest -q tests/test_constants_cgu_order_115.py
 ```
 

@@ -16,6 +16,15 @@
 //! flag is byte 0 of an 8-byte by-value aggregate (modelled as repr(C) Ctx), and
 //! the meaning of the amount. The od*/exercise users stand in for the other users
 //! of these indexmap instances in the real crate (keep hash and or_default out of line).
+//!
+//! The same packet also reconstructs `0x54e0ec0` (379 B, map at +0x968) and
+//! `0x54e1040` (379 B, map at +0x14d8): first a local call (0x3bfa910) on the
+//! state field at +0x80 with a copy of the key, three passed-through arguments
+//! and a literal 0, then `Ntli::from(Ntl)` (`try_into().unwrap()`, Location
+//! `l1/src/qtys/mod.rs:847:1`), then `entry(user).or_default()` and
+//! `Totals.y += -(v / 10_000)` with the same overflow alert. `sub_note` stands in
+//! for 0x3bfa910 (body not modelled; it must consume the key and see other flag
+//! values so that the caller keeps the copy and the literal 0).
 #![forbid(unsafe_code)]
 
 use indexmap::IndexMap;
@@ -63,7 +72,9 @@ pub struct Totals {
 
 #[repr(C)]
 pub struct St {
-    pub pad: [u8; 0x14d8],
+    pub pad0: [u8; 0x80],
+    pub sub: Sub,
+    pub pad: [u8; 0x14d8 - 0x80 - std::mem::size_of::<Sub>()],
     pub totals: IndexMap<Address, Totals>,
 }
 
@@ -84,7 +95,9 @@ impl St {
 
 #[repr(C)]
 pub struct St2 {
-    pub pad: [u8; 0x968],
+    pub pad0: [u8; 0x80],
+    pub sub: Sub,
+    pub pad: [u8; 0x968 - 0x80 - std::mem::size_of::<Sub>()],
     pub totals: IndexMap<Address, Totals>,
 }
 
@@ -96,6 +109,41 @@ impl St2 {
         let d = Ntli(amount / 10_000);
         t.x += d;
         t.y += if flag { Ntli(0) } else { d };
+    }
+}
+
+
+pub struct Sub { pub last: IndexMap<Address, (u64, bool, u64, u64)>, pub pad: [u64; 0] }
+
+#[inline(never)]
+pub(crate) fn sub_note(s: &mut Sub, user: Address, a: u64, f: bool, b: u64, c: u64) {
+    s.last.insert(user, (a, f, b, c));
+}
+
+#[derive(Clone, Copy)]
+pub struct Ntl(pub u64);
+impl From<Ntl> for Ntli {
+    fn from(x: Ntl) -> Self { Ntli(i64::try_from(x.0).unwrap()) }
+}
+impl std::ops::Neg for Ntli { type Output = Self; fn neg(self) -> Self { Ntli(-self.0) } }
+impl std::ops::Div<i64> for Ntli { type Output = Self; fn div(self, d: i64) -> Self { Ntli(self.0 / d) } }
+
+impl St {
+    #[inline(never)]
+    pub fn take_ntl_b(&mut self, user: Address, a: u64, b: u64, c: u64, amount: Ntl) {
+        sub_note(&mut self.sub, user, a, false, b, c);
+        let v = Ntli::from(amount);
+        let t = self.totals.entry(user).or_default();
+        t.y += -(v / 10_000);
+    }
+}
+impl St2 {
+    #[inline(never)]
+    pub fn take_ntl_a(&mut self, user: Address, a: u64, b: u64, c: u64, amount: Ntl) {
+        sub_note(&mut self.sub, user, a, false, b, c);
+        let v = Ntli::from(amount);
+        let t = self.totals.entry(user).or_default();
+        t.y += -(v / 10_000);
     }
 }
 
@@ -140,4 +188,7 @@ pub fn anchor(m: &mut St, m2: &mut St2) {
     exercise(black_box(&mut IndexMap::<Address, Totals>::new()), black_box(&Address([1; 20])));
     m.add_ntl_a(black_box(Address([1; 20])), black_box(5), black_box(Ctx { flag: true, b: false, n: 3 }));
     m2.add_ntl_b(black_box(Address([2; 20])), black_box(7), black_box(Ctx { flag: false, b: true, n: 4 }));
+    m.take_ntl_b(black_box(Address([3; 20])), black_box(1), black_box(2), black_box(3), black_box(Ntl(4)));
+    m2.take_ntl_a(black_box(Address([3; 20])), black_box(1), black_box(2), black_box(3), black_box(Ntl(4)));
+    sub_note(black_box(&mut m.sub), black_box(Address([5; 20])), black_box(1), black_box(true), black_box(2), black_box(3));
 }

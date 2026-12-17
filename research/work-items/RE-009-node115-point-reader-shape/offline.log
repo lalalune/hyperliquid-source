@@ -1,0 +1,235 @@
+$ python3 -B research/work-items/RE-009-node115-point-reader-shape/verify.py
+ok   frame 0x7a8 after six pushes
+ok   database handle = Arc payload at self+0x18 (+0x10)
+ok   key builder 0x26990d0 gets rsi=self and rdx=height unchanged
+ok   get_pinned 0x2a0d810
+ok   Option tag tested as dword == 1
+ok   decode 0x26985d0 is a direct call
+ok   decode Err tested before the pin is destroyed (destroy in each arm)
+ok   error tag word: <2 no drop, 2 vtable drop, else String
+ok   tag 2 payload dropped through the first vtable slot (anyhow-style)
+ok   Ok(None) joins the common result write
+ok   result moved as 0x28 header + 0x3b8 tail twice
+ok   key builder passes self (rsi) unchanged to key_prefix 0x2697f20
+ok   key callers in region: scan x2, point
+ok   decode callers in region: scan, point
+ok   key_prefix callers in region: scan, key
+STATIC PASS
+
+$ objdump -d --no-show-raw-insn --start-address=0x2600000 --stop-address=0x2c00000 artifacts/node/115/hl-node | grep -E "call +(2697f20|26990d0|26985d0|2698f40) "
+ 2698086:	call   26990d0 
+ 269809c:	call   26990d0 
+ 26980a9:	call   2697f20 
+ 2698337:	call   26985d0 
+ 2698f67:	call   26990d0 
+ 2698fc4:	call   26985d0 
+ 26990e4:	call   2697f20 
+ 2b2c078:	call   2698f40 
+
+$ bash research/work-items/RE-009-node115-point-reader-shape/probe.sh  (rustc 1.95.0, ThinLTO admission probe, empty native libs; full output)
+rustc 1.95.0 (59807616e 2026-04-14)
+baseline: model 257 B, target 394 B; normalized insns model 65 target 93; matching 30; diff lines 98
+baseline relocations: 15_archive_block6reader11BlockReader3key db2db21DBCommon$LT$T$C$D$GT$10get_pinned rocksdb_pinnableslice_value-0x4 e115_archive_block6stored13decode_stored _rjem_sdallocx-0x4 _rjem_sdallocx-0x4 memcpy-0x4 rocksdb_pinnableslice_destroy-0x4 rocksdb_pinnableslice_destroy-0x4 _Unwind_Resume-0x4
+  -push rbp
+  -push r13
+  -push r12
+  -sub rsp,0x7a8
+  +sub rsp,0x400
+  +mov rcx,rdx
+  -lea r15,[rsp+0x3c8]
+  +mov rax,QWORD PTR [rsi+0x8]
+  +mov rdx,QWORD PTR [rsi+0x10]
+  +lea r15,[rsp+0x20]
+  +mov rsi,rax
+  -lea rdi,[rsp+0x10]
+  +lea rdi,[rsp+0x8]
+  -mov r14,QWORD PTR [rsp+0x10]
+  -mov rax,r14
+  +mov rsi,QWORD PTR [rsp+0x8]
+  +mov rax,rsi
+  -cmp DWORD PTR [rsp+0x18],0x1
+  +cmp BYTE PTR [rsp+0x10],0x0
+  +je X
+  +mov r14,QWORD PTR [rsp+0x18]
+  +mov QWORD PTR [rsp+0x20],0x0
+  +lea rsi,[rsp+0x20]
+  +mov rdi,r14
+  +call QWORD PTR [rip+X]
+  +mov rdx,QWORD PTR [rsp+0x20]
+  +lea rdi,[rsp+0x20]
+  +mov rsi,rax
+  +call QWORD PTR [rip+X]
+  +cmp DWORD PTR [rsp+0x20],0x2
+  -mov r12,QWORD PTR [rsp+0x20]
+  -mov QWORD PTR [rsp+0x10],0x0
+  -lea rsi,[rsp+0x10]
+  -mov rdi,r12
+  -call QWORD PTR [rip+X]
+  -mov rdx,QWORD PTR [rsp+0x10]
+  -lea rdi,[rsp+0x3c8]
+  -mov rsi,rax
+  -call X
+  -mov rbp,QWORD PTR [rsp+0x3c8]
+  -mov r13,QWORD PTR [rsp+0x3d0]
+  -mov r14,QWORD PTR [rsp+0x3d8]
+  -mov r15,QWORD PTR [rsp+0x3e0]
+  -cmp rbp,0x2
+  -jne X
+  -mov rdi,r12
+  -call QWORD PTR [rip+X]
+  -cmp r13,0x2
+  -jb X
+  +mov rsi,QWORD PTR [rsp+0x30]
+  +test rsi,rsi
+  -cmp r13,0x3
+  -jmp X
+  -mov r15,QWORD PTR [rsp+0x18]
+  -mov QWORD PTR [rbx],0x2
+  -test r14,r14
+  -je X
+  -mov rdi,r15
+  -mov rsi,r14
+  +mov rdi,QWORD PTR [rsp+0x38]
+  -mov ebp,0x2
+  +jae X
+  +mov rdi,QWORD PTR [rsp+0x10]
+  +xor edx,edx
+  +call QWORD PTR [rip+X]
+  +mov QWORD PTR [rbx],0x2
+  -mov rax,QWORD PTR [rsp+0x3e8]
+  -mov QWORD PTR [rsp+0x8],rax
+  -lea rsi,[rsp+0x3f0]
+  -lea rdi,[rsp+0x10]
+  -mov edx,0x3b8
+  +lea rsi,[rsp+0x20]
+  +mov edx,0x3e0
+  +mov rdi,rbx
+  -mov rdi,r12
+  +mov rdi,r14
+  -mov rax,QWORD PTR [rsp+0x8]
+  -mov QWORD PTR [rbx],rbp
+  -mov QWORD PTR [rbx+0x8],r13
+  -mov QWORD PTR [rbx+0x10],r14
+  -mov QWORD PTR [rbx+0x18],r15
+  -mov QWORD PTR [rbx+0x20],rax
+  -lea rdi,[rbx+0x28]
+  -lea rsi,[rsp+0x10]
+  -mov edx,0x3b8
+  -call QWORD PTR [rip+X]
+  -mov rax,rbx
+  -add rsp,0x7a8
+  +add rsp,0x400
+  -pop r12
+  -pop r13
+  -pop rbp
+  -mov rax,QWORD PTR [r14]
+  +mov rbx,rax
+  -call QWORD PTR [rax]
+  -jmp X
+  -mov rbx,rax
+  -mov rdi,r12
+patched: model 361 B, target 394 B; normalized insns model 93 target 93; matching 42; diff lines 102
+patched relocations: 15_archive_block6reader11BlockReader3key db2db21DBCommon$LT$T$C$D$GT$10get_pinned rocksdb_pinnableslice_value-0x4 e115_archive_block6reader13decode_stored memcpy-0x4 rocksdb_pinnableslice_destroy-0x4 _rjem_sdallocx-0x4 memcpy-0x4 rocksdb_pinnableslice_destroy-0x4 rocksdb_pinnableslice_destroy-0x4 _Unwind_Resume-0x4
+  -sub rsp,0x7a8
+  +sub rsp,0x7b8
+  +mov rcx,rdx
+  +mov rax,QWORD PTR [rsi+0x8]
+  +mov rdx,QWORD PTR [rsi+0x10]
+  +lea r15,[rsp+0x18]
+  +mov rdi,r15
+  +mov rsi,rax
+  +call X
+  -lea r15,[rsp+0x3c8]
+  -mov rdi,r15
+  -call X
+  -lea rdi,[rsp+0x10]
+  +mov rdi,rsp
+  -mov r14,QWORD PTR [rsp+0x10]
+  -mov rax,r14
+  +mov rsi,QWORD PTR [rsp]
+  +mov rax,rsi
+  -cmp DWORD PTR [rsp+0x18],0x1
+  +cmp DWORD PTR [rsp+0x8],0x1
+  -mov r12,QWORD PTR [rsp+0x20]
+  -mov QWORD PTR [rsp+0x10],0x0
+  -lea rsi,[rsp+0x10]
+  -mov rdi,r12
+  +mov r14,QWORD PTR [rsp+0x10]
+  +mov QWORD PTR [rsp+0x18],0x0
+  +lea rsi,[rsp+0x18]
+  +mov rdi,r14
+  -mov rdx,QWORD PTR [rsp+0x10]
+  -lea rdi,[rsp+0x3c8]
+  +mov rdx,QWORD PTR [rsp+0x18]
+  +lea rdi,[rsp+0x18]
+  -mov rbp,QWORD PTR [rsp+0x3c8]
+  -mov r13,QWORD PTR [rsp+0x3d0]
+  -mov r14,QWORD PTR [rsp+0x3d8]
+  -mov r15,QWORD PTR [rsp+0x3e0]
+  +mov r13,QWORD PTR [rsp+0x18]
+  +mov rbp,QWORD PTR [rsp+0x20]
+  +mov r15,QWORD PTR [rsp+0x28]
+  +mov r12,QWORD PTR [rsp+0x30]
+  +lea rsi,[rsp+0x38]
+  +lea rdi,[rsp+0x3f8]
+  +mov edx,0x3c0
+  +call QWORD PTR [rip+X]
+  +cmp r13,0x2
+  +jne X
+  +mov QWORD PTR [rbx],0x2
+  +mov rdi,r14
+  +call QWORD PTR [rip+X]
+  -jne X
+  -mov rdi,r12
+  -call QWORD PTR [rip+X]
+  -mov QWORD PTR [rbx],0x2
+  -cmp r13,0x2
+  -cmp r13,0x3
+  +cmp rbp,0x3
+  +test r15,r15
+  +je X
+  +mov rdi,r12
+  +mov rsi,r15
+  -mov r15,QWORD PTR [rsp+0x18]
+  -test r14,r14
+  -je X
+  -mov rdi,r15
+  -mov rsi,r14
+  +jae X
+  +mov rdi,QWORD PTR [rsp+0x8]
+  -mov ebp,0x2
+  +mov QWORD PTR [rbx],0x2
+  -mov rax,QWORD PTR [rsp+0x3e8]
+  -mov QWORD PTR [rsp+0x8],rax
+  -lea rsi,[rsp+0x3f0]
+  -lea rdi,[rsp+0x10]
+  -mov edx,0x3b8
+  +mov QWORD PTR [rbx+0x8],rbp
+  +mov QWORD PTR [rbx+0x10],r15
+  +mov QWORD PTR [rbx+0x18],r12
+  +lea rdi,[rbx+0x20]
+  +lea rsi,[rsp+0x3f8]
+  +mov edx,0x3c0
+  -mov rdi,r12
+  +mov QWORD PTR [rbx],r13
+  +mov rdi,r14
+  -mov rax,QWORD PTR [rsp+0x8]
+  -mov QWORD PTR [rbx],rbp
+  -mov QWORD PTR [rbx+0x8],r13
+  -mov QWORD PTR [rbx+0x10],r14
+  -mov QWORD PTR [rbx+0x18],r15
+  -mov QWORD PTR [rbx+0x20],rax
+  -lea rdi,[rbx+0x28]
+  -lea rsi,[rsp+0x10]
+  -mov edx,0x3b8
+  -call QWORD PTR [rip+X]
+  -mov rax,rbx
+  -add rsp,0x7a8
+  +add rsp,0x7b8
+  -mov rax,QWORD PTR [r14]
+  -mov rdi,r14
+  +mov rax,QWORD PTR [r15]
+  +mov rdi,r15
+  -mov rdi,r12
+  +mov rdi,r14
+exit 0

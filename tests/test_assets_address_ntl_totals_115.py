@@ -1,4 +1,4 @@
-"""RE-004 (#3908): node #115 assets qtys/impl_ntl.rs address-keyed Ntl totals FDE matches."""
+"""RE-004 (#3908): node #115 assets qtys address-keyed Ntl totals FDE matches (4 FDEs)."""
 import bisect
 import hashlib
 import importlib.util
@@ -33,9 +33,9 @@ class AssetsAddressNtlTotalsTest(unittest.TestCase):
 
     def test_verifier_passes(self):
         n, total, raw = self.census.verify(quiet=True)
-        self.assertEqual(n, 2)
-        self.assertEqual(total, 738)
-        self.assertEqual(raw, 693)
+        self.assertEqual(n, 4)
+        self.assertEqual(total, 1496)
+        self.assertEqual(raw, 1383)
         self.assertEqual(n, self.doc['summary']['windows'])
         self.assertEqual(total, self.doc['summary']['bytes'])
         self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])
@@ -93,7 +93,8 @@ class AssetsAddressNtlTotalsTest(unittest.TestCase):
 
     def test_extent_and_relocations(self):
         got = [(w['start'], w['end'], len(r)) for w, r in zip(self.doc['windows'], self.doc['relocations'])]
-        self.assertEqual(got, [(0x54e5aa0, 0x54e5c11, 7), (0x54e5c20, 0x54e5d91, 7)])
+        self.assertEqual(got, [(0x54e0ec0, 0x54e103b, 10), (0x54e1040, 0x54e11bb, 10),
+                               (0x54e5aa0, 0x54e5c11, 7), (0x54e5c20, 0x54e5d91, 7)])
 
     def test_shifted_fde_bounds_fail(self):
         doc = json.loads(json.dumps(self.doc))
