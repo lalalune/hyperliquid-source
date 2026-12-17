@@ -109,6 +109,31 @@ impl<'a> AddressEntry<'a> {
         &mut entry.into_mut().1
     }
 }
+
+/// Apply journal tag 10. Return whether the record belongs to this handler.
+/// The journal owner discards the displaced value on both paths.
+pub fn rollback_transient_record(context: Option<&mut Transient>, record: &[u8; 88]) -> bool {
+    if record[0] != 10 {
+        return false;
+    }
+    let Some(map) = context else { return true };
+    let address = Address(record[1..21].try_into().unwrap());
+    let word = |offset: usize| {
+        Lanes(core::array::from_fn(|i| {
+            let start = offset + 8 * i;
+            u64::from_le_bytes(record[start..start + 8].try_into().unwrap())
+        }))
+    };
+    let key = word(24);
+    let old = word(56);
+    if old.0 == [0; 4] {
+        erase_transient_slot(map, &address, &key);
+    } else {
+        restore_slot(address_entry(map, address).or_default(), key, old);
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,5 +238,44 @@ mod tests {
         assert_eq!(table.len(), capacity);
         assert!(existing_slots(&mut map, &a).is_some());
         assert!(existing_slots(&mut map, &b).is_none());
+    }
+    #[test]
+    fn tag_ten_selects_only_record_fields_and_ignores_absent_context() {
+        let mut map = Transient::default();
+        let mut record = core::array::from_fn(|i| i as u8);
+        let address = Address(core::array::from_fn(|i| (i + 1) as u8));
+        let key = Lanes([
+            0x1f1e1d1c1b1a1918,
+            0x2726252423222120,
+            0x2f2e2d2c2b2a2928,
+            0x3736353433323130,
+        ]);
+        let old = Lanes([
+            0x3f3e3d3c3b3a3938,
+            0x4746454443424140,
+            0x4f4e4d4c4b4a4948,
+            0x5756555453525150,
+        ]);
+        for tag in 0..=u8::MAX {
+            if tag != 10 {
+                record[0] = tag;
+                assert!(!rollback_transient_record(Some(&mut map), &record));
+            }
+        }
+        assert!(map.table.is_empty());
+        record[0] = 10;
+        assert!(rollback_transient_record(None, &record));
+        assert!(rollback_transient_record(Some(&mut map), &record));
+        assert_eq!(
+            existing_slots(&mut map, &address).unwrap().get(&key),
+            Some(&old)
+        );
+        record[21..24].fill(0xff);
+        record[56..].fill(0);
+        assert!(rollback_transient_record(Some(&mut map), &record));
+        assert!(existing_slots(&mut map, &address).unwrap().is_empty());
+        record[20] ^= 1;
+        assert!(rollback_transient_record(Some(&mut map), &record));
+        assert_eq!(map.table.len(), 1);
     }
 }
