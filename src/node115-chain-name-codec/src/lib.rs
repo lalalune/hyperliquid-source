@@ -74,11 +74,17 @@ impl ChainName {
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
+        Self::from_bytes(name.as_bytes())
+    }
+
+    /// Exact visitor comparison before error construction. Arbitrary bytes
+    /// here do not imply that a particular upstream decoder accepts them.
+    pub fn from_bytes(name: &[u8]) -> Option<Self> {
         match name {
-            "Local" => Some(Self::Local),
-            "Sandbox" => Some(Self::Sandbox),
-            "Testnet" => Some(Self::Testnet),
-            "Mainnet" => Some(Self::Mainnet),
+            b"Local" => Some(Self::Local),
+            b"Sandbox" => Some(Self::Sandbox),
+            b"Testnet" => Some(Self::Testnet),
+            b"Mainnet" => Some(Self::Mainnet),
             _ => None,
         }
     }
@@ -93,5 +99,31 @@ impl ChainName {
         let bytes = self.name().as_bytes();
         output.push(0xa0 | bytes.len() as u8);
         output.extend_from_slice(bytes);
+    }
+}
+
+/// Rejected UTF-8 spelling, borrowed until the diagnostic is formatted.
+/// This models the shared message before any decoder-specific context.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct UnknownChainName<'a>(&'a str);
+
+impl<'a> TryFrom<&'a str> for ChainName {
+    type Error = UnknownChainName<'a>;
+
+    fn try_from(input: &'a str) -> Result<Self, Self::Error> {
+        Self::from_name(input).ok_or(UnknownChainName(input))
+    }
+}
+
+impl core::fmt::Display for UnknownChainName<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "unknown variant `{}`, expected one of ", self.0)?;
+        for (i, chain) in ChainName::ALL.iter().enumerate() {
+            if i != 0 {
+                f.write_str(", ")?;
+            }
+            write!(f, "`{}`", chain.name())?;
+        }
+        Ok(())
     }
 }

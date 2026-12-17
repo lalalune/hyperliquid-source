@@ -27,9 +27,7 @@ fn all_target_visitor_rows_match_exact_name_rules() {
         let cols: Vec<_> = line.split('\t').collect();
         assert_eq!(cols.len(), 9, "malformed fixture row: {line}");
         let bytes = parse_hex(cols[0]);
-        let chain = core::str::from_utf8(&bytes)
-            .ok()
-            .and_then(ChainName::from_name);
+        let chain = ChainName::from_bytes(&bytes);
         assert_eq!(cols[7], chain.map_or("-", ChainName::name));
 
         for (i, tagged) in TAGGED_VISITORS.iter().copied().enumerate() {
@@ -137,4 +135,19 @@ fn byte_layout_limit_applies_to_doubled_capacity() {
     assert_eq!(chain.fixstr_growth(max - 7, max), None);
     assert_eq!(chain.fixstr_growth(2, 1), None);
     assert_eq!(chain.fixstr_growth(0, usize::MAX), None);
+}
+
+#[test]
+fn unknown_chain_preserves_spelling_and_declaration_order() {
+    for chain in ChainName::ALL {
+        assert_eq!(ChainName::try_from(chain.name()), Ok(chain));
+    }
+    for input in ["", "mainnet", "Local\0", "`é\n", "Sandbox "] {
+        let error = ChainName::try_from(input).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            format!("unknown variant `{input}`, expected one of `Local`, `Sandbox`, `Testnet`, `Mainnet`")
+        );
+    }
+    assert_eq!(ChainName::from_bytes(b"Loca\xff"), None);
 }
