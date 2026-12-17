@@ -1,4 +1,4 @@
-"""Node #115 risk question rmp-serde serializers 0x3c057a0, 0x3c03730 and 0x3c0bfe0: committed bodies still compare, and rebuild when possible."""
+"""Node #115 risk question rmp-serde serializers 0x3c03730, 0x3c03900, 0x3c057a0, 0x3c0bfe0 and 0x3c0c360: committed bodies still compare, and rebuild when possible."""
 import hashlib
 import json
 import shutil
@@ -9,9 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-question-rmp"
-EXPECTED = ("3/3 complete FDEs relocation-qualified (0 raw-equal), 1228 target bytes, "
-            "1100 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
-            "9 negative controls rejected")
+EXPECTED = ("5/5 complete FDEs relocation-qualified (0 raw-equal), 2852 target bytes, "
+            "2634 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
+            "15 negative controls rejected")
 
 
 def run(*args):
@@ -43,9 +43,11 @@ class RiskQuestionRmp115Test(unittest.TestCase):
         self.assertEqual(doc["target"]["sha256"],
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
-                         [(0x3C057A0, 0x3C058B0, "relocation-qualified"),
-                          (0x3C03730, 0x3C038F1, "relocation-qualified"),
-                          (0x3C0BFE0, 0x3C0C1DB, "relocation-qualified")])
+                         [(0x3C03730, 0x3C038F1, "relocation-qualified"),
+                          (0x3C03900, 0x3C03C0D, "relocation-qualified"),
+                          (0x3C057A0, 0x3C058B0, "relocation-qualified"),
+                          (0x3C0BFE0, 0x3C0C1DB, "relocation-qualified"),
+                          (0x3C0C360, 0x3C0C6AB, "relocation-qualified")])
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):
