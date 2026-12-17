@@ -45,6 +45,26 @@ class RegistryLoss(unittest.TestCase):
         sup, real = rl.superseded(["old-x", "gone"], [{"old-x": a, "gone": c}], {"new-x": b})
         self.assertEqual((sup, real), (["old-x"], ["gone"]))
 
+    def test_duplicate_window_id_is_refused_not_overwritten(self):
+        data = {
+            rl.REG: {"windows": [w("a", 1)], "shards": ["s1.json"]},
+            "s1.json": {"windows": [w("a", 2), w("b")]},
+        }
+        orig = rl.load
+        rl.load = lambda rev, path: data[path]
+        try:
+            with self.assertRaises(SystemExit):
+                rl.windows("HEAD")
+            data[rl.REG] = {"windows": [], "shards": ["s1.json", "s1.json"]}
+            data["s1.json"] = {"windows": [w("a")]}
+            with self.assertRaises(SystemExit):
+                rl.windows("HEAD")
+            data[rl.REG] = {"windows": [w("a")], "shards": ["s1.json"]}
+            data["s1.json"] = {"windows": [w("b")]}
+            self.assertEqual(sorted(rl.windows("HEAD")), ["a", "b"])
+        finally:
+            rl.load = orig
+
     def test_file_loss(self):
         base = {"a.py": "1", "b.py": "1", "README.md": "1"}
         ours = {"a.py": "2", "b.py": "1", "new.json": "1", "README.md": "2"}
