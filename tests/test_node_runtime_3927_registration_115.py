@@ -19,6 +19,19 @@ PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-dis
            'RE-012-node115-hl-node-arguments': None}
 
 
+def recorded(row, evidence):
+    """The row itself, or the candidate it replaced once later placements filled in its operands."""
+    prior = row.get('prior_candidate')
+    if row['evidence'] == evidence or not prior:
+        return row
+    if 'pointer' in prior:
+        document = json.loads((ROOT / prior['path']).read_bytes())
+        for key in prior['pointer']:
+            document = document[key]
+        prior = document
+    return recorded({**{k: row[k] for k in ('component', 'end')}, **prior}, evidence)
+
+
 class NodeRuntimeRegistration(unittest.TestCase):
     def test_rows_are_the_recorded_bodies(self):
         rows = {w['start']: w for w in load_registry(ROOT)['windows']}
@@ -30,12 +43,15 @@ class NodeRuntimeRegistration(unittest.TestCase):
                     row = rows[record['start']]
                     self.assertEqual((row['component'], row['end']),
                                      (record.get('component', 'node-runtime'), record['end']))
-                    self.assertEqual(row['evidence'], f'research/work-items/{packet}/records.json')
+                    evidence = f'research/work-items/{packet}/records.json'
+                    dependent = row.get('dependency')
+                    row = recorded(row, evidence)
+                    self.assertEqual(row['evidence'], evidence)
                     self.assertEqual(row['relocations'] is None, 'linked_body_sha256' in record)
                     self.assertEqual(row['source']['body_sha256'],
                                      record.get('linked_body_sha256', record.get('source_body_sha256')))
                     expected = 'rust-alloc' if record['function'] == dependency else None
-                    self.assertEqual(row.get('dependency'), record.get('dependency', expected))
+                    self.assertEqual(dependent, record.get('dependency', expected))
 
     def test_output_option_names_are_the_target_literals(self):
         # The packet masks these operands, so a wrong name of the right length would pass there.
