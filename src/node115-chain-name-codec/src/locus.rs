@@ -201,6 +201,16 @@ pub fn finish_locus(
     remaining: &mut Option<u8>,
     visit: Result<ChainName, LocusError>,
 ) -> Option<Result<ChainName, LocusError>> {
+    finish_visit(form, input, cursor, remaining, visit)
+}
+
+fn finish_visit<T>(
+    form: Container,
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+    visit: Result<T, LocusError>,
+) -> Option<Result<T, LocusError>> {
     if *cursor > input.len() {
         return None;
     }
@@ -529,4 +539,72 @@ impl MapStep {
             slot[32..40].copy_from_slice(&0.4f64.to_le_bytes());
         }
     }
+}
+
+/// The part of a completed positional record supplied by chain, pdl,
+/// uaR and msc. Reader output bytes are opaque and convey no ownership.
+#[derive(Debug, Eq, PartialEq)]
+pub struct SequenceSlots {
+    pub chain: ChainName,
+    pub pdl: bool,
+    pub ua_r: [u8; 32],
+    pub msc: Option<[u8; 64]>,
+}
+
+impl SequenceSlots {
+    pub fn project_record(&self, record: &mut [u8; 0xba0]) {
+        MapStep::Complete(self.chain).project_record(record, Some(&self.ua_r), self.msc.as_ref());
+        record[0xb98] = self.pdl.into();
+        if self.msc.is_none() {
+            // Only the sequence keeps the low five bytes of the absence
+            // tag in the result scratch slot through the final copy.
+            record[0xa73..0xa78].copy_from_slice(&[1, 0, 0, 0, 0]);
+        }
+    }
+}
+
+/// Continue after the first five elements. uaR and msc callbacks start
+/// on a value and return its successful reader bytes or visitor error.
+/// The middle callback consumes the seven required siblings including
+/// their separators. All callbacks leave the next delimiter unread.
+/// Cursor and depth are local until the supported path finishes.
+pub fn read_sequence_slots(
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+    ua_r: impl FnOnce(&[u8], &mut usize, &mut Option<u8>) -> Result<[u8; 32], LocusError>,
+    middle: impl FnOnce(&[u8], &mut usize, &mut Option<u8>) -> Result<(), LocusError>,
+    msc: impl FnOnce(&[u8], &mut usize, &mut Option<u8>) -> Result<[u8; 64], LocusError>,
+) -> Option<Result<SequenceSlots, LocusError>> {
+    let (mut at, mut depth) = (*cursor, *remaining);
+    let (name, pdl) = match read_sequence_chain_pdl(input, &mut at, &mut depth)? {
+        Ok(pair) => pair,
+        Err(e) => {
+            (*cursor, *remaining) = (at, depth);
+            return Some(Err(e));
+        }
+    };
+    let more = |pos: &mut usize| {
+        if *pos > input.len() {
+            return Err(LocusError::syntax(2, 0, 0));
+        }
+        sequence_more(input, pos).map_err(|(c, l, k)| LocusError::syntax(c, l, k))
+    };
+    let visit = (|| {
+        let ua_r = sequence_element(&mut at, more, |pos| ua_r(input, pos, &mut depth))?
+            .ok_or_else(|| {
+                LocusError::message("invalid length 8, expected struct Locus with 16 elements")
+            })?;
+        middle(input, &mut at, &mut depth)?;
+        let msc = sequence_element(&mut at, more, |pos| msc(input, pos, &mut depth))?;
+        Ok(SequenceSlots {
+            chain: name,
+            pdl,
+            ua_r,
+            msc,
+        })
+    })();
+    let result = finish_visit(Container::Sequence, input, &mut at, &mut depth, visit)?;
+    (*cursor, *remaining) = (at, depth);
+    Some(result)
 }

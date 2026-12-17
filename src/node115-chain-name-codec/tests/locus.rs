@@ -263,3 +263,24 @@ fn chain_and_required_pdl_share_the_sequence() {
     );
     assert_eq!((at, depth), (9, Some(4)));
 }
+
+#[test]
+fn absent_ua_r_reaches_the_next_required_element() {
+    let (mut at, mut depth) = (0, Some(1));
+    let data = br#","Mainnet",true ]"#;
+    let err = read_sequence_slots(
+        data,
+        &mut at,
+        &mut depth,
+        |_, _, _| panic!(),
+        |_, _, _| panic!(),
+        |_, _, _| panic!(),
+    )
+    .unwrap()
+    .unwrap_err();
+    assert_eq!(
+        err.diagnostic,
+        Diagnostic::Message("invalid length 8, expected struct Locus with 16 elements")
+    );
+    assert_eq!((at, depth), (data.len(), Some(2)));
+}
