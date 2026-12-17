@@ -13,6 +13,7 @@ pub mod credit;
 pub mod lifecycle;
 pub mod owned_scaling;
 pub mod referral_volume;
+pub mod reward_rows;
 pub mod schedule;
 pub mod selection;
 pub mod solvency;
