@@ -1,0 +1,65 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x564e1a0 0x56544a9
+FDE 0x1638840 0x1638fc3
+FDE 0x1630c90 0x16352c2
+FDE 0x162cee0 0x162cfeb
+0x1638d2d a8200f8594010000
+0x16318c5 803c013d
+0x1631b16 41803c363d75e34c39fe0f87f73000000f83d53100004929ff4c897c24504c01f74989f748897c2440498b8424500100004885c07555
+0x1631d21 488b442428488b80380100004885c00f849a010000488b4c24284c8ba1300100004869c0f00000004c01e04889442448eb1f666666662e0f1f8400000000004981c4f00000004c3b6424480f845e010000498bb424c80000004885f674e14d3bbc24d000000075104c89f74c89faff1563dcea0485c0745c
+0x1631df5 488b74242848b80000000020000000480986e80100004c8d6c24704c89ef4c89f24c89f9ff1559feea04488b5c247048b800000000000000804839c30f85fe2500004c89ef488b7424284c89e2488b4c2430
+0x1631e47 ff1553fdea04
+0x162cee0 554157415641554154534883ec284989ce4989f74889fb4c8b62784c8baa800000004889cf4c89e64c89eaff15974ceb04498b8f400200004c89f74c89e64c89eaff15894ceb04488d7c24104c89fe4c89e24c89e9ff157d4ceb04
+0x564f7f9 ff15f124e900
+0x564f79c 488d0556b52dfb
+0x564f79c 488d0556b52dfb48898424e001000048c78424e80100000a00000048c78424f00100000000000048c784240002000000000000c784241002000004040000488984243002000048c78424380200000a000000488dbc24b00200004c89f6
+0x92acf9 756e64656c6567617465
+0x56518ed ff15fd03e900
+0x5651893 488d05c9942dfb
+0x5651893 488d05c9942dfb488984243004000048c78424380400000d00000048c78424400400000000000048c784245004000000000000c784246004000004040000488984248004000048c78424880400000d000000488d7c24604c89f6
+0x92ad63 696e636c7564652d7573657273
+0x5651ba2 ff154801e900
+0x5651b45 488d0524922dfb
+0x5651b45 488d0524922dfb48898424e001000048c78424e80100001600000048c78424f00100000000000048c784240002000000000000c784241002000004040000488984243002000048c784243802000016000000488dbc24b00200004c89f6
+0x92ad70 696e636c7564652d747269676765722d6f7264657273
+0x5652c89 ff1561f0e800
+0x5652c2f 488d05626ae0fa
+0x5652c2f 488d05626ae0fa488984243004000048c78424380400000800000048c78424400400000000000048c784245004000000000000c784246004000004040000488984248004000048c784248804000008000000488d7c24604c89f6
+0x459698 756e6a61696c6564
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate => 'undelegate'
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate= => 'error unknown option: --undelegate='
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate=false => 'error unknown option: --undelegate=false'
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate=0 => 'error unknown option: --undelegate=0'
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate=true => 'error unknown option: --undelegate=true'
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate== => 'error unknown option: --undelegate=='
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate=--help => 'error unknown option: --undelegate=--help'
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegate false => 'error unknown option: false'
+--chain=Testnet delegate --validator=0101010101010101010101010101010101010101 --wei=1 --undelegatex=false => 'error unknown option: --undelegatex=false'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users => 'include-users'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users= => 'error unknown option: --include-users='
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users=false => 'error unknown option: --include-users=false'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users=0 => 'error unknown option: --include-users=0'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users=true => 'error unknown option: --include-users=true'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users== => 'error unknown option: --include-users=='
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users=--help => 'error unknown option: --include-users=--help'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-users false => 'error unknown option: false'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-usersx=false => 'error unknown option: --include-usersx=false'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders => 'include-trigger-orders'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders= => 'error unknown option: --include-trigger-orders='
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders=false => 'error unknown option: --include-trigger-orders=false'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders=0 => 'error unknown option: --include-trigger-orders=0'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders=true => 'error unknown option: --include-trigger-orders=true'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders== => 'error unknown option: --include-trigger-orders=='
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders=--help => 'error unknown option: --include-trigger-orders=--help'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-orders false => 'error unknown option: false'
+--chain=Testnet compute-l4-snapshots --abci-state-fln=a --out-fln=b --include-trigger-ordersx=false => 'error unknown option: --include-trigger-ordersx=false'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed => 'unjailed'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed= => 'error unknown option: --unjailed='
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed=false => 'error unknown option: --unjailed=false'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed=0 => 'error unknown option: --unjailed=0'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed=true => 'error unknown option: --unjailed=true'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed== => 'error unknown option: --unjailed=='
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed=--help => 'error unknown option: --unjailed=--help'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailed false => 'error unknown option: false'
+--chain=Testnet change-validator-profile --abci-state-fln=a --unjailedx=false => 'error unknown option: --unjailedx=false'
+36 cases 24 mismatches

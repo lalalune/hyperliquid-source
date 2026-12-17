@@ -344,10 +344,10 @@ where
             raw_name
         };
 
-        // The long flag path at 0x1631e47 records the writer name only.
-        // Even an attached "=false" marks the writer as present.
-        let writer_switch = sub.uses_common_run_options() && name.starts_with("write-");
-        if flags_for(sub).contains(&name) && (inline_val.is_none() || writer_switch) {
+        // 0x1631e47 records presence using only the prefix before '='.
+        // The four command-specific switches share the writers' 0x404 flags.
+        let presence_only = !sub.uses_common_run_options() || name.starts_with("write-");
+        if flags_for(sub).contains(&name) && (inline_val.is_none() || presence_only) {
             flags.insert(name.to_string());
             idx += 1;
         } else if required_options_for(sub).contains(&name)
