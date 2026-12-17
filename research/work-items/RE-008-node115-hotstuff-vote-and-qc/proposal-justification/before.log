@@ -1,0 +1,25 @@
+RE-008 #3926 Linux x86-64 node #115
+dde8ef3251c10e71e7771f49343de0c278dfda91
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test timeout_ingress timeout_to_proposal --quiet
+
+running 1 test
+timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash --- FAILED
+
+failures:
+
+---- timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash stdout ----
+
+thread 'timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash' (250746) panicked at tests/timeout_ingress.rs:439:13:
+constructed proposal must consume the retained TC
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+exit 101
