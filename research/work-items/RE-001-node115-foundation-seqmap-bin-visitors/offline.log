@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/build.sh $TMPDIR/sbA ; bash research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/build.sh $TMPDIR/sbB   (two independent target directories)
+A-done
+B-done
+objects A: 106  objects B: 106
+$ python3 research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/verify.py --rebuild $TMPDIR/sbA/objects
+RE-001-node115-foundation-seqmap-bin-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 31 bytes 35411 raw equal 31810 ambiguous 0 controls rejected 0
+$ python3 research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/verify.py --rebuild $TMPDIR/sbB/objects --self-test
+RE-001-node115-foundation-seqmap-bin-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 31 bytes 35411 raw equal 31810 ambiguous 0 controls rejected 6
