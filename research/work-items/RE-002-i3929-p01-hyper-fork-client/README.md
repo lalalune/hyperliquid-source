@@ -9,15 +9,25 @@
   log 0.4.35 `max_level_off`. Release profile as recorded in the shared vendored-crates notes:
   `lto = "thin"`, `overflow-checks = true`, `strip = "symbols"`, no `opt-level` line. rustc 1.95.0,
   `-C save-temps`. The probe crate was built with `codegen-units` 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 20, 28 and 40.
-- **Credit**: one dependency window. No first-party credit and no gate change.
+- **Credit**: seven dependency windows. No first-party credit and no gate change.
 
 ## Result
 
-One complete FDE matches outside its relocation fields: `0x16b7af0` (2,129 bytes, 1,873 equal before relocation),
-the drop glue of the futures-util `Map<MapErr<Lazy<...Client<HttpsConnector<HttpConnector>>...>>>` connect future.
-It matched in the `codegen-units = 3` build. The same builds match 32 more FDEs (32,085 bytes), for example
-`ConnectingTcp::new` (`0x2e7c100`, 5,385 bytes) and `Checkout::poll` (`0x2b65380`, 6,982 bytes). They are on other
-workers part lists, so this packet does not register them; [offline.log](offline.log) lists them.
+Seven complete FDEs match outside their relocation fields (11,065 bytes, 9,799 equal before relocation):
+
+| Start | Bytes | Crate | Function |
+|---|---:|---|---|
+| `0x16b7af0` | 2,129 | futures-util 0.3.31 | drop glue of the `Map<MapErr<Lazy<...Client<HttpsConnector<HttpConnector>>...>>>` connect future |
+| `0x14d10d0` | 1,980 | h2 0.3.26 | `Send::apply_remote_settings` |
+| `0x16c44b0` | 1,980 | h2 0.3.26 | `Send::apply_remote_settings` (second copy) |
+| `0x15c1060` | 1,801 | futures-util 0.3.31 | `FnOnce1::call_once` for the hyper-fork connect closure (ALPN pool update) |
+| `0x152f0c0` | 1,108 | bytes 1.11.1 | `<BytesMut as BufMut>::put` |
+| `0x16fac80` | 1,108 | bytes 1.11.1 | `<BytesMut as BufMut>::put` (second copy) |
+| `0x15cf070` | 959 | futures-util 0.3.31 | `<Map<Fut, F> as Future>::poll` |
+
+`0x16b7af0` landed first. The other six were added after a matcher fix (see Relocation check).
+The same builds match 40 more FDEs that are on the part lists of other workers, for example `ConnectingTcp::new`
+(`0x2e7c100`, 5,385 bytes). This packet does not register them; [offline.log](offline.log) lists them.
 
 ## The private patch
 
@@ -51,9 +61,9 @@ then checked against it:
 [match.py](match.py) is the matcher of `RE-002-i3929-p01-clap-parser-help` with three additions: several builds
 per run, owner rules by the first crate named in the symbol, and source paths compared below the crate directory
 (registry, `z_vendor/`, `z_forks/` and relative fork paths), also inside tracing callsite metadata. The hyper rule
-requires a `z_forks/hyper-fork/` path and refuses `z_vendor/hyper/` (hyper 0.14.32, used by axum). For
-`0x16b7af0`: 59 callees equal, 3 callees differ, 6 callees and 2 data symbols outside the saved objects, 2 imports
-equal.
+requires a `z_forks/hyper-fork/` path and refuses `z_vendor/hyper/` (hyper 0.14.32, used by axum). The first version left the directory prefix in front of an absolute `.../z_vendor/<crate>/src/` path, so it refused
+Locations of vendored crates such as h2, bytes and futures-util. The prefix is now removed, while line and column
+must still be equal. The per-window field counts are in [census.json](census.json) and [offline.log](offline.log).
 
 ## Limits
 
