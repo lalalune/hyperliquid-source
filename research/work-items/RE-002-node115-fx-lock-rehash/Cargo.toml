@@ -1,0 +1,18 @@
+[package]
+name = "hl_fx_lock_rehash_probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem_abi = { path = "../RE-002-node115-deps-wave-join/jem" }
+rustc-hash = "=2.0.0"
+hashbrown = { version = "=0.14.5", default-features = false }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
