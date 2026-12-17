@@ -10,7 +10,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,374,491 | 5,508 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 69,617 | 223 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 93,148 | 176 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 93,388 | 177 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 93,455 | 204 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 214,568 | 630 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 230,959 | 636 |
@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 58,565,502/83,719,936 | 69.95407% |
-| Target .text bytes raw-equal | 56,322,378/83,719,936 | 67.27475% |
-| Target .text bytes relocation-qualified | 58,409,181/83,719,936 | 69.76735% |
-| Whole-ELF bytes compared | 58,565,502/105,896,032 | 55.30472% |
-| Whole-ELF bytes raw-equal | 56,322,378/105,896,032 | 53.18649% |
-| First-party .text bytes compared | 15,298,418/83,719,936 | 18.27333% |
-| Indexed unwind starts with a comparison window at the same address | 116,219/135,313 | 85.88901% |
+| Target .text bytes compared | 58,565,742/83,719,936 | 69.95436% |
+| Target .text bytes raw-equal | 56,322,594/83,719,936 | 67.27501% |
+| Target .text bytes relocation-qualified | 58,409,421/83,719,936 | 69.76764% |
+| Whole-ELF bytes compared | 58,565,742/105,896,032 | 55.30494% |
+| Whole-ELF bytes raw-equal | 56,322,594/105,896,032 | 53.18669% |
+| First-party .text bytes compared | 15,298,658/83,719,936 | 18.27361% |
+| Indexed unwind starts with a comparison window at the same address | 116,220/135,313 | 85.88975% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/367 | 99.73% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,208/9,324 | 98.76% |
@@ -105,9 +105,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 58,565,502/83,719,936 bytes (69.95407%). Raw-equal positions: 56,322,378/83,719,936 (67.27475%). Whole ELF reproduced: no.
+Compared .text: 58,565,742/83,719,936 bytes (69.95436%). Raw-equal positions: 56,322,594/83,719,936 (67.27501%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 116,220 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -110074,6 +110074,7 @@ Of 135,313 node #115 unwind-index entries, 116,219 start at the address of a com
 | [storage Exchange<NoopAux>::abci_hash 74-field state root hasher (CGU 1, 0x269a1b0)](../research/work-items/RE-009-i3910-storage-exchange-abci-hash-wave3/records.json) | `0x269a1b0..0x269ab6b` | first-party clean-room rebuild | 2,356/2,491 (94.58%) |
 | [storage Exchange<LiveAux>::abci_hash 74-field state root hasher (+0xb70 Aux, 0x4e34320)](../research/work-items/RE-009-i3910-storage-exchange-abci-hash-wave3/records.json) | `0x4e34320..0x4e34cdb` | first-party clean-room rebuild | 2,363/2,491 (94.86%) |
 | [storage Exchange<NoopAux>::abci_hash 74-field state root hasher (CGU 2, 0x4e34ce0)](../research/work-items/RE-009-i3910-storage-exchange-abci-hash-wave3/records.json) | `0x4e34ce0..0x4e3569b` | first-party clean-room rebuild | 2,364/2,491 (94.90%) |
+| [storage Table::prefix_key (0x57c4620)](../research/work-items/RE-009-node115-db-prefix-key/match.json) | `0x57c4620..0x57c4710` | first-party clean-room rebuild | 216/240 (90.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x26a18b0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x26a18b0..0x26a18c9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x4229080)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x4229080..0x4229099` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x5a2f1f0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5a2f1f0..0x5a2f209` | Rust transport formatter placement | 25/25 (100.00%) |
