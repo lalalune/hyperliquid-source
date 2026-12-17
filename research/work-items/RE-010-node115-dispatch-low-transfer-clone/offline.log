@@ -1,0 +1,27 @@
+p=research/work-items/RE-010-node115-dispatch-low-transfer-clone
+python3 -B "$p/verify.py" --rebuild
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-low-transfer-clone a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 239 / 271 non-relocation equal 239 / 239
+Rejected mutations: 17
+(cd "$p" && cargo test --offline --locked) # empty CARGO_HOME, CARGO_TARGET_DIR under work/
+
+running 2 tests
+test tests::independent_buffers ... ok
+test tests::payload_offsets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_dispatch_low_transfer_clone_115
+test_payload_and_cleanup (tests.test_dispatch_low_transfer_clone_115.TransferClone.test_payload_and_cleanup) ... ok
+test_reject_substitutions (tests.test_dispatch_low_transfer_clone_115.TransferClone.test_reject_substitutions) ... ok
+test_reject_swapped_calls_even_with_consistent_field_records (tests.test_dispatch_low_transfer_clone_115.TransferClone.test_reject_swapped_calls_even_with_consistent_field_records) ... ok
+test_replay (tests.test_dispatch_low_transfer_clone_115.TransferClone.test_replay) ... RE-010-node115-dispatch-low-transfer-clone a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 239 / 271 non-relocation equal 239 / 239
+Rejected mutations: 17
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.660s
+
+OK

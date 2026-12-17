@@ -1,7 +1,9 @@
 #![no_std]
 
 //! Safe logical projection of the node #115 outcome account routine at
-//! `0x38da9e0`. This is not its native ABI or a map/parallel-collection layer.
+//! `0x38da9e0`. This is not its native ABI or a parallel-collection layer.
+
+pub mod tree;
 
 /// The coarse weight established by the preceding settlement conversion.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -91,66 +93,84 @@ pub fn reserved_token_address(token_id: u64) -> [u8; 20] {
 /// lookup would be reached before a return. Diagnostic flags describe only
 /// paths whose callback returns. No native allocation or error niche is modeled.
 pub fn project(input: ProjectionInput) -> Projection {
-    if input.account_address == reserved_token_address(input.token_ids[0])
-        || input.account_address == reserved_token_address(input.token_ids[1])
+    let mut balances = input.balances.into_iter();
+    let Ok(result) = project_with_lookup(
+        input.account_address,
+        input.token_ids,
+        input.coarse_weight,
+        |_| Ok::<_, core::convert::Infallible>(balances.next().flatten()),
+    );
+    result
+}
+
+/// Resolve balances only as each native gate is reached. A reader failure
+/// remains distinct from both a missing key and a projection error.
+pub fn project_with_lookup<E>(
+    account_address: [u8; 20],
+    token_ids: [u64; 3],
+    coarse_weight: CoarseWeight,
+    mut lookup: impl FnMut(u64) -> Result<Option<TokenBalance>, E>,
+) -> Result<Projection, E> {
+    if account_address == reserved_token_address(token_ids[0])
+        || account_address == reserved_token_address(token_ids[1])
     {
-        return Projection::Skip {
+        return Ok(Projection::Skip {
             lookup_count: 0,
             lookups: [0; 2],
             diagnostics: Diagnostics::default(),
-        };
+        });
     }
 
     let mut lookups = [0; 2];
-    lookups[0] = input.token_ids[0];
+    lookups[0] = token_ids[0];
     let mut lookup_count = 1;
-    let first = input.balances[0].unwrap_or_default();
+    let first = lookup(token_ids[0])?.unwrap_or_default();
     let mut diagnostics = Diagnostics::default();
     let first_available = available(first, &mut diagnostics.first_subtraction_underflow);
     if first_available != first.total {
-        return Projection::Error {
+        return Ok(Projection::Error {
             code: 19,
             lookup_count,
             lookups,
             diagnostics,
-        };
+        });
     }
 
-    let first_product = match first.total.checked_mul(u64::from(input.coarse_weight.0)) {
+    let first_product = match first.total.checked_mul(u64::from(coarse_weight.0)) {
         Some(value) => value,
         None => {
-            return Projection::Error {
+            return Ok(Projection::Error {
                 code: 14,
                 lookup_count,
                 lookups,
                 diagnostics,
-            };
+            });
         }
     };
 
-    lookups[1] = input.token_ids[1];
+    lookups[1] = token_ids[1];
     lookup_count = 2;
-    let second = input.balances[1].unwrap_or_default();
+    let second = lookup(token_ids[1])?.unwrap_or_default();
     let second_available = available(second, &mut diagnostics.second_subtraction_underflow);
     if second_available != second.total {
-        return Projection::Error {
+        return Ok(Projection::Error {
             code: 19,
             lookup_count,
             lookups,
             diagnostics,
-        };
+        });
     }
 
-    let second_weight = 1_000 - u64::from(input.coarse_weight.0);
+    let second_weight = 1_000 - u64::from(coarse_weight.0);
     let second_product = match second.total.checked_mul(second_weight) {
         Some(value) => value,
         None => {
-            return Projection::Error {
+            return Ok(Projection::Error {
                 code: 14,
                 lookup_count,
                 lookups,
                 diagnostics,
-            };
+            });
         }
     };
 
@@ -164,11 +184,11 @@ pub fn project(input: ProjectionInput) -> Projection {
 
     let mut rows = [PayoutRow::default(); 3];
     let mut row_count = 0;
-    append_positive(&mut rows, &mut row_count, input.token_ids[0], first.total);
-    append_positive(&mut rows, &mut row_count, input.token_ids[1], second.total);
-    append_positive(&mut rows, &mut row_count, input.token_ids[2], payout);
+    append_positive(&mut rows, &mut row_count, token_ids[0], first.total);
+    append_positive(&mut rows, &mut row_count, token_ids[1], second.total);
+    append_positive(&mut rows, &mut row_count, token_ids[2], payout);
 
-    if row_count == 0 {
+    Ok(if row_count == 0 {
         Projection::Skip {
             lookup_count,
             lookups,
@@ -183,7 +203,7 @@ pub fn project(input: ProjectionInput) -> Projection {
             lookups,
             diagnostics,
         }
-    }
+    })
 }
 
 fn available(balance: TokenBalance, underflow_diagnostic: &mut bool) -> u64 {

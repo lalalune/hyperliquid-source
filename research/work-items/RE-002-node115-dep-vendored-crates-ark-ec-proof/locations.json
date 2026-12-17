@@ -1,0 +1,31 @@
+{
+  "src/models/bn/g2.rs": {
+    "lines": {
+      "107": "            let two_inv = P::Fp::one().double().inverse().unwrap();"
+    },
+    "sha256": "3b3080ad44be4f8106396ae2595d66f5477452ca4929db641231ba800584a5fd"
+  },
+  "src/models/bn/mod.rs": {
+    "lines": {
+      "76": "                        Bn::<Self>::ell(&mut f, &coeffs.next().unwrap(), &p.0);",
+      "82": "                            Bn::<Self>::ell(&mut f, &coeffs.next().unwrap(), &p.0);",
+      "95": "            Bn::<Self>::ell(&mut f, &coeffs.next().unwrap(), &p.0);",
+      "99": "            Bn::<Self>::ell(&mut f, &coeffs.next().unwrap(), &p.0);"
+    },
+    "sha256": "0d3c32710e1129a2413033a58a272f478ec4d7ff1e56a06a349da3c07f35aa28"
+  },
+  "src/models/short_weierstrass/affine.rs": {
+    "lines": {
+      "341": "            let zinv = p.z.inverse().unwrap();"
+    },
+    "sha256": "225252ec363498d45685d5c3a2c3fa438947eb1944f059a32e4cf448d637e099"
+  },
+  "src/pairing.rs": {
+    "lines": {
+      "108": "        Self::final_exponentiation(Self::multi_miller_loop(a, b)).unwrap()",
+      "210": "        self.0 *= other.0.cyclotomic_inverse().unwrap();",
+      "251": "        Self(self.0.cyclotomic_inverse().unwrap())"
+    },
+    "sha256": "d3e3fad4190bd077c56c022c9fd058f821e35f6260612f8bbb333a144eb67df3"
+  }
+}

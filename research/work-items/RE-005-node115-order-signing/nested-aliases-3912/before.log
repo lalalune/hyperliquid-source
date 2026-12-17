@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+5cfa8357c9e28ab35e6d4752b1f414ef26aa79b2842afa3e732548e3557618b1  src/action-wire/src/user/orders.rs
+6c67e503d9f2b43cd673ae8e12d5c8904edc0e316b9674cb849328d44e2bcede  src/action-wire/tests/order_signing.rs
+21f8670c05875b2fbca5236953f0897ecacf9828628839adfb7c8d401ed6ce9b  research/work-items/RE-005-node115-order-signing/orders.tsv
+cargo +1.95.0 test --manifest-path src/action-wire/Cargo.toml --offline --locked --test order_signing nested_order_tail_aliases
+   Compiling node115-vault-address-permutation-adapter v0.1.0
+   Compiling l1-shared v0.1.0
+   Compiling node115-nested-certificate-decision v0.2.0
+   Compiling node115-vault-address v0.1.0
+   Compiling action-wire v0.1.0
+    Finished `test` profile [unoptimized] target(s) in 54.78s
+     Running tests/order_signing.rs
+
+running 2 tests
+test nested_order_tail_aliases ... FAILED
+test nested_order_tail_aliases_are_exact_and_local ... ok
+
+failures:
+
+---- nested_order_tail_aliases stdout ----
+
+thread 'nested_order_tail_aliases' (1794188) panicked at tests/order_signing.rs:477:36:
+index 12 case 1 mask 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    nested_order_tail_aliases
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test order_signing`
