@@ -1,0 +1,53 @@
+== baseline: exit 0
+test constructor_limit_matches_target ... ok
+test certified_fifo_matches_emulated_upserts ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M1 do not queue a new key: exit 101
+test certified_fifo_matches_emulated_upserts ... FAILED
+test constructor_limit_matches_target ... ok
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:127:9:
+  assertion `left == right` failed: F01: key queue
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M2 queue a replaced key again: exit 101
+test constructor_limit_matches_target ... ok
+test certified_fifo_matches_emulated_upserts ... FAILED
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:126:9:
+  assertion `left == right` failed: U01: map rows
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M3 trim while the queue reaches the limit: exit 101
+test certified_fifo_matches_emulated_upserts ... FAILED
+test constructor_limit_matches_target ... ok
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:126:9:
+  assertion `left == right` failed: F02: map rows
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M4 evict the newest key: exit 101
+test constructor_limit_matches_target ... ok
+test certified_fifo_matches_emulated_upserts ... FAILED
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:126:9:
+  assertion `left == right` failed: F03: map rows
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M5 leave the evicted key in the map: exit 101
+test constructor_limit_matches_target ... ok
+test certified_fifo_matches_emulated_upserts ... FAILED
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:126:9:
+  assertion `left == right` failed: F03: map rows
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M6 skip the trim after a replacement: exit 101
+test constructor_limit_matches_target ... ok
+test certified_fifo_matches_emulated_upserts ... FAILED
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:126:9:
+  assertion `left == right` failed: U02: map rows
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M7 keep the old payload of a present key: exit 101
+test certified_fifo_matches_emulated_upserts ... FAILED
+test constructor_limit_matches_target ... ok
+thread 'certified_fifo_matches_emulated_upserts' tests/certified_fifo_vectors.rs:126:9:
+  assertion `left == right` failed: U01: map rows
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M8 a limit of 10,000: exit 101
+test constructor_limit_matches_target ... FAILED
+test certified_fifo_matches_emulated_upserts ... ok
+thread 'constructor_limit_matches_target' tests/certified_fifo_vectors.rs:79:5:
+  assertion `left == right` failed
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+OK

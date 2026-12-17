@@ -100,7 +100,8 @@ conflicting hash. No compiled-code comparison or byte-window registration is cla
 - The model diverges where these vectors do not reach. On a miss, native calls the FIFO
   upsert, which evicts the oldest inserted rounds once the queue length at `state+0x170`
   exceeds the limit at `state+0x198`. `HotStuffVoteState::certified_blocks` is unbounded.
-  The limit's writer is not located.
+  The limit's writer is not located. Follow-up: `RE-008-node115-certified-fifo-emulation`
+  finds it (100,000, stored by the constructor `0x2e1b6b0`), runs the upsert and bounds the model.
 - Stubs stand in for `0x2e19920`, `0x2cacdb0`, `0x150b310`, `0x635de30` and `0x2448aa0`.
   The last is a contract stand-in that yields `length` items. None of these behaviors is
   validated here. QC decoding, signature recovery and stake thresholds are upstream of
