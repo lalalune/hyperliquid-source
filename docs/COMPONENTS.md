@@ -80,7 +80,7 @@ Block application, state roots and checkpoint handoff.
 Action envelopes, signing payloads and delayed actions.
 
 - Target: node115.
-- Implementation paths: `src/node115-signed-action-four-field`, `src/node115-usd-class-transfer`, `src/node115-action-admission-binding`, `src/node115-action-any-reader`, `src/node115-action-enum-variant-matchers`, `src/node115-governance-codec`, `src/node115-msgpack-number-identifier`, `src/node115-noop-preimage`, `src/node115-twap-action-wire`, `src/node115-twap-cancel-signing-input`, `src/node115-vote-choice-weight`, `src/action-wire`.
+- Implementation paths: `src/node115-signed-action-four-field`, `src/node115-usd-class-transfer`, `src/node115-action-admission-binding`, `src/node115-action-any-reader`, `src/node115-action-enum-variant-matchers`, `src/node115-governance-codec`, `src/node115-msgpack-number-identifier`, `src/node115-noop-preimage`, `src/node115-twap-action-wire`, `src/node115-twap-cancel-signing-input`, `src/node115-vote-choice-weight`, `src/action-wire`, `src/node115-alt-trading-action-serialize`.
 - Observed diagnostic paths: 5.
 - First task: Recover tags, signing domains, replay checks and error precedence.
 
