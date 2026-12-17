@@ -64,6 +64,35 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertIn('malformed range', proc.stderr)
 
+    def test_unlisted_shard_file_is_not_counted(self):
+        # A stale shard the index no longer lists is not part of the
+        # registry, so its windows must not report an overlap.
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [{'id': 'a', 'target': 'node115',
+                          'start': 0x1000, 'end': 0x1100}],
+             'shards': []}))
+        shard_dir = self.root / 'research/byte-windows'
+        shard_dir.mkdir()
+        (shard_dir / 'stale.json').write_text(json.dumps(
+            {'windows': [{'id': 'stale', 'target': 'node115',
+                          'start': 0x1080, 'end': 0x1200}]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_listed_shard_is_counted(self):
+        shard = 'research/byte-windows/s1.json'
+        (self.root / 'research/byte-windows').mkdir()
+        (self.root / shard).write_text(json.dumps(
+            {'windows': [{'id': 'b', 'target': 'node115',
+                          'start': 0x1080, 'end': 0x1200}]}))
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [{'id': 'a', 'target': 'node115',
+                          'start': 0x1000, 'end': 0x1100}],
+             'shards': [shard]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('overlaps', proc.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
