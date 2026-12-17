@@ -1,0 +1,88 @@
+bash research/work-items/RE-011-node115-part-evm-11-proof/check.sh
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 115d588 [296e2b0,297013f) 7823
+FDE 115d6c8 [29710e0,29712bc) 476
+FDE 13c8f34 [5be3400,5be3b49) 1865
+RELATIVE 64e6d68 -> 5be3400
+table 942248 tag=6 -> 5be36f1
+table 942248 tag=8 -> 5be3915
+table 942248 tag=9 -> 5be3536
+rejected corrupt branch 3c0c755a [('cmp', 'al, 0xc'), ('jne', '0x2971203')]
+296eb7e e85d250000 call 0x29710e0
+296f08f e84c200000 call 0x29710e0
+2971102 488b8718010000 mov rax, qword ptr [rdi + 0x118]
+2971109 4883f801 cmp rax, 1
+297110d 4883d0ff adc rax, -1
+2971115 48898718010000 mov qword ptr [rdi + 0x118], rax
+297111c 488b06 mov rax, qword ptr [rsi]
+297111f 4c39e0 cmp rax, r12
+2971122 0f86ed000000 jbe 0x2971215
+2971221 48894310 mov qword ptr [rbx + 0x10], rax
+2971257 ff5020 call qword ptr [rax + 0x20]
+297125e 0f84c4feffff je 0x2971128
+2971128 498b4610 mov rax, qword ptr [r14 + 0x10]
+297112c 483b4340 cmp rax, qword ptr [rbx + 0x40]
+2971130 7704 ja 0x2971136
+2971132 48894340 mov qword ptr [rbx + 0x40], rax
+2971136 498b4e08 mov rcx, qword ptr [r14 + 8]
+297113a 488b4328 mov rax, qword ptr [rbx + 0x28]
+297113e 4839c1 cmp rcx, rax
+2971141 0f83bc000000 jae 0x2971203
+2971159 48894b28 mov qword ptr [rbx + 0x28], rcx
+2971161 4c6be158 imul r12, rcx, 0x58
+2971195 488b1dcc5bb703 mov rbx, qword ptr [rip + 0x3b75bcc]
+29711a0 410fb64500 movzx eax, byte ptr [r13]
+29711a5 3c0c cmp al, 0xc
+29711a7 745a je 0x2971203
+29711ab 807c240703 cmp byte ptr [rsp + 7], 3
+29711b0 0f93c1 setae cl
+29711f7 ffd3 call rbx
+29711f9 4983c5a8 add r13, -0x58
+2971201 759d jne 0x29711a0
+2971214 c3 ret
+5be3417 488d352aeed5fa lea rsi, [rip - 0x52a11d6]
+5be3425 ffe0 jmp rax
+5be371a 4883f901 cmp rcx, 1
+5be371e 4883d1ff adc rcx, -1
+5be3722 48894868 mov qword ptr [rax + 0x68], rcx
+5be3577 e8d4edffff call 0x5be2350
+5be357f 0f8430050000 je 0x5be3ab5
+5be3963 4983c638 add r14, 0x38
+5be3972 f30f7f4830 movdqu xmmword ptr [rax + 0x30], xmm1
+5be3977 f30f7f4020 movdqu xmmword ptr [rax + 0x20], xmm0
+rows=1800 stop_hits=144 calls=970 drops=958 sha256=10c3916b4b61209ffbc67e97658bd1ba6663d820bb2a0925d0ffb0c6ba403095
+3bc7caf1fddb781739c123defbef252ab6a1b7858f9064dddf37dfe444363e77  src/node115-sstore-journaled/lib.rs
+0fe42ebac05206ad493d9f739a8c731d5945bf3c4b9e3cb32557a45c12936fa3  src/node115-sstore-journaled/tests/checkpoint.rs
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-sstore-journaled/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test stop_or_fault_after_storage_undo ... ok
+test retained_revert_traces ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-sstore-journaled/Cargo.toml --release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test stop_or_fault_after_storage_undo ... ok
+test retained_revert_traces ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Rust mutation: continue past tag 12
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+test retained_revert_traces ... FAILED
+test stop_or_fault_after_storage_undo ... FAILED
+  left: 5
+ right: 3
+  left: [0, 0, 0, 0]
+ right: [1, 1, 1, 1]
