@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,186,442 | 3,205 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,188,666 | 3,208 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,699 | 146 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 61,529 | 137 |
@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,532,450/5,623,646 (98.38%) | 5,502/8,824 (62.35%) | 8,634/8,824 (97.85%) |
-| node115 | rust-core | 5,607,617/5,698,361 (98.41%) | 9,441/14,637 (64.50%) | 14,341/14,637 (97.98%) |
+| node115 | rust-alloc | 5,536,243/5,627,825 (98.37%) | 5,502/8,833 (62.29%) | 8,643/8,833 (97.85%) |
+| node115 | rust-core | 5,608,147/5,698,990 (98.41%) | 9,441/14,641 (64.48%) | 14,345/14,641 (97.98%) |
 | node115 | rust-std | 483,811/501,243 (96.52%) | 593/1,168 (50.77%) | 1,159/1,168 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 17,803,013/18,563,568 (95.90%) | 36,501/51,802 (70.46%) | 51,294/51,802 (99.02%) |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 45,607,182/83,719,936 bytes (54.47589%). Raw-equal positions: 44,158,770/83,719,936 (52.74582%). Whole ELF reproduced: no.
+Compared .text: 45,614,214/83,719,936 bytes (54.48429%). Raw-equal positions: 44,165,186/83,719,936 (52.75349%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 101,534 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 101,550 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -11143,6 +11143,9 @@ Of 135,313 node #115 unwind-index entries, 101,534 start at the address of a com
 | [foundation L1Map::from_unique_rows for an L1Map row layout [stand-in types] (0x4db9b00)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x4db9b00..0x4db9ccb` | first-party clean-room rebuild | 420/459 (91.50%) |
 | [foundation L1Map::from_unique_rows for an L1Map row layout [stand-in types] (0x4dbab50)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x4dbab50..0x4dbad9d` | first-party clean-room rebuild | 536/589 (91.00%) |
 | [foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest)) (0x1500c10)](../research/work-items/RE-015-node115-tilde-expander/records.json) | `0x1500c10..0x1500d1a` | first-party clean-room rebuild | 225/266 (84.59%) |
+| [L1Map::clear, round to client block (0x4dc0950)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4dc0950..0x4dc0ac0` | first-party clean-room rebuild | 340/368 (92.39%) |
+| [L1Map::insert, round to client block (0x4ddb720)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4ddb720..0x4ddbc4f` | first-party clean-room rebuild | 1,243/1,327 (93.67%) |
+| [L1Map::pop_first, round to client block (0x4de4340)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4de4340..0x4de4551` | first-party clean-room rebuild | 510/529 (96.41%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -34151,6 +34154,15 @@ Of 135,313 node #115 unwind-index entries, 101,534 start at the address of a com
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x59d4e50)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x59d4e50..0x59d4f0c` | sysroot-crate rebuild | 168/188 (89.36%) |
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x5b4b4d0)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x5b4b4d0..0x5b4b574` | sysroot-crate rebuild | 147/164 (89.63%) |
 | [alloc (rustc-1.95.0-sysroot) Vec<(User, ValidatorState)>::dedup_by with the L1Map From<Vec<(K, V)>> last-wins closure (swap then remove); layout stand-in types, original names unknown](../research/work-items/RE-005-node115-serialization-l1map-validator-decode/records.json) | `0x5b2d7c0..0x5b2d9b3` | Rust 1.95.0 alloc generic instantiated from a clean-room harness | 499/499 (100.00%) |
+| [Drop of the client block tree iterator (0x5250480)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x5250480..0x5250551` | Rust sysroot monomorphization | 173/209 (82.78%) |
+| [Vec from the client block tree (0x5b82ba0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x5b82ba0..0x5b82d9b` | Rust sysroot monomorphization | 461/507 (90.93%) |
+| [BTreeMap from the client block rows (0x516cc90)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x516cc90..0x516ce62` | Rust sysroot monomorphization | 411/466 (88.20%) |
+| [VacantEntry::insert_entry of the client block tree (0x51f1550)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x51f1550..0x51f16bf` | Rust sysroot monomorphization | 323/367 (88.01%) |
+| [BTreeMap::pop_first of the client block tree (0x51d9c50)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x51d9c50..0x51d9dfd` | Rust sysroot monomorphization | 389/429 (90.68%) |
+| [bulk_push of the client block tree (0x4ccefd0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4ccefd0..0x4ccf554` | Rust sysroot monomorphization | 1,317/1,412 (93.27%) |
+| [Drop of the client block Vec elements (0x5b4c3c0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x5b4c3c0..0x5b4c474` | Rust sysroot monomorphization | 158/180 (87.78%) |
+| [DedupSortedIter::next of the client block rows (0x4d5e050)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4d5e050..0x4d5e1a1` | Rust sysroot monomorphization | 317/337 (94.07%) |
+| [Drop of the client block Vec iterator (0x59d22d0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x59d22d0..0x59d23e0` | Rust sysroot monomorphization | 244/272 (89.71%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -46347,6 +46359,10 @@ Of 135,313 node #115 unwind-index entries, 101,534 start at the address of a com
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51be270)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x51be270..0x51be34f` | sysroot-crate rebuild | 197/223 (88.34%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5950a70)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x5950a70..0x5950b4f` | sysroot-crate rebuild | 201/223 (90.13%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b197c0)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x5b197c0..0x5b1989f` | sysroot-crate rebuild | 200/223 (89.69%) |
+| [Drop of a client block row slice (0x57d76b0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x57d76b0..0x57d7764` | Rust sysroot monomorphization | 158/180 (87.78%) |
+| [Drop guard of the client block tree iterator (0x51bd520)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x51bd520..0x51bd5de` | Rust sysroot monomorphization | 164/190 (86.32%) |
+| [Drop of DedupSortedIter of the client block rows (0x4c2ede0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4c2ede0..0x4c2ee70` | Rust sysroot monomorphization | 113/144 (78.47%) |
+| [Drop of the peeked client block row (0x4c2b3e0)](../research/work-items/RE-012-node115-client-cache-map/records.json) | `0x4c2b3e0..0x4c2b453` | Rust sysroot monomorphization | 95/115 (82.61%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
