@@ -687,6 +687,38 @@ impl ValidatorLifecycleState {
         Ok(())
     }
 
+    /// The change arm of the action entry `0x2c77640`, then the lifecycle step.
+    /// A new signer is looked up and checked, then an IP address on chain 0 is
+    /// refused, before any check in [`Self::patch_profile_with_history`].
+    pub fn submit_profile_change(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        if !self.permissionless && !self.allowlist.contains(&validator) {
+            return Err(ValidatorLifecycleError::InvalidValidator);
+        }
+        if let Some(signer) = patch.signer {
+            let current = self
+                .validators
+                .get(&validator)
+                .ok_or(ValidatorLifecycleError::UnknownValidator)?
+                .profile
+                .signer;
+            if current != signer && !self.permits_signer_change(&validator) {
+                return Err(ValidatorLifecycleError::InvalidInput);
+            }
+        }
+        if chain == StakingChain::Local && patch.node_ip.is_some() {
+            return Err(ValidatorLifecycleError::ActionDisabledOnChain);
+        }
+        self.patch_profile_with_history(now, validator, patch, skip_jail, history)
+    }
+
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
     pub fn unregister_validator(
         &mut self,
@@ -997,9 +1029,10 @@ impl crate::DelegationState {
 }
 
 impl ValidatorLifecycleState {
-    /// 0x2c77a3c..0x2c77b06. Live balances and staking configuration
-    /// supply the exchange inputs. A late delegation error is returned
-    /// after profile publication, before any enclosing transaction rollback.
+    /// 0x2c77a3c..0x2c77b83. Live balances and staking configuration
+    /// supply the exchange inputs. If the delegation to self fails, 0x2c77b7e
+    /// drops its error and 0x2c77a50 still reports success, so the
+    /// registration stands without a stake.
     #[allow(clippy::too_many_arguments)]
     pub fn register_live(
         &mut self,
@@ -1039,9 +1072,11 @@ impl ValidatorLifecycleState {
             Some(live),
         )
         .map_err(ValidatorLifecycleError::native_tag)?;
-        if initial_wei != 0 {
-            live.handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)
-                .map_err(crate::DelegationError::native_tag)?;
+        if initial_wei != 0
+            && live
+                .handle_token_delegate_at(chain, now, owner, owner, initial_wei, 0, history)
+                .is_ok()
+        {
             // The detached API caches the initial amount. Mirror the actual
             // aggregate here only after the delegation write succeeds.
             self.validators.get_mut(&owner).unwrap().total_delegated =
