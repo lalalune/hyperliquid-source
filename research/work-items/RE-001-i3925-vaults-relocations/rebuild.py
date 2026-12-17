@@ -59,6 +59,7 @@ NEW_WINDOW_PACKET_RELS = (
     "research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/",
     "research/work-items/RE-001-i3925-vaults-perp-dex-state-json/",
     "research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/",
+    "research/work-items/RE-001-i3925-vaults-vault-field-serializers/",
 )
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
