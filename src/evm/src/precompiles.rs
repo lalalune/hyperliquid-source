@@ -381,22 +381,28 @@ impl SnapshotBooks<'_> {
 
     fn levels(&self, spot: usize) -> Option<[i64; 2]> {
         let book = self.offset(spot)?;
-        self.image.get(book..)?.get(..0xe8)?;
+        self.image.get(book..)?.get(..0xe0)?;
         let offset = |ptr: u64| usize::try_from(ptr.checked_sub(self.base)?).ok();
         let bytes = |at: usize, len: usize| self.image.get(at..at.checked_add(len)?);
         let word = |at| self.word(at);
         let first = |side: usize| -> Option<i64> {
             let capacity = word(side)?;
+            let ptr = word(side + 8)?;
+            let position = word(side + 16)?;
+            // Both tree constructors load height even for a null root,
+            // but skip length (0x469f4be, 0x469f5fe). The iterator then
+            // returns null at 0x37c5e13 without touching a node.
+            if capacity == 1 << 63 && ptr == 0 {
+                return Some(0);
+            }
             let count = word(side + 24)?;
             if count == 0 {
                 return Some(0);
             }
-            let ptr = word(side + 8)?;
             if ptr == 0 {
                 return None;
             }
             let mut at = offset(ptr)?;
-            let position = word(side + 16)?;
             if capacity == 1 << 63 {
                 // The initial B-tree step follows the left edge at each height.
                 // A nonempty valid tree has at least 2^(height+1)-1 keys.
