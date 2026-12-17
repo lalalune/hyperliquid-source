@@ -6,7 +6,9 @@ use dex_registry::{
     disabled_state_codec::DisabledState,
     format_address_hex,
     registry::{AssetRegistration, DexRegistry, Pdi, RegistryError},
-    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State, WireMode},
+    schema::{
+        DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State, RecentOiBucketGuard, WireMode,
+    },
     sub_deployers::{encode_sub_deployer_element, Hip3DeployAction, SubDeployers},
 };
 
@@ -145,10 +147,10 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 
     let mut reg: DexRegistry<u64> = DexRegistry::new();
     let main = DexMetadata::Main {
-        asset_to_recent_oi: vec![0x80],
-        override_max_oi_per_second: vec![0xc0],
-        reset_recent_oi_bucket_guard: vec![0xc0],
-        assets_at_open_interest_cap: vec![0x90],
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard::default(),
+        assets_at_open_interest_cap: BTreeSet::new(),
     };
     assert_eq!(reg.register_main(main, 100).unwrap(), Pdi::MAIN);
 
@@ -815,4 +817,101 @@ fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
         + key.len();
     assert_eq!(&map[at..at + 4], &[0x91, 0x92, 0x07, 0x09]);
     assert_eq!(&map[at + 4..], b"\xadsub_deployers\x90");
+}
+
+/// RE-007-node115-main-oi-state-fields: the four `Main` fields as the #115
+/// helpers `0x21f4f80`, `0x21f3d10`, `0x2c7dea0` and `0x2246990` write them.
+#[test]
+fn main_oi_state_fields_match_node115_helpers() {
+    let main = DexMetadata::Main {
+        asset_to_recent_oi: vec![
+            (0, 0),
+            (1, -1),
+            (2, -32),
+            (3, -33),
+            (4, -128),
+            (5, -129),
+            (6, -32_768),
+            (7, -32_769),
+            (8, i64::from(i32::MIN)),
+            (9, i64::from(i32::MIN) - 1),
+            (10, i64::MIN),
+            (11, 127),
+            (12, 128),
+            (13, i64::MAX),
+        ],
+        override_max_oi_per_second: vec![(0x100, 0xffff), (1, 1)],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard {
+            last_bucket: 0x1_0000_0000,
+            bucket_millis: 60_000,
+        },
+        assets_at_open_interest_cap: BTreeSet::from([0x80, 5, 0]),
+    };
+    // Signed widths of `0x25e8e80`: negative fixint, 0xd0..0xd3, and the
+    // unsigned forms for values from 0 up.
+    #[rustfmt::skip]
+    let recent: &[u8] = &[
+        0x9e,
+        0x92, 0x00, 0x00,
+        0x92, 0x01, 0xff,
+        0x92, 0x02, 0xe0,
+        0x92, 0x03, 0xd0, 0xdf,
+        0x92, 0x04, 0xd0, 0x80,
+        0x92, 0x05, 0xd1, 0xff, 0x7f,
+        0x92, 0x06, 0xd1, 0x80, 0x00,
+        0x92, 0x07, 0xd2, 0xff, 0xff, 0x7f, 0xff,
+        0x92, 0x08, 0xd2, 0x80, 0x00, 0x00, 0x00,
+        0x92, 0x09, 0xd3, 0xff, 0xff, 0xff, 0xff, 0x7f, 0xff, 0xff, 0xff,
+        0x92, 0x0a, 0xd3, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x92, 0x0b, 0x7f,
+        0x92, 0x0c, 0xcc, 0x80,
+        0x92, 0x0d, 0xcf, 0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+    ];
+    // Entries keep the given container order; they are not re-sorted.
+    #[rustfmt::skip]
+    let overrides: &[u8] = &[
+        0x92,
+        0x92, 0xcd, 0x01, 0x00, 0xcd, 0xff, 0xff,
+        0x92, 0x01, 0x01,
+    ];
+    let last_bucket: &[u8] = &[0xcf, 0, 0, 0, 1, 0, 0, 0, 0];
+    let bucket_millis: &[u8] = &[0xcd, 0xea, 0x60];
+    // The set is written in ascending key order.
+    let set: &[u8] = &[0x93, 0x00, 0x05, 0xcc, 0x80];
+
+    let mut want = b"\x81\xa4Main\x94".to_vec();
+    want.extend_from_slice(recent);
+    want.extend_from_slice(overrides);
+    want.push(0x92);
+    want.extend_from_slice(last_bucket);
+    want.extend_from_slice(bucket_millis);
+    want.extend_from_slice(set);
+    let mut got = Vec::new();
+    main.encode_msgpack(WireMode::Array, &mut got);
+    assert_eq!(hex_of(&got), hex_of(&want));
+
+    let mut want = b"\x81\xa4Main\x84\xb2asset_to_recent_oi".to_vec();
+    want.extend_from_slice(recent);
+    want.extend_from_slice(b"\xbaoverride_max_oi_per_second");
+    want.extend_from_slice(overrides);
+    want.extend_from_slice(b"\xbcreset_recent_oi_bucket_guard\x82\xablast_bucket");
+    want.extend_from_slice(last_bucket);
+    want.extend_from_slice(b"\xadbucket_millis");
+    want.extend_from_slice(bucket_millis);
+    want.extend_from_slice(b"\xbbassets_at_open_interest_cap");
+    want.extend_from_slice(set);
+    let mut got = Vec::new();
+    main.encode_msgpack(WireMode::Map, &mut got);
+    assert_eq!(hex_of(&got), hex_of(&want));
+
+    // Empty containers are empty arrays, never the map header 0x80 or nil.
+    let empty = DexMetadata::Main {
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: RecentOiBucketGuard::default(),
+        assets_at_open_interest_cap: BTreeSet::new(),
+    };
+    let mut got = Vec::new();
+    empty.encode_msgpack(WireMode::Array, &mut got);
+    assert_eq!(got, b"\x81\xa4Main\x94\x90\x90\x92\x00\x00\x90");
 }
