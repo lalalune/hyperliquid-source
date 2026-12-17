@@ -638,6 +638,20 @@ impl SideTwoStore {
         times: [[u8; 12]; 3],
         heap: &mut Vec<[u8; 40]>,
     ) -> Result<(QuantityEffect, QuantityContinuation, Option<TerminalEntry>), Stop> {
+        self.process_with_key(event, pairs, tokens, times, heap, |pair| {
+            pair_asset_key(pair, pairs, links)
+        })
+    }
+
+    fn process_with_key<E: From<Stop>>(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        times: [[u8; 12]; 3],
+        heap: &mut Vec<[u8; 40]>,
+        asset: impl FnOnce(u64) -> Result<String, E>,
+    ) -> Result<(QuantityEffect, QuantityContinuation, Option<TerminalEntry>), E> {
         let key = event.key;
         let account = event.account;
         let clock = times[1];
@@ -647,7 +661,7 @@ impl SideTwoStore {
                 let v = &r.value;
                 let pair = u64::from_le_bytes(v[..8].try_into().unwrap());
                 Some(TerminalEntry {
-                    asset: pair_asset_key(pair, pairs, links)?,
+                    asset: asset(pair)?,
                     scalars: side_two_scalars(v[..64].try_into().unwrap(), pairs, tokens)?,
                     timestamp_ms: u64::from_le_bytes(v[40..48].try_into().unwrap()),
                     context: v[84..].try_into().unwrap(),
