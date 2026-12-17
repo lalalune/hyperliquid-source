@@ -2625,6 +2625,30 @@
    "address": "0x55606e7",
    "text": "mov rsi, r12",
    "label": "twin arm Y failure consumer exchange argument"
+  },
+  {
+   "fde": "0x58e0fa0",
+   "address": "0x58e1313",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]",
+   "label": "tree cancel x2 reason load a"
+  },
+  {
+   "fde": "0x58e0fa0",
+   "address": "0x58e1338",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]",
+   "label": "tree cancel x2 reason load b"
+  },
+  {
+   "fde": "0x58e0b40",
+   "address": "0x58e0e9e",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]",
+   "label": "tree cancel y2 reason load a"
+  },
+  {
+   "fde": "0x58e0b40",
+   "address": "0x58e0ebe",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]",
+   "label": "tree cancel y2 reason load b"
   }
  ],
  "locations": [
@@ -5430,6 +5454,54 @@
      "488bac2480030000"
     ]
    ]
+  },
+  {
+   "label": "tree cancel x2 reloads the reason from [rsp+0x18] (0x58e1318, 0x58e133d 1c -> 18)",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x58e1318",
+     "18"
+    ],
+    [
+     "0x58e133d",
+     "18"
+    ]
+   ]
+  },
+  {
+   "label": "tree cancel y2 reloads the reason from [rsp+0x18] (0x58e0ea3, 0x58e0ec3 1c -> 18)",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x58e0ea3",
+     "18"
+    ],
+    [
+     "0x58e0ec3",
+     "18"
+    ]
+   ]
+  },
+  {
+   "label": "tree cancel y1 zeroes R14 before its recursion and removal (0x58e0a7d nop -> xor r14d, r14d)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x58e0a7d",
+     "4531f6"
+    ]
+   ]
+  },
+  {
+   "label": "tree cancel x2 zeroes R14 before its recursion and removal (0x58e1352 nop -> xor r14d, r14d)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x58e1352",
+     "4531f6"
+    ]
+   ]
   }
  ],
  "gates": [
@@ -5919,6 +5991,326 @@
    "register": "r12",
    "definitions": [
     "0x55604ce"
+   ]
+  },
+  {
+   "label": "tree cancel x1: reason argument reaches the EBP copy",
+   "fde": "0x58e0280",
+   "use": "0x58e028e",
+   "register": "r9",
+   "definitions": [
+    "entry"
+   ]
+  },
+  {
+   "label": "tree cancel x1: EBP stored to the reason slot",
+   "fde": "0x58e0280",
+   "use": "0x58e02d2",
+   "register": "rbp",
+   "definitions": [
+    "0x58e028e"
+   ]
+  },
+  {
+   "label": "tree cancel x1: reason slot at reload a",
+   "fde": "0x58e0280",
+   "use": "0x58e05f3",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e02d2"
+   ]
+  },
+  {
+   "label": "tree cancel x1: reason slot at reload b",
+   "fde": "0x58e0280",
+   "use": "0x58e0618",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e02d2"
+   ]
+  },
+  {
+   "label": "tree cancel x1: R14 at the recursion reason move",
+   "fde": "0x58e0280",
+   "use": "0x58e0653",
+   "register": "r14",
+   "definitions": [
+    "0x58e05f3",
+    "0x58e0618"
+   ]
+  },
+  {
+   "label": "tree cancel x1: R14 at the removal reason move",
+   "fde": "0x58e0280",
+   "use": "0x58e0691",
+   "register": "r14",
+   "definitions": [
+    "0x58e05f3",
+    "0x58e0618"
+   ]
+  },
+  {
+   "label": "tree cancel x1: R9 at the recursion call",
+   "fde": "0x58e0280",
+   "use": "0x58e0656",
+   "register": "r9",
+   "definitions": [
+    "0x58e0653"
+   ]
+  },
+  {
+   "label": "tree cancel x1: R9 at the removal call",
+   "fde": "0x58e0280",
+   "use": "0x58e0694",
+   "register": "r9",
+   "definitions": [
+    "0x58e0691"
+   ]
+  },
+  {
+   "label": "tree cancel y1: reason argument reaches the EBP copy",
+   "fde": "0x58e06e0",
+   "use": "0x58e06ee",
+   "register": "r9",
+   "definitions": [
+    "entry"
+   ]
+  },
+  {
+   "label": "tree cancel y1: EBP stored to the reason slot",
+   "fde": "0x58e06e0",
+   "use": "0x58e072f",
+   "register": "rbp",
+   "definitions": [
+    "0x58e06ee"
+   ]
+  },
+  {
+   "label": "tree cancel y1: reason slot at reload a",
+   "fde": "0x58e06e0",
+   "use": "0x58e0a3e",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e072f"
+   ]
+  },
+  {
+   "label": "tree cancel y1: reason slot at reload b",
+   "fde": "0x58e06e0",
+   "use": "0x58e0a5e",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e072f"
+   ]
+  },
+  {
+   "label": "tree cancel y1: R14 at the recursion reason move",
+   "fde": "0x58e06e0",
+   "use": "0x58e0aa9",
+   "register": "r14",
+   "definitions": [
+    "0x58e0a3e",
+    "0x58e0a5e"
+   ]
+  },
+  {
+   "label": "tree cancel y1: R14 at the removal reason move",
+   "fde": "0x58e06e0",
+   "use": "0x58e0ae9",
+   "register": "r14",
+   "definitions": [
+    "0x58e0a3e",
+    "0x58e0a5e"
+   ]
+  },
+  {
+   "label": "tree cancel y1: R9 at the recursion call",
+   "fde": "0x58e06e0",
+   "use": "0x58e0aac",
+   "register": "r9",
+   "definitions": [
+    "0x58e0aa9"
+   ]
+  },
+  {
+   "label": "tree cancel y1: R9 at the removal call",
+   "fde": "0x58e06e0",
+   "use": "0x58e0aec",
+   "register": "r9",
+   "definitions": [
+    "0x58e0ae9"
+   ]
+  },
+  {
+   "label": "tree cancel x2: reason argument reaches the EBP copy",
+   "fde": "0x58e0fa0",
+   "use": "0x58e0fae",
+   "register": "r9",
+   "definitions": [
+    "entry"
+   ]
+  },
+  {
+   "label": "tree cancel x2: EBP stored to the reason slot",
+   "fde": "0x58e0fa0",
+   "use": "0x58e0ff2",
+   "register": "rbp",
+   "definitions": [
+    "0x58e0fae"
+   ]
+  },
+  {
+   "label": "tree cancel x2: reason slot at reload a",
+   "fde": "0x58e0fa0",
+   "use": "0x58e1313",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e0ff2"
+   ]
+  },
+  {
+   "label": "tree cancel x2: reason slot at reload b",
+   "fde": "0x58e0fa0",
+   "use": "0x58e1338",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e0ff2"
+   ]
+  },
+  {
+   "label": "tree cancel x2: R14 at the recursion reason move",
+   "fde": "0x58e0fa0",
+   "use": "0x58e1373",
+   "register": "r14",
+   "definitions": [
+    "0x58e1313",
+    "0x58e1338"
+   ]
+  },
+  {
+   "label": "tree cancel x2: R14 at the removal reason move",
+   "fde": "0x58e0fa0",
+   "use": "0x58e13b1",
+   "register": "r14",
+   "definitions": [
+    "0x58e1313",
+    "0x58e1338"
+   ]
+  },
+  {
+   "label": "tree cancel x2: R9 at the recursion call",
+   "fde": "0x58e0fa0",
+   "use": "0x58e1376",
+   "register": "r9",
+   "definitions": [
+    "0x58e1373"
+   ]
+  },
+  {
+   "label": "tree cancel x2: R9 at the removal call",
+   "fde": "0x58e0fa0",
+   "use": "0x58e13b4",
+   "register": "r9",
+   "definitions": [
+    "0x58e13b1"
+   ]
+  },
+  {
+   "label": "tree cancel y2: reason argument reaches the EBP copy",
+   "fde": "0x58e0b40",
+   "use": "0x58e0b4e",
+   "register": "r9",
+   "definitions": [
+    "entry"
+   ]
+  },
+  {
+   "label": "tree cancel y2: EBP stored to the reason slot",
+   "fde": "0x58e0b40",
+   "use": "0x58e0b8f",
+   "register": "rbp",
+   "definitions": [
+    "0x58e0b4e"
+   ]
+  },
+  {
+   "label": "tree cancel y2: reason slot at reload a",
+   "fde": "0x58e0b40",
+   "use": "0x58e0e9e",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e0b8f"
+   ]
+  },
+  {
+   "label": "tree cancel y2: reason slot at reload b",
+   "fde": "0x58e0b40",
+   "use": "0x58e0ebe",
+   "slot": [
+    "0x1c",
+    1
+   ],
+   "definitions": [
+    "0x58e0b8f"
+   ]
+  },
+  {
+   "label": "tree cancel y2: R14 at the recursion reason move",
+   "fde": "0x58e0b40",
+   "use": "0x58e0f09",
+   "register": "r14",
+   "definitions": [
+    "0x58e0e9e",
+    "0x58e0ebe"
+   ]
+  },
+  {
+   "label": "tree cancel y2: R14 at the removal reason move",
+   "fde": "0x58e0b40",
+   "use": "0x58e0f49",
+   "register": "r14",
+   "definitions": [
+    "0x58e0e9e",
+    "0x58e0ebe"
+   ]
+  },
+  {
+   "label": "tree cancel y2: R9 at the recursion call",
+   "fde": "0x58e0b40",
+   "use": "0x58e0f0c",
+   "register": "r9",
+   "definitions": [
+    "0x58e0f09"
+   ]
+  },
+  {
+   "label": "tree cancel y2: R9 at the removal call",
+   "fde": "0x58e0b40",
+   "use": "0x58e0f4c",
+   "register": "r9",
+   "definitions": [
+    "0x58e0f49"
    ]
   }
  ]
