@@ -1,0 +1,64 @@
+x86_64 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+e60aa574dfe168e25f0a82fe8ca5cc9a215c8418856f02befea2316c5a8f5a29 src/node115-owned-frame-send/lib.rs
+9309d956ea198ef1853e1febd5063910714c150d97190c5586eb2887dd980436 src/node115-owned-frame-send/tests/reset.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5 src/node115-owned-frame-send/Cargo.lock
+FDE 0x5ceae80 0x5ceafc8 74 0498488dbd7b217f33b3871fdc08e2fa762056c8b7cc3771a53878ba8a2d9f14
+FDE 0x5cea7c0 0x5ceaa17 172 5fbfddaf7831cf129e1dc6734e16b7aa37d5e51b3355c96a8da582d905f4d8e2
+FDE 0x5cf6510 0x5cf6876 200 b7480df660b1983837d9b7b52af3a5359c9d4b51e6667f7f1d272eebafec7649
+FDE 0x5cf6880 0x5cf69bf 75 9b9b96ad18568130435d9442cbc897deef1bd531a6b2bab71e050997e87ef6ef
+0x5ceaf33 48c7c0fdffffff mov rax, 0xfffffffffffffffd
+0x5ceaf45 488d4b10 lea rcx, [rbx + 0x10]
+0x5ceaf49 488b4328 mov rax, qword ptr [rbx + 0x28]
+0x5ceaf50 4839d0 cmp rax, rdx
+0x5ceaf53 770e ja 0x5ceaf63
+0x5ceaf55 f0480fb15328 lock cmpxchg qword ptr [rbx + 0x28], rdx
+0x5ceaf5b 75f3 jne 0x5ceaf50
+0x5ceaf62 c3 ret
+0x5ceaf83 7411 je 0x5ceaf96
+0x5ceaf91 e92af8ffff jmp 0x5cea7c0
+0x5cea7c8 4989ce mov r14, rcx
+0x5cea7cb 4989d4 mov r12, rdx
+0x5cea7f0 498b4610 mov rax, qword ptr [r14 + 0x10]
+0x5cea881 0fb64330 movzx eax, byte ptr [rbx + 0x30]
+0x5cea8c1 4d896618 mov qword ptr [r14 + 0x18], r12
+0x5cea8c5 4d896610 mov qword ptr [r14 + 0x10], r12
+0x5cea8d0 e8abbf0000 call 0x5cf6880
+0x5cea972 48ffc8 dec rax
+0x5cea975 4c39f0 cmp rax, r14
+0x5cea978 7208 jb 0x5cea982
+0x5cea97d e81e60ffff call 0x5ce09a0
+0x5cf663d 498b4218 mov rax, qword ptr [r10 + 0x18]
+0x5cf665a 4c39c0 cmp rax, r8
+0x5cf665d 7751 ja 0x5cf66b0
+0x5cf66b0 49894210 mov qword ptr [r10 + 0x10], rax
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-owned-frame-send/Cargo.toml --test reset -- --nocapture --test-threads=1
+running 3 tests
+test reset_routes ... route 62 1 1 0 63 63
+route 63 0 2 1 63 63
+route 64 0 2 1 63 64
+route 4096 0 2 1 63 4096
+route 18446744073709551613 0 2 1 63 18446744073709551613
+ok
+test shorten_after_extension_and_pending_reset ... ok
+test shutdown_is_only_sampled_on_slow_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant 730e jae disagreements [63]
+mutant 720e jb disagreements [62, 64, 4096, 18446744073709551613]
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-owned-frame-send/Cargo.toml --release --test reset -- --nocapture --test-threads=1
+running 3 tests
+test reset_routes ... route 62 1 1 0 63 63
+route 63 0 2 1 63 63
+route 64 0 2 1 63 64
+route 4096 0 2 1 63 4096
+route 18446744073709551613 0 2 1 63 18446744073709551613
+ok
+test shorten_after_extension_and_pending_reset ... ok
+test shutdown_is_only_sampled_on_slow_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant 730e jae disagreements [63]
+mutant 720e jb disagreements [62, 64, 4096, 18446744073709551613]

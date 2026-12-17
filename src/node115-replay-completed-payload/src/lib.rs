@@ -9,7 +9,9 @@ pub mod retained_batch;
 pub use gate::{ReceiveOrder, ReceivedRounds};
 
 pub use node115_checkpoint_clock_text::CheckpointClockText as ReplicaClockText;
-pub use node115_client_block_success::{AdmittedTimestamp, ReplayError, ReplayPayload};
+pub use node115_client_block_success::{
+    AdmittedTimestamp, FrameError as PayloadError, ReplayError, ReplayPayload,
+};
 pub use node115_lz4_decode::DecodeError as CompressionError;
 pub use node115_tcp_stream_frame_lz4::FrameError;
 
@@ -29,8 +31,8 @@ pub enum CompletedPayload<'a> {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DecodedPrefix {
-    pub result: Result<ReplayPayload, ReplayError>,
+pub struct DecodedPrefix<E = ReplayError> {
+    pub result: Result<ReplayPayload, E>,
     /// The input span's length at the replay decoder, after any transform.
     pub decoder_input_len: usize,
     pub consumed: usize,
@@ -161,15 +163,40 @@ impl DecodedPrefix {
 pub fn decode_completed_payload(
     payload: CompletedPayload<'_>,
 ) -> Result<DecodedPrefix, CompressionError> {
-    let decompressed;
-    let input = match payload {
-        CompletedPayload::Plain(bytes) => bytes,
-        CompletedPayload::SizePrefixedLz4(bytes) => {
-            decompressed = decode(bytes, REPLAY_LIMIT)?;
-            &decompressed
+    with_plain_bytes(payload, decode_plain_payload)
+}
+
+/// Keep the replay decoder's error category, including InvalidBytesLength
+/// for a short Tx body. Use decode_completed_payload for structural shortfall
+/// counts instead. Both paths start a fresh budget after decompression.
+pub fn diagnose_completed_payload(
+    payload: CompletedPayload<'_>,
+) -> Result<DecodedPrefix<PayloadError>, CompressionError> {
+    with_plain_bytes(payload, |input| {
+        let mut remaining = input;
+        let mut charged = 0;
+        let result = node115_client_block_success::decode_replay_frame(
+            &mut remaining,
+            REPLAY_LIMIT,
+            &mut charged,
+        );
+        DecodedPrefix {
+            result,
+            decoder_input_len: input.len(),
+            consumed: input.len() - remaining.len(),
+            charged,
         }
-    };
-    Ok(decode_plain_payload(input))
+    })
+}
+
+fn with_plain_bytes<T>(
+    payload: CompletedPayload<'_>,
+    read: impl FnOnce(&[u8]) -> T,
+) -> Result<T, CompressionError> {
+    match payload {
+        CompletedPayload::Plain(bytes) => Ok(read(bytes)),
+        CompletedPayload::SizePrefixedLz4(bytes) => Ok(read(&decode(bytes, REPLAY_LIMIT)?)),
+    }
 }
 
 fn decode_plain_payload(input: &[u8]) -> DecodedPrefix {

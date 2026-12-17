@@ -1,0 +1,37 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 vendor 0x44f410
+capstone 5.0.7 pyelftools 0.32
+FDE 0x16a22e0 symbol 0x18fb0 instructions 81
+raw equal positions 378 /426; retained 378/378
+target 9345b06960ef6ed284300d16f6ebfe0fc0f4d591c6a1f322ccf9ef24e980f029 rebuilt bc051d7e5f3500ebd685cbb6fed98af7b33dea79c9a4b54cdc75d6a21eab759c masked c5971b29ab00373ebb66f77ed27988d11bccf4ad0f3d9660d29e70dcd128a92a
+disp offsets targetVA rebuiltVA
+0x1b 0x64e2190 0x565e0
+0xc3 0x64e0148 0x565e8
+0xdc 0x64df508 0x56370
+0xef 0x64e0150 0x565f0
+0x156 0x47bd5c 0x797c
+0x15d 0x6408f30 0x547e8
+0x164 0x6408f50 0x54808
+0x177 0x64df6a0 0x56440
+0x185 0x459bd0 0x7350
+0x18c 0x47be09 0x73db
+0x193 0x6408f68 0x546d0
+0x1a6 0x64dfa18 0x56458
+to_encoded_point 0x2f33ed0 0x1be20 sizes 478 400
+Hasher>::update 0x5cda910 0x52bc0 sizes 1066 1066
+dynamic memcpy
+Hasher>::finalize 0x5cdad40 0x52ff0 sizes 765 765
+core::result::unwrap_failed 0x1680c30 0x15eb0 sizes 82 82
+core::panicking::assert_failed 0x167bbb6 0x14221 sizes 53 53
+data 4 b'invalid tag'
+data 8 b'@\x00\x00\x00\x00\x00\x00\x00'
+data 9 b'raw public key must be 64 bytes'
+location b'/home/ubuntu/hl/code_Mainnet/z_vendor/sec1/src/point.rs' 193 37
+location b'/home/ubuntu/hl/code_Mainnet/z_vendor/ethers-core/src/utils/mod.rs' 406 5
+Debug table 0/56/8 method 0x16a1ba0 0x19da0 sizes 408 408
+caller 0x1588540 336 0x15885c2
+caller 0x2a45950 3628 0x2a45bca 0x2a45ec6
+caller 0x2aeaef0 22372 0x2aeb830
+caller 0x2cb6500 22239 0x2cb6e50
+caller 0x564a410 614 0x564a4fa
+rejected update length 64->63
+corrupt first disp32 survives mask, rejected by relocation

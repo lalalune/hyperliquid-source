@@ -1,0 +1,96 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+rejected formatter GOT redirected to conversion
+FDE d9ba0c [2e6e600,2e6e6af) reachable 47/47
+2e6e632 call qword ptr [rip + 0x367a370]
+2e6e638 mov qword ptr [rsp + 8], rax
+2e6e63d lea rax, [rsp + 8]
+2e6e642 mov qword ptr [rsp + 0x10], rax
+2e6e647 mov rax, qword ptr [rip + 0x367a352]
+2e6e64e mov qword ptr [rsp + 0x18], rax
+2e6e653 lea rsi, [rip + 0x35e8b16]
+2e6e65a lea rdx, [rip - 0x2a32e0a]
+2e6e661 lea rcx, [rsp + 0x10]
+2e6e666 mov rdi, rbx
+2e6e669 call qword ptr [rip + 0x3671081]
+FDE d9bd70 [2e712b0,2e71442) reachable 92/92
+2e71335 call qword ptr [rip + 0x367766d]
+2e7133b mov qword ptr [rsp + 0x78], rax
+2e71340 lea rax, [rsp + 0x78]
+2e71345 mov qword ptr [rsp + 0x80], rax
+2e7134d mov rax, qword ptr [rip + 0x367764c]
+2e71354 mov qword ptr [rsp + 0x88], rax
+2e7135c lea rsi, [rip + 0x35e5e0d]
+2e71363 lea rdx, [rip - 0x2a35b13]
+2e7136a lea rdi, [rsp + 0x40]
+2e7136f lea rcx, [rsp + 0x80]
+2e71377 call qword ptr [rip + 0x366e373]
+FDE d9ba40 [2e6ea50,2e6eaa6) reachable 25/25
+writer slot +24 -> 2e6ea50, length <30, memcpy
+FDE d9ada8 [2e58750,2e58960) reachable 136/136
+FDE d9adcc [2e58960,2e58d6a) reachable 214/214
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+httpdate-1.0.3 df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9 638da761065df8b67282b0a1d139c0a7e4a02429
+Display object 40354bf6d310086f0e76692e40eec52fc9c1c83beddfb4a27f2e21a4b6048c88 node 4d0b07d0f150d6da2bb13cca9f435bbde701e68b86bf4bdccef90f1db28f89e1
+rejected first weekday pointer replaced by second
+  +02b type=2 add=-4 -> 6453ef8 unique .data.rel.ro
+  +039 type=2 add=-4 -> 6453f30 unique .data.rel.ro
+  +044 type=2 add=9 -> 61a7a5 unique .rodata
+  +050 type=2 add=-4 -> 61a798 unique .rodata
+  +18a type=9 add=-4 -> 64dfca8 helper _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 16815e0 (identity open)
+  +1bc type=2 add=-4 -> 61a734 matching literal (96 candidates)
+  +1c3 type=2 add=-4 -> 6453e60 unresolved Debug vtable
+  +1ca type=2 add=-4 -> 6453e80 unique .data.rel.ro line:col=227:51
+  +1da type=9 add=-4 -> 64df6a0 helper _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 1680c30 (identity open)
+  +1e1 type=2 add=-4 -> 61a7b5 matching literal (151 candidates)
+  +1e8 type=2 add=-4 -> 6453eb0 unique .data.rel.ro line:col=189:18
+  +1f3 type=9 add=-4 -> 64df730 helper _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 1680e60 (identity open)
+  +1fa type=2 add=-4 -> 61a7b5 matching literal (151 candidates)
+  +201 type=2 add=-4 -> 6453e98 unique .data.rel.ro line:col=205:18
+  +20c type=9 add=-4 -> 64df730 helper _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 1680e60 (identity open)
+raw equal 468 / 528 non-relocation mismatches 0 previously open now unique ['0x1ca', '0x1e8', '0x201', '0x2b', '0x39']
+SystemTime object f4b7421fae55c78a07171c0651b86d7d1f47a43fd2b2aa69ef70a00e28961c35 node aadfb04c260432449e44990418aaca2a6a6ac2bf63e8d8a6e3af7495b8cc53eb
+  +02f type=4 add=-4 -> 5c84210 helper _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec -> 5c84210 (identity open)
+  +3cf type=2 add=-4 -> 61a7dd unique .rodata
+  +3d6 type=2 add=-4 -> 6453e40 unresolved Debug vtable
+  +3dd type=2 add=-4 -> 6453ec8 unique .data.rel.ro line:col=51:14
+  +3ed type=9 add=-4 -> 64df6a0 helper _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 1680c30 (identity open)
+  +3f4 type=2 add=-4 -> 61a800 unique .rodata
+  +3fb type=2 add=-4 -> 6453ee0 unique .data.rel.ro line:col=56:13
+  +406 type=9 add=-4 -> 64df6b8 helper _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> 1680e80 (identity open)
+raw equal 1002 / 1034 non-relocation mismatches 0 previously open now unique ['0x3dd', '0x3fb']
+httpdate-1.0.4 62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3 6b44e51cc14940487fca0a12b86efab6ff082f88
+Display object 40354bf6d310086f0e76692e40eec52fc9c1c83beddfb4a27f2e21a4b6048c88 node 4d0b07d0f150d6da2bb13cca9f435bbde701e68b86bf4bdccef90f1db28f89e1
+rejected first weekday pointer replaced by second
+  +02b type=2 add=-4 -> 6453ef8 unique .data.rel.ro
+  +039 type=2 add=-4 -> 6453f30 unique .data.rel.ro
+  +044 type=2 add=9 -> 61a7a5 unique .rodata
+  +050 type=2 add=-4 -> 61a798 unique .rodata
+  +18a type=9 add=-4 -> 64dfca8 helper _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 16815e0 (identity open)
+  +1bc type=2 add=-4 -> 61a734 matching literal (96 candidates)
+  +1c3 type=2 add=-4 -> 6453e60 unresolved Debug vtable
+  +1ca type=2 add=-4 -> 6453e80 unique .data.rel.ro line:col=227:51
+  +1da type=9 add=-4 -> 64df6a0 helper _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 1680c30 (identity open)
+  +1e1 type=2 add=-4 -> 61a7b5 matching literal (151 candidates)
+  +1e8 type=2 add=-4 -> 6453eb0 unique .data.rel.ro line:col=189:18
+  +1f3 type=9 add=-4 -> 64df730 helper _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 1680e60 (identity open)
+  +1fa type=2 add=-4 -> 61a7b5 matching literal (151 candidates)
+  +201 type=2 add=-4 -> 6453e98 unique .data.rel.ro line:col=205:18
+  +20c type=9 add=-4 -> 64df730 helper _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 1680e60 (identity open)
+raw equal 468 / 528 non-relocation mismatches 0 previously open now unique ['0x1ca', '0x1e8', '0x201', '0x2b', '0x39']
+SystemTime object f4b7421fae55c78a07171c0651b86d7d1f47a43fd2b2aa69ef70a00e28961c35 node aadfb04c260432449e44990418aaca2a6a6ac2bf63e8d8a6e3af7495b8cc53eb
+  +02f type=4 add=-4 -> 5c84210 helper _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec -> 5c84210 (identity open)
+  +3cf type=2 add=-4 -> 61a7dd unique .rodata
+  +3d6 type=2 add=-4 -> 6453e40 unresolved Debug vtable
+  +3dd type=2 add=-4 -> 6453ec8 unique .data.rel.ro line:col=51:14
+  +3ed type=9 add=-4 -> 64df6a0 helper _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 1680c30 (identity open)
+  +3f4 type=2 add=-4 -> 61a800 unique .rodata
+  +3fb type=2 add=-4 -> 6453ee0 unique .data.rel.ro line:col=56:13
+  +406 type=9 add=-4 -> 64df6b8 helper _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> 1680e80 (identity open)
+raw equal 1002 / 1034 non-relocation mismatches 0 previously open now unique ['0x3dd', '0x3fb']
+both release objects agree for both bodies; date.rs differs at RFC850 separator

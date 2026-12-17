@@ -16,10 +16,14 @@ impl ConsumerRows {
             if next[0] != retained[0] {
                 return false;
             }
-            *retained = *next;
+            let [_, incoming @ ..] = next;
+            let [_, previous @ ..] = retained;
+            std::mem::swap(incoming, previous);
             true
         });
         if rows.len() <= 64 {
+            // Head zero, minimum zero at 0x3cc5d4b. Only flat storage shrinks.
+            rows.shrink_to_fit();
             Self::Flat(rows)
         } else {
             Self::TreeInput(rows)
@@ -44,6 +48,30 @@ mod tests {
     use super::*;
     use crate::{FlatCursor, collect};
     #[test]
+    fn flat_storage_tracks_survivors_only() {
+        for count in [0, 1, 2, 64, 65] {
+            let mut rows = Vec::with_capacity(130);
+            for key in 0..count {
+                rows.push([key, 1, 2, 3]);
+                rows.push([key, 4, 5, 6]);
+            }
+            let expected: Vec<_> = (0..count).map(|k| [k, 4, 5, 6]).collect();
+            match ConsumerRows::from_post_sort(rows) {
+                ConsumerRows::Flat(v) => {
+                    assert!(count <= 64);
+                    assert_eq!(v, expected);
+                    assert_eq!(v.capacity(), v.len());
+                }
+                ConsumerRows::TreeInput(v) => {
+                    assert_eq!(count, 65);
+                    assert_eq!(v, expected);
+                    assert_eq!(v.capacity(), 130);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn completed_collector_keeps_last_payload_at_the_caller_boundary() {
         let positions = [(10000_u64, 2_i64), (0, 3), (10000, 4)].map(|(key, quantity)| {
             let mut row = [0; 72];
@@ -59,8 +87,11 @@ mod tests {
             consumed: 0,
         };
         let result = collect(&mut cursor, &[oracle], 100, 100, &mut 1000);
+        assert_eq!(result.rows.capacity(), 4);
+        let consumed = result.into_small_consumer().unwrap();
+        assert!(matches!(&consumed, ConsumerRows::Flat(rows) if rows.capacity() == 2));
         assert_eq!(
-            result.into_small_consumer().unwrap(),
+            consumed,
             ConsumerRows::Flat(vec![[0, 3, 0, 30], [10000, 4, 0, 40]])
         );
     }

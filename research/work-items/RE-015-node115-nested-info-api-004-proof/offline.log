@@ -1,0 +1,83 @@
+RE-015 #3921 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x115e648 [0x297b760,0x297b8b5) 544d69c190741803924366ea9106b4c9574d5b159aeb49800bdcad5f8a9928ae
+FDE 0x12a4e04 [0x446af70,0x446b06e) ea932113db77b2c0a07db6a3cb870d3b3a9ddf9c4254d9749b7516fc0dab20cd
+FDE 0x11bfddc [0x2f18a60,0x2f18c00) 9fea76d6962ad0824bdec35b479e035e0a7d82a5e0d97683da67f90b5bbf607e
+FDE 0x11bc2e4 [0x2ee5820,0x2ee591d) f74b3117a17767945216993d68b77e08547fb0d748721ea8042ab3efd1c5b05b
+FDE 0x11bd108 [0x2eed5f0,0x2eed747) 917b6f0759df08653093259746a218db149f214ec93d973224dd7729877fb8e4
+FDE 0xe505f8 [0x3c07600,0x3c077a0) c2dce066f8dc4999c19ef30213ef60712762e278af05458725d0c03541a35934
+297b76d mov r15, rdi
+297b770 mov rbx, qword ptr [rsi]
+297b773 mov r14, qword ptr [rsi + 8]
+297b777 mov r12, qword ptr [rsi + 0x10]
+297b77b cmp r12, 0x65
+297b77f jb 0x297b7a0
+297b7a0 mov r13, rdx
+297b7a3 lea rsi, [rdx + 0x1330]
+297b7aa mov rdi, rsp
+297b7ad mov rdx, r14
+297b7b0 mov rcx, r12
+297b7b3 call [0x64e6a68] RELATIVE 0x446af70
+446aff5 mov r12, qword ptr [rsi + 8]
+446afec jmp 0x446b007
+446b007 mov qword ptr [rbx + 8], r12
+446b00b mov cx, 0x1a2
+446b00f jmp 0x446b015
+446b015 mov word ptr [rbx], cx
+297b7b9 movzx eax, word ptr [rsp]
+297b7bd cmp eax, 0x1a2
+297b7c2 jne 0x297b81c
+297b7c4 mov rsi, qword ptr [rsp + 8]
+297b7c9 mov rdx, r13
+297b7cc add rdx, 0x90
+297b7d3 mov rdi, rsp
+297b7d6 call [0x64e5090] RELATIVE 0x2f18a60
+2f18a6c mov r14, rdx
+2f18a6f mov r15, rsi
+2f18a72 mov rbx, rdi
+2f18a75 mov rax, qword ptr [rsi + 8]
+2f18a79 mov rcx, qword ptr [rsi + 0x10]
+2f18a7d shl rcx, 5
+2f18a81 add rcx, rax
+2f18a84 mov qword ptr [rsp + 0x20], rax
+2f18a89 mov qword ptr [rsp + 0x28], rcx
+2f18a8e mov qword ptr [rsp + 0x30], 0
+2f18a97 mov qword ptr [rsp + 0x38], rsi
+2f18a9c mov qword ptr [rsp + 0x40], rsi
+2f18aa1 lea rdi, [rsp + 8]
+2f18aa6 lea rsi, [rsp + 0x20]
+2f18aab call 0x2ee5820
+2f18b70 lea rdi, [rsp + 0x90]
+2f18b78 lea rsi, [rsp + 0x48]
+2f18b7d call 0x2eed5f0
+2f18b82 mov r15, qword ptr [r15 + 0x58]
+2f18b86 add r14, 0x48
+2f18b8a mov rdi, r14
+2f18b8d mov rsi, r15
+2f18b90 call [0x64e4ec8] RELATIVE 0x3c07600
+2f18b96 mov rax, qword ptr [rsp + 0x18]
+2f18b9b mov qword ptr [rbx + 0x10], rax
+2f18b9f movups xmm0, xmmword ptr [rsp + 8]
+2f18ba4 movups xmmword ptr [rbx], xmm0
+2f18ba7 movups xmm0, xmmword ptr [rsp + 0x90]
+2f18baf movups xmm1, xmmword ptr [rsp + 0xa0]
+2f18bb7 movups xmmword ptr [rbx + 0x18], xmm0
+2f18bbb movups xmmword ptr [rbx + 0x28], xmm1
+2f18bbf mov qword ptr [rbx + 0x38], r15
+2f18bc3 mov rax, rbx
+297b7dc movups xmm0, xmmword ptr [rsp]
+297b7e0 movups xmm1, xmmword ptr [rsp + 0x10]
+297b7e5 movups xmm2, xmmword ptr [rsp + 0x20]
+297b7ea movups xmm3, xmmword ptr [rsp + 0x30]
+297b7ef movups xmmword ptr [r15 + 0x38], xmm3
+297b7f4 movups xmmword ptr [r15 + 0x28], xmm2
+297b7f9 movups xmmword ptr [r15 + 0x18], xmm1
+297b7fe movups xmmword ptr [r15 + 8], xmm0
+297b803 mov word ptr [r15], 0x1a2
+rejected classifier relocation +1: bad call binding 0x2f18b90
+rustc 1.95.0 (59807616e 2026-04-14)
+(5, 262144, 9, 3) => (2, 262432, 262504, 262144, 262288, 0, 262504, 262144, 2)
+(0, 8, 0, 0) => (2, 8, 8, 8, 8, 0, 8, 8, 0)
+(9223372036854775808, 0, 17, 99) => (0, 0, 0, 17, 0, 0, 0, 17, 0)
+(9223372036854775808, 25, 17, 99) => (1, 0, 25, 17, 1, 0, 25, 17, 99)
+3267 nine-word matches, both edges at ['0x2f18aba', '0x2f18acc', '0x2f18ae7', '0x2f18b05']
+rejected 0x2f18b27 488d0482 rax, [rdx + rax*4] (2, 262432, 262324, 262144, 262288, 0, 262324, 262144, 2)

@@ -1,0 +1,63 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x103d4b0 [0x63f0080,0x63f00c6) 70 bytes
+63f0080 660f28c8           movapd xmm1, xmm0
+63f0084 89f8               mov eax, edi
+63f0086 f7d8               neg eax
+63f0088 0f48c7             cmovs eax, edi
+63f008b a801               test al, 1
+63f008d 7406               je 0x63f0095
+63f008f 660f28c1           movapd xmm0, xmm1
+63f0093 eb17               jmp 0x63f00ac
+63f0095 f20f1005139206fa   movsd xmm0, qword ptr [rip - 0x5f96ded]
+63f009d eb0d               jmp 0x63f00ac
+63f009f 90                 nop
+63f00a0 f20f59c9           mulsd xmm1, xmm1
+63f00a4 a801               test al, 1
+63f00a6 7404               je 0x63f00ac
+63f00a8 f20f59c1           mulsd xmm0, xmm1
+63f00ac d1e8               shr eax, 1
+63f00ae 75f0               jne 0x63f00a0
+63f00b0 85ff               test edi, edi
+63f00b2 7801               js 0x63f00b5
+63f00b4 c3                 ret
+63f00b5 f20f100df39106fa   movsd xmm1, qword ptr [rip - 0x5f96e0d]
+63f00bd f20f5ec8           divsd xmm1, xmm0
+63f00c1 660f28c1           movapd xmm0, xmm1
+63f00c5 c3                 ret
+FDE 0xfde194 [0x5c44b40,0x5c44ddd) 669 bytes
+5c44b4e 448b1f             mov r11d, dword ptr [rdi]
+5c44b51 448b4704           mov r8d, dword ptr [rdi + 4]
+5c44b55 4489dd             mov ebp, r11d
+5c44b58 c1ed10             shr ebp, 0x10
+5c44b5b 81e5ff000000       and ebp, 0xff
+5c44b61 7417               je 0x5c44b7a
+5c44ccf 896c2424           mov dword ptr [rsp + 0x24], ebp
+5c44d7f 660f28d3           movapd xmm2, xmm3
+5c44d83 f20f58d0           addsd xmm2, xmm0
+5c44d87 f20f11542408       movsd qword ptr [rsp + 8], xmm2
+5c44d8d f20f1005534681fa   movsd xmm0, qword ptr [rip - 0x57eb9ad]
+5c44d95 8b7c2424           mov edi, dword ptr [rsp + 0x24]
+5c44d99 ff15c1268a00       call qword ptr [rip + 0x8a26c1]
+5c44d9f 660f28c8           movapd xmm1, xmm0
+5c44da3 f20f11442418       movsd qword ptr [rsp + 0x18], xmm0
+5c44da9 f20f10442408       movsd xmm0, qword ptr [rsp + 8]
+5c44daf f20f59c1           mulsd xmm0, xmm1
+5c44db3 ff15d7ca8900       call qword ptr [rip + 0x89cad7]
+5c44db9 f20f5e442418       divsd xmm0, qword ptr [rsp + 0x18]
+base 0x4593e8=10.0 slot 0x64e7460 R_X86_64_RELATIVE +0x63f0080
+scale 255 0x1.10cb132c2ff65p+847 single rounding 0x1.10cb132c2ff63p+847
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils for Ubuntu) 2.42
+base 74 660f28c889f8f7d80f48c7a8017406660f28c1eb19f20f100500000000eb0f90f20f59c9a80289c87404f20f59c189c1d1e975ec85ff7801c3f20f100d00000000f20f5ec8660f28c1c3
+current 70 660f28c889f8f7d80f48c7a8017406660f28c1eb17f20f100500000000eb0d90f20f59c9a8017404f20f59c1d1e875f085ff7801c3f20f100d00000000f20f5ec8660f28c1c3
+object relocations [(25, 2, -4), (57, 2, -4)]
+linked 70/70 unmasked 660f28c889f8f7d80f48c7a8017406660f28c1eb17f20f1005139206faeb0d90f20f59c9a8017404f20f59c1d1e875f085ff7801c3f20f100df39106faf20f5ec8660f28c1c3 seed 000000000000f03f
+rejected code 37
+rejected code 57
+rejected literal None

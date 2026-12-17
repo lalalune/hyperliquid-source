@@ -1,0 +1,51 @@
+RE-007 #3920 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+fde 10e73dc [226cbc0,226cf67) 935
+fde d52328 [274fba0,27502ec) 1868
+fde d5a244 [282fca0,282fd53) 179
+fde d841c4 [2bc2700,2bc2e34) 1844
+fde d87cf4 [2c7dea0,2c7e0a9) 521
+226cbc0 reachable 212 instructions
+274fba0 reachable 430 instructions
+282fca0 reachable 51 instructions
+2bc2700 reachable 428 instructions
+2c7dea0 reachable 129 instructions
+226cc00 4d8b7008 mov r14, qword ptr [r8 + 8]
+226cc08 4869ea10050000 imul rbp, rdx, 0x510
+226ce15 4c89f6 mov rsi, r14
+226ce18 4c89fa mov rdx, r15
+226ce1b e8802d4e00 call 0x274fba0
+226ce43 4981c610050000 add r14, 0x510
+226ce59 75b5 jne 0x226ce10
+274fbae 4989d6 mov r14, rdx
+274fbb1 4989f7 mov r15, rsi
+2750105 498d9778030000 lea rdx, [r15 + 0x378]
+275010f 4c89f6 mov rsi, r14
+2750112 e889fb0d00 call 0x282fca0
+282fca8 807e1b01 cmp byte ptr [rsi + 0x1b], 1
+282fcac 753a jne 0x282fce8
+282fcbe 41c60430a3 mov byte ptr [r8 + rsi], 0xa3
+282fcd3 41c644300268 mov byte ptr [r8 + rsi + 2], 0x68
+282fcd9 6641c704306d6f mov word ptr [r8 + rsi], 0x6f6d
+282fce8 4889d6 mov rsi, rdx
+282fceb 4889da mov rdx, rbx
+282fcf3 e9082a3900 jmp 0x2bc2700
+2bc2711 4989f6 mov r14, rsi
+2bc2717 48bd0400000000000080 movabs rbp, 0x8000000000000004
+2bc2721 4c8d6dfc lea r13, [rbp - 4]
+2bc2725 4c392e cmp qword ptr [rsi], r13
+2bc2728 0f858f010000 jne 0x2bc28bd
+2bc2775 c704314d61696e mov dword ptr [rcx + rsi], 0x6e69614d
+2bc2806 498d7648 lea rsi, [r14 + 0x48]
+2bc2861 4c89fa mov rdx, r15
+2bc2864 e837b60b00 call 0x2c7dea0
+2c7deaf 4989f7 mov r15, rsi
+2c7dee1 498b5708 mov rdx, qword ptr [r15 + 8]
+2c7df3e e8cdbf96ff call 0x25e9f10
+2c7dfa5 498b17 mov rdx, qword ptr [r15]
+2c7dfae e85dbf96ff call 0x25e9f10
+2c7df3e writer unchanged, qword row+0x3c8
+2c7dfae writer unchanged, qword row+0x3c0
+rejected xor 1 at 226ce46: instruction 226ce43 add r14, 0x511
+rejected xor 1 at 2750108: row source 2c7df3e
+rejected xor 1 at 282fcf4: tail target
+rejected xor 1 at 282fcde: instruction 282fcd9 mov word ptr [r8 + rsi], 0x6f6c

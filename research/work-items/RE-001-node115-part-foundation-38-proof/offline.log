@@ -1,0 +1,48 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE fdf440 5c51d70..5c52458 1768 bytes 427 instructions
+FDE fdf920 5c567c0..5c56919 345 bytes 90 instructions
+FDE fdf9c0 5c569e0..5c56a2a 74 bytes 22 instructions
+FDE fdf9e8 5c56b60..5c56dcb 619 bytes 157 instructions
+FDE fdfa34 5c56dd0..5c56f0b 315 bytes 86 instructions
+FDE fdfa70 5c56f10..5c571ca 698 bytes 181 instructions
+FDE fdfabc 5c571d0..5c572a5 213 bytes 49 instructions
+5c52055 ff15cdf28800 call qword ptr [rip + 0x88f2cd]
+5c5227b ff15a7f08800 call qword ptr [rip + 0x88f0a7]
+5c56bbf e8fcfbffff call 0x5c567c0
+5c56dde e8ddf9ffff call 0x5c567c0
+5c56e13 e8a8f9ffff call 0x5c567c0
+5c56f56 e8f5efffff call 0x5c55f50
+5c567fb 80f920 cmp cl, 0x20
+5c567fe 0f82b5000000 jb 0x5c568b9
+5c568ea e9f1000000 jmp 0x5c569e0
+5c56a0f 4080fe20 cmp sil, 0x20
+5c56a13 7214 jb 0x5c56a29
+5c56df4 4c8d2585f5cefa lea r12, [rip - 0x5310a7b]
+5c56e42 48894b10 mov qword ptr [rbx + 0x10], rcx
+5c56e54 48897b10 mov qword ptr [rbx + 0x10], rdi
+5c56e5b 83c0de add eax, -0x22
+5c56e5e 83f853 cmp eax, 0x53
+5c56e61 774a ja 0x5c56ead
+5c56e63 49630484 movsxd rax, dword ptr [r12 + rax*4]
+5c56e6a ffe0 jmp rax
+5c56e72 e859030000 call 0x5c571d0
+5c56e7c 7592 jne 0x5c56e10
+5c56e80 48c7042404000000 mov qword ptr [rsp], 4
+5c56ead 48c704240c000000 mov qword ptr [rsp], 0xc
+5c56eb7 83f922 cmp ecx, 0x22
+5c56eba 7526 jne 0x5c56ee2
+5c56ebc 48ffc7 inc rdi
+5c56ebf 48897b10 mov qword ptr [rbx + 0x10], rdi
+5c56ee2 48c7042410000000 mov qword ptr [rsp], 0x10
+5c56c5a 0f85b1000000 jne 0x5c56d11
+5c56d11 49ffc7 inc r15
+5c56d14 4d897e10 mov qword ptr [r14 + 0x10], r15
+5c56d18 48c744241010000000 mov qword ptr [rsp + 0x10], 0x10
+5c57215 48894e10 mov qword ptr [rsi + 0x10], rcx
+5c57247 7827 js 0x5c57270
+5c57257 48895610 mov qword ptr [rsi + 0x10], rdx
+5c57270 48c704240c000000 mov qword ptr [rsp], 0xc
+simple [34, 47, 92, 98, 102, 110, 114, 116] unicode 117
+rustc 1.95.0 (59807616e 2026-04-14)
+PASS code/cursor 3328 256 escapes + 1024 digit substitutions + 2048 lone surrogates
+REJECT mutated LF escape entry, mismatch selectors [110]

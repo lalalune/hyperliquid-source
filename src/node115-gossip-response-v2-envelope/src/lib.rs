@@ -142,3 +142,38 @@ pub fn decode_prefix(mut input: &[u8], limit: Option<u64>, mut charged: u64) -> 
         },
     }
 }
+
+use core::ops::RangeInclusive;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnexpectedVariant {
+    pub type_name: &'static str,
+    pub allowed: RangeInclusive<u32>,
+    pub found: u32,
+}
+
+impl Error {
+    /// Recover the context carried by error kind 5 at the response boundary.
+    /// Scalar read failures (including invalid varint widths) have other kinds.
+    pub fn unexpected_variant(self) -> Option<UnexpectedVariant> {
+        let (type_name, allowed, found) = match self {
+            Self::InvalidVariant { index } => ("GossipRpcResponse", 0..=2, index),
+            Self::InvalidOuterOption { found } => (
+                "core::option::Option<node::gossip_rpc::GossipStatus>",
+                0..=1,
+                u32::from(found),
+            ),
+            Self::Record(record::Error::InvalidOption { found }) => (
+                "core::option::Option<l1::node_types::round::Round>",
+                0..=1,
+                u32::from(found),
+            ),
+            Self::Read(_) | Self::Record(record::Error::Read(_)) => return None,
+        };
+        Some(UnexpectedVariant {
+            type_name,
+            allowed,
+            found,
+        })
+    }
+}
