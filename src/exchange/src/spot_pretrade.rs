@@ -103,14 +103,22 @@ impl Exchange {
         }
         // The converted error is common to fixed, stale, ambiguous
         // and unsized rows. The diagnostic sees the old restriction set.
+        Err(self.reject_spot_pair(request.user, admission, diagnostic))
+    }
+
+    pub(super) fn reject_spot_pair(
+        &mut self,
+        user: crate::Address,
+        admission: &mut Admission<'_>,
+        diagnostic: impl FnOnce(&OutcomeState, &Admission<'_>, u32),
+    ) -> OrderError {
         admission.accounts.outcomes.paused = true;
-        let user = request.user;
         let word = self
             .outcome
             .record_failure(Some(user), |state, code| diagnostic(state, admission, code));
         if user != [0; 20] && !admission.is_restricted(&user) {
             admission.accounts.added_restrictions.insert(user);
         }
-        Err(OrderError::Status(word))
+        OrderError::Status(word)
     }
 }

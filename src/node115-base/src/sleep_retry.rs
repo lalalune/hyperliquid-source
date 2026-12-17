@@ -1,4 +1,4 @@
-//! Retry policy for the shell wait operation at node #115 address 0x1561970.
+//! Shell wait and output retry policy at node #115 addresses 0x1561970 and 0x1561bb0.
 use crate::cadence::duration_from_seconds;
 use anyhow::Result;
 
@@ -7,20 +7,20 @@ use anyhow::Result;
 ///
 /// # Errors
 /// On exhaustion, include the selected delays and the final error in the message.
-pub fn sleep_retry(
-    mut attempt: impl FnMut() -> Result<()>,
+pub fn sleep_retry<T>(
+    mut attempt: impl FnMut() -> Result<T>,
     name: &str,
     sleep_times: Option<&[f64]>,
-) -> Result<()> {
+) -> Result<T> {
     let mut last_err = match attempt() {
-        Ok(()) => return Ok(()),
+        Ok(value) => return Ok(value),
         Err(err) => err,
     };
     let sleep_times = sleep_times.unwrap_or(&[0.001, 0.05, 1.0]);
     for &seconds in sleep_times {
         std::thread::sleep(duration_from_seconds(seconds));
         match attempt() {
-            Ok(()) => return Ok(()),
+            Ok(value) => return Ok(value),
             Err(err) => last_err = err,
         }
     }
@@ -56,7 +56,7 @@ mod tests {
     #[test]
     fn explicit_empty_schedule_runs_once_and_preserves_display() {
         let mut calls = 0;
-        let error = sleep_retry(
+        let error = sleep_retry::<()>(
             || {
                 calls += 1;
                 Err(anyhow::anyhow!("inner").context("outer"))
@@ -76,7 +76,7 @@ mod tests {
     fn failed_attempt_replaces_previous_error_after_call() {
         let first = Arc::new("busy");
         let mut calls = 0;
-        let error = sleep_retry(
+        let error = sleep_retry::<()>(
             || {
                 calls += 1;
                 assert_eq!(Arc::strong_count(&first), if calls == 2 { 2 } else { 1 });
@@ -101,7 +101,7 @@ mod tests {
     #[test]
     fn default_waits_allow_three_retries() {
         let mut calls = 0;
-        let error = sleep_retry(
+        let error = sleep_retry::<()>(
             || {
                 calls += 1;
                 anyhow::bail!("failure {calls}")

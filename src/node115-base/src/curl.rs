@@ -96,6 +96,28 @@ impl<T: Temporary> Prepared<T> {
             Some(&[1.0, 3.0, 10.0]),
         )
     }
+
+    /// Give the reader a fresh owned text buffer on each attempt. The
+    /// temporary body remains live until the reader succeeds or gives up.
+    /// As with wait_with, the text must never be evaluated as a shell command.
+    #[inline]
+    pub fn output_with(
+        self,
+        name: &str,
+        mut read: impl FnMut(WaitSpec) -> Result<String>,
+    ) -> Result<String> {
+        let prepared = &self;
+        crate::sleep_retry::sleep_retry(
+            move || {
+                read(WaitSpec {
+                    text: prepared.text.clone(),
+                    mode: 2,
+                })
+            },
+            name,
+            Some(&[1.0, 3.0, 10.0]),
+        )
+    }
 }
 
 #[cfg(test)]
@@ -224,5 +246,34 @@ mod tests {
             }
             assert_eq!(events(), ["drop /tmp/curl.sample"]);
         }
+    }
+
+    #[test]
+    fn output_retries_with_a_fresh_copy_and_one_guard() {
+        let built = Request {
+            url: "u",
+            output: None,
+            body: Some(Payload(true)),
+            connect_timeout: None,
+        }
+        .prepare::<Memory>()
+        .unwrap();
+        assert_eq!(events(), ["suffix", "write /tmp/curl.sample"]);
+        let mut first: Option<String> = None;
+        let text = built
+            .output_with("index", |spec| {
+                assert!(events().is_empty());
+                assert_eq!(spec.mode, 2);
+                if let Some(previous) = &first {
+                    assert_eq!(&spec.text, previous);
+                    assert_ne!(spec.text.as_ptr(), previous.as_ptr());
+                    return Ok(String::from("17"));
+                }
+                first = Some(spec.text);
+                anyhow::bail!("retry")
+            })
+            .unwrap();
+        assert_eq!(text, "17");
+        assert_eq!(events(), ["drop /tmp/curl.sample"]);
     }
 }

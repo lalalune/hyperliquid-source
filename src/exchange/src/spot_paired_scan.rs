@@ -89,7 +89,12 @@ impl<'a> Levels<'a> {
 
 impl Exchange {
     // 0x3c06980 repeats the reverse lookup for each converted price.
-    fn paired_price(&self, asset: SpotAsset, price: Px, state: &AccountState) -> Result<Px, u8> {
+    pub(super) fn paired_price(
+        &self,
+        asset: SpotAsset,
+        price: Px,
+        state: &AccountState,
+    ) -> Result<Px, u8> {
         let pair = self.spot_meta.universe.get(asset.0 as usize).ok_or(3u8)?;
         let base = pair.base.0 as usize;
         let id = self.spot_orders.token_outcomes.get(&pair.base).ok_or(3u8)?;

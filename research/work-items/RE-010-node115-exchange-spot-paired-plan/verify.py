@@ -56,13 +56,13 @@ class Replay(co.Replay):
         self.memory.write(bu.ROWS+0x31,1,f.reduce)
         for k in (0,1):
             put(self.memory,bu.PAIRS+32*k+8,f.quote)
-        if f.quote and self.memory.read(bu.PAIRS+32*f.asset,8)!=f.quote:
+        if f.quote:
             addr=co.COINS+(8 if f.layout&1 else 32)
             if self.memory.read(addr,8)==0:
                 put(self.memory,addr,f.quote)
 
     def report(self,c):
-        if c.regs[x.RDI]==4:
+        if c.regs[x.RDI] in (4,5):
             return bu.Replay.diagnostic(self,c)
         return super().report(c)
 
@@ -203,3 +203,69 @@ def run(binary,name,expected):
 
 
 
+def bindings(image):
+    result=co.bindings(image)
+    rel=image.relative()
+    require(all(rel.get(k,k)==v for k,v in SLOTS.items()),"operation slots")
+    result["slots"]={hex(k):hex(v) for k,v in SLOTS.items()}
+    for entry,consumer in OPS.items():
+        for plain,timed,dest in [(0x22e9579,0x5af4897,0x47172c0),(0x22e958e,0x5af48ac,0x3ed2180),
+            (0x22e97b4,0x5af4aee,0x64e4ee8),(0x22e9856,0x5af4b92,0x229a580 if entry==MAIN else 0x5ab74d0),
+            (0x22e9952,0x5af4ef9,0x229a580 if entry==MAIN else 0x5ab74d0),(0x22e9969,0x5af4f13,0x64e4ed8),
+            (0x22e9989,0x5af4f34,0x64e4ed8),(0x22e9716,0x5af4a38,0x64df480),
+            (0x22e9738,0x5af4a5a,0x64df508),(0x22e9e62,0x5af4072,0x64df508),(0x22e9e93,0x5af409e,consumer)]:
+            pc=plain if entry==MAIN else entry+timed-0x5af3990
+            n=6 if dest in SLOTS else 5
+            raw=blob(image,pc,n)
+            require(image.fde(pc)[0]==entry and raw[:-4]==(b"\xff\x15" if n==6 else b"\xe8")
+                    and pc+n+struct.unpack("<i",raw[-4:])[0]==dest,f"plan edge {pc:#x}")
+            result["edges"].append([hex(entry),hex(pc),raw.hex(),hex(rel.get(dest,dest))])
+    return result
+
+
+def controls(image,expected):
+    tasks=list(cases())
+    outputs=expected["spot"]
+    records=[]
+    for entry in VARIANTS:
+        edits=[(0x3c4b1d9,39,0x91,0x90)]
+        for pc,alt,i,old,new in [
+            (0x22e95b4,0x5af48d2,0,16,8),(0x22e95cb,0x5af48e9,3,2,3),(0x22e95f5,0x5af4915,4,3,2),
+            (0x22e97e3,0x5af4b20,0,2,1),(0x22e97f2,0x5af4b30,51,1,2),(0x22e9814,0x5af4b50,43,0x30,0x2f),
+            (0x22e983d,0x5af4b79,38,0,1),(0x22e984c,0x5af4b88,1,0x84,0x85),
+            (0x22e98c3,0x5af4c07,0,1,2),
+            (0x22e9977,0x5af4f20,0,0x84 if entry==MAIN else 0x74,0x85 if entry==MAIN else 0x75),
+            (0x22e9994,0x5af4f3e,0,0x85 if entry==MAIN else 0x75,0x84 if entry==MAIN else 0x74),
+            (0x22e96a7,0x5af49cc,0,0x42 if entry==MAIN else 0x32,0x43 if entry==MAIN else 0x33),
+            (0x22e966c,0x5af4987,0,0x30 if entry==MAIN else 0x20,0x31 if entry==MAIN else 0x21),
+            (0x2c267e2,0x5af4d17,47,4,5)]:
+            edits.append((pc if entry==MAIN else entry+alt-0x5af3990,i,old,new))
+        for address,i,old,new in edits:
+            require(blob(image,address,1)[0]==old,f"mutation source {address:#x}: {blob(image,address,1).hex()}")
+            changed=Replay(image,{address:new}).probe(tasks[i],entry)
+            require(changed!=outputs[i],f"undetected {address:#x} {i} {changed}")
+            records.append(dict(entry=hex(entry),at=hex(address),index=i,original=old,replacement=new,before=outputs[i],after=changed))
+    return records
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--save",action="store_true")
+    args=parser.parse_args()
+    image=p.load()
+    checked=bindings(image)
+    result,expected=target(image)
+    result.update(checked)
+    result["rust"]=compare(expected)
+    result["mutations"]=controls(image,expected)
+    print(TARGET,len(expected["spot"]),"paired plan cases per path,",len(result["mutations"]),"changes detected")
+    path=HERE/"records.json"
+    body=json.dumps(result,sort_keys=True,indent=2)+"\n"
+    if args.save:
+        path.write_text(body)
+    else:
+        require(body==path.read_text(),"replay drift")
+
+
+if __name__=="__main__":
+    main()
