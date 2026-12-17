@@ -91,3 +91,16 @@ packet. The next question is which template map representation matches those
 644-byte helpers. No transitive dependency closure is claimed. In particular,
 second hops from 0x46edf20 below the partition are recorded as external.
 No full component denominator, signing behavior, data closure or gate change follows.
+
+### Checkout independence
+
+The first pair of builds agreed locally. In a separate checkout the same
+registered functions had identical bytes, while Cargo's external path
+dependencies changed Rust symbol hashes and the order of some unregistered
+helpers. This blocked a full records replay. The verifier now stages the
+unchanged lockfile and links the probe and repository source trees into a
+temporary workspace. It spells the existing path dependencies relative to
+that workspace and excludes the linked input tree from workspace membership.
+The compiler, features, source and comparison rules stay fixed. All raw
+operands and helper addresses remain in the comparison. The verifier still
+requires exact equality for both output files.

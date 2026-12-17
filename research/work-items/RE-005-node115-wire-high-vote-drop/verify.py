@@ -256,6 +256,21 @@ def controls(src, node, a, t):
     return rejected
 
 
+def workspace(path, packet):
+    """Keep Cargo path dependency identities relative to the temporary probe."""
+    project = path / 'probe'
+    if not project.exists():
+        project.mkdir()
+        (project/'inputs').symlink_to(ROOT/'src', target_is_directory=True)
+        (project/'src').symlink_to(packet/'src', target_is_directory=True)
+        (project/'Cargo.lock').write_bytes((packet/'Cargo.lock').read_bytes())
+        manifest = (packet/'Cargo.toml').read_text()
+        manifest = manifest.replace('../../../src/', 'inputs/')
+        manifest = manifest.replace('[workspace]', '[workspace]\nexclude = ["inputs"]')
+        (project/'Cargo.toml').write_text(manifest)
+    return project
+
+
 def build(directory, feature):
     env = dict(os.environ, CARGO_HOME=str(directory/'home'), CARGO_TARGET_DIR=str(directory/'target'),
                CARGO_INCREMENTAL='0')
@@ -264,7 +279,7 @@ def build(directory, feature):
         args.extend(['--features',feature])
     args.extend(['--', '-C', 'link-arg=-Wl,--emit-relocs', '-Ccodegen-units=16'])
     print(' '.join(args), flush=True)
-    proc = subprocess.run(args,cwd=HERE,env=env,capture_output=True,text=True)
+    proc = subprocess.run(args,cwd=workspace(directory,HERE),env=env,capture_output=True,text=True)
     if proc.returncode:
         raise SystemExit(proc.stderr)
     return Image((directory/'target'/TARGET/'release'/'wire-high-vote-drop').read_bytes())
