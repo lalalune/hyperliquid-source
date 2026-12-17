@@ -54,6 +54,25 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
             return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
 
         checked = replay()
+        # Some replacements share a compiler digest. The exact owner, its
+        # original failed candidate and the relocation row still matter.
+        changed = {0x24297A0, 0x2775CA0, 0x2DD9F30, 0x2DDEB00, 0x3016040,
+                   0x18A86D0, 0x2310540, 0x26B5BA0, 0x27839F0, 0x29F2DC0, 0x2AC26C0,
+                   0x2DE7590, 0x2DF04A0, 0x2DF1BD0, 0x2E02260, 0x36D25D0, 0x38EFCA0}
+        for owner in (w for w in registry["windows"] if w["start"] in changed):
+            for record in (owner, owner["prior_candidate"]):
+                record["source"]["offset"] += 1
+                with self.assertRaises(AssertionError):
+                    replay()
+                record["source"]["offset"] -= 1
+            pointer = owner["relocations"]["pointer"]
+            slot = pointer[1]
+            other = 223 if slot >= 223 else 7
+            pointer[1] = other if slot != other else other + 1
+            with self.assertRaises(AssertionError):
+                replay()
+            pointer[1] = slot
+
         for address, slot in ((0x2689D40, 0), (0x38A8670, 1)):
             owner, = [w for w in registry["windows"] if w["start"] == address]
             previous = owner["prior_candidate"]
