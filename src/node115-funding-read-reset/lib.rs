@@ -3,7 +3,7 @@
 mod distribution;
 pub use distribution::{Distribution, FundingTime};
 mod sampling;
-pub use sampling::Sampling;
+pub use sampling::{AuxiliarySelection, Sampling};
 mod producer;
 pub use producer::{CollectedPremium, SampleInterval};
 

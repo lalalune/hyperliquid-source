@@ -6,7 +6,7 @@ use crate::{
 };
 
 /// Nonzero mode on paired trees, or the existing conversion path. Requires
-/// consistent, disjoint indexes. Unsupported deletion shapes and insufficient
+/// consistent, disjoint indexes. Small trees requiring demotion and insufficient
 /// split storage leave the snapshot untouched.
 pub fn modify(
     state: &mut [u8],
@@ -101,21 +101,19 @@ pub fn modify(
     let n = len(node);
     let mut rows_left = CODE.unpack(node)?;
     rows_left.remove(i);
-    let mut retired = None;
+    changed.insert(id, rewrite(node, &rows_left));
+    let mut retired = Vec::new();
+    let mut header = b[..32].to_vec();
     if n == 5 {
-        match repair(&view, &mut changed, id, &mut rows_left)? {
-            Repair::Cascade => return Ok(NeedsStorageOrTree),
-            Repair::Merged(right) => retired = Some(right),
-            Repair::Rotated => (),
+        if let Some(root) = repair(&view, &mut changed, &mut retired, id, false)? {
+            // 3712ee4..3712f09 promotes edge zero before reinsertion.
+            put(&mut header, 8, root);
+            put(&mut header, 16, word(b, 16)? - 1);
         }
-    }
-    if retired != Some(id) {
-        changed.insert(id, rewrite(node, &rows_left));
     }
     for (&id, updated) in &changed {
         view.insert(id, updated);
     }
-    let mut header = b[..32].to_vec();
     put(&mut header, 24, count - 1);
     let copies = storage.copies;
     let pair = rows(user, requested, quota, copies)?;
@@ -136,9 +134,9 @@ pub fn modify(
     }
     validate(&ids, &view)?;
     drop(view);
-    // Keep the retired ID reserved through storage validation.
-    if let Some(right) = retired {
-        memory.remove(&right);
+    // Keep retired IDs reserved through storage validation.
+    for id in retired {
+        memory.remove(&id);
     }
     memory.extend(changed);
     write.apply(&mut header, memory);
@@ -167,63 +165,99 @@ fn rewrite(original: &[u8], items: &[Vec<u8>]) -> Vec<u8> {
     node
 }
 
-enum Repair {
-    Rotated,
-    Merged(u64),
-    Cascade,
+// A rotation between internal nodes transfers one edge along with the
+// separator. Always update the staged child if removal already changed it.
+fn edges(node: &[u8], n: usize) -> Result<Vec<u64>, SnapshotError> {
+    (0..=n).map(|i| word(node, CODE.leaf + 8 * i)).collect()
 }
 
-// The parent slot selects the left sibling except at the first edge.
-// 35a27a9 and 35a2be3 count the removed row in the capacity check.
-fn repair(
+fn stage_node(
     view: &Allocations<'_>,
     changed: &mut BTreeMap<u64, Vec<u8>>,
     id: u64,
-    leaf: &mut Vec<Vec<u8>>,
-) -> Result<Repair, SnapshotError> {
-    let parent = word(view[&id], 0)?;
-    let slot = view[&id][0x1ec] as usize;
-    let branch = changed.get(&parent).map_or(view[&parent], Vec::as_slice);
-    let other = if slot == 0 { 1 } else { slot - 1 };
-    let sibling = word(branch, CODE.leaf + 8 * other)?;
-    let mut donor = CODE.unpack(view[&sibling])?;
-    let mut keys = CODE.unpack(branch)?;
-    let cut = slot.min(other);
-    if leaf.len() + 1 + donor.len() < 12 {
-        if keys.len() == 1 || (word(branch, 0)? != 0 && keys.len() == 5) {
-            return Ok(Repair::Cascade);
-        }
-        // 35a27d4..35a2b6c retains the left allocation. Pull the
-        // separator down and close the right edge in the parent.
-        let middle = keys.remove(cut);
-        let mut compact = rewrite(branch, &keys);
-        for j in cut + 1..=keys.len() {
-            let child = word(&compact, CODE.leaf + 8 * (j + 1))?;
-            put(&mut compact, CODE.leaf + 8 * j, child);
-            let mut shifted = view[&child].to_vec();
-            shifted[0x1ec] = j as u8;
-            changed.insert(child, shifted);
-        }
-        changed.insert(parent, compact);
-        let right = if slot == 0 {
-            leaf.push(middle);
-            leaf.append(&mut donor);
-            sibling
-        } else {
-            donor.push(middle);
-            donor.append(leaf);
-            changed.insert(sibling, rewrite(view[&sibling], &donor));
-            id
-        };
-        return Ok(Repair::Merged(right));
+    rows: &[Vec<u8>],
+    children: &[u64],
+) {
+    let mut node = rewrite(changed.get(&id).map_or(view[&id], Vec::as_slice), rows);
+    for (i, &child) in children.iter().enumerate() {
+        put(&mut node, CODE.leaf + 8 * i, child);
+        let link = changed
+            .entry(child)
+            .or_insert_with(|| view[&child].to_vec());
+        put(link, 0, id);
+        link[0x1ec] = i as u8;
     }
-    let separator = &mut keys[cut];
+    changed.insert(id, node);
+}
+
+// 35a2cee ascends after a leaf merge. Both levels select the left
+// sibling except at slot zero and count the separator toward capacity.
+fn repair(
+    view: &Allocations<'_>,
+    changed: &mut BTreeMap<u64, Vec<u8>>,
+    retired: &mut Vec<u64>,
+    id: u64,
+    internal: bool,
+) -> Result<Option<u64>, SnapshotError> {
+    let node = &changed[&id];
+    let parent = word(node, 0)?;
+    let slot = node[0x1ec] as usize;
+    let branch = changed.get(&parent).map_or(view[&parent], Vec::as_slice);
+    let cut = slot.saturating_sub(1);
+    let mut keys = CODE.unpack(branch)?;
+    let mut links = edges(branch, keys.len())?;
+    let (left, right) = (links[cut], links[cut + 1]);
+    let load = |child| {
+        let data = changed.get(&child).map_or(view[&child], Vec::as_slice);
+        let rows = CODE.unpack(data)?;
+        let children = if internal {
+            edges(data, rows.len())?
+        } else {
+            Vec::new()
+        };
+        Ok::<_, SnapshotError>((rows, children))
+    };
+    let (mut a, mut first) = load(left)?;
+    let (mut b, mut second) = load(right)?;
+    if a.len() + 1 + b.len() < 12 {
+        let ascend = keys.len() == 5 && word(branch, 0)? != 0;
+        a.push(keys.remove(cut));
+        a.extend(b);
+        // 35a3074..35a30af copies every right edge, including the last.
+        first.extend(second);
+        links.remove(cut + 1);
+        stage_node(view, changed, left, &a, &first);
+        changed.remove(&right);
+        retired.push(right);
+        if keys.is_empty() {
+            // Only the root can have started with a single separator.
+            put(changed.get_mut(&left).unwrap(), 0, 0);
+            changed.remove(&parent);
+            retired.push(parent);
+            return Ok(Some(left));
+        }
+        stage_node(view, changed, parent, &keys, &links);
+        return if ascend {
+            repair(view, changed, retired, parent, true)
+        } else {
+            Ok(None)
+        };
+    }
+    // 35a31b6 and 35a31d0 request five minus the deficient length.
+    // A single deletion leaves four rows in a validated non-root node.
     if slot == 0 {
-        leaf.push(core::mem::replace(separator, donor.remove(0)));
+        a.push(core::mem::replace(&mut keys[cut], b.remove(0)));
+        if internal {
+            first.push(second.remove(0));
+        }
     } else {
-        leaf.insert(0, core::mem::replace(separator, donor.pop().unwrap()));
+        b.insert(0, core::mem::replace(&mut keys[cut], a.pop().unwrap()));
+        if internal {
+            second.insert(0, first.pop().unwrap());
+        }
     }
     changed.insert(parent, rewrite(branch, &keys));
-    changed.insert(sibling, rewrite(view[&sibling], &donor));
-    Ok(Repair::Rotated)
+    stage_node(view, changed, left, &a, &first);
+    stage_node(view, changed, right, &b, &second);
+    Ok(None)
 }

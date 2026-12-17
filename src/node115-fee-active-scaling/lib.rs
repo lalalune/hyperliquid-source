@@ -1163,10 +1163,10 @@ pub struct VolumeBucketRow {
 
 /// Borrowed table in slot order (bucket i lives at ctrl - 8*(i+1)).
 /// Controls include the trailing 16-byte mirror. Row storage must have
-/// spare capacity for a miss. Dense table replacement remains a separate boundary.
-pub struct VolumeTable<'a> {
-    pub controls: &'a mut [u8],
-    pub buckets: &'a mut [usize],
+/// spare capacity for a miss. Use Vec buffers for dense replacement.
+pub struct VolumeTable<'a, C: ?Sized = [u8], B: ?Sized = [usize]> {
+    pub controls: &'a mut C,
+    pub buckets: &'a mut B,
     pub growth: usize,
     pub items: usize,
     pub rows: &'a mut alloc::vec::Vec<VolumeBucketRow>,
@@ -1183,7 +1183,108 @@ pub enum TableStop {
     EntryBounds(usize),
 }
 
+/// Fixed snapshots can only reclaim tombstones. Vec-backed tables
+/// can install both halves of a replacement after validating the rows.
+pub trait VolumeBuffer<T>: AsMut<[T]> {
+    fn vector(&mut self) -> Option<&mut alloc::vec::Vec<T>> {
+        None
+    }
+}
+impl<T> VolumeBuffer<T> for [T] {}
+impl<T, const N: usize> VolumeBuffer<T> for [T; N] {}
+impl<T> VolumeBuffer<T> for alloc::vec::Vec<T> {
+    fn vector(&mut self) -> Option<&mut alloc::vec::Vec<T>> {
+        Some(self)
+    }
+}
+
+impl<C: VolumeBuffer<u8> + ?Sized, B: VolumeBuffer<usize> + ?Sized> VolumeTable<'_, C, B> {
+    /// Resolve once. On dense reserve, publish the new table only after
+    /// reindexing succeeds, then resume push without another user lookup.
+    pub fn resolve(&mut self, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
+        let mut view: VolumeTable<'_> = VolumeTable {
+            controls: self.controls.as_mut(),
+            buckets: self.buckets.as_mut(),
+            growth: self.growth,
+            items: self.items,
+            rows: self.rows,
+        };
+        let result = view.probe(user, hash);
+        self.items = view.items;
+        self.growth = view.growth;
+        if result != Err(TableStop::Rehash) {
+            return result;
+        }
+
+        let controls = self.controls.vector().ok_or(TableStop::Rehash)?;
+        let buckets = self.buckets.vector().ok_or(TableStop::Rehash)?;
+        let old = buckets.len();
+        if self.items > old {
+            return Err(TableStop::Layout);
+        }
+        let n = old.checked_mul(2).ok_or(TableStop::Layout)?;
+        let mut tags = alloc::vec![255; n + 16];
+        let mut indices = alloc::vec![0; n];
+        let mut next: VolumeTable<'_> = VolumeTable {
+            controls: &mut tags,
+            buckets: &mut indices,
+            growth: if n == 8 { 7 } else { n - n / 8 } - self.items,
+            items: self.items,
+            rows: self.rows,
+        };
+        // 0x3ee2180 scans in physical order and stops after items
+        // full slots, regardless of the vector's order or length.
+        let mut remaining = self.items;
+        for (&tag, &index) in controls.iter().zip(buckets.iter()) {
+            if remaining == 0 {
+                break;
+            }
+            if tag >= 128 {
+                continue;
+            }
+            let stored = next
+                .rows
+                .get(index)
+                .ok_or(TableStop::ReserveBounds(index))?
+                .hash;
+            let slot = next.space(stored)?;
+            next.mark(slot, (stored >> 57) as u8);
+            next.buckets[slot] = index;
+            remaining -= 1;
+        }
+        if remaining != 0 {
+            return Err(TableStop::Layout);
+        }
+        let slot = next.space(hash)?;
+        let result = next.append(slot, user, hash);
+        self.items = next.items;
+        self.growth = next.growth;
+        *controls = tags;
+        *buckets = indices;
+        result
+    }
+}
+
 impl VolumeTable<'_> {
+    fn append(&mut self, slot: usize, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
+        self.growth -= usize::from(self.controls[slot] & 1);
+        self.mark(slot, (hash >> 57) as u8);
+        let index = self.items;
+        self.items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
+        self.buckets[slot] = index;
+        if self.rows.len() == self.rows.capacity() {
+            return Err(TableStop::GrowRows);
+        }
+        self.rows.push(VolumeBucketRow {
+            user,
+            hash,
+            volume: UserVolume::default(),
+        });
+        (index < self.rows.len())
+            .then_some(index)
+            .ok_or(TableStop::EntryBounds(index))
+    }
+
     fn mark(&mut self, slot: usize, value: u8) {
         let mask = self.buckets.len() - 1;
         self.controls[slot] = value;
@@ -1260,7 +1361,7 @@ impl VolumeTable<'_> {
     /// Probe, then complete the occupied or vacant entry (0x4717fb0).
     /// Returns the index in the 0x70-byte target vector. A boundary
     /// after a partial write is terminal for this snapshot.
-    pub fn resolve(&mut self, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
+    fn probe(&mut self, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
         let n = self.buckets.len();
         if n < 4 || !n.is_power_of_two() || self.controls.len() != n + 16 {
             return Err(TableStop::Layout);
@@ -1300,22 +1401,7 @@ impl VolumeTable<'_> {
                     self.reserve_one()?;
                     slot = self.space(hash)?;
                 }
-                self.growth -= usize::from(self.controls[slot] & 1);
-                self.mark(slot, tag);
-                let index = self.items;
-                self.items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
-                self.buckets[slot] = index;
-                if self.rows.len() == self.rows.capacity() {
-                    return Err(TableStop::GrowRows);
-                }
-                self.rows.push(VolumeBucketRow {
-                    user,
-                    hash,
-                    volume: UserVolume::default(),
-                });
-                return (index < self.rows.len())
-                    .then_some(index)
-                    .ok_or(TableStop::EntryBounds(index));
+                return self.append(slot, user, hash);
             }
             start = (start + group * 16) & mask;
         }
@@ -1335,11 +1421,11 @@ impl FillVolume<'_> {
     /// selected physical row to both total and key updates, even when
     /// the inserted bucket points to an older row. Hashing is supplied
     /// at the two 0x4717440 call boundaries.
-    pub fn apply_mapped(
+    pub fn apply_mapped<C: VolumeBuffer<u8> + ?Sized, B: VolumeBuffer<usize> + ?Sized>(
         &self,
         key: u32,
         marker: u8,
-        table: &mut VolumeTable<'_>,
+        table: &mut VolumeTable<'_, C, B>,
         aggregate: &mut VolumeIndex,
         hash: impl FnMut(&[u8; 20]) -> u64,
         mut overflow: impl FnMut(VolumeWord, u64) -> Result<(), IndexStop>,
@@ -1356,14 +1442,16 @@ impl FillVolume<'_> {
     }
 }
 
-struct MappedLedger<'a, 'b, H> {
-    table: &'a mut VolumeTable<'b>,
+struct MappedLedger<'a, 'b, H, C: ?Sized, B: ?Sized> {
+    table: &'a mut VolumeTable<'b, C, B>,
     aggregate: &'a mut VolumeIndex,
     hash: H,
     selected: Option<usize>,
 }
 
-impl<H: FnMut(&[u8; 20]) -> u64> VolumeLedger for MappedLedger<'_, '_, H> {
+impl<H: FnMut(&[u8; 20]) -> u64, C: VolumeBuffer<u8> + ?Sized, B: VolumeBuffer<usize> + ?Sized>
+    VolumeLedger for MappedLedger<'_, '_, H, C, B>
+{
     type Stop = MappedStop;
 
     fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop> {

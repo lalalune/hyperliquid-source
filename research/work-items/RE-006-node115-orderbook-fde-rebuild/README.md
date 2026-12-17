@@ -13,7 +13,7 @@
 
 ## Result
 
-**5 windows / 1,815 B, all complete FDEs, 0 non-relocation differences, 1,555 / 1,815 B raw-equal.**
+**6 windows / 2,100 B, all complete FDEs, 0 non-relocation differences, 1,816 / 2,100 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -23,9 +23,10 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c68a80` | 291 | `cursor::ExM::perp_cursor`, dex vector at `+0x3ac0`, 0x2c8-byte event | `perp_dex.rs:34:33` unwrap of `UnknownPdi` (0x156), `books.rs:19:47` unwrap |
 | `0x55e9f00` | 291 | same layout, 0x2b8-byte event | same |
 | `0x55e9dd0` | 291 | `cursor::ExL::perp_cursor`, dex vector at `+0x4630`, 0x2b8-byte event | same |
+| `0x46deb90` | 285 | `pair::pair_values`: two-asset `books[i]` word `+0x108` projection with GOT conversion | two `books.rs:14:16` bounds checks (`0x647dc08`); GOT `0x64e4ee8` -> `0x3c06980` |
 
-Denominators: 5 / 180 candidate FDEs; 1,815 / 750,257 candidate bytes (0.24%). Before this packet
-27 of the 180 were registered; 148 remain without a window. This is a selected-window count,
+Denominators: 6 / 180 candidate FDEs; 2,100 / 750,257 candidate bytes (0.28%). Before this packet
+27 of the 180 were registered; 147 remain without a window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -45,6 +46,15 @@ The two 471-byte FDEs differ from the registered 479-byte twins `0x5192060` / `0
 the user-aggregate underflow path: the 471-byte bodies store `new_sz` once, the 479-byte bodies
 store 0 first. The rebuild reproduces the 471-byte form when the user update is a method in another
 codegen unit that ThinLTO inlines after import, and the level update is local inline code.
+
+`pair_values(&(a, b), ctx) -> [Result<u64, ConvErr>; 2]` (`0x46deb90`): both asset indices are read
+before either lookup. For each, `v = books[i]` word `+0x108` (checked index, `Book` stride 0x120); the
+excluded asset (`*ctx.skip`) yields `Ok(v)`; any other calls the GOT callee `0x3c06980` as
+`convert(ctx.2, i, v, ctx.3)` and keeps the second success word. Observation from the callee body: it
+writes an error byte (0, 1, 3, 4, 8, 9 seen) with word `+8 = 0`, or a success `{[[book+0x58]], 100_000_000 - x}`
+after checking `x < 100_000_000`. The caller tests word `+8 == 0`, so the 16-byte result is the
+niche layout of `Result<(u64, NonZeroU64), E>` (a tagged `Result<NonZeroU64, u8>` was built, laid
+out tagged by rustc 1.95.0 and did not match). Field meanings of `+0x108` and of the callee are unknown.
 
 `perp_cursor(exchange, asset)`: `dex = perp_dexes.get(asset / 10_000)` or `UnknownPdi` unwrap;
 `book = dex.books.get(asset % 10_000).unwrap()` (`Book` is 0x120 B, a dex is 0x200 B); returns

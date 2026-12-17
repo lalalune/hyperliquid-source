@@ -196,3 +196,33 @@ pub mod cursor {
     perp_cursor!(ob_perp_cursor_t55e9f00, ExM, OuterDiff2b8);
     perp_cursor!(ob_perp_cursor_t55e9dd0, ExL, OuterDiff2b8);
 }
+
+/// Two-asset book value projection (0x46deb90): both indices are read before either lookup,
+/// each lookup is a checked books[i] (two panic sites), the book word at +0x108 is returned
+/// unchanged for the excluded asset and converted through the GOT callee otherwise.
+pub mod pair {
+    use crate::cursor::Book;
+    use ob_stubs::ConvErr;
+
+    pub struct Ctx<'a> {
+        pub books: &'a Vec<Book>,
+        pub skip: &'a usize,
+        pub conv_ctx: &'a u64,
+        pub conv_table: &'a u64,
+    }
+
+    #[inline]
+    fn one(c: &Ctx, asset: usize) -> Result<u64, ConvErr> {
+        let v = c.books[asset].0[0x108 / 8];
+        if asset == *c.skip {
+            return Ok(v);
+        }
+        ob_stubs::convert(c.conv_ctx, asset, v, c.conv_table).map(|(_, n)| n.get())
+    }
+
+    #[inline(never)]
+    pub fn ob_pair_values_t46deb90(p: &(usize, usize), c: &Ctx) -> [Result<u64, ConvErr>; 2] {
+        let (a, b) = *p;
+        [one(c, a), one(c, b)]
+    }
+}

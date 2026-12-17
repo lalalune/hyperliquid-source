@@ -37,3 +37,12 @@ A = encoders + next_kv + next_leaf_edge (6 functions in A): map 781/781 B ratio 
     +0x2cb R_X86_64_GOTPCRELX _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004 -> node #115 field 0x10b22a1 (next insn 0x64df830)
 A = encoders + next_kv + into_kv + iter_next (8 functions in A): map 797/781 B ratio 0.3651; set 671/721 B ratio 0.6949
 A = encoders + next_kv + into_kv + init_front (8 functions in A): map 763/781 B ratio 0.9524; set 703/721 B ratio 0.9477
+bincode-fork write.rs (signing-bindings source), A = 4 encoders + next_kv + into_kv (8 functions in A):
+  write_tree 0x51ff790: 781/781 B ratio 1.0000
+    raw write_tree: 781 B vs 781 B; relocation-masked bytes 28; other differing bytes 0
+  tree_size 0x5200190: 761/761 B ratio 1.0000
+    raw tree_size: 761 B vs 761 B; relocation-masked bytes 28; other differing bytes 0
+  write_set 0x542d2c0: 721/721 B ratio 1.0000
+    raw write_set: 721 B vs 721 B; relocation-masked bytes 24; other differing bytes 0
+  set_size 0x542d860: 676/676 B ratio 1.0000
+    raw set_size: 676 B vs 676 B; relocation-masked bytes 28; other differing bytes 0

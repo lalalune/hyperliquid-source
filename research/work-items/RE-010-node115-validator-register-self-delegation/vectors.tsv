@@ -26,6 +26,15 @@ delegate_err_95	owner	open	3	10000	0x1	100000	0	100000	0x1a2	0x95	yes	0x1a2	0-1	
 delegate_err_9b	owner	open	3	10000	0x1	100000	0	100000	0x1a2	0x9b	yes	0x1a2	0-1	-	-	drop10a;balance;register;drop10a;delegate:2:0:100000:user:user:3:ok;discard:0x9b:delegate
 delegate_err_10c	owner	open	3	10000	0x1	100000	0	100000	0x1a2	0x10c	yes	0x1a2	0-1	-	-	drop10a;balance;register;drop10a;delegate:2:0:100000:user:user:3:ok;discard:0x10c:delegate
 delegate_err_10b	owner	open	3	10000	0x1	100000	0	100000	0x1a2	0x10b	yes	0x1a2	0-1	-	-	drop10a;balance;register;drop10a;delegate:2:0:100000:user:user:3:ok;discard:0x10b:delegate
+allowlist_miss_chain_local	owner	leaf_miss	0	10000	0x1	100000	0	100000	0x1a2	0x1a2	no	0x98	0-1	-	-	cmp*2
+chain_local_wei_bound	owner	open	0	10000	0x1	922337203685477580	0	100000	0x1a2	0x1a2	no	0x92	0-1	-	-	-
+wei_bound_disabled	owner	open	3	10000	0x1	922337203685477580	1	100000	0x1a2	0x1a2	no	0x154	0-1,8-15	0xccccccccccccccc	-	-
+disabled_native_missing	owner	open	3	10000	0x0	100000	1	100000	0x1a2	0x1a2	no	0x10c	0-1	-	-	-
+native_missing_below_min	owner	open	3	10000	0x0	9999	0	100000	0x1a2	0x1a2	no	0x10a	0-1	-	-	-
+below_min_balance_short	owner	open	3	10000	0x1	9999	0	9998	0x1a2	0x1a2	no	0x145	0-1	-	-	drop10a
+owner_native_0x100	owner	open	3	10000	0x100	100000	0	100000	0x1a2	0x1a2	no	0x10a	0-1	-	-	-
+owner_native_2	owner	open	3	10000	0x2	100000	0	100000	0x1a2	0x1a2	yes	0x1a2	0-1	-	-	drop10a;balance;register;discard:0x10a:wrapper
+owner_native_0x101	owner	open	3	10000	0x101	100000	0	100000	0x1a2	0x1a2	yes	0x1a2	0-1	-	-	drop10a;balance;register;discard:0x10a:wrapper
 wrap_native_0	wrapper	open	3	10000	0x0	100000	0	100000	0x1a2	0x1a2	yes	0x10a	0-1	-	-	-
 wrap_native_1	wrapper	open	3	10000	0x1	100000	0	100000	0x1a2	0x1a2	yes	0x1a2	0-1	-	-	drop10a;delegate:2:0:100000:user:user2:3:ok
 wrap_native_1_err_9b	wrapper	open	3	10000	0x1	100000	0	100000	0x1a2	0x9b	yes	0x9b	0-111	0x4c4b4a4948474645	delegate	drop10a;delegate:2:0:100000:user:user2:3:ok

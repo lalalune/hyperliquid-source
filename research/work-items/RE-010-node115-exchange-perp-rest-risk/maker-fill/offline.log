@@ -1,0 +1,821 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bc920103c40c4d88027b7b0a2248e23424db57db171bc9cc01ef091f9ce5a95c  src/node115-orderbook/src/books.rs
+6de56d4fb83725f6772c7e6e091e55d95d9a823c7978c9ae5de56b64d1e42631  src/node115-orderbook/src/matching.rs
+fe589353df2c3308b4c185a1effc5e068b695eecf111e571d40def3c7f64960d  src/exchange/Cargo.lock
+68d75f8a9151644584e9a56d74589091c62dda6049063d2f4bbb85eca50aa177  src/exchange/src/perp_rest_risk.rs
+f00fb7185d86107c840d8e9393c4f067e5a2cf267f4b3929945cd26c384a330f  research/work-items/RE-010-node115-exchange-perp-rest-risk/maker-fill/../compare.rs
+f34ebab2a5de3fbc160c67e5123997813816f674d5341d7574a2c8f8ec1a4477  research/work-items/RE-010-node115-exchange-perp-rest-risk/maker-fill/../verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+e8d7a01160ac01ef7f772ba899620d775fb3e7befe741530b35bf5b9ebb1d986  tools/book_slab_link_115.py
+9945d057f52a41e15c22679f0af1e70acc54de86bac86c009b39fd40e7328b91  research/work-items/RE-010-node115-exchange-perp-rest-risk/maker-fill/../cancel-release/reference.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde 0x23ebea0 0x23f0a75 b30cb747f2d0c666463e9bd1526e45307180f1448623ef95ad096e7ef8f6a243
+fde 0x23ce3e0 0x23d05fa f368a91f2695393be27d5e8c118f054a5bfeb35385651a5b69e329909d83c0db
+fde 0x23cd2d0 0x23cd6f5 4b3158648882b24b6d87161c2d37e14eadb6449c97fa581d82417e37ac43d993
+fde 0x44875a0 0x4487901 cdddde3878c0d1ed742001c84cc8540250017865ec5d76cee7da93677302dfb2
+fde 0x4487db0 0x4487f9a e868d36c074312b8d965d5d615b4341bf24dd811e0342542f011daebd2dc2988
+fde 0x4483bb0 0x448446f 5693bd16b549026d484bd5cec399db79dde75fde56ccb1a5f076bd16f9195d7e
+call 0x23ed233 0x25da3e0 fde 0x25da3e0 0x25da5b7 639df0f094c10ed39d26ec7e86237feed48d700ff470e16e39a67f052a8038d2
+call 0x23edc8e 0x23ce3e0 fde 0x23ce3e0 0x23d05fa f368a91f2695393be27d5e8c118f054a5bfeb35385651a5b69e329909d83c0db
+call 0x23d025e 0x23f6680 fde 0x23f6680 0x23f6a2b cb309bb8a660fb1e7c2a90c7d4712b481bbe48f348c221e506bcdd93382e3560
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 1
+target 24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 12
+target 13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 24
+target 1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 1
+target 24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 12
+target 13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 24
+target 1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 1
+target 24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 12
+target 13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 24
+target 1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+input 0 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 25
+target 0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 1
+target 24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 12
+target 13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 24
+target 1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 1
+target 24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 12
+target 13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 24
+target 1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 1
+target 24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 12
+target 13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 24
+target 1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+input 0 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 25
+target 0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 1
+target 24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 12
+target 13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 24
+target 1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 1
+target 24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 12
+target 13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 24
+target 1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 1
+target 24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 12
+target 13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 24
+target 1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+input 10001 0 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 25
+target 0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 1
+target 24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 12
+target 13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 24
+target 1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 -1 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 1
+target 24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 12
+target 13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 24
+target 1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 0 25
+target 0 7 0 0 0 0 0 0 0 0 0 0 0
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 1
+target 24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 12
+target 13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 24
+target 1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+input 10001 1 0 25 25 48000 50000 1000 2000 -20 10 25 48000 1200000 1800000 25 40 5 15 300000 1 25
+target 0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+mutation 0x23ed5dd 133 132 0 0 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+mutation 0x23cfeac 56 48 1 0 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023ed1d7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395b259>:
+ 23ed1d7:	4c 89 64 24 48       	mov    QWORD PTR [rsp+0x48],r12
+ 23ed1dc:	49 8b 94 24 e0 00 00 	mov    rdx,QWORD PTR [r12+0xe0]
+ 23ed1e3:	00
+ 23ed1e4:	4c 8b a4 24 20 0f 00 	mov    r12,QWORD PTR [rsp+0xf20]
+ 23ed1eb:	00
+ 23ed1ec:	4c 29 e2             	sub    rdx,r12
+ 23ed1ef:	73 18                	jae    23ed209 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395b227>
+ 23ed1f1:	31 ff                	xor    edi,edi
+ 23ed1f3:	48 8d 35 46 26 04 04 	lea    rsi,[rip+0x4042646]        # 642f840 <__register_atfork@plt+0x3dcb0>
+ 23ed1fa:	ff 15 a8 7c 0f 04    	call   QWORD PTR [rip+0x40f7ca8]        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 23ed200:	48 8b 6c 24 28       	mov    rbp,QWORD PTR [rsp+0x28]
+ 23ed205:	31 d2                	xor    edx,edx
+ 23ed207:	eb 05                	jmp    23ed20e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395b222>
+ 23ed209:	48 8b 6c 24 28       	mov    rbp,QWORD PTR [rsp+0x28]
+ 23ed20e:	48 8b b4 24 18 0f 00 	mov    rsi,QWORD PTR [rsp+0xf18]
+ 23ed215:	00
+ 23ed216:	48 8b 7c 24 48       	mov    rdi,QWORD PTR [rsp+0x48]
+ 23ed21b:	48 8b 8c 24 80 0f 00 	mov    rcx,QWORD PTR [rsp+0xf80]
+ 23ed222:	00
+ 23ed223:	4c 8b 84 24 e8 00 00 	mov    r8,QWORD PTR [rsp+0xe8]
+ 23ed22a:	00
+ 23ed22b:	4c 8b 8c 24 78 08 00 	mov    r9,QWORD PTR [rsp+0x878]
+ 23ed232:	00
+ 23ed233:	e8 a8 d1 1e 00       	call   25da3e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376e050>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000025da3e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376e050>:
+ 25da3e0:	55                   	push   rbp
+ 25da3e1:	41 57                	push   r15
+ 25da3e3:	41 56                	push   r14
+ 25da3e5:	41 55                	push   r13
+ 25da3e7:	41 54                	push   r12
+ 25da3e9:	53                   	push   rbx
+ 25da3ea:	48 81 ec c8 02 00 00 	sub    rsp,0x2c8
+ 25da3f1:	4c 8b af e0 00 00 00 	mov    r13,QWORD PTR [rdi+0xe0]
+ 25da3f8:	4c 39 ea             	cmp    rdx,r13
+ 25da3fb:	0f 84 45 01 00 00    	je     25da546 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376deea>
+ 25da401:	4c 89 cb             	mov    rbx,r9
+ 25da404:	4d 89 c7             	mov    r15,r8
+ 25da407:	49 89 cc             	mov    r12,rcx
+ 25da40a:	49 89 d6             	mov    r14,rdx
+ 25da40d:	0f b6 87 d2 00 00 00 	movzx  eax,BYTE PTR [rdi+0xd2]
+ 25da414:	48 89 97 e0 00 00 00 	mov    QWORD PTR [rdi+0xe0],rdx
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000025da4ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376df85>:
+ 25da4ab:	4d 8b 27             	mov    r12,QWORD PTR [r15]
+ 25da4ae:	4d 29 ec             	sub    r12,r13
+ 25da4b1:	73 23                	jae    25da4d6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376df5a>
+ 25da4b3:	48 8d 35 16 89 e5 03 	lea    rsi,[rip+0x3e58916]        # 6432dd0 <__register_atfork@plt+0x41240>
+ 25da4ba:	31 ff                	xor    edi,edi
+ 25da4bc:	ff 15 e6 a9 f0 03    	call   QWORD PTR [rip+0x3f0a9e6]        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 25da4c2:	49 c7 07 00 00 00 00 	mov    QWORD PTR [r15],0x0
+ 25da4c9:	4c 89 f0             	mov    rax,r14
+ 25da4cc:	49 89 07             	mov    QWORD PTR [r15],rax
+ 25da4cf:	48 85 db             	test   rbx,rbx
+ 25da4d2:	75 15                	jne    25da4e9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376df47>
+ 25da4d4:	eb 68                	jmp    25da53e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376def2>
+ 25da4d6:	4d 89 27             	mov    QWORD PTR [r15],r12
+ 25da4d9:	4c 89 e0             	mov    rax,r12
+ 25da4dc:	4c 01 f0             	add    rax,r14
+ 25da4df:	72 38                	jb     25da519 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x376df17>
+ 25da4e1:	49 89 07             	mov    QWORD PTR [r15],rax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023ed5c9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395ae67>:
+ 23ed5c9:	4c 8b 7c 24 18       	mov    r15,QWORD PTR [rsp+0x18]
+ 23ed5ce:	4c 8b 64 24 48       	mov    r12,QWORD PTR [rsp+0x48]
+ 23ed5d3:	49 83 bc 24 e0 00 00 	cmp    QWORD PTR [r12+0xe0],0x0
+ 23ed5da:	00 00
+ 23ed5dc:	0f 85 91 00 00 00    	jne    23ed673 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395adbd>
+ 23ed5e2:	4d 8b bc 24 f0 00 00 	mov    r15,QWORD PTR [r12+0xf0]
+ 23ed5e9:	00
+ 23ed5ea:	41 8b 84 24 08 01 00 	mov    eax,DWORD PTR [r12+0x108]
+ 23ed5f1:	00
+ 23ed5f2:	89 84 24 60 02 00 00 	mov    DWORD PTR [rsp+0x260],eax
+ 23ed5f9:	f3 41 0f 6f 84 24 f8 	movdqu xmm0,XMMWORD PTR [r12+0xf8]
+ 23ed600:	00 00 00
+ 23ed603:	66 0f 7f 84 24 50 02 	movdqa XMMWORD PTR [rsp+0x250],xmm0
+ 23ed60a:	00 00
+ 23ed60c:	4c 8b b4 24 80 01 00 	mov    r14,QWORD PTR [rsp+0x180]
+ 23ed613:	00
+ 23ed614:	4c 3b b4 24 70 01 00 	cmp    r14,QWORD PTR [rsp+0x170]
+ 23ed61b:	00
+ 23ed61c:	75 0e                	jne    23ed62c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395ae04>
+ 23ed61e:	48 8d bc 24 70 01 00 	lea    rdi,[rsp+0x170]
+ 23ed625:	00
+ 23ed626:	ff 15 8c 84 0f 04    	call   QWORD PTR [rip+0x40f848c]        # 64e5ab8 <__register_atfork@plt+0xf3f28>
+ 23ed62c:	48 8b 84 24 78 01 00 	mov    rax,QWORD PTR [rsp+0x178]
+ 23ed633:	00
+ 23ed634:	4c 89 f1             	mov    rcx,r14
+ 23ed637:	48 c1 e1 05          	shl    rcx,0x5
+ 23ed63b:	4c 89 3c 08          	mov    QWORD PTR [rax+rcx*1],r15
+ 23ed63f:	66 0f 6f 84 24 50 02 	movdqa xmm0,XMMWORD PTR [rsp+0x250]
+ 23ed646:	00 00
+ 23ed648:	f3 0f 7f 44 08 08    	movdqu XMMWORD PTR [rax+rcx*1+0x8],xmm0
+ 23ed64e:	8b 94 24 60 02 00 00 	mov    edx,DWORD PTR [rsp+0x260]
+ 23ed655:	89 54 08 18          	mov    DWORD PTR [rax+rcx*1+0x18],edx
+ 23ed659:	c6 44 08 1c 00       	mov    BYTE PTR [rax+rcx*1+0x1c],0x0
+ 23ed65e:	49 ff c6             	inc    r14
+ 23ed661:	4c 89 b4 24 80 01 00 	mov    QWORD PTR [rsp+0x180],r14
+ 23ed668:	00
+ 23ed669:	4c 8b 7c 24 18       	mov    r15,QWORD PTR [rsp+0x18]
+ 23ed66e:	4c 8b 64 24 48       	mov    r12,QWORD PTR [rsp+0x48]
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023edad3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a95d>:
+ 23edad3:	48 8d bc 24 b0 07 00 	lea    rdi,[rsp+0x7b0]
+ 23edada:	00
+ 23edadb:	ba 90 00 00 00       	mov    edx,0x90
+ 23edae0:	48 8d b4 24 78 01 00 	lea    rsi,[rsp+0x178]
+ 23edae7:	00
+ 23edae8:	ff 15 1a 1a 0f 04    	call   QWORD PTR [rip+0x40f1a1a]        # 64df508 <__register_atfork@plt+0xed978>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023edbc9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a867>:
+ 23edbc9:	48 8d bc 24 f8 06 00 	lea    rdi,[rsp+0x6f8]
+ 23edbd0:	00
+ 23edbd1:	48 8d b4 24 b0 07 00 	lea    rsi,[rsp+0x7b0]
+ 23edbd8:	00
+ 23edbd9:	ba 90 00 00 00       	mov    edx,0x90
+ 23edbde:	ff 15 24 19 0f 04    	call   QWORD PTR [rip+0x40f1924]        # 64df508 <__register_atfork@plt+0xed978>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023edc39 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a7f7>:
+ 23edc39:	4c 8b bc 24 00 07 00 	mov    r15,QWORD PTR [rsp+0x700]
+ 23edc40:	00
+ 23edc41:	4d 85 ff             	test   r15,r15
+ 23edc44:	0f 84 ce 00 00 00    	je     23edd18 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a718>
+ 23edc4a:	4c 8b ac 24 f8 06 00 	mov    r13,QWORD PTR [rsp+0x6f8]
+ 23edc51:	00
+ 23edc52:	49 c1 e7 05          	shl    r15,0x5
+ 23edc56:	4d 01 ef             	add    r15,r13
+ 23edc59:	4c 8b b4 24 50 01 00 	mov    r14,QWORD PTR [rsp+0x150]
+ 23edc60:	00
+ 23edc61:	4c 8b a4 24 58 01 00 	mov    r12,QWORD PTR [rsp+0x158]
+ 23edc68:	00
+ 23edc69:	eb 31                	jmp    23edc9c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a794>
+ 23edc6b:	b0 05                	mov    al,0x5
+ 23edc6d:	44 0f b6 c8          	movzx  r9d,al
+ 23edc71:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+ 23edc76:	48 89 ee             	mov    rsi,rbp
+ 23edc79:	48 8d 94 24 50 02 00 	lea    rdx,[rsp+0x250]
+ 23edc80:	00
+ 23edc81:	48 8b 4c 24 28       	mov    rcx,QWORD PTR [rsp+0x28]
+ 23edc86:	4c 8b 84 24 80 0f 00 	mov    r8,QWORD PTR [rsp+0xf80]
+ 23edc8d:	00
+ 23edc8e:	e8 4d 07 fe ff       	call   23ce3e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x397a050>
+ 23edc93:	49 83 c5 20          	add    r13,0x20
+ 23edc97:	4d 39 fd             	cmp    r13,r15
+ 23edc9a:	74 7c                	je     23edd18 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a718>
+ 23edc9c:	49 8b 6d 00          	mov    rbp,QWORD PTR [r13+0x0]
+ 23edca0:	41 8b 45 18          	mov    eax,DWORD PTR [r13+0x18]
+ 23edca4:	89 84 24 60 02 00 00 	mov    DWORD PTR [rsp+0x260],eax
+ 23edcab:	41 0f 10 45 08       	movups xmm0,XMMWORD PTR [r13+0x8]
+ 23edcb0:	0f 29 84 24 50 02 00 	movaps XMMWORD PTR [rsp+0x250],xmm0
+ 23edcb7:	00
+ 23edcb8:	41 8b 45 18          	mov    eax,DWORD PTR [r13+0x18]
+ 23edcbc:	89 84 24 20 04 00 00 	mov    DWORD PTR [rsp+0x420],eax
+ 23edcc3:	f3 41 0f 6f 45 08    	movdqu xmm0,XMMWORD PTR [r13+0x8]
+ 23edcc9:	66 0f 7f 84 24 10 04 	movdqa XMMWORD PTR [rsp+0x410],xmm0
+ 23edcd0:	00 00
+ 23edcd2:	48 8b 84 24 80 0f 00 	mov    rax,QWORD PTR [rsp+0xf80]
+ 23edcd9:	00
+ 23edcda:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 23edcde:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+ 23edce3:	48 8d b4 24 10 04 00 	lea    rsi,[rsp+0x410]
+ 23edcea:	00
+ 23edceb:	48 89 ea             	mov    rdx,rbp
+ 23edcee:	4c 89 f1             	mov    rcx,r14
+ 23edcf1:	4d 89 e0             	mov    r8,r12
+ 23edcf4:	4c 8b 4c 24 28       	mov    r9,QWORD PTR [rsp+0x28]
+ 23edcf9:	e8 42 66 ff ff       	call   23e4340 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39640f0>
+ 23edcfe:	41 0f b6 45 1c       	movzx  eax,BYTE PTR [r13+0x1c]
+ 23edd03:	83 f8 02             	cmp    eax,0x2
+ 23edd06:	0f 84 5f ff ff ff    	je     23edc6b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a7c5>
+ 23edd0c:	83 f8 01             	cmp    eax,0x1
+ 23edd0f:	74 82                	je     23edc93 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a79d>
+ 23edd11:	b0 01                	mov    al,0x1
+ 23edd13:	e9 55 ff ff ff       	jmp    23edc6d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a7c3>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023d0226 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x397820a>:
+ 23d0226:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 23d022b:	48 8b 90 10 01 00 00 	mov    rdx,QWORD PTR [rax+0x110]
+ 23d0232:	48 8b 4c 24 38       	mov    rcx,QWORD PTR [rsp+0x38]
+ 23d0237:	8b 41 10             	mov    eax,DWORD PTR [rcx+0x10]
+ 23d023a:	89 84 24 a0 00 00 00 	mov    DWORD PTR [rsp+0xa0],eax
+ 23d0241:	0f 10 01             	movups xmm0,XMMWORD PTR [rcx]
+ 23d0244:	0f 29 84 24 90 00 00 	movaps XMMWORD PTR [rsp+0x90],xmm0
+ 23d024b:	00
+ 23d024c:	48 8d b4 24 90 00 00 	lea    rsi,[rsp+0x90]
+ 23d0253:	00
+ 23d0254:	48 8b 7c 24 30       	mov    rdi,QWORD PTR [rsp+0x30]
+ 23d0259:	48 8b 4c 24 58       	mov    rcx,QWORD PTR [rsp+0x58]
+ 23d025e:	e8 1d 64 02 00       	call   23f6680 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3951db0>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023cd2d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x397b160>:
+ 23cd2d0:	55                   	push   rbp
+ 23cd2d1:	41 57                	push   r15
+ 23cd2d3:	41 56                	push   r14
+ 23cd2d5:	41 55                	push   r13
+ 23cd2d7:	41 54                	push   r12
+ 23cd2d9:	53                   	push   rbx
+ 23cd2da:	48 81 ec 08 04 00 00 	sub    rsp,0x408
+ 23cd2e1:	4c 89 cb             	mov    rbx,r9
+ 23cd2e4:	4c 89 c5             	mov    rbp,r8
+ 23cd2e7:	49 89 cc             	mov    r12,rcx
+ 23cd2ea:	48 89 54 24 30       	mov    QWORD PTR [rsp+0x30],rdx
+ 23cd2ef:	49 89 f7             	mov    r15,rsi
+ 23cd2f2:	49 89 fe             	mov    r14,rdi
+ 23cd2f5:	48 8b 8e e0 00 00 00 	mov    rcx,QWORD PTR [rsi+0xe0]
+ 23cd2fc:	4d 8b 28             	mov    r13,QWORD PTR [r8]
+ 23cd2ff:	4c 89 e8             	mov    rax,r13
+ 23cd302:	48 89 4c 24 08       	mov    QWORD PTR [rsp+0x8],rcx
+ 23cd307:	48 01 c8             	add    rax,rcx
+ 23cd30a:	72 70                	jb     23cd37c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x397b0b4>
+ 23cd30c:	48 8b 8c 24 40 04 00 	mov    rcx,QWORD PTR [rsp+0x440]
+ 23cd313:	00
+ 23cd314:	48 89 45 00          	mov    QWORD PTR [rbp+0x0],rax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023edf96 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a49a>:
+ 23edf96:	48 8b 8c 24 58 07 00 	mov    rcx,QWORD PTR [rsp+0x758]
+ 23edf9d:	00
+ 23edf9e:	66 0f 6f 84 24 30 02 	movdqa xmm0,XMMWORD PTR [rsp+0x230]
+ 23edfa5:	00 00
+ 23edfa7:	f3 0f 7f 84 24 28 04 	movdqu XMMWORD PTR [rsp+0x428],xmm0
+ 23edfae:	00 00
+ 23edfb0:	8b 84 24 40 02 00 00 	mov    eax,DWORD PTR [rsp+0x240]
+ 23edfb7:	89 84 24 38 04 00 00 	mov    DWORD PTR [rsp+0x438],eax
+ 23edfbe:	40 88 ac 24 3c 04 00 	mov    BYTE PTR [rsp+0x43c],bpl
+ 23edfc5:	00
+ 23edfc6:	4c 89 ac 24 20 04 00 	mov    QWORD PTR [rsp+0x420],r13
+ 23edfcd:	00
+ 23edfce:	48 89 cd             	mov    rbp,rcx
+ 23edfd1:	48 89 8c 24 10 04 00 	mov    QWORD PTR [rsp+0x410],rcx
+ 23edfd8:	00
+ 23edfd9:	48 8b 84 24 a0 00 00 	mov    rax,QWORD PTR [rsp+0xa0]
+ 23edfe0:	00
+ 23edfe1:	48 89 84 24 18 04 00 	mov    QWORD PTR [rsp+0x418],rax
+ 23edfe8:	00
+ 23edfe9:	0f b6 44 24 50       	movzx  eax,BYTE PTR [rsp+0x50]
+ 23edfee:	88 84 24 3d 04 00 00 	mov    BYTE PTR [rsp+0x43d],al
+ 23edff5:	48 8d bc 24 d0 08 00 	lea    rdi,[rsp+0x8d0]
+ 23edffc:	00
+ 23edffd:	48 8d 8c 24 10 04 00 	lea    rcx,[rsp+0x410]
+ 23ee004:	00
+ 23ee005:	4c 89 f6             	mov    rsi,r14
+ 23ee008:	4c 89 e2             	mov    rdx,r12
+ 23ee00b:	ff 15 c7 7a 0f 04    	call   QWORD PTR [rip+0x40f7ac7]        # 64e5ad8 <__register_atfork@plt+0xf3f48>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023ee1e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x395a248>:
+ 23ee1e8:	48 89 ac 24 b0 09 00 	mov    QWORD PTR [rsp+0x9b0],rbp
+ 23ee1ef:	00
+ 23ee1f0:	48 8b 84 24 a0 00 00 	mov    rax,QWORD PTR [rsp+0xa0]
+ 23ee1f7:	00
+ 23ee1f8:	48 89 84 24 b8 09 00 	mov    QWORD PTR [rsp+0x9b8],rax
+ 23ee1ff:	00
+ 23ee200:	48 8b 84 24 80 00 00 	mov    rax,QWORD PTR [rsp+0x80]
+ 23ee207:	00
+ 23ee208:	48 89 84 24 c0 09 00 	mov    QWORD PTR [rsp+0x9c0],rax
+ 23ee20f:	00
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023ee97e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3959ab2>:
+ 23ee97e:	4c 8d b4 24 10 04 00 	lea    r14,[rsp+0x410]
+ 23ee985:	00
+ 23ee986:	48 8d b4 24 d0 08 00 	lea    rsi,[rsp+0x8d0]
+ 23ee98d:	00
+ 23ee98e:	ba 10 01 00 00       	mov    edx,0x110
+ 23ee993:	4c 89 f7             	mov    rdi,r14
+ 23ee996:	ff 15 6c 0b 0f 04    	call   QWORD PTR [rip+0x40f0b6c]        # 64df508 <__register_atfork@plt+0xed978>
+ 23ee99c:	45 31 e4             	xor    r12d,r12d
+ 23ee99f:	48 c7 04 24 00 00 00 	mov    QWORD PTR [rsp],0x0
+ 23ee9a6:	00
+ 23ee9a7:	48 8b 7c 24 20       	mov    rdi,QWORD PTR [rsp+0x20]
+ 23ee9ac:	4c 89 f6             	mov    rsi,r14
+ 23ee9af:	48 89 da             	mov    rdx,rbx
+ 23ee9b2:	48 8b 8c 24 80 0f 00 	mov    rcx,QWORD PTR [rsp+0xf80]
+ 23ee9b9:	00
+ 23ee9ba:	4c 8b 84 24 e8 00 00 	mov    r8,QWORD PTR [rsp+0xe8]
+ 23ee9c1:	00
+ 23ee9c2:	49 89 e9             	mov    r9,rbp
+ 23ee9c5:	48 8b 5c 24 10       	mov    rbx,QWORD PTR [rsp+0x10]
+ 23ee9ca:	e8 01 e9 fd ff       	call   23cd2d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x397b160>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023ce44d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979fe3>:
+ 23ce44d:	49 83 fe 01          	cmp    r14,0x1
+ 23ce451:	75 27                	jne    23ce47a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979fb6>
+ 23ce453:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+ 23ce457:	48 3b 70 08          	cmp    rsi,QWORD PTR [rax+0x8]
+ 23ce45b:	0f 85 cc 00 00 00    	jne    23ce52d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979f03>
+ 23ce461:	31 d2                	xor    edx,edx
+ 23ce463:	48 8d 0c 52          	lea    rcx,[rdx+rdx*2]
+ 23ce467:	48 8b 4c c8 10       	mov    rcx,QWORD PTR [rax+rcx*8+0x10]
+ 23ce46c:	48 3b 8f 90 00 00 00 	cmp    rcx,QWORD PTR [rdi+0x90]
+ 23ce473:	72 55                	jb     23ce4ca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979f66>
+ 23ce475:	e9 bd 02 00 00       	jmp    23ce737 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979cf9>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023ce4ca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979f66>:
+ 23ce4ca:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 23ce4cf:	48 8b 80 88 00 00 00 	mov    rax,QWORD PTR [rax+0x88]
+ 23ce4d6:	48 69 c9 10 01 00 00 	imul   rcx,rcx,0x110
+ 23ce4dd:	83 3c 08 02          	cmp    DWORD PTR [rax+rcx*1],0x2
+ 23ce4e1:	0f 84 50 02 00 00    	je     23ce737 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979cf9>
+ 23ce4e7:	48 01 c8             	add    rax,rcx
+ 23ce4ea:	f3 0f 6f 80 f8 00 00 	movdqu xmm0,XMMWORD PTR [rax+0xf8]
+ 23ce4f1:	00
+ 23ce4f2:	66 0f 6e 88 08 01 00 	movd   xmm1,DWORD PTR [rax+0x108]
+ 23ce4f9:	00
+ 23ce4fa:	66 0f 6e 94 24 30 02 	movd   xmm2,DWORD PTR [rsp+0x230]
+ 23ce501:	00 00
+ 23ce503:	66 0f 74 84 24 20 02 	pcmpeqb xmm0,XMMWORD PTR [rsp+0x220]
+ 23ce50a:	00 00
+ 23ce50c:	66 0f 74 d1          	pcmpeqb xmm2,xmm1
+ 23ce510:	66 0f db c2          	pand   xmm0,xmm2
+ 23ce514:	66 0f d7 c8          	pmovmskb ecx,xmm0
+ 23ce518:	81 f9 ff ff 00 00    	cmp    ecx,0xffff
+ 23ce51e:	0f 85 13 02 00 00    	jne    23ce737 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3979cf9>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023cf538 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3978ef8>:
+ 23cf538:	49 8b 90 88 00 00 00 	mov    rdx,QWORD PTR [r8+0x88]
+ 23cf53f:	48 69 d8 10 01 00 00 	imul   rbx,rax,0x110
+ 23cf546:	83 3c 1a 02          	cmp    DWORD PTR [rdx+rbx*1],0x2
+ 23cf54a:	0f 84 df 02 00 00    	je     23cf82f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3978c01>
+ 23cf550:	48 8d 0c 1a          	lea    rcx,[rdx+rbx*1]
+ 23cf554:	48 8b b1 b0 00 00 00 	mov    rsi,QWORD PTR [rcx+0xb0]
+ 23cf55b:	48 85 f6             	test   rsi,rsi
+ 23cf55e:	0f 88 47 0e 00 00    	js     23d03ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3978085>
+ 23cf564:	0f b6 b9 d2 00 00 00 	movzx  edi,BYTE PTR [rcx+0xd2]
+ 23cf56b:	48 89 f0             	mov    rax,rsi
+ 23cf56e:	48 f7 d8             	neg    rax
+ 23cf571:	40 84 ff             	test   dil,dil
+ 23cf574:	48 0f 45 c6          	cmovne rax,rsi
+ 23cf578:	48 8b 49 68          	mov    rcx,QWORD PTR [rcx+0x68]
+ 23cf57c:	48 89 4c 24 58       	mov    QWORD PTR [rsp+0x58],rcx
+ 23cf581:	48 89 84 24 88 00 00 	mov    QWORD PTR [rsp+0x88],rax
+ 23cf588:	00
+ 23cf589:	40 0f b6 cf          	movzx  ecx,dil
+ 23cf58d:	89 4c 24 40          	mov    DWORD PTR [rsp+0x40],ecx
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023cf9d6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3978a5a>:
+ 23cf9d6:	48 8d 73 08          	lea    rsi,[rbx+0x8]
+ 23cf9da:	48 8d bc 24 98 00 00 	lea    rdi,[rsp+0x98]
+ 23cf9e1:	00
+ 23cf9e2:	ba 08 01 00 00       	mov    edx,0x108
+ 23cf9e7:	ff 15 1b fb 10 04    	call   QWORD PTR [rip+0x410fb1b]        # 64df508 <__register_atfork@plt+0xed978>
+ 23cf9ed:	48 c7 03 02 00 00 00 	mov    QWORD PTR [rbx],0x2
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023cfae0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3978950>:
+ 23cfae0:	48 8b bc 24 70 01 00 	mov    rdi,QWORD PTR [rsp+0x170]
+ 23cfae7:	00
+ 23cfae8:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 23cfaed:	4c 8b b8 18 01 00 00 	mov    r15,QWORD PTR [rax+0x118]
+ 23cfaf4:	49 29 ff             	sub    r15,rdi
+ 23cfaf7:	73 24                	jae    23cfb1d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3978913>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023cfc92 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x397879e>:
+ 23cfc92:	48 8d bc 24 58 05 00 	lea    rdi,[rsp+0x558]
+ 23cfc99:	00
+ 23cfc9a:	ba 08 01 00 00       	mov    edx,0x108
+ 23cfc9f:	48 8d b4 24 98 00 00 	lea    rsi,[rsp+0x98]
+ 23cfca6:	00
+ 23cfca7:	ff 15 5b f8 10 04    	call   QWORD PTR [rip+0x410f85b]        # 64df508 <__register_atfork@plt+0xed978>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023cfe64 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39785cc>:
+ 23cfe64:	4c 8d b4 24 70 05 00 	lea    r14,[rsp+0x570]
+ 23cfe6b:	00
+ 23cfe6c:	48 69 fb b8 02 00 00 	imul   rdi,rbx,0x2b8
+ 23cfe73:	49 03 7d 08          	add    rdi,QWORD PTR [r13+0x8]
+ 23cfe77:	48 8d b4 24 20 02 00 	lea    rsi,[rsp+0x220]
+ 23cfe7e:	00
+ 23cfe7f:	4c 8b 3d 82 f6 10 04 	mov    r15,QWORD PTR [rip+0x410f682]        # 64df508 <__register_atfork@plt+0xed978>
+ 23cfe86:	ba b8 02 00 00       	mov    edx,0x2b8
+ 23cfe8b:	41 ff d7             	call   r15
+ 23cfe8e:	48 ff c3             	inc    rbx
+ 23cfe91:	49 89 5d 10          	mov    QWORD PTR [r13+0x10],rbx
+ 23cfe95:	48 8d bc 24 20 02 00 	lea    rdi,[rsp+0x220]
+ 23cfe9c:	00
+ 23cfe9d:	ba b8 00 00 00       	mov    edx,0xb8
+ 23cfea2:	4c 89 f6             	mov    rsi,r14
+ 23cfea5:	41 ff d7             	call   r15
+ 23cfea8:	4c 8b b4 24 38 06 00 	mov    r14,QWORD PTR [rsp+0x638]
+ 23cfeaf:	00
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000023d0263 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39781cd>:
+ 23d0263:	4c 8b 54 24 08       	mov    r10,QWORD PTR [rsp+0x8]
+ 23d0268:	49 8b b2 10 01 00 00 	mov    rsi,QWORD PTR [r10+0x110]
+ 23d026f:	48 8b 7c 24 30       	mov    rdi,QWORD PTR [rsp+0x30]
+ 23d0274:	e8 f7 b0 6b 00       	call   2a8b370 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32bd0c0>
+ 23d0279:	48 8b 4c 24 08       	mov    rcx,QWORD PTR [rsp+0x8]
+ 23d027e:	48 8b b1 10 01 00 00 	mov    rsi,QWORD PTR [rcx+0x110]
+ 23d0285:	4c 8b 84 24 b0 02 00 	mov    r8,QWORD PTR [rsp+0x2b0]
+ 23d028c:	00
+ 23d028d:	48 89 c7             	mov    rdi,rax
+ 23d0290:	48 8b 54 24 38       	mov    rdx,QWORD PTR [rsp+0x38]
+ 23d0295:	8b 4c 24 40          	mov    ecx,DWORD PTR [rsp+0x40]
+ 23d0299:	4d 89 f1             	mov    r9,r14
+ 23d029c:	ff 15 a6 57 11 04    	call   QWORD PTR [rip+0x41157a6]        # 64e5a48 <__register_atfork@plt+0xf3eb8>
+48c860c4a6f4719a74d31b48724b81a215cdb250f3d5d1ac167b6d8c6a2c2d09  work/maker-fill/probe.rs
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+debug-margin mismatches 0 of 48
+5633fe87f19888c197429fb726d924308e054c17a2cbad354c45688f1575e4c3  work/maker-fill/probe.rs
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+debug-funding mismatches 0 of 48
+48c860c4a6f4719a74d31b48724b81a215cdb250f3d5d1ac167b6d8c6a2c2d09  work/maker-fill/probe.rs
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+release-margin mismatches 0 of 48
+5633fe87f19888c197429fb726d924308e054c17a2cbad354c45688f1575e4c3  work/maker-fill/probe.rs
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+13 8 13 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+1 8 1 1 0 1 50000 1200000 0 25 0 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+13 8 13 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+1 8 1 1 392000 1 50000 2400000 1800000 50 40 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+13 8 13 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+1 8 1 1 120000 1 50000 0 1200000 0 25 18446744073709551596 10
+0 7 0 0 0 0 0 0 0 0 0 0 0
+24 8 24 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+13 8 13 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+1 8 1 1 512000 1 50000 1200000 3000000 25 65 18446744073709551596 10
+0 7 0 1 392000 1 50000 1200000 1800000 25 40 18446744073709551596 10
+release-funding mismatches 0 of 48

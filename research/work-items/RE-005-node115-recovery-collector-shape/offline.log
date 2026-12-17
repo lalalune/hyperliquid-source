@@ -1,0 +1,79 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+target 0x3713300..0x3713523 547 bytes 113 instructions; masks: direct branch/call targets, rip displacements, GOT-vs-direct call form
+prior-option-callee  opt3               530 bytes 111 ins; changed-ins  31; mnemonic-sequence changes  10; src c1e0ebea28a8
+prior-option-callee  opt2               547 bytes 116 ins; changed-ins  43; mnemonic-sequence changes  23; src c1e0ebea28a8
+prior-option-callee  opt3-v2            530 bytes 111 ins; changed-ins  31; mnemonic-sequence changes  10; src c1e0ebea28a8
+prior-option-callee  opt3-cgu1-debug2   530 bytes 111 ins; changed-ins  31; mnemonic-sequence changes  10; src c1e0ebea28a8
+map-item-inlined     opt3               528 bytes 111 ins; changed-ins  31; mnemonic-sequence changes  10; src a848a809fab5
+map-item-inlined     opt2               530 bytes 110 ins; changed-ins  77; mnemonic-sequence changes  25; src a848a809fab5
+map-item-inlined     opt3-v2            528 bytes 111 ins; changed-ins  31; mnemonic-sequence changes  10; src a848a809fab5
+map-item-inlined     opt3-cgu1-debug2   528 bytes 111 ins; changed-ins  31; mnemonic-sequence changes  10; src a848a809fab5
+rayon-consume-iter   opt3               530 bytes 111 ins; changed-ins  34; mnemonic-sequence changes  10; src f2dea1fcad9f
+rayon-consume-iter   opt2               547 bytes 116 ins; changed-ins  43; mnemonic-sequence changes  23; src f2dea1fcad9f
+rayon-consume-iter   opt3-v2            530 bytes 111 ins; changed-ins  34; mnemonic-sequence changes  10; src f2dea1fcad9f
+rayon-consume-iter   opt3-cgu1-debug2   530 bytes 111 ins; changed-ins  34; mnemonic-sequence changes  10; src f2dea1fcad9f
+residual rayon-consume-iter opt3 (target -, candidate +):
+  - mov QWORD PTR [rsp+0x8],rdi
+  + mov QWORD PTR [rsp+0x10],rdi
+  - mov rax,QWORD PTR [rdx+0x10]
+  - mov QWORD PTR [rsp+0x18],rax
+  + mov r13,QWORD PTR [rdx+0x10]
+  - mov QWORD PTR [rsp+0x10],rcx
+  + mov QWORD PTR [rsp+0x18],rcx
+  - lea rbp,[rsp+0xa8]
+  - imul r13,r14,0x70
+  - mov QWORD PTR [rsp],rax
+  - add r13,rax
+  - nop DWORD PTR [rax+rax*1+0x0]
+  - mov rax,QWORD PTR [rsp+0x18]
+  - mov rax,QWORD PTR [rax]
+  + imul rbp,r14,0x70
+  + mov QWORD PTR [rsp+0x8],rax
+  + add rbp,rax
+  + nop DWORD PTR [rax+0x0]
+  + mov rax,QWORD PTR [r13+0x0]
+  - mov rax,QWORD PTR [rbx+0x15d]
+  - mov QWORD PTR [rbp+0xd],rax
+  + mov rax,QWORD PTR [rbx+0x148]
+  + mov rcx,QWORD PTR [rbx+0x15d]
+  + lea rdi,[rsp+0xa8]
+  + mov QWORD PTR [rdi+0xd],rcx
+  - movups XMMWORD PTR [rbp+0x0],xmm0
+  - mov rax,QWORD PTR [rbx+0x148]
+  + movups XMMWORD PTR [rdi],xmm0
+  + movaps XMMWORD PTR [rsp+0x90],xmm0
+  - movaps XMMWORD PTR [rsp+0x90],xmm0
+  - cmp r14,QWORD PTR [rsp+0x10]
+  + cmp r14,QWORD PTR [rsp+0x18]
+  - movaps XMMWORD PTR [r13+0x60],xmm0
+  + movaps XMMWORD PTR [rbp+0x60],xmm0
+  - movaps XMMWORD PTR [r13+0x50],xmm0
+  + movaps XMMWORD PTR [rbp+0x50],xmm0
+  - movaps XMMWORD PTR [r13+0x40],xmm0
+  + movaps XMMWORD PTR [rbp+0x40],xmm0
+  - movaps XMMWORD PTR [r13+0x30],xmm3
+  - movaps XMMWORD PTR [r13+0x20],xmm2
+  - movaps XMMWORD PTR [r13+0x10],xmm1
+  - movaps XMMWORD PTR [r13+0x0],xmm0
+  + movaps XMMWORD PTR [rbp+0x30],xmm3
+  + movaps XMMWORD PTR [rbp+0x20],xmm2
+  + movaps XMMWORD PTR [rbp+0x10],xmm1
+  + movaps XMMWORD PTR [rbp+0x0],xmm0
+  - add r13,0x70
+  + add rbp,0x70
+  - mov rcx,QWORD PTR [r12+0x10]
+  - mov rax,QWORD PTR [rsp+0x8]
+  - mov QWORD PTR [rax+0x10],rcx
+  + mov rax,QWORD PTR [r12+0x10]
+  + mov rcx,QWORD PTR [rsp+0x10]
+  + mov QWORD PTR [rcx+0x10],rax
+  - movups XMMWORD PTR [rax],xmm0
+  + movups XMMWORD PTR [rcx],xmm0
+  - mov rdi,QWORD PTR [rsp]
+  + mov rdi,QWORD PTR [rsp+0x8]
+  - mov rdi,QWORD PTR [rsp]
+  + mov rdi,QWORD PTR [rsp+0x8]
+sweep layout-rejected 30
+sweep (530, 31) 21
+sweep (530, 33) 9
+sweep (530, 34) 12

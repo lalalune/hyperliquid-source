@@ -50,7 +50,17 @@ pub fn search_retained<'a>(
     query: &super::tag95_order::Ordered,
     resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
 ) -> Result<Search, SearchError> {
-    search_at(image, 0, query, resolve)
+    Ok(match search_at(image, 0, query, resolve)? {
+        Located::Tree { key, .. } => Search::Found(key),
+        Located::Alternate(header) => Search::Alternate(header),
+        Located::Miss => Search::Miss,
+    })
+}
+
+enum Located {
+    Tree { key: usize, value: usize },
+    Alternate(usize),
+    Miss,
 }
 
 fn search_at<'a>(
@@ -58,7 +68,7 @@ fn search_at<'a>(
     record: usize,
     query: &super::tag95_order::Ordered,
     mut resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
-) -> Result<Search, SearchError> {
+) -> Result<Located, SearchError> {
     use SearchError::Image;
     use core::cmp::Ordering;
     let word = |i: usize| {
@@ -71,11 +81,11 @@ fn search_at<'a>(
     };
     let header = record + 0xf0;
     if word(header).ok_or(Image)? != 1 << 63 {
-        return Ok(Search::Alternate(header));
+        return Ok(Located::Alternate(header));
     }
     let mut node = word(header + 8).ok_or(Image)? as usize;
     if node == 0 {
-        return Ok(Search::Miss);
+        return Ok(Located::Miss);
     }
     let mut height = word(header + 16).ok_or(Image)?;
     // Valid nodes occupy distinct storage. Bound cycles in corrupt images.
@@ -101,13 +111,18 @@ fn search_at<'a>(
                 order
             };
             match order {
-                Ordering::Equal => return Ok(Search::Found(key)),
+                Ordering::Equal => {
+                    return Ok(Located::Tree {
+                        key,
+                        value: node + slot * 64,
+                    });
+                }
                 Ordering::Greater => slot += 1,
                 Ordering::Less => break,
             }
         }
         if height == 0 {
-            return Ok(Search::Miss);
+            return Ok(Located::Miss);
         }
         height -= 1;
         node = word(node + 0xd20 + slot * 8).ok_or(Image)? as usize;
@@ -210,18 +225,93 @@ pub fn retained_hit<'a>(
     resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
     alternate: Option<&super::queue::Rows>,
 ) -> Result<Option<usize>, SearchError> {
+    Ok(occupied(image, query, resolve, alternate)?.map(|(record, _)| record))
+}
+
+enum Value {
+    Image(usize),
+    Row(usize),
+}
+
+// The second lookup uses the same ordering on a cloned key. Reuse
+// the occupied position for stable maps and pure payload resolution.
+fn occupied<'a>(
+    image: &[u8],
+    query: &super::queue::QueueKey,
+    resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
+    alternate: Option<&super::queue::Rows>,
+) -> Result<Option<(usize, Value)>, SearchError> {
     let Some(record) = tracker_record(image)? else {
         return Ok(None);
     };
-    let found = match search_at(image, record, query.payload(), resolve)? {
-        Search::Found(_) => true,
-        Search::Miss => false,
-        Search::Alternate(_) => {
-            super::queue::search_queue(alternate.ok_or(SearchError::Image)?, query).is_ok()
+    let value = match search_at(image, record, query.payload(), resolve)? {
+        Located::Tree { value, .. } => Value::Image(value),
+        Located::Miss => return Ok(None),
+        Located::Alternate(_) => {
+            let Ok(index) = super::queue::search_queue(alternate.ok_or(SearchError::Image)?, query)
+            else {
+                return Ok(None);
+            };
+            Value::Row(index)
         }
     };
-    Ok(found.then_some(record))
+    Ok(Some((record, value)))
 }
+
+/// Caller input at stack +0x1d0. The flag at +0x110 selects the width.
+pub enum Identifier {
+    Short([u8; 20]),
+    Long([u8; 32]),
+}
+
+/// Operations outside the caller projection. Implementations can carry
+/// the three additional predicate arguments and separate backing stores.
+pub trait IdentifierOps {
+    /// 0x5373ab0
+    fn check(&mut self, pair: &[u8; 64]) -> bool;
+    /// 0x4dd7410
+    fn short(&mut self, header: &mut [u8; 32], key: [u8; 20]);
+    /// 0x4dd0ad0
+    fn long(&mut self, header: &mut [u8; 32], key: [u8; 32]);
+}
+
+/// Follow the occupied entry (0x4da6910) through the update at 0x5378af7.
+/// None means an earlier miss. True reaches replacement at 0x5378b27,
+/// false branches to 0x5379d60. As for retained_hit, start after local
+/// equality. Callbacks model the callees, including their external state.
+pub fn update_retained<'a>(
+    image: &mut [u8],
+    query: &super::queue::QueueKey,
+    resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
+    alternate: Option<&mut super::queue::Rows>,
+    id: Identifier,
+    ops: &mut impl IdentifierOps,
+) -> Result<Option<bool>, SearchError> {
+    let Some((record, value)) = occupied(image, query, resolve, alternate.as_deref())? else {
+        return Ok(None);
+    };
+    // Only the low dword is tested, even though keys have a word tag.
+    let pending = image[record..record + 4] == 0x86_u32.to_le_bytes();
+    let pair: &mut [u8; 64] = match value {
+        Value::Image(at) => image
+            .get_mut(at..)
+            .and_then(|s| s.first_chunk_mut())
+            .ok_or(SearchError::Image)?,
+        Value::Row(index) => {
+            &mut alternate
+                .and_then(|q| q.get_mut(index))
+                .ok_or(SearchError::Image)?
+                .value
+        }
+    };
+    let already = !pending || ops.check(pair);
+    match id {
+        Identifier::Short(key) => ops.short(pair.last_chunk_mut().unwrap(), key),
+        Identifier::Long(key) => ops.long(pair.first_chunk_mut().unwrap(), key),
+    }
+    Ok(Some(!already && ops.check(pair)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::Tag56;

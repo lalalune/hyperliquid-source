@@ -31,7 +31,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -430,7 +430,7 @@ class Placer:
 
 def registry_inputs():
     """Registry facts used for placement, frozen so later registrations cannot move the evidence."""
-    rows = json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
+    rows = load_registry(ROOT)["windows"]
     return dict(
         excluded_serialization_starts=sorted(r["start"] for r in rows if r.get("component") == "serialization"),
         reserve_copies=sorted(r["start"] for r in rows if RESERVE in r["label"] and r["end"] - r["start"] == 142))

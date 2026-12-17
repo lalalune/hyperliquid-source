@@ -99,48 +99,126 @@ pub fn evaluate_withdraw_gate<E>(
 where
     E: FnMut(Address) -> i64,
 {
-    let mut total = equity_of(req.vault_leader_key);
-    let mut sum_overflows = 0usize;
+    let (base, sum_overflows) = equity(req, req.vault_tag == 2, |key| {
+        Ok::<_, std::convert::Infallible>(equity_of(key))
+    })
+    .unwrap();
+    let entry = match eligible(req, depositors, base) {
+        Ok(entry) => entry,
+        Err(code) => return WithdrawGateOutcome::Rejected { code },
+    };
+    decide(req, entry, base, sum_overflows, req.available_amount)
+}
 
-    if req.vault_tag == 2 && !req.child_vaults.is_empty() {
-        // 0x44ab6ea visits each stored key after the vault address lookup.
+use crate::weight_update::{
+    amount::{BaseOverflow, BaseStop, IndexedOverflow},
+    BaseLedger, LedgerInputs,
+};
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawDiagnostic {
+    Equity(Address, IndexedOverflow),
+    Base(BaseOverflow),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawStop {
+    Equity(Address, BaseStop),
+    Base(BaseStop),
+}
+
+/// Resolve the 0x44aba41 call against stable logical ledger rows. Ignores
+/// available_amount. The date threshold and late locked_amount are supplied.
+pub fn evaluate_ledger_withdrawal(
+    req: &WithdrawGateRequest,
+    depositors: &BTreeMap<Address, WithdrawDepositor>,
+    ledger: &BaseLedger,
+    inputs: &LedgerInputs<'_>,
+    mut report: impl FnMut(WithdrawDiagnostic),
+) -> Result<WithdrawGateOutcome, WithdrawStop> {
+    let mut read = |children| {
+        equity(req, children, |key| {
+            ledger
+                .amount(key, inputs, |event| {
+                    report(WithdrawDiagnostic::Equity(key, event))
+                })
+                .map_err(|e| WithdrawStop::Equity(key, e))
+        })
+    };
+    let (base, sum_overflows) = read(req.vault_tag == 2)?;
+    let entry = match eligible(req, depositors, base) {
+        Ok(entry) => entry,
+        Err(code) => return Ok(WithdrawGateOutcome::Rejected { code }),
+    };
+    // 0x44abfdb compares a dword. The same stable depositor map is
+    // searched again after this walk, so reuse the successful lookup.
+    let (total, _) = read(req.vault_tag as u32 == 2)?;
+    let share = crate::lifecycle::max_withdrawable_for_user(
+        total,
+        entry.share_fraction,
+        req.depositor == req.self_leader_key,
+    );
+    // 0x44ac532 uses mode one even when the share is zero. No held
+    // or third-store credit enters the signed minimum at 0x44ac53d.
+    let converted = match ledger.rows.get(&req.vault_leader_key) {
+        None => 0,
+        Some(row) => {
+            row.convert_rows(inputs.parameters, |e| report(WithdrawDiagnostic::Base(e)))
+                .map_err(WithdrawStop::Base)?
+                .total
+        }
+    };
+    let available = share.min(converted.max(0) as u64);
+    Ok(decide(req, entry, base, sum_overflows, available))
+}
+
+fn equity<E>(
+    req: &WithdrawGateRequest,
+    children: bool,
+    mut read: impl FnMut(Address) -> Result<i64, E>,
+) -> Result<(i64, usize), E> {
+    let mut total = read(req.vault_leader_key)?;
+    let mut overflows = 0;
+    if children {
         for &child in &req.child_vaults {
-            let part = equity_of(child);
-            let (grown, ovf) = sat_add_i64(total, part);
-            if ovf {
-                sum_overflows += 1;
-            }
-            total = grown;
+            let (next, overflow) = sat_add_i64(total, read(child)?);
+            overflows += usize::from(overflow);
+            total = next;
         }
     }
+    Ok((total, overflows))
+}
 
+fn eligible<'a>(
+    req: &WithdrawGateRequest,
+    depositors: &'a BTreeMap<Address, WithdrawDepositor>,
+    total: i64,
+) -> Result<&'a WithdrawDepositor, u16> {
     if total <= 0 {
-        return WithdrawGateOutcome::Rejected {
-            code: ERR_NONPOSITIVE_VAULT_EQUITY,
-        };
+        return Err(ERR_NONPOSITIVE_VAULT_EQUITY);
     }
-    let base = total;
+    let entry = depositors
+        .get(&req.depositor)
+        .ok_or(ERR_MISSING_DEPOSITOR)?;
+    if req.vault_tag as u32 != 1 && req.request_time < entry.unlock_time {
+        return Err(ERR_LOCKUP_NOT_EXPIRED);
+    }
+    Ok(entry)
+}
 
-    let Some(entry) = depositors.get(&req.depositor) else {
-        return WithdrawGateOutcome::Rejected {
-            code: ERR_MISSING_DEPOSITOR,
-        };
-    };
-
-    // Unlike the full-width child check, 0x44ab8b2, 0x44ab8c8 and
-    // 0x44abd21 test only the low dword of the saved tag.
+fn decide(
+    req: &WithdrawGateRequest,
+    entry: &WithdrawDepositor,
+    base: i64,
+    sum_overflows: usize,
+    available: u64,
+) -> WithdrawGateOutcome {
     let bypass_lock = req.vault_tag as u32 == 1;
-    if !bypass_lock && req.request_time < entry.unlock_time {
-        return WithdrawGateOutcome::Rejected {
-            code: ERR_LOCKUP_NOT_EXPIRED,
-        };
-    }
-
     let explicit_amount = req.mode == 1;
     let amount = if explicit_amount {
         req.requested_amount
     } else {
-        req.available_amount
+        available
     };
 
     let frac = entry.share_fraction;
@@ -174,7 +252,7 @@ where
         }
     }
 
-    if amount > req.available_amount {
+    if amount > available {
         return WithdrawGateOutcome::Rejected {
             code: ERR_EXCEEDS_AVAILABLE,
         };

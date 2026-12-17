@@ -808,13 +808,45 @@ impl CatchUpPeers<'_> {
         ) -> Result<net_utils::AbciStreamGreeting, node_runtime::NodeError>,
         quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
     ) -> Option<Result<node_runtime::connections::AdmittedState, node_runtime::NodeError>> {
+        let request = self.next_request(random_word)?;
+        Some(exchange(request).and_then(|reply| {
+            node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)
+        }))
+    }
+
+    /// One attempt on the selected peer. The exchange returns the reply
+    /// and its continuation together. Never reselect a peer for EVM pages.
+    /// The reader must enforce each supplied frame and decode limit.
+    pub fn restore_state<R, Read>(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+        exchange: impl FnOnce(
+            CatchUpRequest,
+        ) -> Result<(net_utils::AbciStreamGreeting, Read), node_runtime::NodeError>,
+        quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
+        home: &node_runtime::EvmCheckpointHome,
+        store: &mut impl node_runtime::EvmCheckpointStore,
+        restore: &mut R,
+    ) -> Option<Result<node_runtime::RestoredGossipState<R::State>, node_runtime::NodeError>>
+    where
+        R: node_runtime::GossipStateRestore,
+        Read: FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
+    {
+        let request = self.next_request(random_word)?;
+        Some(exchange(request).and_then(|(reply, read)| {
+            let admitted = node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)?;
+            home.restore_admitted(admitted, read, self.config.chain, store, restore)
+        }))
+    }
+
+    fn next_request(&mut self, random_word: impl FnMut() -> u64) -> Option<CatchUpRequest> {
         use net_utils::gossip::{BroadcastGroup, TcpGreeting, TcpId};
         use node_runtime::{EvmCheckpointHome, NodePort};
 
         let (ip, _) = self.select_peer(random_word)?;
         // 0x2af4ce0 and 0x2af4ce9 supply (1, 0) regardless of the
         // split_client_blocks setting used by the live stream.
-        let request = CatchUpRequest {
+        Some(CatchUpRequest {
             peer: std::net::SocketAddrV4::new(ip, NodePort::Gossip.port()),
             timeout: std::time::Duration::from_secs(60),
             greeting: TcpGreeting {
@@ -823,10 +855,7 @@ impl CatchUpPeers<'_> {
                 id: TcpId::Live,
             },
             reply_limit: EvmCheckpointHome::STATE_GREETING_LIMIT,
-        };
-        Some(
-            exchange(request).and_then(|reply| EvmCheckpointHome::admit_state_reply(reply, quorum)),
-        )
+        })
     }
 }
 

@@ -48,6 +48,7 @@ PACKET_REL = "research/work-items/RE-001-i3925-vaults-relocations"
 LATER_PACKET_RELS = (
     "research/work-items/RE-001-i3925-vaults-remaining-relocations/",
     "research/work-items/RE-001-i3925-sub-account-lookup-relocations/",
+    "research/work-items/RE-001-i3925-vaults-debug-literals/",
 )
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults

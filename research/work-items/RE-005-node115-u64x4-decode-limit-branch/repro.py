@@ -27,6 +27,7 @@ EXPECT = dict(
 )
 IFLET_EDIT = ('if self.config.limit().is_some() ' + chr(123), 'if let Some(_) = self.config.limit() ' + chr(123))
 SYM = 'u5b' + chr(36) + 'T' + chr(36) + 'u3b'
+SYM_V0 = 'Ayj4_NtB6_6Decode6decode'  # v0 mangling (RUSTC_BOOTSTRAP builds): [u64; 4] as Decode
 
 
 def elf_sections(data):
@@ -95,22 +96,31 @@ def fork_lib_source():
     return mod.BINCODE_FORK_LIB_RS.replace('#![forbid(unsafe_code)]', '')
 
 
-def build_variant(src):
+def build_variant(src, lib_flags=(), bin_flags=None, env=None):
+    if bin_flags is None:
+        bin_flags = ['-C', 'lto=thin', '-C', 'codegen-units=1']
     with tempfile.TemporaryDirectory(prefix='u64x4-') as td:
         td = Path(td)
         (td / 'bincode_fork.rs').write_text(src)
         shutil.copy(HERE / 'signature_caller.rs', td / 'sig.rs')
-        common = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes']
+        common = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes', *lib_flags]
         subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=rlib', '--crate-name=bincode_fork',
                         *common, '-C', 'embed-bitcode=yes', '-o', str(td / 'libbincode_fork.rlib'),
-                        str(td / 'bincode_fork.rs')], check=True, capture_output=True)
+                        str(td / 'bincode_fork.rs')], check=True, capture_output=True, env=env)
         (td / 'out').mkdir()
-        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=bin', *common, '-C', 'lto=thin',
-                        '-C', 'codegen-units=1', '-C', 'save-temps', '--extern',
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=bin', *common, *bin_flags,
+                        '-C', 'save-temps', '--extern',
                         'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '--out-dir', str(td / 'out'),
-                        str(td / 'sig.rs')], check=True, capture_output=True)
-        objs = [p for p in (td / 'out').glob('*.rcgu.o') if SYM.encode() in p.read_bytes()]
-        return object_function(objs[0].read_bytes(), SYM)
+                        str(td / 'sig.rs')], check=True, capture_output=True, env=env)
+        for p in sorted((td / 'out').glob('*.rcgu.o')):
+            data = p.read_bytes()
+            for needle in (SYM, SYM_V0):
+                if needle.encode() in data:
+                    try:
+                        return object_function(data, needle)
+                    except SystemExit:
+                        continue
+        raise SystemExit('no defined ' + SYM + ' / ' + SYM_V0 + ' in any object')
 
 
 def rebuild(data):
@@ -196,17 +206,155 @@ def block_order(data):
     print('block-order: moving only the entry false-successor block yields 0x5821540 up to direct-call rel32 fields')
 
 
+def move_false_successor_after_err(ir, sym):
+    start = ir.index('define internal fastcc void @"' + sym)
+    end = ir.index('\n}\n', start) + 3
+    head, rest = ir[start:end].split('\n', 1)
+    blocks = rest[:-3].split('\n\n')
+    names = [b.split(':', 1)[0].strip() for b in blocks]
+    term = blocks[0].rstrip().split('\n')[-1].strip()
+    _, true_bb, false_bb = term.split('label %')
+    true_bb, false_bb = true_bb.rstrip(', '), false_bb.strip()
+    moved = blocks.pop(names.index(false_bb))
+    names.remove(false_bb)
+    err = [i for i in range(names.index(true_bb), len(blocks)) if 'store i8 2, ptr' in blocks[i]][0]
+    blocks.insert(err + 1, moved)
+    return ir[:start] + head + '\n' + '\n\n'.join(blocks) + '\n}\n' + ir[end:], false_bb, names[err]
+
+
+def prelink_order(data):
+    """Replay the ThinLTO post-link pipeline (opt thinlto<O3> + llc) on the rebuild's after-import bitcode,
+    as-is and with only the entry false-successor (no-limit) block moved after the LimitExceeded Err block."""
+    lib = fork_lib_source() + '\n' + (HERE / 'array_decode.rs').read_text()
+    target = target_bytes(data, 0x5821540, 479)
+    with tempfile.TemporaryDirectory(prefix='u64x4-pl-') as td:
+        td = Path(td)
+        (td / 'bincode_fork.rs').write_text(lib)
+        shutil.copy(HERE / 'signature_caller.rs', td / 'sig.rs')
+        common = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes']
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=rlib', '--crate-name=bincode_fork',
+                        *common, '-C', 'embed-bitcode=yes', '-o', str(td / 'libbincode_fork.rlib'),
+                        str(td / 'bincode_fork.rs')], check=True, capture_output=True)
+        (td / 'out').mkdir()
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=bin', *common, '-C', 'lto=thin',
+                        '-C', 'codegen-units=1', '-C', 'save-temps', '--extern',
+                        'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '--out-dir', str(td / 'out'),
+                        str(td / 'sig.rs')], check=True, capture_output=True)
+        bc = [p for p in (td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-import.bc')][0]
+        subprocess.run([llvm_tool('opt'), '-passes=instnamer', '-S', str(bc), '-o', str(td / 'named.ll')],
+                       check=True, capture_output=True)
+        ir = (td / 'named.ll').read_text()
+        sym = [l for l in ir.splitlines() if l.startswith('define internal fastcc void @"') and SYM in l][0]
+        sym = sym.split('@"', 1)[1].split('"', 1)[0]
+        results = {}
+        for label, text in (('after_import_as_built', ir), ('no_limit_block_after_err', None)):
+            if text is None:
+                text, fb, eb = move_false_successor_after_err(ir, sym)
+                label += '(%s after %s)' % (fb, eb)
+            (td / 'in.ll').write_text(text)
+            subprocess.run([llvm_tool('opt'), '-passes=thinlto<O3>', str(td / 'in.ll'), '-o', str(td / 'in.bc')],
+                           check=True, capture_output=True)
+            subprocess.run([llvm_tool('llc'), '-O3', '-relocation-model=pic', '-filetype=obj', str(td / 'in.bc'),
+                            '-o', str(td / 'in.o')], check=True, capture_output=True)
+            name, body, masked = object_function((td / 'in.o').read_bytes(), SYM)
+            n = min(len(body), len(target))
+            diffs = [i for i in range(n) if body[i] != target[i] and i not in masked]
+            calls = [i for i in range(n - 4) if body[i] == 0xe8 and target[i] == 0xe8]
+            in_call = [i for i in diffs if any(c < i < c + 5 for c in calls)]
+            other = [i for i in diffs if i not in in_call]
+            print('%-45s len=%d diffs=%s call-rel32-only=%s other=%s' % (label, len(body), diffs, bool(diffs) and not other, other))
+            results[label.split('(')[0]] = (len(body), other)
+    if results['after_import_as_built'] != (479, [20, 22, 23]) or results['no_limit_block_after_err'] != (479, []):
+        raise SystemExit('unexpected prelink-order result')
+    print('prelink-order: in the post-link input, moving only the no-limit block after the Err block yields 0x5821540 up to direct-call rel32 fields')
+
+
+UNCLAIM_IF = 'if self.config.limit().is_some() ' + chr(123)
+LB, RB = chr(123), chr(125)
+CLAIM_IF = 'if let Some(limit) = self.config.limit() ' + LB
+LIMIT_FN = '[inline(always)]\n    pub fn limit(&self)'
+CLAIM_FN = '[inline(always)]\n    pub fn claim_bytes_read'
+UNCLAIM_FN = '[inline(always)]\n    pub fn unclaim_bytes_read'
+THIN1 = ['-C', 'lto=thin', '-C', 'codegen-units=1']
+NEGATIVES = [
+    ('unclaim_field_is_some', [(UNCLAIM_IF, 'if self.config.limit.is_some() ' + LB)], (), THIN1, False),
+    ('unclaim_ne_none', [(UNCLAIM_IF, 'if self.config.limit() != None ' + LB)], (), THIN1, False),
+    ('unclaim_not_matches_none', [(UNCLAIM_IF, 'if !matches!(self.config.limit(), None) ' + LB)], (), THIN1, False),
+    ('unclaim_is_none_else', [(UNCLAIM_IF, 'if self.config.limit().is_none() ' + LB + RB + ' else ' + LB)], (), THIN1, False),
+    ('claim_match_none_first', [(CLAIM_IF, 'match self.config.limit() ' + LB + ' None => ' + LB + RB + ' Some(limit) => ' + LB),
+                                ('return Err(DecodeError::LimitExceeded);\n            ' + RB + '\n        ' + RB,
+                                 'return Err(DecodeError::LimitExceeded);\n            ' + RB + '\n        ' + RB + RB)], (), THIN1, False),
+    ('limit_inline_never', [(LIMIT_FN, '[inline(never)]\n    pub fn limit(&self)')], (), THIN1, False),
+    ('limit_inline_hint', [(LIMIT_FN, '[inline]\n    pub fn limit(&self)')], (), THIN1, False),
+    ('claim_unclaim_inline_hint', [(CLAIM_FN, '[inline]\n    pub fn claim_bytes_read'),
+                                   (UNCLAIM_FN, '[inline]\n    pub fn unclaim_bytes_read')], (), THIN1, False),
+    ('codegen_units_16', [], (), ['-C', 'lto=thin', '-C', 'codegen-units=16'], False),
+    ('codegen_units_256', [], (), ['-C', 'lto=thin', '-C', 'codegen-units=256'], False),
+    ('lto_fat', [], (), ['-C', 'lto=fat', '-C', 'codegen-units=1'], False),
+    ('no_lto', [], (), ['-C', 'codegen-units=1'], False),
+    ('opt_level_2', [], ('-C', 'opt-level=2'), THIN1, False),
+    ('panic_abort', [], ('-C', 'panic=abort'), THIN1, False),
+    ('debuginfo_1', [], ('-C', 'debuginfo=1'), THIN1, False),
+    ('bootstrap_env_control', [], (), THIN1, True),
+    ('Zinline_mir_no', [], ('-Zinline-mir=no',), THIN1, True),
+    ('Zmir_opt_level_1', [], ('-Zmir-opt-level=1',), THIN1, True),
+    ('Zmir_no_jumpthreading', [], ('-Zmir-enable-passes=-JumpThreading',), THIN1, True),
+]
+
+
+def negatives(data):
+    """Scripted negative results: each NEGATIVES entry is (name, source edits on BINCODE_FORK_LIB_RS +
+    array_decode.rs, rlib+bin flags, bin LTO/CGU flags, needs RUSTC_BOOTSTRAP). The check is only that no
+    variant is byte-identical to 0x5821540; measured lengths and diffs go to stdout (offline.log)."""
+    import os
+    lib = fork_lib_source() + '\n' + (HERE / 'array_decode.rs').read_text()
+    target = target_bytes(data, 0x5821540, 479)
+    identical = []
+    for name, edits, lib_flags, bin_flags, boot in NEGATIVES:
+        src = lib
+        for a, b in edits:
+            if src.count(a) != 1:
+                raise SystemExit('%s: edit anchor not unique: %r' % (name, a))
+            src = src.replace(a, b)
+        env = dict(os.environ, RUSTC_BOOTSTRAP='1') if boot else None
+        try:
+            _, body, masked = build_variant(src, lib_flags, bin_flags, env)
+        except subprocess.CalledProcessError as e:
+            print('%-28s BUILD FAILED: %s' % (name, e.stderr.decode()[-300:].strip()))
+            continue
+        except SystemExit as e:
+            print('%-28s %s' % (name, e))
+            continue
+        n = min(len(body), len(target))
+        raw = sum(1 for i in range(n) if body[i] == target[i])
+        nonreloc = [i for i in range(n) if body[i] != target[i] and i not in masked]
+        shown = nonreloc if len(nonreloc) <= 12 else nonreloc[:12] + ['...(%d total)' % len(nonreloc)]
+        print('%-28s len=%d raw-equal=%d/%d first4@20=%s non-reloc diffs=%s'
+              % (name, len(body), raw, len(target), body[20:24].hex(), shown))
+        if len(body) == len(target) and not nonreloc:
+            identical.append(name)
+    if identical:
+        raise SystemExit('variant(s) now byte-identical (update packet): %s' % identical)
+    print('negatives: %d scripted variants; none is byte-identical to 0x5821540' % len(NEGATIVES))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--rebuild', action='store_true')
     ap.add_argument('--block-order', action='store_true')
+    ap.add_argument('--negatives', action='store_true')
+    ap.add_argument('--prelink-order', action='store_true')
     a = ap.parse_args()
     data = self_test()
     if a.rebuild:
         rebuild(data)
     if a.block_order:
         block_order(data)
+    if a.prelink_order:
+        prelink_order(data)
+    if a.negatives:
+        negatives(data)
 
 
 if __name__ == '__main__':

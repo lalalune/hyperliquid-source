@@ -5,12 +5,14 @@ Static reads only: the pinned ELF is parsed as data and decoded with Capstone.
 No captured code is executed or emulated. A whole-section rel32/disp32 scan
 (NumPy) finds every direct or RIP-relative reference candidate to the chain
 targets; each candidate is qualified by decoding its containing FDE from the
-start. Corruption controls overlay bytes or relocations in memory after the
-digest check and must be rejected by the semantic checks alone.
+start. Corruption controls overlay bytes, relocations or FDE extents in memory
+after the digest check and must be rejected by the semantic checks alone. The
+checks are grouped into FAMILIES; every family must be the only rejector of at
+least one control, and the ACCEPTED controls (off every checked path) must pass.
 
-    python3 verify.py              # check and compare with records.json / disassembly.txt
-    python3 verify.py --controls   # also run the corruption controls
-    python3 verify.py --write      # regenerate records.json and disassembly.txt
+    python3 verify.py                      # check and compare with records.json / disassembly.txt
+    python3 verify.py --controls           # also run the corruption controls
+    python3 verify.py --controls --write   # regenerate records.json and disassembly.txt
 """
 import argparse
 import bisect
@@ -160,6 +162,7 @@ F = [  # (function, address, exact Capstone text)
     ("builder", 0x29F766E, "mov rdi, rbx"),
     ("builder", 0x29F7671, "call 0x2b13a30"),
     # external tx builder shares the count registry and the port word source
+    ("external_builder", 0x29F7791, "mov r14, rdi"),
     ("external_builder", 0x29F7794, "lea rdi, [rsp + 0xd8]"),
     ("external_builder", 0x29F779C, "mov edx, 0x98"),
     ("external_builder", 0x29F77A4, "call qword ptr [rip + 0x3ae7d5e]"),
@@ -290,8 +293,13 @@ F = [  # (function, address, exact Capstone text)
     ("acceptor", 0x2CC0312, "movups xmm0, xmmword ptr [rbx]"),
     ("acceptor", 0x2CC0315, "movups xmmword ptr [rbx + 0x18], xmm0"),
     ("acceptor", 0x2CC031D, "jmp 0x2cc0616"),
+    ("acceptor", 0x2CC0335, "lea rdx, [rbx + 0xf0]"),
+    ("acceptor", 0x2CC0354, "mov rdx, qword ptr [rdx]"),
+    ("acceptor", 0x2CC0357, "jmp 0x2cc063f"),
+    ("acceptor", 0x2CC057A, "mov qword ptr [rbx + 0xf0], r13"),
     ("acceptor", 0x2CC058B, "mov qword ptr [rbx + 0xf8], rax"),
     ("acceptor", 0x2CC0612, "mov rdx, qword ptr [rbx + 0x18]"),
+    ("acceptor", 0x2CC0625, "mov qword ptr [rbx + 0xf0], rdx"),
     ("acceptor", 0x2CC063F, "mov qword ptr [rbx + 0xf8], rdx"),
     ("acceptor", 0x2CC0C6D, "mov rbp, r15"),
     ("acceptor", 0x2CC0C70, "shr rbp, 0x10"),
@@ -386,15 +394,16 @@ CENSUS = {
 # No RELATIVE relocation may name a census target except these vtable slots.
 RELATIVE_ALLOWED = {0x2B242D0: [0x64497E0], 0x2B2C500: [0x644A320]}
 
-# Straight-line regions: no branch, exactly these calls.
 # Straight-line regions: exactly these calls, branches only to the listed exits
-# (0x2afa303: reference-count overflow abort; 0x2cc057a: accept error tag 2), and
-# no direct branch from anywhere in the FDE lands strictly inside the region.
+# (0x2afa303: reference-count overflow abort; 0x2cc057a: accept error tag 2;
+# 0x2cc0be0: the accepted-stream join), and no direct branch from anywhere in the
+# FDE lands strictly inside the region.
 STRAIGHT = [
     ("builder", 0x29F73EC, 0x29F7434, [0x29F7422, 0x29F742F], []),
     ("builder", 0x29F7513, 0x29F7676, [0x29F752B, 0x29F7671], []),
     ("server", 0x2AFA7EC, 0x2AFAA7E, [0x2AFA801, 0x2AFA8F0, 0x2AFA97A, 0x2AFAA1C, 0x2AFAA79], [0x2AFA303]),
     ("acceptor", 0x2CC0BE0, 0x2CC0C3E, [0x2CC0BF9], [0x2CC057A]),
+    ("acceptor", 0x2CC0C6D, 0x2CC0D3E, [0x2CC0CBB, 0x2CC0CF1, 0x2CC0D09], [0x2CC0BE0]),
 ]
 # Direct branches (whole FDE) to these targets must come from exactly these sources.
 BRANCH_SOURCES = [
@@ -402,6 +411,8 @@ BRANCH_SOURCES = [
     ("server", 0x2AFA754, [0x2AFA651]),
     ("server", 0x2AFA7EC, [0x2AFACEF]),
     ("server", 0x2AFA350, [0x2AFABEF]),
+    ("acceptor", 0x2CC0BE0, [0x2CC0D38]),
+    ("acceptor", 0x2CC063F, [0x2CC0357]),
 ]
 # Complete rsp-relative store censuses: (function, start, end, rsp window, expected {address: [offset, size]}).
 STORES = [
@@ -433,29 +444,55 @@ UNTOUCHED = [
     ("server", 0x2AFA97D, 0x2AFAA1C, [(0x508, 0x50A)], "port word after hop 4"),
     ("server", 0x2AFAA1E, 0x2AFAA79, [(0x138, 0x13A)], "builder input port word"),
 ]
-# Registers that must not be written in the listed linear ranges.
+# Register liveness on the control-flow graph (review fix, 2026-12-17): no instruction
+# on any path from `start` to a use, not passing `start` again, may write the register,
+# and `start` must dominate every use (no use reachable from the FDE entry while
+# `start` is blocked). Successors: fall-through, direct branch targets inside the FDE,
+# JUMP_TABLES for indirect jumps (any other indirect jump on a path is an error).
+# Calls fall through (conservative) and clobber the caller-saved registers.
+# (function, start, uses, registers)
 REGISTERS = [
-    ("builder", 0x29F73D9, 0x29F7671, ["r12"]),
-    ("builder", 0x29F73C4, 0x29F7671, ["r13", "r15"]),
-    ("builder", 0x29F734E, 0x29F7671, ["rbp"]),
-    ("server", 0x2AFA953, 0x2AFAA4B, ["rbp"]),
-    ("server", 0x2AFA37C, 0x2AFA3CA, ["r15"]),
-    ("server", 0x2AFA632, 0x2AFA657, ["r15"]),
-    ("server", 0x2AFA754, 0x2AFAA3B, ["r15"]),
-    ("server", 0x2AFACA8, 0x2AFACF4, ["r15"]),
+    ("builder", 0x29F73D9, [0x29F740C, 0x29F7565], ["r12"]),
+    ("builder", 0x29F73C4, [0x29F7402, 0x29F7407, 0x29F7434, 0x29F753D, 0x29F7545], ["r13", "r15"]),
+    ("builder", 0x29F734E, [0x29F738B, 0x29F743E, 0x29F7602], ["rbp"]),
+    ("external_builder", 0x29F7794, [0x29F77A1, 0x29F7812], ["r14"]),
+    ("server", 0x2AFA953, [0x2AFAA4B], ["rbp"]),
+    ("server", 0x2AFA37C, [0x2AFA760, 0x2AFA8B0, 0x2AFAA3B], ["r15"]),
+    ("stream_new", 0x4784D0C, [0x4784DA7], ["rbp"]),
+    ("stream_new", 0x4784D15, [0x4784DA7], ["r14"]),
+]
+JUMP_TABLES = {0x2AFA3C8: [0x2AFA3CA, 0x2AFA632, 0x2AFA5BC, 0x2AFAD17]}
+# The acceptor is an async state machine with seven unresolved jump tables, so its
+# register claims stay linear; STRAIGHT and BRANCH_SOURCES above close the direct
+# entries into these ranges. (function, start, end, registers)
+REGISTERS_LINEAR = [
     ("acceptor", 0x2CC0C74, 0x2CC0D3E, ["rbp"]),
     ("acceptor", 0x2CC0BE0, 0x2CC0C08, ["rbp"]),
     ("acceptor", 0x2CC0CC5, 0x2CC0D3E, ["r15"]),
     ("acceptor", 0x2CC0BE0, 0x2CC0C0E, ["r15"]),
     ("acceptor", 0x2CC0616, 0x2CC063F, ["rdx"]),
-    ("stream_new", 0x4784D12, 0x4784DA7, ["rbp"]),
-    ("stream_new", 0x4784D15, 0x4784DA7, ["r14"]),
 ]
-REG_NAMES = {r: {r, r + "d", r + "w", r + "b"} for r in ["r12", "r13", "r14", "r15"]}
-REG_NAMES["rbp"] = {"rbp", "ebp", "bp", "bpl"}
-REG_NAMES["rdx"] = {"rdx", "edx", "dx", "dl", "dh"}
+REG_NAMES = {r: {r, r + "d", r + "w", r + "b"} for r in ["r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"]}
+REG_NAMES.update({"rax": {"rax", "eax", "ax", "al", "ah"}, "rcx": {"rcx", "ecx", "cx", "cl", "ch"},
+                  "rdx": {"rdx", "edx", "dx", "dl", "dh"}, "rsi": {"rsi", "esi", "si", "sil"},
+                  "rdi": {"rdi", "edi", "di", "dil"}, "rbp": {"rbp", "ebp", "bp", "bpl"}})
+CALLER_SAVED = ["rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9", "r10", "r11"]
 # Every store through a base register to these member bytes, whole FDE: (function, base, lo, hi, writers).
-MEMBERS = [("acceptor", "rbx", 0xF8, 0x100, [0x2CC058B, 0x2CC063F])]
+# +0xf0 is reloaded on the resume path 0x2cc0354 -> 0x2cc063f; it holds the listener
+# pointer (0x2cc0625) or, in the error-delay state, r13 (0x2cc057a).
+MEMBERS = [
+    ("acceptor", "rbx", 0xF8, 0x100, [0x2CC058B, 0x2CC063F]),
+    ("acceptor", "rbx", 0xF0, 0xF8, [0x2CC057A, 0x2CC0625]),
+]
+# Spawn Location of the builder's tokio::spawn (#[track_caller]).
+LOCATION = (0x6443FF0, "node/src/consensus/server.rs", 605, 5)
+# Check families. Every family must be the only rejector of at least one control.
+FAMILIES = (
+    "fde", "facts", "rip.import", "rip.relative", "rip.bytes", "rip.location", "location", "table",
+    "vtables.slots", "vtables.trailer", "straight.branch", "straight.calls", "straight.into",
+    "branch_sources", "stores", "untouched", "members", "registers", "registers.linear",
+    "census.call", "census.jmp", "census.rip", "relative_census",
+)
 
 
 def require(condition, label):
@@ -464,12 +501,16 @@ def require(condition, label):
 
 
 class Image:
-    def __init__(self, data, patches=None, relocations=None):
+    def __init__(self, data, patches=None, relocations=None, fdes=None, base=None):
         self.data = data
         self.patches = dict(patches or {})
-        self.sections = sections(data)
-        self.relocations = relocations if relocations is not None else self._relocations()
-        self.fdes = sorted(eh_frame_records(data, self.sections)[1], key=lambda f: f["start"])
+        self.sections = base.sections if base else sections(data)
+        if relocations is None:
+            relocations = base.relocations if base else self._relocations()
+        self.relocations = relocations
+        if fdes is None:
+            fdes = base.fdes if base else eh_frame_records(data, self.sections)[1]
+        self.fdes = sorted(fdes, key=lambda f: f["start"])
         self.starts = [f["start"] for f in self.fdes]
         self._decoded = {}
 
@@ -615,26 +656,98 @@ def census(image, targets):
     return {t: sorted(v) for t, v in refs.items()}
 
 
-def check(image, write=False):
-    out = {"functions": {}, "facts": 0}
+def written(row):
+    """Register names an instruction writes; calls also clobber the caller-saved set."""
+    names = {row.reg_name(x) for x in row.regs_access()[1]}
+    if row.mnemonic == "call":
+        names |= set().union(*(REG_NAMES[r] for r in CALLER_SAVED))
+    return names
+
+
+def successors(rows, row):
+    nxt = row.address + row.size
+    if row.mnemonic in {"ret", "ud2", "hlt", "int3"}:
+        return []
+    target = direct_target(row)
+    if row.mnemonic == "jmp":
+        if target is None:
+            require(row.address in JUMP_TABLES, f"unresolved indirect jump {row.address:#x} on a checked path")
+            return list(JUMP_TABLES[row.address])
+        return [target]
+    if row.mnemonic in BRANCH:
+        return [target, nxt]
+    return [nxt]
+
+
+def reach(rows, origin, blocked):
+    seen, todo = set(), [origin]
+    while todo:
+        a = todo.pop()
+        if a in seen or a not in rows:
+            continue  # outside the FDE: a tail call leaves the function
+        seen.add(a)
+        todo.extend(s for s in successors(rows, rows[a]) if s not in blocked)
+    return seen
+
+
+def on_paths(rows, entry, start, uses):
+    """Instructions on some path start -> use that does not pass start again."""
+    require(not reach(rows, entry, {start}) & set(uses), f"{start:#x} does not dominate {[hex(u) for u in uses]}")
+    forward = reach(rows, start, {start})
+    missing = [hex(u) for u in uses if u not in forward]
+    require(not missing, f"uses {missing} not reachable from {start:#x}")
+    preds = {}
+    for a in forward:
+        for s in successors(rows, rows[a]):
+            if s in forward and s != start:
+                preds.setdefault(s, []).append(a)
+    path, todo = set(), list(uses)
+    while todo:
+        a = todo.pop()
+        if a not in path:
+            path.add(a)
+            todo.extend(preds.get(a, []))
+    return path
+
+
+def check(image, collect=None):
+    """Run every check family. collect=None raises on the first failure; a list
+    collects the first failure of each family as (family, message)."""
+    def run(family, fn, *args):
+        try:
+            fn(*args)
+        except ValueError as error:
+            if collect is None:
+                raise
+            collect.append((family, str(error)))
+
+    out = {"functions": {}, "facts": len(F)}
     rows_by = {}
+
+    def fde_extents():
+        for name, (start, end, _) in FUNCTIONS.items():
+            require([(f["start"], f["end"]) for f in image.fdes if f["start"] == start] == [(start, end)],
+                    f"FDE extent {name}")
+    run("fde", fde_extents)
     for name, (start, end, _) in FUNCTIONS.items():
-        require([(f["start"], f["end"]) for f in image.fdes if f["start"] == start] == [(start, end)],
-                f"FDE extent {name}")
         rows_by[name] = image.decode(start, end)
         out["functions"][name] = [hex(start), hex(end), len(rows_by[name])]
-    for name, address, expected in F:
-        rows = rows_by[name]
-        require(address in rows, f"{name}: {address:#x} is not an instruction start")
-        require(text(rows[address]) == expected, f"{name} {address:#x}: {text(rows[address])!r} != {expected!r}")
-        out["facts"] += 1
     all_rows = {a: r for rows in rows_by.values() for a, r in rows.items()}
-    for address, target, kind, expected in RIP:
+
+    def facts():
+        for name, address, expected in F:
+            rows = rows_by[name]
+            require(address in rows, f"{name}: {address:#x} is not an instruction start")
+            require(text(rows[address]) == expected, f"{name} {address:#x}: {text(rows[address])!r} != {expected!r}")
+        for address, target, kind, _ in RIP:
+            if kind != "location":
+                require(rip_target(all_rows[address]) == target, f"RIP target {address:#x}")
+    run("facts", facts)
+
+    def rip_entry(address, target, kind, expected):
         if kind == "location":
             require(image.get(address, len(expected)) == expected, f"literal {address:#x}")
-            continue
-        require(rip_target(all_rows[address]) == target, f"RIP target {address:#x}")
-        if kind == "import":
+        elif kind == "import":
             info = image.relocations.get(target)
             require(info and info[0] & 0xFFFFFFFF == GLOB_DAT and image.symbol(info[0]) == expected,
                     f"import slot {target:#x}")
@@ -643,34 +756,60 @@ def check(image, write=False):
                     and image.relocations[target][1] == expected, f"relative slot {target:#x}")
         elif kind == "bytes":
             require(image.get(target, len(expected) + 1)[:len(expected)] == expected, f"string {target:#x}")
-    length, line, column = struct.unpack("<QII", image.get(0x6443FF0 + 8, 16))
-    require(length == 28, "builder spawn Location length")
-    out["spawn_location"] = ["node/src/consensus/server.rs", line, column]
-    base, entries = TABLE
-    got = [base + struct.unpack("<i", image.get(base + 4 * i, 4))[0] for i in range(len(entries))]
-    require(got == entries, f"select dispatch table {[hex(x) for x in got]}")
+    for entry in RIP:
+        if entry[2] in {"location", "import", "relative", "bytes"}:
+            run("rip." + entry[2], rip_entry, *entry)
+
+    def location():
+        address, path, line, column = LOCATION
+        got = struct.unpack("<QII", image.get(address + 8, 16))
+        require(got == (len(path), line, column), f"builder spawn Location {got}")
+    run("location", location)
+    out["spawn_location"] = list(LOCATION[1:])
+
+    def table():
+        base, entries = TABLE
+        got = [base + struct.unpack("<i", image.get(base + 4 * i, 4))[0] for i in range(len(entries))]
+        require(got == entries, f"select dispatch table {[hex(x) for x in got]}")
+    run("table", table)
+
+    def vtable_slot(vt, i, value):
+        info = image.relocations.get(vt + 8 * i)
+        if i < 7:
+            require(info and info[0] & 0xFFFFFFFF == RELATIVE and info[1] == value, f"vtable {vt:#x}[{i}]")
+        else:
+            require(info is None and struct.unpack("<Q", image.get(vt + 8 * i, 8))[0] == value,
+                    f"vtable {vt:#x}[{i}] constant")
     for vt, slots in VTABLES.items():
         for i, value in enumerate(slots):
-            info = image.relocations.get(vt + 8 * i)
-            if i < 7:
-                require(info and info[0] & 0xFFFFFFFF == RELATIVE and info[1] == value, f"vtable {vt:#x}[{i}]")
-            else:
-                require(info is None and struct.unpack("<Q", image.get(vt + 8 * i, 8))[0] == value,
-                        f"vtable {vt:#x}[{i}] constant")
-    for name, start, end, calls, exits in STRAIGHT:
+            run("vtables.slots" if i < 7 else "vtables.trailer", vtable_slot, vt, i, value)
+
+    def straight(part, name, start, end, calls, exits):
         region = in_range(rows_by[name], start, end)
-        require(all(direct_target(r) in exits for r in region if r.mnemonic in BRANCH),
-                f"branch in {name} {start:#x}")
-        require([r.address for r in region if r.mnemonic == "call"] == calls, f"calls in {name} {start:#x}")
-        inside = [r.address for r in rows_by[name].values()
-                  if r.mnemonic in BRANCH and direct_target(r) is not None and start < direct_target(r) < end]
-        require(not inside, f"branch into {name} {start:#x}..{end:#x} from {[hex(a) for a in inside]}")
-    for name, target, sources in BRANCH_SOURCES:
+        if part == "branch":
+            require(all(direct_target(r) in exits for r in region if r.mnemonic in BRANCH),
+                    f"branch in {name} {start:#x}")
+        elif part == "calls":
+            require([r.address for r in region if r.mnemonic == "call"] == calls, f"calls in {name} {start:#x}")
+        else:
+            inside = [r.address for r in rows_by[name].values()
+                      if r.mnemonic in BRANCH and direct_target(r) is not None and start < direct_target(r) < end]
+            require(not inside, f"branch into {name} {start:#x}..{end:#x} from {[hex(a) for a in inside]}")
+    for entry in STRAIGHT:
+        for part in ("branch", "calls", "into"):
+            run("straight." + part, straight, part, *entry)
+
+    def branch_sources(name, target, sources):
         got = sorted(r.address for r in rows_by[name].values()
                      if r.mnemonic in BRANCH and direct_target(r) == target)
         require(got == sources, f"branches to {name} {target:#x} from {[hex(a) for a in got]}")
+    for entry in BRANCH_SOURCES:
+        run("branch_sources", branch_sources, *entry)
+
     out["stores"] = []
-    for name, start, end, (lo, hi), expected in STORES:
+
+    def stores(name, start, end, window, expected):
+        lo, hi = window
         got = {}
         for r in in_range(rows_by[name], start, end):
             st = rsp_store(r)
@@ -678,14 +817,20 @@ def check(image, write=False):
                 got[r.address] = [st[0], st[1]]
         require(got == expected, f"store census {name} {start:#x}: {got}")
         out["stores"].append({hex(a): v for a, v in sorted(got.items())})
+    for entry in STORES:
+        run("stores", stores, *entry)
     # Future fields written by the builder block (future base = rsp+0x170).
     out["future_fields"] = {hex(a): [hex(o - 0x170), n] for a, (o, n) in sorted(STORES[1][4].items())}
-    for name, start, end, ranges, label in UNTOUCHED:
+
+    def untouched(name, start, end, ranges, label):
         for r in in_range(rows_by[name], start, end):
             st = rsp_store(r)
             require(not (st and any(st[0] < b and st[0] + st[1] > a for a, b in ranges)),
                     f"{label}: store at {r.address:#x}")
-    for name, base, lo, hi, writers in MEMBERS:
+    for entry in UNTOUCHED:
+        run("untouched", untouched, *entry)
+
+    def members(name, base, lo, hi, writers):
         got = []
         for r in rows_by[name].values():
             if r.operands and r.mnemonic not in {"cmp", "test", "push", "pop", "call", "lea"}:
@@ -694,19 +839,43 @@ def check(image, write=False):
                         and op.mem.disp < hi and op.mem.disp + op.size > lo:
                     got.append(r.address)
         require(sorted(got) == writers, f"member stores {name} {base}+{lo:#x}: {[hex(a) for a in sorted(got)]}")
-    for name, start, end, regs in REGISTERS:
-        lo, hi = min(start, end), max(start, end)
-        for r in in_range(rows_by[name], lo, hi):
-            written = {r.reg_name(x) for x in r.regs_access()[1]}
-            for reg in regs:
-                require(not written & REG_NAMES[reg], f"{name}: {r.address:#x} writes {reg}")
+    for entry in MEMBERS:
+        run("members", members, *entry)
+
+    out["register_paths"] = []
+
+    def registers(name, start, uses, regs):
+        rows = rows_by[name]
+        path = on_paths(rows, FUNCTIONS[name][0], start, uses)
+        for a in sorted(path):
+            hit = written(rows[a]) & set().union(*(REG_NAMES[reg] for reg in regs))
+            require(not hit, f"{name}: {a:#x} writes {sorted(hit)} on a path {start:#x} -> {[hex(u) for u in uses]}")
+        out["register_paths"].append([name, hex(start), regs, len(path), hex(min(path)), hex(max(path))])
+    for entry in REGISTERS:
+        run("registers", registers, *entry)
+
+    def registers_linear(name, start, end, regs):
+        for r in in_range(rows_by[name], start, end):
+            hit = written(r) & set().union(*(REG_NAMES[reg] for reg in regs))
+            require(not hit, f"{name}: {r.address:#x} writes {sorted(hit)}")
+    for entry in REGISTERS_LINEAR:
+        run("registers.linear", registers_linear, *entry)
+
     refs = census(image, set(CENSUS))
+
+    def census_kind(target, expected, kind):
+        want = [[a, k] for a, k in expected if k == kind]
+        got = [[a, k] for a, k in refs[target] if k == kind]
+        require(got == want, f"reference census {target:#x}: {[(hex(a), k) for a, k in refs[target]]}")
     for target, expected in CENSUS.items():
-        require([[a, k] for a, k in refs[target]] == expected,
-                f"reference census {target:#x}: {[(hex(a), k) for a, k in refs[target]]}")
-    for slot, (info, addend) in image.relocations.items():
-        if info & 0xFFFFFFFF == RELATIVE and (addend in CENSUS or addend in RELATIVE_ALLOWED):
-            require(slot in RELATIVE_ALLOWED.get(addend, []), f"RELATIVE slot {slot:#x} names {addend:#x}")
+        for kind in ("call", "jmp", "rip"):
+            run("census." + kind, census_kind, target, expected, kind)
+
+    def relative_census():
+        for slot, (info, addend) in image.relocations.items():
+            if info & 0xFFFFFFFF == RELATIVE and (addend in CENSUS or addend in RELATIVE_ALLOWED):
+                require(slot in RELATIVE_ALLOWED.get(addend, []), f"RELATIVE slot {slot:#x} names {addend:#x}")
+    run("relative_census", relative_census)
     out["census"] = {hex(t): [[hex(a), k] for a, k in v] for t, v in refs.items()}
     return out, rows_by
 
@@ -723,65 +892,96 @@ def export(rows_by):
     return "\n".join(lines) + "\n"
 
 
+def rel32(address, size, target):
+    """Patch the rel32 that ends an instruction of `size` bytes at `address`."""
+    return {address + size - 4 + i: b for i, b in enumerate(struct.pack("<i", target - address - size))}
+
+
+def reloc(image, slot, info=None, addend=None):
+    relocations = dict(image.relocations)
+    old = relocations.get(slot, (None, None))
+    relocations[slot] = (old[0] if info is None else info, old[1] if addend is None else addend)
+    return relocations
+
+
+def nothing(patches):
+    return lambda image: (patches, None, None)
+
+
+# Each control overlays bytes, relocations or FDE extents and must be rejected.
 CONTROLS = [
-    ("port word store moved to +0x392", {0x29F7565 + 5: 0x02}),
-    ("port word load from stream+0x92", {0x29F73D0 + 5: 0x6A}),
-    ("future copy length 0x90", {0x29F7523 + 1: 0x90}),
-    ("future state byte 1", {0x29F765F + 7: 0x01}),
-    ("key port moved to +0x5c", {0x29F740C + 5: 0x5C}),
-    ("registry read from input+0x120", {0x29F7322 + 3: 0x20}),
-    ("flag constant 0", {0x2AFAA6E + 7: 0x00}),
-    ("builder input registry from server+0x100", {0x2AFA94C + 3: 0x00}),
-    ("spawn copy length 0x3a0", {0x2B13A7D + 1: 0xA0}),
-    ("select arm index 2", {0x2CDE383 + 1: 0x02}),
-    ("acceptor port from listener+0x24", {0x2CC0CA9 + 2: 0x24}),
-    ("acceptor listener spill +0xf0", {0x2CC063F + 3: 0xF0}),
-    ("constructor stores +0x92", {0x4784DA7 + 4: 0x92}),
-    ("dispatch entry 1 aliases entry 0", None),
-    ("server call retargeted to external builder", None),
-    ("extra caller of the builder", None),
-    ("vtable poll slot retargeted", "reloc-vtable"),
-    ("RELATIVE pointer to the builder", "reloc-builder"),
-    ("teardown key reads +0x392", {0x2AF9712 + 3: 0x92}),
-    ("frame check reads +0xd4", {0x2AF8E0A + 3: 0xD4}),
-    ("select second arm polls the first state", {0x2CDE248 + 2: 0xFE}),
-    ("extra store over the future port word", {0x29F75D3 + 4: 0x00, 0x29F75D3 + 5: 0x05}),
-    ("store over the port word after hop 3", {0x2AFA8A0 + 4: 0xB8, 0x2AFA8A0 + 5: 0x03}),
-    ("rbp clobbered before the tag store", {0x29F74A4: 0xED}),
-    ("extra store to the acceptor listener spill", {0x2CC0625 + 3: 0xF8}),
+    ("port word store moved to +0x392", nothing({0x29F7565 + 5: 0x02})),
+    ("port word load from stream+0x92", nothing({0x29F73D0 + 5: 0x6A})),
+    ("future copy length 0x90", nothing({0x29F7523 + 1: 0x90})),
+    ("future state byte 1", nothing({0x29F765F + 7: 0x01})),
+    ("key port moved to +0x5c", nothing({0x29F740C + 5: 0x5C})),
+    ("registry read from input+0x120", nothing({0x29F7322 + 3: 0x20})),
+    ("flag constant 0", nothing({0x2AFAA6E + 7: 0x00})),
+    ("builder input registry from server+0x100", nothing({0x2AFA94C + 3: 0x00})),
+    ("spawn copy length 0x3a0", nothing({0x2B13A7D + 1: 0xA0})),
+    ("select arm index 2", nothing({0x2CDE383 + 1: 0x02})),
+    ("acceptor port from listener+0x24", nothing({0x2CC0CA9 + 2: 0x24})),
+    ("acceptor listener spill +0xf0", nothing({0x2CC063F + 3: 0xF0})),
+    ("constructor stores +0x92", nothing({0x4784DA7 + 4: 0x92})),
+    ("dispatch entry 1 aliases entry 0",
+     nothing({0x604384 + 4 + i: b for i, b in enumerate(struct.pack("<i", 0x2AFA3CA - 0x604384))})),
+    ("server call retargeted to external builder", nothing(rel32(0x2AFAA79, 5, 0x29F7780))),
+    ("extra caller of the builder", nothing(rel32(0x2AFAD4C, 5, 0x29F7280))),
+    ("vtable poll slot retargeted", lambda image: ({}, reloc(image, 0x64497E0, addend=0x2B2C500), None)),
+    ("RELATIVE pointer to the builder",
+     lambda image: ({}, reloc(image, 0x7FFFFFF0, info=image.relocations[0x64497E0][0], addend=0x29F7280), None)),
+    ("teardown key reads +0x392", nothing({0x2AF9712 + 3: 0x92})),
+    ("frame check reads +0xd4", nothing({0x2AF8E0A + 3: 0xD4})),
+    ("select second arm polls the first state", nothing({0x2CDE248 + 2: 0xFE})),
+    ("extra store over the future port word", nothing({0x29F75D3 + 4: 0x00, 0x29F75D3 + 5: 0x05})),
+    ("store over the port word after hop 3", nothing({0x2AFA8A0 + 4: 0xB8, 0x2AFA8A0 + 5: 0x03})),
+    # Review fix: the earlier rbp control patched 0x29f74a3 on the count>=2 rejection
+    # path; it is kept below as a must-accept control. These two are on paths to the tag store.
+    ("rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504)", nothing({0x29F7505: 0xED})),
+    ("rbp clobbered on the unlock slow path that rejoins 0x29f7513", nothing({0x29F76C8: 0xF5})),
+    ("prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate)",
+     nothing(rel32(0x2AFA16A, 6, 0x2AFA75B))),
+    ("rbp loaded over the peer address in the acceptor (0x2cc0c79)", nothing({0x2CC0C7B: 0x6C})),
+    ("call before the acceptor listener spill clobbers rdx (0x2cc0616)",
+     nothing({0x2CC0616: 0xE8, **rel32(0x2CC0616, 5, 0x2C7F360), 0x2CC061B: 0x90, 0x2CC061C: 0x90})),
+    ("extra store to the acceptor listener slot +0xf8", nothing({0x2CC064D + 3: 0xF8, 0x2CC064D + 4: 0x00})),
+    # Review fix: one control per check family that no other family rejects.
+    ("conditional exit inside the future block (jne at 0x29f757b)",
+     nothing({**{0x29F757B: 0x0F, 0x29F757C: 0x85}, **rel32(0x29F757B, 6, 0x29F7691), 0x29F7581: 0x90, 0x29F7582: 0x90})),
+    ("extra call inside the future block (0x29f756e)", nothing({0x29F756E: 0xE8, **rel32(0x29F756E, 5, 0x29F2BA0)})),
+    ("unlock slow path rejoins inside the future block", nothing(rel32(0x29F76D1, 5, 0x29F7531))),
+    ("select arm 0 result joins the arm 1 copy", nothing(rel32(0x2CDE276, 5, 0x2CDE36C))),
+    ("tail jump to the builder from the select", nothing(rel32(0x2CDE276, 5, 0x29F7280))),
+    ("listener label first byte 'C'", nothing({0x606201: ord("C")})),
+    ("poll vtable trailer 0x3e0 -> 0x3e8", nothing({0x64497E0 + 0x38: 0xE8})),
+    ("memcpy GLOB_DAT slot names __libc_start_main",
+     lambda image: ({}, reloc(image, MEMCPY, info=(1 << 32) | GLOB_DAT), None)),
+    ("poll vtable slot 1 retargeted", lambda image: ({}, reloc(image, 0x64497E8, addend=0x2B2D670), None)),
+    ("stream constructor slot retargeted", lambda image: ({}, reloc(image, 0x64E7540, addend=0x4784D10), None)),
+    ("spawn Location path literal 'N'", nothing({0x432BAE: ord("N")})),
+    ("spawn Location line 606", nothing({0x6443FF0 + 16: 0x5E})),
+    ("RIP reference to the poll vtable (0x2afad1e)", nothing(rel32(0x2AFAD1E, 7, 0x64497E0))),
+    ("builder FDE end shortened to 0x29f7770",
+     lambda image: ({}, None, [dict(f, end=0x29F7770) if f["start"] == 0x29F7280 else f for f in image.fdes])),
+]
+# Must be accepted: off every checked path, so a path-sensitive check must not reject it.
+ACCEPTED = [
+    ("rbp clobbered on the count>=2 rejection path (0x29f74a3, no later rbp use)", nothing({0x29F74A4: 0xED})),
 ]
 
 
 def run_controls(data, image):
     results = []
-    for label, change in CONTROLS:
-        patches, relocations = {}, None
-        if isinstance(change, dict):
-            patches = change
-        elif label.startswith("dispatch"):
-            base = TABLE[0]
-            new = struct.pack("<i", TABLE[1][0] - base)
-            patches = {base + 4 + i: b for i, b in enumerate(new)}
-        elif label.startswith("server call"):
-            rel = struct.pack("<i", 0x29F7780 - (0x2AFAA79 + 5))
-            patches = {0x2AFAA79 + 1 + i: b for i, b in enumerate(rel)}
-        elif label.startswith("extra caller"):
-            rel = struct.pack("<i", 0x29F7280 - (0x2AFAD4C + 5))
-            patches = {0x2AFAD4C + 1 + i: b for i, b in enumerate(rel)}
-        elif change == "reloc-vtable":
-            relocations = dict(image.relocations)
-            info, _ = relocations[0x64497E0]
-            relocations[0x64497E0] = (info, 0x2B2C500)
-        elif change == "reloc-builder":
-            relocations = dict(image.relocations)
-            info, _ = relocations[0x64497E0]
-            relocations[0x7FFFFFF0] = (info, 0x29F7280)
+    for label, make in CONTROLS + ACCEPTED:
+        patches, relocations, fdes = make(image)
+        failures = []
         try:
-            check(Image(data, patches, relocations))
-        except ValueError as error:
-            results.append([label, "rejected", str(error)[:160]])
-            continue
-        results.append([label, "ACCEPTED", ""])
+            check(Image(data, patches, relocations, fdes, base=image), failures)
+        except ValueError as error:  # the decode itself failed, outside every family
+            failures.append(("decode", str(error)))
+        families = sorted({family for family, _ in failures})
+        results.append([label, "rejected" if failures else "ACCEPTED", failures[0][1][:160] if failures else "",
+                        families])
     return results
 
 
@@ -800,8 +1000,13 @@ def main():
     summary["disassembly_sha256"] = hashlib.sha256(disassembly.encode()).hexdigest()
     if args.controls:
         summary["controls"] = run_controls(data, image)
-        bad = [c for c in summary["controls"] if c[1] != "rejected"]
-        require(not bad, f"controls accepted: {bad}")
+        must_reject = summary["controls"][:len(CONTROLS)]
+        bad = [c for c in must_reject if c[1] != "rejected"]
+        bad += [c for c in summary["controls"][len(CONTROLS):] if c[1] != "ACCEPTED"]
+        require(not bad, f"controls misclassified: {bad}")
+        sole = {family: [c[0] for c in must_reject if c[3] == [family]] for family in FAMILIES}
+        require(all(sole.values()), f"families without a sole control: {[f for f, v in sole.items() if not v]}")
+        summary["sole_controls"] = sole
     rendered = json.dumps(summary, indent=1) + "\n"
     if args.write:
         (HERE / "records.json").write_text(rendered)
@@ -813,9 +1018,12 @@ def main():
         require((HERE / "disassembly.txt").read_text() == disassembly, "disassembly.txt differs")
     print(json.dumps({k: summary[k] for k in ("facts", "census")}, indent=1))
     if args.controls:
-        print(f"controls rejected: {sum(c[1] == 'rejected' for c in summary['controls'])}/{len(CONTROLS)}")
+        print(f"controls rejected: {sum(c[1] == 'rejected' for c in summary['controls'][:len(CONTROLS)])}/{len(CONTROLS)}; "
+              f"must-accept controls accepted: {sum(c[1] == 'ACCEPTED' for c in summary['controls'][len(CONTROLS):])}"
+              f"/{len(ACCEPTED)}")
         for c in summary["controls"]:
-            print("  ", c[0], "->", c[2])
+            print("  ", c[0], "->", c[1], c[3], c[2])
+        print("families with a sole control:", len(summary["sole_controls"]), "/", len(FAMILIES))
     print("OK")
 
 

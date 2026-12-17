@@ -4,7 +4,7 @@ use std::fmt;
 use bincode_fork::ByteVec;
 use net_utils::FramedTcpStream;
 
-use super::recv_evm_kvs_pages;
+use super::evm_kvs::receive_pages;
 use crate::NodeError;
 
 /// Storage operations issued by the startup receiver. The caller supplies
@@ -55,6 +55,19 @@ impl EvmCheckpointHome {
         stream: &mut FramedTcpStream,
         store: &mut impl EvmCheckpointStore,
     ) -> Result<u64, NodeError> {
+        self.receive_from(
+            height,
+            |limit| stream.recv_limited_bincode(limit).map_err(|e| e.to_string()),
+            store,
+        )
+    }
+
+    pub(super) fn receive_from(
+        &self,
+        height: u64,
+        read: impl FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
+        store: &mut impl EvmCheckpointStore,
+    ) -> Result<u64, NodeError> {
         let directory = self.directory(height);
         // The warning at 0x2ad9092 separates two distinct directory checks.
         if store.is_dir(&directory) && store.is_dir(&directory) {
@@ -65,7 +78,7 @@ impl EvmCheckpointHome {
             .open_evm(&format!("{directory}/EvmState"))
             .map_err(NodeError::EvmKvsRead)
             .and_then(|mut db| {
-                let total = recv_evm_kvs_pages(stream, |batch| store.submit(&mut db, batch))?;
+                let total = receive_pages(read, |batch| store.submit(&mut db, batch))?;
                 // 0x2ad965e passes two null ranges and ignores the status.
                 store.compact_all(&mut db);
                 let marker = format!("{directory}/CHECKPOINT_COMPLETE_EVMSTATE");

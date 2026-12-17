@@ -175,6 +175,11 @@ Observations:
 4. In the target, 1,224 of the 1,450 8x-unrolled pointer-chase loops in .text have the out-of-line prolog
    guard, and 109 of them follow a kept flag test. Seven kept-flag loops are inside already raw-equal windows,
    including the ThinLTO-harness BTreeSet<[u8; 20]> PartialEq::eq 0x52409f0 and Iter::cmp_by 0x51c88a0.
+5. The script then runs the same partition (A = the four encoder monomorphs + next_kv + into_kv) on the bincode-fork
+   [write.rs](../RE-008-node115-consensus-signing-bindings/write.rs) with the signing-bindings flags. All four
+   candidates reach the exact extent and differ from node #115 only inside relocation fields: write_tree
+   0x51ff790 781/781 (28 B masked), tree_size 0x5200190 761/761 (28), write_set 0x542d2c0 721/721 (24) and
+   set_size 0x542d860 676/676 (28).
 
 Inference: node #115 was built with ThinLTO, and in the consensus crate CGU partition the encoders shared a
 codegen unit with the next_kv and into_kv/next_leaf_edge monomorphs but not with Iter::next or init_front. This
@@ -182,8 +187,35 @@ replaces the PGO and "placement outside these pipelines" inferences above. -no-t
 removes the extra trailing ud2 from llc. Whether the rustc target machine sets it this way was not checked
 separately.
 
-Unknowns and limits: this is an llvm-extract emulation of CGU placement, not a cargo build that reproduces the
-rustc partitioner for the real crate. Relocation fields are compared through their target values, not linked.
-Which of into_kv or next_leaf_edge shared the unit is not determined, because both give identical bytes.
-tree_size 0x5200190 and set_size 0x542d860 (the SizeWriter instantiations) were not rerun here. No gate change
-is requested. Registering these two windows as matched needs a review of the emulation method under AGENTS.md.
+Relation to the registered windows: these four windows are already registered with aligned comparisons by
+[RE-008-node115-consensus-tree-writers](../RE-008-node115-consensus-tree-writers/README.md) (commit 536c26091),
+which builds with a real rustc `-Ccodegen-units=2 -Clto=thin` split. This replay is independent and adds the
+mechanism: which monomorphs must share the pre-link unit (next_kv plus into_kv or next_leaf_edge) and which must
+not (Iter::next, init_front), with controls for each choice.
+
+Unknowns and limits: the replay emulates CGU placement with llvm-extract; it is not the rustc partitioner. Which of
+into_kv or next_leaf_edge shared the unit is not determined, because both give identical bytes. Relocation fields
+are compared through their target values, not linked. No new byte credit and no gate change are requested here.
+
+## Corrections (review findings, 2026-12-17)
+
+These restate earlier claims in this packet to match the committed outputs. The sections above are kept as written.
+
+1. Commit 3d8a039a7 (lto-results.txt). Its title said ThinLTO, not PGO, reproduces the tail-dup shape. The
+   committed rows show: ThinLTO and fat LTO (cg1) give the tail-dup block shape in the map encoder only, at
+   offset 624 against the target 658. No LTO build gives it in the set encoder (every set row has
+   `block-shape offsets []`). Those builds also drop the lazy-front check and one panic call (map 734/732 B
+   against 781 B). PGO was not excluded by any measurement in that commit.
+2. Commit bbaea80fe (pipeline addendum, item 1). P2 approximates the cargo ThinLTO map encoder only: P2 gives
+   732 B against 734 B for lto=thin cg1 (the 732 B / offset 624 pair equals the lto=fat cg1 row). P2 does not
+   reproduce the set encoder (P2 673 B, ratio 0.9057; lto=thin cg1 set 659 B, ratio 0.7273). It is not a stand-in
+   for both builds. ipsccp is the first bisected pass that removes the `test cl,1`; it is not the sole cause,
+   because P2 without ipsccp also loses the test.
+3. Commit 3363a241b (results.txt). The 1:7 guard weight reproduces the guard-block placement only. The guard
+   instructions were already in the rebuild and only move, so the 18-byte block is not the extent gap. After
+   weighting the gap stayed open at 14 B per function (write_tree 767/781, write_set 707/721). results.txt and
+   layout.py cover only write_tree and write_set. The statements in Evidence item 2 about tree_size (0x520040e)
+   and set_size had no committed comparison output there and are unverified in that file. The later
+   cgu-split-results.txt is the committed comparison for all four (tree_size 761/761, set_size 676/676, only
+   relocation fields differ).
+

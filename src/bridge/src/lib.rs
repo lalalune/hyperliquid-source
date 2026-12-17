@@ -12,6 +12,7 @@ pub mod raw_signature_tracker;
 pub mod machine;
 pub mod request;
 pub mod state;
+pub mod serialize;
 pub mod tracker_field;
 
 pub use machine::{

@@ -1,0 +1,119 @@
+{
+ "controls": [
+  {
+   "address": "0x2c02df8",
+   "name": "gate_jae_to_ja",
+   "original": "0x83",
+   "patched": "0x87",
+   "rows_changed": 2
+  },
+  {
+   "address": "0x2c02df8",
+   "name": "gate_jae_to_jge",
+   "original": "0x83",
+   "patched": "0x8d",
+   "rows_changed": 1
+  },
+  {
+   "address": "0x2c02e5e",
+   "name": "ok_word_0x1a3",
+   "original": "0xa2",
+   "patched": "0xa3",
+   "rows_changed": 14
+  },
+  {
+   "address": "0x2c02e63",
+   "name": "word_compare_jne_to_je",
+   "original": "0x85",
+   "patched": "0x84",
+   "rows_changed": 20
+  },
+  {
+   "address": "0x2c02e69",
+   "name": "flag_compare_2",
+   "original": "0x01",
+   "patched": "0x02",
+   "rows_changed": 10
+  },
+  {
+   "address": "0x2c02e79",
+   "name": "houses_je_to_jne",
+   "original": "0x84",
+   "patched": "0x85",
+   "rows_changed": 9
+  },
+  {
+   "address": "0x2c02e81",
+   "name": "nonce_from_usd",
+   "original": "0x20",
+   "patched": "0x28",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x2c02eb5",
+   "name": "fee_from_0x4b8",
+   "original": "0xc0",
+   "patched": "0xb8",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x2c02f37",
+   "name": "users_from_destination",
+   "original": "0x30",
+   "patched": "0x44",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x2c02e4c",
+   "name": "hash_from_flag",
+   "original": "0x53",
+   "patched": "0x52",
+   "rows_changed": 14
+  },
+  {
+   "address": "0x2c02f04",
+   "name": "delta_tag_low",
+   "original": "0x80",
+   "patched": "0x00",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x2c02f4e",
+   "name": "users_len_2",
+   "original": "0x01",
+   "patched": "0x02",
+   "rows_changed": 7
+  },
+  {
+   "address": "0x2c02e8e",
+   "name": "usd_divisor_next_constant",
+   "original": "0x0e",
+   "patched": "0x16",
+   "rows_changed": 6
+  }
+ ],
+ "decisions": 21,
+ "events": [
+  "-",
+  "step",
+  "step;drop:0x156;alloc:0x14;alloc_error",
+  "step;drop:0x156;alloc:0x14;memcpy:0xb0;sink",
+  "step;unwrap"
+ ],
+ "instructions": {
+  "0x2c02dd0": 138,
+  "0x54f2840": 137,
+  "0x54f2b10": 138
+ },
+ "panics": [
+  "alloc_error|align=1|size=20",
+  "unwrap|called `Result::unwrap()` on an `Err` value|Invalid perp DEX|0x156|l1/src/dex_registry/clearinghouses.rs:11:29"
+ ],
+ "released": [
+  "same;dealloc:users:0x14:0",
+  "same;none"
+ ],
+ "rows": 72,
+ "scenarios": 24,
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

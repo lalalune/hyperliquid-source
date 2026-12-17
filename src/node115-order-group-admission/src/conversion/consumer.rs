@@ -1,6 +1,7 @@
 //! #115 0x55650b0 through rejection or the next preparation handoff.
 pub mod market_flags;
 pub mod spot_limits;
+pub mod users;
 use super::{
     batch::{Book, Error, Snapshot},
     storage::{Buffers, Heap, Storage},
@@ -386,8 +387,25 @@ impl OutcomeLinks<'_> {
     }
 }
 
-/// Remaining frozen fields for first-row admission. Only blocked_user
-/// is queried on checks. All projections must describe the same state.
+/// The only external query left when all other tables are supplied.
+pub trait UserLookup {
+    fn contains_user(&self, key: &users::Identity) -> bool;
+}
+
+impl UserLookup for users::Users {
+    fn contains_user(&self, key: &users::Identity) -> bool {
+        self.contains(key)
+    }
+}
+
+impl<T: SpotChecks> UserLookup for T {
+    fn contains_user(&self, key: &users::Identity) -> bool {
+        self.blocked_user(key)
+    }
+}
+
+/// Remaining frozen fields for first-row admission. Use users::Users
+/// for the exchange identity index. All projections must describe the same state.
 pub struct SpotAdmission<'a, C> {
     pub checks: &'a C,
     pub markets: &'a market_flags::MarketFlags,
@@ -406,7 +424,7 @@ impl<'a> Book<'a> {
         caller: Caller,
         snapshot: &mut impl Snapshot<'a>,
         heap: &mut impl Heap,
-        state: &SpotAdmission<'_, impl SpotChecks>,
+        state: &SpotAdmission<'_, impl UserLookup>,
     ) -> Result<SpotChecked, Error> {
         let scaled =
             self.scale_first(input, rows, caller, snapshot, heap, state.limits.metadata)?;
@@ -422,6 +440,7 @@ impl<'a> Book<'a> {
                     restriction: state.restriction,
                 }),
                 links: Some(&state.links),
+                fallback: None,
             },
         )
     }
@@ -429,17 +448,25 @@ impl<'a> Book<'a> {
 
 #[derive(Default)]
 struct Tables<'a> {
+    fallback: Option<&'a dyn SpotChecks>,
     markets: Option<&'a market_flags::MarketFlags>,
     limits: Option<&'a spot_limits::SpotLimits<'a>>,
     policy: Option<&'a SpotPolicy<'a>>,
     links: Option<&'a OutcomeLinks<'a>>,
 }
 
+impl Tables<'_> {
+    // Partial snapshots always carry the provider for their omitted fields.
+    fn missing(&self) -> &dyn SpotChecks {
+        self.fallback.expect("partial admission requires checks")
+    }
+}
+
 impl SpotOrder {
     fn before_capacity(
         &self,
         token: u64,
-        checks: &impl SpotChecks,
+        checks: &impl UserLookup,
         tables: &Tables<'_>,
     ) -> Option<u16> {
         if self.lots == 0 {
@@ -447,26 +474,27 @@ impl SpotOrder {
         }
         if match tables.markets {
             Some(markets) => markets.flag(self.market as usize) != 0,
-            None => checks.blocked_market(self.market),
+            None => tables.missing().blocked_market(self.market),
         } {
             return Some(0x75);
         }
         if self.row[54] != 0 {
             return Some(0x103);
         }
-        if checks.blocked_user(&self.identity) {
+        if checks.contains_user(&self.identity) {
             return Some(0x1d);
         }
         let class = match tables.policy {
             Some(policy) => policy.registry.token_class(token),
-            None => checks.token_class(token),
+            None => tables.missing().token_class(token),
         };
         match class {
             0 => (),
             1 => return Some(0x195),
-            _ if tables
-                .policy
-                .map_or_else(|| checks.restrict_other_classes(), |p| p.restriction == 1) =>
+            _ if tables.policy.map_or_else(
+                || tables.missing().restrict_other_classes(),
+                |p| p.restriction == 1,
+            ) =>
             {
                 return Some(0x193)
             }
@@ -474,7 +502,7 @@ impl SpotOrder {
         }
         let blocked = match (tables.policy, tables.links) {
             (Some(policy), Some(links)) => links.blocks(policy.registry, token),
-            _ => checks.blocked_token(token),
+            _ => tables.missing().blocked_token(token),
         };
         if blocked {
             return Some(0x192);
@@ -484,7 +512,7 @@ impl SpotOrder {
 
     fn check_size(
         &self,
-        checks: &impl SpotChecks,
+        checks: &impl UserLookup,
         tables: &Tables<'_>,
     ) -> Result<Option<u16>, Error> {
         let token = self.base_token;
@@ -493,7 +521,7 @@ impl SpotOrder {
         }
         let capacity = match tables.limits {
             Some(state) => state.capacities.get(token).copied(),
-            None => checks.capacity(token),
+            None => tables.missing().capacity(token),
         };
         let Some(capacity) = capacity else {
             return Ok(Some(0x6a));
@@ -503,7 +531,7 @@ impl SpotOrder {
                 .metadata
                 .checked_amount(token, self.lots)
                 .map_err(|cause| Error::Row { index: 0, cause })?,
-            None => checks.amount(token, self.lots),
+            None => tables.missing().amount(token, self.lots),
         };
         Ok(if amount.is_some_and(|amount| amount <= capacity / 2) {
             None
@@ -523,7 +551,15 @@ impl Scaled {
         heap: &mut impl Heap,
         checks: &impl SpotChecks,
     ) -> Result<SpotChecked, Error> {
-        self.check_with(input, heap, checks, &Tables::default())
+        self.check_with(
+            input,
+            heap,
+            checks,
+            &Tables {
+                fallback: Some(checks),
+                ..Default::default()
+            },
+        )
     }
 
     /// Resolve the quote flag directly from the market snapshot. Other
@@ -540,6 +576,7 @@ impl Scaled {
             heap,
             checks,
             &Tables {
+                fallback: Some(checks),
                 markets: Some(markets),
                 ..Default::default()
             },
@@ -561,6 +598,7 @@ impl Scaled {
             heap,
             checks,
             &Tables {
+                fallback: Some(checks),
                 markets: Some(markets),
                 limits: Some(limits),
                 ..Default::default()
@@ -585,6 +623,7 @@ impl Scaled {
             heap,
             checks,
             &Tables {
+                fallback: Some(checks),
                 markets: Some(markets),
                 limits: Some(limits),
                 policy: Some(policy),
@@ -597,7 +636,7 @@ impl Scaled {
         self,
         input: &[u8; 88],
         heap: &mut impl Heap,
-        checks: &impl SpotChecks,
+        checks: &impl UserLookup,
         tables: &Tables<'_>,
     ) -> Result<SpotChecked, Error> {
         let mut order = match self {

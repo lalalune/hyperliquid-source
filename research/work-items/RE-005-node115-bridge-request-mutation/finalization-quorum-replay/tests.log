@@ -1,0 +1,455 @@
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.53s
+     Running unittests src/lib.rs (src/bridge/target/debug/deps/bridge-840f6aae8de5fe9a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_builder.rs (src/bridge/target/debug/deps/agent_builder-91a863e5d283782b)
+
+running 3 tests
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test native_layout_and_chain_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/epoch_finalization.rs (src/bridge/target/debug/deps/epoch_finalization-fd7c4edc487599ef)
+
+running 3 tests
+test errors_precede_request_miss ... ok
+test reweight_before_insert_and_overflow ... ok
+test last_key_wins_and_exact_two_thirds_stays_pending ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalization_replay.rs (src/bridge/target/debug/deps/finalization_replay-cf987908c66d4290)
+
+running 2 tests
+test membership_change_cannot_itself_finalize ... ok
+test absent_after_removal_returns_lookup_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalized_withdrawal.rs (src/bridge/target/debug/deps/finalized_withdrawal-c5ce5ca07d28ea9b)
+
+running 8 tests
+test amount_gate_precedes_the_state_step ... ok
+test conversions_match_independent_f64_expectations ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test only_flag_value_one_is_a_decision ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+test panic_text_uses_the_display_form ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalized_withdrawal_emulated.rs (src/bridge/target/debug/deps/finalized_withdrawal_emulated-04be61a5a5ee6f1e)
+
+running 2 tests
+test comparison_detects_single_field_changes ... ok
+test model_matches_all_three_interpreted_instantiations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finished_flat.rs (src/bridge/target/debug/deps/finished_flat-da7934d45e251c67)
+
+running 4 tests
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/fresh_finalization.rs (src/bridge/target/debug/deps/fresh_finalization-81a234ff99390bc6)
+
+running 2 tests
+test gates_and_post_decision_panic ... ok
+test quorum_promotes_then_replay_misses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/bridge/target/debug/deps/integration-435eb4ef3e84e342)
+
+running 7 tests
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test parameter_changes_keep_two_independent_zero_extended_words ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/invalidation_messages.rs (src/bridge/target/debug/deps/invalidation_messages-72d6b5cbf6d4b20c)
+
+running 1 test
+test invalidation_messages_are_individual_fixed_words_in_input_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_signature_tracker.rs (src/bridge/target/debug/deps/raw_signature_tracker-d7952eab03a36289)
+
+running 8 tests
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/state_machine.rs (src/bridge/target/debug/deps/state_machine-66215a0b62e8213d)
+
+running 5 tests
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test deposit_voting_quorum_dedup_overflow_and_replay_protection ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tracker_field.rs (src/bridge/target/debug/deps/tracker_field-dfb0dfa2c84002b5)
+
+running 1 test
+test outlined_tracker_key_and_map_results_are_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uint_field.rs (src/bridge/target/debug/deps/uint_field-59abbcec4e6287c0)
+
+running 1 test
+test scalar_fields_short_circuit_only_on_key_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validator_tuple.rs (src/bridge/target/debug/deps/validator_tuple-2692daa27a5f2433)
+
+running 1 test
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal.rs (src/bridge/target/debug/deps/withdrawal-bad8afb13f48d17f)
+
+running 3 tests
+test zero_and_positive_debits_force_the_cell ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_entry.rs (src/bridge/target/debug/deps/withdrawal_entry-9d9257e187bc2de5)
+
+running 2 tests
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+test amount_gate_precedes_lookup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_followups.rs (src/bridge/target/debug/deps/withdrawal_followups-98c8371dd7765afe)
+
+running 1 test
+test ordered_effects_of_one_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_lookup.rs (src/bridge/target/debug/deps/withdrawal_lookup-2b6202853f323ccc)
+
+running 2 tests
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_return.rs (src/bridge/target/debug/deps/withdrawal_return-cfbf429f39a45d30)
+
+running 2 tests
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_rows.rs (src/bridge/target/debug/deps/withdrawal_rows-5a8440fd4addbff2)
+
+running 2 tests
+test sentinel_width_and_post_removal_order ... ok
+test all_small_ring_splits_and_removal_positions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/withdrawal_selection.rs (src/bridge/target/debug/deps/withdrawal_selection-dcf660931abec771)
+
+running 8 tests
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_signing.rs (src/bridge/target/debug/deps/withdrawal_signing-eb94ba59e6a47ce9)
+
+running 1 test
+test withdrawal_recovery_before_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/withdrawal_tree_lookup.rs (src/bridge/target/debug/deps/withdrawal_tree_lookup-5e22fe25fe187362)
+
+running 6 tests
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test last_child_and_address_precedence ... ok
+test null_empty_and_corrupt_paths ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+test drain_separator_and_final_spine ... ok
+test all_eleven_value_offsets ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-staking-projection v0.1.0 (src/node115-staking-projection)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `release` profile [optimized] target(s) in 12.19s
+     Running unittests src/lib.rs (src/bridge/target/release/deps/bridge-72cd196ac4b25393)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_builder.rs (src/bridge/target/release/deps/agent_builder-78f3c5a7cd52f677)
+
+running 3 tests
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test native_layout_and_chain_selection ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/epoch_finalization.rs (src/bridge/target/release/deps/epoch_finalization-625dc072026a3538)
+
+running 3 tests
+test last_key_wins_and_exact_two_thirds_stays_pending ... ok
+test errors_precede_request_miss ... ok
+test reweight_before_insert_and_overflow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalization_replay.rs (src/bridge/target/release/deps/finalization_replay-619c4956e6a2de4a)
+
+running 2 tests
+test absent_after_removal_returns_lookup_error ... ok
+test membership_change_cannot_itself_finalize ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalized_withdrawal.rs (src/bridge/target/release/deps/finalized_withdrawal-e71f34a6fa07b797)
+
+running 8 tests
+test amount_gate_precedes_the_state_step ... ok
+test conversions_match_independent_f64_expectations ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test only_flag_value_one_is_a_decision ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+test panic_text_uses_the_display_form ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalized_withdrawal_emulated.rs (src/bridge/target/release/deps/finalized_withdrawal_emulated-1109f4aafd80a2c7)
+
+running 2 tests
+test comparison_detects_single_field_changes ... ok
+test model_matches_all_three_interpreted_instantiations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finished_flat.rs (src/bridge/target/release/deps/finished_flat-37c604ab5a7360df)
+
+running 4 tests
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/fresh_finalization.rs (src/bridge/target/release/deps/fresh_finalization-d89187787f562007)
+
+running 2 tests
+test quorum_promotes_then_replay_misses ... ok
+test gates_and_post_decision_panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/bridge/target/release/deps/integration-2f98661a3b1bc33a)
+
+running 7 tests
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+test parameter_changes_keep_two_independent_zero_extended_words ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/invalidation_messages.rs (src/bridge/target/release/deps/invalidation_messages-516d211ed96b0cf6)
+
+running 1 test
+test invalidation_messages_are_individual_fixed_words_in_input_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_signature_tracker.rs (src/bridge/target/release/deps/raw_signature_tracker-becd59948c694610)
+
+running 8 tests
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/state_machine.rs (src/bridge/target/release/deps/state_machine-e375494736b7a0af)
+
+running 5 tests
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test deposit_voting_quorum_dedup_overflow_and_replay_protection ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tracker_field.rs (src/bridge/target/release/deps/tracker_field-8e9994d33b45b7aa)
+
+running 1 test
+test outlined_tracker_key_and_map_results_are_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uint_field.rs (src/bridge/target/release/deps/uint_field-fe7ac415b26eaa33)
+
+running 1 test
+test scalar_fields_short_circuit_only_on_key_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validator_tuple.rs (src/bridge/target/release/deps/validator_tuple-d414748be4074907)
+
+running 1 test
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal.rs (src/bridge/target/release/deps/withdrawal-f86e1d16f60e8976)
+
+running 3 tests
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+test zero_and_positive_debits_force_the_cell ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_entry.rs (src/bridge/target/release/deps/withdrawal_entry-1e47ef15de3628b7)
+
+running 2 tests
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_followups.rs (src/bridge/target/release/deps/withdrawal_followups-0fc8f492f64a13d3)
+
+running 1 test
+test ordered_effects_of_one_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_lookup.rs (src/bridge/target/release/deps/withdrawal_lookup-c88ed1b7b6f9590a)
+
+running 2 tests
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+test earlier_errors_win_over_empty_map ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_return.rs (src/bridge/target/release/deps/withdrawal_return-466a5cc12e9961df)
+
+running 2 tests
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_rows.rs (src/bridge/target/release/deps/withdrawal_rows-911f3c1bbe55bf43)
+
+running 2 tests
+test sentinel_width_and_post_removal_order ... ok
+test all_small_ring_splits_and_removal_positions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_selection.rs (src/bridge/target/release/deps/withdrawal_selection-503bd34de308c516)
+
+running 8 tests
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_signing.rs (src/bridge/target/release/deps/withdrawal_signing-cbecd87677fe5b03)
+
+running 1 test
+test withdrawal_recovery_before_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_tree_lookup.rs (src/bridge/target/release/deps/withdrawal_tree_lookup-db40c8450effcabc)
+
+running 6 tests
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test last_child_and_address_precedence ... ok
+test null_empty_and_corrupt_paths ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+test drain_separator_and_final_spine ... ok
+test all_eleven_value_offsets ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -15,6 +15,10 @@
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test
 # rebuild (rustc 1.95.0 (59807616e 2026-04-14), opt-level=3, overflow-checks, lto=thin, codegen-units=1):
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --rebuild
+# scripted negative variants (about 5 min):
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --negatives
+# post-link input block order (needs llvm-tools for 1.95.0):
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --prelink-order
 ```
 
 `--rebuild` compiles the fork primitives already used by the cross-CGU packet
@@ -55,7 +59,30 @@ non-inverted `cmp dword,1; jne` form while still using the `== 0` form for later
 This means the 3-byte residual is a block-order effect of the source/pass shape. It is not a
 semantic difference: both builds implement the same claim/unclaim charging.
 
-## Negative results (each rebuilt; none removes the residual without adding others)
+## Negative results
+
+**Scripted and logged (run 3):** `repro.py --negatives` rebuilds 19 variants and fails if any is
+byte-identical to `0x5821540`. Their measured length, raw-equal count, bytes at +20 and non-relocation diffs
+are in `offline.log` (the raw output of `repro.py --self-test --rebuild --block-order --prelink-order --negatives`). In
+summary: the unclaim forms `limit.is_some()` (field), `!matches!(.., None)`, `is_none() {} else`, the claim
+`match` with `None` first, `#[inline]` on `limit()` / claim / unclaim, no LTO, `panic=abort`, `debuginfo=1`
+and a `RUSTC_BOOTSTRAP=1` control all give 479 B with diffs `[20, 22, 23]`; `!= None` gives the `if let`
+residual; `limit()` `#[inline(never)]` gives 528 B; `codegen-units=16`/`256` and `opt-level=2` give 482 B;
+`-C lto=fat` gives 470 B.
+
+**Correction (run 3):** run 2 below listed `-Zinline-mir=no`, `-Zmir-opt-level=1` and
+`-Zmir-enable-passes=-JumpThreading` with the residual unchanged at `[20, 22, 23]`. The scripted rebuilds
+(`offline.log`) show that each one keeps the inverted first check (`80 3e 00 74` at +20) but changes the body
+to 490/490/489 B with about 410 non-relocation diffs. The run-2 sentence that removing MIR inlining and MIR jump
+threading changes nothing is therefore wrong as stated; only the first-check form is unchanged.
+
+**Unlogged (run 1/2, prose only, no committed script or output):** the `unty` u8 fast path, `Decoder`-trait
+routing (494 B), the own `enum Limit` (476 B, 41/479), the cargo workspace (483 B), the verbatim upstream
+`impl_core.rs`, `let ... else` and expression-form claims, early-return unclaim, the three-caller build, the
+config-enum `limit()` conversion (476 B), and the non-generic claim (455 B / 572 B). Treat their numbers as
+unverified notes.
+
+### Run 1 notes (unlogged unless repeated above)
 
 - Upstream `unty::type_equal::<T, u8>()` fast path added to `[T; N]::decode`: no change.
 - Claim/unclaim routed through a `Decoder` trait with `#[inline]`: no change (with the upstream
@@ -86,7 +113,7 @@ The remaining diffs sit in the four `e8 rel32` calls. In #115 they target the CG
 section, so no relocation is emitted. **Observation:** with that one block moved, the 479 B body is
 identical to #115 up to these direct-call displacements.
 
-**Mechanism (LLVM 22.1.2 source, `JumpThreading.cpp` `threadEdge`):** the new `.thread` block is
+**Mechanism (inference from reading LLVM 22.1.2 source, `JumpThreading.cpp` `threadEdge`; not traced in a log):** the new `.thread` block is
 created and then `NewBB->moveAfter(PredBB)`. In the rebuild, `PredBB` is the entry block. Before the first
 `JumpThreading` run, the claim no-limit edge already goes straight from the entry to the merge block
 (SimplifyCFG has folded the empty `Ok(())` arm), so the thread block lands directly after the entry.
@@ -95,7 +122,7 @@ which gives `cmp byte [rsi],0; je`. **Inference:** in #115 the predecessor of th
 path. This means the no-limit arm still had its own block when JumpThreading ran. The source or pipeline
 shape that keeps that block is still **unknown**.
 
-Additional negative results this run (all `is_some` unclaim; residual unchanged at `[20, 22, 23]`):
+Additional negative results this run (unlogged prose from run 2; see the scripted/corrected list above):
 cargo workspace (`fork` rlib + caller lib + bin, release `lto = "thin"`, default codegen-units; 483 B
 because of GOT calls, same first-check diff); `-C lto=fat` (470 B); `panic=abort`; `debuginfo=1`;
 no LTO; `opt-level=2` (482 B); verbatim upstream `de/impl_core.rs` (`uninit_array`,
@@ -106,10 +133,27 @@ struct shapes (#115 has 8 call sites); and as diagnostics only (`RUSTC_BOOTSTRAP
 Further negatives: a config enum converted to Option<usize> in limit() makes the first check right but loses the
 hoisted limit load and flips later unclaims (476 B, as in run 1); claim as a non-generic fork-crate function gives 455 B
 (not inlined) or 572 B when it is only ThinLTO-imported (rlib -Zcross-crate-inline-threshold=never, diagnostic).
-Because removing MIR inlining and MIR jump threading changes nothing, the decisive shape is in the LLVM
-input CFG for the claim no-limit arm, not in MIR.
+(Run 2 concluded from the -Z diagnostics that MIR does not matter; see the run 3 correction above.)
 
 Reproduce: `PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --block-order`.
+
+## Post-link input order (run 4)
+
+`--prelink-order` rebuilds the `is_some` variant the same way and takes the ThinLTO **post-link input**
+(`sig.sig.*-cgu.0.rcgu.thin-lto-after-import.bc`, the per-crate pre-link pipeline output after import).
+It names the values with `opt -passes=instnamer` and replays the post-link pipeline itself with
+`opt -passes='thinlto<O3>'` followed by `llc -O3 -relocation-model=pic`:
+
+| post-link input given to `opt` | diffs vs `0x5821540` outside direct-call rel32 fields |
+| --- | --- |
+| as built (control: the replay gives the same `[20, 22, 23]` residual as rustc) | `[20, 22, 23]` |
+| entry false successor (`bb6`, the no-limit preheader) moved to just after the `LimitExceeded` Err block (`bb18`) | none |
+
+**Observation (offline.log):** the 3-byte residual is already decided in the post-link input. Moving one
+block there, from right after the entry to between the Err block and the limit-ok block, gives the #115
+body up to the four call displacements. The scripted `no_lto` negative (448/479, `[20, 22, 23]`) agrees
+that ThinLTO is not the cause. So the shape comes from the per-crate (pre-link) pipeline acting on the
+caller crate's monomorphization. An IR edit is not a source, so this is still no byte claim.
 
 ## Results and limitations
 

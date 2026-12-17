@@ -143,13 +143,33 @@ impl EvmCheckpointHome {
         store: &mut impl EvmCheckpointStore,
         restore: &mut R,
     ) -> Result<RestoredGossipState<R::State>, NodeError> {
+        let admitted = Self::state_greeting(stream, group, quorum)?;
+        self.restore_admitted(
+            admitted,
+            |limit| stream.recv_limited_bincode(limit).map_err(|e| e.to_string()),
+            chain,
+            store,
+            restore,
+        )
+    }
+
+    /// Continue a checked greeting on its original connection. The reader
+    /// must enforce the supplied limit on both framing and decoding.
+    pub fn restore_admitted<R: GossipStateRestore>(
+        &self,
+        admitted: AdmittedState,
+        mut read: impl FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
+        chain: Chain,
+        store: &mut impl EvmCheckpointStore,
+        restore: &mut R,
+    ) -> Result<RestoredGossipState<R::State>, NodeError> {
         let AdmittedState {
             serialized_state,
             height,
             hash,
             abci_digest,
             ..
-        } = Self::state_greeting(stream, group, quorum)?;
+        } = admitted;
         // 0x2ad8f28 launches the decoder before the first directory probe.
         let worker = std::thread::spawn(move || {
             let decoded = R::decode(&serialized_state.0);
@@ -157,7 +177,7 @@ impl EvmCheckpointHome {
         });
         // On this edge the receiver already cleaned up the failed height.
         // Dropping the handle detaches the thread (0x2ada121).
-        let evm_bytes = self.receive(height, stream, store)?;
+        let evm_bytes = self.receive_from(height, &mut read, store)?;
         let result = (|| {
             let (decoded, serialized_state) = worker.join().map_err(|_| NodeError::ThreadJoin)?;
             let (found, decoded) =

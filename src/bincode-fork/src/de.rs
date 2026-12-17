@@ -1218,6 +1218,14 @@ impl<T: Decode, E: Decode> Decode for Result<T, E> {
     }
 }
 
+// #115 0x2cd7660 converts each 0x232bd60 buffer to a boxed slice.
+// The two descriptors together occupy the 32 bytes reserved at 0x232c181.
+impl Decode for Box<[u8]> {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        decoder.decode_byte_vec().map(Vec::into_boxed_slice)
+    }
+}
+
 impl<T: Decode> Decode for Box<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         T::decode(decoder).map(Box::new)

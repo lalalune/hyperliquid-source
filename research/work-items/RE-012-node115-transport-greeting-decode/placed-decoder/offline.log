@@ -1,0 +1,44 @@
+9cfc28b10e8241a84836f4d202be4453f76ad0dc
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+RE-012 #3911 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RE-005 scalar 0x2cd79c0 a5c3798993adf6685060aa2cb82a5088b005a52b2e9b68086e5a6147ad0e2269
+explicit bool False early passes False differences [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]
+explicit bool False early passes True differences [137, 138, 139, 140, 142, 143, 144, 145, 146, 147, 148, 149]
+
+running 2 tests
+test field_exits ... ok
+test specialization_agrees_with_shared_decoder ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+explicit bool True early passes True differences []
+414 byte mutations and 6 destination shifts rejected
+explicit bool False early passes False differences [102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383, 384, 385, 387, 388, 389, 390, 391, 393]
+explicit bool False early passes True differences [137, 138, 139, 140, 142, 143, 144, 145, 146, 147, 148, 149]
+
+running 2 tests
+test field_exits ... ok
+test specialization_agrees_with_shared_decoder ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+explicit bool True early passes True differences []
+414 byte mutations and 6 destination shifts rejected
+two matching builds 0x2ce1590 414 a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb
+test_complete_comparison_is_still_unequal (tests.test_transport_greeting_decode_115.GreetingDecode.test_complete_comparison_is_still_unequal) ... ok
+test_every_matching_instruction_byte_is_observable (tests.test_transport_greeting_decode_115.GreetingDecode.test_every_matching_instruction_byte_is_observable) ... ok
+test_no_extra_mask_or_redirected_operand (tests.test_transport_greeting_decode_115.GreetingDecode.test_no_extra_mask_or_redirected_operand) ... ok
+test_only_the_terminal_symbol_hash_can_vary (tests.test_transport_greeting_decode_115.GreetingDecode.test_only_the_terminal_symbol_hash_can_vary) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.281s
+
+OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

@@ -418,6 +418,105 @@ pub fn advance_side_two(
     }
 }
 
+/// Packed clock words: date (year << 13 | ordinal << 4 | flags), seconds
+/// of the day, and nanoseconds (1e9 or more inside a leap second).
+type Clock = [u32; 3];
+
+/// Selected at 0x2d310ee/0x2d31318 when a date leaves years -262143..=262142.
+const CLOCK_MAX: Clock = [0x7fff_d6de, 86_399, 999_999_999];
+const NANOS: i64 = 1_000_000_000;
+
+/// Days from 0001-01-01 (day 0, a Monday) to 1 January of `year`.
+fn days_before(year: i64) -> i64 {
+    let p = year - 1;
+    365 * p + p.div_euclid(4) - p.div_euclid(100) + p.div_euclid(400)
+}
+
+fn date_word(year: i64, ordinal: i64) -> u32 {
+    let common = year % 4 != 0 || (year % 100 == 0 && year % 400 != 0);
+    // Weekday of the previous 31 December, Monday encoded as 7.
+    let weekday = ((days_before(year) - 1).rem_euclid(7) + 6) % 7 + 1;
+    (year as u32) << 13 | (ordinal as u32) << 4 | u32::from(common) << 3 | weekday as u32
+}
+
+fn day_of(date: u32) -> i64 {
+    days_before(i64::from(date as i32 >> 13)) + i64::from(date >> 4 & 511) - 1
+}
+
+fn date_at(day: i64) -> Option<u32> {
+    let (cycles, rest) = (day.div_euclid(146_097), day.rem_euclid(146_097));
+    let before = |y: i64| 365 * y + y / 4 - y / 100 + y / 400;
+    let mut y = (rest / 365).min(399);
+    while before(y) > rest {
+        y -= 1;
+    }
+    let year = cycles * 400 + y + 1;
+    (-262_143..=262_142)
+        .contains(&year)
+        .then(|| date_word(year, rest - before(y) + 1))
+}
+
+/// Add a duration with `add` below 1e9 nanoseconds. Here it is 30 s or
+/// more, or zero added to a clock outside a leap second, so a leap second
+/// is always left first. 0x162a9a0 would keep a shorter addition inside it.
+fn clock_add([date, seconds, nanos]: Clock, secs: i64, add: i64) -> Option<Clock> {
+    let mut frac = i64::from(nanos);
+    if frac >= NANOS {
+        frac -= NANOS;
+    }
+    let mut total = i64::from(seconds) + secs;
+    frac += add;
+    if frac >= NANOS {
+        frac -= NANOS;
+        total += 1;
+    }
+    let date = date_at(day_of(date) + total.div_euclid(86_400))?;
+    Some([date, total.rem_euclid(86_400) as u32, frac as u32])
+}
+
+/// Signed binary64 seconds from `earlier` to `later`: whole seconds plus
+/// nanoseconds / 1e9, a leap second counting once.
+fn seconds_between(later: Clock, earlier: Clock) -> f64 {
+    let mut secs = (day_of(later[0]) - day_of(earlier[0])) * 86_400 + i64::from(later[1])
+        - i64::from(earlier[1]);
+    if later[1] > earlier[1] && i64::from(earlier[2]) >= NANOS {
+        secs += 1;
+    } else if later[1] < earlier[1] && i64::from(later[2]) >= NANOS {
+        secs -= 1;
+    }
+    let frac = i64::from(later[2]) - i64::from(earlier[2]);
+    let (mut secs, mut frac) = (secs + frac.div_euclid(NANOS), frac.rem_euclid(NANOS));
+    if secs < 0 && frac > 0 {
+        secs += 1;
+        frac -= NANOS;
+    }
+    secs as f64 + frac as f64 / 1e9
+}
+
+/// Clock candidates of [0x2d30fda, 0x2d31338) for the stored clock (value
+/// +72) and the context clock (context +96). The first is 30 s after the
+/// stored clock. The adjusted one adds whole 30 s periods, rounded up, to
+/// reach the context. Durations cap at i64::MAX nanoseconds, and dates
+/// past the year range give CLOCK_MAX. Valid clocks are assumed.
+/// Returns [first, context, adjusted] for dispatch_quantities.
+pub fn side_two_times(stored: [u8; 12], context: [u8; 12]) -> [[u8; 12]; 3] {
+    let words = |b: [u8; 12]| -> Clock {
+        [0, 4, 8].map(|i| u32::from_le_bytes(b[i..i + 4].try_into().unwrap()))
+    };
+    let bytes = |c: Clock| {
+        let mut b = [0; 12];
+        for (dst, word) in b.chunks_exact_mut(4).zip(c) {
+            dst.copy_from_slice(&word.to_le_bytes());
+        }
+        b
+    };
+    let first = clock_add(words(stored), 30, 0).unwrap_or(CLOCK_MAX);
+    let periods = (seconds_between(words(context), first).max(0.0) / 30.0).ceil();
+    let nanos = (u128::from((periods * 30.0) as u64) * NANOS as u128).min(i64::MAX as u128) as i64;
+    let adjusted = clock_add(first, nanos / NANOS, nanos % NANOS).unwrap_or(CLOCK_MAX);
+    [bytes(first), context, bytes(adjusted)]
+}
+
 /// Decoded caller inputs. The account identifies this store. The key
 /// selects a value within it. Rows are used only for tag 418.
 pub struct SideTwoEvent<'a> {
@@ -430,8 +529,9 @@ pub struct SideTwoEvent<'a> {
 
 impl SideTwoStore {
     /// Join the two lookups at 0x2d301b0 and 0x2d30eb0 under stable
-    /// storage. Supply both time helper results, and context +96.
-    /// Stops before the final signal or queue call.
+    /// storage. Supply both time helper results, and context +96, as
+    /// side_two_times returns them. Stops before the final signal or
+    /// queue call.
     pub fn dispatch_quantities(
         &mut self,
         event: SideTwoEvent<'_>,
@@ -748,15 +848,50 @@ pub enum SideTwoAccounts {
 }
 
 impl SideTwoAccounts {
-    /// Entry at 0x2dba200 followed by or_default at 0x2423d30.
-    /// Even a subsequent quantity miss leaves a newly inserted account.
-    pub fn account(&mut self, key: [u8; 20]) -> &mut SideTwoStore {
-        let empty = || SideTwoStore::Ring(SideTwoRing::new());
+    fn demote_small_tree(&mut self) {
         if let Self::Tree(tree) = self {
             if tree.len() < 32 {
                 *self = Self::Ring(std::mem::take(tree).into_iter().collect());
             }
         }
+    }
+
+    /// Second-store branch of 0x2d2d020, after the first store returned
+    /// tag two. This lookup never inserts a vacant account. Only a
+    /// successful final removal reaches the outer erase at 0x2d2d743.
+    pub fn remove_quantity(&mut self, account: [u8; 20], key: u64) -> Result<RemovedQuantity, u16> {
+        let removed = match self {
+            Self::Ring(rows) => {
+                let index = rows
+                    .binary_search_by_key(&account, |row| row.0)
+                    .map_err(|_| 212u16)?;
+                let removed = rows[index].1.remove_quantity(key)?;
+                if removed.cleanup_account {
+                    rows.remove(index);
+                }
+                removed
+            }
+            Self::Tree(tree) => {
+                let mut entry = match tree.entry(account) {
+                    std::collections::btree_map::Entry::Occupied(entry) => entry,
+                    _ => return Err(212),
+                };
+                let removed = entry.get_mut().remove_quantity(key)?;
+                if removed.cleanup_account {
+                    entry.remove();
+                    self.demote_small_tree();
+                }
+                removed
+            }
+        };
+        Ok(removed)
+    }
+
+    /// Entry at 0x2dba200 followed by or_default at 0x2423d30.
+    /// Even a subsequent quantity miss leaves a newly inserted account.
+    pub fn account(&mut self, key: [u8; 20]) -> &mut SideTwoStore {
+        let empty = || SideTwoStore::Ring(SideTwoRing::new());
+        self.demote_small_tree();
         let mut index = 0;
         if let Self::Ring(rows) = self {
             match rows.binary_search_by_key(&key, |row| row.0) {

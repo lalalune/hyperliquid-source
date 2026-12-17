@@ -222,7 +222,7 @@ pub struct PendingWithdrawal {
 /// Outcome of a validator vote or signature submission.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BridgeVoteOutcome {
-    /// Vote/signature recorded; quorum not yet reached.
+    /// Vote/signature recorded without triggering a decision.
     Pending {
         votes: usize,
         ok_discriminant: u16,
@@ -479,9 +479,6 @@ impl Bridge2State {
         if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX {
             return Err(BridgeMachineError::AmountOutOfRange(usd));
         }
-        if valset.stake_of_hot(&validator_hot).is_none() {
-            return Err(BridgeMachineError::UnknownValidator(validator_hot));
-        }
         let req = BridgeRequest::RequestWithdrawal {
             user,
             destination,
@@ -495,6 +492,11 @@ impl Bridge2State {
                 expected: validator_hot,
                 recovered,
             });
+        }
+        // Only the equal-address branch at 0x44d7480 consults the
+        // active snapshot, before either pending-key lookup.
+        if valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
         }
         let key = BridgeRequestKey {
             address: user,
@@ -528,7 +530,9 @@ impl Bridge2State {
     }
 
     /// Record validator finalization vote for an Arbitrum-finalized withdrawal.
-    /// Transitions pending withdrawal into `finished_withdrawal_to_time` once `3 * voted > 2 * total`.
+    /// For a single voted value, finish only on a false-to-true quorum
+    /// crossing under the same snapshot. A replay after removal misses
+    /// the pending lookup at 0x44d7d90, even with a stored finish time.
     pub fn vote_withdrawal_finalized(
         &mut self,
         validator_hot: [u8; 20],
@@ -539,11 +543,6 @@ impl Bridge2State {
         if valset.stake_of_hot(&validator_hot).is_none() {
             return Err(BridgeMachineError::UnknownValidator(validator_hot));
         }
-        if self.finished_withdrawal_to_time.contains_key(&key) {
-            return Ok(BridgeVoteOutcome::NoOp {
-                ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
-            });
-        }
         if !self.pending_withdrawals.contains_key(&key) {
             return Err(BridgeMachineError::MissingOrFinalizedWithdrawal(key));
         }
@@ -551,9 +550,12 @@ impl Bridge2State {
             .withdrawal_finalized_votes
             .entry(key.clone())
             .or_default();
+        // 0x368cdf3..0x368ce47 records even an already-quorate
+        // vote but skips the second check and both removals in that case.
+        let already_quorate = has_bridge_quorum_for_voters(voters, valset);
         voters.insert(validator_hot);
         let votes = voters.len();
-        if has_bridge_quorum_for_voters(voters, valset) {
+        if !already_quorate && has_bridge_quorum_for_voters(voters, valset) {
             self.pending_withdrawals.remove(&key);
             self.withdrawal_signatures.remove(&key);
             self.withdrawal_finalized_votes.remove(&key);

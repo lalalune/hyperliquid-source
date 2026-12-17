@@ -1,0 +1,21 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-indexmap-lookups",
+ "windows": [
+  {
+   "id": "node115-risk-indexmap-require-row-3c06c10",
+   "function": "require_row",
+   "start": "0x3c06c10",
+   "role": "IndexMap<u64, V> contains_key check returning Result<(), E> (Ok tag 0x1a2, Err tag 0xfc)",
+   "attribution": "Only direct caller 0x46dbba0 (call at 0x46dbfcf) tests the returned u16 tag against 0x1a2 and copies the error out otherwise; the map at self+0x90 shares IndexMap::hash 0x47172c0 with 0x3c048f0; core get_index_of 0x3ed2280 is a registered foundation window. Placement next to the risk spot functions is the only risk attribution; the owning type is not identified."
+  },
+  {
+   "id": "node115-risk-indexmap-value-of-3c048f0",
+   "function": "value_of",
+   "start": "0x3c048f0",
+   "role": "IndexMap<u64, u64>::get(&key).copied() returning Option<u64>",
+   "attribution": "Bounds-check Location 0x6493b30 = z_vendor/indexmap/src/map.rs:762:26 (IndexMap::get as_entries()[i]); IndexMap::hash 0x47172c0 and core get_index_of 0x3ed2180 are registered foundation windows. No rel32 call site; one indirect call through GOT slot 0x64e9578 at 0x38e73db in unregistered 0x38e6d40, which passes an f64 saturated to u64 as the key. Placement next to the risk spot functions is the only risk attribution."
+  }
+ ]
+}

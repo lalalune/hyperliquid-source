@@ -9,12 +9,12 @@
  "profile": "rustc +1.95.0 --edition=2021; stubs.rs: --crate-type=rlib -C opt-level=3; lib_<pool>.rs: --crate-type=lib -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C save-temps (one codegen unit per module, crate-local ThinLTO; pool \"pie\" adds -C relocation-model=pie); bodies are the post-ThinLTO *.rcgu.o function sections",
  "window_prefix": "node115-re006-obfde-",
  "summary": {
-  "windows": 5,
-  "bytes": 1815,
-  "raw_equal_bytes": 1555,
-  "unique_bodies": 4,
-  "bodies_bin_bytes": 1524,
-  "bodies_bin_sha256": "8b08a49af3632ab79812f22a0683429e35ea8fbbc120eaae23c90ae8c0fabaee"
+  "windows": 6,
+  "bytes": 2100,
+  "raw_equal_bytes": 1816,
+  "unique_bodies": 5,
+  "bodies_bin_bytes": 1809,
+  "bodies_bin_sha256": "3cc09488963f427b5f224764dd796e66fdca8a6ff3feb552ba39b7066111e2d9"
  },
  "windows": [
   {
@@ -93,6 +93,31 @@
    }
   },
   {
+   "id": "node115-re006-obfde-46deb90",
+   "label": "pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 74312592,
+   "end": 74312877,
+   "target_body_sha256": "83183fa11d642b75ca3b071e69a19cadfa2bb1308514c72f74cfc3669ce8685d",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-fde-rebuild/bodies.bin",
+    "encoding": "binary",
+    "offset": 1233,
+    "body_sha256": "ef3bc63ca5bb4af70feb361c2c0556f35bc1739528449d6107dd541a1f234f48"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json",
+    "pointer": [
+     "relocations",
+     3
+    ]
+   }
+  },
+  {
    "id": "node115-re006-obfde-55e9dd0",
    "label": "cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
    "component": "orderbook",
@@ -103,7 +128,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-fde-rebuild/bodies.bin",
     "encoding": "binary",
-    "offset": 1233,
+    "offset": 1518,
     "body_sha256": "a6dd8b2b9933215460908613cb70876d5e15164e9e9862bee669cea3dbf2cae8"
    },
    "source_kind": "first-party rebuild",
@@ -113,7 +138,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json",
     "pointer": [
      "relocations",
-     3
+     4
     ]
    }
   },
@@ -138,7 +163,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json",
     "pointer": [
      "relocations",
-     4
+     5
     ]
    }
   }
@@ -428,6 +453,44 @@
   ],
   [
    {
+    "offset": 98,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 186,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 253,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 265,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 272,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 281,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
     "offset": 89,
     "width": 4,
     "kind": 4,
@@ -605,6 +668,16 @@
    "relocation_bytes": 48,
    "non_relocation_difference_offsets": [],
    "attribution_lead": "orderbook:l1/src/books.rs:19:47"
+  },
+  {
+   "id": "node115-re006-obfde-46deb90",
+   "compiled_symbol": "_ZN6ob_pie4pair23ob_pair_values_t46deb9017h00b7b8ff3da5ec5cE",
+   "pool": "pie",
+   "bytes": 285,
+   "raw_equal_bytes": 261,
+   "relocation_bytes": 24,
+   "non_relocation_difference_offsets": [],
+   "attribution_lead": "orderbook:l1/src/books.rs:14:16"
   },
   {
    "id": "node115-re006-obfde-55e9dd0",

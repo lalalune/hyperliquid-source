@@ -103,6 +103,44 @@ def main():
         print(f'{tag}: ' + '; '.join(cols))
         for e in extra:
             print(e)
+    bindings()
+
+BINDINGS = L.ROOT / "research/work-items/RE-008-node115-consensus-signing-bindings/write.rs"
+BFLAGS = ["--target=x86_64-unknown-linux-gnu", "--edition=2021", "--crate-name", "cs_bincode_enc", "-Copt-level=3",
+          "-Coverflow-checks=yes", "-Ccodegen-units=1", "-Cllvm-args=-inline-cold-callsite-threshold=90",
+          "--crate-type=rlib", "-Crelocation-model=pie"]
+BENC = r"Encode\$GT\$6encode17h(094e|ec80|b94a|e41e)"
+BCASES = [("write_tree", r"BTreeMap.*u64.*Encode.*17h(b94a|e41e)", 0x51ff790, 781),
+          ("tree_size", r"BTreeMap.*u64.*Encode.*17h(b94a|e41e)", 0x5200190, 761),
+          ("write_set", r"BTreeSet.*Encode.*17h(094e|ec80)", 0x542d2c0, 721),
+          ("set_size", r"BTreeSet.*Encode.*17h(094e|ec80)", 0x542d860, 676)]
+
+def bindings():
+    sh("rustc", "+1.95.0", *BFLAGS, "-Cno-prepopulate-passes", "--emit=llvm-bc", "-o", "w.bc", str(BINDINGS))
+    names = defined(sh("llvm-dis-22", "w.bc", "-o", "-"))
+    pats = [BENC, HELPERS["next_kv"], HELPERS["into_kv"]]
+    fx = ["--func=" + n for n in names if any(re.search(p, n) for p in pats)]
+    sh("llvm-extract-22", *fx, "w.bc", "-o", "a.bc")
+    sh("llvm-extract-22", "--delete", *fx, "w.bc", "-o", "b.bc")
+    for m in "ab":
+        sh("opt-22", "-passes=thinlto-pre-link" + chr(60) + "O3" + chr(62), m + ".bc", "-o", m + "1.bc")
+    sh("llvm-link-22", "a1.bc", "b1.bc", "-o", "m.bc")
+    sh("opt-22", "-passes=thinlto" + chr(60) + "O3" + chr(62), "m.bc", "-o", "m1.bc")
+    sh("llc-22", "-O3", "-relocation-model=pic", "-function-sections", "-trap-unreachable", "-no-trap-after-noreturn",
+       "-filetype=obj", "m1.bc", "-o", "m.o")
+    syms = [l.split() for l in sh("nm", "-S", "--defined-only", "m.o").splitlines()]
+    print(f"bincode-fork write.rs (signing-bindings source), A = 4 encoders + next_kv + into_kv ({len(fx)} functions in A):")
+    for name, pat, va, n in BCASES:
+        t, best = L.target(va, n), None
+        for p in syms:
+            if len(p) == 4 and re.search(pat, p[3]):
+                a = L.norm(sh("objdump", "-d", "--no-show-raw-insn", "-Mintel", "--section=.text." + p[3], "m.o").splitlines())
+                r = difflib.SequenceMatcher(None, a, t, autojunk=False).ratio()
+                if not best or r > best[0]:
+                    best = (r, int(p[1], 16), p[3])
+        print(f"  {name} {va:#x}: {best[1]}/{n} B ratio {best[0]:.4f}")
+        for e in raw("m.o", name, re.escape(best[2]), va, n)[:1]:
+            print("  " + e)
 
 if __name__ == '__main__':
     main()

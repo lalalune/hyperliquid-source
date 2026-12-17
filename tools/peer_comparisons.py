@@ -1,6 +1,12 @@
 """Recognize a second experiment on an existing #115 census body."""
 
-import json
+import sys
+from pathlib import Path
+
+_TOOLS = str(Path(__file__).resolve().parent)
+if _TOOLS not in sys.path:
+    sys.path.insert(0, _TOOLS)
+import byte_progress
 
 NODE115 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -10,7 +16,7 @@ def owned_bodies(root, prefix, registry=None):
         path = root / "research/byte-windows.json"
         if not path.is_file():
             return {}
-        registry = json.loads(path.read_bytes())
+        registry = byte_progress.load_registry(root, "research/byte-windows.json")
     return {(w["start"], w["end"]): w for w in registry["windows"]
             if w["target"] == "node115" and w["id"].startswith(prefix)
             and w.get("comparison_mode") != "extent-mismatch"}

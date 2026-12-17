@@ -79,3 +79,37 @@ impl Sampling {
             .filter(move |&(&key, _)| mode != 2 || !matches!(key, 125 | 135))
     }
 }
+
+/// State at the temporary set handoff, before the caller drops it.
+#[derive(Debug, PartialEq, Eq)]
+pub enum AuxiliarySelection<'a> {
+    DifferenceFault,
+    Skipped,
+    Built(std::collections::BTreeSet<&'a u64>),
+}
+
+impl Sampling {
+    /// Complete the auxiliary branch for the map returned by sample().
+    /// An empty input bypasses time arithmetic. A nonempty input can
+    /// pass the threshold and still produce an empty set in mode two.
+    pub fn select_auxiliary<'a>(
+        &self,
+        auxiliary: &'a BTreeMap<u64, u64>,
+        mode: u8,
+        threshold: f64,
+        difference: impl FnOnce(FundingTime, FundingTime) -> Option<(i64, u32)>,
+    ) -> AuxiliarySelection<'a> {
+        if auxiliary.is_empty() {
+            return AuxiliarySelection::Skipped;
+        }
+        match self.auxiliary_gate(threshold, difference) {
+            None => AuxiliarySelection::DifferenceFault,
+            Some((_, false)) => AuxiliarySelection::Skipped,
+            Some((_, true)) => AuxiliarySelection::Built(
+                Self::auxiliary_entries(auxiliary, mode)
+                    .map(|(key, _)| key)
+                    .collect(),
+            ),
+        }
+    }
+}

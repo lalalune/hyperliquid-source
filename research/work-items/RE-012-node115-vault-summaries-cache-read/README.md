@@ -126,7 +126,7 @@ Every external call goes to a declared stub:
 | --- | --- | --- |
 | `unix_millis` | 9 dates: the epoch, below 1 ms, exactly 7,200,000 ms, negative, a leap second, year -401, year 262,143 | Proleptic Gregorian milliseconds floored at 0. The model is checked against Python `datetime` for years 1 to 9999. |
 | cutoff | 9 | `max(m - 7_200_000, 0)` |
-| builder | 9 equities, including `i64::MIN`, `i64::MAX` and `2^53 + 1` | `tvl` has the bits of `equity / 1e6`. createTimeMillis equals the standalone `unix_millis` of the same date. |
+| builder | 13 equities, including `i64::MIN`, `i64::MAX`, `2^53 + 1`, and 5, 15, -15 and 123,456,789,012,342 | `tvl` has the bits of `equity / 1e6`. createTimeMillis equals the standalone `unix_millis` of the same date. |
 | selection | 10 queries over 6 records, plus two empty caches | Tag 1 keeps records by leader equality alone. Tag 0, even with address bytes present, keeps records whose creation time is at least the cutoff. |
 
 ### Correction
@@ -160,7 +160,9 @@ The earlier packet is left unchanged.
 
 The model takes the creation time already converted by `node115-base` `time::unix_millis`, and the vault equity as a value, because `info-api` depends on neither crate.
 
-`src/info-api/tests/vault_summaries.rs` reads this packet's `records.json` and checks every vector bit for bit: 9 cutoff, 9 builder and 10 selection vectors.
+For the last four equities, `equity / 1e6` and `equity * (1 / 1e6)` round to different doubles. The target builder gives the quotient: equity 5 yields `0x3ed4f8b588e368f1`, while the reciprocal product is `0x3ed4f8b588e368f0`. The first nine equities give identical bits under both forms. A review of `df1092088` showed that a model using the reciprocal still passed with only those nine, so the four were added. `verify.py` now fails if no builder vector separates the two forms.
+
+`src/info-api/tests/vault_summaries.rs` reads this packet's `records.json` and checks every vector bit for bit: 9 cutoff, 13 builder and 10 selection vectors. It also requires exactly four builder rows to reject the reciprocal form.
 
 ## Reproduce
 
@@ -209,7 +211,8 @@ CARGO_BUILD_JOBS=4 cargo clippy --offline --locked --manifest-path src/info-api/
 - The Rust model is described above. No compiled-byte comparison is claimed; the model is tested against the emulated target vectors.
 - Negative controls in `--controls`:
   - 26 single-site corruptions of bytes, relocations, data or a Location, all rejected by the static derivation;
-  - 11 code or data mutations applied to the interpreter runs, each of which changes a vector set or stops the interpreter.
+  - 12 code or data mutations applied to the interpreter runs, each of which changes a vector set or stops the interpreter.
+  - One of them turns the builder's `divsd` by 1e6 into `mulsd` by 1e-6 (opcode byte `0x2ed7a4e`, constant `0x4599a0`). With the original nine equities this mutant was accepted. With the four added equities, the builder vectors reject it.
 
 ## Results and limitations
 
