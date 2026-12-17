@@ -24,7 +24,7 @@ def row(p,j):
     cap,data=words(p)
     return data+24*((mem.read(p+16,8)+j)%cap)
 
-def book(w,key,marker,seed,sizes,halt):
+def book(w,key,marker,seed,sizes,halt,small=None):
     first=oracle(*w)
     out=first.split("S")[0]
     if "skip" in first:
@@ -38,9 +38,19 @@ def book(w,key,marker,seed,sizes,halt):
     args=[key,marker,seed,halt]
     tree.reset(m)
     assert base+20000<tree.free
+    if small:
+        small.live={}
     for i,(p,n) in enumerate(zip(headers,sizes)):
         if i<2:
-            ring.put(p+32,seed,i+1)
+            ring.put(p+32,seed,seed if small else i+1)
+        if small:
+            small.live.update(small.setup(p,base+12000+i*2048,n))
+            args.append(n)
+            for j,(label,addr) in enumerate(tree.rows(p)):
+                values=((seed-j-i)&top,(seed-2*i)&top)
+                ring.put(addr,*values)
+                args.extend((label,*values))
+            continue
         ring.put(p,67,base+12000+i*2048,66-i,n)
         args.append(n)
         for j in range(n):
@@ -84,7 +94,14 @@ def book(w,key,marker,seed,sizes,halt):
                 touched[idx]=hit
             before=r[x.RSP]
             was_tree=mem.read(header,8)==1<<63
-            tree.run(target)
+            if small:
+                tree.run(target,small.allocate,small.indirect)
+                if stop and was_tree and mem.read(header,8)!=1<<63:
+                    counts["user shrink" if idx<2 else "aggregate shrink"]+=1
+                if stop and not was_tree and idx in prior:
+                    counts["alias deque"]+=1
+            else:
+                tree.run(target)
             assert r[x.RSP]==before
             if stop and not was_tree and mem.read(header,8)==1<<63:
                 counts["user promotion" if idx<2 else "aggregate promotion"]+=1
@@ -122,7 +139,10 @@ def book(w,key,marker,seed,sizes,halt):
                 addr=users[uid-1]+64+8*name.endswith("Raw")
             counts[name]+=1
             out+=f"O{name},{mem.read(addr,8)} "
-            if halt and name.startswith("Aggregate"):
+            if (halt==1 and name.startswith("Aggregate")
+                    or halt==2 and name=="UserScaled"
+                    or halt==3 and name=="UserRaw"
+                    or halt==4 and name.startswith("Key")):
                 counts["halt "+name]+=1
                 out+="halt "
                 break
