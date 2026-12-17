@@ -1,0 +1,140 @@
+{
+ "work_item": "RE-007-node115-risk-question-add",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-question-add",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_question_add",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "tikv-jemallocator 0.6.0 global allocator",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 446,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 419,
+  "relocation_bytes": 32,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-question-add-outcome-3c093d0",
+   "function": "add_outcome",
+   "component": "risk",
+   "role": "Result<Question, u8 code>: question looked up with get_mut in the 0x78-bucket map at +0xd8 (else code 0x18), outcome id inserted into its BTreeSet<u64> at +0x38 (inline search, VacantEntry::insert 0x370ec10), outcome -> question inserted into the u64 map at +0x48 (insert_full 0x3ecf4e0), Ok(question.clone()) through 0x3d37ae0",
+   "attribution": "Same book maps (+0x48, +0xd8), 0x68-byte question value with the outcome set at +0x38 as the registered risk windows 0x3c08e50/0x3c0a5b0, error code 0x18 for the question map as in 0x3c06b50. Placement next to the risk book functions is the only risk attribution.",
+   "start": 62952400,
+   "end": 62952846,
+   "start_hex": "0x3c093d0",
+   "end_hex": "0x3c0958e",
+   "target_fde_bytes": 446,
+   "built_bytes": 446,
+   "source_offset": 0,
+   "source_body_sha256": "64662ea1d840b04a97c04915482a7b5b69c9bbc90d000b32e8804c52f633bf79",
+   "target_body_sha256": "e446a3b208691f69afb35baff25121927ba5a41096239b11116513f3e4442c87",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 201,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h552a7fa60d943265E.llvm.10940068979547116421",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17haac03f86a793aa1fE",
+     "resolved": "0x3ed2b10"
+    },
+    {
+     "offset": 321,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h6246d45321ae00bdE",
+     "resolved": "0x370ec10"
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h2d7b9dbfc698a28bE.llvm.10940068979547116421",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 372,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$11insert_full17h48e307d3564f1ff5E",
+     "resolved": "0x3ecf4e0"
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN66_$LT$risk_question_add..Question$u20$as$u20$core..clone..Clone$GT$5clone17hbfd02a98f873a1cfE",
+     "resolved": "0x3d37ae0"
+    },
+    {
+     "offset": 427,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.8e08a3801b7b1d40ade0cc7d12256e22.1.llvm.10940068979547116421",
+     "resolved": "0x6493b48"
+    },
+    {
+     "offset": 442,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 446,
+   "raw_equal_bytes": 419,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 414,
+   "equal_non_relocation_bytes": 414,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

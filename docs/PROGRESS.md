@@ -15,13 +15,13 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,155 | 313 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 29,147 | 128 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 322,578 | 1,102 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 683,765 | 1,449 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 687,678 | 1,450 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 196,132 | 217 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 63,438 | 297 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 127,225 | 458 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 123,155 | 556 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 123,601 | 557 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 69,617 | 291 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 42,446 | 162 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 44,688 | 164 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 53,426 | 150 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,111,513/5,174,829 (98.78%) | 8,296/12,379 (67.02%) | 12,379/12,379 (100.00%) |
 | node115 | rust-std | 443,111/455,942 (97.19%) | 567/1,056 (53.69%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,719,465/11,984,228 (97.79%) | 34,781/43,526 (79.91%) | 43,526/43,526 (100.00%) |
+| node115 | vendored-crates | 11,719,549/11,984,328 (97.79%) | 34,781/43,527 (79.91%) | 43,527/43,527 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 33,018,510/83,719,936 bytes (39.43924%). Raw-equal positions: 32,437,319/83,719,936 (38.74504%). Whole ELF reproduced: no.
+Compared .text: 33,025,211/83,719,936 bytes (39.44725%). Raw-equal positions: 32,443,653/83,719,936 (38.75260%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,966 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,971 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2802,6 +2802,7 @@ Of 135,313 node #115 unwind-index entries, 84,966 start at the address of a comp
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x59d8790..0x59d880e` | published-crate rebuild | 114/126 (90.48%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x59d8c70..0x59d8d5e` | published-crate rebuild | 226/238 (94.96%) |
 | [Serializer generic instantiated for an Action payload](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x5b668a0..0x5b6699c` | published-crate rebuild | 223/252 (88.49%) |
+| [Standalone action signer (0x36c2050)](../research/work-items/RE-010-i3912-standalone-signer-match/records.json) | `0x36c2050..0x36c2f99` | first-party clean-room rebuild | 3,821/3,913 (97.65%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -4595,6 +4596,8 @@ Of 135,313 node #115 unwind-index entries, 84,966 start at the address of a comp
 | [Incremental staking discount between two addresses](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x3c154d0..0x3c15802` | Rust 1.95.0 first-party fee ledger traversal | 769/818 (94.01%) |
 | [alloc (rustc-1.95.0-sysroot) VecDeque::iter over 56-byte fee ledger rows](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x4561f70..0x4561fd6` | Rust 1.95.0 alloc monomorphization | 102/102 (100.00%) |
 | [Open-order cap with compact volume fold](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x2a82220..0x2a825b2` | Rust 1.95.0 first-party open-order cap | 808/914 (88.40%) |
+| [Open-order cap with inlined count lookup (compact)](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x5495210..0x5495671` | Rust 1.95.0 first-party open-order cap | 1,005/1,121 (89.65%) |
+| [Open-order cap with inlined count lookup (extended)](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x5495680..0x5495ae1` | Rust 1.95.0 first-party open-order cap | 1,005/1,121 (89.65%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 189/221 (85.52%) |
@@ -85065,5 +85068,7 @@ Of 135,313 node #115 unwind-index entries, 84,966 start at the address of a comp
 | [alloy-primitives (1.6.1) _ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$a](../research/work-items/RE-002-i3929-ruint-serde-census/census.json) | `0x4e33610..0x4e33678` | published-crate rebuild | 96/104 (92.31%) |
 | [ruint (1.21.1) _ZN91_$LT$ruint..support..serde..ByteVisitor$LT$_$C$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$](../research/work-items/RE-002-i3929-ruint-serde-census/census.json) | `0x5b660a0..0x5b660ed` | published-crate rebuild | 70/77 (90.91%) |
 | [consensus drop_in_place<QcError> second copy (0x5a4da30), other codegen unit; callers in network.rs and rpc.rs/server.rs paths](../research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/records.json) | `0x5a4da30..0x5a4da95` | first-party clean-room rebuild | 95/101 (94.06%) |
+| [anyhow (1.0.86) _ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1696120..0x1696184` | published-crate rebuild | 84/100 (84.00%) |
+| [Result<Question, u8 code>: question looked up with get_mut in the 0x78-bucket map at +0xd8 (else code 0x18), outcome id inserted into its BTreeSet<u64> at +0x38 (inline search, VacantEntry::insert 0x370ec10), outcome -> question inserted into the u64 map at +0x48 (insert_full 0x3ecf4e0), Ok(question.clone()) through 0x3d37ae0 (0x3c093d0)](../research/work-items/RE-007-node115-risk-question-add/records.json) | `0x3c093d0..0x3c0958e` | first-party clean-room rebuild | 419/446 (93.95%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
