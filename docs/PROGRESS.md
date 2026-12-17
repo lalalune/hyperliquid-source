@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,888,230/4,955,159 (98.65%) | 4,160/7,375 (56.41%) | 7,375/7,375 (100.00%) |
+| node115 | rust-alloc | 4,888,960/4,955,944 (98.65%) | 4,160/7,376 (56.40%) | 7,376/7,376 (100.00%) |
 | node115 | rust-core | 4,975,579/5,035,753 (98.81%) | 7,702/11,790 (65.33%) | 11,790/11,790 (100.00%) |
 | node115 | rust-std | 442,704/455,618 (97.17%) | 559/1,052 (53.14%) | 1,052/1,052 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,152,625/83,719,936 bytes (38.40498%). Raw-equal positions: 31,562,099/83,719,936 (37.69962%). Whole ELF reproduced: no.
+Compared .text: 32,153,410/83,719,936 bytes (38.40592%). Raw-equal positions: 31,562,829/83,719,936 (37.70049%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,022 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,023 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -83124,5 +83124,6 @@ Of 135,313 node #115 unwind-index entries, 83,022 start at the address of a comp
 | [Result<&Question, RiskError>: question in the 0x78-bucket map (else 0x193/8), at most 99 outcomes (else 0x191 "too many outcomes for question"), its row in the 0xa0-bucket map, both row sides through 0x46dfab0 must resolve to the same slot value equal to the outcome argument (else 0x193/8 or 0x191 "outcome not compatible with question") (0x3c0a5b0)](../research/work-items/RE-007-node115-risk-question-outcome/records.json) | `0x3c0a5b0..0x3c0a782` | first-party clean-room rebuild | 435/466 (93.35%) |
 | [Price ladder builder (tick snap, x1.003 round step, Vec<(Option<u64>, u64)>)](../research/work-items/RE-010-node115-ladder-identity/records.json) | `0x38bddf0..0x38be029` | first-party reconstruction, rustc 1.95.0 cargo release (thin LTO, 16 CGUs, overflow checks) with jemalloc-style global allocator | 513/569 (90.16%) |
 | [consensus drop_in_place<QcError> (0x59539d0), drop glue of the QC check error enum (types.rs)](../research/work-items/RE-008-node115-consensus-qc-error-drop-bytes/records.json) | `0x59539d0..0x5953a2c` | first-party clean-room rebuild | 86/92 (93.48%) |
+| [alloc (rustc-1.95.0-sysroot) Vec<(K, V)>::from_iter(btree_map::IntoIter<K, V>) (20-byte key, 28-byte value) called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]](../research/work-items/RE-008-node115-lifecycle-vec-from-btree-iter/records.json) | `0x3dcf5a0..0x3dcf8b1` | sysroot-crate rebuild | 730/785 (92.99%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
