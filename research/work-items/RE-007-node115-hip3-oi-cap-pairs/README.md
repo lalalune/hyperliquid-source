@@ -93,6 +93,23 @@ byte, which holds the immediate, displacement or `rel32`). The fact must then fa
 Also, each map loop's header call is redirected to that copy's map-header writer, and
 the call-set check must then fail.
 
+Replay repair (2026-12-17). `replay.sh` copied `integration.rs` and `schema.rs` from
+the working tree into the base tree. After later registry work those files no longer
+compile on base `fdc5f7f63`, so the red and fixed runs failed to build. The landed
+commit `48a8f7ddd` was rebased over other registry changes, so its whole files do not
+build on the base either. `replay.sh` now applies the packet commit's own diff of the
+two files (`git diff 48a8f7ddd^ 48a8f7ddd`) to the base tree. Both patches apply with
+line offsets only. It also runs `asset_to_oi_cap_is_an_array_of_uint_pairs` on the
+current crate, and exits 1 unless base passes, red fails, and fixed and current pass.
+[`replay-2026-12-17.txt`](replay-2026-12-17.txt) is its output at `ed99d26a7`:
+
+- The base, red and fixed runs equal `validation.txt`, apart from timings, the thread
+  id and the digest-control line, which prints the hash of `replay.sh` itself.
+- The red tree fails the same assertion at `tests/integration.rs:383`.
+- The current crate passes the test.
+
+`validation.txt` and `verify.py` are unchanged.
+
 ## Implementation and comparison
 
 `src/dex-registry/src/schema.rs` adds `encode_oi_cap_pairs`. It writes
