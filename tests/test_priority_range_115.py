@@ -23,7 +23,7 @@ class PriorityRange(unittest.TestCase):
         self.assertTrue(rows["0x4e188f0"]["relocation_qualified"])
         self.assertEqual(len(rows["0x4e188f0"]["relocations"]), 4)
         self.assertFalse(rows["0x4dce580"]["raw_equal"] or rows["0x4dce580"]["relocation_qualified"])
-        self.assertEqual(rows["0x4dce580"]["structural_diff_lines"], 72)
+        self.assertEqual(rows["0x4dce580"]["structural_diff_lines"], 39)
 
     def test_windows_registered(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())

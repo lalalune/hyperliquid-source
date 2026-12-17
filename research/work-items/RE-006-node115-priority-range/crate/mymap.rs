@@ -331,10 +331,12 @@ pub enum Range<'a, K, V> {
 }
 
 impl<K: Ord, V> L1Map<K, V> {
-    pub fn range(&self, range: (Bound<K>, Bound<K>)) -> Range<'_, K, V> {
-        let empty = match (&range.0, &range.1) {
+    pub fn range<R: std::ops::RangeBounds<K>>(&self, range: R) -> Range<'_, K, V> {
+        let empty = match (range.start_bound(), range.end_bound()) {
             (Bound::Excluded(s), Bound::Excluded(e)) => s >= e,
-            (Bound::Included(s) | Bound::Excluded(s), Bound::Included(e) | Bound::Excluded(e)) => s > e,
+            (Bound::Included(s), Bound::Included(e))
+            | (Bound::Included(s), Bound::Excluded(e))
+            | (Bound::Excluded(s), Bound::Included(e)) => s > e,
             _ => false,
         };
         if empty {
@@ -342,12 +344,12 @@ impl<K: Ord, V> L1Map<K, V> {
         }
         match self {
             Self::Small(rows) => {
-                let start = match &range.0 {
+                let start = match range.start_bound() {
                     Bound::Included(k) => rows.partition_point(|(r, _)| r < k),
                     Bound::Excluded(k) => rows.partition_point(|(r, _)| r <= k),
                     Bound::Unbounded => 0,
                 };
-                let end = match &range.1 {
+                let end = match range.end_bound() {
                     Bound::Included(k) => rows.partition_point(|(r, _)| r <= k),
                     Bound::Excluded(k) => rows.partition_point(|(r, _)| r < k),
                     Bound::Unbounded => rows.len(),
