@@ -1,0 +1,42 @@
++ p=research/work-items/RE-002-node115-vendored-p16-json-readers
++ for d in work/p16-a work/p16-b
++ bash research/work-items/RE-002-node115-vendored-p16-json-readers/build.sh work/p16-a
++ for d in work/p16-a work/p16-b
++ bash research/work-items/RE-002-node115-vendored-p16-json-readers/build.sh work/p16-b
++ python3 -B research/work-items/RE-002-node115-vendored-p16-json-readers/replay.py work/p16-a work/p16-b --write
+RE-002-node115-vendored-p16-json-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+records 8 bytes 29044 outside relocations 26704 raw equal 26780
+0x3fda730 3103 struct OpenOrderTracker
+0x401ad80 3584 struct PositionMap
+0x4029300 2851 struct ValidatorL1StreamTracker
+0x4035850 4216 struct ValueState
+0x4038740 4046 struct Mempool
+0x40c8780 2894 struct StakingLinkTracker
+0x40cc700 4167 struct ValueState
+0x4105ad0 4183 struct ValueState
+called functions 75 with one target 75
++ python3 -B research/work-items/RE-002-node115-vendored-p16-json-readers/replay.py
+RE-002-node115-vendored-p16-json-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+records 8 bytes 29044 outside relocations 26704 raw equal 26780
+0x3fda730 3103 struct OpenOrderTracker
+0x401ad80 3584 struct PositionMap
+0x4029300 2851 struct ValidatorL1StreamTracker
+0x4035850 4216 struct ValueState
+0x4038740 4046 struct Mempool
+0x40c8780 2894 struct StakingLinkTracker
+0x40cc700 4167 struct ValueState
+0x4105ad0 4183 struct ValueState
+called functions 75 with one target 75
++ python3 -B -m unittest -v tests/test_vendored_p16_json_readers_115.py
+test_names (tests.test_vendored_p16_json_readers_115.ReaderTests.test_names) ... ok
+test_population (tests.test_vendored_p16_json_readers_115.ReaderTests.test_population) ... ok
+test_reject_changed_bytes (tests.test_vendored_p16_json_readers_115.ReaderTests.test_reject_changed_bytes) ... ok
+test_reject_other_reader (tests.test_vendored_p16_json_readers_115.ReaderTests.test_reject_other_reader)
+A field may only be read by the function that its stand-in names. ... ok
+test_reject_shifted_operands (tests.test_vendored_p16_json_readers_115.ReaderTests.test_reject_shifted_operands) ... ok
+test_reject_wrong_constants (tests.test_vendored_p16_json_readers_115.ReaderTests.test_reject_wrong_constants) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.371s
+
+OK
