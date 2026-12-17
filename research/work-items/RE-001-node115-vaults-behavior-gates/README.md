@@ -14,6 +14,7 @@
 | Routine | FDE | Real callees | Rows | Instructions executed | Mutation controls (all change rows / halt) |
 | --- | --- | --- | ---: | ---: | ---: |
 | `Vault::withdraw_gate` | `0x44ab4a0..0x44abfaf` | `0x45578e0..0x4557acc` | 217 | 558/622 (89.7%) + 133/136 (97.8%) | 17 |
+| `Vault::deposit_move_core` | `0x44ae810..0x44af2e1` | `0x45578e0`, `0x421a3c0`, `0x421a520`, `0x14ca350` | 200 | 554/606 (91.4%) + 66/66 + 66/66 + 132/136 + 29/38 | 16 |
 
 ### `Vault::withdraw_gate` (`0x44ab4a0..0x44abfaf`, 2,831 B)
 
@@ -56,10 +57,50 @@
 - **Mutation controls:** 17 single-byte patches across all gate predicates and immediates; every
   patch changes rows or halts.
 
+### `Vault::deposit_move_core` (`0x44ae810..0x44af2e1`, 2,769 B)
+
+- **Observations (binary-grounded):**
+  - Entry registers: `rdi` = sret (`0x30`-byte result record), `rsi` = vault struct (`+0x00` u64
+    mode word, `+0x08..+0x20` child B-tree set root/height/len, `+0x50..+0x70` depositor store
+    selecting B-tree map on `+0x50 == 1<<63` else `VecDeque` ring searched by real callee
+    `0x45578e0`, `+0x8c` 20-byte vault address, `+0xa0` 20-byte leader address, `+0xb5` policy
+    byte), `rdx` = 20-byte depositor address, `rcx` = signed `i64` amount, `r8` = 12-byte aux
+    metadata, `r9b` = bypass-leader-check flag; stack arg = 3-word context pointer (`[0]+0x4a8`
+    is signed global balance).
+  - Enforces entry gates (`raw_mode == 1` full-u64 -> `0x16`; `policy_byte == 0` -> `0x17`, with
+    `0x16` taking precedence), walks children when `raw_mode as u32 == 2` with saturating signed
+    sum, checks negative vault equity against real `#115` `0x421a3c0` (`PROTECTED_VAULT_SET_A`,
+    8 addresses -> `0x09` if absent), checks leader share unless bypassed by `r9b != 0`,
+    `raw_mode as u32 == 1`, `depositor == leader`, or real `#115` `0x421a520`
+    (`PROTECTED_VAULT_SET_B`, 8 addresses) using `finite_clamp_i64(equity * weight) / 1e6 >= 1e-7`,
+    saturating `max(equity, 0) as u64 + amount as u64`, and real `#115` `0x14ca350`
+    (`checked_ratio >= 0.05`, else `0x02`).
+  - Panics via `0x64df6a0` on negative `amount`, rejects `0x2d` (dropping a `0x34` diagnostic via
+    `0x44e0810`) if `available < amount`, debits/credits with saturating balance updates, invokes
+    settle (`0x44ad9e0`), updates depositor `u64`/`i64` (saturating) and 12-byte aux while
+    preserving middle bytes (panicking via `0x64df830` if absent), and writes `0x8000000000000004`,
+    `amount / 1e6`, and the 20-byte vault address to `sret`.
+- **Inferences and hook boundaries:**
+  - Role names (`policy_byte`, `bypass_leader_check`, `global_balance`, `timestamp_aux`) are
+    inferred from field use and constants (`1e6`, `1e-7`, `0.05`, `±1e-15`).
+  - Real `#115` machine code is executed for `0x45578e0` (132/136), `0x421a3c0` (66/66),
+    `0x421a520` (66/66), and `0x14ca350` (29/38); external state/ledger callees (`0x44a9430`,
+    `0x44ad9e0`, `0x4472ea0`, `0x44e0810`, `0x64e5078`, `0x64e7170`, `0x64e4ea8`, `0x64dfb50`,
+    panic slots) are contract hooks.
+  - Unexecuted instructions (`52` of `606`, listed in `verification.json`) are alignment `nop`s,
+    provably dead `balance-add` overflow recovery (`0x44af16d..0x44af197`), unreachable set-unwrap
+    panics, and unrolled high-depth tree descent loops.
+- **Rust verification:** `src/vaults/tests/deposit_move_core_115.rs` replays all 200 rows against
+  `vaults::deposit::vault_move_core` bit-for-bit (including overflows, global balance, and updated
+  depositor record bytes).
+- **Mutation controls:** 16 single-byte patches across all gate, allowlist, leader-share, and
+  balance predicates; every patch changes rows or halts.
+
 ## Reproduce
 
 ```sh
 python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py
 python3 -m unittest tests.test_vaults_behavior_gates_115
 cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test withdraw_gate_115
+cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test deposit_move_core_115
 ```
