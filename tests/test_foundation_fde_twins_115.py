@@ -152,6 +152,9 @@ class DependencyFdeTwins(FoundationFdeTwins):
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
 
 
+FWD_DEP = ('174d300', '174d520', '174def0', '174e620', '174e670', '174f040', '174f360')
+
+
 class ComponentFdeTwins(FoundationFdeTwins):
     RECORDS, PREFIX = 'windows-component.json', 'node115-fde-comptwin-'
 
@@ -163,7 +166,10 @@ class ComponentFdeTwins(FoundationFdeTwins):
             self.assertNotEqual(c['component'], 'foundation')
             # serde_core Expected::fmt by symbol (RE-015-node115-constants-cgu-order); the
             # canonical was tagged after these records were written, and its twin follows it.
-            upstream = {'node115-fp-w4-17785b0': 'vendored-crates'}.get(r['canonical'])
+            # evm-rpc forwarder drop glue for http/hyper/h2/futures-channel types was re-tagged as
+            # vendored-crates after review (3922); its twins follow the canonical tag.
+            tagged = {'node115-fp-w4-17785b0'} | {'node115-fp-i3922-forwarder-drop-' + a for a in FWD_DEP}
+            upstream = 'vendored-crates' if r['canonical'] in tagged else None
             self.assertEqual(c.get('dependency'), upstream)
             self.assertNotIn('twin', c['id'])
             self.assertEqual(self.reg[r['id']].get('dependency'), upstream)

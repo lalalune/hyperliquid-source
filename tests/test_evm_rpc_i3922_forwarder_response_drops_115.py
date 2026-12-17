@@ -36,13 +36,13 @@ class TestEvmRpcI3922ForwarderResponseDrops115(unittest.TestCase):
             self.assertEqual(len(hits), 1, hex(start))
             self.assertEqual(hits[0]["end"], rec["records"][i]["end"])
             self.assertEqual(hits[0]["component"], "evm-rpc")
+            self.assertEqual(hits[0].get("dependency"), "vendored-crates")
             current = hits[0]
             if start in {0x174E090, 0x174FE20, 0x174F360, 0x174D520, 0x174DEF0, 0x174EFF0, 0x174F040}:
                 part = {0x174E090: "body", 0x174FE20: "extra", 0x174EFF0: "http", 0x174F040: "http"}.get(start, "forwarder")
                 packet = f"research/work-items/RE-002-node115-hashbrown-hyper-{part}-link/"
                 self.assertEqual(current["evidence"], packet + "linked-comparison.json")
                 self.assertIsNone(current["relocations"])
-                self.assertNotIn("dependency", current)
                 src = current["source"]
                 self.assertEqual(src["path"], packet + "linked-code.bin")
                 code = (REPO_ROOT / src["path"]).read_bytes()

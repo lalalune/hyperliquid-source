@@ -171,7 +171,7 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes relocation-qualified | 42,968,403/83,719,936 | 51.32398% |
 | Whole-ELF bytes compared | 43,252,343/105,896,032 | 40.84416% |
 | Whole-ELF bytes raw-equal | 42,008,201/105,896,032 | 39.66929% |
-| First-party .text bytes compared | 7,596,082/83,719,936 | 9.07321% |
+| First-party .text bytes compared | 7,580,052/83,719,936 | 9.05406% |
 | Indexed unwind starts with a comparison window at the same address | 99,270/135,313 | 73.36324% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 353/353 | 100.00% |
@@ -215,7 +215,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | Node #115 | 3/4 | 75% | 210,846 | 402 |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | Node #115 | 3/4 | 75% | 31,253 | 122 |
 | [Info API](docs/COMPONENTS.md#info-api) | Node #115 | 3/4 | 75% | 93,962 | 352 |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | Node #115 | 3/4 | 75% | 56,607 | 167 |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | Node #115 | 3/4 | 75% | 40,577 | 49 |
 | [Global configuration](docs/COMPONENTS.md#constants) | Node #115 | 3/4 | 75% | 33,572 | 46 |
 
 Accepted gates: **69/92**. Full-component byte and function denominators remain unmeasured.
@@ -238,7 +238,7 @@ Their equality does not establish first-party or whole-node completion.
 | rust-core | 6.75424% | 5,566,146/5,654,645 (98.43%) | 9,440/14,660 (64.39%) | 14,364/14,660 (97.98%) |
 | rust-std | 0.58523% | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 20.09132% | 16,194,957/16,820,441 (96.28%) | 36,402/50,005 (72.80%) | 49,497/50,005 (98.98%) |
+| vendored-crates | 20.11047% | 16,210,537/16,836,471 (96.28%) | 36,501/50,123 (72.82%) | 49,615/50,123 (98.99%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 Compared code: **43,252,343/83,719,936 .text bytes (51.66313%)**.
