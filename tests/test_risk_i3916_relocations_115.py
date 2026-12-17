@@ -11,6 +11,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-007-i3916-risk-relocations"
 
@@ -100,7 +111,7 @@ class RiskI3916RelocationsTest(unittest.TestCase):
 
     def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
         comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        reg = _load_sharded_registry(ROOT)
         already_integrated = any(
             w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json" for w in reg["windows"]
         )

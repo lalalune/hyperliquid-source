@@ -14,6 +14,17 @@ import struct
 import sys
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -180,7 +191,7 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
 
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = _load_sharded_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):

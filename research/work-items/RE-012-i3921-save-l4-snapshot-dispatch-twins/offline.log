@@ -1,0 +1,12 @@
+$ build reproducer_main.rs (rustc 1.95.0, codegen-units=256)
+$ python3 research/work-items/RE-012-i3921-save-l4-snapshot-dispatch-twins/cmp.py 0x273bb10 0x273bd19 mybin save_l4
+_ZN5mybin7save_l417h19b216892e125b31E 137 137
+differing diff lines: 58
+comparison.diff: identical to committed
+$ normalized twin diff 0x273bd20..0x273bf29 vs 0x273bb10..0x273bd19
+137 137
+--- 
++++ 
+@@ -47 +47 @@
+-movups xmm0,XMMWORD PTR [rsi+0x970]
++movups xmm0,XMMWORD PTR [rsi+0x14e0]

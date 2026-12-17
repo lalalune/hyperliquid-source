@@ -72,6 +72,9 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         for batch in (1, 2):
             vaults = ROOT / f'research/work-items/RE-007-node115-vaults-identity-batch-{batch}/windows.json'
             rebuilt_ids.update(w['id'] for w in json.loads(vaults.read_text())['windows'])
+        for batch in (1, 2):
+            vaults = ROOT / f'research/work-items/RE-007-node115-vaults-identity-batch-{batch}/windows.json'
+            rebuilt_ids.update(w['id'] for w in json.loads(vaults.read_text())['windows'])
         # The 811-byte method is implemented by the local RegistryKey type.
         ep, = [r for r in fp_rows if r['id'] == 'node115-tcp-reports-4781f10']
         self.assertEqual((ep['component'], ep['bytes'], ep['raw_equal']), ('transport', 811, True))

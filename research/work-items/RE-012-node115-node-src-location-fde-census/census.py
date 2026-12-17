@@ -133,7 +133,8 @@ def derive(data):
 
 def matched_overlap(records):
     """Anchored FDEs whose exact extent is already a first-party window in research/byte-windows.json."""
-    windows = json.loads((ROOT / 'research' / 'byte-windows.json').read_text())['windows']
+    from byte_progress import load_registry
+    windows = load_registry(ROOT)['windows']
     exact = {(w['start'], w['end']): w['id'] for w in windows if not w.get('dependency')}
     partial = 0
     out = {'runtime_or_mixed': [], 'consensus': []}

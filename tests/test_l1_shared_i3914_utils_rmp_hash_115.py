@@ -12,6 +12,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-i3914-utils-rmp-hash"
 TOOLS = REPO / "tools"
@@ -57,7 +68,7 @@ class TestL1SharedI3914UtilsRmpHash115(unittest.TestCase):
 
     def test_staged_byte_progress_load_coverage(self) -> None:
         components = json.loads((REPO / "research" / "components.json").read_text(encoding="utf-8"))["components"]
-        bw = json.loads((REPO / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        bw = _load_sharded_registry(REPO)
         doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
 
         bodies_rel = "research/work-items/RE-001-i3914-utils-rmp-hash/bodies.bin"

@@ -66,3 +66,19 @@ the census comparator; "diffs" = non-relocation byte differences against 0x55c7b
 - loop over ids.iter() / &ids: 457 diffs; index loop: 547 diffs; into_iter / for_each: 20 diffs
 - early return "if !all { return Ok(()) }": 20 diffs; inner #[inline] helper: 615 diffs; clone() in final shape: 543 diffs
 - final shape "if all { .. } Ok(())": 0 diffs (both 0x55c7b00 and, with ExM offsets, 0x55c7e10)
+
+=== 2026-12-17: 0x2c55040 (third copy, clone form) (orderbook-b) ===
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 12 windows / 6081 B (5460 raw-equal), 10 unique bodies, 0 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 12/12 complete-FDE windows relocation-qualified, 6081 B (5460/6081 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 12 windows / 6081 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+NEGATIVE RESULT: 0x2c55040 with the to_vec form of 0x55c7b00 (scratch, census comparator): built 773 B vs 680 B target (overflow-checked allocation, no empty-vector exit)
+$ (scratch) cmp.py t55c7e10 2c55040
+_ZN6ob_jem3ExM29ob_cancel_user_books_t55c7e10 0x2c55040 built 773 target 680 diffs 567 (compared over the common prefix)
+$ candidates without any registered window (byte-windows.json index + all shards) at origin/main b8ad8ef8e
+128 727976

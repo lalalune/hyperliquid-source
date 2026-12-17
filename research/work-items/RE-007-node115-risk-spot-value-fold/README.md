@@ -80,3 +80,10 @@ results.txt is the output of that command on the reference box.
   in iter() only (same 139), in both iter() and next() (75); lto = thin
   with 1 or 16 CGUs (same 139); opt-level 2 (1281 B) and s (692 B);
   -inline-threshold 50/150 without the hint (791 B, 104 raw-equal).
+
+## Offline rebuild (RR-03, #3929)
+
+The crate now uses the indexmap 2.10.0, hashbrown 0.15.4 and equivalent 1.0.2 trees in
+`src/node115-risk-spot-hold-release/vendor`, so `replay.sh` runs with an empty `CARGO_HOME`. The rebuilt body
+is the same as before (SHA-256 `01c93f38a250123a...`), so the comparison is still partial: 560
+non-relocation differences. `results.txt` is from this build.

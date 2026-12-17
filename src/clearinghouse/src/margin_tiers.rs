@@ -26,7 +26,8 @@ pub struct TierTable<'a> {
     pub tiers: &'a TierStorage,
 }
 
-enum Entries<'a> {
+#[derive(Clone)]
+pub(crate) enum Entries<'a> {
     Flat(vec_deque::Iter<'a, (u64, TierRow)>),
     Tree(btree_map::Iter<'a, u64, TierRow>),
 }
@@ -34,7 +35,6 @@ enum Entries<'a> {
 impl<'a> Iterator for Entries<'a> {
     type Item = (&'a u64, &'a TierRow);
 
-    #[inline(always)]
     fn next(&mut self) -> Option<Self::Item> {
         match self {
             Self::Flat(entries) => entries.next().map(|(key, row)| (key, row)),
@@ -43,17 +43,20 @@ impl<'a> Iterator for Entries<'a> {
     }
 }
 
+impl TierStorage {
+    pub(crate) fn entries(&self) -> Entries<'_> {
+        match self {
+            TierStorage::Flat(deque) => Entries::Flat(deque.iter()),
+            TierStorage::Tree(tree) => Entries::Tree(tree.iter()),
+        }
+    }
+}
+
 impl<'a> TierTable<'a> {
     /// Returns the stored value by reference. An empty table panics at the
     /// equivalent of margin_table.rs:139:57, before any leverage arithmetic.
     pub fn first_tier(&self) -> &'a TierRow {
-        match self.tiers {
-            TierStorage::Flat(deque) => Entries::Flat(deque.iter()),
-            TierStorage::Tree(tree) => Entries::Tree(tree.iter()),
-        }
-        .next()
-        .unwrap()
-        .1
+        self.tiers.entries().next().unwrap().1
     }
 }
 

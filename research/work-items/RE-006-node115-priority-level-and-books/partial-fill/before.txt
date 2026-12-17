@@ -1,0 +1,22 @@
+
+running 1 test
+partial_fill_after_saturation_replaces_the_old_size --- FAILED
+
+failures:
+
+---- partial_fill_after_saturation_replaces_the_old_size stdout ----
+
+thread 'partial_fill_after_saturation_replaces_the_old_size' (113282) panicked at tests/integration.rs:960:9:
+assertion `left == right` failed
+  left: Sz(744073709551621)
+ right: Sz(999999999999999)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    partial_fill_after_saturation_replaces_the_old_size
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--test integration`
+exit 101

@@ -8,6 +8,17 @@ import sys
 import tempfile
 import unittest
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 REL = 'research/work-items/RE-002-i3929-sysroot-btree-fromiter-census'
 PACKET = ROOT / REL
@@ -100,7 +111,7 @@ class SysrootBtreeFromIterCensus115Tests(unittest.TestCase):
         self.assertFalse(ok)
 
     def test_staged_byte_progress_load_coverage(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
+        bw = _load_sharded_registry(ROOT)
         existing_ids = {w['id'] for w in bw['windows']}
         components = json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']
         if all(w['id'] in existing_ids for w in self.doc['windows']):

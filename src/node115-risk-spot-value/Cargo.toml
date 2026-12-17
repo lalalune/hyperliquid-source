@@ -20,3 +20,8 @@ overflow-checks = true
 
 [workspace]
 members = ["ext"]
+
+[patch.crates-io]
+indexmap = { path = "../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

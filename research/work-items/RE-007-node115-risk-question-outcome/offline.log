@@ -1,0 +1,102 @@
+RE-007 #3916 node115 question outcome check, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-outcome/verify.py --write
+RE-007-node115-risk-question-outcome: 1/1 complete FDEs relocation-qualified (0 raw-equal), 466 target bytes, 435 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-outcome/verify.py --rebuild --report
+node115-risk-question-outcome-3c0a5b0 0x3c0a5b0..0x3c0a782 status=relocation-qualified built=466 target=466
+  reloc +0x0056 kind=2  addend=-4  built=00000000 target=490ebbfc -> 0x7bb453 .rodata..Lanon.a43d77d0d9db9b66bfd4b1d02315598b.1
+  reloc +0x0084 kind=4  addend=-4  built=00000000 target=88ccb000 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5a0b618c7286346fE
+  reloc +0x0094 kind=4  addend=-4  built=00000000 target=c8842c00 -> 0x3ed2b10 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hd01ad6a403ade6bfE
+  reloc +0x0112 kind=4  addend=-4  built=00000000 target=facbb000 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5a0b618c7286346fE
+  reloc +0x0127 kind=4  addend=-4  built=00000000 target=a57b2c00 -> 0x3ed2280 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h28275d738cbb3eaaE
+  reloc +0x0159 kind=4  addend=-4  built=00000000 target=a353ad00 -> 0x46dfab0 .text._ZN21risk_question_outcome10side_slots17h1fb25d07cb3e8748E
+  reloc +0x01aa kind=2  addend=-4  built=00000000 target=d10cbbfc -> 0x7bb42f .rodata..Lanon.a43d77d0d9db9b66bfd4b1d02315598b.0
+  reloc +0x01bf kind=2  addend=-4  built=00000000 target=bd938802 -> 0x6493b30 .data.rel.ro..Lanon.a43d77d0d9db9b66bfd4b1d02315598b.7
+  reloc +0x01ce kind=9  addend=-4  built=00000000 target=9e4e8d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=466 raw_equal=435 relocation_field=36 non_relocation_differences=[]
+RE-007-node115-risk-question-outcome: 1/1 complete FDEs relocation-qualified (0 raw-equal), 466 target bytes, 435 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-outcome/cfi.sh | python3 research/work-items/RE-007-node115-risk-question-outcome/cfi_compare.py
+FDE size 0x1d2: 16 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-outcome/callers.py 0x3c0a5b0
+0x3c0a5b0 call/jmp rel32 sites 0 []
+0x3c0a5b0 R_X86_64_RELATIVE pointers 1 ['00000000064e7e40']
+0x3c0a5b0 indirect call/jmp [rip] via 0x64e7e40 3 [('0x2c60a74', '0x2c607e0', 1919), ('0x55dd1a4', '0x55dcf10', 1919), ('0x55dd924', '0x55dd690', 1919)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-question-outcome/Cargo.toml --offline --locked --target-dir work/risk-qo-test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/main.rs (work/risk-qo-test/debug/deps/risk_question_outcome-89083bbf0b19d6de)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-qo-test/debug/deps/target_vectors-14add02cad7465f7)
+
+running 3 tests
+test layouts_match_target_offsets ... ok
+test side_slots_follow_both_sides ... ok
+test question_outcome_paths ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+
+cross-check (not credited): committed side_slots vs registered 0x46dfab0, normalized instruction diff (size line, then diff lines)
+0000000000000000 00000000000000d6 t _ZN21risk_question_outcome10side_slots17h1fb25d07cb3e8748E
+
+variant sweep A (development sources, not committed): question_outcome vs 0x3c0a5b0 (size 0x1d2)
+legend: v1 = direct get calls, guard match on (a, b); h_guard = by-value helpers, guard match; h_letelse = helpers, let (Ok, Ok) else; h_okok = helpers, nested match; h_ok_opt = helpers, match (a.ok(), b.ok()) (committed)
+variant v1 size=0x1cf difflines=17
+variant h_guard size=0x1d2 difflines=4
+variant h_letelse size=0x1d2 difflines=4
+variant h_okok size=0x1d2 difflines=4
+variant h_ok_opt size=0x1d2 difflines=0
+
+variant sweep B (development sources, not committed): same_slot vs 0x3c049a0 (size 0x56), none matches
+legend: names describe the error propagation in same_slot (base = a? b? on owned values; fromref* and g3-g6 = as_ref()? with From<&Code>; ref_* / g1 = match on &pair; val_* / g2 = match on owned pair; iflet/errfirst/refbind/errsome = explicit Err checks)
+variant base size=0x53 difflines=5
+variant ref_or size=0x65 difflines=21
+variant ref_seq size=0x51 difflines=22
+variant val_or size=0x65 difflines=21
+variant asref size=0x53 difflines=5
+variant val_ref_guard size=0x4c difflines=29
+variant eref size=0x88 difflines=46
+variant ref3 size=0x8a difflines=51
+variant val3 size=0x9b difflines=52
+variant pair_ref size=0x51 difflines=22
+variant clone size=0x53 difflines=5
+variant fromref size=0x53 difflines=5
+variant fromref_ret size=0x56 difflines=4
+variant iflet size=0x51 difflines=24
+variant errfirst size=0x51 difflines=22
+variant refbind size=0x51 difflines=22
+variant errsome size=0x62 difflines=24
+variant okfirst_or size=0x65 difflines=23
+variant okfirst_two size=0x51 difflines=22
+variant q_into_owned size=0x56 difflines=4
+variant g1 size=0x65 difflines=23
+variant g2 size=0x65 difflines=23
+variant g3 size=0x53 difflines=5
+variant g4 size=0x51 difflines=21
+variant g5 size=0x56 difflines=4
+variant g6 size=0x56 difflines=4
