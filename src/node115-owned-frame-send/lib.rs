@@ -70,18 +70,34 @@ impl FrameSender {
     /// Continue until ready, WouldBlock or error. Mapping a host WouldBlock to
     /// pending is an adapter rule, not a recovered socket/future ABI.
     pub fn poll<W: Write>(&mut self, writer: &mut W) -> io::Result<Poll> {
-        self.drive(writer, false)
+        self.poll_with_deadline(writer, |_| std::task::Poll::Pending)
+    }
+
+    /// Poll an externally armed deadline only when the write would block.
+    /// The argument is the zero-based chunk index. Reuse the same deadline
+    /// across pending polls of that chunk.
+    pub fn poll_with_deadline<W: Write>(
+        &mut self,
+        writer: &mut W,
+        deadline: impl FnMut(usize) -> std::task::Poll<()>,
+    ) -> io::Result<Poll> {
+        self.drive(writer, false, deadline)
     }
 
     /// Blocking adapter for the remaining frame. Preserve the original
     /// WouldBlock error and retry interruptions as Write::write_all does.
     /// The caller owns flushing.
     pub fn write_all<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
-        self.drive(writer, true)?;
+        self.drive(writer, true, |_| unreachable!())?;
         Ok(self.charged)
     }
 
-    fn drive<W: Write>(&mut self, writer: &mut W, blocking: bool) -> io::Result<Poll> {
+    fn drive<W: Write>(
+        &mut self,
+        writer: &mut W,
+        blocking: bool,
+        mut deadline: impl FnMut(usize) -> std::task::Poll<()>,
+    ) -> io::Result<Poll> {
         loop {
             let Some(frame) = self.frame.as_ref() else {
                 return if self.failed {
@@ -106,7 +122,12 @@ impl FrameSender {
             match writer.write(&frame[self.offset..end]) {
                 Err(e) if blocking && e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if !blocking && e.kind() == io::ErrorKind::WouldBlock => {
-                    return Ok(Poll::Pending);
+                    if deadline(self.offset / CHUNK_BYTES as usize).is_pending() {
+                        return Ok(Poll::Pending);
+                    }
+                    self.frame = None;
+                    self.failed = true;
+                    return Err(io::ErrorKind::TimedOut.into());
                 }
                 Err(e) => {
                     self.frame = None;
