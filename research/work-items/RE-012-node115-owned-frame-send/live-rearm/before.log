@@ -1,0 +1,14 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0599]: no method named `track` found for struct `node115_owned_frame_send::TimerRecord` in the current scope
+  --> tests/live.rs:29:32
+   |
+29 |                     ids.push(e.track());
+   |                                ^^^^^ method not found in `node115_owned_frame_send::TimerRecord`
+
+error[E0425]: cannot find function `rearm_timer` in this scope
+    --> tests/live.rs:34:21
+     |
+  34 |                       rearm_timer(&d, id, elapsed + 1, false, &|| {})
+     |                       ^^^^^^^^^^^
+     |
+    ::: lib.rs:1170:1

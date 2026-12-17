@@ -1,0 +1,476 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+d9b0b3a8416f196e158f006c839c86776d8924abc62981ef0c47ef3828dd25b9  src/node115-owned-frame-send/lib.rs
+d9198ba151f82c2a2aa192e17fb9282e99e49f212e81a3a89552852c94d5277f  src/node115-owned-frame-send/tests/live.rs
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/debug/deps/node115_owned_frame_send-2789045a44cebffb)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/adversarial.rs (src/node115-owned-frame-send/target/debug/deps/adversarial-a4cf1d031fdd54c6)
+
+running 3 tests
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/debug/deps/arbitration-0997b32a2f1ad42b)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/budget.rs (src/node115-owned-frame-send/target/debug/deps/budget-9fc2f1a86f4c9db6)
+
+running 2 tests
+test budget_matrix ... ok
+test unwind_restores_both_kinds_of_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/debug/deps/deadline-6a874bbda9076d73)
+
+running 3 tests
+test limits ... ok
+test second_overflow - should panic ... ok
+test each_chunk_samples_again ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/epoll.rs (src/node115-owned-frame-send/target/debug/deps/epoll-12d846ea7605e5db)
+
+running 2 tests
+test repeated_and_reserved_tokens ... ok
+test admitted_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/insert.rs (src/node115-owned-frame-send/target/debug/deps/insert-739ccba272608fe2)
+
+running 3 tests
+test fired_is_invalid - should panic ... ok
+test shared_bucket_to_driver ... ok
+test insert_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/live.rs (src/node115-owned-frame-send/target/debug/deps/live-109a47c0b2787476)
+
+running 2 tests
+test pending_and_cascade ... ok
+test move_live ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notification.rs (src/node115-owned-frame-send/target/debug/deps/notification-87f6040ea1428d2c)
+
+running 3 tests
+test callback_can_reenter ... ok
+test stale_eagain_and_shutdown ... ok
+test notification_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/park_deadline.rs (src/node115-owned-frame-send/target/debug/deps/park_deadline-f677d116dc86e78c)
+
+running 2 tests
+test resample_after_signal_only_on_normal_return ... ok
+test deadlines ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/poll_entry.rs (src/node115-owned-frame-send/target/debug/deps/poll_entry-a4e78f5a549a4620)
+
+running 2 tests
+test replace_then_expire_on_resume ... ok
+test entry_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registrar.rs (src/node115-owned-frame-send/target/debug/deps/registrar-b08777561fdab1ff)
+
+running 1 test
+test register_during_fire ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (src/node115-owned-frame-send/target/debug/deps/registration-455930c12411c4bb)
+
+running 3 tests
+test register_once_and_release_after_outer_handle ... ok
+test rounding_overflows_only_on_poll - should panic ... ok
+test ticks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/schedule.rs (src/node115-owned-frame-send/target/debug/deps/schedule-1c176e101e71d0cf)
+
+running 2 tests
+test expiry_before_task_registration ... ok
+test arm_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signal.rs (src/node115-owned-frame-send/target/debug/deps/signal-2f4169909ec0cb73)
+
+running 2 tests
+test writer_precedes_signal_delivery ... ok
+test drain_errno_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (src/node115-owned-frame-send/target/debug/deps/socket-d328f6442655c0b0)
+
+running 5 tests
+test readiness_retry_refund_and_resume ... ok
+test linux_errno_classes ... ok
+test send_routes ... ok
+test shutdown_refunds_and_preempts_expiry ... ok
+test refresh_snapshot_at_next_chunk ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/debug/deps/timer-51321334842f6578)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timer_poll.rs (src/node115-owned-frame-send/target/debug/deps/timer_poll-53d10ece568710c7)
+
+running 2 tests
+test drain_in_order_then_advance ... ok
+test cascade ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/timer_wake.rs (src/node115-owned-frame-send/target/debug/deps/timer_wake-0b11f59b1e5a2b77)
+
+running 2 tests
+test registration_interlock ... ok
+test park_through_wake ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wait.rs (src/node115-owned-frame-send/target/debug/deps/wait-51ac4ab625469f0a)
+
+running 2 tests
+test one_wait_only ... ok
+test wait_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wheel.rs (src/node115-owned-frame-send/target/debug/deps/wheel-e84b0febe9df8b25)
+
+running 2 tests
+test pending_and_level_precedence_into_wait ... ok
+test wheel_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writable.rs (src/node115-owned-frame-send/target/debug/deps/writable-22d4b19b52f3f1bc)
+
+running 2 tests
+test eagain_register_recheck_and_finish ... ok
+test two_samples ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/release/deps/node115_owned_frame_send-ba6e95b33b3c734c)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/adversarial.rs (src/node115-owned-frame-send/target/release/deps/adversarial-d1e520a34b1d721d)
+
+running 3 tests
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/release/deps/arbitration-04118a66c3d7b22f)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/budget.rs (src/node115-owned-frame-send/target/release/deps/budget-c71c902cac0dd260)
+
+running 2 tests
+test budget_matrix ... ok
+test unwind_restores_both_kinds_of_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/release/deps/deadline-78d3660d5a17a4a2)
+
+running 3 tests
+test limits ... ok
+test second_overflow - should panic ... ok
+test each_chunk_samples_again ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/epoll.rs (src/node115-owned-frame-send/target/release/deps/epoll-d36fb583599f9d26)
+
+running 2 tests
+test repeated_and_reserved_tokens ... ok
+test admitted_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/insert.rs (src/node115-owned-frame-send/target/release/deps/insert-7c4aa7320b71c2ef)
+
+running 3 tests
+test fired_is_invalid - should panic ... ok
+test shared_bucket_to_driver ... ok
+test insert_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/live.rs (src/node115-owned-frame-send/target/release/deps/live-4b4a8c5e74ebb8be)
+
+running 2 tests
+test move_live ... ok
+test pending_and_cascade ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notification.rs (src/node115-owned-frame-send/target/release/deps/notification-faab4e6ad1e0bd68)
+
+running 3 tests
+test callback_can_reenter ... ok
+test stale_eagain_and_shutdown ... ok
+test notification_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/park_deadline.rs (src/node115-owned-frame-send/target/release/deps/park_deadline-d05d3c3fb8ffb5b9)
+
+running 2 tests
+test resample_after_signal_only_on_normal_return ... ok
+test deadlines ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/poll_entry.rs (src/node115-owned-frame-send/target/release/deps/poll_entry-41a0a5e114d5a23d)
+
+running 2 tests
+test replace_then_expire_on_resume ... ok
+test entry_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registrar.rs (src/node115-owned-frame-send/target/release/deps/registrar-9a5576a512fb3032)
+
+running 1 test
+test register_during_fire ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (src/node115-owned-frame-send/target/release/deps/registration-3478f11319150e87)
+
+running 3 tests
+test register_once_and_release_after_outer_handle ... ok
+test ticks ... ok
+test rounding_overflows_only_on_poll - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/schedule.rs (src/node115-owned-frame-send/target/release/deps/schedule-2f3b4fb0b02405a0)
+
+running 2 tests
+test expiry_before_task_registration ... ok
+test arm_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signal.rs (src/node115-owned-frame-send/target/release/deps/signal-de336521f9c04fc6)
+
+running 2 tests
+test drain_errno_table ... ok
+test writer_precedes_signal_delivery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (src/node115-owned-frame-send/target/release/deps/socket-795e15de834d5660)
+
+running 5 tests
+test linux_errno_classes ... ok
+test send_routes ... ok
+test readiness_retry_refund_and_resume ... ok
+test shutdown_refunds_and_preempts_expiry ... ok
+test refresh_snapshot_at_next_chunk ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/release/deps/timer-d01f2353583afff2)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/timer_poll.rs (src/node115-owned-frame-send/target/release/deps/timer_poll-60cb443ec275ba3e)
+
+running 2 tests
+test drain_in_order_then_advance ... ok
+test cascade ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timer_wake.rs (src/node115-owned-frame-send/target/release/deps/timer_wake-d4ecf11306bcf36c)
+
+running 2 tests
+test registration_interlock ... ok
+test park_through_wake ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wait.rs (src/node115-owned-frame-send/target/release/deps/wait-2df0c500a71e9170)
+
+running 2 tests
+test one_wait_only ... ok
+test wait_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wheel.rs (src/node115-owned-frame-send/target/release/deps/wheel-17af108ecb6f8083)
+
+running 2 tests
+test pending_and_level_precedence_into_wait ... ok
+test wheel_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writable.rs (src/node115-owned-frame-send/target/release/deps/writable-e9d049bbab815ffe)
+
+running 2 tests
+test eagain_register_recheck_and_finish ... ok
+test two_samples ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/live.rs (src/node115-owned-frame-send/target/debug/deps/live-109a47c0b2787476)
+
+running 2 tests
+test move_live ... moverow 0 63 0 63 1 0 0 1 0
+moverow 0 63 0 63 3 0 23 1 1
+moverow 0 63 0 63 3 1 13 2 1
+moverow 0 63 0 63 3 2 12 3 1
+moverow 63 65 1 1 1 0 1 1 0
+moverow 63 65 1 1 3 0 231 1 1
+moverow 63 65 1 1 3 1 132 2 1
+moverow 63 65 1 1 3 2 123 3 1
+moverow 0 128 1 2 1 0 0 1 0
+moverow 0 128 1 2 3 0 23 1 1
+moverow 0 128 1 2 3 1 13 2 1
+moverow 0 128 1 2 3 2 12 3 1
+moverow 0 4096 2 1 1 0 0 1 0
+moverow 0 4096 2 1 3 0 23 1 1
+moverow 0 4096 2 1 3 1 13 2 1
+moverow 0 4096 2 1 3 2 12 3 1
+moverow 0 262144 3 1 1 0 0 1 0
+moverow 0 262144 3 1 3 0 23 1 1
+moverow 0 262144 3 1 3 1 13 2 1
+moverow 0 262144 3 1 3 2 12 3 1
+moverow 0 16777216 4 1 1 0 0 1 0
+moverow 0 16777216 4 1 3 0 23 1 1
+moverow 0 16777216 4 1 3 1 13 2 1
+moverow 0 16777216 4 1 3 2 12 3 1
+moverow 0 1073741824 5 1 1 0 0 1 0
+moverow 0 1073741824 5 1 3 0 23 1 1
+moverow 0 1073741824 5 1 3 1 13 2 1
+moverow 0 1073741824 5 1 3 2 12 3 1
+moverow 0 1099511627776 5 0 1 0 0 1 0
+moverow 0 1099511627776 5 0 3 0 23 1 1
+moverow 0 1099511627776 5 0 3 1 13 2 1
+moverow 0 1099511627776 5 0 3 2 12 3 1
+ok
+test pending_and_cascade ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running tests/live.rs (src/node115-owned-frame-send/target/release/deps/live-4b4a8c5e74ebb8be)
+
+running 2 tests
+test move_live ... moverow 0 63 0 63 1 0 0 1 0
+moverow 0 63 0 63 3 0 23 1 1
+moverow 0 63 0 63 3 1 13 2 1
+moverow 0 63 0 63 3 2 12 3 1
+moverow 63 65 1 1 1 0 1 1 0
+moverow 63 65 1 1 3 0 231 1 1
+moverow 63 65 1 1 3 1 132 2 1
+moverow 63 65 1 1 3 2 123 3 1
+moverow 0 128 1 2 1 0 0 1 0
+moverow 0 128 1 2 3 0 23 1 1
+moverow 0 128 1 2 3 1 13 2 1
+moverow 0 128 1 2 3 2 12 3 1
+moverow 0 4096 2 1 1 0 0 1 0
+moverow 0 4096 2 1 3 0 23 1 1
+moverow 0 4096 2 1 3 1 13 2 1
+moverow 0 4096 2 1 3 2 12 3 1
+moverow 0 262144 3 1 1 0 0 1 0
+moverow 0 262144 3 1 3 0 23 1 1
+moverow 0 262144 3 1 3 1 13 2 1
+moverow 0 262144 3 1 3 2 12 3 1
+moverow 0 16777216 4 1 1 0 0 1 0
+moverow 0 16777216 4 1 3 0 23 1 1
+moverow 0 16777216 4 1 3 1 13 2 1
+moverow 0 16777216 4 1 3 2 12 3 1
+moverow 0 1073741824 5 1 1 0 0 1 0
+moverow 0 1073741824 5 1 3 0 23 1 1
+moverow 0 1073741824 5 1 3 1 13 2 1
+moverow 0 1073741824 5 1 3 2 12 3 1
+moverow 0 1099511627776 5 0 1 0 0 1 0
+moverow 0 1099511627776 5 0 3 0 23 1 1
+moverow 0 1099511627776 5 0 3 1 13 2 1
+moverow 0 1099511627776 5 0 3 2 12 3 1
+ok
+test pending_and_cascade ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
