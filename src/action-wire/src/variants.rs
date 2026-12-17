@@ -142,3 +142,35 @@ pub const fn variant_by_tag(tag: u64) -> Option<&'static ActionVariantInfo> {
 pub fn variant_by_wire_name(wire_name: &str) -> Option<&'static ActionVariantInfo> {
     ACTION_VARIANTS.iter().find(|v| v.wire_name == wire_name)
 }
+
+/// Four strings and serializer state passed to the #115 child writers.
+/// The unit-struct name is a separate argument in the three unit arms.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Tagged<S> {
+    pub enum_name: &'static str,
+    pub variant_name: &'static str,
+    pub tag_key: &'static str,
+    pub wire_name: &'static str,
+    pub serializer: S,
+}
+
+impl ActionVariantInfo {
+    pub const fn tagged<S>(&self, serializer: S) -> Tagged<S> {
+        Tagged {
+            enum_name: "Action",
+            variant_name: self.variant_name,
+            tag_key: "type",
+            wire_name: self.wire_name,
+            serializer,
+        }
+    }
+
+    pub const fn unit_struct(&self) -> Option<&'static str> {
+        match self.index {
+            0 => Some("NoopAction"),
+            5 => Some("ClaimRewardsAction"),
+            72 => Some("AgentEnableDexAbstractionAction"),
+            _ => None,
+        }
+    }
+}

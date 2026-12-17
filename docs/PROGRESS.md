@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,979 | 278 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,858 | 143 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 241,615 | 672 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 284,077 | 676 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 180,126 | 181 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,435,052/83,719,936 bytes (36.35341%). Raw-equal positions: 29,947,758/83,719,936 (35.77136%). Whole ELF reproduced: no.
+Compared .text: 30,477,514/83,719,936 bytes (36.40413%). Raw-equal positions: 29,983,094/83,719,936 (35.81357%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,063 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,067 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79171,5 +79171,9 @@ Of 135,313 node #115 unwind-index entries, 79,063 start at the address of a comp
 | [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x5b68d80)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68d80..0x5b68ddc` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
 | [Bridge2 MessagePack validator_set_signatures field writer (0x5b68ec0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68ec0..0x5b68f1c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
 | [Bridge2 MessagePack validator_set_finalized_votes field writer (0x5b69340)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b69340..0x5b6939c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
+| [Action serializer dispatch (0x2bce570)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x2bce570..0x2bd0ee5` | first-party clean-room rebuild | 8,776/10,613 (82.69%) |
+| [Action serializer dispatch (0x36b3f80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x36b3f80..0x36b68fd` | first-party clean-room rebuild | 8,838/10,621 (83.21%) |
+| [Action serializer dispatch (0x4d84400)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d84400..0x4d86d76` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
+| [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
