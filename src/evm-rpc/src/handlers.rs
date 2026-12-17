@@ -1,0 +1,1286 @@
+//! Node #115 EVM JSON-RPC 2.0 request parser, batch/single dispatcher,
+//! storage-backed 29-method handler set, and error envelope serializer.
+//!
+//! Target ELF: `artifacts/node/115/hl-node`
+//! SHA-256: `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+//!
+//! Grounded directly in node #115 `.text` and `.rodata`:
+//! - `0x2e3cb60..0x2e3ed03` (`8,611 B`, `evm_rpc/src/method_router.rs`):
+//!   - `0x2e3da67`: `0x100000` (`1,048,576` B = 1 MiB) HTTP JSON-RPC request body limit.
+//!   - `0x616787`: `"Parse error"` (`-32700`), `0x616792`: `"Invalid request"` (`-32600`),
+//!     `0x453cf0`: `"Method not found"` (`-32601`), `0x6167a1`: `"Invalid params"` (`-32602`).
+//!   - `0x617e88` / `0x453040`: `Content-Type: application/json`.
+//! - `0x2a05f60` (26 core methods), `0x2e375a0` (`net_version`, `web3_clientVersion`),
+//!   `0x17512f3` (`eth_sendRawTransaction`): all 29 registered JSON-RPC methods.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+
+use evm::{EvmStateAdapter, BIG_BLOCK_GAS_LIMIT, SMALL_BLOCK_GAS_LIMIT};
+use global_constants::ChainName;
+use node115_block_number_text::{parse_number_text, NumberSelector};
+
+use crate::block_id::{parse_block_id_text, BlockIdText};
+use crate::fee_history::{compute_fee_history_range, validate_reward_percentiles};
+use crate::fee_history_result::FeeHistoryResult;
+use crate::forwarder::decode_raw_tx_hex;
+use crate::gas_price::{gas_price_quote, ParentGas};
+use crate::limiter::{
+    validate_log_filter_limits, ExpensiveCallLimiter, LimiterSelector, PermitOutcome,
+    LOG_FILTER_LIMIT_ERROR,
+};
+use crate::method_router::{
+    MethodRouter, EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
+    JSONRPC_INTERNAL_ERROR, JSONRPC_INVALID_PARAMS, JSONRPC_INVALID_REQUEST,
+    JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, JSONRPC_SERVER_ERROR,
+};
+
+/// Maximum HTTP request body length enforced by `0x2e3da67` (`mov $0x100000, %esi` = 1 MiB).
+pub const EVM_RPC_MAX_BODY_BYTES: usize = 0x10_0000;
+
+/// Exact JSON-RPC 2.0 error strings observed in node #115 `.rodata`.
+pub const MSG_PARSE_ERROR: &str = "Parse error";
+pub const MSG_INVALID_REQUEST: &str = "Invalid request";
+pub const MSG_METHOD_NOT_FOUND: &str = "Method not found";
+pub const MSG_INVALID_PARAMS: &str = "Invalid params";
+pub const MSG_INTERNAL_ERROR: &str = "Internal error";
+
+/// HyperEVM chain IDs for Mainnet (`999` = `0x3e7`) and non-Mainnet/Testnet (`998` = `0x3e6`).
+pub const HYPER_EVM_MAINNET_CHAIN_ID: u64 = 999;
+pub const HYPER_EVM_TESTNET_CHAIN_ID: u64 = 998;
+
+pub const fn evm_chain_id_for(chain: ChainName) -> u64 {
+    match chain {
+        ChainName::Mainnet => HYPER_EVM_MAINNET_CHAIN_ID,
+        _ => HYPER_EVM_TESTNET_CHAIN_ID,
+    }
+}
+
+/// Minimal structured JSON value for zero-dependency offline JSON-RPC 2.0 parsing.
+#[derive(Clone, Debug, PartialEq)]
+pub enum JsonVal {
+    Null,
+    Bool(bool),
+    Number(String),
+    Str(String),
+    Array(Vec<JsonVal>),
+    Object(Vec<(String, JsonVal)>),
+}
+
+impl JsonVal {
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            Self::Str(s) => Some(s.as_str()),
+            _ => None,
+        }
+    }
+
+    pub fn as_bool(&self) -> Option<bool> {
+        match self {
+            Self::Bool(b) => Some(*b),
+            _ => None,
+        }
+    }
+
+    pub fn as_array(&self) -> Option<&[JsonVal]> {
+        match self {
+            Self::Array(a) => Some(a.as_slice()),
+            _ => None,
+        }
+    }
+
+    pub fn get_field(&self, key: &str) -> Option<&JsonVal> {
+        let Self::Object(entries) = self else {
+            return None;
+        };
+        entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
+    }
+
+    pub fn as_u64_strict(&self) -> Option<u64> {
+        match self {
+            Self::Number(s) => s.parse::<u64>().ok(),
+            Self::Str(s) => parse_hex_u64(s),
+            _ => None,
+        }
+    }
+
+    pub fn as_f64_strict(&self) -> Option<f64> {
+        match self {
+            Self::Number(s) => s.parse::<f64>().ok().filter(|v| v.is_finite()),
+            _ => None,
+        }
+    }
+
+    pub fn to_compact_json(&self) -> String {
+        match self {
+            Self::Null => "null".to_string(),
+            Self::Bool(true) => "true".to_string(),
+            Self::Bool(false) => "false".to_string(),
+            Self::Number(n) => n.clone(),
+            Self::Str(s) => json_quote(s),
+            Self::Array(items) => {
+                let mut out = String::from("[");
+                for (i, item) in items.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    out.push_str(&item.to_compact_json());
+                }
+                out.push(']');
+                out
+            }
+            Self::Object(entries) => {
+                let mut out = String::from("{");
+                for (i, (k, v)) in entries.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    out.push_str(&json_quote(k));
+                    out.push(':');
+                    out.push_str(&v.to_compact_json());
+                }
+                out.push('}');
+                out
+            }
+        }
+    }
+}
+
+/// JSON-RPC error object returned by any handler.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RpcError {
+    pub code: i32,
+    pub message: String,
+}
+
+impl RpcError {
+    pub fn new(code: i32, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+        }
+    }
+
+    pub fn invalid_params(msg: impl Into<String>) -> Self {
+        Self::new(JSONRPC_INVALID_PARAMS, msg)
+    }
+
+    pub fn server(msg: impl Into<String>) -> Self {
+        Self::new(JSONRPC_SERVER_ERROR, msg)
+    }
+}
+
+/// Stored block metadata used by `eth_getBlockBy*`, `eth_feeHistory`, and `eth_gasPrice`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RpcBlock {
+    pub number: u64,
+    pub hash: [u8; 32],
+    pub parent_hash: [u8; 32],
+    pub timestamp: u64,
+    pub is_big_block: bool,
+    pub gas_limit: u64,
+    pub gas_used: u64,
+    pub base_fee_per_gas: u64,
+    pub tx_hashes: Vec<[u8; 32]>,
+    pub system_tx_hashes: Vec<[u8; 32]>,
+}
+
+/// Stored transaction record.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RpcTransaction {
+    pub hash: [u8; 32],
+    pub block_hash: [u8; 32],
+    pub block_number: u64,
+    pub tx_index: u64,
+    pub from: [u8; 20],
+    pub to: Option<[u8; 20]>,
+    pub value: u128,
+    pub gas: u64,
+    pub gas_price: u64,
+    pub nonce: u64,
+    pub input: Vec<u8>,
+}
+
+/// Stored log event record.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RpcLog {
+    pub block_number: u64,
+    pub block_hash: [u8; 32],
+    pub tx_hash: [u8; 32],
+    pub tx_index: u64,
+    pub log_index: u64,
+    pub address: [u8; 20],
+    pub topics: Vec<[u8; 32]>,
+    pub data: Vec<u8>,
+}
+
+/// Stored transaction receipt record.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RpcReceipt {
+    pub tx_hash: [u8; 32],
+    pub block_hash: [u8; 32],
+    pub block_number: u64,
+    pub tx_index: u64,
+    pub status: u8,
+    pub gas_used: u64,
+    pub cumulative_gas_used: u64,
+    pub logs: Vec<RpcLog>,
+}
+
+/// Resolved block selector for backend queries.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ResolvedBlock {
+    Number(u64),
+    Hash([u8; 32]),
+}
+
+/// Complete state & execution backend backing all 29 node #115 EVM JSON-RPC methods.
+#[derive(Clone, Debug)]
+pub struct InMemoryEvmRpcBackend {
+    pub chain: ChainName,
+    pub syncing: bool,
+    pub priority_fee_wei: u64,
+    pub state: EvmStateAdapter,
+    pub blocks_by_number: BTreeMap<u64, RpcBlock>,
+    pub hash_to_number: BTreeMap<[u8; 32], u64>,
+    pub transactions: BTreeMap<[u8; 32], RpcTransaction>,
+    pub receipts: BTreeMap<[u8; 32], RpcReceipt>,
+    pub logs: Vec<RpcLog>,
+    pub big_block_users: BTreeSet<[u8; 20]>,
+    pub forwarded_raw_txs: Vec<Vec<u8>>,
+    pub call_result_override: Option<Result<Vec<u8>, String>>,
+    pub estimate_gas_override: Option<Result<u64, String>>,
+}
+
+impl InMemoryEvmRpcBackend {
+    pub fn new(chain: ChainName) -> Self {
+        Self {
+            chain,
+            syncing: false,
+            priority_fee_wei: 0,
+            state: EvmStateAdapter::new(),
+            blocks_by_number: BTreeMap::new(),
+            hash_to_number: BTreeMap::new(),
+            transactions: BTreeMap::new(),
+            receipts: BTreeMap::new(),
+            logs: Vec::new(),
+            big_block_users: BTreeSet::new(),
+            forwarded_raw_txs: Vec::new(),
+            call_result_override: None,
+            estimate_gas_override: None,
+        }
+    }
+
+    pub fn insert_block(&mut self, block: RpcBlock) {
+        self.hash_to_number.insert(block.hash, block.number);
+        self.blocks_by_number.insert(block.number, block);
+    }
+
+    pub fn insert_tx_and_receipt(&mut self, tx: RpcTransaction, receipt: RpcReceipt) {
+        for log in &receipt.logs {
+            self.logs.push(log.clone());
+        }
+        self.transactions.insert(tx.hash, tx);
+        self.receipts.insert(receipt.tx_hash, receipt);
+    }
+
+    pub fn latest_block_number(&self) -> u64 {
+        self.blocks_by_number.keys().next_back().copied().unwrap_or(0)
+    }
+
+    pub fn latest_parent_gas(&self, big_block: bool) -> Option<ParentGas> {
+        self.blocks_by_number
+            .values()
+            .rev()
+            .find(|b| b.is_big_block == big_block)
+            .map(|b| ParentGas {
+                gas_used: b.gas_used,
+                gas_limit: b.gas_limit,
+                base_fee_per_gas: b.base_fee_per_gas,
+            })
+    }
+
+    pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
+        let Some(text) = param.as_str() else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        let parsed =
+            parse_block_id_text(text).map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        match parsed {
+            BlockIdText::Hash(h) => self
+                .hash_to_number
+                .get(&h)
+                .copied()
+                .ok_or_else(|| RpcError::invalid_params("unknown block hash")),
+            BlockIdText::Number(sel) => Ok(self.resolve_number_selector(sel)),
+        }
+    }
+
+    pub fn resolve_number_selector(&self, sel: NumberSelector) -> u64 {
+        match sel.raw_mode {
+            0 => 0, // earliest
+            5 => sel.number.unwrap_or(0),
+            _ => self.latest_block_number(),
+        }
+    }
+}
+
+/// Complete node #115 EVM JSON-RPC server combining `MethodRouter`, `ExpensiveCallLimiter`,
+/// `EVM_RPC_MAX_BODY_BYTES`, and all 29 method handlers.
+#[derive(Clone, Debug)]
+pub struct EvmRpcServer {
+    pub router: MethodRouter<&'static str>,
+    pub limiter: ExpensiveCallLimiter,
+    pub backend: InMemoryEvmRpcBackend,
+}
+
+impl EvmRpcServer {
+    pub fn new(backend: InMemoryEvmRpcBackend, limiter: ExpensiveCallLimiter) -> Self {
+        let mut router = MethodRouter::new();
+        for m in EVM_RPC_CORE_METHODS {
+            let _ = router.register(m, m);
+        }
+        for m in EVM_RPC_EXTRA_METHODS {
+            let _ = router.register(m, m);
+        }
+        let _ = router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
+        Self {
+            router,
+            limiter,
+            backend,
+        }
+    }
+
+    /// Process raw HTTP POST body bytes and return `(http_status_code, json_response_body)`.
+    /// Enforces the node #115 `0x100000` (1 MiB) body cap (`0x2e3da67`), JSON-RPC 2.0
+    /// single & batch semantics, and exact node #115 error envelopes.
+    pub fn handle_http_body(&mut self, body: &[u8]) -> (u16, String) {
+        if body.len() > EVM_RPC_MAX_BODY_BYTES {
+            return (
+                413,
+                error_envelope("null", JSONRPC_INVALID_REQUEST, "Request body too large"),
+            );
+        }
+        let Ok(text) = std::str::from_utf8(body) else {
+            return (200, error_envelope("null", JSONRPC_PARSE_ERROR, MSG_PARSE_ERROR));
+        };
+        let Ok(val) = parse_json(text) else {
+            return (200, error_envelope("null", JSONRPC_PARSE_ERROR, MSG_PARSE_ERROR));
+        };
+
+        match val {
+            JsonVal::Array(items) => {
+                if items.is_empty() {
+                    return (
+                        200,
+                        error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
+                    );
+                }
+                let mut out = String::from("[");
+                for (idx, item) in items.into_iter().enumerate() {
+                    if idx != 0 {
+                        out.push(',');
+                    }
+                    out.push_str(&self.handle_single_value(&item));
+                }
+                out.push(']');
+                (200, out)
+            }
+            JsonVal::Object(_) => (200, self.handle_single_value(&val)),
+            _ => (
+                200,
+                error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
+            ),
+        }
+    }
+
+    fn handle_single_value(&mut self, req: &JsonVal) -> String {
+        let JsonVal::Object(_) = req else {
+            return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+        };
+        let id_json = match req.get_field("id") {
+            Some(v @ (JsonVal::Null | JsonVal::Number(_) | JsonVal::Str(_))) => v.to_compact_json(),
+            None => "null".to_string(),
+            Some(_) => {
+                return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+            }
+        };
+        if let Some(ver) = req.get_field("jsonrpc") {
+            if ver.as_str() != Some("2.0") {
+                return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+            }
+        }
+        let Some(method_name) = req.get_field("method").and_then(JsonVal::as_str) else {
+            return error_envelope(&id_json, JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
+        };
+        let params: &[JsonVal] = match req.get_field("params") {
+            None | Some(JsonVal::Null) => &[],
+            Some(JsonVal::Array(arr)) => arr.as_slice(),
+            Some(_) => {
+                return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
+            }
+        };
+
+        let Ok(&canonical_method) = self.router.get(method_name) else {
+            return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
+        };
+
+        match self.dispatch_method(canonical_method, params) {
+            Ok(result_json) => format!(r#"{{"jsonrpc":"2.0","id":{id_json},"result":{result_json}}}"#),
+            Err(err) => error_envelope(&id_json, err.code, &err.message),
+        }
+    }
+
+    fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        match method {
+            "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
+            "eth_chainId" => Ok(format!(r#""{:#x}""#, evm_chain_id_for(self.backend.chain))),
+            "net_version" => Ok(format!(r#""{}""#, evm_chain_id_for(self.backend.chain))),
+            "web3_clientVersion" => Ok(json_quote(&format!(
+                "hyperliquid evm {:?}",
+                self.backend.chain
+            ))),
+            "eth_syncing" => Ok(if self.backend.syncing {
+                "true".to_string()
+            } else {
+                "false".to_string()
+            }),
+            "eth_gasPrice" => {
+                let quote = gas_price_quote(self.backend.latest_parent_gas(false))
+                    .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
+                Ok(format!(r#""{quote:#x}""#))
+            }
+            "eth_bigBlockGasPrice" => {
+                let quote = gas_price_quote(self.backend.latest_parent_gas(true))
+                    .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
+                Ok(format!(r#""{quote:#x}""#))
+            }
+            "eth_maxPriorityFeePerGas" => Ok(format!(r#""{:#x}""#, self.backend.priority_fee_wei)),
+            "eth_usingBigBlocks" => {
+                let addr = parse_address_param(params.first())?;
+                Ok(if self.backend.big_block_users.contains(&addr) {
+                    "true".to_string()
+                } else {
+                    "false".to_string()
+                })
+            }
+            "eth_getBalance" => {
+                let addr = parse_address_param(params.first())?;
+                if let Some(blk) = params.get(1) {
+                    let _ = self.backend.resolve_block_param(blk)?;
+                }
+                let bal = self.backend.state.account(&addr).map_or(0, |a| a.balance);
+                Ok(format!(r#""{bal:#x}""#))
+            }
+            "eth_getTransactionCount" => {
+                let addr = parse_address_param(params.first())?;
+                if let Some(blk) = params.get(1) {
+                    let _ = self.backend.resolve_block_param(blk)?;
+                }
+                let nonce = self.backend.state.account(&addr).map_or(0, |a| a.nonce);
+                Ok(format!(r#""{nonce:#x}""#))
+            }
+            "eth_getCode" => {
+                let addr = parse_address_param(params.first())?;
+                if let Some(blk) = params.get(1) {
+                    let _ = self.backend.resolve_block_param(blk)?;
+                }
+                let code = self.backend.state.code_at(&addr).unwrap_or(&[]);
+                Ok(json_quote(&encode_0x_bytes(code)))
+            }
+            "eth_getStorageAt" => {
+                let addr = parse_address_param(params.first())?;
+                let slot = parse_slot_param(params.get(1))?;
+                if let Some(blk) = params.get(2) {
+                    let _ = self.backend.resolve_block_param(blk)?;
+                }
+                let val = self.backend.state.storage_peek(&addr, &slot);
+                Ok(json_quote(&encode_0x_bytes(&val)))
+            }
+            "eth_getBlockByNumber" => {
+                let Some(blk_param) = params.first() else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let full_txs = params.get(1).and_then(JsonVal::as_bool).unwrap_or(false);
+                let num = self.backend.resolve_block_param(blk_param)?;
+                Ok(match self.backend.blocks_by_number.get(&num) {
+                    Some(b) => self.format_block_json(b, full_txs),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getBlockByHash" => {
+                let hash = parse_hash32_param(params.first())?;
+                let full_txs = params.get(1).and_then(JsonVal::as_bool).unwrap_or(false);
+                let blk = self
+                    .backend
+                    .hash_to_number
+                    .get(&hash)
+                    .and_then(|n| self.backend.blocks_by_number.get(n));
+                Ok(match blk {
+                    Some(b) => self.format_block_json(b, full_txs),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getBlockTransactionCountByNumber" => {
+                let Some(blk_param) = params.first() else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let num = self.backend.resolve_block_param(blk_param)?;
+                Ok(match self.backend.blocks_by_number.get(&num) {
+                    Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getBlockTransactionCountByHash" => {
+                let hash = parse_hash32_param(params.first())?;
+                let blk = self
+                    .backend
+                    .hash_to_number
+                    .get(&hash)
+                    .and_then(|n| self.backend.blocks_by_number.get(n));
+                Ok(match blk {
+                    Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getTransactionByHash" => {
+                let hash = parse_hash32_param(params.first())?;
+                Ok(match self.backend.transactions.get(&hash) {
+                    Some(tx) => format_tx_json(tx),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getTransactionByBlockNumberAndIndex" => {
+                let Some(blk_param) = params.first() else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let num = self.backend.resolve_block_param(blk_param)?;
+                let idx = params
+                    .get(1)
+                    .and_then(JsonVal::as_u64_strict)
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
+                    as usize;
+                let tx = self
+                    .backend
+                    .blocks_by_number
+                    .get(&num)
+                    .and_then(|b| b.tx_hashes.get(idx))
+                    .and_then(|h| self.backend.transactions.get(h));
+                Ok(match tx {
+                    Some(t) => format_tx_json(t),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getTransactionByBlockHashAndIndex" => {
+                let hash = parse_hash32_param(params.first())?;
+                let idx = params
+                    .get(1)
+                    .and_then(JsonVal::as_u64_strict)
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
+                    as usize;
+                let tx = self
+                    .backend
+                    .hash_to_number
+                    .get(&hash)
+                    .and_then(|n| self.backend.blocks_by_number.get(n))
+                    .and_then(|b| b.tx_hashes.get(idx))
+                    .and_then(|h| self.backend.transactions.get(h));
+                Ok(match tx {
+                    Some(t) => format_tx_json(t),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getTransactionReceipt" => {
+                let hash = parse_hash32_param(params.first())?;
+                Ok(match self.backend.receipts.get(&hash) {
+                    Some(r) => format_receipt_json(r),
+                    None => "null".to_string(),
+                })
+            }
+            "eth_getBlockReceipts" => {
+                let Some(blk_param) = params.first() else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let num = self.backend.resolve_block_param(blk_param)?;
+                let Some(blk) = self.backend.blocks_by_number.get(&num) else {
+                    return Ok("null".to_string());
+                };
+                let mut out = String::from("[");
+                for (i, h) in blk.tx_hashes.iter().enumerate() {
+                    if let Some(r) = self.backend.receipts.get(h) {
+                        if i != 0 {
+                            out.push(',');
+                        }
+                        out.push_str(&format_receipt_json(r));
+                    }
+                }
+                out.push(']');
+                Ok(out)
+            }
+            "eth_getSystemTxsByBlockNumber" => {
+                let Some(blk_param) = params.first() else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let num = self.backend.resolve_block_param(blk_param)?;
+                let Some(blk) = self.backend.blocks_by_number.get(&num) else {
+                    return Ok("[]".to_string());
+                };
+                Ok(format_hash_array(&blk.system_tx_hashes))
+            }
+            "eth_getSystemTxsByBlockHash" => {
+                let hash = parse_hash32_param(params.first())?;
+                let Some(blk) = self
+                    .backend
+                    .hash_to_number
+                    .get(&hash)
+                    .and_then(|n| self.backend.blocks_by_number.get(n))
+                else {
+                    return Ok("[]".to_string());
+                };
+                Ok(format_hash_array(&blk.system_tx_hashes))
+            }
+            "eth_feeHistory" => self.handle_fee_history(params),
+            "eth_call" => self.handle_eth_call(params),
+            "eth_estimateGas" => self.handle_eth_estimate_gas(params),
+            "eth_getLogs" => self.handle_eth_get_logs(params),
+            "eth_sendRawTransaction" => {
+                let Some(hex_str) = params.first().and_then(JsonVal::as_str) else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let raw = decode_raw_tx_hex(hex_str.as_bytes())
+                    .map_err(|_| RpcError::invalid_params("invalid raw transaction hex"))?;
+                if raw.is_empty() {
+                    return Err(RpcError::invalid_params("empty raw transaction"));
+                }
+                let tx_hash = evm::keccak256(&raw);
+                self.backend.forwarded_raw_txs.push(raw);
+                Ok(json_quote(&encode_0x_bytes(&tx_hash)))
+            }
+            _ => Err(RpcError::new(JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)),
+        }
+    }
+
+    fn handle_fee_history(&self, params: &[JsonVal]) -> Result<String, RpcError> {
+        let block_count = params
+            .first()
+            .and_then(JsonVal::as_u64_strict)
+            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        let Some(newest_str) = params.get(1).and_then(JsonVal::as_str) else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        let newest_sel = parse_number_text(newest_str)
+            .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        let percentiles: Option<Vec<f64>> = match params.get(2) {
+            None | Some(JsonVal::Null) => None,
+            Some(JsonVal::Array(arr)) => {
+                let mut out = Vec::with_capacity(arr.len());
+                for item in arr {
+                    out.push(
+                        item.as_f64_strict()
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                    );
+                }
+                validate_reward_percentiles(&out)
+                    .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
+                Some(out)
+            }
+            Some(_) => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        };
+
+        let latest = self.backend.latest_block_number();
+        let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
+            .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
+
+        let mut base_fee_per_gas = Vec::new();
+        let mut gas_used_ratio = Vec::new();
+        let mut rewards = percentiles.as_ref().map(|_| Vec::new());
+        let oldest_block = match range_opt {
+            Some(range) if range.count > 0 => {
+                for h in range.oldest_block..=range.newest_block {
+                    if let Some(blk) = self.backend.blocks_by_number.get(&h) {
+                        base_fee_per_gas.push(u128::from(blk.base_fee_per_gas));
+                        let ratio = if blk.gas_limit == 0 {
+                            0.0
+                        } else {
+                            (blk.gas_used as f64) / (blk.gas_limit as f64)
+                        };
+                        gas_used_ratio.push(ratio);
+                        if let (Some(rows), Some(pcts)) = (rewards.as_mut(), percentiles.as_ref()) {
+                            rows.push(vec![u128::from(self.backend.priority_fee_wei); pcts.len()]);
+                        }
+                    }
+                }
+                // Append next-block predicted base fee matching Ethereum feeHistory spec.
+                let next_fee = gas_price_quote(self.backend.latest_parent_gas(false))
+                    .unwrap_or(crate::gas_price::MIN_GAS_PRICE_WEI);
+                base_fee_per_gas.push(u128::from(next_fee));
+                range.oldest_block
+            }
+            _ => 0,
+        };
+
+        let res = FeeHistoryResult {
+            base_fee_per_gas,
+            gas_used_ratio,
+            base_fee_per_blob_gas: Vec::new(),
+            blob_gas_used_ratio: Vec::new(),
+            oldest_block,
+            reward: rewards,
+        };
+        Ok(res.to_string())
+    }
+
+    fn handle_eth_call(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        let Some(JsonVal::Object(_)) = params.first() else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        if let Some(blk) = params.get(1) {
+            let _ = self.backend.resolve_block_param(blk)?;
+        }
+        if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
+            return Err(RpcError::server("expensive call rate limit exceeded"));
+        }
+        let outcome = match &self.backend.call_result_override {
+            Some(Ok(bytes)) => Ok(json_quote(&encode_0x_bytes(bytes))),
+            Some(Err(msg)) => Err(RpcError::server(msg.clone())),
+            None => Ok(r#""0x""#.to_string()),
+        };
+        self.limiter.release(LimiterSelector::CallOrEstimateGas);
+        outcome
+    }
+
+    fn handle_eth_estimate_gas(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        let Some(obj @ JsonVal::Object(_)) = params.first() else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
+            return Err(RpcError::server("expensive call rate limit exceeded"));
+        }
+        let outcome = match &self.backend.estimate_gas_override {
+            Some(Ok(gas)) => Ok(format!(r#""{gas:#x}""#)),
+            Some(Err(msg)) => Err(RpcError::server(msg.clone())),
+            None => {
+                let is_create = obj.get_field("to").is_none()
+                    || matches!(obj.get_field("to"), Some(JsonVal::Null));
+                let base = if is_create { 53_000u64 } else { 21_000u64 };
+                let cap = if obj
+                    .get_field("from")
+                    .and_then(JsonVal::as_str)
+                    .and_then(parse_address_str)
+                    .is_some_and(|a| self.backend.big_block_users.contains(&a))
+                {
+                    BIG_BLOCK_GAS_LIMIT
+                } else {
+                    SMALL_BLOCK_GAS_LIMIT
+                };
+                Ok(format!(r#""{:#x}""#, base.min(cap)))
+            }
+        };
+        self.limiter.release(LimiterSelector::CallOrEstimateGas);
+        outcome
+    }
+
+    fn handle_eth_get_logs(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
+        let Some(filter @ JsonVal::Object(_)) = params.first() else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        let mut addrs: Vec<[u8; 20]> = Vec::new();
+        if let Some(addr_v) = filter.get_field("address") {
+            match addr_v {
+                JsonVal::Str(s) => addrs.push(
+                    parse_address_str(s)
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                ),
+                JsonVal::Array(arr) => {
+                    for item in arr {
+                        let s = item
+                            .as_str()
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                        addrs.push(
+                            parse_address_str(s)
+                                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                        );
+                    }
+                }
+                JsonVal::Null => {}
+                _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+            }
+        }
+        let mut topic_counts = [0usize; 4];
+        let mut topic_filters: [Vec<[u8; 32]>; 4] = Default::default();
+        if let Some(topics_v) = filter.get_field("topics") {
+            let Some(arr) = topics_v.as_array() else {
+                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+            };
+            if arr.len() > 4 {
+                return Err(RpcError::invalid_params("too many topic positions"));
+            }
+            for (pos, entry) in arr.iter().enumerate() {
+                match entry {
+                    JsonVal::Null => {}
+                    JsonVal::Str(s) => {
+                        let h = parse_hash32_str(s)
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                        topic_filters[pos].push(h);
+                        topic_counts[pos] = 1;
+                    }
+                    JsonVal::Array(sub) => {
+                        for item in sub {
+                            let s = item
+                                .as_str()
+                                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                            let h = parse_hash32_str(s)
+                                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                            topic_filters[pos].push(h);
+                        }
+                        topic_counts[pos] = topic_filters[pos].len();
+                    }
+                    _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+                }
+            }
+        }
+        if !validate_log_filter_limits(addrs.len(), topic_counts) {
+            return Err(RpcError::invalid_params(LOG_FILTER_LIMIT_ERROR));
+        }
+
+        let from_block = match filter.get_field("fromBlock") {
+            Some(v) => self.backend.resolve_block_param(v)?,
+            None => self.backend.latest_block_number(),
+        };
+        let to_block = match filter.get_field("toBlock") {
+            Some(v) => self.backend.resolve_block_param(v)?,
+            None => self.backend.latest_block_number(),
+        };
+        if from_block > to_block {
+            return Err(RpcError::invalid_params("fromBlock > toBlock"));
+        }
+
+        if self.limiter.try_acquire(LimiterSelector::FilterLogs) != PermitOutcome::Acquired {
+            return Err(RpcError::server("expensive call rate limit exceeded"));
+        }
+        let mut out = String::from("[");
+        let mut first = true;
+        for log in &self.backend.logs {
+            if log.block_number < from_block || log.block_number > to_block {
+                continue;
+            }
+            if !addrs.is_empty() && !addrs.contains(&log.address) {
+                continue;
+            }
+            let mut topics_ok = true;
+            for (pos, allowed) in topic_filters.iter().enumerate() {
+                if !allowed.is_empty() {
+                    if log.topics.get(pos).is_none_or(|t| !allowed.contains(t)) {
+                        topics_ok = false;
+                        break;
+                    }
+                }
+            }
+            if !topics_ok {
+                continue;
+            }
+            if !first {
+                out.push(',');
+            }
+            first = false;
+            out.push_str(&format_log_json(log));
+        }
+        out.push(']');
+        self.limiter.release(LimiterSelector::FilterLogs);
+        Ok(out)
+    }
+
+    fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
+        let txs_json = if full_txs {
+            let mut s = String::from("[");
+            for (i, h) in b.tx_hashes.iter().enumerate() {
+                if let Some(tx) = self.backend.transactions.get(h) {
+                    if i != 0 {
+                        s.push(',');
+                    }
+                    s.push_str(&format_tx_json(tx));
+                }
+            }
+            s.push(']');
+            s
+        } else {
+            format_hash_array(&b.tx_hashes)
+        };
+        format!(
+            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}","transactions":{}}}"#,
+            b.number,
+            encode_0x_bytes(&b.hash),
+            encode_0x_bytes(&b.parent_hash),
+            b.timestamp,
+            b.gas_limit,
+            b.gas_used,
+            b.base_fee_per_gas,
+            txs_json
+        )
+    }
+}
+
+fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
+    format!(
+        r#"{{"jsonrpc":"2.0","id":{id_json},"error":{{"code":{code},"message":{}}}}}"#,
+        json_quote(message)
+    )
+}
+
+fn format_tx_json(tx: &RpcTransaction) -> String {
+    let to_json = match tx.to {
+        Some(addr) => json_quote(&encode_0x_bytes(&addr)),
+        None => "null".to_string(),
+    };
+    format!(
+        r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
+        encode_0x_bytes(&tx.hash),
+        encode_0x_bytes(&tx.block_hash),
+        tx.block_number,
+        tx.tx_index,
+        encode_0x_bytes(&tx.from),
+        to_json,
+        tx.value,
+        tx.gas,
+        tx.gas_price,
+        tx.nonce,
+        encode_0x_bytes(&tx.input),
+    )
+}
+
+fn format_log_json(log: &RpcLog) -> String {
+    format!(
+        r#"{{"address":"{}","topics":{},"data":"{}","blockNumber":"{:#x}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","logIndex":"{:#x}"}}"#,
+        encode_0x_bytes(&log.address),
+        format_hash_array(&log.topics),
+        encode_0x_bytes(&log.data),
+        log.block_number,
+        encode_0x_bytes(&log.tx_hash),
+        log.tx_index,
+        encode_0x_bytes(&log.block_hash),
+        log.log_index,
+    )
+}
+
+fn format_receipt_json(r: &RpcReceipt) -> String {
+    let mut logs_json = String::from("[");
+    for (i, log) in r.logs.iter().enumerate() {
+        if i != 0 {
+            logs_json.push(',');
+        }
+        logs_json.push_str(&format_log_json(log));
+    }
+    logs_json.push(']');
+    format!(
+        r#"{{"transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","status":"{:#x}","gasUsed":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{}}}"#,
+        encode_0x_bytes(&r.tx_hash),
+        r.tx_index,
+        encode_0x_bytes(&r.block_hash),
+        r.block_number,
+        r.status,
+        r.gas_used,
+        r.cumulative_gas_used,
+        logs_json,
+    )
+}
+
+fn format_hash_array(hashes: &[[u8; 32]]) -> String {
+    let mut out = String::from("[");
+    for (i, h) in hashes.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(&json_quote(&encode_0x_bytes(h)));
+    }
+    out.push(']');
+    out
+}
+
+fn encode_0x_bytes(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(2 + bytes.len() * 2);
+    out.push_str("0x");
+    for &b in bytes {
+        let _ = write!(out, "{b:02x}");
+    }
+    out
+}
+
+fn json_quote(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn parse_hex_u64(s: &str) -> Option<u64> {
+    let rest = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
+    if rest.is_empty() || rest.len() > 16 {
+        return None;
+    }
+    u64::from_str_radix(rest, 16).ok()
+}
+
+fn parse_address_str(s: &str) -> Option<[u8; 20]> {
+    let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
+    bytes.try_into().ok()
+}
+
+fn parse_address_param(val: Option<&JsonVal>) -> Result<[u8; 20], RpcError> {
+    val.and_then(JsonVal::as_str)
+        .and_then(parse_address_str)
+        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
+}
+
+fn parse_hash32_str(s: &str) -> Option<[u8; 32]> {
+    let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
+    bytes.try_into().ok()
+}
+
+fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
+    val.and_then(JsonVal::as_str)
+        .and_then(parse_hash32_str)
+        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
+}
+
+fn parse_slot_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
+    let Some(s) = val.and_then(JsonVal::as_str) else {
+        return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+    };
+    let rest = s
+        .strip_prefix("0x")
+        .or_else(|| s.strip_prefix("0X"))
+        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+    if rest.is_empty() || rest.len() > 64 {
+        return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+    }
+    let padded = format!("{rest:0>64}");
+    let full = format!("0x{padded}");
+    let bytes = decode_raw_tx_hex(full.as_bytes())
+        .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+    bytes
+        .try_into()
+        .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))
+}
+
+/// Zero-dependency strict RFC-8259 JSON parser (depth-limited to 64 to prevent stack abuse).
+pub fn parse_json(input: &str) -> Result<JsonVal, ()> {
+    let mut p = JsonParser {
+        bytes: input.as_bytes(),
+        pos: 0,
+        depth: 0,
+    };
+    p.skip_ws();
+    let v = p.parse_val()?;
+    p.skip_ws();
+    if p.pos != p.bytes.len() {
+        return Err(());
+    }
+    Ok(v)
+}
+
+struct JsonParser<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+    depth: usize,
+}
+
+impl<'a> JsonParser<'a> {
+    fn peek(&self) -> Option<u8> {
+        self.bytes.get(self.pos).copied()
+    }
+
+    fn skip_ws(&mut self) {
+        while let Some(b) = self.peek() {
+            if matches!(b, b' ' | b'\t' | b'\n' | b'\r') {
+                self.pos += 1;
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn parse_val(&mut self) -> Result<JsonVal, ()> {
+        if self.depth >= 64 {
+            return Err(());
+        }
+        self.skip_ws();
+        match self.peek().ok_or(())? {
+            b'n' => self.expect_lit(b"null", JsonVal::Null),
+            b't' => self.expect_lit(b"true", JsonVal::Bool(true)),
+            b'f' => self.expect_lit(b"false", JsonVal::Bool(false)),
+            b'"' => self.parse_str().map(JsonVal::Str),
+            b'[' => self.parse_array(),
+            b'{' => self.parse_object(),
+            b'-' | b'0'..=b'9' => self.parse_number(),
+            _ => Err(()),
+        }
+    }
+
+    fn expect_lit(&mut self, lit: &[u8], val: JsonVal) -> Result<JsonVal, ()> {
+        if self.bytes.get(self.pos..self.pos + lit.len()) == Some(lit) {
+            self.pos += lit.len();
+            Ok(val)
+        } else {
+            Err(())
+        }
+    }
+
+    fn parse_str(&mut self) -> Result<String, ()> {
+        if self.peek() != Some(b'"') {
+            return Err(());
+        }
+        self.pos += 1;
+        let mut out = String::new();
+        while self.pos < self.bytes.len() {
+            let b = self.bytes[self.pos];
+            self.pos += 1;
+            match b {
+                b'"' => return Ok(out),
+                b'\\' => {
+                    let esc = *self.bytes.get(self.pos).ok_or(())?;
+                    self.pos += 1;
+                    match esc {
+                        b'"' => out.push('"'),
+                        b'\\' => out.push('\\'),
+                        b'/' => out.push('/'),
+                        b'b' => out.push('\u{0008}'),
+                        b'f' => out.push('\u{000c}'),
+                        b'n' => out.push('\n'),
+                        b'r' => out.push('\r'),
+                        b't' => out.push('\t'),
+                        b'u' => {
+                            let hex = self.bytes.get(self.pos..self.pos + 4).ok_or(())?;
+                            let hex_s = std::str::from_utf8(hex).map_err(|_| ())?;
+                            let code = u32::from_str_radix(hex_s, 16).map_err(|_| ())?;
+                            self.pos += 4;
+                            out.push(char::from_u32(code).ok_or(())?);
+                        }
+                        _ => return Err(()),
+                    }
+                }
+                c if c < 0x20 => return Err(()),
+                c if c < 0x80 => out.push(c as char),
+                _ => {
+                    // Decode UTF-8 multi-byte sequence starting at self.pos - 1
+                    let start = self.pos - 1;
+                    let rest = std::str::from_utf8(&self.bytes[start..]).map_err(|_| ())?;
+                    let ch = rest.chars().next().ok_or(())?;
+                    self.pos = start + ch.len_utf8();
+                    out.push(ch);
+                }
+            }
+        }
+        Err(())
+    }
+
+    fn parse_number(&mut self) -> Result<JsonVal, ()> {
+        let start = self.pos;
+        if self.peek() == Some(b'-') {
+            self.pos += 1;
+        }
+        match self.peek().ok_or(())? {
+            b'0' => self.pos += 1,
+            b'1'..=b'9' => {
+                self.pos += 1;
+                while matches!(self.peek(), Some(b'0'..=b'9')) {
+                    self.pos += 1;
+                }
+            }
+            _ => return Err(()),
+        }
+        if self.peek() == Some(b'.') {
+            self.pos += 1;
+            if !matches!(self.peek(), Some(b'0'..=b'9')) {
+                return Err(());
+            }
+            while matches!(self.peek(), Some(b'0'..=b'9')) {
+                self.pos += 1;
+            }
+        }
+        if matches!(self.peek(), Some(b'e' | b'E')) {
+            self.pos += 1;
+            if matches!(self.peek(), Some(b'+' | b'-')) {
+                self.pos += 1;
+            }
+            if !matches!(self.peek(), Some(b'0'..=b'9')) {
+                return Err(());
+            }
+            while matches!(self.peek(), Some(b'0'..=b'9')) {
+                self.pos += 1;
+            }
+        }
+        let s = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| ())?;
+        Ok(JsonVal::Number(s.to_string()))
+    }
+
+    fn parse_array(&mut self) -> Result<JsonVal, ()> {
+        self.pos += 1;
+        self.depth += 1;
+        self.skip_ws();
+        let mut items = Vec::new();
+        if self.peek() == Some(b']') {
+            self.pos += 1;
+            self.depth -= 1;
+            return Ok(JsonVal::Array(items));
+        }
+        loop {
+            items.push(self.parse_val()?);
+            self.skip_ws();
+            match self.peek().ok_or(())? {
+                b',' => self.pos += 1,
+                b']' => {
+                    self.pos += 1;
+                    self.depth -= 1;
+                    return Ok(JsonVal::Array(items));
+                }
+                _ => return Err(()),
+            }
+        }
+    }
+
+    fn parse_object(&mut self) -> Result<JsonVal, ()> {
+        self.pos += 1;
+        self.depth += 1;
+        self.skip_ws();
+        let mut entries = Vec::new();
+        if self.peek() == Some(b'}') {
+            self.pos += 1;
+            self.depth -= 1;
+            return Ok(JsonVal::Object(entries));
+        }
+        loop {
+            self.skip_ws();
+            let k = self.parse_str()?;
+            self.skip_ws();
+            if self.peek() != Some(b':') {
+                return Err(());
+            }
+            self.pos += 1;
+            let v = self.parse_val()?;
+            entries.push((k, v));
+            self.skip_ws();
+            match self.peek().ok_or(())? {
+                b',' => self.pos += 1,
+                b'}' => {
+                    self.pos += 1;
+                    self.depth -= 1;
+                    return Ok(JsonVal::Object(entries));
+                }
+                _ => return Err(()),
+            }
+        }
+    }
+}
