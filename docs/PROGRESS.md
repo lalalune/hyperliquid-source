@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 220,466 | 408 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 239,560 | 532 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 203,437 | 631 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 206,335 | 403 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 208,024 | 429 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 150,768 | 228 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 90,131 | 200 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 179,197 | 260 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 52,162,823/83,719,936 bytes (62.30633%). Raw-equal positions: 50,347,173/83,719,936 (60.13762%). Whole ELF reproduced: no.
+Compared .text: 52,164,512/83,719,936 bytes (62.30835%). Raw-equal positions: 50,348,461/83,719,936 (60.13915%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,657 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,683 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7587,6 +7587,32 @@ Of 135,313 node #115 unwind-index entries, 107,657 start at the address of a com
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::UserTokenState as serde_core::de:: (0x4ab6930)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4ab6930..0x4ab7ed6` | first-party clean-room rebuild | 5,174/5,542 (93.36%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::TokenGenesis as serde_core::de::De (0x4abd210)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4abd210..0x4abf84d` | first-party clean-room rebuild | 9,357/9,789 (95.59%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::UserTokenLegState as serde_core::d (0x4bd63c0)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x4bd63c0..0x4bd7508` | first-party clean-room rebuild | 4,182/4,424 (94.53%) |
+| [WeiPriv visiting i64 rmp error formatter (CGU1, 69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x25cdd50..0x25cdd95` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [PxPriv intermediate u64 visiting i64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x3bd0030..0x3bd0075` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [PxPriv visiting i64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x3bd0120..0x3bd0165` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [PxPriv visiting u64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x3bd08a0..0x3bd08e5` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [SzPriv visiting i64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41facb0..0x41facf5` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [NtlPriv visiting i64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fb020..0x41fb065` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [SziPriv visiting u64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fbbc0..0x41fbc05` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [WeiPriv visiting i64 rmp error formatter (CGU2, 69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fbc10..0x41fbc55` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [NtliPriv visiting u64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fcff0..0x41fd035` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [BigNtlPriv visiting i64 rmp error formatter (69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fd640..0x41fd685` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [WeiPriv visiting i64 rmp error formatter (CGU3, 69 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x4d61a00..0x4d61a45` | first-party clean-room rebuild | 53/69 (76.81%) |
+| [NtliPriv visiting u64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x23bbc50..0x23bbc8e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [PxPriv visiting u64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x23bd330..0x23bd36e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [SziPriv visiting u64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x25cdd10..0x25cdd4e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [WeiPriv visiting i64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x25cdda0..0x25cddde` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [BigNtlPriv visiting i64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x25cef60..0x25cef9e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [SzPriv visiting i64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x2b93c30..0x2b93c6e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [NtlPriv visiting i64 json error formatter (CGU1, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x2d11460..0x2d1149e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [PxPriv visiting u64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x3bd0860..0x3bd089e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [SzPriv visiting i64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fac70..0x41facae` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [NtlPriv visiting i64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fb070..0x41fb0ae` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [SziPriv visiting u64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fbb80..0x41fbbbe` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [WeiPriv visiting i64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fbc60..0x41fbc9e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [NtliPriv visiting u64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fd040..0x41fd07e` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [BigNtlPriv visiting i64 json error formatter (CGU2, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x41fd690..0x41fd6ce` | first-party clean-room rebuild | 47/62 (75.81%) |
+| [NtlPriv visiting i64 json error formatter (CGU3, 62 B)](../research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json) | `0x4d612c0..0x4d612fe` | first-party clean-room rebuild | 47/62 (75.81%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
