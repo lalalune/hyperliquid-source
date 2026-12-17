@@ -1,0 +1,16 @@
+Remote Linux x86-64 checkout /home/user/jobs/6; all commands through ./run.
+PASS make doctor verify (baseline); verbose work/worker36-round5/doctor-verify.log.
+PASS python3 research/work-items/RE-008-i3928-staking-rebuild-tree-history/replay.py
+  10,368 cases twice; seven bounds controls; two actual Rust mutation controls;
+  318 instruction-byte controls; two repeatable instantiated object builds.
+PASS cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-validator-unregister/Cargo.toml
+  Six existing tests, no failures.
+PASS cargo +1.95.0 test --offline --locked -j2 --release --manifest-path src/node115-validator-unregister/Cargo.toml
+  Six existing tests, no failures.
+PASS rustfmt +1.95.0 --edition 2021 --check src/node115-validator-unregister/tree_history.rs research/work-items/RE-008-i3928-staking-rebuild-tree-history/checks.rs research/work-items/RE-008-i3928-staking-rebuild-tree-history/candidate.rs
+No target execution, emulation, networking beyond git fetch origin main, or gate changes.
+PASS make doctor verify (final); work/worker36-round5/final-doctor-verify.log.
+PASS python3 tools/verify_packets.py (9,952 manifests; 72,242 entries).
+PASS git diff --check.
+Pre-commit git fetch origin main succeeded: origin/main 98827506961288d8db81c904c03a5038cb9adc07.
+No new main changes in the owned unregister crate or this packet path.
