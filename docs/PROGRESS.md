@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 56,334 | 259 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 57,516 | 263 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,873,466/4,939,099 (98.67%) | 4,159/7,314 (56.86%) | 7,314/7,314 (100.00%) |
+| node115 | rust-alloc | 4,873,763/4,939,436 (98.67%) | 4,159/7,315 (56.86%) | 7,315/7,315 (100.00%) |
 | node115 | rust-core | 4,943,115/4,997,815 (98.91%) | 7,692/11,349 (67.78%) | 11,349/11,349 (100.00%) |
 | node115 | rust-std | 443,490/456,396 (97.17%) | 562/1,053 (53.37%) | 1,053/1,053 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,428,541/83,719,936 bytes (37.54009%). Raw-equal positions: 30,888,094/83,719,936 (36.89455%). Whole ELF reproduced: no.
+Compared .text: 31,430,060/83,719,936 bytes (37.54191%). Raw-equal positions: 30,889,476/83,719,936 (36.89620%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,005 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,010 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81109,5 +81109,10 @@ Of 135,313 node #115 unwind-index entries, 81,005 start at the address of a comp
 | [hyper (0.14.16) _ZN5hyper5proto2h12io21Buffered$LT$T$C$B$GT$17poll_read_from_io17h5159405eafae053dE](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x175bc10..0x175bfd9` | published-crate rebuild | 853/969 (88.03%) |
 | [hyper (0.14.16) _ZN87_$LT$hyper..client..pool..IdleTask$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4pol](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x2b66ed0..0x2b674eb` | published-crate rebuild | 1,355/1,563 (86.69%) |
 | [hyper (0.14.16) _ZN5hyper5proto2h12io21Buffered$LT$T$C$B$GT$17poll_read_from_io17h5159405eafae053dE](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x2e29a10..0x2e29dd9` | published-crate rebuild | 853/969 (88.03%) |
+| [trigger::order_type_from_wire (RE-004 i3908-b4 reconstruction; lead l1/src/perp_meta.rs)](../research/work-items/RE-004-i3908-b4-order-and-position-values/README.md) | `0x25da0b0..0x25da1fa` | first-party clean-room rebuild | 314/330 (95.15%) |
+| [closing::max_sizes_with_close closure (RE-004 i3908-b4 reconstruction; lead l1/src/qtys/mod.rs)](../research/work-items/RE-004-i3908-b4-order-and-position-values/README.md) | `0x2ef3f00..0x2ef404d` | first-party clean-room rebuild | 309/333 (92.79%) |
+| [outcome::outcome_scale (RE-004 i3908-b4 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b4-order-and-position-values/README.md) | `0x3d1a200..0x3d1a2b4` | first-party clean-room rebuild | 158/180 (87.78%) |
+| [Vec::from_iter over encoded perp assets (RE-004 i3908-b4 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b4-order-and-position-values/README.md) | `0x3dafb40..0x3dafc91` | sysroot-crate rebuild | 297/337 (88.13%) |
+| [volume::add_total (RE-004 i3908-b4 reconstruction; lead l1/src/qtys/mod.rs)](../research/work-items/RE-004-i3908-b4-order-and-position-values/README.md) | `0x433d6f0..0x433d843` | first-party clean-room rebuild | 304/339 (89.68%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
