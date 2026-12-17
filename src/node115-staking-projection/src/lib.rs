@@ -120,7 +120,7 @@ pub fn project_descriptor<'a>(
         return project_ring(data.as_chunks::<32>().0, head, len, first, second);
     }
     let mut total = 0u64;
-    walk_tree::<8>(descriptor, &resolve, WEIGHTS, |value| {
+    walk_tree::<8>(descriptor, &resolve, WEIGHTS, |_, _, value| {
         total = total.saturating_add(u64::from_le_bytes(*value));
         Some(())
     })?;
@@ -171,7 +171,7 @@ fn walk_tree<'a, const N: usize>(
     descriptor: &[u8],
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
     layout: Layout,
-    mut visit: impl FnMut(&[u8; N]) -> Option<()>,
+    mut visit: impl FnMut(&[u8], usize, &[u8; N]) -> Option<()>,
 ) -> Option<()> {
     let node = |address| storage(resolve, address);
     let root = word(descriptor, 8)?;
@@ -207,7 +207,7 @@ fn walk_tree<'a, const N: usize>(
             depth += 1;
         }
         let start = layout.values + index * N;
-        visit(bytes.get(start..start + N)?.try_into().ok()?)?;
+        visit(bytes, index, bytes.get(start..start + N)?.try_into().ok()?)?;
         index += 1;
     }
     Some(())
@@ -224,7 +224,7 @@ pub fn project_members<'a>(
     let mut visit = |value: &[u8; 72]| append(project_descriptor(value, &resolve)?);
     let cap = word(epoch, 0)?;
     if cap == 1 << 63 {
-        return walk_tree(epoch, &resolve, MEMBERS, visit);
+        return walk_tree(epoch, &resolve, MEMBERS, |_, _, value| visit(value));
     }
     let len = usize::try_from(word(epoch, 24)?).ok()?;
     if len == 0 {
