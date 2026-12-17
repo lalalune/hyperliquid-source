@@ -1,0 +1,29 @@
+{
+  "base": "d448906aa8ddf1433cf75a57e8d4757c278f0a54",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "seed_catalogue": "research/byte-windows/fp-bridge.json",
+  "seed_catalogue_sha256": "23bab76edf1ce4fc2ec9fc805d8931bb1493e1c573ca421fef8316bf7310cf5b",
+  "duplicate_search": {
+    "command": "rg -l <all 73 vtable VAs without 0x, joined by | at reviewed snapshot> research/work-items --glob *.md --glob *.py",
+    "other_packet_matches": [
+      "research/work-items/RE-001-node115-loc-edge-449beff/README.md"
+    ],
+    "review": "Only hit is a coordinate collision: loc-edge-449beff reports file offset 0x6489fc0 for source Location at VA 0x648bfc0. Our BridgeValidator table is VA 0x6489fc0, file offset 0x6487fc0. No vtable build overlap."
+  },
+  "tools": {
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "checks": {
+    "make doctor verify": "PASS; prerequisites.log",
+    "make -j2 reproduce": "PASS; reproduce.log",
+    "root replay": "PASS; replay.log",
+    "packet-directory python3 -O replay.py": "PASS; identical replay-from-packet.log",
+    "Rust tests": "2 passed; 18 ordinary labels, 18 width/precision cases, 72 writer boundary cases",
+    "two builds": "identical object bytes on both replay invocations"
+  },
+  "xrefs": 258
+}
