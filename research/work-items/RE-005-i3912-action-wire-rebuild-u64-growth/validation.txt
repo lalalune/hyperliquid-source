@@ -1,0 +1,30 @@
+
+running 1 test
+test tests::layout_boundary_without_large_allocations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: variant `DataFailure` is never constructed
+  --> /home/user/jobs/3/work/round8-16/u64-growth-08alab0n/candidate.rs:10:5
+   |
+ 8 | pub enum WriteStatus {
+   |          ----------- variant in this enum
+ 9 |     MarkerFailure = 0,
+10 |     DataFailure = 1,
+   |     ^^^^^^^^^^^
+   |
+   = note: `WriteStatus` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+{"body_sha256": "2758643110bdef1d8ef564972d40ccb29dc38aa2ae2f091424d1d02ba61e733d", "capstone": "5.0.7", "direct_calls": 4, "fde": ["0x3d520d0", "0x3d52264"], "raw_identity_claim": false, "reachable_instructions": 108, "rust_cases_per_build": 20664, "rust_source_mutations_rejected": 4, "rustc": "rustc 1.95.0 (59807616e 2026-04-14)", "static_mutations_rejected": 21, "status_counts": [328, 2408, 17928], "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "xrefs": 3}
+Repository checks:
+make doctor verify: exit 0 (work/round8-16/doctor-verify.log)
+make verify: exit 0 (work/round8-16/final-verify.log)
+Verified 39 imported files and all pinned source repositories.
+Verified 10062 evidence-packet manifests and 72976 entries (2651 grandfathered rows reference no committed file).
+Relocated copied-input replay: exit 0 (work/round8-16/relocated.log)
+Pre-commit fetch: exit 0; origin/main cf51c042c7d695aca6412205b9bdc4dca3e42913; no relevant source overlap.
+Initial git diff --cached --check: exit 2, empty trailing TSV output field.
+After encoding empty output as '-': replay passed with unchanged case counts.

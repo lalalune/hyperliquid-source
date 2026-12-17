@@ -1,0 +1,112 @@
+TARGET full FDE
+029f18a0 4156                     push r14
+029f18a2 53                       push rbx
+029f18a3 50                       push rax
+029f18a4 4889fb                   mov rbx, rdi
+029f18a7 837f0802                 cmp dword ptr [rdi + 8], 2
+029f18ab 7533                     jne 0x29f18e0
+029f18ad 8b4330                   mov eax, dword ptr [rbx + 0x30]
+029f18b0 85c0                     test eax, eax
+029f18b2 740a                     je 0x29f18be
+029f18b4 83f802                   cmp eax, 2
+029f18b7 7427                     je 0x29f18e0
+029f18b9 83f803                   cmp eax, 3
+029f18bc 7535                     jne 0x29f18f3
+029f18be 488d7b10                 lea rdi, [rbx + 0x10]
+029f18c2 e8394593ff               call 0x2325e00
+029f18c7 488b4310                 mov rax, qword ptr [rbx + 0x10]
+029f18cb 4885c0                   test rax, rax
+029f18ce 7410                     je 0x29f18e0
+029f18d0 488b7b18                 mov rdi, qword ptr [rbx + 0x18]
+029f18d4 486bf038                 imul rsi, rax, 0x38
+029f18d8 31d2                     xor edx, edx
+029f18da ff15c0dbae03             call qword ptr [rip + 0x3aedbc0]
+029f18e0 4883c338                 add rbx, 0x38
+029f18e4 4889df                   mov rdi, rbx
+029f18e7 4883c408                 add rsp, 8
+029f18eb 5b                       pop rbx
+029f18ec 415e                     pop r14
+029f18ee e97db1ffff               jmp 0x29eca70
+029f18f3 488d3d0e0ec1fd           lea rdi, [rip - 0x23ef1f2]
+029f18fa 488d15b737a503           lea rdx, [rip + 0x3a537b7]
+029f1901 be79000000               mov esi, 0x79
+029f1906 ff15acddae03             call qword ptr [rip + 0x3aeddac]
+029f190c 0f0b                     ud2
+029f190e 4989c6                   mov r14, rax
+029f1911 4883c338                 add rbx, 0x38
+029f1915 4889df                   mov rdi, rbx
+029f1918 e853b1ffff               call 0x29eca70
+029f191d 4c89f7                   mov rdi, r14
+029f1920 e82bf19f03               call 0x63f0a50
+029f1925 ff1595dbae03             call qword ptr [rip + 0x3aedb95]
+
+SOURCE complete symbol
+
+<fresh-dir>/model.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN65_$LT$temporary_drop..IoGuard$u20$as$u20$core..ops..drop..Drop$GT$4drop17h21f6435b32f209dcE:
+
+0000000000000000 <_ZN65_$LT$temporary_drop..IoGuard$u20$as$u20$core..ops..drop..Drop$GT$4drop17h21f6435b32f209dcE>:
+   0:	48 8b 3f             	mov    (%rdi),%rdi
+   3:	48 83 c7 38          	add    $0x38,%rdi
+   7:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # d <_ZN65_$LT$temporary_drop..IoGuard$u20$as$u20$core..ops..drop..Drop$GT$4drop17h21f6435b32f209dcE+0xd>
+			9: R_X86_64_GOTPCREL	drop_io-0x4
+
+Disassembly of section .text.cleanup_temporary:
+
+0000000000000000 <cleanup_temporary>:
+   0:	41 56                	push   %r14
+   2:	53                   	push   %rbx
+   3:	50                   	push   %rax
+   4:	83 7f 08 02          	cmpl   $0x2,0x8(%rdi)
+   8:	75 43                	jne    4d <cleanup_temporary+0x4d>
+   a:	8b 47 30             	mov    0x30(%rdi),%eax
+   d:	85 c0                	test   %eax,%eax
+   f:	74 0a                	je     1b <cleanup_temporary+0x1b>
+  11:	83 f8 02             	cmp    $0x2,%eax
+  14:	74 37                	je     4d <cleanup_temporary+0x4d>
+  16:	83 f8 03             	cmp    $0x3,%eax
+  19:	75 43                	jne    5e <cleanup_temporary+0x5e>
+  1b:	48 8d 47 10          	lea    0x10(%rdi),%rax
+  1f:	48 89 fb             	mov    %rdi,%rbx
+  22:	48 89 c7             	mov    %rax,%rdi
+  25:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 2b <cleanup_temporary+0x2b>
+			27: R_X86_64_GOTPCREL	drop_frames-0x4
+  2b:	48 89 df             	mov    %rbx,%rdi
+  2e:	48 8b 43 10          	mov    0x10(%rbx),%rax
+  32:	48 85 c0             	test   %rax,%rax
+  35:	74 16                	je     4d <cleanup_temporary+0x4d>
+  37:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # 3e <cleanup_temporary+0x3e>
+			3a: R_X86_64_GOTPCREL	DEALLOC-0x4
+  3e:	48 8b 7f 18          	mov    0x18(%rdi),%rdi
+  42:	48 6b f0 38          	imul   $0x38,%rax,%rsi
+  46:	31 d2                	xor    %edx,%edx
+  48:	ff 11                	call   *(%rcx)
+  4a:	48 89 df             	mov    %rbx,%rdi
+  4d:	48 83 c7 38          	add    $0x38,%rdi
+  51:	48 83 c4 08          	add    $0x8,%rsp
+  55:	5b                   	pop    %rbx
+  56:	41 5e                	pop    %r14
+  58:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # 5e <cleanup_temporary+0x5e>
+			5a: R_X86_64_GOTPCREL	drop_io-0x4
+  5e:	49 89 fe             	mov    %rdi,%r14
+  61:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 68 <cleanup_temporary+0x68>
+			64: R_X86_64_GOTPCREL	DIAGNOSTIC-0x4
+  68:	48 8b 3d 00 00 00 00 	mov    0x0(%rip),%rdi        # 6f <cleanup_temporary+0x6f>
+			6b: R_X86_64_GOTPCREL	MESSAGE-0x4
+  6f:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # 76 <cleanup_temporary+0x76>
+			72: R_X86_64_GOTPCREL	LOCATION-0x4
+  76:	be 79 00 00 00       	mov    $0x79,%esi
+  7b:	ff 10                	call   *(%rax)
+  7d:	0f 0b                	ud2
+  7f:	48 89 c3             	mov    %rax,%rbx
+  82:	4c 89 f7             	mov    %r14,%rdi
+  85:	48 83 c7 38          	add    $0x38,%rdi
+  89:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 8f <cleanup_temporary+0x8f>
+			8b: R_X86_64_GOTPCREL	drop_io-0x4
+  8f:	48 89 df             	mov    %rbx,%rdi
+  92:	e8 00 00 00 00       	call   97 <cleanup_temporary+0x97>
+			93: R_X86_64_PLT32	_Unwind_Resume-0x4
+  97:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 9d <cleanup_temporary+0x9d>
+			99: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
