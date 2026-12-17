@@ -1,0 +1,85 @@
+
+work/worker18/replay/a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.display_wrapper:
+
+0000000000000000 <display_wrapper>:
+   0:	55                   	push   rbp
+   1:	41 57                	push   r15
+   3:	41 56                	push   r14
+   5:	41 55                	push   r13
+   7:	41 54                	push   r12
+   9:	53                   	push   rbx
+   a:	48 81 ec 98 00 00 00 	sub    rsp,0x98
+  11:	48 89 fb             	mov    rbx,rdi
+  14:	4c 8b 76 10          	mov    r14,QWORD PTR [rsi+0x10]
+  18:	49 83 fe 64          	cmp    r14,0x64
+  1c:	76 12                	jbe    30 <display_wrapper+0x30>
+  1e:	66 c7 43 10 58 01    	mov    WORD PTR [rbx+0x10],0x158
+  24:	48 89 73 18          	mov    QWORD PTR [rbx+0x18],rsi
+  28:	c6 03 0f             	mov    BYTE PTR [rbx],0xf
+  2b:	e9 ba 00 00 00       	jmp    ea <display_wrapper+0xea>
+  30:	4d 85 f6             	test   r14,r14
+  33:	74 36                	je     6b <display_wrapper+0x6b>
+  35:	49 89 cd             	mov    r13,rcx
+  38:	48 89 d5             	mov    rbp,rdx
+  3b:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+  3f:	4c 89 f7             	mov    rdi,r14
+  42:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 48 <display_wrapper+0x48>
+			44: R_X86_64_GOTPCREL	name_allocate-0x4
+  48:	48 85 c0             	test   rax,rax
+  4b:	0f 84 ae 00 00 00    	je     ff <display_wrapper+0xff>
+  51:	49 89 c7             	mov    r15,rax
+  54:	48 89 c7             	mov    rdi,rax
+  57:	4c 89 e6             	mov    rsi,r12
+  5a:	4c 89 f2             	mov    rdx,r14
+  5d:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 63 <display_wrapper+0x63>
+			5f: R_X86_64_GOTPCREL	memcpy-0x4
+  63:	48 89 ea             	mov    rdx,rbp
+  66:	4c 89 e9             	mov    rcx,r13
+  69:	eb 06                	jmp    71 <display_wrapper+0x71>
+  6b:	41 bf 01 00 00 00    	mov    r15d,0x1
+  71:	4c 89 74 24 08       	mov    QWORD PTR [rsp+0x8],r14
+  76:	4c 89 7c 24 10       	mov    QWORD PTR [rsp+0x10],r15
+  7b:	4c 89 74 24 18       	mov    QWORD PTR [rsp+0x18],r14
+  80:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+  85:	48 8d 44 24 08       	lea    rax,[rsp+0x8]
+  8a:	48 89 ce             	mov    rsi,rcx
+  8d:	48 89 c1             	mov    rcx,rax
+  90:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 96 <display_wrapper+0x96>
+			92: R_X86_64_GOTPCREL	display_core-0x4
+  96:	b0 0e                	mov    al,0xe
+  98:	66 81 7c 24 20 a2 01 	cmp    WORD PTR [rsp+0x20],0x1a2
+  9f:	74 47                	je     e8 <display_wrapper+0xe8>
+  a1:	48 8d 43 10          	lea    rax,[rbx+0x10]
+  a5:	0f 28 84 24 80 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x80]
+  ac:	00
+  ad:	0f 29 40 60          	movaps XMMWORD PTR [rax+0x60],xmm0
+  b1:	0f 28 44 24 70       	movaps xmm0,XMMWORD PTR [rsp+0x70]
+  b6:	0f 29 40 50          	movaps XMMWORD PTR [rax+0x50],xmm0
+  ba:	0f 28 44 24 60       	movaps xmm0,XMMWORD PTR [rsp+0x60]
+  bf:	0f 29 40 40          	movaps XMMWORD PTR [rax+0x40],xmm0
+  c3:	0f 28 44 24 20       	movaps xmm0,XMMWORD PTR [rsp+0x20]
+  c8:	0f 28 4c 24 30       	movaps xmm1,XMMWORD PTR [rsp+0x30]
+  cd:	0f 28 54 24 40       	movaps xmm2,XMMWORD PTR [rsp+0x40]
+  d2:	0f 28 5c 24 50       	movaps xmm3,XMMWORD PTR [rsp+0x50]
+  d7:	0f 29 58 30          	movaps XMMWORD PTR [rax+0x30],xmm3
+  db:	0f 29 50 20          	movaps XMMWORD PTR [rax+0x20],xmm2
+  df:	0f 29 48 10          	movaps XMMWORD PTR [rax+0x10],xmm1
+  e3:	0f 29 00             	movaps XMMWORD PTR [rax],xmm0
+  e6:	b0 0f                	mov    al,0xf
+  e8:	88 03                	mov    BYTE PTR [rbx],al
+  ea:	48 89 d8             	mov    rax,rbx
+  ed:	48 81 c4 98 00 00 00 	add    rsp,0x98
+  f4:	5b                   	pop    rbx
+  f5:	41 5c                	pop    r12
+  f7:	41 5d                	pop    r13
+  f9:	41 5e                	pop    r14
+  fb:	41 5f                	pop    r15
+  fd:	5d                   	pop    rbp
+  fe:	c3                   	ret
+  ff:	bf 01 00 00 00       	mov    edi,0x1
+ 104:	4c 89 f6             	mov    rsi,r14
+ 107:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 10d <display_wrapper+0x10d>
+			109: R_X86_64_GOTPCREL	name_allocation_failed-0x4

@@ -1,0 +1,84 @@
+0000 55                             push rbp
+0001 4157                           push r15
+0003 4156                           push r14
+0005 53                             push rbx
+0006 4883ec28                       sub rsp, 0x28
+000a 488d7c241c                     lea rdi, [rsp + 0x1c]
+000f ff1500000000                   call qword ptr [rip]
+0015 4c8b3500000000                 mov r14, qword ptr [rip]
+001c 418b4610                       mov eax, dword ptr [r14 + 0x10]
+0020 85c0                           test eax, eax
+0022 742e                           je 0x52
+0024 4c893424                       mov qword ptr [rsp], r14
+0028 4889e0                         mov rax, rsp
+002b 4889442408                     mov qword ptr [rsp + 8], rax
+0030 498d7e10                       lea rdi, [r14 + 0x10]
+0034 488b0d00000000                 mov rcx, qword ptr [rip]
+003b 4c8b0500000000                 mov r8, qword ptr [rip]
+0042 488d542408                     lea rdx, [rsp + 8]
+0047 be01000000                     mov esi, 1
+004c ff1500000000                   call qword ptr [rip]
+0052 418b1e                         mov ebx, dword ptr [r14]
+0055 4d8b7604                       mov r14, qword ptr [r14 + 4]
+0059 f20f100500000000               movsd xmm0, qword ptr [rip]
+0061 ff1500000000                   call qword ptr [rip]
+0067 89d6                           mov esi, edx
+0069 b900ca9a3b                     mov ecx, 0x3b9aca00
+006e 48f7e1                         mul rcx
+0071 4889c1                         mov rcx, rax
+0074 89f0                           mov eax, esi
+0076 4801c1                         add rcx, rax
+0079 4883d200                       adc rdx, 0
+007d 48b8ffffffffffffff7f           movabs rax, 0x7fffffffffffffff
+0087 4839c1                         cmp rcx, rax
+008a 480f43c8                       cmovae rcx, rax
+008e 4885d2                         test rdx, rdx
+0091 480f45c8                       cmovne rcx, rax
+0095 4c893424                       mov qword ptr [rsp], r14
+0099 48bab394d626e80b2e11           movabs rdx, 0x112e0be826d694b3
+00a3 4889c8                         mov rax, rcx
+00a6 48f7e2                         mul rdx
+00a9 48c1ea1a                       shr rdx, 0x1a
+00ad 69c200ca9a3b                   imul eax, edx, 0x3b9aca00
+00b3 29c1                           sub ecx, eax
+00b5 488d7c2408                     lea rdi, [rsp + 8]
+00ba 4889e6                         mov rsi, rsp
+00bd ff1500000000                   call qword ptr [rip]
+00c3 488b442410                     mov rax, qword ptr [rsp + 0x10]
+00c8 48b9000000004057ffff           movabs rcx, 0xffff574000000000
+00d2 4801c1                         add rcx, rax
+00d5 41bfded6ff7f                   mov r15d, 0x7fffd6de
+00db bd7f510100                     mov ebp, 0x1517f
+00e0 41beffc99a3b                   mov r14d, 0x3b9ac9ff
+00e6 48ba81aefeff7faefeff           movabs rdx, 0xfffeae7ffffeae81
+00f0 4839d1                         cmp rcx, rdx
+00f3 7232                           jb 0x127
+00f5 48b9572951cea0c84518           movabs rcx, 0x1845c8a0ce512957
+00ff 48f7e9                         imul rcx
+0102 4889d6                         mov rsi, rdx
+0105 48c1ee3f                       shr rsi, 0x3f
+0109 48c1ea0d                       shr rdx, 0xd
+010d 01d6                           add esi, edx
+010f 89df                           mov edi, ebx
+0111 ff1500000000                   call qword ptr [rip]
+0117 85c0                           test eax, eax
+0119 740c                           je 0x127
+011b 8b6c2408                       mov ebp, dword ptr [rsp + 8]
+011f 448b74240c                     mov r14d, dword ptr [rsp + 0xc]
+0124 4189c7                         mov r15d, eax
+0127 44397c241c                     cmp dword ptr [rsp + 0x1c], r15d
+012c 0f9cc0                         setl al
+012f 7516                           jne 0x147
+0131 31c9                           xor ecx, ecx
+0133 4439742424                     cmp dword ptr [rsp + 0x24], r14d
+0138 0f92c1                         setb cl
+013b 31c0                           xor eax, eax
+013d 396c2420                       cmp dword ptr [rsp + 0x20], ebp
+0141 0f92c0                         setb al
+0144 0f44c1                         cmove eax, ecx
+0147 4883c428                       add rsp, 0x28
+014b 5b                             pop rbx
+014c 415e                           pop r14
+014e 415f                           pop r15
+0150 5d                             pop rbp
+0151 c3                             ret
