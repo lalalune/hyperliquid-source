@@ -19,6 +19,11 @@
 - Builds on: that packet maps the staking writer `0x3ce1080` and the no-catch unwind chain
   `writer -> finalize 0x469fe90 -> ... -> 0x54f56c0 -> 0x54a3a00 -> 0x5605ee0 -> 0x54897e0 -> 0x5a04e40` out to the
   rayon/driver roots. This packet does not re-derive that chain; it adds the ordering and the store destinations.
+- Correction (review of `40ef47fa6e`, findings 3 and 6): the first version said the serial wrapper installs the record
+  in place through `rbp = &engine.record_slot` at `0x59ecd2d..0x59ecd72` after apply returns. That was wrong: the only
+  definition of `rbp` that reaches the block is `lea rbp, [rsp+0x48]` at `0x59ecc67`, so the block writes a stack buffer.
+  Section 3 is rewritten. The answer below no longer has that support; the other review findings on it are handled in
+  the following commits.
 
 ## Answer
 
@@ -75,19 +80,25 @@ the staking writer unwinds out of `0x5a04e40` through cleanup only; it never rea
 `0x5a06064`. The new `height`/`consensus_time` are therefore never even computed into the output buffer for a block that
 panics in staking.
 
-### 3. The live record is swapped only after apply returns
+### 3. The serial wrapper's store block writes a stack buffer, not the engine
 
-Both apply wrappers have the same shape. The serial wrapper `0x59ec200` (the one the write wrapper `0x4fcac10` calls)
-takes `engine = [rcx+0x50]` (`0x59ec27f`), calls apply into a local stack buffer (`lea rdi,[rsp+0x2c0]` at `0x59ec29b`,
-`call 0x56185e0` at `0x59ec2a8`, which forwards to `0x5a04e40` at `0x5618630`), then reads the live record
-(`rax = [r13+0x450]` at `0x59ec2b4`, `rbx = [rax+0x28]` at `0x59ec2bb`) for the visor publish and the height-hash notice.
-The in-place engine write — the store block through `rbp = &engine.record_slot` (`lea rbp,[r13+0x450]`, reloaded at
-`0x59ec521`) at `0x59ecd2d..0x59ecd72` — sits entirely above the apply call site (`0x59ec2a8`), so it runs only after apply
-returns normally. The rayon job closure `0x5443930` mirrors this: `engine = [rsi+0x50]` (`0x5443987`), apply into
-`[rsp+0x2b8]` (`0x54439a2`/`0x54439ad`), then read `[rbp+0x450]->[+0x28]` (`0x54439b9`/`0x54439c0`).
+The serial wrapper `0x59ec200` (the one the write wrapper `0x4fcac10` calls) takes `engine = [rcx+0x50]` (`0x59ec27f`),
+calls apply into a local stack buffer (`lea rdi,[rsp+0x2c0]` at `0x59ec29b`, `call 0x56185e0` at `0x59ec2a8`, which
+forwards to `0x5a04e40` at `0x5618630`), then reads the live record (`rax = [r13+0x450]` at `0x59ec2b4`,
+`rbx = [rax+0x28]` at `0x59ec2bb`). The rayon job closure `0x5443930` also calls apply through `0x56185e0` (`0x54439ad`).
 
-Because the staking writer panics inside apply (section 2), neither wrapper reaches its post-apply install for the
-panicking block.
+The store block `0x59ecd28..0x59ecd72` is not an engine write:
+
+- the only definition of `rbp` that reaches `0x59ecd2d` on the FDE CFG (with landing-pad edges) is
+  `lea rbp, [rsp+0x48]` at `0x59ecc67`, and `0x59ecc67` dominates the block. So the destination is a stack buffer.
+- the source is `r12 = r13 + 8` (`0x59ecc63`), with `r13 = [rsp+0xc0]` (`0x59ecc4d`) and `[rsp+0xc0] = [env+0x30]`
+  (`0x59ec24f`, `0x59ec253`), where `env` is the wrapper's `rcx` argument. The block copies `0x78` bytes.
+- then `0x59ecd83` stores `0x8000000000000000` through `rcx = r13` (`0x59ecd76`), the old `[env+0x30]` pointer.
+  Inference: an `Option::take` of a value behind `[env+0x30]` (niche `0x8000000000000000`) into a stack local.
+  [RE-017-abci-post-root-115](../RE-017-abci-post-root-115/README.md) binds the same instructions as its bridge
+  staging base (`0x59ecc67`) and staging tail (`0x59ecd2d`).
+
+The wrapper has no store through a `+0x450` displacement at all, so nothing here swaps the record slot after apply.
 
 ## Reproduce
 
@@ -113,6 +124,8 @@ result.
 | `apply -> staking` call retargeted at `0x5a055b0` | rejected by the edge witness |
 | layout-A call NOPed at `0x5a05fc9` | rejected by the witness |
 | staking first-edge call retargeted at `0x5489ea6` | rejected by the edge check |
+| staging base `lea rbp,[rsp+0x48]` NOPed at `0x59ecc67` | rejected (witness; the reaching definitions also change) |
+| `mov rbp, rax` planted at `0x59ecd1e` in the staging loop | rejected by the reaching-definition check |
 | one ELF byte flipped | rejected by the SHA-256 check |
 
 ## Limitations and next step
@@ -124,5 +137,4 @@ result.
   even though the record's `height`/`consensus_time` are not advanced. That snapshot serializes the whole state
   (RE-008-node115-panic-window-readers), so a half-updated map, if it is in the live state rather than a copy, could
   still be serialized. Determining copy-on-write vs. in-place for that map is the next bounded step.
-- Not fully reversed: the exact structure written by the `0x80`-byte in-place install at `0x59ecd2d..0x59ecd72`
-  (`[engine+0x450..+0x4d0]`). It is shown to be post-apply; its field meaning is open.
+- The value staged at `0x59ecd28..0x59ecd72` (behind `[env+0x30]`) is not identified here.
