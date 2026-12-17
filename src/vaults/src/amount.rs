@@ -312,6 +312,40 @@ pub fn prepare_packed_weight(
     Ok(change)
 }
 
+/// Inputs saved across the amount prepass in 0x44ad9e0. The owner key
+/// selects the first amount, while the target selects the share to adjust.
+pub struct PackedWeightUpdate<'a> {
+    pub initial: i64,
+    pub delta: i64,
+    pub owner: crate::weight_update::AmountOwner<'a>,
+    pub target: crate::Address,
+    pub seed: [u8; 12],
+}
+
+impl PackedWeightUpdate<'_> {
+    /// Snapshot and rewrite the owner's weights only after all lookups
+    /// return. A stop preserves the rows but retains prior diagnostics and
+    /// any lazy defaults initialized by the amount calls.
+    pub fn apply(
+        self,
+        rows: &mut std::collections::BTreeMap<crate::Address, crate::weight_update::Value>,
+        amounts: &IndexedAmounts<'_>,
+        values: &[[u64; 12]],
+        report: impl FnMut(WeightDiagnostic),
+    ) -> Result<(), (crate::Address, BaseStop)> {
+        let change = prepare_packed_weight(
+            self.initial,
+            self.delta,
+            self.owner,
+            amounts,
+            values,
+            report,
+        )?;
+        change.write_back(rows, self.target, self.seed);
+        Ok(())
+    }
+}
+
 /// Direct-mode call at 0x44a949d. Each payload excludes the ring key.
 /// Values are 96-byte records in little-endian target word order.
 pub fn convert_base_store(
