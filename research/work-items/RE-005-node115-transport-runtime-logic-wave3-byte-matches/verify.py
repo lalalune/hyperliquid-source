@@ -11,6 +11,7 @@ import glob
 import hashlib
 import json
 import os
+import runpy
 import struct
 import subprocess
 import sys
@@ -218,7 +219,7 @@ def check_rodata_anchors(
     return sorted(matched)
 
 
-def check_disjoint_against_repo(records: list[dict]) -> None:
+def check_disjoint_against_repo(records: list[dict]) -> dict:
     """Records must not overlap each other, and the registry must hold each one exactly once.
 
     research/byte-windows.json and its shards are the only place where coverage is claimed. Other
@@ -231,11 +232,14 @@ def check_disjoint_against_repo(records: list[dict]) -> None:
             raise AssertionError(f"Internal overlap: {id1} ({hex(s1)}..{hex(e1)}) vs {id2} ({hex(s2)}..{hex(e2)})")
 
     windows = [w for w in load_registry(REPO_ROOT)["windows"] if w["target"] == "node115"]
+    owners = {}
     for s, e, wid in ours:
         hits = [w for w in windows if w["start"] < e and s < w["end"]]
         if len(hits) != 1 or (hits[0]["start"], hits[0]["end"]) != (s, e) or "dependency" in hits[0]:
             found = [(w["id"], hex(w["start"]), hex(w["end"]), w.get("dependency")) for w in hits]
             raise AssertionError(f"{wid} ({hex(s)}..{hex(e)}) is not held by one first-party window: {found}")
+        owners[s] = hits[0]
+    return owners
 
 
 def _compile_std_bincode(rs_path: Path, td: Path) -> list[tuple[list[str], bytes, list[tuple[int, int, int]]]]:
@@ -452,7 +456,9 @@ def verify_records(bin_data: bytes, text_sec: dict, rodata_sec: dict, fdes: dict
     if total_bytes != payload["summary"]["matched_bytes"] or total_raw != payload["summary"]["raw_equal_bytes"]:
         raise AssertionError("Summary totals mismatch")
 
-    check_disjoint_against_repo(records)
+    owners = check_disjoint_against_repo(records)
+    audit = PACKET_DIR.with_name("RE-005-node115-transport-runtime-logic-byte-matches") / "catalogue-placements"
+    runpy.run_path(str(audit / "check.py"))["check"](REPO_ROOT, PACKET_DIR, records, bin_data, owners)
     return payload
 
 
@@ -494,18 +500,24 @@ def run_negative_controls(bin_data: bytes, text_sec: dict, rodata_sec: dict, pay
     dup.append(copy.deepcopy(dup[0]))
     try:
         check_disjoint_against_repo(dup)
-        raise AssertionError("Expected overlap rejection")
-    except AssertionError:
+    except AssertionError as error:
+        if "Internal overlap" not in str(error):
+            raise
         rejected += 1
+    else:
+        raise AssertionError("Expected overlap rejection")
 
     # Control 5: Missing .rodata anchor string must be rejected by check_rodata_anchors()
     try:
         check_rodata_anchors(
             bin_data, rodata_sec, r0["start"], tbytes0, r0["relocations"], ["__nonexistent_anchor__"]
         )
-        raise AssertionError("Expected missing .rodata anchor rejection")
-    except AssertionError:
+    except AssertionError as error:
+        if "Missing direct PC32 .rodata anchors" not in str(error):
+            raise
         rejected += 1
+    else:
+        raise AssertionError("Expected missing .rodata anchor rejection")
 
     return rejected
 
