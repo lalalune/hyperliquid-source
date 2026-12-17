@@ -4,7 +4,7 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Follows the [collector source-shape packet](../RE-005-node115-recovery-collector-shape/README.md),
 which reproduces the collector 0x3713300 with rayon 1.10.0 up to one swapped
-store pair. This packet compares the three rayon functions that sit around it.
+store pair. This packet compares the four rayon functions that sit around it.
 
 ## Reproduce from repository root
 
@@ -37,6 +37,7 @@ It then compares, for each function:
 | 0x3ebdd10..0x3ebdf64 | `rayon::iter::plumbing::bridge_producer_consumer::helper` (collect instance) | 596 | 552/552, 11 fields | 16/16 rows | none in either |
 | 0x3657d50..0x3657e80 | `<CollectReducer as Reducer<CollectResult<T>>>::reduce` | 304 | 260/260, 11 fields | 12/12 rows | 48 bytes raw-equal |
 | 0x36d1860..0x36d18e0 | `drop_in_place::<CollectResult<Result<Address, Error>>>` | 128 | 112/112, 4 fields | 8/8 rows | 24 bytes raw-equal |
+| 0x37bd9c0..0x37bda40 | `<CollectResult<T> as Drop>::drop` (same Item; non-promoted `&mut self` copy, calls 0x36dae30 per initialized element) | 128 | 112/112, 4 fields | 8/8 rows | 24 bytes raw-equal |
 
 Relocation destinations (observed in the target):
 
@@ -75,7 +76,7 @@ compared here.
 
 ## Limits
 
-Two windows are registered in `research/byte-windows.json` as `vendored-crates` dependency windows allocated to action-wire: `node115-aw-rayon-collect-3ebdd10` and `node115-aw-rayon-collect-3657d50` (source `bodies.bin`, relocation records in `records.json`). The drop at 0x36d1860 is already registered as `node115-action-wire-recovery-36d1860` and is not registered again. Dependency windows do not count as first-party bytes, and no gate changes. Callee bodies that differ in size
+Two windows are registered in `research/byte-windows.json` as `vendored-crates` dependency windows allocated to action-wire: `node115-aw-rayon-collect-3ebdd10` and `node115-aw-rayon-collect-3657d50` (source `bodies.bin`, relocation records in `records.json`). The drop at 0x36d1860 is already registered as `node115-action-wire-recovery-36d1860` and is not registered again. A third window, `node115-aw-rayon-collect-37bd9c0` (128 B, `<CollectResult<T> as Drop>::drop` at 0x37bd9c0), was added later; that extent was not registered before. Its two calls go to 0x36dae30, the error drop glue matched in RE-005-node115-error-drop-glue; this rayon candidate only has a stand-in there, so that callee is not claimed here. Dependency windows do not count as first-party bytes, and no gate changes. Callee bodies that differ in size
 (`call_once` 17 vs 19, `global_registry` 242 vs 366, `in_worker` 215 vs 227) are
 not compared and earn nothing. The candidate FDE is chosen by its range length
 within the defining object. The `Signed`, `Context` and dispatcher types are
@@ -89,7 +90,7 @@ Test results: `python3 -B check.py` on Linux x86-64, rustc and cargo 1.95.0
 (59807616e), GNU binutils readelf/objdump; output is check.log. A second run
 reproduces it byte for byte.
 
-Proof of change: three #115 functions (1,028 bytes) match a reproducible rayon
+Proof of change: four #115 functions (1,156 bytes) match a reproducible rayon
 build outside relocation fields, with every relocation destination listed
 and identical CFI and LSDA.
 
