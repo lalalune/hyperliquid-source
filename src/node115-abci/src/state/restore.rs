@@ -326,12 +326,17 @@ impl<'a> DecoderInput<'a> {
         else {
             return Ok(RootKey::Deferred);
         };
-        if !matches!(span_10.first(), None | Some(0xa0..=0xbf | 0xc4..=0xc6 | 0xd9..=0xdb)) {
+        if !matches!(span_10.first(), None | Some(0x00..=0x7f | 0xa0..=0xbf | 0xc4..=0xc6 | 0xcc..=0xcf | 0xd9..=0xdb))
+        {
             return Ok(RootKey::Deferred);
         }
         // Invalid UTF-8 takes the byte comparison at 0x3266a49. Valid
         // strings and binary keys compare against the same eight bytes.
+        use CheckpointScalar::{U8, U16, U32, U64};
         match self.read_prefix()? {
+            // 0x33e4c40 sets the unknown-field flag for any nonzero index.
+            CheckpointPrefix::Scalar(U8(0) | U16(0) | U32(0) | U64(0)) => Ok(RootKey::Exchange),
+            CheckpointPrefix::Scalar(_) => Ok(RootKey::Unknown),
             CheckpointPrefix::Str(key) | CheckpointPrefix::Binary(key) => {
                 Ok(if key == b"exchange" {
                     RootKey::Exchange

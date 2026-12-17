@@ -490,17 +490,21 @@ impl EvmRpcServer {
         };
         // 0x1707b30 exits on a bad first value before scanning another key.
         let raw = match forward_bytes(value) {
-            Some(bytes) => bytes,
-            None => {
-                let JsonVal::Str(text) = value else {
-                    return Err(invalid());
+            Ok(bytes) => bytes,
+            Err(failure) => {
+                let (detail, prefix) = match failure {
+                    // 0x16ef3e8 retains the decoded string, even on odd length.
+                    ForwardBytesError::Hex(text) => (
+                        format!("invalid value: string {text:?}, expected a valid hex string"),
+                        source.argument_prefix,
+                    ),
+                    ForwardBytesError::Integer(index, n) => (
+                        format!("invalid value: integer `{n}`, expected u8"),
+                        source.through_integer(index, n).ok_or_else(invalid)?,
+                    ),
+                    ForwardBytesError::Other => return Err(invalid()),
                 };
-                // 0x16ef3e8 retains the decoded string, even on odd length.
-                let detail = format!("invalid value: string {text:?}, expected a valid hex string");
-                let error = node115_raw_response_translation::invalid_params_at(
-                    &detail,
-                    source.argument_prefix,
-                );
+                let error = node115_raw_response_translation::invalid_params_at(&detail, prefix);
                 return Ok(Self::forward_response(id, error));
             }
         };
@@ -1029,19 +1033,36 @@ impl EvmRpcServer {
 
 // The named visitor (0x1707920) skips unrelated keys and rejects a second
 // "bytes". Both forms enter 0x1702c60 and pass even empty buffers to the poll.
-fn forward_bytes(value: &JsonVal) -> Option<Vec<u8>> {
+enum ForwardBytesError<'a> {
+    Hex(&'a str),
+    Integer(usize, &'a str),
+    Other,
+}
+
+fn forward_bytes(value: &JsonVal) -> Result<Vec<u8>, ForwardBytesError<'_>> {
     match value {
-        JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).ok(),
+        JsonVal::Str(text) => {
+            decode_raw_tx_hex(text.as_bytes()).map_err(|_| ForwardBytesError::Hex(text))
+        }
         // 0x1705877..0x17058a5 accepts integer tags only, unsigned payload < 256.
-        // Parse the JSON lexeme directly so -0 and 1e0 cannot become integers.
         JsonVal::Array(items) => items
             .iter()
-            .map(|item| match item {
-                JsonVal::Number(n) => n.parse::<u8>().ok(),
-                _ => None,
+            .enumerate()
+            .map(|(index, item)| {
+                let JsonVal::Number(n) = item else {
+                    return Err(ForwardBytesError::Other);
+                };
+                n.parse::<u8>().map_err(|_| {
+                    // -0, fractional syntax and overflow take different parser paths.
+                    if n.parse::<u64>().is_ok() || n.parse::<i64>().is_ok_and(|v| v < 0) {
+                        ForwardBytesError::Integer(index, n)
+                    } else {
+                        ForwardBytesError::Other
+                    }
+                })
             })
             .collect(),
-        _ => None,
+        _ => Err(ForwardBytesError::Other),
     }
 }
 
@@ -1210,6 +1231,23 @@ struct ParamsSource<'a> {
     raw: &'a [u8],
     duplicate: Option<&'a [u8]>,
     argument_prefix: &'a [u8],
+    argument_start: usize,
+}
+
+impl<'a> ParamsSource<'a> {
+    // 0x170586b fixes the position before array cleanup. Only accepted byte
+    // integers precede this item, so each earlier comma separates two items.
+    fn through_integer(self, index: usize, number: &str) -> Option<&'a [u8]> {
+        let mut rest = self
+            .argument_prefix
+            .get(self.argument_start..)?
+            .strip_prefix(b"[")?;
+        for _ in 0..index {
+            rest = &rest[rest.iter().position(|&b| b == b',')? + 1..];
+        }
+        let tail = rest.trim_ascii_start().strip_prefix(number.as_bytes())?;
+        Some(&self.argument_prefix[..self.argument_prefix.len() - tail.len()])
+    }
 }
 
 // Keep lexical information for the last params key of each request.
@@ -1379,6 +1417,7 @@ impl<'a> JsonParser<'a> {
         self.pos += 1;
         self.depth += 1;
         self.skip_ws();
+        let first_start = self.pos;
         let mut items = Vec::new();
         if self.peek() == Some(b']') {
             self.pos += 1;
@@ -1391,8 +1430,9 @@ impl<'a> JsonParser<'a> {
             }
             items.push(self.parse_val(false)?);
             if is_params && items.len() == 1 {
-                self.params_source.last_mut().ok_or(())?.argument_prefix =
-                    &self.bytes[argument_base..self.pos];
+                let source = self.params_source.last_mut().ok_or(())?;
+                source.argument_prefix = &self.bytes[argument_base..self.pos];
+                source.argument_start = first_start - argument_base;
             }
             self.skip_ws();
             match self.peek().ok_or(())? {
@@ -1447,8 +1487,9 @@ impl<'a> JsonParser<'a> {
             }
             let v = self.parse_val(capture)?;
             if first_bytes {
-                self.params_source.last_mut().ok_or(())?.argument_prefix =
-                    &self.bytes[object_start..self.pos];
+                let source = self.params_source.last_mut().ok_or(())?;
+                source.argument_prefix = &self.bytes[object_start..self.pos];
+                source.argument_start = start - object_start;
             }
             if capture {
                 self.params_source.last_mut().ok_or(())?.raw = &self.bytes[start..self.pos];

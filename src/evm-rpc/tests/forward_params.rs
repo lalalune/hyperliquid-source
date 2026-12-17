@@ -130,3 +130,26 @@ fn invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll() {
     assert!(rpc.backend.forwarded_raw_txs.is_empty());
     assert!(send(&mut rpc, r#"["ff"]"#).contains("peer"));
 }
+
+#[test]
+fn integer_position_precedes_array_cleanup_and_duplicate_keys() {
+    let mut rpc = server();
+    let error = send(&mut rpc, " [  [0,255, -1 \n,999]]");
+    assert!(error.contains("invalid value: integer `-1`, expected u8 at line 1 column 12"));
+    let named = send(
+        &mut rpc,
+        "{\"x\":[0],\"bytes\":[1,\n 256 ,[]],\"bytes\":[]}",
+    );
+    assert!(named.contains("invalid value: integer `256`, expected u8 at line 2 column 4"));
+    for other in [
+        "-0",
+        "1e0",
+        "0.5",
+        "-9223372036854775809",
+        "18446744073709551616",
+    ] {
+        let reply = send(&mut rpc, &format!("[[{other},256]]"));
+        assert!(reply.contains("-32602") && !reply.contains("integer `"));
+    }
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+}

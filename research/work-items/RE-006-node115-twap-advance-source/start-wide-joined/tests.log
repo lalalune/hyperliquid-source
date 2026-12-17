@@ -1,0 +1,80 @@
+   Compiling node115-daycount-date v0.1.0 (<repo>/src/node115-daycount-date)
+   Compiling node115-twap-advance v0.1.0 (<repo>/src/node115-twap-advance)
+    Finished `release` profile [optimized] target(s) in 0.61s
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bc86462516263522a8613659f894484b94f8e7b262fda6d7b9a9c6ecc6f31fd7  src/node115-twap-advance/lib.rs
+d92d6bf9dea26835edf6a5fe3bcf934161f7d8cf3d9b9abfd789ee871a3e1ee0  src/node115-twap-advance/detail.rs
+2860d18ba0c568ac65598a4bd89948528e068128d1f931f04db19d07d8eed3b4  src/node115-twap-advance/wide.rs
+96fbbdfa284d831926b1903702be6407c7ec71c8d43b201a3176c5df2d210850  src/node115-twap-advance/orders.rs
+
+running 3 tests
+test calendar ... ok
+test joined_start ... ok
+test reference::tests::frozen_native_rows_across_five_instances ... ok
+
+successes:
+
+---- calendar stdout ----
+2097152 signed-year and fractional controls
+
+---- joined_start stdout ----
+
+thread 'joined_start' (141229) panicked at work/i3915join/final/joined.rs:223:24:
+index out of bounds: the len is 2 but the index is 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'joined_start' (141229) panicked at work/i3915join/final/joined.rs:265:23:
+attempt to subtract with overflow
+
+thread 'joined_start' (141229) panicked at work/i3915join/final/joined.rs:270:6:
+called `Option::unwrap()` on a `None` value
+512 successful starts, 3 rejected replacements, 514 names freed
+
+
+successes:
+    calendar
+    joined_start
+    reference::tests::frozen_native_rows_across_five_instances
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+0x5a10c62 e8d91977ff -> 0x5182640 40 bit flips, wrong layout and wrong addend rejected
+TWAP joined start 626 661 10
+TWAP joined describe 168 1304 36
+0

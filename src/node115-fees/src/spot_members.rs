@@ -3,12 +3,13 @@ use crate::{
     spot_books::Book,
     spot_exclusion::{Exclusions, InvalidNode},
     spot_index::{IndexError, SpotIndex},
+    spot_levels::LevelError,
     spot_routes::SpotRoutes,
     vlm::SpotQuote,
 };
 
-pub struct MemberBooks<'a> {
-    pub books: &'a [Book],
+pub struct MemberBooks<'a, B: ?Sized = [Book]> {
+    pub books: &'a B,
     pub exclusions: Exclusions<'a>,
     /// +0xe8, distinct from the +0x130 suppression records.
     pub groups: &'a [[u8; 160]],
@@ -18,6 +19,8 @@ pub struct MemberBooks<'a> {
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReadError {
     Tree(InvalidNode),
+    MissingBook(u64),
+    Level(LevelError),
     Index(IndexError),
 }
 
@@ -25,7 +28,36 @@ fn word(row: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(row[at..at + 8].try_into().unwrap())
 }
 
-impl MemberBooks<'_> {
+/// A stable view of the +8 book vector, indexed by pair.
+pub trait BookSource {
+    fn load(&self, pair: u64) -> Result<Book, ReadError>;
+}
+
+impl<T: AsRef<[Book]> + ?Sized> BookSource for T {
+    fn load(&self, pair: u64) -> Result<Book, ReadError> {
+        self.as_ref()
+            .get(pair as usize)
+            .copied()
+            .ok_or(ReadError::MissingBook(pair))
+    }
+}
+
+pub struct PhysicalBooks<'a> {
+    pub records: &'a [[u8; 288]],
+    pub resolve: &'a dyn Fn(u64) -> Option<&'a [u8]>,
+}
+
+impl BookSource for PhysicalBooks<'_> {
+    fn load(&self, pair: u64) -> Result<Book, ReadError> {
+        let record = self
+            .records
+            .get(pair as usize)
+            .ok_or(ReadError::MissingBook(pair))?;
+        Book::from_record(record, self.resolve).map_err(ReadError::Level)
+    }
+}
+
+impl<B: BookSource + ?Sized> MemberBooks<'_, B> {
     fn members(
         &self,
         routes: &SpotRoutes<'_>,
@@ -57,7 +89,7 @@ impl MemberBooks<'_> {
             self.members(routes, first, token)
                 .map_err(ReadError::Index)?
         };
-        Ok(routes.book_price(pair, self.books, |_| members))
+        routes.try_book_price(pair, |_| members, |id| self.books.load(id))
     }
 
     /// Propagate the first invalid physical lookup across the infallible
