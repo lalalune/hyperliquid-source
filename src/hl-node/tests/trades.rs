@@ -11,9 +11,11 @@ use action_wire::eip712::ChainSelector;
 use action_wire::user::orders::{Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce};
 use action_wire::user::{ContainerMode, DataMode, L1Action, SignedAction, UserAction, UserSignedAction};
 use clearinghouse::margin_user_state::MarginTier;
+use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
+use hl_node::fee_tiers::FeeTiers;
 use hl_node::funding::Funding;
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
@@ -23,9 +25,12 @@ use node115_assets::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_base::bucket_guard::BucketGuard;
 use node115_consensus::verification_primitives;
+use node115_fees::selection::{MmRow, StakeRow, VipRow};
 use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
 use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
+use node115_staking::delegation::UserDelegation;
+use node115_staking::jailing::JailingTime;
 
 /// The start of an hour.
 const NOW: u64 = 1_735_689_600_000;
@@ -369,5 +374,66 @@ fn funding_is_the_same_with_restarts_between_blocks() {
         // Less 0.0005, the rate is 0.0045 / 8 of 15 USD, which longs pay.
         let paid = if time == NOW + HOUR { 8_437 } else { 0 };
         assert_eq!([after[0] - before[0], before[1] - after[1]], [paid; 2]);
+    }
+}
+
+#[test]
+fn fees_follow_the_volume_of_earlier_days_and_the_stake() {
+    const DAY: u64 = 24 * HOUR;
+    let (one, two) = (Dir::new("tiers"), Dir::new("tiers-restarted"));
+    let (mut straight, mut restarted) = (one.open(), two.open());
+    let buy = || [orders(vec![order(true, 10_000, 1_000)])];
+    // The testnet selects fees when the minute of the day changes.
+    let last = NOW + DAY + 120_000;
+    let staker = signer(&signed(&buy()[0], last));
+    for engine in [&mut straight, &mut restarted] {
+        list_market(engine);
+        let vip = |taker, maker, ntl_cutoff| VipRow {
+            rates: [taker, maker, 0.0007, 0.0004],
+            ntl_cutoff,
+            staking_keep_frac_for_referrer: 1.0,
+        };
+        let tiers = FeeTiers::new(
+            [0.0007, 0.0004],
+            vec![vip(0.0004, 0.00008, 0), vip(0.0003, 0.00005, 20_009_999)],
+            vec![MmRow { maker_fraction_cutoff: 1.5, add: -0.00002 }],
+            vec![StakeRow { bps_of_max_supply_staked: 1.0, discount: 0.1 }],
+        );
+        let mut perps = engine.perps_mut();
+        let trading = perps.trading.as_mut().unwrap();
+        trading.fee_tiers = Some(tiers);
+        trading.funding = Some(Funding::new(BucketGuard::new(0), 10_000_000, true, 0.0005));
+        drop(perps);
+        let token = engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 2, wei_decimals: 8 });
+        engine.set_spot_token_max_supply(token, 1);
+        let stake = UserDelegation { amount: 10_000_000_000_000, locked_until: JailingTime::EPOCH };
+        engine.delegations_mut().user_delegations.insert(staker, [([1; 20], stake)].into());
+    }
+    // Each block buys 1,000 for 10 USD from the first account. The second one has
+    // no volume of an earlier day, and then all users reach each row for makers.
+    // In the last one the seller has 20.00 USD, which reaches the second row for
+    // volume, and the buyer has a stake.
+    let first = [orders(vec![order(false, 10_000, 3_000)]), buy()[0].clone()];
+    // Taker and maker in units of 10^-6 USD.
+    let blocks = [
+        (NOW, &first[..], [5_000, 1_000]),
+        (NOW + 60_000, &buy()[..], [4_000, -200]),
+        (last, &buy()[..], [3_600, 500]),
+    ];
+    let mut seller = None;
+    for (time, bodies, fees) in blocks {
+        restarted.persist_checkpoint().unwrap();
+        drop(restarted);
+        restarted = two.open();
+        let before = seller.map_or(10_000_000, |user| straight.perps().balances[&user]);
+        let users = apply(&mut straight, time, bodies).unwrap();
+        assert_eq!(users, apply(&mut restarted, time, bodies).unwrap());
+        assert_eq!(restarted.abci_state_root(), straight.abci_state_root());
+        assert_eq!(restarted.perps(), straight.perps());
+        let seller = *seller.get_or_insert(users[0]);
+        let balance = |user: &Address| restarted.perps().balances[user];
+        // The buyer had 10 USD, which go to the seller.
+        let paid = [-balance(users.last().unwrap()), before + 10_000_000 - balance(&seller)];
+        assert_eq!(paid, fees, "{time}");
     }
 }

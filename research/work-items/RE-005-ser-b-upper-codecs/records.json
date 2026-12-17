@@ -1,0 +1,10533 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "credit": false,
+ "total_function_windows": null,
+ "sources": {
+  "error.rs": "78a3352d27cea656c234c04656d846ee7ddfa31b4011b072e61ba5a71040f066",
+  "selector.rs": "cefcf42b37ae123150350d209f702ea3972c3c59756979eaf90d459115b38816"
+ },
+ "probe": {
+  "word": {
+   "body": "41574156534889f88b1e81fbfb000000731a488b7220483972100f8490000000488b4a18881c3148ffc6eb7381fb000001007337488b4a10488b72204839f10f8499000000488b7a18c60437fb48ffc6488972204829f14883f9010f86af00000066891c374883c602eb34488b4a10488b72204839f10f84c6000000488b7a18c60437fc48ffc6488972204829f14883f9030f86dc000000891c374883c6044889722048c700080000005b415e415fc3488d7a104989d6ba01000000b90100000041b8010000004989c7e8000000004c89f24c89f8498b7620e942ffffff488d7a104989d6ba01000000b90100000041b8010000004989c7e8000000004c89f24c89f8498b4e10498b7620e935ffffff488d7a104989d6ba02000000b90100000041b8010000004989c7e8000000004c89f24c89f8498b7e18498b7620e91fffffff488d7a104989d6ba01000000b90100000041b8010000004989c7e8000000004c89f24c89f8498b4e10498b7620e908ffffff488d7a104989d6ba04000000b90100000041b8010000004989c7e8000000004c89f24c89f8498b7e18498b7620e9f2feffff",
+   "fields": [
+    [
+     203,
+     4,
+     ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h94d96d76b9badbc8E"
+    ],
+    [
+     249,
+     4,
+     ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h94d96d76b9badbc8E"
+    ],
+    [
+     299,
+     4,
+     ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h94d96d76b9badbc8E"
+    ],
+    [
+     349,
+     4,
+     ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h94d96d76b9badbc8E"
+    ],
+    [
+     399,
+     4,
+     ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h94d96d76b9badbc8E"
+    ]
+   ],
+   "unwind": {
+    "aug": "zR",
+    "fde_range": 422,
+    "last_in_object": false,
+    "cie": "1400000000000000017a5200017810011b0c070890010000",
+    "program": "420e10420e18410e2083048e038f0202a60e18420e10420e08410e20000000",
+    "lsda": null
+   }
+  },
+  "selector": {
+   "body": "55415741564154534883ec704989ce4989d44989f74889fb0fb66e01bf03000000ff15000000004885c00f841201000048c74424180300000048894424204c896424084c89742410410fb60f880848c7442428010000004084ed7418488d3500000000488d7c2450488d542408e800000000eb16488d3500000000488d7c2450488d542408e800000000488b4424504883f808753b4c8d742418488b7424284839742418747a488b442420c604300048ffc64889742428498b461048894318410f10060f11430848c70308000000eb40488b4c246848894c24400f104424580f29442430488903488b442440488943180f284424300f114308488b7424184885f6740d488b7c242031d2ff15000000004889d84883c4705b415c415e415f5dc3ba01000000b90100000041b8010000004c89f7e800000000488b742428e964ffffffbf01000000be03000000ff15000000004889c3488b7424184885f6740d488b7c242031d2ff15000000004889dfe800000000",
+   "fields": [
+    [
+     35,
+     9,
+     "_rjem_malloc"
+    ],
+    [
+     95,
+     2,
+     "u32=1"
+    ],
+    [
+     110,
+     4,
+     ".text._ZN37_$LT$u32$u20$as$u20$probe..Encode$GT$6encode17h657d1c31c21720dcE"
+    ],
+    [
+     119,
+     2,
+     "u32=0"
+    ],
+    [
+     134,
+     4,
+     ".text._ZN37_$LT$u32$u20$as$u20$probe..Encode$GT$6encode17h657d1c31c21720dcE"
+    ],
+    [
+     268,
+     9,
+     "_rjem_sdallocx"
+    ],
+    [
+     308,
+     4,
+     ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h94d96d76b9badbc8E"
+    ],
+    [
+     334,
+     9,
+     "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    ],
+    [
+     360,
+     9,
+     "_rjem_sdallocx"
+    ],
+    [
+     368,
+     4,
+     "_Unwind_Resume"
+    ]
+   ],
+   "unwind": {
+    "aug": "zPLR",
+    "fde_range": 372,
+    "last_in_object": true,
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "program": "410e10420e18420e20420e28410e30440ea00183068c058e048f038602030b010e30410e28420e20420e18420e10410e08410ea001000000000000",
+    "lsda": "ffff010b5cdc01d20200b8023c0000"
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "start": "0x58235d0",
+   "extent": 372,
+   "raw_equal_bytes": 318,
+   "target_sha256": "c20ee1da1bdd09ad80a622719568973f8bed4016dc688fbc80f6667641217239",
+   "object_sha256": "515561c5b10ee5ad1df97c5e5654550e1bdc63ff2359feb0ed2f6cb34ca6fb14",
+   "bindings": [
+    [
+     35,
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     95,
+     "0x45a05c",
+     null
+    ],
+    [
+     110,
+     "0x5821f30",
+     null
+    ],
+    [
+     119,
+     "0x459e6c",
+     null
+    ],
+    [
+     134,
+     "0x5821f30",
+     null
+    ],
+    [
+     268,
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     308,
+     "0x5963a10",
+     null
+    ],
+    [
+     334,
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     360,
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     368,
+     "0x63f0a50",
+     null
+    ]
+   ],
+   "raw_differences": [
+    35,
+    36,
+    37,
+    95,
+    96,
+    97,
+    98,
+    110,
+    111,
+    112,
+    113,
+    119,
+    120,
+    121,
+    122,
+    134,
+    135,
+    136,
+    137,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    268,
+    269,
+    270,
+    308,
+    309,
+    310,
+    334,
+    335,
+    336,
+    360,
+    361,
+    362,
+    368,
+    369,
+    370
+   ],
+   "non_relocation_differences": [
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248
+   ]
+  },
+  {
+   "start": "0x5821f30",
+   "extent": 422,
+   "raw_equal_bytes": 407,
+   "target_sha256": "3e3cf35ed57b1ecfb2ee1c2dd8919cf4104c1f871d896d9788e3186cffe74df3",
+   "object_sha256": "e78cfeb8e63024fbefcbd5bd1111cf422b9abd2fa187b9a2d82ae6161982a177",
+   "bindings": [
+    [
+     203,
+     "0x5963a10",
+     null
+    ],
+    [
+     249,
+     "0x5963a10",
+     null
+    ],
+    [
+     299,
+     "0x5963a10",
+     null
+    ],
+    [
+     349,
+     "0x5963a10",
+     null
+    ],
+    [
+     399,
+     "0x5963a10",
+     null
+    ]
+   ],
+   "raw_differences": [
+    203,
+    204,
+    205,
+    249,
+    250,
+    251,
+    299,
+    300,
+    301,
+    349,
+    350,
+    351,
+    399,
+    400,
+    401
+   ],
+   "non_relocation_differences": []
+  }
+ ],
+ "inventory": {
+  "0x44dc0f0": {
+   "end": "0x44dc109",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xec2bb4",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x648a218"
+   ],
+   "references": [
+    [
+     11,
+     "data",
+     "0x481493"
+    ],
+    [
+     23,
+     "indirect",
+     "rax"
+    ]
+   ]
+  },
+  "0x44dc510": {
+   "end": "0x44dc529",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xec2e48",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x6480a18",
+    "0x64897d8"
+   ],
+   "references": [
+    [
+     11,
+     "data",
+     "0x4814d0"
+    ],
+    [
+     23,
+     "indirect",
+     "rax"
+    ]
+   ]
+  },
+  "0x44e7f00": {
+   "end": "0x44e7f13",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xec4a34",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x6484380"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x46dd810": {
+   "end": "0x46dd819",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xef6ad4",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     3,
+     "jmp",
+     "0x64e28a0",
+     "0x46ef710"
+    ]
+   ]
+  },
+  "0x4747720": {
+   "end": "0x4747733",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xefd4cc",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x6494e30"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x47733f0": {
+   "end": "0x4773403",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xefff00",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x6496690"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x4775f80": {
+   "end": "0x4775f93",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf003d4",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64967c8"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x4de6210": {
+   "end": "0x4de6467",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0x12fb350",
+    "zPLR",
+    "c6d0edba2b67a4a30d373c210857154774b06637a2a4fb6998e5046e2a0b71a5",
+    "f71a2c560a4b9dbb907f8e692e08dfe01c2d5180acea3e164dc95b2213c655cf"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     14,
+     "data",
+     "0x5aaa460"
+    ],
+    [
+     26,
+     "call",
+     "0x58251a0"
+    ],
+    [
+     106,
+     "call",
+     "0x580bbf0"
+    ],
+    [
+     246,
+     "call",
+     "0x53ef680"
+    ],
+    [
+     489,
+     "call",
+     "0x515d170"
+    ],
+    [
+     533,
+     "call",
+     "0x64e8678",
+     "0x4f3a610"
+    ],
+    [
+     585,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     594,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x4e04fc0": {
+   "end": "0x4e05019",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf25568",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": []
+  },
+  "0x4e05490": {
+   "end": "0x4e05550",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf25604",
+    "zR",
+    "f0a5978da9b3532b4c5aeba2c9f2632aec781ddf3c1b40f2c7769bd787fbd289",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     77,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     111,
+     "call",
+     "0x59668d0"
+    ],
+    [
+     179,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     186,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4e05550": {
+   "end": "0x4e055cf",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf25638",
+    "zR",
+    "861ab37512f8c2ee3020410951e487a754cd9c6c405aec1fbcaafe32330e48b0",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     62,
+     "call",
+     "0x59668d0"
+    ],
+    [
+     114,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     121,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4e05940": {
+   "end": "0x4e059c3",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf25710",
+    "zR",
+    "2fe6bb0df790d5ede0e3a6127f2e25adeb4be2e6e44e14c93bc8bc3f94568e2b",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     66,
+     "call",
+     "0x5966770"
+    ],
+    [
+     118,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     125,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4e059d0": {
+   "end": "0x4e05ac2",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf2573c",
+    "zR",
+    "62a8e6c097e132524971e1f0288111f27e23b23fd3973ce6a426c05ce396ce12",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     106,
+     "call",
+     "0x5200190"
+    ],
+    [
+     132,
+     "call",
+     "0x5826b20"
+    ],
+    [
+     160,
+     "call",
+     "0x542d860"
+    ],
+    [
+     229,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     236,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4e05c10": {
+   "end": "0x4e05dd8",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf257a4",
+    "zR",
+    "40b9572ea1eaaafcd4a6bd550ac646317f88e0a75ecd77fafc057ef1c56c2319",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     70,
+     "call",
+     "0x5968840"
+    ],
+    [
+     130,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     144,
+     "call",
+     "0x5968840"
+    ],
+    [
+     199,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     213,
+     "call",
+     "0x5968840"
+    ],
+    [
+     299,
+     "data",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     317,
+     "indirect",
+     "r12"
+    ],
+    [
+     336,
+     "indirect",
+     "r12"
+    ],
+    [
+     360,
+     "indirect",
+     "r12"
+    ],
+    [
+     384,
+     "indirect",
+     "r12"
+    ],
+    [
+     392,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     422,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     450,
+     "call",
+     "0x64df490",
+     "0x141e251"
+    ]
+   ]
+  },
+  "0x4e09dd0": {
+   "end": "0x4e09fe0",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf25fbc",
+    "zR",
+    "4e4e56ed021c3b7a0b6ce0763e59add0c4c8429bd8ac8baf560c2b8bcd49ecae",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     40,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     72,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     121,
+     "call",
+     "0x542c500"
+    ],
+    [
+     160,
+     "call",
+     "0x5b56ac0"
+    ],
+    [
+     184,
+     "call",
+     "0x542d860"
+    ],
+    [
+     299,
+     "call",
+     "0x5201840"
+    ],
+    [
+     316,
+     "call",
+     "0x5828000"
+    ],
+    [
+     341,
+     "call",
+     "0x542d860"
+    ],
+    [
+     366,
+     "call",
+     "0x542d860"
+    ],
+    [
+     394,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     515,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     522,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4e182e0": {
+   "end": "0x4e18353",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf28de4",
+    "zR",
+    "04cdc0892b6093439bbfb2a246332247ee6d54fd6f295273381daa5e84622ebe",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     13,
+     "call",
+     "0x5821430"
+    ]
+   ]
+  },
+  "0x4e465a0": {
+   "end": "0x4e46b47",
+   "mapped_scope": "registered_elsewhere:transport",
+   "location_role": "caller_tokio_runtime_mt",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x1303ae8",
+    "zPLR",
+    "bf5d215623c5980e674fa071b08dbd3566223777836e039896f9a581d20c9fc8",
+    "1ede1b3a412319ce69d3cb04f11c99b00ac1acc3875ef6e40aedec79364718ba"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     49,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     66,
+     "call",
+     "0x5aa5ec0"
+    ],
+    [
+     149,
+     "data",
+     "0x649f858",
+     "0x438966"
+    ],
+    [
+     156,
+     "call",
+     "0x64e09a8",
+     "0x5c9d1c0"
+    ],
+    [
+     227,
+     "call",
+     "0x5aac7c0"
+    ],
+    [
+     446,
+     "call",
+     "0x5aac7c0"
+    ],
+    [
+     707,
+     "data",
+     "0x5616320"
+    ],
+    [
+     722,
+     "data",
+     "0x43b857"
+    ],
+    [
+     729,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     744,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     750,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     760,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     873,
+     "call",
+     "0x5aac7c0"
+    ],
+    [
+     1104,
+     "call",
+     "0x5cfc6f0"
+    ],
+    [
+     1154,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     1164,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     1210,
+     "call",
+     "0x5cfa9d0"
+    ],
+    [
+     1220,
+     "data",
+     "0x649fc78",
+     "0x43499d"
+    ],
+    [
+     1232,
+     "data",
+     "0x919a29"
+    ],
+    [
+     1241,
+     "data",
+     "0x64c5bc0",
+     "0x43499d"
+    ],
+    [
+     1253,
+     "data",
+     "0x94cd2d"
+    ],
+    [
+     1260,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     1268,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1275,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1283,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1290,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1298,
+     "data",
+     "0x64c58d0",
+     "0x438966"
+    ],
+    [
+     1310,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1317,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1336,
+     "call",
+     "0x57e2590"
+    ],
+    [
+     1343,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1357,
+     "call",
+     "0x64e61d8",
+     "0x5cfeb40"
+    ],
+    [
+     1365,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1382,
+     "call",
+     "0x57e2590"
+    ],
+    [
+     1389,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1406,
+     "call",
+     "0x57e2590"
+    ],
+    [
+     1413,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1427,
+     "call",
+     "0x64e61e0",
+     "0x5ce9880"
+    ],
+    [
+     1436,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1441,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x4e48760": {
+   "end": "0x4e48cb4",
+   "mapped_scope": "registered_elsewhere:transport",
+   "location_role": "caller_tokio_runtime_mt",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x1303e4c",
+    "zPLR",
+    "7f42f645d1f2d6e9ac17ff50e368734f91f87b42de1d887c8ad8413615792a55",
+    "aee5f3b4d9e1e763bdc7af6fb356ab9026959fbee1771267d3eab56e24892093"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     49,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     66,
+     "call",
+     "0x5a9efc0"
+    ],
+    [
+     149,
+     "data",
+     "0x649f858",
+     "0x438966"
+    ],
+    [
+     156,
+     "call",
+     "0x64e09a8",
+     "0x5c9d1c0"
+    ],
+    [
+     224,
+     "call",
+     "0x4e05020"
+    ],
+    [
+     458,
+     "call",
+     "0x4e05020"
+    ],
+    [
+     685,
+     "data",
+     "0x5616320"
+    ],
+    [
+     697,
+     "data",
+     "0x43b857"
+    ],
+    [
+     704,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     716,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     722,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     732,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     842,
+     "call",
+     "0x4e05020"
+    ],
+    [
+     1030,
+     "call",
+     "0x5cfc6f0"
+    ],
+    [
+     1080,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     1090,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     1136,
+     "call",
+     "0x5cfa9d0"
+    ],
+    [
+     1146,
+     "data",
+     "0x649fc78",
+     "0x43499d"
+    ],
+    [
+     1158,
+     "data",
+     "0x919a29"
+    ],
+    [
+     1167,
+     "data",
+     "0x64c5bc0",
+     "0x43499d"
+    ],
+    [
+     1179,
+     "data",
+     "0x94cd2d"
+    ],
+    [
+     1186,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     1194,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1201,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1209,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1216,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1224,
+     "data",
+     "0x64c58d0",
+     "0x438966"
+    ],
+    [
+     1236,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1243,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1259,
+     "call",
+     "0x57e5130"
+    ],
+    [
+     1266,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1280,
+     "call",
+     "0x64e61d8",
+     "0x5cfeb40"
+    ],
+    [
+     1288,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1302,
+     "call",
+     "0x57e5130"
+    ],
+    [
+     1309,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1323,
+     "call",
+     "0x57e5130"
+    ],
+    [
+     1330,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1344,
+     "call",
+     "0x64e61e0",
+     "0x5ce9880"
+    ],
+    [
+     1353,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1358,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x4e49490": {
+   "end": "0x4e49960",
+   "mapped_scope": "registered_elsewhere:transport",
+   "location_role": "caller_tokio_runtime_mt",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x1303f8c",
+    "zPLR",
+    "c542c57ec05639b99c71c147e11804392b2c052e666f1ffa98604db77de4381d",
+    "ce87959b3f8fce1936c66bfe4054f408fc1735da773c25e258578ec5e8298cde"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     49,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     66,
+     "call",
+     "0x5aa22a0"
+    ],
+    [
+     149,
+     "data",
+     "0x649f858",
+     "0x438966"
+    ],
+    [
+     156,
+     "call",
+     "0x64e09a8",
+     "0x5c9d1c0"
+    ],
+    [
+     224,
+     "call",
+     "0x4eff5f0"
+    ],
+    [
+     360,
+     "call",
+     "0x4eff5f0"
+    ],
+    [
+     570,
+     "data",
+     "0x5616320"
+    ],
+    [
+     582,
+     "data",
+     "0x43b857"
+    ],
+    [
+     589,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     601,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     607,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     617,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     727,
+     "call",
+     "0x4eff5f0"
+    ],
+    [
+     898,
+     "call",
+     "0x5cfc6f0"
+    ],
+    [
+     948,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     958,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     1004,
+     "call",
+     "0x5cfa9d0"
+    ],
+    [
+     1014,
+     "data",
+     "0x649fc78",
+     "0x43499d"
+    ],
+    [
+     1026,
+     "data",
+     "0x919a29"
+    ],
+    [
+     1035,
+     "data",
+     "0x64c5bc0",
+     "0x43499d"
+    ],
+    [
+     1047,
+     "data",
+     "0x94cd2d"
+    ],
+    [
+     1054,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     1062,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1069,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1077,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1084,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1092,
+     "data",
+     "0x64c58d0",
+     "0x438966"
+    ],
+    [
+     1104,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1111,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1127,
+     "call",
+     "0x57e44e0"
+    ],
+    [
+     1134,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1148,
+     "call",
+     "0x64e61d8",
+     "0x5cfeb40"
+    ],
+    [
+     1156,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1170,
+     "call",
+     "0x57e44e0"
+    ],
+    [
+     1177,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1191,
+     "call",
+     "0x57e44e0"
+    ],
+    [
+     1198,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1212,
+     "call",
+     "0x64e61e0",
+     "0x5ce9880"
+    ],
+    [
+     1221,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1226,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x4e4a1e0": {
+   "end": "0x4e4a738",
+   "mapped_scope": "registered_elsewhere:transport",
+   "location_role": "caller_tokio_runtime_mt",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x1304100",
+    "zPLR",
+    "d73b1a41b6c43c3c55fe71afff822dd7ea1885341517fb90edca4e79337a414c",
+    "ba1f7e6dcfbff742ca9c5c06d459f9a4cb4015261257bf32dfa06f6c45242a8c"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     46,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     63,
+     "call",
+     "0x5aa14c0"
+    ],
+    [
+     146,
+     "data",
+     "0x649f858",
+     "0x438966"
+    ],
+    [
+     153,
+     "call",
+     "0x64e09a8",
+     "0x5c9d1c0"
+    ],
+    [
+     221,
+     "call",
+     "0x5aac6a0"
+    ],
+    [
+     485,
+     "call",
+     "0x5aac6a0"
+    ],
+    [
+     739,
+     "data",
+     "0x5616320"
+    ],
+    [
+     751,
+     "data",
+     "0x43b857"
+    ],
+    [
+     758,
+     "data",
+     "0x649db00",
+     "0x442e9e"
+    ],
+    [
+     770,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     776,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     786,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     896,
+     "call",
+     "0x5aac6a0"
+    ],
+    [
+     1114,
+     "call",
+     "0x5cfc6f0"
+    ],
+    [
+     1164,
+     "data",
+     "0x5cdf410"
+    ],
+    [
+     1174,
+     "call",
+     "0x64e0510",
+     "0x5ca0d20"
+    ],
+    [
+     1220,
+     "call",
+     "0x5cfa9d0"
+    ],
+    [
+     1230,
+     "data",
+     "0x649fc78",
+     "0x43499d"
+    ],
+    [
+     1242,
+     "data",
+     "0x919a29"
+    ],
+    [
+     1251,
+     "data",
+     "0x64c5bc0",
+     "0x43499d"
+    ],
+    [
+     1263,
+     "data",
+     "0x94cd2d"
+    ],
+    [
+     1270,
+     "call",
+     "0x64df6b8",
+     "0x1680e80"
+    ],
+    [
+     1278,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1285,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1291,
+     "data",
+     "0x64c58d0",
+     "0x438966"
+    ],
+    [
+     1303,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1310,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1326,
+     "call",
+     "0x64e61d8",
+     "0x5cfeb40"
+    ],
+    [
+     1334,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1348,
+     "call",
+     "0x64e61e0",
+     "0x5ce9880"
+    ],
+    [
+     1357,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1362,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x4ece880": {
+   "end": "0x4eceac3",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf33ab8",
+    "zR",
+    "564028a3c393e5ebfc390b66babcdd187bf12332bf28892c0c616a90e332e2c0",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     66,
+     "call",
+     "0x5659e00"
+    ],
+    [
+     97,
+     "call",
+     "0x5821150"
+    ],
+    [
+     234,
+     "call",
+     "0x64dfff0",
+     "0x1628f50"
+    ],
+    [
+     467,
+     "data",
+     "0x64e0bc8",
+     "0x1689590"
+    ],
+    [
+     489,
+     "data",
+     "0x64e0270",
+     "0x1688a20"
+    ],
+    [
+     501,
+     "data",
+     "0x448063"
+    ],
+    [
+     518,
+     "call",
+     "0x64df6e8",
+     "0x141e3a0"
+    ]
+   ]
+  },
+  "0x4eff5f0": {
+   "end": "0x4eff946",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": "caller: ClientBlockWireOrTx",
+   "unwind_source": null,
+   "unwind": [
+    "0x130928c",
+    "zPLR",
+    "b5c6bbad656b3e3c6ae9b9480e1143c7d8f63f785225f8265dea27caadaaa20c",
+    "196a85e0e3b54343110939265f047ec9fb8ef47f15e9b7139c7df6b947ccb4ff"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821150"
+    ],
+    [
+     67,
+     "data",
+     "0x5b56950"
+    ],
+    [
+     82,
+     "call",
+     "0x5824b60"
+    ],
+    [
+     120,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     235,
+     "call",
+     "0x4fb7760"
+    ],
+    [
+     350,
+     "data",
+     "0x919611"
+    ],
+    [
+     369,
+     "data",
+     "0x451270"
+    ],
+    [
+     450,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     525,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     556,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     575,
+     "call",
+     "0x4e052f0"
+    ],
+    [
+     653,
+     "call",
+     "0x64e4f98",
+     "0x5a8d7c0"
+    ],
+    [
+     738,
+     "call",
+     "0x64df490",
+     "0x141e251"
+    ],
+    [
+     761,
+     "call",
+     "0x64df490",
+     "0x141e251"
+    ],
+    [
+     783,
+     "call",
+     "0x64e4f98",
+     "0x5a8d7c0"
+    ],
+    [
+     791,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     803,
+     "call",
+     "0x5a50110"
+    ],
+    [
+     810,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     827,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     840,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     849,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x4fb5ae0": {
+   "end": "0x4fb5ce0",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf3bd20",
+    "zR",
+    "98a8519ec24a1e4a4d4a4e29917a268db298c61e950dd6adb879c542bc917ecb",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     33,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     46,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     71,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     171,
+     "call",
+     "0x5b56f70"
+    ],
+    [
+     195,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     208,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     241,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     354,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     385,
+     "call",
+     "0x59668d0"
+    ],
+    [
+     486,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     493,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     499,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     506,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4fb5ce0": {
+   "end": "0x4fb5fa2",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0xf3bd5c",
+    "zR",
+    "525bf7ffed82bc6ae0b90b171fcba68fec98a413182f127e3e8f0883bc84e956",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     38,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     53,
+     "call",
+     "0x5821f30"
+    ],
+    [
+     146,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     178,
+     "call",
+     "0x5967060"
+    ],
+    [
+     212,
+     "call",
+     "0x4e055d0"
+    ],
+    [
+     283,
+     "call",
+     "0x5b56e10"
+    ],
+    [
+     323,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     338,
+     "call",
+     "0x5821f30"
+    ],
+    [
+     374,
+     "call",
+     "0x5822910"
+    ],
+    [
+     426,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     612,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     655,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     692,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x4fb5fb0": {
+   "end": "0x4fb6130",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf3bda4",
+    "zR",
+    "30d9e98159016b45a785255e7450101ad56d80596604fd659dcfda4df9ed4b41",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     38,
+     "call",
+     "0x5822910"
+    ],
+    [
+     105,
+     "call",
+     "0x5822260"
+    ],
+    [
+     185,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     214,
+     "call",
+     "0x5967060"
+    ],
+    [
+     240,
+     "call",
+     "0x5b56e10"
+    ]
+   ]
+  },
+  "0x4fb6130": {
+   "end": "0x4fb6225",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf3bdf0",
+    "zR",
+    "578e517faa640563c5ddb28eb5bef0d0f846b2f21b17757c27738d8119673f47",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     32,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     77,
+     "call",
+     "0x5822370"
+    ],
+    [
+     101,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     129,
+     "call",
+     "0x5b56f70"
+    ]
+   ]
+  },
+  "0x4fb64c0": {
+   "end": "0x4fb65e1",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf3bea0",
+    "zR",
+    "1a641a24e4cb0b280e37bd5fd2ca14843004115be10b9a4e0b34311088c03a8b",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     31,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     97,
+     "call",
+     "0x5b56f70"
+    ],
+    [
+     156,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     187,
+     "call",
+     "0x59668d0"
+    ],
+    [
+     276,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     283,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x4fb65f0": {
+   "end": "0x4fb672d",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf3bedc",
+    "zR",
+    "8682b9254e764a9384e373153eb0b8d4d01b5816f01a1a231a70dce9d58c86db",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     105,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     134,
+     "call",
+     "0x5967060"
+    ],
+    [
+     168,
+     "call",
+     "0x4e055d0"
+    ],
+    [
+     200,
+     "call",
+     "0x5b56e10"
+    ]
+   ]
+  },
+  "0x4fb7760": {
+   "end": "0x4fb7b56",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0x13135ec",
+    "zPLR",
+    "f3a74382919be4fdd490a9747a4574f7a618df5dc29d0056b31dbd1bd7086b1e",
+    "0ff951bd8e0c7ea3bd62a1938a22de9385150f07816882be94f73f1092349fcd"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     44,
+     "call",
+     "0x5821020"
+    ],
+    [
+     159,
+     "call",
+     "0x59d5ea0"
+    ],
+    [
+     287,
+     "data",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     299,
+     "indirect",
+     "r12"
+    ],
+    [
+     411,
+     "indirect",
+     "r12"
+    ],
+    [
+     480,
+     "data",
+     "0x451270"
+    ],
+    [
+     527,
+     "data",
+     "0x451270"
+    ],
+    [
+     595,
+     "call",
+     "0x4fbb010"
+    ],
+    [
+     724,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     765,
+     "data",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     772,
+     "indirect",
+     "r14"
+    ],
+    [
+     866,
+     "indirect",
+     "r14"
+    ],
+    [
+     881,
+     "data",
+     "0x917411"
+    ],
+    [
+     944,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     958,
+     "call",
+     "0x4f34080"
+    ],
+    [
+     995,
+     "call",
+     "0x4f35b70"
+    ],
+    [
+     1003,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1008,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x4fbb010": {
+   "end": "0x4fbb2f7",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0x1313920",
+    "zPLR",
+    "a4469630aeb8ea98359cc972dcd51137f6ae8622ce118843aa5017400a4e0209",
+    "fde55e7fc9d949d6bf68fb2b6f369cc15d0f0cc8557ac0e1ddf100141553ee7a"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     44,
+     "call",
+     "0x5821020"
+    ],
+    [
+     159,
+     "call",
+     "0x59d5ea0"
+    ],
+    [
+     289,
+     "data",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     301,
+     "indirect",
+     "r12"
+    ],
+    [
+     406,
+     "indirect",
+     "r12"
+    ],
+    [
+     462,
+     "call",
+     "0x5968d20"
+    ],
+    [
+     565,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     579,
+     "call",
+     "0x4f34080"
+    ],
+    [
+     695,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     724,
+     "call",
+     "0x4f35b70"
+    ],
+    [
+     732,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     737,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x50d93a0": {
+   "end": "0x50d93b9",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf512dc",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64a0078"
+   ],
+   "references": [
+    [
+     11,
+     "data",
+     "0x91b735"
+    ],
+    [
+     23,
+     "indirect",
+     "rax"
+    ]
+   ]
+  },
+  "0x50d9500": {
+   "end": "0x50d9519",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf513b8",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64a0098"
+   ],
+   "references": [
+    [
+     11,
+     "data",
+     "0x91b713"
+    ],
+    [
+     23,
+     "indirect",
+     "rax"
+    ]
+   ]
+  },
+  "0x51ff060": {
+   "end": "0x51ff40f",
+   "mapped_scope": "serialization",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x133164c",
+    "zPLR",
+    "04822332ab8ad9e5aaff6e9f2d5c0fb48dd4b8cafbdb47e95aee907cd8df3de5",
+    "505f9294a96bb9e972178503f989ff2859aab48e620eeb6812c99499996a86d0"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     530,
+     "call",
+     "0x58223a0"
+    ],
+    [
+     648,
+     "call",
+     "0x58223d0"
+    ],
+    [
+     677,
+     "call",
+     "0x58223d0"
+    ],
+    [
+     913,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     920,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     928,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     935,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x51ff410": {
+   "end": "0x51ff786",
+   "mapped_scope": "serialization",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x13316a0",
+    "zPLR",
+    "5e8b62e442a19609fe434ddbb8dcbe122556be890f2098044196510e57d70acc",
+    "dcd84d0caebf03475050b92164cc46ae2dd4a9ee5fc492f3df30eb939cd28cef"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822850"
+    ],
+    [
+     606,
+     "call",
+     "0x58222e0"
+    ],
+    [
+     641,
+     "call",
+     "0x58222e0"
+    ],
+    [
+     856,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     863,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     871,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     878,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x51ffaa0": {
+   "end": "0x51ffde0",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x1331744",
+    "zPLR",
+    "73fa5aef671017c4646a7e1a5c8645d77e4e3cefc9c4f2d50bac37cd813b6b13",
+    "48e3bea1ecffd4fd37db1536c26a2a399dfbc7ccccb92000b6ab72bd17365057"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     531,
+     "call",
+     "0x58221e0"
+    ],
+    [
+     632,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     815,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     822,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ]
+   ]
+  },
+  "0x5200b30": {
+   "end": "0x5200e60",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x13318dc",
+    "zPLR",
+    "81ca474a0d9ca8c1eef4e11dda8a83e48d09603936b794365b8c8056225e49bf",
+    "bbad9971fa0e10ce22f3fbbb7608efd536cd42688b6fe1666bae73b0f6c8629d"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     560,
+     "call",
+     "0x58221e0"
+    ],
+    [
+     608,
+     "call",
+     "0x4eca830"
+    ],
+    [
+     786,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     793,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     801,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     808,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ]
+   ]
+  },
+  "0x5200e60": {
+   "end": "0x5201147",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x133192c",
+    "zPLR",
+    "fb605d423d93b57844d5225f6649e99fbf672f4c2761e67979e5dda931a0141b",
+    "700dfbc002ad536589e4fd740da1afa2a25d9998f1f10fe1dd78cc744987e5dd"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822850"
+    ],
+    [
+     592,
+     "call",
+     "0x542cb90"
+    ],
+    [
+     700,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     707,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     715,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     722,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     728,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     735,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5201150": {
+   "end": "0x52014ef",
+   "mapped_scope": "serialization",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x133197c",
+    "zPLR",
+    "35c7dca22d80b0d2623cafac764198baad0a7e7471e9cc3d9b4f89e2fccdb8dd",
+    "0a4b8f16c0f5a17a0d7b359d8f6a8f8de483f3df48416ddc347fae73b563def5"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     515,
+     "call",
+     "0x58223a0"
+    ],
+    [
+     633,
+     "call",
+     "0x58223d0"
+    ],
+    [
+     662,
+     "call",
+     "0x58223d0"
+    ],
+    [
+     897,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     904,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     912,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     919,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x52014f0": {
+   "end": "0x5201839",
+   "mapped_scope": "serialization",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x13319d0",
+    "zPLR",
+    "84f309815966f1852c9457e7fe8603e0a44269549ea4ba3f08f1e7ddfbb0cf73",
+    "a190184c904e38bc7bf573c55f468d9f096a98bd1284ac85854b9eab8ba42750"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     44,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     540,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     552,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     630,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     785,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     792,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     800,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     807,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     813,
+     "data",
+     "0x64a1e28",
+     "0x439c31"
+    ],
+    [
+     820,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     826,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     833,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5201840": {
+   "end": "0x5201b60",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x1331a20",
+    "zPLR",
+    "2391ea7bb74894ce4f1574ac47f84575728a3bf21d3ba3de2367bccca3ca5a59",
+    "b56ade53f7ff30d9c5578f982c01ec753c596b97eb8f9e53dbe59e046fc747ea"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     541,
+     "call",
+     "0x58223a0"
+    ],
+    [
+     589,
+     "call",
+     "0x4eca960"
+    ],
+    [
+     770,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     777,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     785,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     792,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ]
+   ]
+  },
+  "0x535ea20": {
+   "end": "0x535ea31",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf71de0",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     0,
+     "data",
+     "0x924d0a"
+    ],
+    [
+     12,
+     "jmp",
+     "0x47a1da0"
+    ]
+   ]
+  },
+  "0x535eb60": {
+   "end": "0x535eb71",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf71e48",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     0,
+     "data",
+     "0x924d16"
+    ],
+    [
+     12,
+     "jmp",
+     "0x47a1da0"
+    ]
+   ]
+  },
+  "0x537f6e0": {
+   "end": "0x537f6f1",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf74708",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     0,
+     "data",
+     "0x924f08"
+    ],
+    [
+     12,
+     "jmp",
+     "0x47a1da0"
+    ]
+   ]
+  },
+  "0x53d4a10": {
+   "end": "0x53d4a21",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf78548",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     0,
+     "data",
+     "0x925483"
+    ],
+    [
+     12,
+     "jmp",
+     "0x47a1da0"
+    ]
+   ]
+  },
+  "0x542c500": {
+   "end": "0x542c7cf",
+   "mapped_scope": "serialization",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x134f180",
+    "zPLR",
+    "3aafa48b2b436fec8118f4e9f684e3b0b9f91bf7c9c0f72d2650f4e83bdb2a5a",
+    "6c341cf7ba62779ef5327eee2fe1af49d327f706d15c31d54bf64ce4622b2ac1"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     35,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     71,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     676,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     683,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     691,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     698,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     704,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     711,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x542c880": {
+   "end": "0x542cb89",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x134f1c0",
+    "zPLR",
+    "3a0a24dac166f17201627cf6635964eb5186994f56386e8fb86423b03f8a0738",
+    "8004d0998ae1f7c82b2d7b7dd448732120850ade4185353dca5dc7d26537d7fc"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     36,
+     "call",
+     "0x5822910"
+    ],
+    [
+     69,
+     "call",
+     "0x5822910"
+    ],
+    [
+     585,
+     "call",
+     "0x58221e0"
+    ],
+    [
+     747,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     754,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     762,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     769,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ]
+   ]
+  },
+  "0x542cfc0": {
+   "end": "0x542d2ba",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf7d6b8",
+    "zR",
+    "18dff80abc811fc996b1e1c8f86ec069887ca7eedc620a683cab0cf9c0e4464f",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     21,
+     "data",
+     "0x924150"
+    ],
+    [
+     35,
+     "indirect",
+     "rax"
+    ],
+    [
+     37,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     50,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     75,
+     "call",
+     "0x581ec90"
+    ],
+    [
+     95,
+     "data",
+     "0x45a0e4"
+    ],
+    [
+     108,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     150,
+     "data",
+     "0x459e70"
+    ],
+    [
+     163,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     188,
+     "call",
+     "0x4e09dd0"
+    ],
+    [
+     208,
+     "data",
+     "0x459e44"
+    ],
+    [
+     220,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     233,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     259,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     288,
+     "call",
+     "0x5822370"
+    ],
+    [
+     317,
+     "call",
+     "0x4fb6130"
+    ],
+    [
+     337,
+     "data",
+     "0x459fc4"
+    ],
+    [
+     350,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     376,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     404,
+     "call",
+     "0x5822370"
+    ],
+    [
+     469,
+     "data",
+     "0x459e74"
+    ],
+    [
+     481,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     494,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     533,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     566,
+     "data",
+     "0x459e5c"
+    ],
+    [
+     575,
+     "data",
+     "0x45a008"
+    ],
+    [
+     584,
+     "data",
+     "0x45a120"
+    ],
+    [
+     597,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     619,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     640,
+     "call",
+     "0x5822370"
+    ],
+    [
+     669,
+     "data",
+     "0x45a0c8"
+    ],
+    [
+     682,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     736,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     743,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     749,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     756,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x542d5a0": {
+   "end": "0x542d85a",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0x134f260",
+    "zPLR",
+    "9dcae45b8cfb815866221551c8f119a2953ac454bde862b70693abfd0cd18f3a",
+    "14379a9f1d82518e050e19e7531cca8b6c63a68ff4510b48222615e0c32cdf3c"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     553,
+     "call",
+     "0x58221e0"
+    ],
+    [
+     668,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     675,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     683,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     690,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ]
+   ]
+  },
+  "0x542d860": {
+   "end": "0x542db04",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_btreemap_btreeset",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x134f2b0",
+    "zPLR",
+    "56eff9ee86d1df12577809e51d31edac2516412c77cd6ec6bdf0d79ebfbc039d",
+    "c6b1e8fdb1493aa9644e29d268ade81063ae129e173cbcde60adcf8438ad5d72"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     633,
+     "data",
+     "0x64a3718",
+     "0x43a956"
+    ],
+    [
+     640,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     648,
+     "data",
+     "0x64a2068",
+     "0x43a956"
+    ],
+    [
+     655,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     661,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     668,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5434b30": {
+   "end": "0x5434ba3",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf7df9c",
+    "zR",
+    "04cdc0892b6093439bbfb2a246332247ee6d54fd6f295273381daa5e84622ebe",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     13,
+     "call",
+     "0x5821430"
+    ]
+   ]
+  },
+  "0x5615be0": {
+   "end": "0x5615bf3",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf878d4",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x649fce8",
+    "0x64ab2b8"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x5659e00": {
+   "end": "0x5659f65",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf8baac",
+    "zR",
+    "ee5ca3ccb16ef7184f026a33d866f64d540b23ba1e223fe125ca2ba78ed275e6",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     60,
+     "data",
+     "0x928918"
+    ],
+    [
+     74,
+     "indirect",
+     "rcx"
+    ],
+    [
+     200,
+     "call",
+     "0x64e6c38",
+     "0x58225c0"
+    ],
+    [
+     242,
+     "call",
+     "0x64e6c40",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x57d7100": {
+   "end": "0x57d7130",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf941f4",
+    "zR",
+    "8e308994571c3c23dca6717af3c1ce3b41f821ebe1c29dcbbee6295e8a15f64a",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     18,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     40,
+     "jmp",
+     "0x64df4a0",
+     "0x635de30"
+    ]
+   ]
+  },
+  "0x57e1ab0": {
+   "end": "0x57e1b3c",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf952a4",
+    "zR",
+    "687536a3ae55cafd0ad21663bb31caba04162221cb22dff0011275c343c63ae0",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     37,
+     "data",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     74,
+     "indirect",
+     "r13"
+    ],
+    [
+     93,
+     "indirect",
+     "r13"
+    ],
+    [
+     124,
+     "jmp",
+     "0x64df4a0",
+     "0x635de30"
+    ]
+   ]
+  },
+  "0x57e26b0": {
+   "end": "0x57e26f0",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf9533c",
+    "zR",
+    "4ff0032496a577bac3cd6824bbb2a18b9a9e7ab314849b1fa87ec181af0f03bd",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     26,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     56,
+     "jmp",
+     "0x64df4a0",
+     "0x635de30"
+    ]
+   ]
+  },
+  "0x581dc30": {
+   "end": "0x581e350",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0xf9bfac",
+    "zR",
+    "04d43837537adb90dabc4d77b77b84884e8e6303208ac75fa6fd26deb2ecbd0e",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     50,
+     "data",
+     "0x935b00"
+    ],
+    [
+     64,
+     "indirect",
+     "rax"
+    ],
+    [
+     66,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     79,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     168,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     197,
+     "call",
+     "0x5967290"
+    ],
+    [
+     239,
+     "data",
+     "0x459e70"
+    ],
+    [
+     252,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     281,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     310,
+     "call",
+     "0x59668d0"
+    ],
+    [
+     352,
+     "call",
+     "0x5200810"
+    ],
+    [
+     362,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     375,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     458,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     491,
+     "call",
+     "0x5966cd0"
+    ],
+    [
+     537,
+     "data",
+     "0x459fc4"
+    ],
+    [
+     550,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     639,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     672,
+     "call",
+     "0x59677c0"
+    ],
+    [
+     714,
+     "data",
+     "0x459e74"
+    ],
+    [
+     727,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     763,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     799,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     812,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     840,
+     "call",
+     "0x4fb64c0"
+    ],
+    [
+     860,
+     "data",
+     "0x459e5c"
+    ],
+    [
+     873,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     962,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     995,
+     "call",
+     "0x5b56070"
+    ],
+    [
+     1037,
+     "data",
+     "0x45a008"
+    ],
+    [
+     1050,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     1124,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     1201,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     1230,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     1276,
+     "data",
+     "0x45a0c8"
+    ],
+    [
+     1289,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     1314,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     1715,
+     "call",
+     "0x58267a0"
+    ],
+    [
+     1798,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     1805,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     1811,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     1818,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x581ec90": {
+   "end": "0x581f151",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0xf9c088",
+    "zR",
+    "3ebfe5409c3798623ae7a55b09985c1a73aaba5d6d558b5b8410e935fecac436",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     82,
+     "data",
+     "0x935b24"
+    ],
+    [
+     96,
+     "indirect",
+     "rcx"
+    ],
+    [
+     98,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     113,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     152,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     191,
+     "data",
+     "0x459e70"
+    ],
+    [
+     206,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     303,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     338,
+     "call",
+     "0x59677c0"
+    ],
+    [
+     363,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     378,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     475,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     506,
+     "call",
+     "0x5967290"
+    ],
+    [
+     531,
+     "data",
+     "0x459fc4"
+    ],
+    [
+     546,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     637,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     672,
+     "call",
+     "0x5966cd0"
+    ],
+    [
+     697,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     712,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     747,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     779,
+     "call",
+     "0x59668d0"
+    ],
+    [
+     824,
+     "call",
+     "0x5200810"
+    ],
+    [
+     849,
+     "data",
+     "0x459e5c"
+    ],
+    [
+     864,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     961,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     992,
+     "call",
+     "0x5b56070"
+    ],
+    [
+     1030,
+     "data",
+     "0x45a008"
+    ],
+    [
+     1045,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     1076,
+     "call",
+     "0x58290f0"
+    ],
+    [
+     1116,
+     "call",
+     "0x58267a0"
+    ],
+    [
+     1191,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     1198,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     1204,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     1211,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x581f160": {
+   "end": "0x581f797",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0xf9c0d0",
+    "zR",
+    "8cc082dfca578fa1dcdca6a8a69ad07052b3fbd18f98b0ed6e29acca7cc5a99f",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     116,
+     "data",
+     "0x935b40"
+    ],
+    [
+     130,
+     "indirect",
+     "rax"
+    ],
+    [
+     176,
+     "call",
+     "0x5822910"
+    ],
+    [
+     235,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     355,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     390,
+     "call",
+     "0x59676c0"
+    ],
+    [
+     517,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     548,
+     "call",
+     "0x5967060"
+    ],
+    [
+     669,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     704,
+     "call",
+     "0x5966b90"
+    ],
+    [
+     769,
+     "call",
+     "0x5822910"
+    ],
+    [
+     801,
+     "call",
+     "0x5966a30"
+    ],
+    [
+     846,
+     "call",
+     "0x51ffde0"
+    ],
+    [
+     973,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     1008,
+     "call",
+     "0x5b561e0"
+    ],
+    [
+     1120,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     1151,
+     "call",
+     "0x5b5b360"
+    ],
+    [
+     1211,
+     "call",
+     "0x58263c0"
+    ],
+    [
+     1306,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1339,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1372,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1405,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1438,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1471,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1504,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1537,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     1574,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x581f7f0": {
+   "end": "0x581f803",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf9c138",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x649e0c0"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x58200f0": {
+   "end": "0x5820408",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9c260",
+    "zR",
+    "825b2f5239a42a2f6dabc7d24adaf7f8ac3a84ad629e1ce73087ad99919bd91d",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     48,
+     "data",
+     "0x935b9c"
+    ],
+    [
+     62,
+     "indirect",
+     "rax"
+    ],
+    [
+     64,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     77,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     110,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     154,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     218,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     228,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     256,
+     "call",
+     "0x5ab7ae0"
+    ],
+    [
+     266,
+     "data",
+     "0x459e70"
+    ],
+    [
+     278,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     290,
+     "data",
+     "0x459fc4"
+    ],
+    [
+     302,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     315,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     347,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     368,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     393,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     451,
+     "data",
+     "0x459e5c"
+    ],
+    [
+     461,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     538,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     551,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     602,
+     "call",
+     "0x5b57090"
+    ],
+    [
+     630,
+     "call",
+     "0x5b57090"
+    ],
+    [
+     666,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     676,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     701,
+     "call",
+     "0x5b3e300"
+    ],
+    [
+     766,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     773,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     779,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     786,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5821150": {
+   "end": "0x5821243",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c404",
+    "zR",
+    "cbdc13388f893d76f0b590edfbcba606e4d4e6ed70d6ac75cfbf0e6ea086ca89",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     89,
+     "data",
+     "0x935bcc"
+    ],
+    [
+     103,
+     "indirect",
+     "rdx"
+    ],
+    [
+     160,
+     "call",
+     "0x64e7f70",
+     "0x5822490"
+    ],
+    [
+     184,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     208,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     232,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x5821250": {
+   "end": "0x5821335",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c43c",
+    "zR",
+    "7ed82224dc2d89911abb0124e9b4e25e1246cdff8029c4c61b937d6081d5226b",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     86,
+     "data",
+     "0x935bdc"
+    ],
+    [
+     100,
+     "indirect",
+     "rdx"
+    ],
+    [
+     170,
+     "call",
+     "0x64e6c38",
+     "0x58225c0"
+    ],
+    [
+     194,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     218,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x5821340": {
+   "end": "0x5821425",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c470",
+    "zR",
+    "7ed82224dc2d89911abb0124e9b4e25e1246cdff8029c4c61b937d6081d5226b",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     86,
+     "data",
+     "0x935bec"
+    ],
+    [
+     100,
+     "indirect",
+     "rdx"
+    ],
+    [
+     170,
+     "call",
+     "0x64e7f80",
+     "0x5822710"
+    ],
+    [
+     194,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     218,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x5821430": {
+   "end": "0x58214a3",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c4a4",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": []
+  },
+  "0x58214b0": {
+   "end": "0x582153d",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c4b8",
+    "zR",
+    "87be354760608d0ae73d7fb9182acb5e715815fa7687b040d4c891c70b4cb4df",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     126,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ]
+   ]
+  },
+  "0x5821540": {
+   "end": "0x582171f",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_u64x4_decode_excluded",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c4d4",
+    "zR",
+    "51ac6f0afbb6344e9bbf3e7aab6a3b6c7158baa2d2b1550ac7fd07814e0dd66c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     94,
+     "call",
+     "0x5821250"
+    ],
+    [
+     161,
+     "call",
+     "0x5821250"
+    ],
+    [
+     228,
+     "call",
+     "0x5821250"
+    ],
+    [
+     291,
+     "call",
+     "0x5821250"
+    ],
+    [
+     453,
+     "data",
+     "0x64b0f08",
+     "0x437b43"
+    ],
+    [
+     460,
+     "call",
+     "0x64df830",
+     "0x1680c10"
+    ],
+    [
+     466,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     473,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ]
+   ]
+  },
+  "0x5821720": {
+   "end": "0x5821933",
+   "mapped_scope": "serialization",
+   "location_role": "caller_decode_from_slice",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf9c520",
+    "zR",
+    "a67d843d0b1ead5bb1d80f88388428671a443a9c8acf77dd6cbcf519228d8404",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     64,
+     "call",
+     "0x5821250"
+    ],
+    [
+     518,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     525,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ]
+   ]
+  },
+  "0x5821940": {
+   "end": "0x5821a96",
+   "mapped_scope": "serialization",
+   "location_role": "caller_decode_from_slice",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0x137ea60",
+    "zPLR",
+    "d6fdbb22f6324db2a77ae3866829e60ebb81392f631ea373ab7156dbc9e5e8d1",
+    "ebf4c9fb77eb3a1e620f697a4687c0bc568815b5d1643836c3c85f7c1175956a"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     52,
+     "call",
+     "0x5821150"
+    ],
+    [
+     83,
+     "data",
+     "0x4e04cc0"
+    ],
+    [
+     100,
+     "call",
+     "0x5825670"
+    ],
+    [
+     224,
+     "data",
+     "0x938568"
+    ],
+    [
+     236,
+     "data",
+     "0x4561f0"
+    ],
+    [
+     247,
+     "data",
+     "0x451270"
+    ],
+    [
+     306,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     313,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     329,
+     "call",
+     "0x57e1ab0"
+    ],
+    [
+     337,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5821aa0": {
+   "end": "0x5821f27",
+   "mapped_scope": "serialization",
+   "location_role": "caller_decode_from_slice",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0x137ea90",
+    "zPLR",
+    "d003d79ad3304507e8bc3718df64c2739f53463d64639ee4987ca2f168512efd",
+    "6d3f2c30dfe2f66954096463002edb41e4245d9c53a80ace31d12b041b390b3c"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     72,
+     "call",
+     "0x5821150"
+    ],
+    [
+     108,
+     "data",
+     "0x935bfc"
+    ],
+    [
+     122,
+     "indirect",
+     "rcx"
+    ],
+    [
+     134,
+     "call",
+     "0x5821250"
+    ],
+    [
+     246,
+     "call",
+     "0x5821250"
+    ],
+    [
+     282,
+     "call",
+     "0x5821250"
+    ],
+    [
+     314,
+     "call",
+     "0x5821250"
+    ],
+    [
+     613,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     647,
+     "data",
+     "0x936692"
+    ],
+    [
+     659,
+     "data",
+     "0x4502d0"
+    ],
+    [
+     671,
+     "data",
+     "0x450980"
+    ],
+    [
+     697,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     722,
+     "call",
+     "0x64df598",
+     "0x6355900"
+    ],
+    [
+     762,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     788,
+     "call",
+     "0x5821250"
+    ],
+    [
+     825,
+     "call",
+     "0x582b520"
+    ],
+    [
+     945,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     1081,
+     "data",
+     "0x64b0f20",
+     "0x444056"
+    ],
+    [
+     1088,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     1118,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     1127,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1140,
+     "call",
+     "0x57e2a70"
+    ],
+    [
+     1148,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     1153,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x5821f30": {
+   "end": "0x58220d6",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c550",
+    "zR",
+    "d03bbf203240e83290f816a3e3ee1de51bb6126294a6919e635e39537809711f",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     202,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     248,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     298,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     348,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     398,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x58220e0": {
+   "end": "0x5822157",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c580",
+    "zR",
+    "b769d2367156543fb42355f07d5372115dbdd0ecc1f7bafb771a8a762f0e5ddf",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     106,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     113,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5822160": {
+   "end": "0x58221d7",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c59c",
+    "zR",
+    "b769d2367156543fb42355f07d5372115dbdd0ecc1f7bafb771a8a762f0e5ddf",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     106,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     113,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x58221e0": {
+   "end": "0x5822256",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c5b8",
+    "zR",
+    "7d94282849e096df1a535ebc26eb3ca2b04e8eaed767026b98c9d5a2ade0c303",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     98,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x5822260": {
+   "end": "0x58222d8",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c5e4",
+    "zR",
+    "c4d7b77ae64a45fa28ad38b077c2c08565ba8e76af91011f38fc00e2626a6f9a",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     100,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x58222e0": {
+   "end": "0x582236c",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c610",
+    "zR",
+    "cd6f0a4296e5e570b6c71c13054e08983f217c1982810ba92a7d854fbd4ad991",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5822850"
+    ],
+    [
+     49,
+     "call",
+     "0x5822850"
+    ],
+    [
+     70,
+     "call",
+     "0x5822850"
+    ],
+    [
+     91,
+     "call",
+     "0x5822850"
+    ]
+   ]
+  },
+  "0x5822370": {
+   "end": "0x582239b",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c640",
+    "zR",
+    "5ace8f31ab5603391051dd176cf4981f19667f68873d77f202ec6ac50bb5dc06",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     30,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     37,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x58223a0": {
+   "end": "0x58223cb",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c654",
+    "zR",
+    "5ace8f31ab5603391051dd176cf4981f19667f68873d77f202ec6ac50bb5dc06",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     30,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     37,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x58223d0": {
+   "end": "0x582245f",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c668",
+    "zR",
+    "87999f6357ec1c1ee41c4dc660268b4dd11dda0c6db8670d611b3bec8bed6159",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     31,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     52,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     73,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     94,
+     "call",
+     "0x5822b90"
+    ]
+   ]
+  },
+  "0x5822460": {
+   "end": "0x582248d",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c698",
+    "zR",
+    "9b4ce6b9bfc14e8c3f4f83e183acd64fa659a44e307147dc4fdd5a1bed2b4ba7",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     32,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     39,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5822490": {
+   "end": "0x58225b5",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c6ac",
+    "zR",
+    "2398154a0c1fd2f610e51203457a8acd1302c814aa52672eb517b709d93f3ed4",
+    null
+   ],
+   "pointers": [
+    "0x64e7f70"
+   ],
+   "references": [
+    [
+     86,
+     "data",
+     "0x935c14"
+    ],
+    [
+     100,
+     "indirect",
+     "r8"
+    ],
+    [
+     234,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     258,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     282,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x58225c0": {
+   "end": "0x58226fc",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c6ec",
+    "zR",
+    "75a57a7e93e117fa042d28275148da3a550d79e182de75ee3280a98c955803dd",
+    null
+   ],
+   "pointers": [
+    "0x64e6c38"
+   ],
+   "references": [
+    [
+     86,
+     "data",
+     "0x935c24"
+    ],
+    [
+     100,
+     "indirect",
+     "r8"
+    ],
+    [
+     281,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     305,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x5822700": {
+   "end": "0x582270e",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c728",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64e6c40",
+    "0x64e7f78",
+    "0x64e7f88"
+   ],
+   "references": []
+  },
+  "0x5822710": {
+   "end": "0x582284c",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c73c",
+    "zR",
+    "75a57a7e93e117fa042d28275148da3a550d79e182de75ee3280a98c955803dd",
+    null
+   ],
+   "pointers": [
+    "0x64e7f80"
+   ],
+   "references": [
+    [
+     86,
+     "data",
+     "0x935c34"
+    ],
+    [
+     100,
+     "indirect",
+     "r8"
+    ],
+    [
+     281,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ],
+    [
+     305,
+     "call",
+     "0x64e7f78",
+     "0x5822700"
+    ]
+   ]
+  },
+  "0x5822850": {
+   "end": "0x5822904",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c778",
+    "zR",
+    "cedd7d38dc6b731cf136ed82d20c3f2fb689030575a26762068a0d07cc576aaa",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     167,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     174,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5822910": {
+   "end": "0x5822b90",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c7a4",
+    "zR",
+    "6b840d7bbc3edda56605c301c0d9f12422a7a7d1706806d505d79b0c64cdc1b5",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     272,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     326,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     383,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     441,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     498,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     556,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     613,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x5822b90": {
+   "end": "0x5822c44",
+   "mapped_scope": "serialization",
+   "location_role": "standalone_bincode_matched_here",
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xf9c7d4",
+    "zR",
+    "cedd7d38dc6b731cf136ed82d20c3f2fb689030575a26762068a0d07cc576aaa",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     167,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     174,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5822c50": {
+   "end": "0x5822f69",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0x137eae4",
+    "zPLR",
+    "de438fcdd2fff722c865283be0b05434c58eddf6a9e265ac153dfeea2521bf41",
+    "51e21d89fbfa37d98286db91b1f22652c379318aed7a4f8977106d1eca521062"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     135,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     175,
+     "call",
+     "0x5967290"
+    ],
+    [
+     223,
+     "call",
+     "0x4e05490"
+    ],
+    [
+     288,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     503,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     535,
+     "call",
+     "0x5967060"
+    ],
+    [
+     569,
+     "call",
+     "0x4e055d0"
+    ],
+    [
+     717,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     738,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     753,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     779,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     788,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5822f70": {
+   "end": "0x58230b7",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137eb38",
+    "zPLR",
+    "92e7f8964894e109fce361f868a7f1a52c38c4cbf55f62ece9e271516a014da1",
+    "f3ea88fbace8875260ac8cc0c83294b76eae4ee8022ca7b56bf7c77a53c00ad5"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     59,
+     "call",
+     "0x5aaac40"
+    ],
+    [
+     90,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     109,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     186,
+     "call",
+     "0x5aaa810"
+    ],
+    [
+     261,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     287,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     313,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     322,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58230c0": {
+   "end": "0x5823207",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137eb7c",
+    "zPLR",
+    "92e7f8964894e109fce361f868a7f1a52c38c4cbf55f62ece9e271516a014da1",
+    "f3ea88fbace8875260ac8cc0c83294b76eae4ee8022ca7b56bf7c77a53c00ad5"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     59,
+     "call",
+     "0x542cfc0"
+    ],
+    [
+     90,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     109,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     186,
+     "call",
+     "0x542cc40"
+    ],
+    [
+     261,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     287,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     313,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     322,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5823210": {
+   "end": "0x582347d",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": "two-pass vector, 376-byte caller elements",
+   "unwind_source": null,
+   "unwind": [
+    "0x137ebc0",
+    "zPLR",
+    "18a2b9d83c2e5712684f39ffb8c503d47ea0489b731deb4994f704d71d234974",
+    "39944fb08127ac13578c848c77fb697464e891699cfa8a7d74781954c48f0c4c"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     68,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     153,
+     "call",
+     "0x581dc30"
+    ],
+    [
+     204,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     223,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     390,
+     "call",
+     "0x5822910"
+    ],
+    [
+     441,
+     "call",
+     "0x581d360"
+    ],
+    [
+     563,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     579,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     607,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     616,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5823480": {
+   "end": "0x58235c7",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137ec14",
+    "zPLR",
+    "92e7f8964894e109fce361f868a7f1a52c38c4cbf55f62ece9e271516a014da1",
+    "f3ea88fbace8875260ac8cc0c83294b76eae4ee8022ca7b56bf7c77a53c00ad5"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     59,
+     "call",
+     "0x4fb5ae0"
+    ],
+    [
+     90,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     109,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     186,
+     "call",
+     "0x4fb5ce0"
+    ],
+    [
+     261,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     287,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     313,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     322,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58235d0": {
+   "end": "0x5823744",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": "two-pass selector frame",
+   "unwind_source": null,
+   "unwind": [
+    "0x137ec58",
+    "zPLR",
+    "458e13500ff34473b21e199df6d9b04aa691f207c4a708237af98d8c7865104f",
+    "50ff23206a8e1aa42d7e15ee263d932ecd99f9ccce0d02a81d76ace8273b7ab2"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     33,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     92,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     109,
+     "call",
+     "0x5821f30"
+    ],
+    [
+     116,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     133,
+     "call",
+     "0x5821f30"
+    ],
+    [
+     266,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     307,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     332,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     358,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     367,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5823750": {
+   "end": "0x5823892",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137eca4",
+    "zPLR",
+    "de7765ece78067e4e6a687bc1ec8bcb435fdbae187b08cd9a1812d4ebed35eda",
+    "da83b4cd229d95e30a067dc778da0a051dc9701a22c01e9eb078253962a913d8"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     54,
+     "call",
+     "0x581ec90"
+    ],
+    [
+     85,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     104,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     179,
+     "call",
+     "0x581f160"
+    ],
+    [
+     254,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     282,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     308,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     317,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58239f0": {
+   "end": "0x5823bb8",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0x137ed3c",
+    "zPLR",
+    "71fe1041aa112791ab6420cef98be0a7dd04fe1a0d1fa611399d05206a48344d",
+    "66094d4e8a5722e4929f2558064e36659c5cf0b5f84d943742a4b0153f5bc1b1"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     60,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     107,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     169,
+     "call",
+     "0x5822910"
+    ],
+    [
+     326,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     369,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     384,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     391,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     402,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     416,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     442,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     451,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58241f0": {
+   "end": "0x5824337",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137ee38",
+    "zPLR",
+    "92e7f8964894e109fce361f868a7f1a52c38c4cbf55f62ece9e271516a014da1",
+    "f3ea88fbace8875260ac8cc0c83294b76eae4ee8022ca7b56bf7c77a53c00ad5"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     59,
+     "call",
+     "0x5aaa740"
+    ],
+    [
+     90,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     109,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     186,
+     "call",
+     "0x5aaab70"
+    ],
+    [
+     261,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     287,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     313,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     322,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5824340": {
+   "end": "0x582456b",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0x137ee7c",
+    "zPLR",
+    "a04e1b6cfb5998f35c376ebb9a44aa99d150b1b9fec74d3abfb70ffbf4d69eb2",
+    "68582c4807ba13ea3fd1bd35c4682f2f533aa677dbbfca7fcbb8f8848e9e03c6"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821250"
+    ],
+    [
+     171,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     304,
+     "indirect",
+     "r14"
+    ],
+    [
+     348,
+     "call",
+     "0x64e4fe8",
+     "0x5962b60"
+    ],
+    [
+     463,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     487,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     494,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     510,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     541,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     550,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5824570": {
+   "end": "0x582483c",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137eed0",
+    "zPLR",
+    "db4a711ce6f63236bab1efc3585c137eb7bf40f8c127124283f43a334a62a984",
+    "3ec26e2a5f9d17f12bb47e996aafaafa8fd1636e90c1d41eda7051f272f74f61"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     33,
+     "call",
+     "0x5821250"
+    ],
+    [
+     177,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     224,
+     "data",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     265,
+     "indirect",
+     "rbx"
+    ],
+    [
+     324,
+     "indirect",
+     "qword ptr [rsp + 0x28]"
+    ],
+    [
+     386,
+     "indirect",
+     "rbx"
+    ],
+    [
+     435,
+     "call",
+     "0x64ebb98",
+     "0x59633b0"
+    ],
+    [
+     537,
+     "call",
+     "0x5b50990"
+    ],
+    [
+     566,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     593,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     600,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     616,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     649,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     658,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     674,
+     "call",
+     "0x57dbf80"
+    ],
+    [
+     681,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     697,
+     "call",
+     "0x57dd6f0"
+    ],
+    [
+     705,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     710,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x5824840": {
+   "end": "0x5824b5b",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x137ef24",
+    "zPLR",
+    "beb60100fe931cbe3a241e85962fc7723e0768067196df1961a38a390802786f",
+    "98320b46143ab08ce563452a2369e2eb8066e9e3ca48c19dede500fb213623d7"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     31,
+     "call",
+     "0x5821250"
+    ],
+    [
+     174,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     325,
+     "indirect",
+     "r14"
+    ],
+    [
+     404,
+     "call",
+     "0x64e5028",
+     "0x5962770"
+    ],
+    [
+     517,
+     "data",
+     "0x64e4cb8",
+     "0x5a8e7c0"
+    ],
+    [
+     555,
+     "indirect",
+     "r12"
+    ],
+    [
+     584,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     611,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     618,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     634,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     672,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     681,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     725,
+     "indirect",
+     "r12"
+    ],
+    [
+     730,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     754,
+     "call",
+     "0x64e4cb8",
+     "0x5a8e7c0"
+    ],
+    [
+     762,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     776,
+     "call",
+     "0x57d8340"
+    ],
+    [
+     784,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     789,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x5824c60": {
+   "end": "0x5824f18",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0x137ef78",
+    "zPLR",
+    "daed6645005bdb91be42124455e394dc0c5adee3d0bb1b6e96f3ec1f0cb8a216",
+    "8ef05aedbd8557e4901a0f4a7c9eb127142346ab72b0d8d731b1069b1f974705"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821250"
+    ],
+    [
+     173,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     266,
+     "indirect",
+     "r14"
+    ],
+    [
+     302,
+     "call",
+     "0x64ebf58",
+     "0x5962380"
+    ],
+    [
+     428,
+     "data",
+     "0x64e4cb8",
+     "0x5a8e7c0"
+    ],
+    [
+     473,
+     "indirect",
+     "r12"
+    ],
+    [
+     498,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     522,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     529,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     545,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     579,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     588,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     629,
+     "indirect",
+     "r12"
+    ],
+    [
+     634,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     655,
+     "call",
+     "0x64e4cb8",
+     "0x5a8e7c0"
+    ],
+    [
+     663,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     677,
+     "call",
+     "0x57e36f0"
+    ],
+    [
+     685,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     690,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x5824f20": {
+   "end": "0x5825192",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137efc8",
+    "zPLR",
+    "08257a1492d5ddd35055b426103d5efe36a650ce60fa33ccbbbfee36ec34012d",
+    "f9ee0ed4a468917667a3f4e3618e87719a2a6f3e133c0661638e8db6563931b4"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821250"
+    ],
+    [
+     181,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     294,
+     "indirect",
+     "r14"
+    ],
+    [
+     343,
+     "call",
+     "0x64e5020",
+     "0x5962620"
+    ],
+    [
+     459,
+     "call",
+     "0x5b4c550"
+    ],
+    [
+     485,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     509,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     516,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     532,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     562,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     571,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     584,
+     "call",
+     "0x57d7340"
+    ],
+    [
+     591,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     607,
+     "call",
+     "0x57d9210"
+    ],
+    [
+     615,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     620,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ]
+   ]
+  },
+  "0x58251a0": {
+   "end": "0x58253e2",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137f01c",
+    "zPLR",
+    "5e5d7b7afffffa188b3cbae80ea5f2701d3555976f9a8763fd888f834a4df589",
+    "fe0efbcc58a5b2c5dd5b283c3e4968e9405fdc038d8fcb314898a2a82cdb81fd"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821250"
+    ],
+    [
+     176,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     300,
+     "indirect",
+     "r14"
+    ],
+    [
+     343,
+     "call",
+     "0x64e5008",
+     "0x59621c0"
+    ],
+    [
+     482,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     506,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     513,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     529,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     564,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     573,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58253f0": {
+   "end": "0x582566f",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137f070",
+    "zPLR",
+    "a2b057228d816bbc0621f3810b2dbb7371252d1b533e3357fa0a2790b3a156b5",
+    "14ec3dd006ceda56e07ae947aad83ebfb1b955b7d2f37588315ed7d367ddea6a"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821250"
+    ],
+    [
+     173,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     340,
+     "call",
+     "0x542efe0"
+    ],
+    [
+     422,
+     "call",
+     "0x64e0070",
+     "0x14ca8c0"
+    ],
+    [
+     542,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     566,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     573,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     589,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     625,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     634,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5825670": {
+   "end": "0x58258e9",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137f0c4",
+    "zPLR",
+    "c5236f0f08809c9c18a286411061c197523c0b77103128afb5c749a6cee8f731",
+    "fd13e14991b3d7e137e5678886b227e61f8d2369a35aa84d0c9d226f015b583f"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5821250"
+    ],
+    [
+     171,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     304,
+     "indirect",
+     "r14"
+    ],
+    [
+     350,
+     "call",
+     "0x64e4fe0",
+     "0x59624d0"
+    ],
+    [
+     454,
+     "data",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     488,
+     "indirect",
+     "r12"
+    ],
+    [
+     505,
+     "indirect",
+     "r12"
+    ],
+    [
+     530,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     554,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     561,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     577,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     591,
+     "call",
+     "0x57d7100"
+    ],
+    [
+     599,
+     "call",
+     "0x57d8ea0"
+    ],
+    [
+     607,
+     "call",
+     "0x63f0a50"
+    ],
+    [
+     620,
+     "call",
+     "0x57d8ea0"
+    ],
+    [
+     628,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58258f0": {
+   "end": "0x5825ba5",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0x137f118",
+    "zPLR",
+    "6556280cee7331fcc781cf300ecd92d95ee6e792a962eb7ec5b9bc48409f49c1",
+    "ec2d8ed3c1bc1a902528b6d8c09b923e36997b6755c87d65b72dcfac8e99bf21"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     34,
+     "call",
+     "0x5821250"
+    ],
+    [
+     188,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     377,
+     "indirect",
+     "r14"
+    ],
+    [
+     481,
+     "call",
+     "0x64e4ff8",
+     "0x5962930"
+    ],
+    [
+     597,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     624,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     631,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     647,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     679,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     688,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5825bb0": {
+   "end": "0x5825e5f",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137f16c",
+    "zPLR",
+    "377af45720093f86e7efe7d07279627ca8708a5eb70c07edbba55f1e6ebc59d9",
+    "0d40f7e8686c701fa935b07853fbf88f92705e109f6d06cbd5de06bad4ba6247"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     34,
+     "call",
+     "0x5821250"
+    ],
+    [
+     193,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     375,
+     "indirect",
+     "r14"
+    ],
+    [
+     467,
+     "call",
+     "0x64e4ff0",
+     "0x43bbdb0"
+    ],
+    [
+     587,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     614,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     621,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     637,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     673,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     682,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5825e60": {
+   "end": "0x582610f",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0x137f1c0",
+    "zPLR",
+    "377af45720093f86e7efe7d07279627ca8708a5eb70c07edbba55f1e6ebc59d9",
+    "0d40f7e8686c701fa935b07853fbf88f92705e109f6d06cbd5de06bad4ba6247"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     34,
+     "call",
+     "0x5821250"
+    ],
+    [
+     193,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     375,
+     "indirect",
+     "r14"
+    ],
+    [
+     467,
+     "call",
+     "0x64e5010",
+     "0x5962150"
+    ],
+    [
+     587,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     614,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     621,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     637,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     673,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     682,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5826110": {
+   "end": "0x58263bf",
+   "mapped_scope": "serialization",
+   "location_role": "caller_vec_composite_decode",
+   "inferred": null,
+   "unwind_source": "bincode-fork-container-unwind-records",
+   "unwind": [
+    "0x137f214",
+    "zPLR",
+    "377af45720093f86e7efe7d07279627ca8708a5eb70c07edbba55f1e6ebc59d9",
+    "0d40f7e8686c701fa935b07853fbf88f92705e109f6d06cbd5de06bad4ba6247"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     34,
+     "call",
+     "0x5821250"
+    ],
+    [
+     193,
+     "call",
+     "0x64df480",
+     "0x6355830"
+    ],
+    [
+     375,
+     "indirect",
+     "r14"
+    ],
+    [
+     467,
+     "call",
+     "0x64e4fd8",
+     "0x43bbdb0"
+    ],
+    [
+     587,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     614,
+     "data",
+     "0x64b0ff0",
+     "0x434850"
+    ],
+    [
+     621,
+     "call",
+     "0x64df848",
+     "0x1681e40"
+    ],
+    [
+     637,
+     "call",
+     "0x64df498",
+     "0x141e264"
+    ],
+    [
+     673,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     682,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x58267a0": {
+   "end": "0x5826989",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9c8e4",
+    "zR",
+    "f15d13b4ee9ccd8c768c04216a2c515ab33153b6424cde475b9ad6843f03851b",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     47,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     259,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     335,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     476,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     483,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5826990": {
+   "end": "0x5826b11",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xf9c934",
+    "zR",
+    "26c0d6cf597b940d2a3247a9477a15d110f658a98129a89c36c1991dddeefd0c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     268,
+     "call",
+     "0x4eca830"
+    ],
+    [
+     318,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x5826b20": {
+   "end": "0x5826c6f",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9c980",
+    "zR",
+    "dd898940730ac9d95e66a5c53f46902242ea8aece8d032560c12f759a71f8934",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     236,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     322,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     329,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5826c70": {
+   "end": "0x5826dbf",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9c9cc",
+    "zR",
+    "dd898940730ac9d95e66a5c53f46902242ea8aece8d032560c12f759a71f8934",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     236,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     322,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     329,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5826f50": {
+   "end": "0x5827110",
+   "mapped_scope": "registered_elsewhere:node-runtime",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9ca64",
+    "zR",
+    "525890abdff746a104de98e3f2e691c8888d8533e7fd81e23db396fa9de7c4db",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     44,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     229,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     241,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     304,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     422,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     429,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ],
+    [
+     435,
+     "data",
+     "0x64a1e28",
+     "0x439c31"
+    ],
+    [
+     442,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5827110": {
+   "end": "0x58272dd",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9cab4",
+    "zR",
+    "d858c95df28950287e5646ca75efc3fb065d8e6512a875d77cf669e820868d61",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     329,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     389,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x5827400": {
+   "end": "0x58275a6",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9cb4c",
+    "zR",
+    "0c32fc2477c2c1173e9dcce43bd28b8b89f9f25e22dc018adc03aa1e28d3bf53",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822850"
+    ],
+    [
+     314,
+     "call",
+     "0x59680a0"
+    ],
+    [
+     409,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     416,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x58275b0": {
+   "end": "0x5827755",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9cb9c",
+    "zR",
+    "a597f19f6616cfc14cf81a5e7efd0ed004fddefbab772337c6ab9564f30dca78",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     313,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     408,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     415,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5827760": {
+   "end": "0x582792d",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9cbec",
+    "zR",
+    "d858c95df28950287e5646ca75efc3fb065d8e6512a875d77cf669e820868d61",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     329,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     389,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x5827930": {
+   "end": "0x5827ad5",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9cc38",
+    "zR",
+    "a597f19f6616cfc14cf81a5e7efd0ed004fddefbab772337c6ab9564f30dca78",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     310,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     408,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     415,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5827ae0": {
+   "end": "0x5827c85",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9cc88",
+    "zR",
+    "a597f19f6616cfc14cf81a5e7efd0ed004fddefbab772337c6ab9564f30dca78",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     310,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     408,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     415,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5827c90": {
+   "end": "0x5827e70",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9ccd8",
+    "zR",
+    "ae585716e41fa1232144c7f78f44b29ca18d32a3b606deb1c46049302c37ace2",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822850"
+    ],
+    [
+     248,
+     "call",
+     "0x5822850"
+    ],
+    [
+     326,
+     "call",
+     "0x59680a0"
+    ],
+    [
+     467,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     474,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5828000": {
+   "end": "0x5828154",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xf9cd74",
+    "zR",
+    "f1ff27d3423663a88895d01040778024ea657e703756aca019b488c0a245ed00",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     240,
+     "call",
+     "0x4eca960"
+    ],
+    [
+     327,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     334,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x58290f0": {
+   "end": "0x5829205",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9ce64",
+    "zR",
+    "b7c6d922e37bfd68627e57cfc1543ec2104331ee7cde6b65998d462accd410c6",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     72,
+     "call",
+     "0x5967f70"
+    ],
+    [
+     139,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     167,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     264,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     271,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x582bf00": {
+   "end": "0x582bfb6",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xf9d5a4",
+    "zR",
+    "dc7a14decf816f224ac43c47b4cacf676ff34428869227f3705191c940ad165b",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     24,
+     "call",
+     "0x542d2c0"
+    ],
+    [
+     45,
+     "call",
+     "0x542d5a0"
+    ],
+    [
+     70,
+     "call",
+     "0x5822910"
+    ],
+    [
+     171,
+     "call",
+     "0x5963a10"
+    ]
+   ]
+  },
+  "0x5913df0": {
+   "end": "0x5913e01",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfb4bfc",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     0,
+     "data",
+     "0x93800f"
+    ],
+    [
+     12,
+     "jmp",
+     "0x47a1da0"
+    ]
+   ]
+  },
+  "0x5966e40": {
+   "end": "0x5967054",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfbb6f4",
+    "zR",
+    "635ff6ab76defcb89e187cefbd8728b71771de4caf0379bc5538ef151195128a",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     57,
+     "call",
+     "0x5822850"
+    ],
+    [
+     105,
+     "call",
+     "0x5822460"
+    ],
+    [
+     147,
+     "call",
+     "0x4ecaa90"
+    ],
+    [
+     182,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     195,
+     "call",
+     "0x5822160"
+    ],
+    [
+     227,
+     "call",
+     "0x5966770"
+    ],
+    [
+     332,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     345,
+     "call",
+     "0x5822160"
+    ],
+    [
+     374,
+     "call",
+     "0x5822850"
+    ],
+    [
+     399,
+     "call",
+     "0x5966770"
+    ],
+    [
+     427,
+     "call",
+     "0x4de6640"
+    ],
+    [
+     458,
+     "call",
+     "0x4e05940"
+    ],
+    [
+     519,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     526,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5967f70": {
+   "end": "0x596809e",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfbb9f4",
+    "zR",
+    "02d4540cb0cc089d66682bcfb37ad9101fd05a775eaa8a73ceefede07f485f64",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     31,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     60,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     89,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     118,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     143,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     168,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     193,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     218,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     289,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     296,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x59680a0": {
+   "end": "0x59681cb",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfbba28",
+    "zR",
+    "d792cff61eb9b3e8ab4d04232c3202d90fbc5743f9bab27331c912919b70226c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x5822850"
+    ],
+    [
+     57,
+     "call",
+     "0x5822850"
+    ],
+    [
+     86,
+     "call",
+     "0x5822850"
+    ],
+    [
+     115,
+     "call",
+     "0x5822850"
+    ],
+    [
+     140,
+     "call",
+     "0x5822850"
+    ],
+    [
+     165,
+     "call",
+     "0x5822850"
+    ],
+    [
+     190,
+     "call",
+     "0x5822850"
+    ],
+    [
+     215,
+     "call",
+     "0x5822850"
+    ],
+    [
+     286,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     293,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5968840": {
+   "end": "0x5968980",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfbbb58",
+    "zR",
+    "8470d8f717dcc9ba9c016fa7c5322cd94eef4868537d1fbd3705e37f3a8ef588",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     50,
+     "call",
+     "0x5821340"
+    ],
+    [
+     74,
+     "call",
+     "0x5821340"
+    ],
+    [
+     98,
+     "call",
+     "0x58214b0"
+    ],
+    [
+     221,
+     "data",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     236,
+     "indirect",
+     "rbp"
+    ],
+    [
+     257,
+     "indirect",
+     "rbp"
+    ],
+    [
+     278,
+     "indirect",
+     "rbp"
+    ],
+    [
+     292,
+     "indirect",
+     "rbp"
+    ]
+   ]
+  },
+  "0x59d5ea0": {
+   "end": "0x59d6516",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": "caller: block header with BlockParent",
+   "unwind_source": null,
+   "unwind": [
+    "0x139e17c",
+    "zPLR",
+    "cd5e39ff9180db592bd48c34e2365123385bcdd4475b91429157bf65fa01fabd",
+    "6bac326a11c15c93fd167d30236e7ce51645c1e40f9112aae67ad23ac45ab701"
+   ],
+   "pointers": [],
+   "references": [
+    [
+     28,
+     "call",
+     "0x581fec0"
+    ],
+    [
+     100,
+     "data",
+     "0x4e182e0"
+    ],
+    [
+     115,
+     "call",
+     "0x5824340"
+    ],
+    [
+     156,
+     "call",
+     "0x4ece880"
+    ],
+    [
+     224,
+     "call",
+     "0x5821150"
+    ],
+    [
+     279,
+     "call",
+     "0x5968d20"
+    ],
+    [
+     588,
+     "call",
+     "0x5968f10"
+    ],
+    [
+     647,
+     "data",
+     "0x938666"
+    ],
+    [
+     659,
+     "data",
+     "0x451270"
+    ],
+    [
+     741,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     981,
+     "call",
+     "0x4e05180"
+    ],
+    [
+     1054,
+     "call",
+     "0x59532f0"
+    ],
+    [
+     1588,
+     "call",
+     "0x59532f0"
+    ],
+    [
+     1595,
+     "call",
+     "0x64df4c0",
+     "0x1680cab"
+    ],
+    [
+     1640,
+     "call",
+     "0x64df4a0",
+     "0x635de30"
+    ],
+    [
+     1649,
+     "call",
+     "0x63f0a50"
+    ]
+   ]
+  },
+  "0x5a0f570": {
+   "end": "0x5a0f581",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfc1210",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     0,
+     "data",
+     "0x93a73f"
+    ],
+    [
+     12,
+     "jmp",
+     "0x47a1da0"
+    ]
+   ]
+  },
+  "0x5aa9710": {
+   "end": "0x5aa9848",
+   "mapped_scope": "registered_elsewhere:node-runtime",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfc5a58",
+    "zR",
+    "ebd6b581fd9f13fff2e61db5391bba3e1556d534da0ef6604baec56190c8dcd8",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     32,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     57,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     82,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     111,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     165,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     299,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     306,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5aaa460": {
+   "end": "0x5aaa628",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfc5cdc",
+    "zR",
+    "db45d907058b5c47bcdf65d69a96c89525b1ec76d79e5ca5b0b7f882b2bb8e61",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     21,
+     "call",
+     "0x5821150"
+    ],
+    [
+     49,
+     "data",
+     "0x93a9f1"
+    ],
+    [
+     61,
+     "data",
+     "0x4553c0"
+    ],
+    [
+     303,
+     "call",
+     "0x5821340"
+    ]
+   ]
+  },
+  "0x5aaac40": {
+   "end": "0x5aaaf54",
+   "mapped_scope": "registered_elsewhere:node-runtime",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfc5e00",
+    "zR",
+    "67b7918335397d6ba852b9b4e995b3082c46ac336d9861c60a83d84c3f5f9250",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     53,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     66,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     106,
+     "call",
+     "0x52014f0"
+    ],
+    [
+     130,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     143,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     169,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     182,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     205,
+     "data",
+     "0x939f0c"
+    ],
+    [
+     219,
+     "indirect",
+     "rax"
+    ],
+    [
+     221,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     233,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     246,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     327,
+     "call",
+     "0x5826f50"
+    ],
+    [
+     351,
+     "data",
+     "0x459e6c"
+    ],
+    [
+     364,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     397,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     457,
+     "call",
+     "0x4fb64c0"
+    ],
+    [
+     518,
+     "call",
+     "0x5aa9710"
+    ],
+    [
+     559,
+     "data",
+     "0x459e70"
+    ],
+    [
+     568,
+     "data",
+     "0x459fbc"
+    ],
+    [
+     577,
+     "data",
+     "0x459fc4"
+    ],
+    [
+     590,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     617,
+     "data",
+     "0x45a05c"
+    ],
+    [
+     626,
+     "data",
+     "0x459e5c"
+    ],
+    [
+     635,
+     "data",
+     "0x45a008"
+    ],
+    [
+     648,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     677,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     702,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     775,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     782,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5aabd20": {
+   "end": "0x5aabf7a",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0xfc5f8c",
+    "zR",
+    "550e6c27335ad07e7806c0bfc3ac09103912a924140a05a5c410e89cdbdde3aa",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     25,
+     "call",
+     "0x5821250"
+    ],
+    [
+     56,
+     "call",
+     "0x5821250"
+    ],
+    [
+     88,
+     "call",
+     "0x5821250"
+    ],
+    [
+     120,
+     "call",
+     "0x5821250"
+    ],
+    [
+     156,
+     "data",
+     "0x451270"
+    ],
+    [
+     208,
+     "data",
+     "0x451270"
+    ],
+    [
+     275,
+     "call",
+     "0x5821250"
+    ],
+    [
+     502,
+     "data",
+     "0x9173df"
+    ]
+   ]
+  },
+  "0x5aac7c0": {
+   "end": "0x5aacc22",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave3",
+   "unwind": [
+    "0xfc60bc",
+    "zR",
+    "4311b6f48456db5a1a201e798d1f9d92cddbd3fbde57f0b7409d6f869444444e",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     21,
+     "call",
+     "0x5821150"
+    ],
+    [
+     91,
+     "data",
+     "0x451270"
+    ],
+    [
+     138,
+     "data",
+     "0x451270"
+    ],
+    [
+     198,
+     "call",
+     "0x5aabd20"
+    ],
+    [
+     321,
+     "call",
+     "0x4de6210"
+    ],
+    [
+     385,
+     "call",
+     "0x5821150"
+    ],
+    [
+     428,
+     "data",
+     "0x5ab7f10"
+    ],
+    [
+     441,
+     "call",
+     "0x5824f20"
+    ],
+    [
+     513,
+     "data",
+     "0x93c571"
+    ],
+    [
+     532,
+     "data",
+     "0x456bb0"
+    ],
+    [
+     562,
+     "call",
+     "0x5821150"
+    ],
+    [
+     601,
+     "data",
+     "0x939f28"
+    ],
+    [
+     615,
+     "indirect",
+     "rdx"
+    ],
+    [
+     624,
+     "data",
+     "0x93c428"
+    ],
+    [
+     636,
+     "data",
+     "0x450660"
+    ],
+    [
+     645,
+     "data",
+     "0x451270"
+    ],
+    [
+     706,
+     "data",
+     "0x917481"
+    ],
+    [
+     802,
+     "call",
+     "0x5821250"
+    ],
+    [
+     832,
+     "call",
+     "0x5821250"
+    ],
+    [
+     882,
+     "data",
+     "0x93c560"
+    ],
+    [
+     894,
+     "data",
+     "0x451730"
+    ],
+    [
+     903,
+     "data",
+     "0x451c60"
+    ],
+    [
+     921,
+     "call",
+     "0x5821250"
+    ],
+    [
+     947,
+     "call",
+     "0x5821250"
+    ],
+    [
+     983,
+     "call",
+     "0x5821250"
+    ],
+    [
+     1009,
+     "call",
+     "0x5821250"
+    ]
+   ]
+  },
+  "0x5ab7ae0": {
+   "end": "0x5ab7b98",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfc7208",
+    "zR",
+    "5b636a8e2197ae8ba28540d5014f1321fc2b716a831124f450cf927f12676a53",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     21,
+     "call",
+     "0x5822370"
+    ],
+    [
+     49,
+     "call",
+     "0x51ff060"
+    ],
+    [
+     71,
+     "call",
+     "0x5827930"
+    ],
+    [
+     111,
+     "call",
+     "0x51ff060"
+    ],
+    [
+     164,
+     "call",
+     "0x5827ae0"
+    ]
+   ]
+  },
+  "0x5ab7ba0": {
+   "end": "0x5ab7c5c",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfc723c",
+    "zR",
+    "62e208613e4d91f4597bba568ff5be1a42c567b6514b9abe4688024373da5b56",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     25,
+     "call",
+     "0x5822260"
+    ],
+    [
+     53,
+     "call",
+     "0x51ffaa0"
+    ],
+    [
+     75,
+     "call",
+     "0x5827760"
+    ],
+    [
+     115,
+     "call",
+     "0x51ffaa0"
+    ],
+    [
+     168,
+     "call",
+     "0x5827110"
+    ]
+   ]
+  },
+  "0x5b09670": {
+   "end": "0x5b09689",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xfce484",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64bb780"
+   ],
+   "references": [
+    [
+     11,
+     "data",
+     "0x4814d0"
+    ],
+    [
+     23,
+     "indirect",
+     "rax"
+    ]
+   ]
+  },
+  "0x5b09810": {
+   "end": "0x5b09829",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xfce578",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64bc340"
+   ],
+   "references": [
+    [
+     11,
+     "data",
+     "0x481493"
+    ],
+    [
+     23,
+     "indirect",
+     "rax"
+    ]
+   ]
+  },
+  "0x5b3e300": {
+   "end": "0x5b3e46a",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfd2598",
+    "zR",
+    "ac506eb512660bc13b3ba619ed4b6f49006a3f576c4b702009e51761d85a3d76",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     37,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     72,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     131,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     166,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     221,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     252,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     349,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     356,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5b56070": {
+   "end": "0x5b561db",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfd33e4",
+    "zR",
+    "8f4f537a3865d752e75aa37cbf9c092789e0d8d47463bec3918ce6e9371cd821",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     23,
+     "call",
+     "0x58223a0"
+    ],
+    [
+     56,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     88,
+     "call",
+     "0x58220e0"
+    ],
+    [
+     131,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     159,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     290,
+     "call",
+     "0x5b5c1c0"
+    ],
+    [
+     350,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     357,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5b56950": {
+   "end": "0x5b569a9",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "bincode-fork-unwind-records",
+   "unwind": [
+    "0xfd34b0",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [],
+   "references": []
+  },
+  "0x5b569b0": {
+   "end": "0x5b56aba",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfd34c4",
+    "zR",
+    "8bc3f44232aaca4444c8e01a25dfee5a2481596c7323bf9d834c5c81cb470632",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     29,
+     "call",
+     "0x5829040"
+    ],
+    [
+     68,
+     "call",
+     "0x5822850"
+    ],
+    [
+     130,
+     "call",
+     "0x5822850"
+    ],
+    [
+     253,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     260,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5b56ac0": {
+   "end": "0x5b56be1",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfd3510",
+    "zR",
+    "168d969eff7890eea52703a15d806252ed4eb238976dbb9044ffec8687a444ef",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     40,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     90,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     123,
+     "call",
+     "0x5200190"
+    ],
+    [
+     154,
+     "call",
+     "0x5826b20"
+    ],
+    [
+     178,
+     "call",
+     "0x542d860"
+    ]
+   ]
+  },
+  "0x5b56bf0": {
+   "end": "0x5b56d11",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfd355c",
+    "zR",
+    "168d969eff7890eea52703a15d806252ed4eb238976dbb9044ffec8687a444ef",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     40,
+     "call",
+     "0x5822910"
+    ],
+    [
+     90,
+     "call",
+     "0x5822910"
+    ],
+    [
+     123,
+     "call",
+     "0x51ff790"
+    ],
+    [
+     154,
+     "call",
+     "0x5826dc0"
+    ],
+    [
+     178,
+     "call",
+     "0x542d2c0"
+    ]
+   ]
+  },
+  "0x5b56d20": {
+   "end": "0x5b56e0b",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfd35a8",
+    "zR",
+    "f45c3f2aa1d91a977d90bfc0297abc0af0e92586b3b703d413466acd1e80411d",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     147,
+     "call",
+     "0x59681d0"
+    ]
+   ]
+  },
+  "0x5b56e10": {
+   "end": "0x5b56f70",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfd35f4",
+    "zR",
+    "13c0915796775bd4f0836e129a078c4d5108e7ed2c41feab95ca9de206958921",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     39,
+     "call",
+     "0x5822910"
+    ],
+    [
+     131,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     157,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     192,
+     "call",
+     "0x5822260"
+    ],
+    [
+     227,
+     "call",
+     "0x5822910"
+    ]
+   ]
+  },
+  "0x5b56f70": {
+   "end": "0x5b5708a",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfd3640",
+    "zR",
+    "9650a3cea81d59e2eb2f42972248af5c8c25b7df9e299bfaf1ad835205c096be",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     105,
+     "call",
+     "0x5822370"
+    ],
+    [
+     139,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     269,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     276,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5b57090": {
+   "end": "0x5b571eb",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfd3690",
+    "zR",
+    "cfc707873bd7c06e85f147bd16a2472f2d6298bf860bb3255677ef3968670f0e",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     45,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     168,
+     "call",
+     "0x58223d0"
+    ],
+    [
+     193,
+     "call",
+     "0x58223d0"
+    ],
+    [
+     334,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     341,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5b571f0": {
+   "end": "0x5b5746e",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave1",
+   "unwind": [
+    "0xfd36e0",
+    "zR",
+    "12e7bf2a1f53364350733e581a963910527a84cb659f4799e950d419167cc203",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822910"
+    ],
+    [
+     250,
+     "call",
+     "0x59681d0"
+    ],
+    [
+     279,
+     "call",
+     "0x5967060"
+    ],
+    [
+     323,
+     "call",
+     "0x5822910"
+    ],
+    [
+     384,
+     "call",
+     "0x5963a10"
+    ],
+    [
+     413,
+     "call",
+     "0x64df508",
+     "memcpy"
+    ],
+    [
+     464,
+     "call",
+     "0x5822910"
+    ]
+   ]
+  },
+  "0x5b57470": {
+   "end": "0x5b5761d",
+   "mapped_scope": "serialization",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfd3730",
+    "zR",
+    "f0687821dc3fbe17d27eef72be29b0ec9d47c35eb45b39716201de31d975a29d",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     42,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     154,
+     "call",
+     "0x58292c0"
+    ],
+    [
+     202,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     257,
+     "call",
+     "0x5822b90"
+    ],
+    [
+     416,
+     "data",
+     "0x64bcb78",
+     "0x439c31"
+    ],
+    [
+     423,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5b5c1c0": {
+   "end": "0x5b5c2c3",
+   "mapped_scope": "registered_elsewhere:consensus",
+   "location_role": "caller_composite_size_writer_encode",
+   "inferred": null,
+   "unwind_source": null,
+   "unwind": [
+    "0xfd39dc",
+    "zR",
+    "8a5ead7c9853fc6dc570b2c27396f18b29d9830d473ddd6c15741e94df01655a",
+    null
+   ],
+   "pointers": [],
+   "references": [
+    [
+     25,
+     "call",
+     "0x4e059d0"
+    ],
+    [
+     77,
+     "call",
+     "0x542d860"
+    ],
+    [
+     173,
+     "call",
+     "0x5200190"
+    ],
+    [
+     215,
+     "call",
+     "0x5826c70"
+    ],
+    [
+     246,
+     "data",
+     "0x64b0ef0",
+     "0x439c31"
+    ],
+    [
+     253,
+     "call",
+     "0x64df520",
+     "0x1681da0"
+    ]
+   ]
+  },
+  "0x5c4d2e8": {
+   "end": "0x5c4d2fb",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfdecc8",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64ec480"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  },
+  "0x5ca6ce0": {
+   "end": "0x5ca6cf3",
+   "mapped_scope": "serialization",
+   "location_role": null,
+   "inferred": null,
+   "unwind_source": "serialization-unwind-wave2",
+   "unwind": [
+    "0xfe2cd4",
+    "zR",
+    "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+    null
+   ],
+   "pointers": [
+    "0x64c4030"
+   ],
+   "references": [
+    [
+     13,
+     "jmp",
+     "0x64df700",
+     "0x1689750"
+    ]
+   ]
+  }
+ },
+ "context": {
+  "wrappers": {
+   "0x4e454e0": {
+    "end": "0x4e456f6",
+    "references": [
+     [
+      32,
+      "data",
+      "0x649db00",
+      "0x442e9e"
+     ],
+     [
+      49,
+      "call",
+      "0x5aa3520"
+     ],
+     [
+      121,
+      "data",
+      "0x649f858",
+      "0x438966"
+     ],
+     [
+      128,
+      "call",
+      "0x64e09a8",
+      "0x5c9d1c0"
+     ],
+     [
+      147,
+      "call",
+      "0x58235d0"
+     ],
+     [
+      188,
+      "data",
+      "0x5616320"
+     ],
+     [
+      200,
+      "data",
+      "0x43b857"
+     ],
+     [
+      207,
+      "data",
+      "0x649db00",
+      "0x442e9e"
+     ],
+     [
+      219,
+      "call",
+      "0x64df6b8",
+      "0x1680e80"
+     ],
+     [
+      225,
+      "data",
+      "0x5cdf410"
+     ],
+     [
+      235,
+      "call",
+      "0x64e0510",
+      "0x5ca0d20"
+     ],
+     [
+      309,
+      "call",
+      "0x58235d0"
+     ],
+     [
+      316,
+      "call",
+      "0x5cfc6f0"
+     ],
+     [
+      361,
+      "data",
+      "0x5cdf410"
+     ],
+     [
+      371,
+      "call",
+      "0x64e0510",
+      "0x5ca0d20"
+     ],
+     [
+      414,
+      "call",
+      "0x5cfa9d0"
+     ],
+     [
+      424,
+      "data",
+      "0x649fc78",
+      "0x43499d"
+     ],
+     [
+      436,
+      "data",
+      "0x919a29"
+     ],
+     [
+      445,
+      "data",
+      "0x64c5bc0",
+      "0x43499d"
+     ],
+     [
+      457,
+      "data",
+      "0x94cd2d"
+     ],
+     [
+      464,
+      "call",
+      "0x64df6b8",
+      "0x1680e80"
+     ],
+     [
+      472,
+      "data",
+      "0x64c58d0",
+      "0x438966"
+     ],
+     [
+      492,
+      "call",
+      "0x64e61d8",
+      "0x5cfeb40"
+     ],
+     [
+      500,
+      "call",
+      "0x64df4c0",
+      "0x1680cab"
+     ],
+     [
+      514,
+      "call",
+      "0x64e61e0",
+      "0x5ce9880"
+     ],
+     [
+      523,
+      "call",
+      "0x63f0a50"
+     ],
+     [
+      528,
+      "call",
+      "0x64df4c0",
+      "0x1680cab"
+     ]
+    ],
+    "credit": false
+   },
+   "0x4e45e70": {
+    "end": "0x4e46086",
+    "references": [
+     [
+      32,
+      "data",
+      "0x649db00",
+      "0x442e9e"
+     ],
+     [
+      49,
+      "call",
+      "0x5a9eb20"
+     ],
+     [
+      121,
+      "data",
+      "0x649f858",
+      "0x438966"
+     ],
+     [
+      128,
+      "call",
+      "0x64e09a8",
+      "0x5c9d1c0"
+     ],
+     [
+      147,
+      "call",
+      "0x5823210"
+     ],
+     [
+      188,
+      "data",
+      "0x5616320"
+     ],
+     [
+      200,
+      "data",
+      "0x43b857"
+     ],
+     [
+      207,
+      "data",
+      "0x649db00",
+      "0x442e9e"
+     ],
+     [
+      219,
+      "call",
+      "0x64df6b8",
+      "0x1680e80"
+     ],
+     [
+      225,
+      "data",
+      "0x5cdf410"
+     ],
+     [
+      235,
+      "call",
+      "0x64e0510",
+      "0x5ca0d20"
+     ],
+     [
+      309,
+      "call",
+      "0x5823210"
+     ],
+     [
+      316,
+      "call",
+      "0x5cfc6f0"
+     ],
+     [
+      361,
+      "data",
+      "0x5cdf410"
+     ],
+     [
+      371,
+      "call",
+      "0x64e0510",
+      "0x5ca0d20"
+     ],
+     [
+      414,
+      "call",
+      "0x5cfa9d0"
+     ],
+     [
+      424,
+      "data",
+      "0x649fc78",
+      "0x43499d"
+     ],
+     [
+      436,
+      "data",
+      "0x919a29"
+     ],
+     [
+      445,
+      "data",
+      "0x64c5bc0",
+      "0x43499d"
+     ],
+     [
+      457,
+      "data",
+      "0x94cd2d"
+     ],
+     [
+      464,
+      "call",
+      "0x64df6b8",
+      "0x1680e80"
+     ],
+     [
+      472,
+      "data",
+      "0x64c58d0",
+      "0x438966"
+     ],
+     [
+      492,
+      "call",
+      "0x64e61d8",
+      "0x5cfeb40"
+     ],
+     [
+      500,
+      "call",
+      "0x64df4c0",
+      "0x1680cab"
+     ],
+     [
+      514,
+      "call",
+      "0x64e61e0",
+      "0x5ce9880"
+     ],
+     [
+      523,
+      "call",
+      "0x63f0a50"
+     ],
+     [
+      528,
+      "call",
+      "0x64df4c0",
+      "0x1680cab"
+     ]
+    ],
+    "credit": false
+   }
+  },
+  "locations": {
+   "0x649db00": [
+    "base/src/u.rs",
+    531,
+    9
+   ],
+   "0x649fc78": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs",
+    28,
+    9
+   ],
+   "0x64b0f08": [
+    "z_forks/bincode-fork/src/de/impls.rs",
+    499,
+    20
+   ],
+   "0x64b0ff0": [
+    "z_forks/bincode-fork/src/de/decoder.rs",
+    93,
+    13
+   ]
+  }
+ },
+ "registry_snapshot": {
+  "0x5659e00": [
+   "serialization",
+   "node115-re005-bincode-seq-5659e00",
+   "placement packet"
+  ],
+  "0x5826990": [
+   "serialization",
+   "node115-re005-bincode-seq-5826990",
+   "placement packet"
+  ],
+  "0x5b56d20": [
+   "serialization",
+   "node115-re005-bincode-seq-5b56d20",
+   "placement packet"
+  ],
+  "0x5827930": [
+   "serialization",
+   "node115-re005-signed-deque-5827930",
+   "placement packet"
+  ],
+  "0x5827ae0": [
+   "serialization",
+   "node115-re005-signed-deque-5827ae0",
+   "placement packet"
+  ],
+  "0x5827110": [
+   "serialization",
+   "node115-re005-signed-deque-5827110",
+   "placement packet"
+  ],
+  "0x5827760": [
+   "serialization",
+   "node115-re005-signed-deque-5827760",
+   "placement packet"
+  ],
+  "0x51ffaa0": [
+   "serialization",
+   "node115-re005-tree-encode-51ffaa0",
+   "placement packet"
+  ],
+  "0x5200b30": [
+   "serialization",
+   "node115-re005-tree-encode-5200b30",
+   "placement packet"
+  ],
+  "0x5201840": [
+   "serialization",
+   "node115-re005-tree-encode-5201840",
+   "placement packet"
+  ],
+  "0x5201150": [
+   "serialization",
+   "node115-re005-tree-encode-5201150",
+   "placement packet"
+  ],
+  "0x51ff060": [
+   "serialization",
+   "node115-re005-tree-encode-51ff060",
+   "placement packet"
+  ],
+  "0x51ff410": [
+   "serialization",
+   "node115-re005-tree-encode-51ff410",
+   "placement packet"
+  ],
+  "0x542d5a0": [
+   "serialization",
+   "node115-re005-address-set-542d5a0",
+   "placement packet"
+  ],
+  "0x542c880": [
+   "serialization",
+   "node115-re005-address-set-542c880",
+   "placement packet"
+  ],
+  "0x5826f50": [
+   "node-runtime",
+   "node115-re005-vecdeque-peer-size-encode-5826f50",
+   "other"
+  ],
+  "0x5b56e10": [
+   "serialization",
+   "node115-re005-block-record-5b56e10",
+   "placement packet"
+  ],
+  "0x52014f0": [
+   "serialization",
+   "node115-re005-peer-rows-52014f0",
+   "other"
+  ],
+  "0x542c500": [
+   "serialization",
+   "node115-re005-size-frontier-542c500",
+   "placement packet"
+  ],
+  "0x4e05490": [
+   "consensus",
+   "node115-fp-w8-consensus-4e05490",
+   "other"
+  ],
+  "0x4e05550": [
+   "consensus",
+   "node115-fp-w8-consensus-4e05550",
+   "other"
+  ],
+  "0x4e05940": [
+   "consensus",
+   "node115-fp-w8-consensus-4e05940",
+   "other"
+  ],
+  "0x4e059d0": [
+   "consensus",
+   "node115-fp-w8-consensus-4e059d0",
+   "other"
+  ],
+  "0x5966e40": [
+   "consensus",
+   "node115-fp-w8-consensus-5966e40",
+   "other"
+  ],
+  "0x5967f70": [
+   "consensus",
+   "node115-fp-w8-consensus-5967f70",
+   "other"
+  ],
+  "0x59680a0": [
+   "consensus",
+   "node115-fp-w8-consensus-59680a0",
+   "other"
+  ],
+  "0x5b56070": [
+   "consensus",
+   "node115-fp-consensus-signing-5b56070",
+   "other"
+  ],
+  "0x5b5c1c0": [
+   "consensus",
+   "node115-fp-consensus-signing-5b5c1c0",
+   "other"
+  ],
+  "0x5826c70": [
+   "consensus",
+   "node115-fp-consensus-signing-5826c70",
+   "other"
+  ],
+  "0x5826b20": [
+   "consensus",
+   "node115-fp-consensus-signing-5826b20",
+   "other"
+  ],
+  "0x58275b0": [
+   "consensus",
+   "node115-fp-consensus-writer-58275b0",
+   "other"
+  ],
+  "0x5827400": [
+   "consensus",
+   "node115-fp-consensus-writer-5827400",
+   "other"
+  ],
+  "0x542d860": [
+   "consensus",
+   "node115-fp-re008-tree-writers-542d860",
+   "other"
+  ],
+  "0x58267a0": [
+   "consensus",
+   "node115-fp-re008-timed-58267a0",
+   "other"
+  ],
+  "0x5827c90": [
+   "consensus",
+   "node115-fp-re008-timed-5827c90",
+   "other"
+  ],
+  "0x5200e60": [
+   "consensus",
+   "node115-fp-re008-tree-writers-5200e60",
+   "other"
+  ],
+  "0x5aa9710": [
+   "node-runtime",
+   "node115-fp-w9-node-runtime-5aa9710",
+   "other"
+  ],
+  "0x5aaac40": [
+   "node-runtime",
+   "node115-fp-w9-node-runtime-5aaac40",
+   "other"
+  ],
+  "0x44dc0f0": [
+   "serialization",
+   "node115-fp-w3-exp-014-enum-transactionwire-44dc0f0",
+   "placement packet"
+  ],
+  "0x44dc510": [
+   "serialization",
+   "node115-fp-w3-exp-130-struct-transactionsignedwire-44dc510",
+   "placement packet"
+  ],
+  "0x46dd810": [
+   "serialization",
+   "node115-fp-i3907-ser-fwd-ref-46dd810",
+   "placement packet"
+  ],
+  "0x4e182e0": [
+   "serialization",
+   "node115-fp-re005-newtype32-4e182e0",
+   "other"
+  ],
+  "0x4fb6130": [
+   "serialization",
+   "node115-fp-i3907-ser-size-slice-elem432-4fb6130",
+   "other"
+  ],
+  "0x4fb64c0": [
+   "serialization",
+   "node115-fp-i3907-ser-size-pair-main-second-4fb64c0",
+   "placement packet"
+  ],
+  "0x50d93a0": [
+   "serialization",
+   "node115-fp-w3-exp-076-struct-logunflattendeserializer-50d93a0",
+   "placement packet"
+  ],
+  "0x50d9500": [
+   "serialization",
+   "node115-fp-w3-exp-075-struct-logflattendeserializer-50d9500",
+   "placement packet"
+  ],
+  "0x535ea20": [
+   "serialization",
+   "node115-re008-newtype-deserialize-round-535ea20",
+   "other"
+  ],
+  "0x535eb60": [
+   "serialization",
+   "node115-re008-newtype-deserialize-bridgeepoch-535eb60",
+   "other"
+  ],
+  "0x537f6e0": [
+   "serialization",
+   "node115-re008-newtype-deserialize-fpdecimal-537f6e0",
+   "other"
+  ],
+  "0x53d4a10": [
+   "serialization",
+   "node115-re008-newtype-deserialize-decibps-53d4a10",
+   "other"
+  ],
+  "0x5434b30": [
+   "serialization",
+   "node115-fp-re005-newtype32-5434b30",
+   "other"
+  ],
+  "0x57d7100": [
+   "serialization",
+   "node115-fp-i3907-ser-drop-pair-box-u8-57d7100",
+   "other"
+  ],
+  "0x57e1ab0": [
+   "serialization",
+   "node115-fp-i3907-ser-drop-opt-vec-pair-box-57e1ab0",
+   "other"
+  ],
+  "0x57e26b0": [
+   "serialization",
+   "node115-fp-i3907-ser-drop-pair-vec72-57e26b0",
+   "other"
+  ],
+  "0x5821150": [
+   "serialization",
+   "node115-fp-w6-serialization-5821150",
+   "placement packet"
+  ],
+  "0x5821250": [
+   "serialization",
+   "node115-fp-w6-serialization-5821250",
+   "placement packet"
+  ],
+  "0x5821340": [
+   "serialization",
+   "node115-fp-w6-serialization-5821340",
+   "placement packet"
+  ],
+  "0x5821430": [
+   "serialization",
+   "node115-fp-w6-serialization-5821430",
+   "other"
+  ],
+  "0x58214b0": [
+   "serialization",
+   "node115-fp-w6-serialization-58214b0",
+   "placement packet"
+  ],
+  "0x5821540": [
+   "serialization",
+   "node115-fp-re008-limbs-5821540",
+   "placement packet"
+  ],
+  "0x5821f30": [
+   "serialization",
+   "node115-fp-serialization-signing-5821f30",
+   "placement packet"
+  ],
+  "0x58220e0": [
+   "serialization",
+   "node115-fp-w6-serialization-58220e0",
+   "placement packet"
+  ],
+  "0x5822160": [
+   "serialization",
+   "node115-fp-w6-serialization-5822160",
+   "placement packet"
+  ],
+  "0x58221e0": [
+   "serialization",
+   "node115-fp-w6-serialization-58221e0",
+   "placement packet"
+  ],
+  "0x5822260": [
+   "serialization",
+   "node115-fp-w6-serialization-5822260",
+   "placement packet"
+  ],
+  "0x58222e0": [
+   "serialization",
+   "node115-fp-w6-serialization-58222e0",
+   "placement packet"
+  ],
+  "0x5822370": [
+   "serialization",
+   "node115-fp-w6-serialization-5822370",
+   "placement packet"
+  ],
+  "0x58223a0": [
+   "serialization",
+   "node115-fp-w6-serialization-58223a0",
+   "placement packet"
+  ],
+  "0x58223d0": [
+   "serialization",
+   "node115-fp-w6-serialization-58223d0",
+   "placement packet"
+  ],
+  "0x5822460": [
+   "serialization",
+   "node115-fp-w6-serialization-5822460",
+   "placement packet"
+  ],
+  "0x5822490": [
+   "serialization",
+   "node115-fp-w4-5822490",
+   "placement packet"
+  ],
+  "0x58225c0": [
+   "serialization",
+   "node115-fp-w4-58225c0",
+   "placement packet"
+  ],
+  "0x5822700": [
+   "serialization",
+   "node115-fp-w4-5822700",
+   "other"
+  ],
+  "0x5822710": [
+   "serialization",
+   "node115-fp-w4-5822710",
+   "placement packet"
+  ],
+  "0x5822850": [
+   "serialization",
+   "node115-fp-w6-serialization-5822850",
+   "placement packet"
+  ],
+  "0x5822910": [
+   "serialization",
+   "node115-fp-w6-serialization-5822910",
+   "placement packet"
+  ],
+  "0x5822b90": [
+   "serialization",
+   "node115-fp-w6-serialization-5822b90",
+   "placement packet"
+  ],
+  "0x5822f70": [
+   "serialization",
+   "node115-fp-i3929-serialization-enc-to-vec-5822f70",
+   "placement packet"
+  ],
+  "0x58230c0": [
+   "serialization",
+   "node115-fp-i3929-serialization-enc-to-vec-58230c0",
+   "placement packet"
+  ],
+  "0x5823480": [
+   "serialization",
+   "node115-fp-i3929-serialization-enc-to-vec-5823480",
+   "placement packet"
+  ],
+  "0x5823750": [
+   "serialization",
+   "node115-fp-i3929-serialization-enc-to-vec-5823750",
+   "placement packet"
+  ],
+  "0x58241f0": [
+   "serialization",
+   "node115-fp-i3929-serialization-enc-to-vec-58241f0",
+   "placement packet"
+  ],
+  "0x5824570": [
+   "serialization",
+   "node115-serialization-owned-element-5824570",
+   "other"
+  ],
+  "0x5824f20": [
+   "serialization",
+   "node115-serialization-owned-element-5824f20",
+   "other"
+  ],
+  "0x58251a0": [
+   "serialization",
+   "node115-fp-i3929-serialization-vec-dec-24a8-58251a0",
+   "placement packet"
+  ],
+  "0x58253f0": [
+   "serialization",
+   "node115-fp-i3929-serialization-vec-dec-72a8-dir-58253f0",
+   "placement packet"
+  ],
+  "0x5825670": [
+   "serialization",
+   "node115-fp-i3907-ser-decode-vec-pair-box-5825670",
+   "other"
+  ],
+  "0x5825bb0": [
+   "serialization",
+   "node115-fp-i3929-serialization-vec-dec-96a8-5825bb0",
+   "placement packet"
+  ],
+  "0x5825e60": [
+   "serialization",
+   "node115-fp-re005-vec-t96-5825e60",
+   "other"
+  ],
+  "0x5826110": [
+   "serialization",
+   "node115-fp-i3929-serialization-vec-dec-96a8-5826110",
+   "placement packet"
+  ],
+  "0x5913df0": [
+   "serialization",
+   "node115-re008-newtype-deserialize-oid-5913df0",
+   "other"
+  ],
+  "0x5a0f570": [
+   "serialization",
+   "node115-re008-newtype-deserialize-twapid-5a0f570",
+   "other"
+  ],
+  "0x5ab7ae0": [
+   "serialization",
+   "node115-fp-i3907-ser-encode-two-niches-5ab7ae0",
+   "placement packet"
+  ],
+  "0x5b09670": [
+   "serialization",
+   "node115-fp-w3-exp-130-struct-transactionsignedwire-5b09670",
+   "placement packet"
+  ],
+  "0x5b09810": [
+   "serialization",
+   "node115-fp-w3-exp-014-enum-transactionwire-5b09810",
+   "placement packet"
+  ],
+  "0x5b56950": [
+   "serialization",
+   "node115-fp-re008-attachment-5b56950",
+   "placement packet"
+  ],
+  "0x5b56ac0": [
+   "serialization",
+   "node115-fp-i3907-ser-size-vec-elem64-5b56ac0",
+   "other"
+  ],
+  "0x5b56f70": [
+   "serialization",
+   "node115-fp-i3907-ser-size-vec-elem40-5b56f70",
+   "other"
+  ],
+  "0x5b57090": [
+   "serialization",
+   "node115-fp-i3907-ser-size-vec-wiresig-cgu2-5b57090",
+   "placement packet"
+  ],
+  "0x5821940": [
+   "serialization",
+   "node115-fp-re005-evmkvs-decode-from-slice-5821940",
+   "other"
+  ],
+  "0x5821aa0": [
+   "serialization",
+   "node115-fp-re005-abci-greeting-decode-from-slice-5821aa0",
+   "other"
+  ],
+  "0x5b56bf0": [
+   "serialization",
+   "node115-fp-re005-composite-enc-5b56bf0",
+   "placement packet"
+  ],
+  "0x5ab7ba0": [
+   "serialization",
+   "node115-fp-re005-composite-enc-5ab7ba0",
+   "placement packet"
+  ],
+  "0x582bf00": [
+   "serialization",
+   "node115-fp-re005-composite-enc-582bf00",
+   "placement packet"
+  ],
+  "0x5968840": [
+   "serialization",
+   "node115-fp-re005-u8x2048-usize-pair-5968840",
+   "other"
+  ],
+  "0x5aaa460": [
+   "serialization",
+   "node115-fp-re005-peer-entry-decode-5aaa460",
+   "other"
+  ],
+  "0x5b3e300": [
+   "serialization",
+   "node115-fp-re005-size-record-5b3e300",
+   "placement packet"
+  ],
+  "0x58290f0": [
+   "serialization",
+   "node115-fp-re005-size-record-58290f0",
+   "placement packet"
+  ],
+  "0x5b569b0": [
+   "serialization",
+   "node115-fp-re005-size-record-5b569b0",
+   "other"
+  ],
+  "0x4e05c10": [
+   "serialization",
+   "node115-fp-i3907-ser-decode-box-arr3-struct2064-4e05c10",
+   "other"
+  ],
+  "0x5b57470": [
+   "serialization",
+   "node115-fp-i3907-ser-size-vec-block-arcs400-5b57470",
+   "other"
+  ],
+  "0x4ece880": [
+   "serialization",
+   "node115-fp-re005-datetime-decode-4ece880",
+   "placement packet"
+  ],
+  "0x4fb5ae0": [
+   "serialization",
+   "node115-fp-i3907-ser-size-ref-enum-two-arcs-4fb5ae0",
+   "other"
+  ],
+  "0x58239f0": [
+   "serialization",
+   "node115-fp-i3907-ser-encode-to-vec-sized-pair40-58239f0",
+   "placement packet"
+  ],
+  "0x5821720": [
+   "serialization",
+   "node115-fp-re005-u64-key32-decode-from-slice-5821720",
+   "placement packet"
+  ],
+  "0x4fb65f0": [
+   "serialization",
+   "node115-re005-block-record-4fb65f0",
+   "placement packet"
+  ],
+  "0x4fb5fb0": [
+   "serialization",
+   "node115-re005-block-record-4fb5fb0",
+   "placement packet"
+  ],
+  "0x5b571f0": [
+   "serialization",
+   "node115-re005-block-record-5b571f0",
+   "placement packet"
+  ],
+  "0x4e09dd0": [
+   "serialization",
+   "node115-re005-size-frontier-4e09dd0",
+   "placement packet"
+  ],
+  "0x58200f0": [
+   "serialization",
+   "node115-re005-enum-size-58200f0",
+   "other"
+  ],
+  "0x542cfc0": [
+   "serialization",
+   "node115-re005-enum-size-542cfc0",
+   "other"
+  ],
+  "0x581ec90": [
+   "serialization",
+   "node115-re005-forward-frame-581ec90",
+   "other"
+  ],
+  "0x581f160": [
+   "serialization",
+   "node115-re005-forward-frame-581f160",
+   "other"
+  ],
+  "0x581dc30": [
+   "serialization",
+   "node115-re005-body9-size-581dc30",
+   "other"
+  ],
+  "0x4fb5ce0": [
+   "serialization",
+   "node115-re005-enum-two-arcs-vec-4fb5ce0",
+   "other"
+  ],
+  "0x5822c50": [
+   "serialization",
+   "node115-re005-mainbox-etv-5822c50",
+   "placement packet"
+  ],
+  "0x4de6210": [
+   "serialization",
+   "node115-re005-map-peers-decode-4de6210",
+   "other"
+  ],
+  "0x5aabd20": [
+   "serialization",
+   "node115-re005-gossip-status-cgu2-5aabd20",
+   "other"
+  ],
+  "0x5aac7c0": [
+   "serialization",
+   "node115-re005-gossip-rpc-response-5aac7c0",
+   "other"
+  ],
+  "0x4fbb010": [
+   "serialization",
+   "node115-re005-commit-proof-4fbb010",
+   "other"
+  ],
+  "0x4fb7760": [
+   "serialization",
+   "node115-re005-block-wire-4fb7760",
+   "other"
+  ],
+  "0x4e465a0": [
+   "transport",
+   "node115-i3911-net-utils-bip-4e465a0",
+   "other"
+  ],
+  "0x4e48760": [
+   "transport",
+   "node115-i3911-net-utils-bip-4e48760",
+   "other"
+  ],
+  "0x4e49490": [
+   "transport",
+   "node115-i3911-net-utils-bip-4e49490",
+   "other"
+  ],
+  "0x4e4a1e0": [
+   "transport",
+   "node115-i3911-net-utils-bip-4e4a1e0",
+   "other"
+  ],
+  "0x4e04fc0": [
+   "serialization",
+   "node115-upper-twin-4e04fc0",
+   "twin"
+  ],
+  "0x44e7f00": [
+   "serialization",
+   "node115-upper-twin-44e7f00",
+   "twin"
+  ],
+  "0x4747720": [
+   "serialization",
+   "node115-upper-twin-4747720",
+   "twin"
+  ],
+  "0x47733f0": [
+   "serialization",
+   "node115-upper-twin-47733f0",
+   "twin"
+  ],
+  "0x4775f80": [
+   "serialization",
+   "node115-upper-twin-4775f80",
+   "twin"
+  ],
+  "0x5615be0": [
+   "serialization",
+   "node115-upper-twin-5615be0",
+   "twin"
+  ],
+  "0x581f7f0": [
+   "serialization",
+   "node115-upper-twin-581f7f0",
+   "twin"
+  ],
+  "0x5c4d2e8": [
+   "serialization",
+   "node115-upper-twin-5c4d2e8",
+   "twin"
+  ],
+  "0x5ca6ce0": [
+   "serialization",
+   "node115-upper-twin-5ca6ce0",
+   "twin"
+  ],
+  "0x5824340": [
+   "serialization",
+   "node115-bincode-vec-5824340",
+   "other"
+  ],
+  "0x58258f0": [
+   "serialization",
+   "node115-bincode-vec-58258f0",
+   "other"
+  ],
+  "0x5828000": [
+   "consensus",
+   "node115-re008-vecdeque-entry-size-encode-5828000",
+   "other"
+  ],
+  "0x5824840": [
+   "consensus",
+   "node115-fp-i3926-consensus-vec-tx-attach-5824840",
+   "other"
+  ],
+  "0x5824c60": [
+   "consensus",
+   "node115-fp-i3926-consensus-vec-block-arc-5824c60",
+   "other"
+  ]
+ }
+}
