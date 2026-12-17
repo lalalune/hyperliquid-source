@@ -102,11 +102,21 @@ def verify(root):
     checked = total = dangling = 0
     for path in manifests_under(root):
         checked += 1
+        seen_targets = set()
         for want, relative in parse_manifest(path):
             target = resolved(root, path.parent, relative)
             if target is None:
                 dangling += 1  # Historical snapshot row; payload never committed.
                 continue
+            # Duplicate detection in parse_manifest is spelling-exact,
+            # so 'a.txt' and './a.txt' (or a repository-relative
+            # spelling of the same file) both pass it while naming
+            # one file twice. The manifest attests each file once.
+            if target in seen_targets:
+                raise ValueError(
+                    f'Duplicate manifest entry: {relative} '
+                    f'resolves to the same file as an earlier entry')
+            seen_targets.add(target)
             if not target.is_file():
                 raise ValueError(f'Manifest lists a missing file: {relative}')
             if digest(target) != want:
