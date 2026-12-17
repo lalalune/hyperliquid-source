@@ -151,5 +151,11 @@ class OracleHip3Template(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-oracle-hip3-template'
 
 
+
+class SpotEvmOutcome(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-spot-evm-outcome'
+    unsafe_crates = {'b'}  # b/src/main.rs holds the zero-C _rjem_* GlobalAlloc shim; l and u enforce #![forbid(unsafe_code)]
+
+
 if __name__ == '__main__':
     unittest.main()
