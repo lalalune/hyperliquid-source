@@ -161,6 +161,41 @@ pub struct JailingState {
     pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
 }
 
+// 0x3c3ca33..0x3c3cf05. Resolve protected keys only for a live jail.
+// A failed occupied-entry check must preserve the previous timestamp.
+pub(crate) fn manual_unjail(
+    signer: Address,
+    now: JailingTime,
+    retired: bool,
+    is_exempt: impl FnOnce() -> bool,
+    jailed: &mut BTreeSet<Address>,
+    deadlines: &BTreeMap<Address, JailingTime>,
+    history: &mut BTreeMap<Address, JailingTime>,
+) -> Result<(), JailingError> {
+    if retired {
+        return Err(JailingError::Disabled);
+    }
+    if !jailed.contains(&signer) {
+        return Ok(());
+    }
+    if !is_exempt() {
+        if let Some(&until) = deadlines.get(&signer)
+            && until > now
+        {
+            return Err(JailingError::JailedUntil(until));
+        }
+        let entry = history.entry(signer);
+        if let std::collections::btree_map::Entry::Occupied(ref last) = entry
+            && last.get().add_seconds(MANUAL_UNJAIL_INTERVAL_SECS) > now
+        {
+            return Err(JailingError::ManualUnjailCooldown);
+        }
+        entry.insert_entry(now);
+    }
+    jailed.remove(&signer);
+    Ok(())
+}
+
 impl JailingState {
     pub fn new() -> Self {
         Self::default()
@@ -211,37 +246,15 @@ impl JailingState {
         guard_blocks_exempt: bool,
     ) -> Result<(), JailingError> {
         match action {
-            JailingAction::ManualUnjail => {
-                // 1. Disabled validator check (`state+0x1e8`) -> status 0x99.
-                if self.disabled_validators.contains(&signer) {
-                    return Err(JailingError::Disabled);
-                }
-                // 2. Not currently jailed (`state+0x180`) -> idempotent Ok (0x1a2).
-                if !self.jailed_validators.contains(&signer) {
-                    return Ok(());
-                }
-                // 3. Exempt validator bypasses jail_until and 300s cooldown (`0x3c3cd02 -> 0x3c3cee4`).
-                if self.exempt_validators.contains(&signer) {
-                    self.jailed_validators.remove(&signer);
-                    return Ok(());
-                }
-                // 4. `jailed_until > now` -> status 0xa0 with payload Time.
-                if let Some(&until) = self.jailed_until.get(&signer)
-                    && until > now
-                {
-                    return Err(JailingError::JailedUntil(until));
-                }
-                // 5. `last_manual_unjail + 300s > now` -> status 0x9f.
-                if let Some(&last) = self.last_manual_unjail.get(&signer) {
-                    let next_allowed = last.add_seconds(MANUAL_UNJAIL_INTERVAL_SECS);
-                    if next_allowed > now {
-                        return Err(JailingError::ManualUnjailCooldown);
-                    }
-                }
-                self.last_manual_unjail.insert(signer, now);
-                self.jailed_validators.remove(&signer);
-                Ok(())
-            }
+            JailingAction::ManualUnjail => manual_unjail(
+                signer,
+                now,
+                self.disabled_validators.contains(&signer),
+                || self.exempt_validators.contains(&signer),
+                &mut self.jailed_validators,
+                &self.jailed_until,
+                &mut self.last_manual_unjail,
+            ),
             JailingAction::SelfJail => {
                 self.jail_validator(signer, None, guard_blocks_exempt);
                 Ok(())

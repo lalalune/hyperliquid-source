@@ -242,6 +242,10 @@ pub struct ValidatorLifecycleState {
     pub protected_validators: BTreeSet<Address>,
     /// State +0x180, checked against current signers and written on retirement.
     pub jailed_signers: BTreeSet<Address>,
+    /// State +0x1a8, retained on successful manual unjail.
+    pub jailed_until: BTreeMap<Address, JailingTime>,
+    /// State +0x1c8, indexed by signer independently of profile clocks.
+    pub last_manual_unjail: BTreeMap<Address, JailingTime>,
     /// Membership in native state +0x1e8, including historical key-only inputs.
     pub retired_signers: BTreeSet<Address>,
     /// The owner at value +8 for imported full records and every retirement made here.
@@ -275,6 +279,31 @@ impl ValidatorLifecycleState {
         self.per_validator_change_cooldown_nanos = local.subsec_nanos();
         self.global_change_cooldown_secs = global.as_secs();
         self.global_change_cooldown_nanos = global.subsec_nanos();
+    }
+
+    /// Manual action inside 0x3c3c260, after caller admission. The
+    /// protected set contains owners, whereas both time maps use signers.
+    pub fn manual_unjail(
+        &mut self,
+        signer: Address,
+        now: JailingTime,
+    ) -> Result<(), crate::jailing::JailingError> {
+        crate::jailing::manual_unjail(
+            signer,
+            now,
+            self.retired_signers.contains(&signer)
+                || self.retired_signer_owners.contains_key(&signer),
+            || {
+                self.protected_validators.iter().any(|key| {
+                    self.validators
+                        .get(key)
+                        .is_some_and(|v| v.profile.signer == signer)
+                })
+            },
+            &mut self.jailed_signers,
+            &self.jailed_until,
+            &mut self.last_manual_unjail,
+        )
     }
 
     fn permits_signer_change(&self, actor: &Address) -> bool {
