@@ -22,6 +22,14 @@ BODY_FILE_OFFSET = 0x1691CA0
 BODY_SIZE = 841
 BODY_SHA256 = "01f207a1ef95d113cf325e6b26a93e18260f89a6d96269823b1b70f75383be75"
 EXPECTED_CASES = 1284
+# The four singleton probes in generate-cases.py must retain their full
+# query words, even where two inputs compare as the same native byte.
+SPECIAL_QUERIES = {
+    "height_zero_hit": 7,
+    "height_zero_miss": 8,
+    "high_bits_low_zero": 0x100,
+    "high_bits_low_ff": 0x1FF,
+}
 
 WINDOWS = (
     (
@@ -94,15 +102,10 @@ def verify_cases(text: str) -> int:
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     if reader.fieldnames != ["case", "height", "query", "result", "value_index"]:
         raise ValueError("wrong case columns")
-    rows = 0
     seen = set()
     for row in reader:
         if None in row or any(value is None for value in row.values()):
             raise ValueError(f"malformed case row: {row}")
-        key = (row["case"], row["height"], row["query"])
-        if key in seen:
-            raise ValueError(f"duplicate case row: {key}")
-        seen.add(key)
         case = row["case"]
         if case not in CASE_KEYS:
             raise ValueError(f"unknown case: {case}")
@@ -113,10 +116,21 @@ def verify_cases(text: str) -> int:
         if row["height"] != expected_height:
             raise ValueError(
                 f"wrong height for case {case}: {row['height']}")
+        key = (case, query)
+        if key in seen:
+            raise ValueError(f"duplicate case row: {key}")
+        seen.add(key)
+        if case in SPECIAL_QUERIES:
+            if query != SPECIAL_QUERIES[case]:
+                raise ValueError(f"wrong probe query: {key}")
+        elif query > 0xFF:
+            raise ValueError(f"expected byte query: {key}")
         result, value_index = _scan(CASE_KEYS[case], query)
         if (row["result"], row["value_index"]) != (result, value_index):
             raise ValueError(f"case mismatch: {case} / {query}")
-        rows += 1
+    # Uniqueness over five byte sweeps and four fixed probes makes
+    # this count sufficient to establish coverage in any row order.
+    rows = len(seen)
     if rows != EXPECTED_CASES:
         raise ValueError(f"wrong case count: expected {EXPECTED_CASES}, got {rows}")
     return rows
