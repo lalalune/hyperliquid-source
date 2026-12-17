@@ -4,6 +4,8 @@
 //! - `research/work-items/vaults-amount-helper-115`
 //! - `research/work-items/vaults-base-conversion-115`
 
+pub mod index;
+
 use crate::{sat_add_i64, sat_add_u64};
 
 /// Overflow event emitted by [`vault_amount`] (`0x44a9430`).
@@ -332,17 +334,29 @@ pub fn vault_amount_with_third(
     default_held: HeldStore<'_>,
     third: &crate::weight_update::amount::ThirdAmounts<'_>,
 ) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
-    use crate::weight_update::amount::AmountOverflow as Site;
     let converted = convert_cell(cell, default, values)?;
     let balance = held_amount(held, default_held);
+    Ok((
+        finish_third(key, converted.signed_total, balance, third),
+        converted,
+    ))
+}
+
+fn finish_third(
+    key: &crate::Address,
+    base: i64,
+    balance: u64,
+    third: &crate::weight_update::amount::ThirdAmounts<'_>,
+) -> VaultAmountResult {
+    use crate::weight_update::amount::AmountOverflow as Site;
     let mut overflows = Vec::new();
-    let value = third.finish(key, converted.signed_total, balance, |site| {
+    let value = third.finish(key, base, balance, |site| {
         overflows.push(match site {
             Site::UnsignedSum => AmountOverflow::Sum,
             Site::SignedTotal => AmountOverflow::Total,
         });
     });
-    Ok((VaultAmountResult { value, overflows }, converted))
+    VaultAmountResult { value, overflows }
 }
 
 /// Second map value in the amount helper. Only the first word of each
