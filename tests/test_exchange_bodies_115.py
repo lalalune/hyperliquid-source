@@ -19,6 +19,9 @@ class ExchangeBodies(unittest.TestCase):
     def test_target_delta(self):
         self.check("RE-010-node115-exchange-target-delta", [0x36a0fe0], 839)
 
+    def test_accrue(self):
+        self.check("RE-010-node115-exchange-accrue", [0x36a0200], 1709)
+
 
 if __name__ == "__main__":
     unittest.main()
