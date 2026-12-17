@@ -1,4 +1,4 @@
-//! Entry positions in sorted #115 referral deques. Inputs must be sorted
+//! Entry positions in sorted #115 referral indexes. Inputs must be sorted
 //! and unique in logical order. Only probed keys are inspected.
 use crate::{
     volume::{
@@ -84,9 +84,119 @@ pub fn code(
     })
 }
 
+/// Representation after entry lookup, before inserting a vacant key.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Representation {
+    Tree,
+    Deque,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Lookup {
+    pub occupied: bool,
+    pub representation: Representation,
+}
+
+struct TreeLayout {
+    keys: usize,
+    stride: usize,
+    len: usize,
+    edges: usize,
+}
+
+/// Predict membership and conversion without moving entries. Assumes a
+/// consistent, sorted snapshot. Inspect only the original search path,
+/// including when the native helper would first flatten a small tree.
+fn lookup(
+    header: &[u8],
+    memory: &Allocations<'_>,
+    layout: TreeLayout,
+    deque: impl FnOnce() -> Result<Entry, SnapshotError>,
+    compare: impl Fn(&[u8]) -> Result<Ordering, SnapshotError>,
+) -> Result<Lookup, SnapshotError> {
+    use Representation::*;
+    let count = word(header, 24)?;
+    if word(header, 0)? != 1 << 63 {
+        let occupied = matches!(deque()?, Entry::Occupied(_));
+        return Ok(Lookup {
+            occupied,
+            representation: if !occupied && count >= 64 {
+                Tree
+            } else {
+                Deque
+            },
+        });
+    }
+    let representation = if count < 32 { Deque } else { Tree };
+    if count == 0 {
+        return Ok(Lookup {
+            occupied: false,
+            representation,
+        });
+    }
+    let mut address = word(header, 8)?;
+    let mut height = word(header, 16)?;
+    if height >= 64 {
+        return Err(InvalidLayout);
+    }
+    loop {
+        if address == 0 {
+            return Err(InvalidLayout);
+        }
+        let node = memory.get(&address).ok_or(MissingAllocation)?;
+        let bytes = node.get(layout.len..layout.len + 2).ok_or(Truncated)?;
+        let n = u16::from_le_bytes(bytes.try_into().unwrap()) as usize;
+        if !(1..=11).contains(&n) || n as u64 > count {
+            return Err(InvalidLayout);
+        }
+        let mut edge = 0;
+        while edge < n {
+            let start = layout.keys + edge * layout.stride;
+            match compare(node.get(start..start + layout.stride).ok_or(Truncated)?)? {
+                Ordering::Equal => {
+                    return Ok(Lookup {
+                        occupied: true,
+                        representation,
+                    })
+                }
+                Ordering::Greater => break,
+                Ordering::Less => edge += 1,
+            }
+        }
+        if height == 0 {
+            return Ok(Lookup {
+                occupied: false,
+                representation,
+            });
+        }
+        address = word(node, layout.edges + edge * 8)?;
+        height -= 1;
+    }
+}
+
+/// Registration entry helper at 0x3ccb770, state +0xf8.
+pub fn lookup_referrer(
+    header: &[u8],
+    memory: &Allocations<'_>,
+    user: &Address,
+) -> Result<Lookup, SnapshotError> {
+    lookup(
+        header,
+        memory,
+        TreeLayout {
+            keys: 0x378,
+            stride: 20,
+            len: 0x456,
+            edges: 0x458,
+        },
+        || referrer(header, memory, user),
+        |key| Ok(key.cmp(user)),
+    )
+}
+
 /// Predict the normal RegisterReferrer reply without writing either index.
 /// Supply a user reward value from the same snapshot (None for no user).
-/// Both visited indexes must be deques. Representation changes on a miss
+/// The code index must be a deque when visited. Representation changes on a miss
 /// preserve membership and are not materialized here.
 pub fn registration_reply(
     state: &[u8],
@@ -104,10 +214,7 @@ pub fn registration_reply(
         if total < 1_000_000 {
             return Ok(Status::InsufficientVolume);
         }
-        if matches!(
-            referrer(state.get(0xf8..).ok_or(Truncated)?, memory, user)?,
-            Entry::Occupied(_)
-        ) {
+        if lookup_referrer(state.get(0xf8..).ok_or(Truncated)?, memory, user)?.occupied {
             return Ok(Status::AlreadyRegistered);
         }
         Ok(
