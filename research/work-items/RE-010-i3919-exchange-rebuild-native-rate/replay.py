@@ -103,7 +103,7 @@ for address in facts['bindings']:
  try:check_bindings(bad)
  except AssertionError:pass
  else:raise AssertionError('binding mutation escaped')
-obs='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}' for i in ins)+'\n'
+obs='\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
 if record:(P/'observations.tsv').write_text(obs)
 else:assert (P/'observations.tsv').read_text()==obs
 # Reference generates logical rows without native maps or physical indices.
