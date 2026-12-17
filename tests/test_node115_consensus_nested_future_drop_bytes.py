@@ -13,6 +13,8 @@ IDS = {
     "node115-fp-re008-nested-future-drop-5b133d0": (0x5b133d0, 0x5b1340e),
     "node115-fp-re008-nested-future-drop-2aa29c0": (0x2aa29c0, 0x2aa29fe),
     "node115-fp-re008-nested-future-drop-2c8e900": (0x2c8e900, 0x2c8e93e),
+    "node115-fp-re008-nested-future-drop-2aa2190": (0x2aa2190, 0x2aa21f4),
+    "node115-fp-re008-nested-future-drop-2c8e090": (0x2c8e090, 0x2c8e0f4),
 }
 
 
@@ -28,7 +30,7 @@ class NestedFutureDropBytes(unittest.TestCase):
         if not mod.TARGET.exists():
             self.skipTest("node 115 artifact not materialized")
         cmps = mod.check()
-        self.assertEqual([(c["bytes"], c["relocation_bytes"]) for c in cmps], [(115, 16), (97, 16), (80, 12), (64, 12), (62, 16), (62, 16), (62, 16)])
+        self.assertEqual([(c["bytes"], c["relocation_bytes"]) for c in cmps], [(115, 16), (97, 16), (80, 12), (64, 12), (62, 16), (62, 16), (62, 16), (100, 28), (100, 28)])
         for c in cmps:
             self.assertEqual(c["equal_non_relocation_bytes"], c["non_relocation_bytes"])
             self.assertTrue(c["relocation_qualified"])
@@ -36,10 +38,9 @@ class NestedFutureDropBytes(unittest.TestCase):
     def test_records_callers_and_controls(self):
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual([(r["start"], r["end"]) for r in recs], list(IDS.values()))
-        self.assertEqual([len(r["direct_callers"]) for r in recs], [1, 1, 1, 1, 8, 1, 1])
-        controls = {c["name"]: c for c in recs[0]["controls"]}
-        for u in (4, 16):
-            self.assertFalse(controls["codegen-units=%d" % u]["present"])
+        self.assertEqual([len(r["direct_callers"]) for r in recs], [1, 1, 1, 1, 8, 1, 1, 2, 2])
+        for r in recs:
+            self.assertEqual(sorted(c["name"] for c in r["controls"]), ["codegen-units=16", "codegen-units=4"])
 
     def test_registry_rows(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
