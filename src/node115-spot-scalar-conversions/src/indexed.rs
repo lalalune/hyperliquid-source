@@ -383,17 +383,11 @@ impl SideTwoBatch {
         links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
         clock: [u32; 3],
     ) -> Result<Option<u64>, BatchError> {
-        if record[..2] != 418u16.to_le_bytes() || record[16] != 2 {
+        let Some(start) = SideTwoStart::begin(&mut self.sequence, self.account, clock, record)
+        else {
             return Ok(None);
-        }
-        let sequence = self.sequence;
-        self.sequence = sequence.saturating_add(1);
-        let start = SideTwoStart {
-            sequence,
-            clock,
-            deadline: initial_deadline(clock),
-            account: self.account,
         };
+        let sequence = start.sequence;
         let value = start.apply(
             record,
             pairs,
@@ -407,5 +401,68 @@ impl SideTwoBatch {
             return Ok(Some(sequence));
         }
         Ok(None)
+    }
+}
+
+impl SideTwoStart {
+    fn begin(
+        counter: &mut u64,
+        account: [u8; 20],
+        clock: [u32; 3],
+        record: &[u8; 64],
+    ) -> Option<Self> {
+        if record[..2] != 418u16.to_le_bytes() || record[16] != 2 {
+            return None;
+        }
+        let sequence = *counter;
+        *counter = sequence.saturating_add(1);
+        Some(Self {
+            sequence,
+            clock,
+            deadline: initial_deadline(clock),
+            account,
+        })
+    }
+}
+
+/// Shared owner across submissions. The account comes from the current
+/// caller context at +128, while the counter and queue belong to the owner.
+pub struct SideTwoLedger {
+    pub sequence: u64,
+    pub entries: Vec<InitialEntry>,
+    pub heap: Vec<[u8; 40]>,
+    pub accounts: super::SideTwoAccounts,
+}
+
+impl SideTwoLedger {
+    /// Submit side two only. In particular a conversion stop must not
+    /// create a vacant account or trigger an outer representation change.
+    pub fn submit(
+        &mut self,
+        account: [u8; 20],
+        record: &[u8; 64],
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        clock: [u32; 3],
+    ) -> Result<Option<u64>, BatchError> {
+        let Some(start) = SideTwoStart::begin(&mut self.sequence, account, clock, record) else {
+            return Ok(None);
+        };
+        let Some(value) = start.apply(
+            record,
+            pairs,
+            decimals,
+            links,
+            &mut self.entries,
+            &mut self.heap,
+        )?
+        else {
+            return Ok(None);
+        };
+        self.accounts
+            .account(account)
+            .store_quantity(start.sequence, value);
+        Ok(Some(start.sequence))
     }
 }
