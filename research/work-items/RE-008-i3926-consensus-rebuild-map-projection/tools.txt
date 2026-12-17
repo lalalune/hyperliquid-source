@@ -1,0 +1,16 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+make doctor verify: exit 0 (work/worker10-doctor-verify.log)
+make reproduce: exit 0 (work/worker10-reproduce.log)
+bash research/work-items/RE-008-i3926-consensus-rebuild-map-projection/replay.sh: exit 0 (offline.log)
+timeout 30 git fetch origin main: exit 124, no output; two attempts.
+Initial git pull --ff-only origin main: exit 1, fatal: fetch-pack: invalid index-pack output.
+Final make verify: exit 0 (work/worker10-final-verify.log)
+git diff --check: exit 0

@@ -2,6 +2,7 @@
 //! Scheduling and queue sharing remain caller responsibilities.
 pub mod attempt;
 pub mod cancel;
+pub mod cancel_send;
 pub mod connect;
 pub mod current;
 pub mod draw;
