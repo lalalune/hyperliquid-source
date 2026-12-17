@@ -1,0 +1,122 @@
+use node115_consensus::{
+    Address, BlockProposerProvider, GENESIS_HASH, HotStuffVoteState, MAX_BLOCK_TX_BYTES,
+    PendingBlockHeader, RoundState, TryVoteOutcome,
+};
+use std::collections::BTreeSet;
+
+struct Leader;
+impl BlockProposerProvider for Leader {
+    type Error = ();
+    fn proposer_for_block(&self, _: u64, _: u64) -> Result<Address, ()> {
+        Ok([7; 20])
+    }
+}
+
+const BATCH: [u8; 32] = [9; 32];
+
+fn chain() -> HotStuffVoteState {
+    let mut state = HotStuffVoteState {
+        committed_round: 1,
+        last_voted_round: 2,
+        min_vote_time_nanos: 3,
+        vote_pacing_enabled: true,
+        ..Default::default()
+    };
+    for n in 1..=4u8 {
+        let round = u64::from(n);
+        let block = PendingBlockHeader {
+            block_hash: [n; 32],
+            parent_hash: if n == 1 { GENESIS_HASH } else { [n - 1; 32] },
+            parent_round: round - 1,
+            block_round: round,
+            validator_set_round: 0,
+            timestamp_nanos: round,
+            tx_hashes: vec![],
+        };
+        state.pending_blocks.insert(block.block_hash, block);
+    }
+    state.local_tx_sizes.insert(BATCH, 1);
+    state
+        .pending_blocks
+        .get_mut(&[4; 32])
+        .unwrap()
+        .tx_hashes
+        .push(BATCH);
+    state
+}
+
+fn vote(state: &mut HotStuffVoteState) -> TryVoteOutcome<()> {
+    state.try_vote(
+        &RoundState::new([1; 20], 4),
+        4,
+        &BTreeSet::from([[1; 20]]),
+        &Leader,
+    )
+}
+
+#[test]
+fn ancestor_hit_stops_vote_before_state_updates() {
+    for n in [2, 3] {
+        let mut state = chain();
+        state
+            .pending_blocks
+            .get_mut(&[n; 32])
+            .unwrap()
+            .tx_hashes
+            .push(BATCH);
+        let result = vote(&mut state);
+        assert_eq!(
+            (state.last_voted_round, state.min_vote_time_nanos),
+            (2, 3),
+            "{result:?}"
+        );
+    }
+}
+
+#[test]
+fn committed_boundary_and_each_single_bit_miss_allow_vote() {
+    for bit in 0..=256 {
+        let mut state = chain();
+        let mut key = BATCH;
+        let n = if bit == 256 {
+            1
+        } else {
+            key[bit / 8] ^= 1 << (bit % 8);
+            2
+        };
+        state
+            .pending_blocks
+            .get_mut(&[n; 32])
+            .unwrap()
+            .tx_hashes
+            .push(key);
+        assert!(matches!(
+            vote(&mut state),
+            TryVoteOutcome::VoteEmitted { .. }
+        ));
+    }
+}
+
+#[test]
+fn later_ancestor_hit_precedes_final_size_check_but_follows_availability() {
+    let mut state = chain();
+    let first = [8; 32];
+    state
+        .pending_blocks
+        .get_mut(&[4; 32])
+        .unwrap()
+        .tx_hashes
+        .insert(0, first);
+    state
+        .pending_blocks
+        .get_mut(&[3; 32])
+        .unwrap()
+        .tx_hashes
+        .push(BATCH);
+    assert_eq!(vote(&mut state), TryVoteOutcome::MissingTxBatch(first));
+    state.local_tx_sizes.insert(first, MAX_BLOCK_TX_BYTES + 1);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchInUncommittedAncestor(BATCH)
+    );
+}
