@@ -217,11 +217,11 @@ class Cleanable:
         Callers own any subsequent zeroing of those fields."""
         calls = []
         node = self.head
-        if _is_null_qword(node):
-            return calls
-        calls.append((node["fn"], node["arg1"], node["arg2"]))
-        node = node["next"]
+        seen = set()
         while not _is_null_qword(node):
+            if id(node) in seen:
+                raise ValueError("cyclic Cleanable cleanup chain")
+            seen.add(id(node))
             calls.append((node["fn"], node["arg1"], node["arg2"]))
             node = node["next"]
         return calls
@@ -252,11 +252,24 @@ def release_tree(node, freed=None):
         freed = []
     if _is_null_qword(node):
         return freed
-    if not _is_null_qword(node.child):
-        release_tree(node.child, freed)
-    freed.append(node.name)
-    if not _is_null_qword(node.sibling):
-        release_tree(node.sibling, freed)
+    # Iterative walk preserving release order (child subtree, node,
+    # sibling subtree) so deep trees do not exhaust the call stack;
+    # a revisited node is a cycle, not a tree.
+    seen = set()
+    stack = [(node, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if expanded:
+            freed.append(current.name)
+            continue
+        if id(current) in seen:
+            raise ValueError("cyclic node tree")
+        seen.add(id(current))
+        if not _is_null_qword(current.sibling):
+            stack.append((current.sibling, False))
+        stack.append((current, True))
+        if not _is_null_qword(current.child):
+            stack.append((current.child, False))
     return freed
 
 
