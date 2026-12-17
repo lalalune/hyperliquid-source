@@ -1143,7 +1143,36 @@
    "0x2c3dc3e",
    "0x559b1b4",
    "0x559eea4"
-  ]
+  ],
+  "vault_new_result": {
+   "arm": {
+    "cmp": [
+     "0x2c3dc48",
+     "dword ptr [rsp + 0xb0], 1"
+    ],
+    "err_reaches_sink": false,
+    "err_side": "0x2c3dc56",
+    "ok_side": "0x2c3dd63"
+   },
+   "inner_a": {
+    "cmp": [
+     "0x559b1be",
+     "dword ptr [rsp + 0x140], 1"
+    ],
+    "err_reaches_sink": false,
+    "err_side": "0x559b1d4",
+    "ok_side": "0x559b2d7"
+   },
+   "inner_b": {
+    "cmp": [
+     "0x559eeae",
+     "dword ptr [rsp + 0x100], 1"
+    ],
+    "err_reaches_sink": false,
+    "err_side": "0x559eec4",
+    "ok_side": "0x559efc7"
+   }
+  }
  },
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "vault_new": {
