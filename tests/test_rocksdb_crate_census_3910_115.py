@@ -61,10 +61,10 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
         self.assertEqual(licenses["rocksdb 0.21.0"], "Apache-2.0")
         self.assertIn("librocksdb-sys 0.11.0+8.1.1", licenses)
         self.assertNotIn("UNKNOWN", licenses.values())
-        self.assertEqual(self.doc["window_count"], 9)
+        self.assertEqual(self.doc["window_count"], 8)
         self.assertEqual(self.doc["window_count"], len(self.doc["records"]))
-        self.assertEqual(self.doc["total_bytes"], 2423)
-        self.assertEqual(self.doc["raw_equal_bytes"], 2029)
+        self.assertEqual(self.doc["total_bytes"], 2262)
+        self.assertEqual(self.doc["raw_equal_bytes"], 1890)
         self.assertEqual(self.doc["rejected_first_party_location"], 0)
         seen = set()
         for r in self.doc["records"]:
@@ -120,12 +120,17 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
                     break
         self.assertIsNone(self.mod.check_location_proof(self.target, self.text, poisoned, s, loc_rec["relocations"]))
 
+    def test_deps_wave_placement_excluded(self):
+        self.assertNotIn(0x5A51180, [r["start"] for r in self.doc["records"]])
+        dw = json.loads((ROOT / "research/work-items/RE-002-node115-deps-wave-copies/comparison.json").read_text())
+        self.assertEqual((dw["records"][1173]["start"], dw["records"][1173]["end"]), (0x5A51180, 0x5A51221))
+
     def test_binding_gate(self):
         statuses = {}
         for r in self.doc["records"]:
             for b in r["bindings"]:
                 statuses[b["status"]] = statuses.get(b["status"], 0) + 1
-        self.assertEqual(statuses, {"consistent": 85, "local-copy": 12, "section-local": 8})
+        self.assertEqual(statuses, {"consistent": 78, "local-copy": 12, "section-local": 8})
         drops = [r for r in self.doc["records"] if "DBCommon" in r["source_symbol"] and "drop_in_place" in r["source_symbol"]]
         self.assertEqual([hex(r["start"]) for r in drops], ["0x2a98450", "0x2c869b0", "0x5a3e6f0"])
         for r in drops:
