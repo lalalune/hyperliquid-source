@@ -1,5 +1,5 @@
-//! Checked-arithmetic event recorder. Node #115 0x4524e40 (369 B, GOT slot
-//! 0x64e4ea8, 1047 call sites). Callers pass a kind byte and their
+//! Event recorder. Node #115 0x4524e40 (369 B, GOT slot
+//! 0x64e4ea8, 1047 call sites). Arithmetic callers pass a kind byte and their
 //! Location after an overflowing add or sub and continue with a saturated value.
 //! The recorder keeps the latest call site per kind under the global
 //! parking_lot RwLock at 0x64fdb00 (LazyLock once word 0x64fdb28).
@@ -54,4 +54,10 @@ pub fn reset() {
 /// Latest recorded call site for kind.
 pub fn last_site(kind: Kind) -> Option<Site> {
     EVENTS.read().get(&kind).copied()
+}
+
+// Reconstructed callers can retain the original Location even in a new source tree.
+#[inline]
+pub(crate) fn record_at(kind: Kind, site: Site) {
+    EVENTS.write().insert(kind, site);
 }

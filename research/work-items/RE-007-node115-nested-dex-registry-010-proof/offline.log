@@ -1,0 +1,16 @@
+RE-007 #3920 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+RELATIVE 0x64e6a68 -> 0x446af70
+FDE 0x12a4e04 [0x446af70,0x446b06e) 70 instructions
+FDE 0x135c0c8 [0x55aca20,0x55b271b) 4797 instructions
+FDE 0x135bedc [0x55a8820,0x55a9d56) 979 instructions
+tables 0x926c08[16] 0x926c50[1] 0x926ca8[16]
+owner+0x1330 lookups 0x55ad075 0x55aef6b -> row2+0x50 -> 0x55b018b calls 0x55a8820, stride 0x510
+error copy 0x55afbf4 112 bytes; length error stores 0x55aefa1
+FDE 0x135c4d8 [0x55b2720,0x55b841b) 4797 instructions
+FDE 0x135be70 [0x55a72e0,0x55a8816) 979 instructions
+tables 0x92729c[16] 0x9272e4[1] 0x92733c[16]
+owner+0x7c0 lookups 0x55b2d75 0x55b4c6b -> row2+0x50 -> 0x55b5e8b calls 0x55a72e0, stride 0x510
+error copy 0x55b58f4 112 bytes; length error stores 0x55b4ca1
+REJECT 0x55aef7f 85->84: 0x55aef7e: expected jne 0x55afbf4, found je 0x55afbf4
+REJECT 0x55b5e1c 50->58: 0x55b5e19: expected mov rdx, qword ptr [rax + 0x50], found mov rdx, qword ptr [rax + 0x58]

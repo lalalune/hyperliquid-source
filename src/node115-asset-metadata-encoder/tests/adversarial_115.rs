@@ -66,3 +66,36 @@ fn rejects_niche_zero_packed_date_timestamp() {
     });
     assert_eq!(encode(&m), Err(OutsideTimestampProfile));
 }
+
+#[test]
+fn empty_tables_keep_universe_order_duplicates_and_full_token_width() {
+    use node115_asset_metadata_encoder::encode_without_margin_tables;
+
+    assert_eq!(
+        encode_without_margin_tables(&[], 0).unwrap(),
+        r#"{"universe":[],"collateralToken":0}"#
+    );
+    let a = base_meta("Z");
+    let mut b = base_meta("A");
+    b.growth_mode = GrowthMode::Enabled;
+    let first = r#"{"szDecimals":4,"name":"Z","maxLeverage":50,"marginTableId":1}"#;
+    let second =
+        r#"{"szDecimals":4,"name":"A","maxLeverage":50,"marginTableId":1,"growthMode":"enabled"}"#;
+    assert_eq!(
+        encode_without_margin_tables(&[a, b, a], u64::MAX).unwrap(),
+        format!(
+            r#"{{"universe":[{first},{second},{first}],"collateralToken":18446744073709551615}}"#
+        )
+    );
+    b.last_fee_scale_change_time = Some(Timestamp {
+        packed_date: 0,
+        seconds: 0,
+        nanos: 0,
+    });
+    for assets in [[a, b], [b, a]] {
+        assert_eq!(
+            encode_without_margin_tables(&assets, 1),
+            Err(OutsideTimestampProfile)
+        );
+    }
+}

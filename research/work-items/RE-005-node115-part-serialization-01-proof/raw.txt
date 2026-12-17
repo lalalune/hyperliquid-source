@@ -1,0 +1,97 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+lib.rs 6ffa48cbc4c70c4196d8ae69bed20ddd1ab1ac33d35ecc2bc43f9887510fe392
+FDE 0xfc60bc 40000000e8f13100fc66ae0462040000 0x5aac7c0 1122
+FDE 0xfc5f8c 48000000b8f031008c5dae045a020000 0x5aabd20 602
+0x5aac7d5 e87649d7ff call 0x5821150
+0x5aac7fb 83f802 cmp eax, 2
+0x5aac7fe 0f85b6010000 jne 0x5aac9ba
+0x5aac9ba c6430805 mov byte ptr [rbx + 8], 5
+0x5aac9be 89430c mov dword ptr [rbx + 0xc], eax
+0x5aac9db e9c4000000 jmp 0x5aacaa4
+0x5aac85e 0fb63e movzx edi, byte ptr [rsi]
+0x5aac871 0f84da010000 je 0x5aaca51
+0x5aac877 83ff01 cmp edi, 1
+0x5aac87a 0f85ff010000 jne 0x5aaca7f
+0x5aaca7f 40b605 mov sil, 5
+0x5aac886 e895f4ffff call 0x5aabd20
+0x5aabe09 0fb637 movzx esi, byte ptr [rdi]
+0x5aabe1c 0f84c7000000 je 0x5aabee9
+0x5aabe22 83fe01 cmp esi, 1
+0x5aabe25 0f85e9000000 jne 0x5aabf14
+0x5aabf14 b205 mov dl, 5
+0x5aabf4a 89730c mov dword ptr [rbx + 0xc], esi
+0x5aabf61 48c70302000000 mov qword ptr [rbx], 2
+0x5aac8a0 8b7c240c mov edi, dword ptr [rsp + 0xc]
+0x5aac8b3 4983fa02 cmp r10, 2
+0x5aac8b7 0f84cf010000 je 0x5aaca8c
+0x5aaca8c 40887308 mov byte ptr [rbx + 8], sil
+0x5aaca99 897b0c mov dword ptr [rbx + 0xc], edi
+0x5aaca9c 48895310 mov qword ptr [rbx + 0x10], rdx
+0x5aacaa0 48894b18 mov qword ptr [rbx + 0x18], rcx
+0x5aacaa4 48894320 mov qword ptr [rbx + 0x20], rax
+0x5aacc0b 48c70305000000 mov qword ptr [rbx], 5
+0x5aac9c1 488d05a9fbe8fa lea rax, [rip - 0x5170457]
+0x5aac9cc 48c7431811000000 mov qword ptr [rbx + 0x18], 0x11
+0x5aac9d4 488d05d5a19afa lea rax, [rip - 0x5655e2b]
+0x93c571 GossipRpcResponse 0x456bb0 00000000000000000000000002000000
+0x5aaca82 488d15f8a9e6fa lea rdx, [rip - 0x5195608]
+0x5aac845 b934000000 mov ecx, 0x34
+0x5aac84a 488d051f4a9afa lea rax, [rip - 0x565b5e1]
+0x917481 core::option::Option<node::gossip_rpc::GossipStatus> 0x451270 00000000000000000000000001000000
+0x5aabf16 488d3dc2b4e6fa lea rdi, [rip - 0x5194b3e]
+0x5aabdf7 b932000000 mov ecx, 0x32
+0x5aabdf0 488d0579549afa lea rax, [rip - 0x565ab87]
+0x9173df core::option::Option<l1::node_types::round::Round> 0x451270 00000000000000000000000001000000
+rustc 1.95.0 (59807616e 2026-04-14)
+5 020263 => core::option::Option<node::gossip_rpc::GossipStatus> 0..=1 2 2 5
+38 0201000102030263 => core::option::Option<l1::node_types::round::Round> 0..=1 2 7 38
+5 02ff63 => core::option::Option<node::gossip_rpc::GossipStatus> 0..=1 255 2 5
+38 020100010203ff63 => core::option::Option<l1::node_types::round::Round> 0..=1 255 7 38
+4 0363 => GossipRpcResponse 0..=2 3 1 4
+4 fb030063 => GossipRpcResponse 0..=2 3 3 4
+4 fc0300000063 => GossipRpcResponse 0..=2 3 5 4
+4 fa63 => GossipRpcResponse 0..=2 250 1 4
+4 fbfa0063 => GossipRpcResponse 0..=2 250 3 4
+4 fcfa00000063 => GossipRpcResponse 0..=2 250 5 4
+4 fbfb0063 => GossipRpcResponse 0..=2 251 3 4
+4 fcfb00000063 => GossipRpcResponse 0..=2 251 5 4
+4 fbffff63 => GossipRpcResponse 0..=2 65535 3 4
+4 fcffff000063 => GossipRpcResponse 0..=2 65535 5 4
+4 fc0000010063 => GossipRpcResponse 0..=2 65536 5 4
+4 fcffffffff63 => GossipRpcResponse 0..=2 4294967295 5 4
+5 02 => read 1 5
+4 02ff => read 1 5
+5 020063 => ok 2 5
+38 020100010203 => read 6 38
+37 020100010203ff => read 6 38
+38 0201000102030063 => ok 7 38
+4 fd => read 1 4
+45 0201000102030163 => read 7 46
+46 020100010203010763 => ok 8 46
+debug 529 matched 294267ab0387dd30654cc49333ebcea050d216e8cb5a368c4fc29917ea718148
+5 020263 => core::option::Option<node::gossip_rpc::GossipStatus> 0..=1 2 2 5
+38 0201000102030263 => core::option::Option<l1::node_types::round::Round> 0..=1 2 7 38
+5 02ff63 => core::option::Option<node::gossip_rpc::GossipStatus> 0..=1 255 2 5
+38 020100010203ff63 => core::option::Option<l1::node_types::round::Round> 0..=1 255 7 38
+4 0363 => GossipRpcResponse 0..=2 3 1 4
+4 fb030063 => GossipRpcResponse 0..=2 3 3 4
+4 fc0300000063 => GossipRpcResponse 0..=2 3 5 4
+4 fa63 => GossipRpcResponse 0..=2 250 1 4
+4 fbfa0063 => GossipRpcResponse 0..=2 250 3 4
+4 fcfa00000063 => GossipRpcResponse 0..=2 250 5 4
+4 fbfb0063 => GossipRpcResponse 0..=2 251 3 4
+4 fcfb00000063 => GossipRpcResponse 0..=2 251 5 4
+4 fbffff63 => GossipRpcResponse 0..=2 65535 3 4
+4 fcffff000063 => GossipRpcResponse 0..=2 65535 5 4
+4 fc0000010063 => GossipRpcResponse 0..=2 65536 5 4
+4 fcffffffff63 => GossipRpcResponse 0..=2 4294967295 5 4
+5 02 => read 1 5
+4 02ff => read 1 5
+5 020063 => ok 2 5
+38 020100010203 => read 6 38
+37 020100010203ff => read 6 38
+38 0201000102030063 => ok 7 38
+4 fd => read 1 4
+45 0201000102030163 => read 7 46
+46 020100010203010763 => ok 8 46
+release 529 matched 294267ab0387dd30654cc49333ebcea050d216e8cb5a368c4fc29917ea718148

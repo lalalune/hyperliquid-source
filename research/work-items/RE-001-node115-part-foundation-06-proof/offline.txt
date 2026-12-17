@@ -1,0 +1,91 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 5.0.7 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+work_record.rs e90f0e7c649286687c5b115b222f4706488fb58da6e7654624309b9c40724c6e
+FDE 11258d0 CIE 103d604 [262ea30,262ec7c)
+FDE 118e2cc CIE 103d604 [2c7e0b0,2c7e4cf)
+FDE d91540 CIE ca6ed8 [2d1d600,2d1d876)
+FDE 119bbf4 CIE 103d604 [2d1d880,2d1ea5a)
+FDE 1300b44 CIE 103d604 [4e197a0,4e199ec)
+FDE f59758 CIE ca6ed8 [5185200,5185476)
+FDE f597a8 CIE ca6ed8 [5185480,51856f6)
+FDE 1327b90 CIE 103d604 [5185700,5186698)
+FDE 1327be4 CIE 103d604 [51866a0,5187638)
+FDE 135f6ec CIE 103d604 [5617780,5617b9f)
+FDE 135f740 CIE 103d604 [5617ba0,5617fbf)
+Rust output SHA256 7eacb1768d5634699ecaa72a54635fb72f497ad0b2f420aabf1a29a8d28b7757
+2d1d6ec e88f010000 call 0x2d1d880
+2d1d80c e89f08f6ff call 0x2c7e0b0
+2c7e0f4 e887f70900 call 0x2d1d880
+2d1d97a e8b11091ff call 0x262ea30
+2d1d89e 488b07 mov rax, qword ptr [rdi]
+2d1d8a1 4889c1 mov rcx, rax
+2d1d8a4 48f7d9 neg rcx
+2d1d8a7 7124 jno 0x2d1d8cd
+2d1d8a9 488b4708 mov rax, qword ptr [rdi + 8]
+2d1d8ad 31c9 xor ecx, ecx
+2d1d8af 4889c6 mov rsi, rax
+2d1d8b2 4885c0 test rax, rax
+2d1d8b5 410f95c0 setne r8b
+2d1d8b9 7404 je 0x2d1d8bf
+2d1d8bb 488b7718 mov rsi, qword ptr [rdi + 0x18]
+2d1d8bf 488b5710 mov rdx, qword ptr [rdi + 0x10]
+2d1d8c3 4488c1 mov cl, r8b
+2d1d8c6 31ff xor edi, edi
+2d1d8c8 4989c8 mov r8, rcx
+2d1d8cb eb59 jmp 0x2d1d926
+2d1d8cd 488b5718 mov rdx, qword ptr [rdi + 0x18]
+2d1d8d1 4885d2 test rdx, rdx
+2d1d8d4 7428 je 0x2d1d8fe
+2d1d8d6 488b4f10 mov rcx, qword ptr [rdi + 0x10]
+2d1d8da 31f6 xor esi, esi
+2d1d8dc 4839c1 cmp rcx, rax
+2d1d8df 480f43f0 cmovae rsi, rax
+2d1d8e3 4829f1 sub rcx, rsi
+2d1d8e6 4989c0 mov r8, rax
+2d1d8e9 4929c8 sub r8, rcx
+2d1d8ec 4889d6 mov rsi, rdx
+2d1d8ef 4c29c6 sub rsi, r8
+2d1d8f2 7710 ja 0x2d1d904
+2d1d8f4 4801ca add rdx, rcx
+2d1d8f7 31f6 xor esi, esi
+2d1d8f9 4889d0 mov rax, rdx
+2d1d8fc eb06 jmp 0x2d1d904
+2d1d8fe 31c9 xor ecx, ecx
+2d1d900 31c0 xor eax, eax
+2d1d902 31f6 xor esi, esi
+2d1d904 488b5708 mov rdx, qword ptr [rdi + 8]
+2d1d908 488d0c89 lea rcx, [rcx + rcx*4]
+2d1d90c 488d3cca lea rdi, [rdx + rcx*8]
+2d1d910 488d0480 lea rax, [rax + rax*4]
+2d1d914 488d04c2 lea rax, [rdx + rax*8]
+2d1d918 488d0cb6 lea rcx, [rsi + rsi*4]
+2d1d91c 488d0cca lea rcx, [rdx + rcx*8]
+2d1d920 41b802000000 mov r8d, 2
+2d1d926 4c89842408020000 mov qword ptr [rsp + 0x208], r8
+2d1d92e 4889bc2410020000 mov qword ptr [rsp + 0x210], rdi
+2d1d936 4889842418020000 mov qword ptr [rsp + 0x218], rax
+2d1d93e 4889942420020000 mov qword ptr [rsp + 0x220], rdx
+2d1d946 48898c2428020000 mov qword ptr [rsp + 0x228], rcx
+2d1d94e 48c784243002000000000000 mov qword ptr [rsp + 0x230], 0
+2d1d95a 4889842438020000 mov qword ptr [rsp + 0x238], rax
+2d1d962 4889942440020000 mov qword ptr [rsp + 0x240], rdx
+2d1d96a 4889b42448020000 mov qword ptr [rsp + 0x248], rsi
+2d1d972 488dbc2408020000 lea rdi, [rsp + 0x208]
+2d1d97a e8b11091ff call 0x262ea30
+window 2d1d89e..2d1d97a plus call a679748bc5d9883e4e1c49c0281992ab2fa2b47453c140265786e3b3c566be8b
+3000 matched records; 55 instructions visited including call
+corrupt 2d1d8e1 43->47 (8, 4656, 8, 1) (2, 4656, 4696, 4656, 4656, 0, 4696, 4656, 0) != (2, 4976, 4976, 4656, 4696, 0, 4976, 4656, 1)
+51852ec e8af130000 call 0x51866a0
+518540c e88f274900 call 0x5617ba0
+5617be4 e8b7eab6ff call 0x51866a0
+5186798 e80330c9ff call 0x4e197a0
+window 51866bc..5186798 plus call 3469ef4b19ef106e0f1931347d2ab8348e7b1f48439fd6887c81e2696be9c39f
+3000 matched records; 55 instructions visited including call
+corrupt 51866ff 43->47 (8, 4656, 8, 1) (2, 4656, 4696, 4656, 4656, 0, 4696, 4656, 0) != (2, 4976, 4976, 4656, 4696, 0, 4976, 4656, 1)
+518556c e88f010000 call 0x5185700
+518568c e8ef204900 call 0x5617780
+56177c4 e837dfb6ff call 0x5185700
+51857f8 e8a33fc9ff call 0x4e197a0
+window 518571c..51857f8 plus call dedee8408167c167d1b234d4804d9ef6bd1ab4b5c39f953a9d7a9798238cfee7
+3000 matched records; 55 instructions visited including call
+corrupt 518575f 43->47 (8, 4656, 8, 1) (2, 4656, 4696, 4656, 4656, 0, 4696, 4656, 0) != (2, 4976, 4976, 4656, 4696, 0, 4976, 4656, 1)

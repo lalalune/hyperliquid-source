@@ -1,0 +1,18 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x115e648 [0x297b760,0x297b8b5) normal CFG instructions=84
+FDE 0x12a4e04 [0x446af70,0x446b06e) normal CFG instructions=63
+FDE 0x11bfddc [0x2f18a60,0x2f18c00) normal CFG instructions=95
+FDE 0x11bc2e4 [0x2ee5820,0x2ee591d) normal CFG instructions=68
+FDE 0x11bd108 [0x2eed5f0,0x2eed747) normal CFG instructions=68
+FDE 0xe505f8 [0x3c07600,0x3c077a0) normal CFG instructions=112
+0x297b7b3 ff15afb2b603 -> 0x64e6a68 -> 0x446af70
+0x446afe2 ff15104a0702 -> 0x64df9f8 -> bcmp
+0x297b7d6 ff15b498b603 -> 0x64e5090 -> 0x2f18a60
+0x2f18b90 ff1532c35c03 -> 0x64e4ec8 -> 0x3c07600
+reply +8..+0x47 origins (row bias 0x1000) 0x8 0x10 0x18 0x90 0x98 0xa0 0xa8 0x1058
+REJECT 0x2f18b82 4d8b7f58 -> 4d8b7f50: last word is not row+0x58
+running 2 tests
+test compare_decoded_origins ... ok
+test ring_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

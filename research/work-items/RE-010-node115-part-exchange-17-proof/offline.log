@@ -1,0 +1,62 @@
+RE-010 #3919 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+R_X86_64_RELATIVE 0x64e69e8 -> 0x3c049a0
+FDE 0xd5b194 covers 0x283b5b0..0x283bf9d
+283b766 ff157cb2ca03     call qword ptr [rip + 0x3cab27c]
+283b76c 807c242001       cmp byte ptr [rsp + 0x20], 1
+283b771 0f852b070000     jne 0x283bea2
+283b777 488b442408       mov rax, qword ptr [rsp + 8]
+283b77c 66c740109301     mov word ptr [rax + 0x10], 0x193
+283b782 c6401208         mov byte ptr [rax + 0x12], 8
+FDE 0xf8e230 covers 0x567c830..0x567d21d
+567c9e6 ff15fc9fe600     call qword ptr [rip + 0xe69ffc]
+567c9ec 807c242001       cmp byte ptr [rsp + 0x20], 1
+567c9f1 0f852b070000     jne 0x567d122
+567c9f7 488b442408       mov rax, qword ptr [rsp + 8]
+567c9fc 66c740109301     mov word ptr [rax + 0x10], 0x193
+567ca02 c6401208         mov byte ptr [rax + 0x12], 8
+FDE 0xf8e2d0 covers 0x567d220..0x567dc0d
+567d3d6 ff150c96e600     call qword ptr [rip + 0xe6960c]
+567d3dc 807c242001       cmp byte ptr [rsp + 0x20], 1
+567d3e1 0f852b070000     jne 0x567db12
+567d3e7 488b442408       mov rax, qword ptr [rsp + 8]
+567d3ec 66c740109301     mov word ptr [rax + 0x10], 0x193
+567d3f2 c6401208         mov byte ptr [rax + 0x12], 8
+rustc 1.95.0 (59807616e 2026-04-14)
+side_slots PC32/GOTPCREL ['0xa9', '0xaf', '0xb6', '0xc2', '0xc9', '0xd2']
+FDE 0xef7424 covers 0x46dfab0..0x46dfb86
+raw_equal=190/214 diff=[169, 170, 171, 172, 175, 176, 177, 178, 182, 183, 184, 185, 194, 195, 196, 197, 201, 202, 203, 204, 210, 211, 212, 213] outside_equal=190 non_relocation_differences=[]
+FDE 0xe501e4 covers 0x3c049a0..0x3c049f6
+same_slot object 534883ec204889fb4889e7e800000000803c24017507488d442401eb0c807c2410017518488d4424110fb600884301b00188034889d84883c4205bc3488b442408483b44241875084889430831c0ebe1c643010febd9
+R_X86_64_PLT32 +0xc addend -4 .text._ZN15quote_agreement2qo10side_slots17habcdf3c87d2a8c43E
+3c049a0 53               push rbx
+3c049a1 4883ec20         sub rsp, 0x20
+3c049a5 4889fb           mov rbx, rdi
+3c049a8 4889e7           mov rdi, rsp
+3c049ab e800b1ad00       call 0x46dfab0
+3c049b0 803c2401         cmp byte ptr [rsp], 1
+3c049b4 7507             jne 0x3c049bd
+3c049b6 488d442401       lea rax, [rsp + 1]
+3c049bb eb0c             jmp 0x3c049c9
+3c049bd 807c241001       cmp byte ptr [rsp + 0x10], 1
+3c049c2 7518             jne 0x3c049dc
+3c049c4 488d442411       lea rax, [rsp + 0x11]
+3c049c9 0fb600           movzx eax, byte ptr [rax]
+3c049cc 884301           mov byte ptr [rbx + 1], al
+3c049cf b001             mov al, 1
+3c049d1 8803             mov byte ptr [rbx], al
+3c049d3 4889d8           mov rax, rbx
+3c049d6 4883c420         add rsp, 0x20
+3c049da 5b               pop rbx
+3c049db c3               ret
+3c049dc 488b442408       mov rax, qword ptr [rsp + 8]
+3c049e1 483b442418       cmp rax, qword ptr [rsp + 0x18]
+3c049e6 7508             jne 0x3c049f0
+3c049e8 48894308         mov qword ptr [rbx + 8], rax
+3c049ec 31c0             xor eax, eax
+3c049ee ebe1             jmp 0x3c049d1
+3c049f0 c643010f         mov byte ptr [rbx + 1], 0xf
+3c049f4 ebd9             jmp 0x3c049cf
+reachable instructions 28
+raw_equal=84/86 diff=[13, 14] outside_equal=82 non_relocation_differences=[]
+rejected target XOR 1 at +0x53: non-relocation differences [83]
+rejected target XOR 1 at +0xc: wrong call target

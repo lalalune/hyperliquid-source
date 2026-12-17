@@ -3,3 +3,4 @@
 
 pub mod adaptive_map;
 pub mod overflow_event;
+pub mod tracker;

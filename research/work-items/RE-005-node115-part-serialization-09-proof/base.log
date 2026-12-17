@@ -1,0 +1,26 @@
+   Compiling node115-u64-reader-state v0.1.0 (/var/tmp/hl115/part-serialization-09/tree/src/node115-u64-reader-state)
+   Compiling node115-attachment-reader v0.1.0 (/var/tmp/hl115/part-serialization-09/tree/src/node115-attachment-reader)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+     Running tests/capacity.rs (src/node115-attachment-reader/target/debug/deps/capacity-4e4d0c797c35e6f1)
+
+running 2 tests
+test truncated_first_row_beyond_initial_capacity ... ok
+test returned_capacity_across_two_growths ... FAILED
+
+failures:
+
+---- returned_capacity_across_two_growths stdout ----
+
+thread 'returned_capacity_across_two_growths' (305517) panicked at tests/capacity.rs:31:9:
+assertion `left == right` failed: count 26214
+  left: 32768
+ right: 26214
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    returned_capacity_across_two_growths
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test capacity`

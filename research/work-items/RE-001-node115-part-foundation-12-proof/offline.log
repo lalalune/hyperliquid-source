@@ -1,0 +1,78 @@
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+['0x17718f0', '0x1771bdc'] 748 202 c39ac07fd19059df50259545dcd8a007489d59283eab2dc1024a04032c34896f
+['0x5bb9850', '0x5bb99ad'] 0x64e22f8 RELATIVE 0x17718f0 0x64e2320 R_X86_64_GLOB_DAT poll
+0x5bb987c ff15768a9200 call qword ptr [rip + 0x928a76]
+0x1771ad9 8944240c mov dword ptr [rsp + 0xc], eax
+0x1771add 89442410 mov dword ptr [rsp + 0x10], eax
+0x1771ae1 c744241401000000 mov dword ptr [rsp + 0x14], 1
+0x1771ae9 488d7c2410 lea rdi, [rsp + 0x10]
+0x1771aee be01000000 mov esi, 1
+0x1771af3 baffffffff mov edx, 0xffffffff
+0x1771af8 ff152208d704 call qword ptr [rip + 0x4d70822]
+0x1771afe 85c0 test eax, eax
+0x1771b00 787a js 0x1771b7c
+0x1771b02 8b7c240c mov edi, dword ptr [rsp + 0xc]
+0x1771b06 ff156ce3d604 call qword ptr [rip + 0x4d6e36c]
+0x1771b7c 4c8d7c2410 lea r15, [rsp + 0x10]
+0x1771b81 4c8b259807d704 mov r12, qword ptr [rip + 0x4d70798]
+0x1771b88 eb18 jmp 0x1771ba2
+0x1771b8a be01000000 mov esi, 1
+0x1771b8f 4c89ff mov rdi, r15
+0x1771b92 baffffffff mov edx, 0xffffffff
+0x1771b97 41ffd4 call r12
+0x1771b9a 85c0 test eax, eax
+0x1771b9c 0f8960ffffff jns 0x1771b02
+0x1771ba2 ffd5 call rbp
+0x1771ba4 8b00 mov eax, dword ptr [rax]
+0x1771ba6 85c0 test eax, eax
+0x1771ba8 7e0c jle 0x1771bb6
+0x1771baa 83f80b cmp eax, 0xb
+0x1771bad 74db je 0x1771b8a
+0x1771baf 83f804 cmp eax, 4
+0x1771bb2 74d6 je 0x1771b8a
+0x1771bb4 eb05 jmp 0x1771bbb
+0x1771bb6 b801000080 mov eax, 0x80000001
+0x1771bbb 8b7c240c mov edi, dword ptr [rsp + 0xc]
+0x1771bbf 89c3 mov ebx, eax
+0x1771bc1 ff15b1e2d604 call qword ptr [rip + 0x4d6e2b1]
+ELF 0 0x0 19 lock open(/dev/random,0x80000,al=0)=7 poll({fd=7,events=1,revents=0},1,-1)=-1 errno=4 poll({fd=7,events=1,revents=32768},1,-1)=-1 errno=11 poll({fd=-3,events=9,revents=65535},1,-1)=0 close(7) open(/dev/urandom,0x80000,al=0)=19 FD:=19 unlock
+ELF 1 0x0 19 lock open(/dev/random,0x80000,al=0)=7 poll({fd=7,events=1,revents=0},1,-1)=-1 errno=4 poll({fd=7,events=1,revents=32768},1,-1)=-1 errno=11 poll({fd=-3,events=9,revents=65535},1,-1)=1 close(7) open(/dev/urandom,0x80000,al=0)=19 FD:=19 unlock
+ELF -1 0xc UNINIT lock open(/dev/random,0x80000,al=0)=7 poll({fd=7,events=1,revents=0},1,-1)=-1 errno=4 poll({fd=7,events=1,revents=32768},1,-1)=-1 errno=11 poll({fd=-3,events=9,revents=65535},1,-1)=-1 errno=12 close(7) unlock
+patched 0 0x0 19 lock open(/dev/random,0x80000,al=0)=7 poll({fd=7,events=1,revents=0},1,-1)=-1 errno=4 poll({fd=7,events=7,revents=0},1,-1)=-1 errno=11 poll({fd=-3,events=9,revents=65535},1,-1)=0 close(-3) open(/dev/urandom,0x80000,al=0)=19 FD:=19 unlock
+rejected 0x1771b80 10->0c TRACE 0 7,1,0/7,7,0/-3,9,65535 -3 0 19
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-entropy-provider/Cargo.toml -- --nocapture --test-threads=1
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test provider_deviations_fail_reseed_rows ... ok
+test provider_outcomes_reproduce_reseed_rows ... ok
+test sampled_provider_statuses_stay_in_range ... ok
+test status_premises_outside_the_provider_range_have_no_script ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test adapter_outcome_follows_target_status ... ok
+test corrupted_target_fields_are_detected ... ok
+test target_rows_replay_exactly ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 run --offline --locked --manifest-path src/node115-entropy-provider/Cargo.toml --example poll_record
+TRACE 0 7,1,0/7,1,32768/-3,9,65535 7 0 19
+TRACE 1 7,1,0/7,1,32768/-3,9,65535 7 0 19
+TRACE -1 7,1,0/7,1,32768/-3,9,65535 7 12 18446744073709551615
+SCALAR 0 7,1,0/7,1,0/7,1,0 7 0 19
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-entropy-provider/Cargo.toml -- --nocapture --test-threads=1
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test provider_deviations_fail_reseed_rows ... ok
+test provider_outcomes_reproduce_reseed_rows ... ok
+test sampled_provider_statuses_stay_in_range ... ok
+test status_premises_outside_the_provider_range_have_no_script ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test adapter_outcome_follows_target_status ... ok
+test corrupted_target_fields_are_detected ... ok
+test target_rows_replay_exactly ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 run --offline --locked --release --manifest-path src/node115-entropy-provider/Cargo.toml --example poll_record
+TRACE 0 7,1,0/7,1,32768/-3,9,65535 7 0 19
+TRACE 1 7,1,0/7,1,32768/-3,9,65535 7 0 19
+TRACE -1 7,1,0/7,1,32768/-3,9,65535 7 12 18446744073709551615
+SCALAR 0 7,1,0/7,1,0/7,1,0 7 0 19
+PASS three traces per profile and one rejected pointer mutation
