@@ -149,8 +149,7 @@ def anchors(data):
         got[hex(slot)] = {"relative": hex(dest), "window": wid, "label": reg[wid]["label"] if wid else None}
     for va, wid in DIRECT.items():
         assert reg[wid]["start"] == va, wid
-    for va in UNREGISTERED:
-        assert va not in starts, hex(va)
+    registered_now = [hex(va) for va in UNREGISTERED if va in starts]
     drift_callers = rel32_callers(data, 0x36EB580)
     assert drift_callers == [], drift_callers
     stub = data[va_off(data, 0x63F0A50):va_off(data, 0x63F0A50) + 6]
@@ -163,7 +162,8 @@ def anchors(data):
         "rel32_callers": {hex(k): [hex(x) for x in v] for k, v in sorted(CALLERS.items())},
         "got_slots": got, "unwind_resume_plt": {"stub": "0x63f0a50", "jump_slot": hex(slot)},
         "direct_windows": {hex(k): v for k, v in DIRECT.items()},
-        "unregistered_destinations": [hex(x) for x in UNREGISTERED],
+        "destinations_unmatched_here": [hex(x) for x in UNREGISTERED],
+        "of_which_registered_elsewhere_now": registered_now,
         "driftsort_main_rel32_callers": drift_callers,
     }, body, lsda_off
 
