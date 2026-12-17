@@ -1,0 +1,122 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+fold_compact 0x2a8ae60 {'bytes': 565, 'raw_equal_bytes': 469, 'relocation_bytes': 96, 'non_relocation_bytes': 469, 'equal_non_relocation_bytes': 469, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [93, 94, 95, 96, 102, 103, 104, 105, 116, 117, 118, 119, 182, 183, 184, 185, 203, 204, 205, 206, 218, 219, 220, 221, 225, 226, 227, 228, 231, 232, 233, 234, 247, 248, 249, 250, 253, 254, 255, 256, 294, 295, 296, 297, 303, 304, 305, 306, 357, 358, 359, 360, 363, 364, 365, 366, 377, 378, 379, 380, 427, 428, 429, 430, 446, 447, 448, 449, 453, 454, 455, 456, 460, 461, 462, 463, 479, 480, 481, 482, 491, 492, 493, 494, 499, 500, 501, 502, 528, 529, 530, 531, 539, 540, 541, 542], 'non_relocation_difference_offsets': []}
+fold_extended 0x2a8b0a0 {'bytes': 565, 'raw_equal_bytes': 469, 'relocation_bytes': 96, 'non_relocation_bytes': 469, 'equal_non_relocation_bytes': 469, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [93, 94, 95, 96, 102, 103, 104, 105, 116, 117, 118, 119, 182, 183, 184, 185, 203, 204, 205, 206, 218, 219, 220, 221, 225, 226, 227, 228, 231, 232, 233, 234, 247, 248, 249, 250, 253, 254, 255, 256, 294, 295, 296, 297, 303, 304, 305, 306, 357, 358, 359, 360, 363, 364, 365, 366, 377, 378, 379, 380, 427, 428, 429, 430, 446, 447, 448, 449, 453, 454, 455, 456, 460, 461, 462, 463, 479, 480, 481, 482, 491, 492, 493, 494, 499, 500, 501, 502, 528, 529, 530, 531, 539, 540, 541, 542], 'non_relocation_difference_offsets': []}
+accumulate_extended 0x56195a0 {'bytes': 663, 'raw_equal_bytes': 583, 'relocation_bytes': 104, 'non_relocation_bytes': 559, 'equal_non_relocation_bytes': 559, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [125, 126, 127, 128, 134, 135, 136, 148, 149, 150, 214, 215, 216, 236, 237, 238, 253, 254, 255, 260, 261, 262, 266, 267, 268, 285, 286, 287, 291, 292, 293, 332, 333, 334, 341, 342, 343, 404, 405, 406, 407, 410, 411, 412, 424, 425, 426, 492, 493, 494, 514, 515, 516, 521, 522, 523, 528, 529, 530, 547, 548, 549, 562, 563, 564, 570, 571, 572, 600, 601, 602, 608, 609, 610, 632, 633, 634, 640, 641, 642], 'non_relocation_difference_offsets': []}
+accumulate_compact 0x561dba0 {'bytes': 663, 'raw_equal_bytes': 583, 'relocation_bytes': 104, 'non_relocation_bytes': 559, 'equal_non_relocation_bytes': 559, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [125, 126, 127, 128, 134, 135, 136, 148, 149, 150, 214, 215, 216, 236, 237, 238, 253, 254, 255, 260, 261, 262, 266, 267, 268, 285, 286, 287, 291, 292, 293, 332, 333, 334, 341, 342, 343, 404, 405, 406, 407, 410, 411, 412, 424, 425, 426, 492, 493, 494, 514, 515, 516, 521, 522, 523, 528, 529, 530, 547, 548, 549, 562, 563, 564, 570, 571, 572, 600, 601, 602, 608, 609, 610, 632, 633, 634, 640, 641, 642], 'non_relocation_difference_offsets': []}
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical objects, 2456 corruptions rejected
+
+running 6 tests
+test cached_state::tests::absent_and_uninitialized_fall_back_but_cached_no_trial_keeps_scale ... ok
+test cached_state::tests::both_exemptions_override_cached_rates_and_trial ... ok
+test cached_state::tests::tracker_and_return_offsets ... ok
+test volume_fold::tests::layout ... ok
+test volume_fold::tests::missing_rows_and_independent_carries_in_both_layouts ... ok
+test volume_fold::tests::seeded_paths_ignore_raw_total_but_preserve_its_carry ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test indexed_and_empty ... ok
+test invalid_perp_bucket - should panic ... ok
+test invalid_spot_bucket - should panic ... ok
+test raw_headroom ... ok
+test singleton_keys ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 11 tests
+test fee_credit_borrow_hooks_and_zero_semantics_match_node115 ... ok
+test fee_credit_distribution_matches_node115_worked_examples ... ok
+test fee_tiers_staking_referral_spot_and_builder_fees ... ok
+test fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration ... ok
+test fee_trial_referral_claim_and_builder_cap_match_node115 ... ok
+test fee_x100_scaler_and_credit_mode_match_0x46a6860_and_0x3c10000 ... ok
+test fill_fee_scaling_and_settlement_pipeline_match_0x44896f0 ... ok
+test fresh_referrer_code_starts_with_zero_bucket_quota ... ok
+test protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115 ... ok
+test schedule_monotonicity_and_microcrate_interop ... ok
+test volume_fold_and_open_order_cap_match_node115 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test middle_gate ... ok
+test truncated_batch - should panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 3 tests
+test corrupt_candidate - should panic ... ok
+test no_empty_control - should panic ... ok
+test probe_layouts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test scaled_batch_return_and_carries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test dispatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test candidate_at_length - should panic ... ok
+test table_matrix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 1 test
+test all_input_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test tag_four_thresholds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 6.573s
+
+OK
