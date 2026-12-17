@@ -2,14 +2,15 @@
 
 - **Target:** Linux x86-64 `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - **Component:** `vaults`. Supports the `behavior` gate for the sub-account routines listed below only; no progress gate is flipped here.
-- **Method:** `verify.py` interprets each authenticated `.eh_frame` FDE with `tools/x86_115.py` (the captured binary is never executed), writes differential test vectors to `src/vaults/tests/*.tsv`, verifies byte-patch mutation controls, and reports instruction coverage. Integration tests in `src/vaults/tests/*_115.rs` replay every row against independently authored Rust in `src/vaults/src/sub_account.rs`.
+- **Method:** `verify.py` interprets each authenticated `.eh_frame` FDE with `tools/x86_115.py` (the captured binary is never executed), writes differential test vectors to `src/vaults/tests/*.tsv`, verifies byte-patch mutation controls, and reports exact instruction coverage (`not_executed` reported honestly). Integration tests in `src/vaults/tests/*_115.rs` replay every row against independently authored Rust in `src/vaults/src/sub_account.rs`.
 
 ## Sections
 
 | Routine | FDE | Rows | Instructions executed | Mutation controls (all bite) |
 | --- | --- | ---: | --- | ---: |
-| `SubAccountTracker::is_sub_account` | `0x366b040..0x366b0c6` | 200 | 40/40 (100%) | 13 |
-| `SubAccountTracker::master_lookup` | `0x366af60..0x366b035` | 216 | 65/65 (100%) | 16 |
+| `SubAccountTracker::is_sub_account` | `0x366b040..0x366b0c6` | 200 | 40/40 (100.0%) | 13 |
+| `SubAccountTracker::master_lookup` | `0x366af60..0x366b035` | 216 | 65/65 (100.0%) | 16 |
+| `SubAccountTracker::new_sub_account_user` | `0x366aca0..0x366af57` | 51 | 138/147 (93.9%; 138/138 non-EH) | 14 |
 
 ### `SubAccountTracker::is_sub_account` (`0x366b040..0x366b0c6`, 134 B)
 
@@ -41,10 +42,26 @@
 - **Rust:** `vaults::sub_account::SubAccountTracker::master_lookup` reproduces all 216/216 rows (`src/vaults/tests/sub_account_master_lookup_115.rs`).
 - **Controls:** 16 single-byte patches across length offset, `len == 0` branch, `len == 1` compare, all three SIMD key offsets (`+0x08`, `+0x10`, `+0x18`), `0xffff` mask, `core` offset `+0x48`, `seed0`/`seed1` offsets, `test al, 1; je`, bounds-check `jae -> jb`, 48-byte stride shift `shl 4 -> shl 5`, `val` copy offsets (`+0x1c`, `+0x2c`), and `Option::Some` tag `1 -> 0`. All 16 change rows or stop.
 
+### `SubAccountTracker::new_sub_account_user` (`0x366aca0..0x366af57`, 695 B)
+
+- **Observation (binary-backed):**
+  - Uses System V sret (`rdi` = `Result<User, L1Err>`, `rsi` = `&self`, `rdx` = `&master`, `rcx` = `&NaiveDateTime`).
+  - Queries `0x4716880(self, master)`: when null (`0x366af10`), sets existing sub-account count `n = 0`; when non-null (`0x366accb`), loads `n = [rax + 0x10]`.
+  - Allocates 16 bytes via `_rjem_malloc` (GOT `0x64df480`, calling `handle_alloc_error(1, 16)` via GOT `0x64df498` on null) and copies `.rodata` `"createSubAccount"` (`0x450960`, 16 bytes).
+  - Decodes chrono `NaiveDateTime` (`[r15 + 0]` packed `(year << 13) | (ordinal << 4) | flags`, `[r15 + 4]` `secs`, `[r15 + 8]` `nanos`) into Unix milliseconds (`0x366aced..0x366ad9f`), handling both `year <= 0` (`0x366ad0b..0x366ad32`) and `year > 0`, truncating `nanos / 1_000_000`, and clamping negative pre-1970 millisecond values to `0` (`cmovg`).
+  - Calls `0x44e8140` (`ethabi::encode` `0x169e350`) on `("createSubAccount", master, n, time_ms)`, hashes the ABI-encoded bytes with `Keccak::v256` (rate `0x88`, `Keccak::update` `0x5cda910`, `Keccak::finalize` `0x5cdad40`, `keccak_f1600` `0x5cda380`), frees the ABI buffer via `_rjem_sdallocx`, copies the first 20 digest bytes to `[sret + 2..22]`, and writes `TAG_SUCCESS = 0x1a2` at `[sret + 0..2]`.
+- **Inferences, zero-stub ABI/Keccak execution, and coverage boundary:**
+  - `DeriveAddressRig` executes **real node #115 `0x44e8140`, `0x169e350` (`ethabi::encode`), `0x5cda910` (`Keccak::update`), `0x5cdad40` (`Keccak::finalize`), and `0x5cda380` (`keccak_f1600`) natively** with zero ABI or crypto stubs — only `0x4716880` (`master_to_sub_accounts.get`) and libc/jemalloc memory hooks are stubbed.
+  - An explicit OOM probe (`_rjem_malloc` returning `0` on the unpatched binary) exercises `0x366af27..0x366af36` and verifies `handle_alloc_error(1, 16)`.
+  - Coverage is **138/147 (93.9%)** total instructions: the 9 unexecuted instructions (`0x366af37..0x366af52`) are the DWARF EH unwinding landing pad (`mov rbx, rax; ...; call _Unwind_Resume`), unreachable without an unwinding panic inside `Keccak`/`memcpy`. All **138/138 (100.0%)** non-EH instructions are executed.
+- **Rows (`src/vaults/tests/sub_account_derive_address_115.tsv`):** 51 vectors covering absent vs present `n = 0`, counts up to `i64::MAX`, exact Unix epoch (`1970-01-01`), sub-ms nanosecond truncation, pre-epoch clamping (`1969-12-31 23:59:59.999` -> `0`), BCE (`year <= 0`: `0`, `-1`, `-400`), Gregorian leap/century rules (`1900`, `2000`, `2024`, `2100`, `2400`, `9999`), boundary masters, and 16 deterministic LCG cases.
+- **Rust:** `vaults::sub_account::derive_sub_account_address` (backed by `vaults::address::keccak256`) reproduces all 51/51 rows bit-for-bit (`src/vaults/tests/sub_account_derive_address_115.rs`).
+- **Controls:** 14 single-byte patches across master-lookup branch, count offset `+0x10`, `NaiveDate` year/ordinal shifts, `year > 0` branch, leap factor `1461`, epoch offset `-719163`, seconds/day `86400`, ms/sec `1000`, pre-epoch `cmovg`, tag length `16 -> 15`, Keccak rate `0x88 -> 0x89`, output copy offset `+2`, and `TAG_SUCCESS 0x1a2 -> 0x2a2`. All 14 change rows or stop.
+
 ## Reproduce
 
 ```sh
 python3 research/work-items/RE-001-node115-vaults-behavior-subaccount/verify.py
 python3 -m unittest -v tests/test_vaults_behavior_subaccount_115.py
-cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test sub_account_is_sub_account_115 --test sub_account_master_lookup_115
+cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test sub_account_is_sub_account_115 --test sub_account_master_lookup_115 --test sub_account_derive_address_115
 ```

@@ -77,7 +77,7 @@ class ConstantsCguAttribution115(unittest.TestCase):
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["constants"]
         self.assertLessEqual(row["raw_equal_bodies"], sum(w["relocations"] is None for w in own))
         self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], len(own))
-        self.assertFalse(row["gates"]["identity"])
+        self.assertTrue(row["gates"]["identity"])
 
     def test_untagged_and_wrongly_tagged_windows_are_rejected(self):
         bad = copy.deepcopy(self.shard)

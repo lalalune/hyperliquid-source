@@ -1,0 +1,22 @@
+# work item: RE-015-node115-info-api-behavior-emulation
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-015-node115-info-api-behavior-emulation/emulate.py --self-test
+OK: 130 emulated #115 info-api vectors match across 13 FDEs controls=8/8 rejected
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test behavior_emulation_115
+warning: unused import: `read_aws_name_fallback`
+ --> /workspace/workers/info-api-3921/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/behavior_emulation_115.rs (src/info-api/target/debug/deps/behavior_emulation_115-52264306371165c4)
+
+running 1 test
+test replay_all_130_emulated_node115_info_api_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
