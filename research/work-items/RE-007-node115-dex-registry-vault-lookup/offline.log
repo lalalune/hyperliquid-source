@@ -1,0 +1,28 @@
+python3 verify.py --prepare
+RE-007-node115-dex-registry-vault-lookup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
+caller 0x28cd7a0, tag 52 arm 0x28cfb5d, call 0x28cfbcf -> 0x2bef4a0 e8ccf8310066817c2420a201
+Two clean builds agree 34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af {'bytes': 777, 'raw_equal_bytes': 715, 'relocation_bytes': 64, 'non_relocation_bytes': 713, 'equal_non_relocation_bytes': 713, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [93, 94, 95, 96, 302, 303, 304, 305, 499, 500, 501, 502, 559, 560, 561, 562, 624, 625, 626, 627, 650, 651, 652, 653, 685, 686, 687, 688, 692, 693, 694, 695, 699, 700, 701, 702, 715, 716, 717, 718, 730, 731, 732, 738, 739, 740, 741, 751, 752, 753, 754, 759, 760, 761, 767, 768, 769, 770, 773, 774, 775, 776], 'non_relocation_difference_offsets': []}
+Rejected 16 masked destination changes and 713 unmasked byte changes
+No prior overlap
+python3 verify.py
+RE-007-node115-dex-registry-vault-lookup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
+caller 0x28cd7a0, tag 52 arm 0x28cfb5d, call 0x28cfbcf -> 0x2bef4a0 e8ccf8310066817c2420a201
+Two clean builds agree 34ad462dfc2c92b6c342cb37721bda8ddbbba1ec42c7af534450409cc2c111af {'bytes': 777, 'raw_equal_bytes': 715, 'relocation_bytes': 64, 'non_relocation_bytes': 713, 'equal_non_relocation_bytes': 713, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [93, 94, 95, 96, 302, 303, 304, 305, 499, 500, 501, 502, 559, 560, 561, 562, 624, 625, 626, 627, 650, 651, 652, 653, 685, 686, 687, 688, 692, 693, 694, 695, 699, 700, 701, 702, 715, 716, 717, 718, 730, 731, 732, 738, 739, 740, 741, 751, 752, 753, 754, 759, 760, 761, 767, 768, 769, 770, 773, 774, 775, 776], 'non_relocation_difference_offsets': []}
+Rejected 16 masked destination changes and 713 unmasked byte changes
+PASS one exact registry interval, all 16 RELA destinations bound
+cargo +1.95.0 test --offline --locked --manifest-path probe/Cargo.toml
+running 3 tests
+test tests::layout ... ok
+test tests::miss_precedes_first_house_access ... ok
+test tests::hit_requires_first_house - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+python3 -m unittest discover -s tests -p test_dex_registry_vault_lookup_115.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 2.059s
+
+OK
+caller 0x28cd7a0, tag 52 arm 0x28cfb5d, call 0x28cfbcf -> 0x2bef4a0 e8ccf8310066817c2420a201
+Rejected 16 masked destination changes and 713 unmasked byte changes
