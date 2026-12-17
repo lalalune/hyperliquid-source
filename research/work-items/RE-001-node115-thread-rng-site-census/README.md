@@ -27,7 +27,7 @@ python3 -B research/work-items/RE-001-node115-thread-rng-site-census/verify.py
 It takes about one minute (58 s on the swarm box). It re-derives every fact
 and fails on any difference from [verification.json](verification.json) or
 [rows.tsv](rows.tsv). It also asserts the census statements in `check()` and
-the five control results. `--write` regenerates both files after review.
+the seven control results. `--write` regenerates both files after review.
 Output is the same under different `PYTHONHASHSEED` values. The captured
 node is never executed.
 
@@ -129,10 +129,13 @@ box-derived source (RSI). Under the C `memcpy` contract it only reads the
 results buffer.
 
 **Base budget.** Exactly one instruction in the 26 FDEs writes any byte of
-`+0x150..+0x158`: `0x5bb952c mov qword ptr [rax + 0x150], 0x10000`. The 16-byte
+`+0x150..+0x157`: `0x5bb952c mov qword ptr [rax + 0x150], 0x10000`. The 16-byte
 stores nearest to it end at `+0x150` (reseed `0x5bb998b movaps [r14 + 0x20]`,
-refill counter stores). No box write has an unknown offset. No indirect jump
-is reached with a live tracked value.
+refill counter stores), and the 8-byte stores after it start at `+0x158`. The
+test is an overlap (`base_writes()`): a write counts if it starts below
+`+0x150` and reaches into it, or starts inside it. Controls 1, 2, 6 and 7
+exercise that rule. No box write has an unknown offset. No indirect jump is
+reached with a live tracked value.
 
 **Fork counter.** `0x64fff30` has 20 references: 19 loads
 (`mov rdx, qword ptr [rip + ...]`) in the nine draw windows, and `lock inc`
@@ -166,15 +169,42 @@ secp256k1 secret key or nonce). `0x2933eb0` / `0x5a8a350` are a `u64`
 
 ## Controls
 
-Each control is re-derived by `verify.py` on a patched copy of the bytes:
+Each control is re-derived by `verify.py` on a patched copy of the bytes.
+Controls 1, 2, 6 and 7 list the base writers that `base_writes()` finds in
+the patched FDE. `census()` builds `base_writers` with the same function.
+Control 6 runs `0x5bb9850` from its census entry state (RDI = box + 0x120,
+RSI = box + 0x10).
 
 | Patch | Measured | Result |
 | --- | --- | ---: |
-| `0x15013db` `58->50` (window store `+0x158 -> +0x150`) | base writes in `0x1501360` | 1 |
-| `0x5bb952f` `50->48` (constructor store `-> +0x148`) | base writes in `0x5bb9340` | 0 |
+| `0x15013db` `58->50` (window store `+0x158 -> +0x150`) | base writers in `0x1501360` | `0x15013d8` |
+| `0x5bb952f` `50->48` (constructor store `-> +0x148`, ends at `+0x150`) | base writers in `0x5bb9340` | none |
 | `0x4e36fed` `4889e2->4889da` (`mov rdx, rsp -> rbx`) | handle passes to `0x5a8a610` | 0 |
 | `0x15622b3` `89->88` (call target `-> 0x5bb933f`) | lazy-init references | 8 |
 | none, `0x5bb950b movups [rax + 0x118], xmm0` | Capstone write flag / packet rule | 0/1 |
+| `0x5bb998f` `20->28` (reseed 16-byte store `+0x140 -> +0x148`) | base writers in `0x5bb9850` | `0x5bb998b` |
+| `0x15013db` `58->54` (window store `+0x158 -> +0x154`) | base writers in `0x1501360` | `0x15013d8` |
+
+Control 6 starts below `+0x150` and reaches into it. Control 7 starts inside
+the base after its first byte. The unpatched stores next to the base, 16
+bytes ending at `+0x150` and 8 bytes starting at `+0x158`, must not count:
+`check()` fails if `base_writers` lists any of them.
+
+**Correction** (review of `1b7c4cd918`). Controls 1 and 2 used to filter the
+records with their own expressions, control 1 with `offset == +0x150`, and no
+recorded write straddles `+0x150`. Replacing the census rule with
+`off == BASE` left every output unchanged, so that mutant passed a plain run
+(reproduced on the pre-fix script). The results of controls 1 and 2 are
+unchanged; writer lists replace the counts 1 and 0. Each rule below replaced
+the overlap test in `base_writes()` in a plain run against the committed
+outputs:
+
+| Rule | Result |
+| --- | --- |
+| `off == BASE` | fails: controls 6 and 7 give none |
+| `off <= BASE and off + size > BASE` | fails: control 7 gives none |
+| `off < BASE + 8 and off + size >= BASE` | fails in `check()`: `0x5bb9525` (`+0x148`, 8 bytes) and the six 16-byte `+0x140` stores are listed |
+| `off <= BASE + 8 and off + size > BASE` | fails in `check()`: the `+0x158` stores are listed |
 
 ## Implementation and comparison
 
@@ -197,7 +227,7 @@ The census statements hold on the pinned bytes:
 - 2 getter calls;
 - 26 box-user FDEs;
 - 1 writer of `+0x150` and 1 writer of the fork counter;
-- 5/5 controls give their declared results.
+- 7/7 controls give their declared results.
 
 [rows.tsv](rows.tsv) has 343 access rows: 306 box, 8 handle-cell and 29
 slot. No byte window, gate or generated file changes.
