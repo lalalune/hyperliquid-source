@@ -1,0 +1,67 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ bash rebuild.sh TARGET (empty CARGO_HOME, offline, locked)
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 1m 56s
+verified 6 windows 9108 bytes 8325 raw-equal; 8300 one-bit changes rejected
+rebuild gives the same 6 bodies
+$ packet.py --write OBJDIR
+0x2747080 908 raw 824 split 0 {'jump table N/N': 1, 'data equal': 18, 'got external bcmp': 2}
+0x2747510 255 raw 239 split 0 {'jump table N/N': 1, 'data equal': 3}
+0x2867730 3391 raw 3098 split 0 {'data equal': 11, 'function differs': 9, 'function equal': 24, 'jump table N/N': 1, 'got function differs': 3, 'plt': 8, 'got function not in build': 3, 'got function equal': 12, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 4}
+    0x5c _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deser 0x2942e20 function differs (1470 bytes here, 1592 in target)
+    0xa2 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deser 0x2942e20 function differs (1470 bytes here, 1592 in target)
+    0x12b _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x252 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 0x5c56b60 got function differs (615 bytes here, 619 in target)
+    0x36c _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 0x5c56b60 got function differs (615 bytes here, 619 in target)
+    0x3c4 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x4e7 _rjem_sdallocx 0x635de30 got function not in build
+    0x543 _rjem_sdallocx 0x635de30 got function not in build
+    0x7f6 _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x1d77b20 function differs (207 bytes here, 71 in target)
+    0x85a _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x990 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 0x5c56b60 got function differs (615 bytes here, 619 in target)
+    0xa97 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0xb36 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0xbf0 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0xccc _rjem_sdallocx 0x635de30 got function not in build
+0x41ff1e0 255 raw 239 split 0 {'jump table N/N': 1, 'data equal': 3}
+0x4447c70 3391 raw 3101 split 0 {'data equal': 11, 'function differs': 10, 'function equal': 23, 'jump table N/N': 1, 'got function differs': 3, 'plt': 8, 'got function not in build': 3, 'got function equal': 12, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 4}
+    0x5c _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deser 0x44fefb0 function differs (1470 bytes here, 1592 in target)
+    0xa2 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deser 0x44fefb0 function differs (1470 bytes here, 1592 in target)
+    0x12b _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0x252 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 0x5c56b60 got function differs (615 bytes here, 619 in target)
+    0x36c _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 0x5c56b60 got function differs (615 bytes here, 619 in target)
+    0x3c4 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0x4e7 _rjem_sdallocx 0x635de30 got function not in build
+    0x543 _rjem_sdallocx 0x635de30 got function not in build
+    0x7f6 _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x3ef3450 function differs (207 bytes here, 71 in target)
+    0x85a _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0x8ef _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deser 0x3fbd270 function differs (1304 bytes here, 1351 in target)
+    0x990 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 0x5c56b60 got function differs (615 bytes here, 619 in target)
+    0xa97 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0xb36 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0xbf0 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x3ef1a90 function differs (207 bytes here, 102 in target)
+    0xccc _rjem_sdallocx 0x635de30 got function not in build
+0x445dd80 908 raw 824 split 0 {'jump table N/N': 1, 'data equal': 18, 'got external bcmp': 2}
+windows 6 bytes 9108 raw-equal 8325
+$ packet.py --sizes OBJDIR VaultRelationship.*(visit_map|visit_seq|__Seed)
+226 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+236 _ZN212_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Seed$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize
+282 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+397 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+556 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+891 _ZN212_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Seed$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize
+1944 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_map
+2275 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_map
+2736 _ZN212_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Seed$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize
+2792 _ZN212_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Seed$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize
+2821 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_map
+2828 _ZN212_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Seed$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize
+2922 _ZN207_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_map
+3391 _ZN212_$LT$alt_trading_json_w2..trackers.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alt_trading_json_w2..trackers..VaultRelationship$GT$..deserialize..__Seed$u20$as$u20$serde_core..de..DeserializeSeed$GT$11deserialize
+$ serde_json_lines.py
+59 distinct locations
+1.0.151 fits 59 misses 0 []
+1.0.152 fits 59 misses 0 []
+1.0.154 fits 47 misses 12 ['src/read.rs:422:69', 'src/read.rs:427:19', 'src/read.rs:427:61', 'src/read.rs:428:21', 'src/read.rs:473:30', 'src/read.rs:517:51']
+1.0.157 fits 37 misses 22 ['src/de.rs:1176:38', 'src/de.rs:1186:34', 'src/de.rs:1750:17', 'src/de.rs:1849:17', 'src/error.rs:501:25', 'src/error.rs:507:12']
