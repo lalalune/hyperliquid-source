@@ -46,6 +46,31 @@ including every negative result. Binding the path with a plain let gives 580 B: 
 merged with the result temporaries. Passing the String by value to an inlined generic constructor gives 584 B
 (String not SROA'd). The match / if-let / closure-argument family gives 598 B.
 
+## Lib-crate harness (run 10: harness/ncl + harness/libapp, libcrate.py)
+
+Observed (libcrate.py --node-only, offline.log run 10):
+- The sibling template 0x43ec01 decodes to arg, arg, the literal /file_mod_time_tracker/, arg, the literal .json.
+- Sibling format argument 1 is STATIC_CONFIG cham_dir. Arguments 2 and 3 point at promoted &str statics:
+  0x453aa0 = (dangling 0x1, len 0), i.e. the empty string, and 0x63fc0f8 = (RELATIVE -> 0x4659bf, len 12) = firewall_ips.
+  Both share the same Display function 0x15ebba0.
+
+Rebuild (libcrate.py, offline.log run 10). Watcher, loader and the build-mode static all go in one library crate (ncl),
+and build_mode() is pub(crate). The static is then not exported and is accessed directly, as in the node:
+- 0x2c7ee90 (match-scrutinee shape, codegen-units=1): 601/613 B, 132/143 insns in order, 136/143 with stack offsets masked
+  (previous best 131 and 135). The sret return (mov rax, rbx before the epilogue) now matches. The binary-crate harness
+  dropped it. Remaining: the String slot offset (rsp+0x80 vs 0x78) and the inverted T-drop landing pad (same as before).
+- 0x2c7f100 (plain let shape, consts DATA_SUFFIX = "" and FIREWALL_IPS = "firewall_ips", codegen-units=1): 589/595 B,
+  128/134 insns in order, 132/134 with stack offsets masked. The only differences are the frame size
+  (sub/add rsp 0x68 vs 0x88) and the path String slot (rsp+0x38 vs 0x68). Every other instruction matches, including the
+  Result niche test (i64::MIN+1 = Err), the out-of-line T drop call, both LazyLock force paths and the landing pads.
+  The concrete T is a 4-word stand-in (an enum of VecDeque and BTreeMap). It is shaped after the node's out-of-line
+  drop 0x2ca96e0, which is not rebuilt.
+- With codegen-units=16 both functions regress to different register allocation (logged as a negative result).
+
+Inferred: in the node, the path String slot is not shared with the later temporaries. In both functions the frame has
+8 more bytes than ours, with no access to them in the code. This is consistent with one extra 8-byte frame object
+that has no uses. Its source is unknown. No window is registered: neither function is byte-equal.
+
 ## Unknown
 
 - The source construct that keeps the String temporary live with 8-byte alignment, and that inverts the T-drop branch.
@@ -56,4 +81,4 @@ merged with the result temporaries. Passing the String by value to an inlined ge
 
     python3 research/work-items/RE-015-node115-node-config-watcher/verify.py --check
     python3 -m unittest tests.test_constants_node_config_watcher_115
-    with cargo +1.95.0 and the offline cache: verify.py --build, then variants.py
+    with cargo +1.95.0 and the offline cache: verify.py --build, then variants.py, then libcrate.py
