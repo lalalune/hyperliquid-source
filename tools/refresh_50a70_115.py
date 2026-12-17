@@ -151,10 +151,23 @@ def init_temp():
     return Temp()
 
 
+def _is_null_qword(value):
+    """True when a modelled qword pointer reads as null.
+
+    The destination (rdi), source (rsi), +0x1930 old pointer
+    and +0x08 produce pointer are qwords, so a plain integer
+    0 (or a wide spelling wrapping to it) is the same null
+    the binary tests, not only ``None``; opaque non-integer
+    tokens stay live.
+    """
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def dispose_pointer(ptr, hooks):
     """The old-pointer disposal of step 4. A null pointer
     produces no event, matching the binary's null skips."""
-    if ptr is None:
+    if _is_null_qword(ptr):
         return
     value = hooks.vtable1(ptr) & MASK64
     if value == GLOBAL_VALUE:
@@ -167,7 +180,7 @@ def refresh(dest, source, hooks):
     """Run the whole routine. Hooks is an object with methods
     enter, exit, build, merge, refresh, teardown, virtual300,
     virtual318, vtable1, delete, delete_array, call_vtable1."""
-    if dest is None or source is None:
+    if _is_null_qword(dest) or _is_null_qword(source):
         raise ValueError("null destination or source")
     lock = source.lock  # R12 holds the address computed at 0x5d50a7c.
     hooks.enter(lock)
@@ -216,9 +229,9 @@ def refresh(dest, source, hooks):
             # The lock is already released. The pad at 0x5d50da1 uses
             # RBP (the destination), while the normal load uses RSP.
             array = dest.ptr08
-            if array is not None and array != 0:
+            if not _is_null_qword(array):
                 hooks.delete_array(array)
             raise
-        if ptr08 is not None and ptr08 != 0:
+        if not _is_null_qword(ptr08):
             hooks.delete_array(ptr08)
     return dest
