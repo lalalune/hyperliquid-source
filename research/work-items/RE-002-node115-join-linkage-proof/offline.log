@@ -1,0 +1,37 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 13d8e30 [5d46820,5d483a3)
+FDE 13f9c08 [60030e0,60038d3)
+FDE 100c904 [60228e0,60229c6)
+FDE 13ff828 [6043b50,604566a)
+FDE feedb0 [5d44d80,5d44d8e)
+FDE feedc4 [5d44d90,5d44d9e)
+FDE 100c524 [6017060,6017069)
+FDE 100c538 [6017070,6017079)
+FDE 13fc850 [6021990,6021c43)
+constructor normal CFG paths through all three stores 4
+600348a 4889c5488b442408b900100000807802000f858f0200004c8b44240889da4c89f64889efe82df40100488b442418488b38488928 mov rbp, rax|mov rax, qword ptr [rsp + 8]|mov ecx, 0x1000|cmp byte ptr [rax + 2], 0|jne 0x6003730|mov r8, qword ptr [rsp + 8]|mov edx, ebx|mov rsi, r14|mov rdi, rbp|call 0x60228e0|mov rax, qword ptr [rsp + 0x18]|mov rdi, qword ptr [rax]|mov qword ptr [rax], rbp
+600373c e84fe201004889c1e958fdffff call 0x6021990|mov rcx, rax|jmp 0x60034a1
+60228ed 4d89c541544989cc55534889fb mov r13, r8|push r12|mov r12, rcx|push rbp|push rbx|mov rbx, rdi
+6022910 488d0591e54a0048892c244883c010488907 lea rax, [rip + 0x4ae591]|mov qword ptr [rsp], rbp|add rax, 0x10|mov qword ptr [rdi], rax
+602294c 410fb645024489732888432c4c896330 movzx eax, byte ptr [r13 + 2]|mov dword ptr [rbx + 0x28], r14d|mov byte ptr [rbx + 0x2c], al|mov qword ptr [rbx + 0x30], r12
+N7rocksdb21PosixRandomAccessFileE name=974320 RTTI=64d0cc8 ap=64d0eb8
+RELATIVE 64d0ef0 -> 6017060
+RELATIVE 64d0ef8 -> 6017070
+6017060 f30f1efa0fb6472cc3 endbr64|movzx eax, byte ptr [rdi + 0x2c]|ret
+6017070 f30f1efa488b4730c3 endbr64|mov rax, qword ptr [rdi + 0x30]|ret
+5d46bf1 488b8d60faffff488b8570faffff48c78570faffff000000004889412048894128488d05cf9e780048c74118000000004883c0100f11413048894110 mov rcx, qword ptr [rbp - 0x5a0]|mov rax, qword ptr [rbp - 0x590]|mov qword ptr [rbp - 0x590], 0|mov qword ptr [rcx + 0x20], rax|mov qword ptr [rcx + 0x28], rax|lea rax, [rip + 0x789ecf]|mov qword ptr [rcx + 0x18], 0|add rax, 0x10|movups xmmword ptr [rcx + 0x30], xmm0|mov qword ptr [rcx + 0x10], rax
+N7rocksdb32FSRandomAccessFileTracingWrapperE name=974160 RTTI=64d0838 ap=64d0af8
+RELATIVE 64d0b30 -> 5d44d80
+RELATIVE 64d0b38 -> 5d44d90
+5d44d80 f30f1efa488b7f10488b07ff6038 endbr64|mov rdi, qword ptr [rdi + 0x10]|mov rax, qword ptr [rdi]|jmp qword ptr [rax + 0x38]
+5d44d90 f30f1efa488b7f10488b07ff6040 endbr64|mov rdi, qword ptr [rdi + 0x10]|mov rax, qword ptr [rdi]|jmp qword ptr [rax + 0x40]
+6043b61 4889f34881ec1802000048898d38feffff mov rbx, rsi|sub rsp, 0x218|mov qword ptr [rbp - 0x1c8], rcx
+6043b88 4c898568feffff mov qword ptr [rbp - 0x198], r8
+6043e0a 488b034885c0740a80786800488d7b107504488b7b20488b07ff5038 mov rax, qword ptr [rbx]|test rax, rax|je 0x6043e1c|cmp byte ptr [rax + 0x68], 0|lea rdi, [rbx + 0x10]|jne 0x6043e20|mov rdi, qword ptr [rbx + 0x20]|mov rax, qword ptr [rdi]|call qword ptr [rax + 0x38]
+6043e2e 488b034885c0740a80786800488d7b107504488b7b20488b07ff5040 mov rax, qword ptr [rbx]|test rax, rax|je 0x6043e40|cmp byte ptr [rax + 0x68], 0|lea rdi, [rbx + 0x10]|jne 0x6043e44|mov rdi, qword ptr [rbx + 0x20]|mov rax, qword ptr [rdi]|call qword ptr [rax + 0x40]
+6043e26 84c00f84c2080000 test al, al|je 0x60446f0
+6043e4a 4889c64989c548898500feffff31d2488b8538feffff488b8d68feffff49f7dd4c8d66ff488d4c08ff4889c74801f14c21ef4889c84889bd50feffff48f7f64829d131d24989cf4929ff4b8d0c3c4c89bd40feffff4889c848f7f64889c84829d0488d3c06488985f8fdffffe875cf3a00 mov rsi, rax|mov r13, rax|mov qword ptr [rbp - 0x200], rax|xor edx, edx|mov rax, qword ptr [rbp - 0x1c8]|mov rcx, qword ptr [rbp - 0x198]|neg r13|lea r12, [rsi - 1]|lea rcx, [rax + rcx - 1]|mov rdi, rax|add rcx, rsi|and rdi, r13|mov rax, rcx|mov qword ptr [rbp - 0x1b0], rdi|div rsi|sub rcx, rdx|xor edx, edx|mov r15, rcx|sub r15, rdi|lea rcx, [r12 + r15]|mov qword ptr [rbp - 0x1c0], r15|mov rax, rcx|div rsi|mov rax, rcx|sub rax, rdx|lea rdi, [rsi + rax]|mov qword ptr [rbp - 0x208], rax|call 0x63f0e30
+PLT 63f0e30 -> JUMP_SLOT 64ee368 _Znam
+N7rocksdb21PosixRandomAccessFileE name=974320 RTTI=64d0cc8 ap=64d0eb8
+rejected +0x38 RELA addend changed to alignment getter
+Rust read_plan dispatch_and_rounding passed

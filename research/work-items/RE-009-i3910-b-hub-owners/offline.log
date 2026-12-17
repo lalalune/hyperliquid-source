@@ -1,0 +1,48 @@
+research/work-items/RE-009-i3910-b-hub-owners
+CARGO_HOME=work/storage-b/empty (initially empty)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+13.3.0
+Python 3.12.3
+pyelftools 0.33
+bash research/work-items/RE-009-i3910-b-hub-owners/rebuild.sh work/storage-b/rebuilt
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+d7c2625123d01286fbcb39f1f78015c09e85403910c17e1549a2855b85d60472  work/storage-b/rebuilt/release/hub-owners
+0x5b80150 400 bytes, 368 raw equal, 11 bindings, zero differences outside fields
+0x5168300 370 bytes, 325 raw equal, 12 bindings, zero differences outside fields
+bash research/work-items/RE-009-i3910-b-hub-owners/rebuild.sh work/storage-b/rebuilt-2
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+d7c2625123d01286fbcb39f1f78015c09e85403910c17e1549a2855b85d60472  work/storage-b/rebuilt-2/release/hub-owners
+0x5b80150 400 bytes, 368 raw equal, 11 bindings, zero differences outside fields
+0x5168300 370 bytes, 325 raw equal, 12 bindings, zero differences outside fields
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml --target-dir work/storage-b/tests
+test owned_db_home::core_directories::tests::core_names_preserve_separators_and_exclude_evm ... ok
+test owned_db_home::core_directories::tests::invalid_root_checks_the_rendered_name ... ok
+152 passed, 0 failed
+python3 -B -m unittest discover -s tests -p test_storage_b_hub_owners_115.py -v
+test_changed_separator_and_extent (test_storage_b_hub_owners_115.HubOwners.test_changed_separator_and_extent) ... ok
+test_each_byte_including_all_23_displacements (test_storage_b_hub_owners_115.HubOwners.test_each_byte_including_all_23_displacements) ... ok
+test_handle_drop_is_not_directory_drop (test_storage_b_hub_owners_115.HubOwners.test_handle_drop_is_not_directory_drop) ... ok
+test_registered_source (test_storage_b_hub_owners_115.HubOwners.test_registered_source) ... ok
+test_wrong_got_referent (test_storage_b_hub_owners_115.HubOwners.test_wrong_got_referent) ... ok
+
+----------------------------------------------------------------------
+
+OK
+0x5b80150 400 bytes, 368 raw equal, 11 bindings, zero differences outside fields
+0x5168300 370 bytes, 325 raw equal, 12 bindings, zero differences outside fields
+python3 tools/byte_window_overlaps.py
+exit 0
+python3 -B research/work-items/RE-009-i3910-b-hub-owners/census.py (after make fde-index)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upper registrations 173 extent mismatches []
+upper disjoint candidates 58 41854
+without exact interval 8 14949
+0x4468e30..0x44699c0 2960
+0x4e51090..0x4e511bc 300
+0x4e51aa0..0x4e51b71 209
+0x54423c0..0x54435c4 4612
+0x57c3b30..0x57c3bb9 137
+0x57c6530..0x57c70b4 2948
+0x59ffa30..0x5a007bb 3467
+0x5b269c0..0x5b26afc 316

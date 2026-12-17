@@ -81,6 +81,13 @@ impl Observer {
         self
     }
 
+    #[cfg(feature = "profiled-lock")]
+    #[inline]
+    pub fn without_sampling(mut self) -> Self {
+        self.scaled = false;
+        self
+    }
+
     // 0x47712f4 installs the threshold before the sampling flag.
     #[cfg(any(
         feature = "tokio-permits",

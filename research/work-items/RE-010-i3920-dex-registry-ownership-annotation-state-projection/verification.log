@@ -1,0 +1,19 @@
+PASS: 2 caller projections, 9 resolved edges, 6 complete FDE extents, 10000-residue all-u64 division proof, 16 rejected controls
+Python 3.12.3; Capstone 5.0.7; static only
+
+make -j2 doctor verify: exit 0 (baseline)
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9655 evidence-packet manifests and 70565 entries (1 grandfathered rows reference no committed file).
+
+make -j2 reproduce: exit 0
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+make -j2 verify: exit 0 (final packet included)
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9656 evidence-packet manifests and 70570 entries (1 grandfathered rows reference no committed file).
