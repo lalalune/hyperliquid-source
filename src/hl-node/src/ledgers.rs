@@ -42,6 +42,7 @@ use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
+use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
 use crate::trades::Trading;
@@ -484,6 +485,7 @@ impl Ledgers {
             Funding::encode(self.perps.trading.as_ref().and_then(|trading| trading.funding.as_ref())),
             self.l1_validators.encode(),
             withdraw_fee,
+            FeeTiers::encode(self.perps.trading.as_ref().and_then(|trading| trading.fee_tiers.as_ref())),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -622,6 +624,11 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.withdraw_fee = take(input)?;
+        }
+        if !input.is_empty()
+            && let Some(tiers) = FeeTiers::decode(input)?
+        {
+            out.perps.trading.as_mut().ok_or("fees without trades")?.fee_tiers = Some(tiers);
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -856,7 +863,14 @@ mod tests {
 
     /// The state before the fee of withdrawals was stored.
     fn without_withdraw_fee() -> Ledgers {
-        Ledgers { withdraw_fee: None, ..full() }
+        Ledgers { withdraw_fee: None, ..without_fee_tiers() }
+    }
+
+    /// The state before daily volumes and the fees that follow from them were stored.
+    fn without_fee_tiers() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.trading.as_mut().unwrap().fee_tiers = None;
+        ledgers
     }
 
     /// The state before the leverage of accounts was stored.
@@ -998,6 +1012,7 @@ mod tests {
             without_funding(),
             without_l1_validators(),
             without_withdraw_fee(),
+            without_fee_tiers(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

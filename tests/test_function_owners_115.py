@@ -22,7 +22,10 @@ class FunctionOwners(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.summary = json.loads((PACKET / 'summary.json').read_text())
-        text = gzip.decompress((PACKET / 'owners.tsv.gz').read_bytes()).decode()
+        packed = (PACKET / 'owners.tsv.gz').read_bytes()
+        if packed.startswith(b'version https://git-lfs'):
+            raise unittest.SkipTest('owners.tsv.gz is a Git LFS pointer; run git lfs pull')
+        text = gzip.decompress(packed).decode()
         cls.rows = list(csv.DictReader(io.StringIO(text), delimiter='\t'))
         cls.by = {r['start_va']: r for r in cls.rows}
 
