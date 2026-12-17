@@ -18,10 +18,12 @@ TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
 class FoundationFdeTwins(unittest.TestCase):
+    RECORDS, PREFIX = 'windows.json', 'node115-fde-twin-'
+
     @classmethod
     def setUpClass(cls):
         cls.elf = ELF.read_bytes()
-        cls.doc = json.loads((HERE / 'windows.json').read_bytes())
+        cls.doc = json.loads((HERE / cls.RECORDS).read_bytes())
         reg = load_registry(ROOT)
         cls.reg = {w['id']: w for w in reg['windows']}
         cls.pinned = reg['evidence_sha256']
@@ -42,11 +44,29 @@ class FoundationFdeTwins(unittest.TestCase):
         b = w['source'].get('offset', 0)
         return data[b:b + w['end'] - w['start']]
 
+    def unlinked(self, w, source):
+        # A later placement may promote the canonical row; twins reuse its archived compiler bytes.
+        while w['source'] != source and 'prior_candidate' in w:
+            prior = w['prior_candidate']
+            if 'path' in prior:
+                path = prior['path']
+                data = (ROOT / path).read_bytes()
+                self.assertEqual(self.pinned[path], sha256(data).hexdigest())
+                old = json.loads(data)
+                for key in prior['pointer']:
+                    old = old[key]
+            else:
+                old = {k: v for k, v in w.items() if k != 'prior_candidate'} | prior
+            for key in ('id', 'start', 'end', 'target_body_sha256'):
+                self.assertEqual(old[key], w[key])
+            w = old
+        return w
+
     def test_identity_and_pin(self):
         self.assertEqual(sha256(self.elf).hexdigest(), TARGET)
         self.assertEqual(self.doc['target_sha256'], TARGET)
-        path = str(HERE.relative_to(ROOT) / 'windows.json')
-        self.assertEqual(self.pinned[path], sha256((HERE / 'windows.json').read_bytes()).hexdigest())
+        path = str(HERE.relative_to(ROOT) / self.RECORDS)
+        self.assertEqual(self.pinned[path], sha256((HERE / self.RECORDS).read_bytes()).hexdigest())
         self.assertFalse(self.doc['captured_binary_executed'])
 
     @unittest.skipUnless((ROOT / 'work/index/node-115-fde.tsv').is_file(), 'make fde-index output not present')
@@ -56,7 +76,7 @@ class FoundationFdeTwins(unittest.TestCase):
             for row in csv.DictReader(fh, delimiter='\t'):
                 fde[int(row['start_va'], 16)] = int(row['end_va'], 16)
         others = sorted((w['start'], w['end']) for w in self.reg.values()
-                        if w['target'] == 'node115' and not w['id'].startswith('node115-fde-twin-'))
+                        if w['target'] == 'node115' and not w['id'].startswith(self.PREFIX))
         starts = [s for s, _ in others]
         for r in self.doc['records']:
             self.assertEqual(fde.get(r['start']), r['end'], r['id'])
@@ -68,7 +88,8 @@ class FoundationFdeTwins(unittest.TestCase):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
         total = 0
         for i, r in enumerate(self.doc['records']):
-            w, c = self.reg[r['id']], self.reg[r['canonical']]
+            w = self.reg[r['id']]
+            c = self.unlinked(self.reg[r['canonical']], w['source'])
             self.assertEqual(w['source'], c['source'])
             if r['relocations']:
                 self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
@@ -88,6 +109,21 @@ class FoundationFdeTwins(unittest.TestCase):
                 self.assertEqual(d['same_destination'], d['va'] == d['canonical_va'])
             total += len(target)
         self.assertEqual(total, self.doc['summary']['bytes'])
+
+
+class DependencyFdeTwins(FoundationFdeTwins):
+    RECORDS, PREFIX = 'windows-dependency.json', 'node115-fde-deptwin-'
+
+    def test_scope(self):
+        self.assertGreater(len(self.doc['records']), 0)
+        for r in self.doc['records']:
+            c = self.reg[r['canonical']]
+            self.assertTrue(r['id'].startswith(self.PREFIX))
+            self.assertLess(r['start'], 0x3c04e80, r['id'])
+            self.assertNotEqual(c['component'], 'foundation')
+            self.assertIn('dependency', c)
+            self.assertEqual(self.reg[r['id']]['dependency'], c['dependency'])
+            self.assertEqual(self.reg[r['id']]['component'], c['component'])
 
 
 if __name__ == '__main__':

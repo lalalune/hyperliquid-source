@@ -119,6 +119,25 @@ fn rewards_follow_the_native_reward_window() {
 }
 
 #[test]
+fn rewards_subtract_the_block_base_fee() {
+    // reward `ties-21`: base fee 7, 21 prefix-0 caps 0x14 and cumulative gas 1..=21. Every
+    // native reward is 0x14 - 7 = 0xd; a reward that ignored the base fee would be 0x14.
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    let hashes: Vec<[u8; 32]> = (0..21u8).map(|index| [0xb0 + index; 32]).collect();
+    backend.insert_block(block(1, (7, 21, 42), None, None, hashes.clone()));
+    for (index, hash) in hashes.into_iter().enumerate() {
+        let (tx, receipt) = transaction(hash, 1, index as u64, 0x14, index as u64 + 1);
+        backend.insert_tx_and_receipt(tx, receipt);
+    }
+
+    let response = fee_history(backend, r#"["0x1","latest",[0,33,66,100]]"#);
+    assert!(
+        response.contains(r#""reward":[["0xd","0xd","0xd","0xd"]]"#),
+        "{response}"
+    );
+}
+
+#[test]
 fn next_base_fee_overflow_is_not_a_result() {
     // tail `increase-overflow`: the native next base fee panics at eip1559/helpers.rs:125:13.
     // The response to that panic is not reconstructed; the handler reports an internal error.

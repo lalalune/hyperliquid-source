@@ -7,6 +7,8 @@
 
 pub mod contracts;
 pub mod eth_event;
+pub mod finalize_set;
+pub mod finalize_vote;
 pub mod finalized_withdrawal;
 pub mod raw_signature_tracker;
 pub mod machine;

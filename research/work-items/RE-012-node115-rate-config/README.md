@@ -162,3 +162,9 @@ wrapper and lazy global affect the remaining reload and charge bodies.
 
 The reload check now passes its sample to the gate [by value](../RE-012-node115-utc-cadence-order/README.md).
 The [replay](replay.py) prints the same report for both versions of the source.
+
+The [complete reload](../RE-012-node115-rate-reload/README.md) now closes 0x57d32a0.
+In this probe it is 545 bytes and shifts code between units. The six helpers
+and the reset keep their exact results. Five other bodies that never had a
+comparable extent change size, so the replay does not pin unmatched bodies for
+the later source.

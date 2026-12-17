@@ -64,7 +64,7 @@ class RmpSerdeJsonMonomorphCensus115Tests(unittest.TestCase):
             def scan(extra, *, pinned=True):
                 peer.write_text(json.dumps({'records': [{**record, **extra}]}))
                 sha = hashlib.sha256(peer.read_bytes()).hexdigest()
-                db = {'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
+                db = {'schema_version': 1, 'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
                 (root / 'research/byte-windows.json').write_text(json.dumps(db))
                 return self.mod.load_occupied_intervals()
 
@@ -86,7 +86,7 @@ class RmpSerdeJsonMonomorphCensus115Tests(unittest.TestCase):
             self.assertIn(w['dependency'], self.mod.DEP_META)
             self.assertEqual(w['component'], 'foundation')
             self.assertTrue(w['relocation_qualified'])
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         reg_rows = [w for w in bw['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)]
         if reg_rows:
             cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)

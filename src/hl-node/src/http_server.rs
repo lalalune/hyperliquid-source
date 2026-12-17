@@ -481,50 +481,26 @@ fn handle_info_request(
             })
             .to_string()
         }
-        // Books are lost on restart, and prices and sizes are raw integers.
         InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders if user.is_some() => {
             let user = user.unwrap_or_default();
-            let mut orders: Vec<serde_json::Value> = eng
-                .open_orders_for_user(&user)
-                .into_iter()
-                .map(|(asset, rec)| {
-                    serde_json::json!({
-                        "asset": asset,
-                        "oid": rec.oid,
-                        "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
-                        "limitPx": rec.limit_px.0.to_string(),
-                        "sz": rec.sz.0.to_string(),
-                        "origSz": rec.orig_sz.0.to_string(),
-                        "reduceOnly": rec.reduce_only,
-                        "timestamp": rec.timestamp,
-                        "isTrigger": false,
-                    })
-                })
-                .collect();
-            if kind == InfoRequestKind::FrontendOpenOrders {
-                for trig in eng.trigger_orders_for_user(&user) {
-                    orders.push(serde_json::json!({
-                        "oid": trig.oid,
-                        "side": if trig.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
-                        "limitPx": trig.limit_px.0.to_string(),
-                        "sz": trig.sz.0.to_string(),
-                        "reduceOnly": trig.reduce_only,
-                        "timestamp": trig.timestamp,
-                        "isTrigger": true,
-                        "triggerPx": trig.trigger.trigger_px.0.to_string(),
-                        "isPositionTpsl": trig.is_position_tpsl,
-                    }));
+            let dex = match json_field(body, b"dex") {
+                None => Some(String::new()),
+                Some(_) => extract_json_string_field(body, b"dex"),
+            };
+            let frontend = kind == InfoRequestKind::FrontendOpenOrders;
+            let reply = dex
+                .ok_or_else(|| "invalid dex".to_owned())
+                .and_then(|dex| crate::open_orders::json(&eng, &user, &dex, frontend));
+            match reply {
+                Ok(json) => json,
+                Err(reason) => {
+                    return (
+                        HTTP_STATUS_INTERNAL_ERROR,
+                        "Internal Server Error",
+                        serde_json::json!({ "error": format!("{wire_name}: {reason}") }).to_string(),
+                    );
                 }
             }
-            serde_json::json!({
-                "type": wire_name,
-                "height": eng.latest_height(),
-                "user": format_hex_20(&user),
-                "activeTriggers": eng.active_trigger_count(),
-                "activeTwaps": eng.active_twap_count(),
-                "orders": orders,
-            })
-            .to_string()
         }
         InfoRequestKind::ApprovedBuilders if user.is_some() => {
             let response = info_api::handler::approved_builders_response(body, |user| {

@@ -5,15 +5,14 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "fde_index": "make fde-index (tools/fde_extents.py --release 115)",
  "summary": {
-  "twins": 1181,
-  "bytes": 283260,
-  "raw_equal_bytes": 259232,
+  "twins": 1184,
+  "bytes": 283959,
+  "raw_equal_bytes": 259897,
   "raw_equal_windows": 13,
-  "canonical_windows": 220,
-  "relocation_fields": 6345,
-  "relocation_fields_same_destination_as_canonical": 3946,
+  "canonical_windows": 221,
+  "relocation_fields": 6354,
+  "relocation_fields_same_destination_as_canonical": 3949,
   "rejected_candidate_trials": {
-   "dropped on reregister: overlap or changed canonical window": 0,
    "non-relocation byte difference": 12076
   }
  },
@@ -43122,6 +43121,68 @@
     {
      "offset": 197,
      "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-fde-twin-24720d0",
+   "start": 38215888,
+   "end": 38216121,
+   "canonical": "node115-staking-lifecycle-std-callee-3934a00",
+   "canonical_start": 59984384,
+   "target_body_sha256": "311d7bb2763b071aaea307b325a98ee3ae94f2cb197716e3bd3e3ddd577f9edc",
+   "comparison": {
+    "bytes": 233,
+    "raw_equal_bytes": 221,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 221,
+    "equal_non_relocation_bytes": 221,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocation_destinations": [
+    {
+     "kind": 4,
+     "section": ".text",
+     "va": "0x2442420",
+     "canonical_va": "0x39089d0",
+     "same_destination": false
+    },
+    {
+     "kind": 9,
+     "section": ".got",
+     "va": "0x64df4a0",
+     "canonical_va": "0x64df4a0",
+     "same_destination": true
+    },
+    {
+     "kind": 4,
+     "section": ".text",
+     "va": "0x2442420",
+     "canonical_va": "0x39089d0",
+     "same_destination": false
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "a6003100bce133d11151dfc773bc9091dc60bdf7cda2a767507e62ed3212b2d3",
+   "relocations": [
+    {
+     "offset": 102,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "kind": 4,
+     "width": 4,
      "addend": -4
     }
    ]
@@ -104286,6 +104347,68 @@
    ]
   },
   {
+   "id": "node115-fde-twin-51b8ad0",
+   "start": 85691088,
+   "end": 85691321,
+   "canonical": "node115-staking-lifecycle-std-callee-3934a00",
+   "canonical_start": 59984384,
+   "target_body_sha256": "e65ca134bd2acbc960e59a441d349764a48ed31ff8b40cecabec43aab276bd68",
+   "comparison": {
+    "bytes": 233,
+    "raw_equal_bytes": 223,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 221,
+    "equal_non_relocation_bytes": 221,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocation_destinations": [
+    {
+     "kind": 4,
+     "section": ".text",
+     "va": "0x51e27a0",
+     "canonical_va": "0x39089d0",
+     "same_destination": false
+    },
+    {
+     "kind": 9,
+     "section": ".got",
+     "va": "0x64df4a0",
+     "canonical_va": "0x64df4a0",
+     "same_destination": true
+    },
+    {
+     "kind": 4,
+     "section": ".text",
+     "va": "0x51e27a0",
+     "canonical_va": "0x39089d0",
+     "same_destination": false
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "a6003100bce133d11151dfc773bc9091dc60bdf7cda2a767507e62ed3212b2d3",
+   "relocations": [
+    {
+     "offset": 102,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
    "id": "node115-fde-twin-51c3e70",
    "start": 85737072,
    "end": 85737120,
@@ -104524,6 +104647,68 @@
      "type": 4,
      "addend": -4,
      "width": 4
+    }
+   ]
+  },
+  {
+   "id": "node115-fde-twin-524e160",
+   "start": 86303072,
+   "end": 86303305,
+   "canonical": "node115-staking-lifecycle-std-callee-3934a00",
+   "canonical_start": 59984384,
+   "target_body_sha256": "0e1f57cce717672245f9661286cea8a14048a649aae3bbc5ae4603e74ac29e47",
+   "comparison": {
+    "bytes": 233,
+    "raw_equal_bytes": 221,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 221,
+    "equal_non_relocation_bytes": 221,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocation_destinations": [
+    {
+     "kind": 4,
+     "section": ".text",
+     "va": "0x51e27a0",
+     "canonical_va": "0x39089d0",
+     "same_destination": false
+    },
+    {
+     "kind": 9,
+     "section": ".got",
+     "va": "0x64df4a0",
+     "canonical_va": "0x64df4a0",
+     "same_destination": true
+    },
+    {
+     "kind": 4,
+     "section": ".text",
+     "va": "0x51e27a0",
+     "canonical_va": "0x39089d0",
+     "same_destination": false
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "a6003100bce133d11151dfc773bc9091dc60bdf7cda2a767507e62ed3212b2d3",
+   "relocations": [
+    {
+     "offset": 102,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
     }
    ]
   },

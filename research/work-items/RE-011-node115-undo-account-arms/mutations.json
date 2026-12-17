@@ -1,0 +1,202 @@
+{
+ "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+ "unmutated_tests_passed": 18,
+ "mutations": [
+  {
+   "mutation": "tag 0 sets 0x20 (0x5be344c)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 1 mode 0 keeps bit 0x02 (0x5be397e)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 1 mode 2 masked like mode 1 (0x5be36b2)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 1 debits the target for one address (0x5be39be)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 4 skips the second lookup for one address",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 4 missing to reported as the first lookup (0x5be3529)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "balance chains drop the carry between limbs",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 3 limbs reversed (0x5be3602..0x5be3613)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 5 previous nonce + 1 (0x5be36e8)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 6 wraps below zero (0x5be371a)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 7 ignores the flag byte (0x5be3646)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 7 keeps the nonce (0x5be3651)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 11 keeps the code hash (0x5be3485/0x5be3491)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  },
+  {
+   "mutation": "tag 11 keeps the code reference (0x5be34b2)",
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ]
+  }
+ ],
+ "target_code_controls": [
+  {
+   "control": "tag 0 sets 0x20 instead of 0x10 (0x5be344c)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": true
+  },
+  {
+   "control": "tag 11 hash high half from 0x4585b8 (0x5be347e)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": false
+  },
+  {
+   "control": "tag 11 keeps the code reference (0x5be34b2 store -> nop)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": false
+  },
+  {
+   "control": "tag 4 from-account subtracts (0x5be3505 add -> sub)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": true
+  },
+  {
+   "control": "tag 3 upper half stored low (0x5be360e +0x38 -> +0x28)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": true
+  },
+  {
+   "control": "tag 7 keeps bit 0x80 (0x5be3646 xor 0x7f -> 0xff)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": false
+  },
+  {
+   "control": "tag 7 nonce set to 1 (0x5be3651)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": false
+  },
+  {
+   "control": "tag 1 mode 1 clears 0x42 (0x5be36b8)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": true
+  },
+  {
+   "control": "tag 5 previous nonce from +0x20 (0x5be36d0)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": false
+  },
+  {
+   "control": "tag 6 wraps below zero (0x5be371a cmp 1 -> cmp 0)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": false
+  },
+  {
+   "control": "tag 1 never debits the target (0x5be39be je -> jmp)",
+   "changed_vectors": [
+    "emulated-undo-accounts.txt"
+   ],
+   "failing_tests": [
+    "account_undo_arms_match_executed_0x5be3400"
+   ],
+   "crosscheck_fails": true
+  }
+ ]
+}

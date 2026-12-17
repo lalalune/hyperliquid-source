@@ -108,6 +108,34 @@ file (`0x7d2284`), one relocated pointer holds it (`0x648b880`, length 20 at
   not a regular file, so the staged file is moved into it and the marker stays
   non-regular on every later restore.
 
+### Contradictions (review finding 2, 2026-12-17)
+
+Every reference to `0x1505a50` is the relocated slot `0x64e09e0`; no direct branch or
+other RIP-relative operand names the body. Eleven `call [rip + 0x64e09e0]` sites use it
+(`marker_callers` in records.json, each with its FDE start): `0x1692e90` in checkpoint
+creation `0x1692ca0`, `0x1696b3b` in `0x1696b10`, `0x22ed310` in `0x22ed1f0`, `0x2ad9768`
+in `0x2ad7140`, `0x2b27b3b` in `0x2b27960`, `0x2b2b5cb` in `0x2b2b3f0`, `0x2cb11e8` in
+`0x2cad9b0`, `0x446851e` in the restore, `0x4468bc9` in `0x4468b70`, `0x5485b80` in
+`0x5485a60` and `0x54860a0` in `0x5485f80`. In `0x1692ca0` (FDE `0x1692ca0..0x1692fe9`)
+the returned error is dropped through the first entry of its vtable at `0x1692ea1`; both
+instructions are facts. The checkpoint-creation marker is therefore published like the
+restore marker. A regular file is left alone. Otherwise an empty file is written below the
+base with `std::fs::write` (facts `0x5ca5130..0x5ca5153`: write, create, truncate, mode
+`0o666`; the stores at `0x5ca513e` and `0x5ca5145` leave `create_new` at `rbp - 0x2b`
+clear, so it is never exclusive) and moved with `mv`, so a directory at the marker receives the
+file and the call succeeds. These records said otherwise:
+
+| Record | Statement or code | Now |
+| --- | --- | --- |
+| [abci-state-save-generic-115](../abci-state-save-generic-115/README.md) | names `0x1502da0` "rename" | dated correction appended there (`ba1210f96`) |
+| [rocksdb-checkpoint-properties](../RE-009-node115-rocksdb-checkpoint-properties/README.md) README | "The native marker write uses exclusive file creation" | dated correction appended there |
+| same packet, probe.rs | a directory at the marker makes the marker result an error | success, one empty file inside the directory, no completed checkpoint |
+| [rocksdb-checkpoint lib.rs](../../../src/node115-db/rocksdb-checkpoint/lib.rs) | `fs::File::create_new` for the `0x1692e90` marker | `checkpoint_evm_staged` publishes through `Staging::touch` |
+| [rocks_db.rs](../../../src/node115-db/src/rocks_db.rs) `PersistentShardKvStore::create_checkpoint` | both markers through `write_bytes_atomic` (sibling `.tmp`, `sync_all`, `rename`) | documented as fixture-only: a `.kv` store, not #115 publication |
+| [db_hub.rs](../../../src/node115-db/src/db_hub.rs) `OfflineDbHub::write_checkpoint_marker` | cites `0x1692ca0`'s `write_bytes_to_file`, writes in place with `fs::write` | documented as fixture-only |
+
+The roles of the other nine callers are not traced here, only their shared publication path.
+
 ### Unresolved
 
 How the base field at `0x64f06c0 + 0x18` is initialized. The word drawn by `0x1501360`
@@ -125,6 +153,11 @@ That writer used a sibling `.tmp`, `sync_all` and `rename`, which #115 does not 
 publication callbacks. The legacy entry points keep their signatures: they stage below
 the home root and run `mv` themselves, so callbacks such as the
 [owned restore probe](../RE-009-node115-owned-evm-restore/README.md) still see only `cp`.
+Checkpoint creation (review finding 2): `checkpoint_evm` and `checkpoint_evm_at` in
+[rocksdb-checkpoint](../../../src/node115-db/rocksdb-checkpoint/lib.rs) publish the typed marker
+through `checkpoint_evm_staged`, which calls `Staging::touch` after the shard copy. The
+destination home root, or the explicit directory's parent, stands in for the unknown base.
+An existing regular marker still yields `None`; any other path yields the touch result.
 
 Deviations: `mv` runs directly, not through `/bin/sh -c`. The nonzero-exit error text
 is not the node's. The base is explicit. No rebuilt-object byte comparison is claimed.
@@ -157,10 +190,12 @@ This builds on [restore height](../RE-009-node115-restore-height/README.md),
 
 ## Results and limitations
 
-- verify.py: 13/13 FDE extents, 137/137 instruction facts and 15/15 data facts. 932
+- verify.py: 14/14 FDE extents, 141/141 instruction facts and 15/15 data facts. 953
   one-bit mutations were rejected; 24 were equivalent REX.B encodings on RIP-relative
   operands. 5/5 move vectors, 6/6 marker vectors and 5/5 patch controls matched.
-  (Before the 2026-12-17 review fixes: 11 extents, 121 + 14 facts, 823 controls.)
+  It also checks the eleven callers of slot `0x64e09e0` (finding 2). (Before the
+  2026-12-17 review fixes: 11 extents, 121 + 14 facts, 823 controls; after finding 1:
+  13 extents, 137 + 15 facts, 932 controls.)
 - Rust: the three suites pass 23/23. The full `node115-db` suite passes in debug and
   release (125 passed, 0 failed; 117 before the review tests and concurrent additions).
   A legacy-API proof fails 2/2 on `3a59f1671` (`IsADirectory`, `NotFound`) and passes
@@ -174,7 +209,12 @@ This builds on [restore height](../RE-009-node115-restore-height/README.md),
   because `rocksdb =0.21.0` is not in this box's offline registry. The
   [owned restore](../RE-009-node115-owned-evm-restore/README.md) records hold rebuilt
   `restore_evm_checkpoint_with_sleep` bytes from `043140db1`; they need regeneration
-  where that crate is available.
+  where that crate is available. (2026-12-17, finding 2: run with the crate now cached.
+  The rocksdb-checkpoint unit tests pass in debug and release. check.sh passes for the
+  properties, exact restore, owned restore, current snapshot and both checkpoint-hash
+  packets. The node115-db suite, run by the owned check, passes 126/126 in debug and
+  release, and the three suites here 24/24 (ed5f566c9 added a restore test). Only
+  `copy_sidecar` is stale in the owned records, after ed5f566c9; see validation.txt.)
 - No progress gate is requested. The restore transaction is not closed: opening and
   validating the restored state remain open.
 

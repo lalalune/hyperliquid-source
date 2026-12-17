@@ -14,6 +14,11 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, x86
 
 PACKET = Path('research/work-items/RE-001-node115-foundation-fde-twins')
 ELF = 'artifacts/node/115/hl-node'
+DEP = '--dependency' in sys.argv  # public-library canonicals owned by other components, lower .text half only
+PREFIX = 'node115-fde-deptwin-' if DEP else 'node115-fde-twin-'
+RECORDS = PACKET / ('windows-dependency.json' if DEP else 'windows.json')
+SHARD = 'research/byte-windows/fde-twins-dependency.json' if DEP else 'research/byte-windows/fde-twins-foundation.json'
+UPPER_HALF = 0x3c04e80  # midpoint of .text; FDEs at or above it belong to RE-001-node115-upper-twins
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 B = Path(ELF).read_bytes()
 assert hashlib.sha256(B).hexdigest() == SHA
@@ -34,7 +39,7 @@ def rd(va, n):
         if a <= va and va + n <= e and t != 8: return B[off + va - a: off + va - a + n]
 
 reg = json.loads(Path('research/byte-windows.json').read_text())  # index: shards plus inline windows
-node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith('node115-fde-twin-')]
+node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
 iv = sorted((w['start'], w['end']) for w in node)
 ivs = [s for s, e in iv]; ive = [e for s, e in iv]
 def overlaps(s, e):
@@ -77,11 +82,11 @@ def destinations(va, relocs):
     return out
 
 if "--reregister" not in sys.argv:
-    found = [w for w in node if w['component'] == 'foundation' and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned'
+    found = [w for w in node if ((w['component'] != 'foundation' and w.get('dependency') and not w['id'].startswith('node115-fde-twin-')) if DEP else w['component'] == 'foundation') and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned'
              and w['end'] - w['start'] >= 24]
     by_len = collections.defaultdict(list)
     for s, e in fdes:
-        if not overlaps(s, e): by_len[e - s].append(s)
+        if not overlaps(s, e) and not (DEP and s >= UPPER_HALF): by_len[e - s].append(s)
     groups = collections.defaultdict(list)
     for w in found:
         n = w['end'] - w['start']
@@ -107,7 +112,7 @@ if "--reregister" not in sys.argv:
                 chosen = (w, res, mine, ref); break
             if not chosen: continue
             w, res, mine, ref = chosen
-            records.append({'id': 'node115-fde-twin-%x' % s, 'start': s, 'end': s + n, 'canonical': w['id'],
+            records.append({'id': PREFIX + '%x' % s, 'start': s, 'end': s + n, 'canonical': w['id'],
                             'canonical_start': w['start'],
                             'target_body_sha256': hashlib.sha256(target).hexdigest(),
                             'comparison': {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes',
@@ -119,7 +124,7 @@ if "--reregister" not in sys.argv:
                             'relocations': relocs_of(w)})
             iv_new = (s, s + n); i = bisect.bisect_left(ivs, s); ivs.insert(i, s); ive.insert(i, s + n)
 else:
-    old = json.loads((PACKET / "windows.json").read_text())
+    old = json.loads(RECORDS.read_text())
     live = {w["id"]: w for w in node}
     records = [r for r in old["records"] if not overlaps(r["start"], r["end"]) and r["canonical"] in live
                and live[r["canonical"]]["start"] == r["canonical_start"]
@@ -138,11 +143,10 @@ summary = {'twins': len(records), 'bytes': sum(r['end'] - r['start'] for r in re
 out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA,
        'fde_index': 'make fde-index (tools/fde_extents.py --release 115)', 'summary': summary, 'records': records,
        'captured_binary_executed': False}
-(PACKET / 'windows.json').write_text(json.dumps(out, indent=1) + '\n')
+RECORDS.write_text(json.dumps(out, indent=1) + '\n')
 if '--register' in sys.argv or '--reregister' in sys.argv:
-    ev = str(PACKET / 'windows.json')
-    SHARD = 'research/byte-windows/fde-twins-foundation.json'
-    reg['windows'] = [x for x in reg['windows'] if not x['id'].startswith('node115-fde-twin-')]
+    ev = str(RECORDS)
+    reg['windows'] = [x for x in reg['windows'] if not x['id'].startswith(PREFIX)]
     keep = []
     for i, r in enumerate(records):
         c = canon_by_id[r['canonical']]
@@ -157,6 +161,6 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
         keep.append(w)
     Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': keep}, separators=(',', ':'), ensure_ascii=False) + '\n')
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
-    reg['evidence_sha256'][ev] = hashlib.sha256((PACKET / 'windows.json').read_bytes()).hexdigest()
+    reg['evidence_sha256'][ev] = hashlib.sha256(RECORDS.read_bytes()).hexdigest()
     Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + '\n')
 print(json.dumps(summary, indent=1))

@@ -82,14 +82,34 @@ fn tier_range(rows: &TierStorage, bounds: (Bound<u64>, Bound<u64>)) -> TierRange
     }
 }
 
-#[inline(always)]
-fn tier<'a>(table: &Resolved<'a>, n: u64) -> &'a TierRow {
-    match &mut tier_range(table.tiers, (Unbounded, Included(n))) {
-        TierRange::Empty => None,
-        TierRange::Flat(iter) => iter.next_back().map(|(_, r)| r),
-        TierRange::Tree(iter) => iter.next_back().map(|(_, r)| r),
+impl<'a> Iterator for TierRange<'a> {
+    type Item = (&'a u64, &'a TierRow);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Empty => None,
+            Self::Flat(entries) => entries.next().map(|(key, row)| (key, row)),
+            Self::Tree(entries) => entries.next(),
+        }
     }
-    .unwrap()
+}
+
+impl DoubleEndedIterator for TierRange<'_> {
+    fn next_back(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Empty => None,
+            Self::Flat(entries) => entries.next_back().map(|(key, row)| (key, row)),
+            Self::Tree(entries) => entries.next_back(),
+        }
+    }
+}
+
+// Moving the named range into the adapter retains the deque's span swap
+// when the comparison closures at 0x37c1b60 repeat this lookup.
+#[inline(always)]
+pub(crate) fn tier<'a>(table: &Resolved<'a>, n: u64) -> &'a TierRow {
+    let covered = tier_range(table.tiers, (Unbounded, Included(n)));
+    covered.rev().next().unwrap().1
 }
 
 fn subtract(base: u64, deduction: u64) -> u64 {

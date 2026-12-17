@@ -11,7 +11,7 @@ pub struct Order {
     pub _p2: [u64; 4],
     pub limit_px: i64,
     pub _p3: [u8; 0x1a],
-    pub side: u8,
+    pub side: hl_re006_ob_ext::Side,
     pub _p4: [u8; 5],
     pub priority: Option<u32>,
     pub sz: u64,

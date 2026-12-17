@@ -75,8 +75,12 @@ def load_fde_index() -> dict[int, dict]:
 def unwrap_original(w: dict) -> dict:
     """Return the original census window entry (unwrapping prior_candidate if already upgraded)."""
     cur = w
-    while cur.get("evidence") == f"{PACKET_REL}/comparison.json":
+    # A later placement may have superseded the peer window or its witness.
+    # Reconstruct from the first census input, never from already placed fields.
+    while "prior_candidate" in cur and str(Path(cur["evidence"]).parent) not in CENSUS_DIRS:
         cur = cur["prior_candidate"]
+        require(all(cur[k] == w[k] for k in ("target", "start", "end", "target_body_sha256")),
+                "Prior comparison changed target extent or hash")
     return cur
 
 
@@ -91,7 +95,7 @@ def collect_inputs(registry_doc: dict, frames: dict):
     bin_cache = {}
 
     for raw_w in registry_doc["windows"]:
-        if raw_w.get("target") != "node115":
+        if raw_w.get("target") != "node115" or raw_w.get("component") != "action-wire":
             continue
         w = unwrap_original(raw_w)
         if w.get("component") != "action-wire" or w.get("dependency"):
@@ -104,6 +108,7 @@ def collect_inputs(registry_doc: dict, frames: dict):
         if not w.get("relocations") or w["source"].get("encoding") != "binary":
             continue
 
+        require(w["id"] == raw_w["id"], "Census window id changed")
         a, b = w["start"], w["end"]
         require(a in frames and frames[a]["end"] == b, f"FDE extent mismatch at {a:#x}")
         require(a not in rows, f"Duplicate start {a:#x}")
@@ -196,7 +201,12 @@ def run_reconstruction(registry_path: Path):
     sec = {s["name"]: s for s in sections(node)}
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     frames = load_fde_index()
-    registry_doc = json.loads(registry_path.read_bytes())
+    # --registry also accepts an independent, already materialized snapshot.
+    if registry_path.resolve().is_relative_to(ROOT):
+        registry_doc = byte_progress.load_registry(ROOT, registry_path.resolve())
+    else:
+        registry_doc = json.loads(registry_path.read_bytes())
+        require(not registry_doc.get("shards"), "External snapshot must be materialized")
 
     groups, rows, raw, reg_by_start, sources = collect_inputs(registry_doc, frames)
     eligible = set(rows)

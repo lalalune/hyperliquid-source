@@ -1,0 +1,1013 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-assets-token-info-serializers-wave1",
+  "issue": "#3908",
+  "component": "assets",
+  "target_release": "node-115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": [
+      "+1.95.0",
+      "--edition=2021",
+      "-O",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "relocation-model=pie",
+      "-C",
+      "codegen-units=16"
+    ],
+    "source_file": "research/work-items/RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs",
+    "source_sha256": "a0264687d588b57aafe3eaa355e2b97ae7cb6b51c79122ee35f89c7158317615",
+    "forbid_unsafe_code": true,
+    "external_crates": [],
+    "double_build_deterministic": true
+  },
+  "summary": {
+    "fdes": 19,
+    "families": 7,
+    "total_bytes": 5053,
+    "raw_equal_bytes": 4749,
+    "relocations": 81,
+    "relocation_bytes": 324,
+    "equal_non_relocation_bytes": 4729,
+    "non_relocation_diffs": 0,
+    "negative_controls_rejected": 76,
+    "bodies_bin_sha256": "904f13936a0218f0ad54bdcea62b9e673776ed54b1d7ccf2642c4c20b38b6c2e"
+  },
+  "records": [
+    {
+      "id": "node115-i3908-tokeninfo-non-circulating-users-293e3f0",
+      "symbol": "token_info_non_circulating_users",
+      "label": "assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x293e3f0)",
+      "start": 43246576,
+      "end": 43246783,
+      "start_hex": "0x293e3f0",
+      "end_hex": "0x293e4bf",
+      "size": 207,
+      "source_offset": 0,
+      "source_body_sha256": "39bb2191aa03f2d43ff160a3859e09a84e8027ab8fde84b36b40bcfd281bc0fb",
+      "target_body_sha256": "46e8eb4b81740d78e84f1f4f4e3a613bf76de5eb2d0bb706c0967be7d13d1581",
+      "raw_equal_bytes": 187,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x2228ba0"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x5fea9e"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x2228ba0"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-non-circulating-users-3d36840",
+      "symbol": "token_info_non_circulating_users",
+      "label": "assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x3d36840)",
+      "start": 64186432,
+      "end": 64186639,
+      "start_hex": "0x3d36840",
+      "end_hex": "0x3d3690f",
+      "size": 207,
+      "source_offset": 207,
+      "source_body_sha256": "39bb2191aa03f2d43ff160a3859e09a84e8027ab8fde84b36b40bcfd281bc0fb",
+      "target_body_sha256": "024137839f8f391d3460996eee5a55f7fff6130542fba65023d42a36135dde13",
+      "raw_equal_bytes": 191,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x4152580"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x7b99db"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x4152580"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-non-circulating-users-5ab0db0",
+      "symbol": "token_info_non_circulating_users",
+      "label": "assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x5ab0db0)",
+      "start": 95096240,
+      "end": 95096447,
+      "start_hex": "0x5ab0db0",
+      "end_hex": "0x5ab0e7f",
+      "size": 207,
+      "source_offset": 414,
+      "source_body_sha256": "39bb2191aa03f2d43ff160a3859e09a84e8027ab8fde84b36b40bcfd281bc0fb",
+      "target_body_sha256": "aa846b6dfed64c475eb22afc61f27624eea99a249e18ac779738043b0b635045",
+      "raw_equal_bytes": 187,
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x52808c0"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x93a326"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x52808c0"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-deployer-trading-fee-share-293c3c0",
+      "symbol": "token_info_deployer_trading_fee_share",
+      "label": "assets: TokenInfo::deployer_trading_fee_share rmp_serde field serializer (0x293c3c0)",
+      "start": 43238336,
+      "end": 43238588,
+      "start_hex": "0x293c3c0",
+      "end_hex": "0x293c4bc",
+      "size": 252,
+      "source_offset": 621,
+      "source_body_sha256": "383752acfd22ed69f59ae3a31fcbcd072032095967e40ae88c6c76a485b12385",
+      "target_body_sha256": "7755fc259ded89c1e784a4b219a67fc9cd019b76ab860264bd774c33a664cba2",
+      "raw_equal_bytes": 232,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 2,
+          "addend": 6,
+          "role": "rodata_xmm_key",
+          "target_va": "0x5feabd"
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x5feab3"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x25e9f10"
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-deployer-trading-fee-share-3d33ac0",
+      "symbol": "token_info_deployer_trading_fee_share",
+      "label": "assets: TokenInfo::deployer_trading_fee_share rmp_serde field serializer (0x3d33ac0)",
+      "start": 64174784,
+      "end": 64175036,
+      "start_hex": "0x3d33ac0",
+      "end_hex": "0x3d33bbc",
+      "size": 252,
+      "source_offset": 873,
+      "source_body_sha256": "383752acfd22ed69f59ae3a31fcbcd072032095967e40ae88c6c76a485b12385",
+      "target_body_sha256": "35572cbcca3bd58224f163f5207d06583bc041b6407863f12d5bd9bc6a141b73",
+      "raw_equal_bytes": 235,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 2,
+          "addend": 6,
+          "role": "rodata_xmm_key",
+          "target_va": "0x7b99fa"
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x7b99f0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x3d51450"
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-deployer-trading-fee-share-5aaf370",
+      "symbol": "token_info_deployer_trading_fee_share",
+      "label": "assets: TokenInfo::deployer_trading_fee_share rmp_serde field serializer (0x5aaf370)",
+      "start": 95089520,
+      "end": 95089772,
+      "start_hex": "0x5aaf370",
+      "end_hex": "0x5aaf46c",
+      "size": 252,
+      "source_offset": 1125,
+      "source_body_sha256": "383752acfd22ed69f59ae3a31fcbcd072032095967e40ae88c6c76a485b12385",
+      "target_body_sha256": "71dccbd5578f28ddf737b59d07539056674492a32b464451d25bc2d40c2b1f93",
+      "raw_equal_bytes": 232,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 2,
+          "addend": 6,
+          "role": "rodata_xmm_key",
+          "target_va": "0x93a345"
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x93a33b"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x57cfd20"
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-deploy-gas-token-293d860",
+      "symbol": "token_info_deploy_gas_token",
+      "label": "assets: TokenInfo::deploy_gas_token rmp_serde field serializer (0x293d860)",
+      "start": 43243616,
+      "end": 43243856,
+      "start_hex": "0x293d860",
+      "end_hex": "0x293d950",
+      "size": 240,
+      "source_offset": 1377,
+      "source_body_sha256": "48bc892f815b21fcf6122340114954d154041069d185e2cdedd613daed707d8a",
+      "target_body_sha256": "dbde1ec65f57bdda94074b6ef1301dfa3034608824202914697613f5ca423ba3",
+      "raw_equal_bytes": 224,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x452720"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x25e9f10"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-deploy-gas-token-3d32a20",
+      "symbol": "token_info_deploy_gas_token",
+      "label": "assets: TokenInfo::deploy_gas_token rmp_serde field serializer (0x3d32a20)",
+      "start": 64170528,
+      "end": 64170768,
+      "start_hex": "0x3d32a20",
+      "end_hex": "0x3d32b10",
+      "size": 240,
+      "source_offset": 1617,
+      "source_body_sha256": "48bc892f815b21fcf6122340114954d154041069d185e2cdedd613daed707d8a",
+      "target_body_sha256": "d0e8f6e89dd4ee2deb29931a1cda84e44f190998dd476c77b2a8a1ceae4e6d54",
+      "raw_equal_bytes": 227,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x452720"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x3d51450"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-deploy-gas-token-5aadb30",
+      "symbol": "token_info_deploy_gas_token",
+      "label": "assets: TokenInfo::deploy_gas_token rmp_serde field serializer (0x5aadb30)",
+      "start": 95083312,
+      "end": 95083552,
+      "start_hex": "0x5aadb30",
+      "end_hex": "0x5aadc20",
+      "size": 240,
+      "source_offset": 1857,
+      "source_body_sha256": "48bc892f815b21fcf6122340114954d154041069d185e2cdedd613daed707d8a",
+      "target_body_sha256": "8c1337be474efc6f25faf1aa005b92056e79640b08ae3a9a8b443f5198fe6967",
+      "raw_equal_bytes": 224,
+      "relocations": [
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "role": "rodata_xmm_key",
+          "target_va": "0x452720"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x57cfd20"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-annotation-293f140",
+      "symbol": "token_info_annotation",
+      "label": "assets: TokenInfo::annotation Option rmp_serde field serializer (0x293f140)",
+      "start": 43249984,
+      "end": 43250281,
+      "start_hex": "0x293f140",
+      "end_hex": "0x293f269",
+      "size": 297,
+      "source_offset": 2097,
+      "source_body_sha256": "89d0e9f6ecc043ca050cc38145da833892c3615bd31d0ed951b7da2aca900932",
+      "target_body_sha256": "713115430425b28a28e4ea16e7ef264727e16af67ed6bd903a251d265b378f42",
+      "raw_equal_bytes": 281,
+      "relocations": [
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x274abc0"
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-annotation-3d31450",
+      "symbol": "token_info_annotation",
+      "label": "assets: TokenInfo::annotation Option rmp_serde field serializer (0x3d31450)",
+      "start": 64164944,
+      "end": 64165241,
+      "start_hex": "0x3d31450",
+      "end_hex": "0x3d31579",
+      "size": 297,
+      "source_offset": 2394,
+      "source_body_sha256": "89d0e9f6ecc043ca050cc38145da833892c3615bd31d0ed951b7da2aca900932",
+      "target_body_sha256": "5f7fbc8e8d6b80da15f7043133b51b6b88b798195d647e8ef52a00e1a9a54031",
+      "raw_equal_bytes": 284,
+      "relocations": [
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x3be1330"
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-annotation-5aafb70",
+      "symbol": "token_info_annotation",
+      "label": "assets: TokenInfo::annotation Option rmp_serde field serializer (0x5aafb70)",
+      "start": 95091568,
+      "end": 95091865,
+      "start_hex": "0x5aafb70",
+      "end_hex": "0x5aafc99",
+      "size": 297,
+      "source_offset": 2691,
+      "source_body_sha256": "89d0e9f6ecc043ca050cc38145da833892c3615bd31d0ed951b7da2aca900932",
+      "target_body_sha256": "cf5fb54eb488bade1fd86899bfa71211cc81349c682e53b1c1d80c713427cf70",
+      "raw_equal_bytes": 281,
+      "relocations": [
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x5177440"
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-evm-contract-293fb80",
+      "symbol": "token_info_evm_contract",
+      "label": "assets: TokenInfo::evm_contract Option rmp_serde field serializer (0x293fb80)",
+      "start": 43252608,
+      "end": 43252903,
+      "start_hex": "0x293fb80",
+      "end_hex": "0x293fca7",
+      "size": 295,
+      "source_offset": 2988,
+      "source_body_sha256": "857a611129ae35915d8f62e763abd373f358e1bfdfec3095ae4499c292cf6032",
+      "target_body_sha256": "dee98a7ebfac9b40d611abbf364e0440d40e5e9ea86686765dc5a8334db8f0cc",
+      "raw_equal_bytes": 279,
+      "relocations": [
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x2928690"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-evm-contract-3d31cd0",
+      "symbol": "token_info_evm_contract",
+      "label": "assets: TokenInfo::evm_contract Option rmp_serde field serializer (0x3d31cd0)",
+      "start": 64167120,
+      "end": 64167415,
+      "start_hex": "0x3d31cd0",
+      "end_hex": "0x3d31df7",
+      "size": 295,
+      "source_offset": 3283,
+      "source_body_sha256": "857a611129ae35915d8f62e763abd373f358e1bfdfec3095ae4499c292cf6032",
+      "target_body_sha256": "e5c51ca61b7f4337797d8a63c5f86d49076e7bc4d908a49b9334d66d7a99d01b",
+      "raw_equal_bytes": 282,
+      "relocations": [
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x3c459d0"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-evm-contract-5aae6d0",
+      "symbol": "token_info_evm_contract",
+      "label": "assets: TokenInfo::evm_contract Option rmp_serde field serializer (0x5aae6d0)",
+      "start": 95086288,
+      "end": 95086583,
+      "start_hex": "0x5aae6d0",
+      "end_hex": "0x5aae7f7",
+      "size": 295,
+      "source_offset": 3578,
+      "source_body_sha256": "857a611129ae35915d8f62e763abd373f358e1bfdfec3095ae4499c292cf6032",
+      "target_body_sha256": "242bb01a5156411bb497e3c13cd6cc150318b65ddaf9114c13d8f5ea14daafad",
+      "raw_equal_bytes": 279,
+      "relocations": [
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x5a2a770"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-frozen-users-293e2b0",
+      "symbol": "token_info_frozen_users",
+      "label": "assets: TokenInfo::frozen_users Option rmp_serde field serializer (0x293e2b0)",
+      "start": 43246256,
+      "end": 43246568,
+      "start_hex": "0x293e2b0",
+      "end_hex": "0x293e3e8",
+      "size": 312,
+      "source_offset": 3873,
+      "source_body_sha256": "1a938df97d29253d8b614729f99c01f3bc53b4ce547696ebb3b79bbb1bfe696d",
+      "target_body_sha256": "78fcbeee44765ba0f8ee27273f812819e7382a6590c07c3892d55b5ae772da2c",
+      "raw_equal_bytes": 296,
+      "relocations": [
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x2228ba0"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-frozen-users-3d2f880",
+      "symbol": "token_info_frozen_users",
+      "label": "assets: TokenInfo::frozen_users Option rmp_serde field serializer (0x3d2f880)",
+      "start": 64157824,
+      "end": 64158136,
+      "start_hex": "0x3d2f880",
+      "end_hex": "0x3d2f9b8",
+      "size": 312,
+      "source_offset": 4185,
+      "source_body_sha256": "1a938df97d29253d8b614729f99c01f3bc53b4ce547696ebb3b79bbb1bfe696d",
+      "target_body_sha256": "6ad63ff0f76cec4176c25457ee46f80b8f23e0ca75f9ba89a7bae2495c0a59a1",
+      "raw_equal_bytes": 300,
+      "relocations": [
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x4152580"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x43bd910"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-tokeninfo-frozen-users-5ab05b0",
+      "symbol": "token_info_frozen_users",
+      "label": "assets: TokenInfo::frozen_users Option rmp_serde field serializer (0x5ab05b0)",
+      "start": 95094192,
+      "end": 95094504,
+      "start_hex": "0x5ab05b0",
+      "end_hex": "0x5ab06e8",
+      "size": 312,
+      "source_offset": 4497,
+      "source_body_sha256": "1a938df97d29253d8b614729f99c01f3bc53b4ce547696ebb3b79bbb1bfe696d",
+      "target_body_sha256": "b32d37cb7ce017a0f4ded8780ee89ecf727d19e137aa993d911684202780bc34",
+      "raw_equal_bytes": 296,
+      "relocations": [
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x52808c0"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x5963a10"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3908-gas-auction-min-gas-2ce70c0",
+      "symbol": "gas_auction_min_gas",
+      "label": "assets: GasAuction::min_gas rmp_serde field serializer (0x2ce70c0)",
+      "start": 47083712,
+      "end": 47083956,
+      "start_hex": "0x2ce70c0",
+      "end_hex": "0x2ce71b4",
+      "size": 244,
+      "source_offset": 4809,
+      "source_body_sha256": "05bfecb78582024e5c60e1e57d14a242c45a21791816c9fdec4e80d2b15d9313",
+      "target_body_sha256": "92ac93b6d601e27e5150c5076f34a6a0f59b6815235cf0a73668bdec4164b445",
+      "raw_equal_bytes": 232,
+      "relocations": [
+        {
+          "offset": 95,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "text_callee",
+          "target_va": "0x25e9f10"
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "role": "rawvec_reserve",
+          "target_va": "0x231e050"
+        }
+      ],
+      "non_relocation_diffs": 0
+    }
+  ]
+}

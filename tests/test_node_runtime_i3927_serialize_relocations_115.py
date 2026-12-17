@@ -72,10 +72,21 @@ class NodeRuntimeI3927SerializeRelocations115Tests(unittest.TestCase):
         delta["evidence_sha256"][f"{PACKET_REL}/placed.bin"] = hashlib.sha256(placed_raw).hexdigest()
 
         bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         by_id = {w["id"]: w for w in delta["windows"]}
-        bw["windows"] = [by_id.get(w["id"], w) for w in bw["windows"]]
+        nr_wins = [by_id.get(w["id"], w) for w in bw["windows"] if w.get("component") == "node-runtime"]
+        needed_ev = set()
+        for w in nr_wins:
+            if w.get("evidence"):
+                needed_ev.add(w["evidence"])
+            if isinstance(w.get("source"), dict) and w["source"].get("path"):
+                needed_ev.add(w["source"]["path"])
+            if isinstance(w.get("relocations"), dict) and w["relocations"].get("path"):
+                needed_ev.add(w["relocations"]["path"])
+        bw["windows"] = nr_wins
+        bw["evidence_sha256"] = {k: v for k, v in bw["evidence_sha256"].items() if k in needed_ev}
         bw["evidence_sha256"].update(delta["evidence_sha256"])
 
         with tempfile.NamedTemporaryFile("w", suffix=".json", dir=ROOT / "work", delete=True) as tf:

@@ -1,0 +1,59 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.06s
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running unittests ../main.rs (work/target-deps/reader-142/release/deps/location_probe-f722cb5f2e4031f4)
+
+running 1 test
+test exercises_slice_reader ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.04s
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests ../main.rs (work/target-deps/reader-151/release/deps/location_probe-7316401d51fe3739)
+
+running 1 test
+test exercises_slice_reader ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running unittests ../main.rs (work/target-deps/reader-154/release/deps/location_probe-b04f528b25624c02)
+
+running 1 test
+test exercises_slice_reader ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+142 fresh ELF 9786d3e406cca7c5fde66d02435282904bd06eb9b3bb357cb6b8c62d42aea2e0
+151 fresh ELF 15587b3000d26fa2c6d6c927d784734b796c7f47a71641295daa8d36e3d54bd0
+154 fresh ELF 497687a1a003e0476b695947f8a93097bb1b44930c15e29e0f8fb3759665cf66
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 59 distinct sites
+142 shared=39 probe_only=9 target_only=20
+151 shared=43 probe_only=5 target_only=16
+154 shared=27 probe_only=23 target_only=32
+    Finished `release` profile [optimized] target(s) in 0.02s
+d70af791fa46bca25bd1613ee83f944a33115040621d9bd2acd370b061c946b1 placed.bin
+a129eb7fce28c19582410399814bf1a91a8de517a4a05cc809e3dbd50886adc6 comparison.json
+0x2f1e4f0 584 -> 624 raw equal, 13 shifted bytes rejected
+0x5bdad70 579 -> 624 raw equal, 13 shifted bytes rejected
+test_corruption (test_deps_wave_json_version_115.EscapedStringTests.test_corruption) ... ok
+test_exact_bodies (test_deps_wave_json_version_115.EscapedStringTests.test_exact_bodies) ... ok
+test_digest_bound_replay (test_deps_wave_json_version_115.JsonVersionTests.test_digest_bound_replay) ... ok
+test_reader_shift_is_not_credited (test_deps_wave_json_version_115.JsonVersionTests.test_reader_shift_is_not_credited) ... ok
+test_wrong_column_path_and_duplicate (test_deps_wave_json_version_115.JsonVersionTests.test_wrong_column_path_and_duplicate) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.854s
+
+OK
+245e6d0935188f126a27a38055cf21c2b241f173935747e3e8d3b5d42c0a0b55  work/first-json/reader-refs-151/release/location-probe
+245e6d0935188f126a27a38055cf21c2b241f173935747e3e8d3b5d42c0a0b55  work/target-deps/reader-refs-151/release/location-probe

@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-serde-dispatch-references"
 sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -26,7 +27,7 @@ class DispatchReferences(unittest.TestCase):
         sec = {s["name"]: s for s in sections(node)}
         shift = sec[".text"]["offset"] - sec[".text"]["address"]
         ro = sec[".rodata"]
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = byte_progress.load_registry(ROOT)
         active = {w["id"]: w for w in db["windows"]}
         for name in ("linked-comparison.json", "linked-code.bin", "predictions.json"):
             f = PACKET / name
@@ -121,7 +122,7 @@ class DispatchReferences(unittest.TestCase):
         report = packet / "comparison.json"
         comparisons = runpy.run_path(str(packet / "replay.py"))["reconstruct"]()
         self.assertEqual(comparisons, json.loads(report.read_bytes()))
-        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        registry = byte_progress.load_registry(ROOT)
         rows = {w["id"]: w for w in registry["windows"]}
         for i, record in enumerate(comparisons["records"]):
             w = rows[record["id"]]

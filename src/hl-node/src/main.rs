@@ -12,6 +12,7 @@ use hl_node::loopback_sync::parse_loopback_ips;
 #[cfg(unix)]
 use hl_node::offline::OfflineNode;
 use hl_node::wiring::workspace_health;
+use info_api::response::L4SnapshotOptions;
 use node_runtime::cli::{NODE115_BUILD_STAMP, PROGRAM_NAME};
 #[cfg(unix)]
 use node_runtime::{GossipConfigReloader, NodeError, gossip_config::GossipStartup};
@@ -161,6 +162,34 @@ fn main() -> ExitCode {
                         }
                         Err(err) => {
                             eprintln!("error: translate-abci-state failed: {err}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
+                Subcommand::ComputeL4Snapshots => {
+                    let path = cmd.values.get("abci-state-fln").expect("required abci-state-fln");
+                    let out = cmd.values.get("out-fln").expect("required out-fln");
+                    let options = L4SnapshotOptions {
+                        include_users: cmd.flags.contains("include-users"),
+                        include_trigger_orders: cmd.flags.contains("include-trigger-orders"),
+                    };
+                    let written = NodeEngine::inspect(cmd.chain, Path::new(path))
+                        .map_err(|err| err.to_string())
+                        .and_then(|eng| {
+                            hl_node::l4_snapshot::save(&eng, &options, out)?;
+                            Ok(eng.latest_height())
+                        });
+                    match written {
+                        Ok(height) => {
+                            println!(
+                                "hl-node {} compute-l4-snapshots ok: chain={} height={height} out={out}",
+                                hl_node::cli::VERSION,
+                                health.chain,
+                            );
+                            ExitCode::SUCCESS
+                        }
+                        Err(err) => {
+                            eprintln!("error: compute-l4-snapshots failed: {err}");
                             ExitCode::from(4)
                         }
                     }

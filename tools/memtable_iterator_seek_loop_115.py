@@ -100,9 +100,9 @@ subtrahend; the effect of the inner +0x50 virtual in the status-copy
 code==0 reposition sequence (the model leaves the cursor unchanged
 there); the inner iterator's Seek positioning (the model starts the
 cursor at a caller-supplied index, default 0, and the outer loop does
-the rest). The provider's varint-failure path is not pinned by this
-window: the model raises ValueError there instead of claiming binary
-behaviour.
+the rest). The model requires readable prefixes and complete key
+bodies with an eight-byte trailer. It does not model invalid pointers
+or the caller's use of a null result from the length decoder.
 """
 
 MASK64 = (1 << 64) - 1
@@ -179,9 +179,15 @@ def parse_length_prefix(buf):
     First byte below 0x80 is the length (slice starts one byte later);
     otherwise a bounded LEB128 varint at the buffer start (limit
     buf + 5, via 0x61bd4f0). Returns (length, slice_start_offset).
-    Raises ValueError on a malformed varint (model guard; the binary's
-    failure path here is not pinned by this window).
+    At 0x61bd529..0x61bd530 the terminating byte is shifted into EDI
+    and a dword is stored. The caller reloads EBP at 0x5f093cc.
+
+    ValueError is a Python input guard. The native caller reads byte
+    zero unconditionally and supplies a pointer limit of start + 5.
+    Five continuation bytes return a null pointer without a store.
     """
+    if len(buf) == 0:
+        raise ValueError("empty buffer has no length prefix")
     first = buf[0]
     if first < 0x80:
         return first, 1
@@ -192,7 +198,8 @@ def parse_length_prefix(buf):
         value |= (byte & 0x7F) << shift
         shift += 7
         if byte < 0x80:
-            return value, i + 1
+            # Only the low nibble of a terminating fifth byte survives.
+            return value & MASK32, i + 1
     raise ValueError("varint exceeds the 5-byte bound or runs past the buffer")
 
 

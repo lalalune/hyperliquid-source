@@ -9,6 +9,17 @@ import json
 from pathlib import Path
 import runpy
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PEER = HERE.parent / "RE-002-node115-sysroot-peer-relocations/rebuild.py"
@@ -154,7 +165,7 @@ def build_delta(registered, previous, placed_sha, comparison_sha):
 
 def rebuild(base):
     base_raw = base.read_bytes()
-    doc = json.loads(base_raw)
+    doc = _load_sharded_registry(ROOT, base)
     registry = {w["start"]: w for w in doc["windows"] if w["target"] == "node115"}
     node = pinned(ROOT / "artifacts/node/115/hl-node", NODE)
     secs = peer["sections"](node)

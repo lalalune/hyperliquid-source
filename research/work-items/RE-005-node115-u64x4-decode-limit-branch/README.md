@@ -19,6 +19,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decod
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --negatives
 # post-link input block order (needs llvm-tools for 1.95.0):
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --prelink-order
+# JumpThreading trace on a non-LTO replay (needs llvm-tools for 1.95.0):
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --jt-trace
 ```
 
 `--rebuild` compiles the fork primitives already used by the cross-CGU packet
@@ -63,7 +65,7 @@ semantic difference: both builds implement the same claim/unclaim charging.
 
 **Scripted and logged (run 3):** `repro.py --negatives` rebuilds 19 variants and fails if any is
 byte-identical to `0x5821540`. Their measured length, raw-equal count, bytes at +20 and non-relocation diffs
-are in `offline.log` (the raw output of `repro.py --self-test --rebuild --block-order --prelink-order --negatives`). In
+are in `offline.log` (the raw output of `repro.py --self-test --rebuild --block-order --prelink-order --jt-trace --negatives`). In
 summary: the unclaim forms `limit.is_some()` (field), `!matches!(.., None)`, `is_none() {} else`, the claim
 `match` with `None` first, `#[inline]` on `limit()` / claim / unclaim, no LTO, `panic=abort`, `debuginfo=1`
 and a `RUSTC_BOOTSTRAP=1` control all give 479 B with diffs `[20, 22, 23]`; `!= None` gives the `if let`
@@ -113,7 +115,7 @@ The remaining diffs sit in the four `e8 rel32` calls. In #115 they target the CG
 section, so no relocation is emitted. **Observation:** with that one block moved, the 479 B body is
 identical to #115 up to these direct-call displacements.
 
-**Mechanism (inference from reading LLVM 22.1.2 source, `JumpThreading.cpp` `threadEdge`; not traced in a log):** the new `.thread` block is
+**Mechanism (run 2 inference from LLVM 22.1.2 `JumpThreading.cpp` `threadEdge`; the rebuild side is now logged by `--jt-trace`, see run 4):** the new `.thread` block is
 created and then `NewBB->moveAfter(PredBB)`. In the rebuild, `PredBB` is the entry block. Before the first
 `JumpThreading` run, the claim no-limit edge already goes straight from the entry to the merge block
 (SimplifyCFG has folded the empty `Ok(())` arm), so the thread block lands directly after the entry.
@@ -136,6 +138,19 @@ hoisted limit load and flips later unclaims (476 B, as in run 1); claim as a non
 (Run 2 concluded from the -Z diagnostics that MIR does not matter; see the run 3 correction above.)
 
 Reproduce: `PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --block-order`.
+
+**JumpThreading trace (run 4, `--jt-trace`, offline.log).** The rebuild is replayed without LTO from
+unoptimized caller IR (`rustc -C no-prepopulate-passes --emit=llvm-ir`, `opt -passes=instnamer`, then
+`opt -O3` + `llc -O3 -relocation-model=pic`). It gives the same 479 B body with `[20, 22, 23]` outside the call
+rel32 fields. `opt -O3 -print-changed` filtered to the function shows that the first `JumpThreadingPass` is the
+first pass after which a `.thread` block (`bb5.i.lr.ph.i.thread`, the no-limit loop preheader) sits directly after
+`start`. Before that pass the order is `start, bb1.i, bb10.i` (limit path first). **Observation (rebuild only):**
+the entry no-limit edge is threaded on its own. Only the entry knows the tag is 0, so the inlined unclaim check
+resolves differently from the limit-ok edge. The new block lands after its predecessor, the entry. **Inference
+(#115):** the #115 shape threads this edge from a predecessor that comes after the Err block, or never threads it in
+this pass. Scratch checks (unlogged, not in the packet): reordering the MIR-level blocks of `claim_bytes_read`, of
+`[T; N]::decode` and of the closure in the unoptimized IR did not change the output. So the difference is in IR
+structure, not in source block order.
 
 ## Post-link input order (run 4)
 

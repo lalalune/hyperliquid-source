@@ -9,6 +9,7 @@
 pub mod compact_exchange;
 pub mod qword_ring;
 pub mod signature_tracker;
+pub mod vtg_tracker;
 
 pub use node115_abci_blake3::{
     Blake3Hasher, IV as BLAKE3_IV, blake3_hash, compute_leaf_root, compute_preimage_root,
@@ -22,12 +23,15 @@ pub const ROOT_CAPTURE_SLOT_COUNT: usize = 59;
 
 const HEX_LOWER: &[u8; 16] = b"0123456789abcdef";
 
+/// At 0x41c7780 the row tag at +8 selects bytes at +9 or the aligned
+/// vector at +16. Only the two canonical tags are valid Rust values.
+#[repr(u8)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ReductionNode {
     /// Leaf 32-byte digest serialized as `d9 42 "0x" <64 lowercase hex>`.
-    Leaf([u8; 32]),
+    Leaf([u8; 32]) = 0,
     /// Nested indexed child vector.
-    Nested(Vec<ReductionRow>),
+    Nested(Vec<ReductionRow>) = 1,
 }
 
 /// The #115 row drops at 0x2312020 and 0x5b26420 read the node tag at

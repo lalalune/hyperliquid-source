@@ -77,6 +77,68 @@ def fde_state():
     return 'checked (5 FDE starts and sizes)'
 
 
+def relocs():
+    out = subprocess.run(["readelf", "-rW", str(BIN)], capture_output=True, text=True, check=True).stdout
+    rel = {}
+    for ln in out.splitlines():
+        p = ln.split()
+        if len(p) >= 4 and p[2] == "R_X86_64_RELATIVE":
+            rel[int(p[0], 16)] = int(p[3], 16)
+    return rel
+
+
+def reader(d):
+    phoff = struct.unpack_from("<Q", d, 0x20)[0]
+    segs = []
+    for i in range(struct.unpack_from("<H", d, 0x38)[0]):
+        t, _f, off, va, _pa, fs, _ms, _al = struct.unpack_from("<IIQQQQQQ", d, phoff + i * 56)
+        if t == 1:
+            segs.append((va, off, fs))
+
+    def rd(va, k):
+        for v, o, fs in segs:
+            if v <= va < v + fs:
+                return d[o + va - v:o + va - v + k]
+        raise KeyError(hex(va))
+    return rd
+
+
+def rip(rows, i):
+    m = re.search(r"\[rip\+(0x[0-9a-f]+)\]", rows[i][1])
+    return (rows[i + 1][0] + int(m.group(1), 16)) & 0xFFFFFFFFFFFFFFFF
+
+
+def async_caller():
+    """0x5a64aa0, the only direct caller of 0x5828160, is an async fn poll body."""
+    d = BIN.read_bytes()
+    rd, rel = reader(d), relocs()
+    head = dis(0x5A64AA0, 0x5A64AF3)
+    k = [i for i, (a, _x) in enumerate(head) if a == 0x5A64ADA][0]
+    assert head[k][1] == "movzx eax,BYTE PTR [rsi+0x1d]", head[k]
+    tab = rip(head, k + 1)
+    assert tab == 0x939598 and head[k + 2][1] == "movsxd rax,DWORD PTR [rcx+rax*4]", hex(tab)
+    arms = [tab + struct.unpack("<i", rd(tab + 4 * i, 4))[0] for i in range(3)]
+    assert arms == [0x5A64AF3, 0x5A65665, 0x5A65658], [hex(x) for x in arms]
+    msgs, locs = {}, set()
+    for arm in arms[1:]:
+        a = dis(arm, arm + 14)
+        locs.add(rip(a, 0))
+        fn = struct.unpack("<Q", rd(rip(a, 1), 8))[0] or rel[rip(a, 1)]
+        h = dis(fn, fn + 0x1A)
+        j = [i for i, (_x, ins) in enumerate(h) if ins.startswith("lea rdi")][0]
+        assert h[j + 1][1].startswith("mov esi,"), h
+        n = (int(h[j + 1][1].split(",")[1], 16) - 1) // 2  # static template piece: 2*len+1
+        msgs[arm] = rd(rip(h, j), n).decode()
+    assert msgs == {0x5A65665: "`async fn` resumed after completion",
+                    0x5A65658: "`async fn` resumed after panicking"}, msgs
+    assert locs == {0x64B86A8}, locs
+    loc = 0x64B86A8
+    path = rd(rel[loc], struct.unpack("<Q", rd(loc + 8, 8))[0]).decode()
+    line, col = struct.unpack("<II", rd(loc + 16, 8))
+    assert (path, line, col) == ("node/src/gossip_config.rs", 285, 35), (path, line, col)
+    return "%s:%d:%d" % (path, line, col)
+
+
 def main():
     t, base = text()
     got = callers(t, base, EXPECT_CALLERS)
@@ -97,6 +159,9 @@ def main():
     gotc = [i for i in raw if i.startswith('call QWORD PTR [rip+')]
     assert len(gotc) == 8 and gotc[0] == 'call QWORD PTR [rip+0xcbe61c]', gotc
     assert not any('rcx' in i or 'ecx' in i for i in raw[:12]), 'no access-type argument read on entry'
+    where = async_caller()
+    print('ASYNC CALLER PASS: 0x5a64aa0 switches on state byte [self+0x1d] (table 0x939598); state 1 panics '
+          '`async fn` resumed after completion, state 2 `async fn` resumed after panicking, both at ' + where)
     print('STATIC PASS: FDE ' + fde_state() + '; direct-call census of 6 targets; core open 0x57c6530 inlines '
           'open_cf_descriptors_internal (empty CF slice, DirBuilder 0o777) and shares open_raw 0x5828940, '
           'outlive collect 0x5b9ae60 and cf-map collect 0x5c409d0 with the exported copy 0x5828160 (caller 0x5a65489)')

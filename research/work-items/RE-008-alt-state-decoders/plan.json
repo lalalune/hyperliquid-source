@@ -1,0 +1,34 @@
+{
+ "crate": "alt_state_decode",
+ "prefix": "node115-alt-decode1-",
+ "records": [
+  {
+   "type": "Delegations",
+   "component": "staking",
+   "names": [
+    "user_to_delegations",
+    "validator_to_state",
+    "struct Delegations"
+   ]
+  },
+  {
+   "type": "ValidatorState",
+   "component": "staking",
+   "names": [
+    "total_delegated",
+    "delegator_to_epoch_delegation",
+    "struct ValidatorState"
+   ]
+  },
+  {
+   "type": "EpochDelegation",
+   "component": "staking",
+   "names": [
+    "current",
+    "lazy_min",
+    "lazy_epoch_round",
+    "struct EpochDelegation"
+   ]
+  }
+ ]
+}

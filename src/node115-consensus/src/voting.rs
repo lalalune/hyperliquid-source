@@ -290,7 +290,11 @@ pub struct HotStuffVoteState {
     pub highest_qc: Option<StoredQc>,
     /// Per-address rounds at state+0x988, independent of the timeout collection.
     pub signer_rounds: BTreeMap<Address, u64>,
+    /// Logical rows of the certified map at state+0x178 (ring or tree in native).
     pub certified_blocks: BTreeMap<u64, CertifiedHash>,
+    /// Insertion order and eviction limit bounding `certified_blocks` (FIFO at state+0x158,
+    /// limit at state+0x198, 100,000 from the constructor 0x2e1b6b0).
+    pub certified_fifo: certified::Fifo,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
     /// Logical keys of the state collection at +0xd8, supplied by the caller.
     pub excluded_batches: BTreeSet<[u8; 32]>,
@@ -508,7 +512,9 @@ impl HotStuffVoteState {
             }
             None
         } else {
-            self.certified_blocks.insert(qc.round, qc.block_hash);
+            // A miss hands (round, hash) to the FIFO upsert 0x2cacdb0 at state+0x158.
+            self.certified_fifo
+                .upsert(&mut self.certified_blocks, qc.round, qc.block_hash);
             None
         }
     }

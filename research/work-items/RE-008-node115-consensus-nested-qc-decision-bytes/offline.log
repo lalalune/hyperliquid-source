@@ -1,0 +1,50 @@
+RE-008 nested certificate decision compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-nested-qc-decision-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.01s
+{"bytes": 749, "raw_equal_bytes": 326, "relocation_bytes": 60, "non_relocation_bytes": 689, "equal_non_relocation_bytes": 315, "raw_equal": false, "relocation_qualified": false}
+non-relocation differences at [52, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 165, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 298, 299, 300, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 631]
+$ python3 -B research/work-items/RE-008-node115-consensus-nested-qc-decision-bytes/target_facts.py
+fde 0x595fd20 0x596000d lsda 0x3daf50
+callsite 0x595fd98 0x595fda8 pad 0x595fff8 action 0
+callsite 0x595fe65 0x595fe75 pad 0x595ffdd action 0
+callsite 0x595fe75 0x595ffc2 pad None action 0
+callsite 0x595ffc2 0x595ffdb pad 0x595fff8 action 0
+callsite 0x595ffe0 0x595ffea pad 0x595fff2 action 1
+callsite 0x595ffea 0x596000d pad None action 0
+template 0x437ed9 b'2observed qc for newer hardfork, crashing. current=\xc0\x0b, obs'
+location file 0x43b044 b'node/src/consensus/types.rs'
+location 0x64b68b0 len/line/col 27 119 17
+drop_qc 5953240: mov rax, qword ptr [rdi]
+drop_qc 5953243: mov rcx, rax
+drop_qc 5953246: neg rcx
+drop_qc 5953249: jo 0x5953265
+drop_qc 595324b: jae 0x59532ea
+drop_qc 5953251: mov rdi, qword ptr [rdi + 8]
+drop_qc 5953255: shl rax, 5
+drop_qc 5953259: lea rsi, [rax + rax*2]
+drop_qc 595325d: xor edx, edx
+drop_qc 595325f: jmp qword ptr [rip + 0xb8c23b]
+$ python3 -B research/work-items/RE-008-node115-consensus-nested-qc-decision-bytes/variants.py
+ctrl length 749 equal_non_relocation 315 / 689
+err_local length 749 equal_non_relocation 321 / 689
+bada_tuple length 742 target 749
+ctx_readonly length 736 target 749
+if_let_ok length 765 target 749
+match_verify length 765 target 749
+no_layout_probe length 759 target 749
+
+$ python3 -B research/work-items/RE-008-node115-consensus-nested-qc-decision-bytes/cgu_probe.py
+packet codegen-units 16: 749 B (target 749 B); raw equal prefix outside relocation fields 52 B; normalized instructions: leading equal 32, matched 150 of 169 source / 168 target; relocations 15
+packet codegen-units 1: 808 B (target 749 B); raw equal prefix outside relocation fields 62 B; normalized instructions: leading equal 32, matched 151 of 180 source / 168 target; relocations 17
+bada_string codegen-units 16: 742 B (target 749 B); raw equal prefix outside relocation fields 52 B; normalized instructions: leading equal 32, matched 149 of 167 source / 168 target; relocations 15
+bada_string codegen-units 1: 787 B (target 749 B); raw equal prefix outside relocation fields 70 B; normalized instructions: leading equal 47, matched 158 of 175 source / 168 target; relocations 17
+$ nm -S --defined-only work/re008-nested-qc-cgu/bada_string-cgu1/release/qc-decide | grep drop_in_place.LT.qc_decide..Qc.GT
+0000000000030090 000000000000037d t _ZN4core3ptr34drop_in_place$LT$qc_decide..Qc$GT$17h5cbd1ef41d476defE
+$ python3 -B (capstone: call and jmp instructions in #115 drop_in_place<Qc> FDE 0x5953240, 171 B)
+0x595325f jmp qword ptr [rip + 0xb8c23b]
+0x59532a8 jmp 0x59532ae
+0x59532d6 call 0x51dda90

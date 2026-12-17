@@ -56,7 +56,7 @@ class SerEncodeWave14Census115Tests(unittest.TestCase):
             self.assertIn(w['dependency'], self.mod.DEP_META)
             self.assertEqual(w['component'], 'foundation')
             self.assertTrue(w['relocation_qualified'])
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         reg_rows = [w for w in bw['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)]
         if reg_rows:
             cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)

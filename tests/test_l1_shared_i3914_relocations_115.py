@@ -11,6 +11,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3914-l1-shared-relocations"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -113,7 +124,7 @@ class L1SharedI3914Relocations115Tests(unittest.TestCase):
             f"{mod.PACKET_REL}/placed.bin": hashlib.sha256(placed_bytes).hexdigest(),
         }
 
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = _load_sharded_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         staged = copy.deepcopy(bw)
         staged["evidence_sha256"].update(delta["evidence_sha256"])

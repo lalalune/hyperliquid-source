@@ -28,6 +28,7 @@
         "src/node115-utf8-admission",
         "src/node115-reverse-path-components",
         "src/node115-rng-buffer-selection",
+        "src/node115-entropy-provider",
         "src/node115-time-producer",
         "src/node115-date-time-display",
         "src/node115-checkpoint-clock-text",
@@ -66,7 +67,8 @@
         "src/node115-wide-byte-select",
         "src/node115-base",
         "src/node115-first-party-byte-census",
-        "src/node115-packed-date-difference"
+        "src/node115-packed-date-difference",
+        "src/node115-overflow-event"
       ],
       "embedded_paths_115": [
         "base/api_secrets.rs",
@@ -397,7 +399,8 @@
         "src/node115-twap-action-wire",
         "src/node115-twap-cancel-signing-input",
         "src/node115-vote-choice-weight",
-        "src/action-wire"
+        "src/action-wire",
+        "src/node115-alt-trading-action-serialize"
       ],
       "embedded_paths_115": [
         "l1/action/rmp_signable.rs",
@@ -569,13 +572,22 @@
         "src/node115-scale-zero-caller",
         "src/node115-risk-spot-balance-guards",
         "src/node115-risk-spot-hold-release",
+        "src/node115-risk-spot-value",
         "src/node115-risk-indexmap-lookups",
         "src/node115-risk-spot-hold-reserve",
         "src/node115-risk-spot-keyed-refresh",
         "src/node115-risk-spot-try-hold",
         "src/node115-risk-indexmap-get-or-err",
         "src/node115-risk-book-lookups",
-        "src/node115-risk-book-chain"
+        "src/node115-risk-book-chain",
+        "src/node115-risk-book-counter",
+        "src/node115-risk-book-status",
+        "src/node115-alt-trading-first-party",
+        "src/node115-risk-question-outcome",
+        "src/node115-risk-question-template",
+        "src/node115-risk-margin-table",
+        "src/node115-risk-question-settle",
+        "src/node115-risk-question-add"
       ],
       "embedded_paths_115": [
         "l1/clearinghouse/cl_trait.rs",
@@ -696,7 +708,8 @@
         "src/node115-vault-address",
         "src/node115-vault-redistribution",
         "src/node115-vault-weight-update",
-        "src/vaults"
+        "src/vaults",
+        "src/node115-vaults-field-visitors"
       ],
       "embedded_paths_115": [
         "l1/sub_account.rs",

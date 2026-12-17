@@ -14,6 +14,17 @@ import runpy
 import struct
 import sys
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -189,7 +200,7 @@ def run_reconstruction(registry_path: Path):
     sec = {s["name"]: s for s in sections(node)}
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     frames = load_fde_index()
-    registry_doc = json.loads(registry_path.read_bytes())
+    registry_doc = _load_sharded_registry(ROOT, registry_path)
 
     groups, rows, raw, reg_by_start, sources = collect_inputs(registry_doc, frames)
     eligible = set(rows)

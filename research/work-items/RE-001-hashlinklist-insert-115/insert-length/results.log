@@ -1,0 +1,32 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+pytest 8.4.1
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -P -m pytest -q -p no:cacheprovider --tb=short tests/test_hashlinklist_insert_115.py
+22a244d57fc6a9544b275b6d499c2a3e7f8a8fef original
+......................................................                   [100%]
+54 passed in 0.06s
+exit 0
+Original plus new caller control
+.................................................F.....                  [100%]
+=================================== FAILURES ===================================
+________ test_wrapped_slot_length_selects_bucket_and_bounds_logged_key _________
+tests/test_hashlinklist_insert_115.py:315: in test_wrapped_slot_length_selects_bucket_and_bounds_logged_key
+    assert rep.insert(record) == ("linked", 5)
+E   AssertionError: assert ('empty-bucket', 14) == ('linked', 5)
+E
+E     At index 0 diff: 'empty-bucket' != 'linked'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_hashlinklist_insert_115.py::test_wrapped_slot_length_selects_bucket_and_bounds_logged_key
+1 failed, 54 passed in 0.20s
+exit 1
+400fbd17045a9fbea2a57d605173194bb999ab66 PR
+......................................................                   [100%]
+54 passed in 0.08s
+exit 0
+PR plus supplement
+.......................................................                  [100%]
+55 passed in 0.09s
+exit 0
+45133e42cbd9617a2ae77c979e0274d20905fdf5bc663910650be51496eb258a  tools/hashlinklist_insert_115.py
+57a6ea7ab7095ac30c45a2770265777473942dfbcbc16909bff11d6027dadb7e  tests/test_hashlinklist_insert_115.py

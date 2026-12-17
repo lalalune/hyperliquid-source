@@ -1,0 +1,144 @@
+{
+ "work_item": "RE-007-node115-risk-question-outcome",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-question-outcome",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_question_outcome",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 466,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 435,
+  "relocation_bytes": 36,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-question-outcome-3c0a5b0",
+   "function": "question_outcome",
+   "component": "risk",
+   "role": "Result<&Question, RiskError>: question in the 0x78-bucket map (else 0x193/8), at most 99 outcomes (else 0x191 \"too many outcomes for question\"), its row in the 0xa0-bucket map, both row sides through 0x46dfab0 must resolve to the same slot value equal to the outcome argument (else 0x193/8 or 0x191 \"outcome not compatible with question\")",
+   "attribution": "Uses the book maps at +0x90/+0xd8 of the registered 0x3c06980/0x3c09af0 and the RiskError niche of 0x3c06c10 (Ok tag 0x1a2); the strings name questions and outcomes. Placement next to the risk book functions is the only risk attribution.",
+   "start": 62956976,
+   "end": 62957442,
+   "start_hex": "0x3c0a5b0",
+   "end_hex": "0x3c0a782",
+   "target_fde_bytes": 466,
+   "built_bytes": 466,
+   "source_offset": 0,
+   "source_body_sha256": "763cb481faf05f6b58665917d3bac5c313e64f163ae4ac1a0034840b1ba46cbd",
+   "target_body_sha256": "98c402850558de847b1e883e8c546e24cfce3e19e61b5c0312f23a4cb87ef1c4",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.a43d77d0d9db9b66bfd4b1d02315598b.1",
+     "resolved": "0x7bb453"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5a0b618c7286346fE",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hd01ad6a403ade6bfE",
+     "resolved": "0x3ed2b10"
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5a0b618c7286346fE",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 295,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h28275d738cbb3eaaE",
+     "resolved": "0x3ed2280"
+    },
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN21risk_question_outcome10side_slots17h1fb25d07cb3e8748E",
+     "resolved": "0x46dfab0"
+    },
+    {
+     "offset": 426,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.a43d77d0d9db9b66bfd4b1d02315598b.0",
+     "resolved": "0x7bb42f"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.a43d77d0d9db9b66bfd4b1d02315598b.7",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 462,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 466,
+   "raw_equal_bytes": 435,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 430,
+   "equal_non_relocation_bytes": 430,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

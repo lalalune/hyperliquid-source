@@ -10,6 +10,17 @@ import sys
 import tempfile
 import unittest
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-005-i3929-serialization-encode-to-vec-and-u8x20"
 
@@ -48,7 +59,7 @@ class SerializationEncodeToVec115Tests(unittest.TestCase):
 
     def test_staged_byte_progress_coverage_with_new_windows(self):
         doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
-        bw_orig = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        bw_orig = _load_sharded_registry(ROOT)
         comps = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
 
         existing_ids = {w["id"] for w in bw_orig["windows"]}
@@ -70,6 +81,11 @@ class SerializationEncodeToVec115Tests(unittest.TestCase):
         merged["evidence_sha256"][
             "research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json"
         ] = hashlib.sha256((PACKET / "records.json").read_bytes()).hexdigest()
+        new_spans = [(rec["start"], rec["end"]) for rec in doc["records"]]
+        merged["windows"] = [
+            w for w in merged["windows"]
+            if not any(w["start"] < ne and ns < w["end"] for ns, ne in new_spans)
+        ]
         for idx, rec in enumerate(doc["records"]):
             merged["windows"].append({
                 "id": rec["id"],

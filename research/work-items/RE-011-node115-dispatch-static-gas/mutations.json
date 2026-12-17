@@ -1,0 +1,210 @@
+{
+ "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+ "unmutated_tests_passed": 18,
+ "mutations": [
+  {
+   "mutation": "SLOAD price at spec 6 800 -> 801 (0x2962f33)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "sload_and_sstore_steps_charge_the_static_price_first",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "spec 7 priced like spec 6 (cutoff 0x2962f26)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "sload_and_sstore_steps_charge_the_static_price_first",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "spec 2 priced like spec 0..=1 (cutoff 0x2962f18)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "sload_and_sstore_steps_charge_the_static_price_first",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "SSTORE static price 0 -> 100 (0x601af2 run)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "sload_and_sstore_steps_charge_the_static_price_first",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "CALL family price below spec 2 40 -> 700",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "SELFDESTRUCT price below spec 2 0 -> 5000",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "LOG4 price 375 -> 0",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "mutation": "charge test inclusive (jb -> jbe at 0x22d90fa/0x29a33b7)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "mutation": "static borrow saturates instead of halting",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "sload_and_sstore_steps_charge_the_static_price_first"
+   ]
+  },
+  {
+   "mutation": "halt keeps the gas on out of gas (0x432cda5)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "sload_and_sstore_steps_charge_the_static_price_first"
+   ]
+  },
+  {
+   "mutation": "halt zeroes the gas for every status",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "mutation": "timeout flag tested before the counter increment (0x22d90b8)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "mutation": "timeout halts with 0x21 instead of 0x20 (0x22d9265)",
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  }
+ ],
+ "target_code_controls": [
+  {
+   "control": "A SLOAD price at spec 6 0x320 -> 0x321 (0x2962f33)",
+   "changed_vectors": [
+    "dispatch-loops.txt",
+    "dispatch-tables.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "control": "A spec cutoff 6 -> 7 (0x2962f26)",
+   "changed_vectors": [
+    "dispatch-loops.txt",
+    "dispatch-tables.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "control": "A old-spec cutoff 2 -> 3 (0x2962f18)",
+   "changed_vectors": [
+    "dispatch-loops.txt",
+    "dispatch-tables.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "control": "B SLOAD price above spec 6 0x64 -> 0x65 (0x29a1517)",
+   "changed_vectors": [
+    "dispatch-loops.txt",
+    "dispatch-tables.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "control": "B old-spec cutoff 2 -> 3 (0x29a14a1)",
+   "changed_vectors": [
+    "dispatch-loops.txt",
+    "dispatch-tables.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "control": "A POP price 2 -> 3 (0x29630d8)",
+   "changed_vectors": [
+    "dispatch-loops.txt",
+    "dispatch-tables.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390",
+    "static_prices_match_executed_table_builders"
+   ]
+  },
+  {
+   "control": "loop A charge borrow test jb -> jbe (0x22d90fa)",
+   "changed_vectors": [
+    "dispatch-loops.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "control": "loop A price index scale 2 -> 1 (0x22d90ee)",
+   "changed_vectors": [
+    "dispatch-loops.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "control": "loop B price array at +0x802 (0x29a33a8)",
+   "changed_vectors": [
+    "dispatch-loops.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "control": "loop B charge borrow test jb -> jbe (0x29a33b7)",
+   "changed_vectors": [
+    "dispatch-loops.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  },
+  {
+   "control": "halt keeps the gas on out of gas (0x432cda0)",
+   "changed_vectors": [
+    "dispatch-loops.txt"
+   ],
+   "failing_tests": [
+    "dispatch_loops_match_executed_0x22d9070_and_0x29a3390"
+   ]
+  }
+ ]
+}

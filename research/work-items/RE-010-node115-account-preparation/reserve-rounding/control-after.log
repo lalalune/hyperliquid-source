@@ -1,0 +1,30 @@
+
+running 12 tests
+test account_preparation::ledger::tests::a_key_only_vault_cannot_silently_bypass_the_permission_byte ... ok
+test account_preparation::ledger::tests::both_class_transfers_settle_the_interpreted_dex_zero_rows ... ok
+test account_preparation::ledger::tests::class_transfer_changes_both_ledgers_without_sweeping_and_propagates_rejections ... ok
+test account_preparation::ledger::tests::interpreted_class_transfers_match_live_root_and_spot_writes ... ok
+test account_preparation::ledger::tests::interpreted_legs_match_both_ledgers_and_secondary_counter ... ok
+test account_preparation::ledger::tests::invalid_entry_scale_stops_after_the_credit_and_before_the_counter ... ok
+test account_preparation::ledger::tests::placement_moves_root_collateral_and_restores_after_a_market_error ... ok
+test account_preparation::ledger::tests::restore_uses_binary64_reserve_before_deciding_to_credit_spot ... FAILED
+test account_preparation::ledger::tests::sweep_reads_live_positions_and_funds_named_deficit_before_staking ... ok
+test account_preparation::tests::class_two_order_compensates_only_a_failed_second_leg ... ok
+test account_preparation::tests::interpreted_routes_include_ordered_risk_reads_moves_and_both_counters ... ok
+test account_preparation::tests::restore_after_all_five_arms_without_reentering_admission ... ok
+
+failures:
+
+---- account_preparation::ledger::tests::restore_uses_binary64_reserve_before_deciding_to_credit_spot stdout ----
+
+thread 'account_preparation::ledger::tests::restore_uses_binary64_reserve_before_deciding_to_credit_spot' (91913) panicked at src/account_preparation/ledger/tests.rs:724:13:
+assertion `left == right` failed
+  left: 1009999999999998
+ right: 1009999999999999
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    account_preparation::ledger::tests::restore_uses_binary64_reserve_before_deciding_to_credit_spot
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.08s

@@ -1,0 +1,36 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-010-node115-stream-router-caller/probe.py --rebuild
+rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin --crate-name probe main.rs; two builds agree
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 0, "name": "option_deadline", "source_body_sha256": "d87b860786706a78bf955de77e2c1552d49efb4edf431bcab797233cf2f8f5fc", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 195, "unmatched_registers_masked": 144}
+variant {"bytes": 1514, "frame": "0x4d8", "instructions": 304, "low_bit_tests": 1, "name": "array_meta", "source_body_sha256": "e92257076d9dc0911c6b3a125e21da6bead60b8e42aa6b4dc3eca6d1e92d1b3a", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 225, "unmatched_registers_masked": 203}
+variant {"compile_error": "error[E0080]: evaluation panicked: assertion failed: offset_of!(Pending, user) == 0x110 && offset_of!(Pending, kind) == 0x124", "name": "u8_kind"}
+variant {"compile_error": "error[E0080]: evaluation panicked: assertion failed: offset_of!(Receipt, result) == 0xf0 && offset_of!(Receipt, user) == 0x118", "name": "action_without_niche"}
+variant {"bytes": 1595, "frame": "0x418", "instructions": 314, "low_bit_tests": 1, "name": "success_by_value", "source_body_sha256": "4a467c22b5b8a68333fb8dafb7b51bbc78792d21459d7e1d54736bf53fbef86d", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 242, "unmatched_registers_masked": 178}
+variant {"bytes": 1511, "frame": "0x408", "instructions": 302, "low_bit_tests": 1, "name": "inline_error_drop", "source_body_sha256": "8d7a38202daa0e848493e9615133cc5e0147cd8d0daa397b2bec70ead1ae1603", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 250, "unmatched_registers_masked": 174}
+variant {"bytes": 1503, "frame": "0x438", "instructions": 301, "low_bit_tests": 1, "name": "user_by_ref", "source_body_sha256": "97bc3c62d30b50c95a3945e70e60fb2100149db654ea51bb71f5219b0c0ba55b", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 223, "unmatched_registers_masked": 134}
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "key_in_branch", "source_body_sha256": "3f10c6ad248e30907315e9360913b4dcd4a2f237840210fe96aaed15f651d562", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 203, "unmatched_registers_masked": 136}
+variant {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "name": "partial_destructure", "source_body_sha256": "1818c2779516c340c2d688db8b150e269d9fac68777e6c16a0d4614a872d1ce4", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 206, "unmatched_registers_masked": 149}
+variant {"bytes": 1478, "frame": "0x418", "instructions": 298, "low_bit_tests": 2, "name": "sequence_map_or", "source_body_sha256": "3a5d1d802bba0665c05f0ad6d443df5e395d8fc7ee3c5762f51941063a862a83", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 215, "unmatched_registers_masked": 174}
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27048a0..0x2704e4f
+probe {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
+10 variants recorded; not a byte match
+
+$ python3 -B research/work-items/RE-010-node115-stream-router-caller/probe.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27048a0..0x2704e4f
+probe {"bytes": 1475, "frame": "0x418", "instructions": 299, "low_bit_tests": 1, "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1", "target_bytes": 1455, "target_frame": "0x3f8", "target_instructions": 299, "target_low_bit_tests": 1, "unmatched": 202, "unmatched_registers_masked": 143}
+10 variants recorded; not a byte match
+
+$ python3 -B -m unittest tests.test_action_dispatch_stream_caller_probe_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.682s
+
+OK

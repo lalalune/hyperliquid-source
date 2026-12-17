@@ -302,3 +302,44 @@ fn batch_schedule_uses_execution_history_in_lookup_order() {
         Err(InvalidSnapshot)
     );
 }
+
+#[test]
+fn batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam() {
+    use hl_node::gossip::{BatchProposers, BatchSchedule};
+    use node_runtime::peer_sync::NvExecution;
+    use node115_consensus::{
+        nested_certificate::history::{Rounds, StakeHistory},
+        stake_predicate::Row,
+    };
+
+    let [zero, a, b, spare] = [1, 2, 3, 4].map(|byte| [byte; 20]);
+    let first = |len, jailed| {
+        let row = |key, weight| Row { key, weight };
+        let rows = vec![row(b, 3), row(spare, 9), row(zero, 0), row(a, 1)];
+        let set = StakeSet {
+            stakes: StakeMap::ring(rows, 2, len).unwrap(),
+            validators: [zero, a, b, spare][..len].iter().copied().collect(),
+            validator_count: len as u64,
+        };
+        let state = NvExecution {
+            context: Context {
+                pair: [3, 11],
+                quorum_fraction_bits: 0,
+            },
+            history: StakeHistory::new(Rounds::tree([(0, set)]), 0, 0, 0),
+            proposers: BatchProposers {
+                jailed: [(0, jailed)].into(),
+                ..Default::default()
+            },
+        };
+        BatchSchedule(&state).proposer_for_block(0, 1)
+    };
+
+    // 0x595d8d5 skips events for zero weight but still advances the row
+    // index at 0x595d779. B starts at 2/27, before A at 1/9.
+    assert_eq!(first(3, vec![]), Ok(b));
+    // Jailing the zero row removes its index. A now starts at zero.
+    assert_eq!(first(3, vec![zero]), Ok(a));
+    // Only extending the wrapped prefix makes the spare eligible (3/108).
+    assert_eq!(first(4, vec![]), Ok(spare));
+}

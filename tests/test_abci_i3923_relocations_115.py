@@ -1,4 +1,5 @@
 import copy
+import importlib.util
 import json
 import os
 import subprocess
@@ -54,15 +55,16 @@ class TestAbciI3923Relocations115(unittest.TestCase):
         self.assertEqual(sum(1 for r in comp["records"] if r["full_raw_equal"]), 47)
 
     def test_staged_coverage_and_post_merge_idempotency(self) -> None:
-        sys.path.insert(0, str(PACKET_DIR))
-        import rebuild
+        spec = importlib.util.spec_from_file_location("i3923_relocations", PACKET_DIR / "rebuild.py")
+        rebuild = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rebuild)
 
         reg_path = REPO / "research/byte-windows.json"
         placed_raw, rejected_raw, comp, delta = rebuild.run_placement(REPO, reg_path)
         self.assertEqual(placed_raw, (PACKET_DIR / "placed.bin").read_bytes())
         self.assertEqual(rejected_raw, (PACKET_DIR / "rejected.bin").read_bytes())
 
-        base = json.loads(reg_path.read_text(encoding="utf-8"))
+        base = byte_progress.load_registry(REPO, reg_path)
         comps = json.loads((REPO / "research/components.json").read_text(encoding="utf-8"))["components"]
         by_id = {w["id"]: w for w in delta["windows"]}
         merged = copy.deepcopy(base)

@@ -4,8 +4,9 @@
 //! `l1/src/book/level.rs:32`).
 
 use node115_assets::pdi::Side;
-use node115_assets::qtys::{OverflowKind, OverflowSink, Px, Sz};
+use node115_assets::qtys::{OverflowSink, Px, Sz};
 use node115_fees::UserAddress;
+use node115_tif_name_codec::Tif;
 
 /// Stable slab slot index for a resting order.
 pub type SlabIndex = usize;
@@ -22,6 +23,8 @@ pub struct OrderRecord {
     pub orig_sz: Sz,
     pub reduce_only: bool,
     pub timestamp: u64,
+    /// Time in force, absent as tag 5 (`+0x10d`, read at `0x23dba9a`).
+    pub tif: Option<Tif>,
     pub cloid: Option<[u8; 16]>,
     pub prev: Option<SlabIndex>,
     pub next: Option<SlabIndex>,
@@ -61,6 +64,19 @@ pub struct Level {
 }
 
 impl Level {
+    /// #115 0x25da2cb and 0x25da4ab replace each contribution independently.
+    /// A previously saturated total can be smaller than the resting order.
+    pub(crate) fn replace_size(
+        &mut self,
+        caller_total: &mut Sz,
+        old: Sz,
+        new: Sz,
+        sink: &mut impl OverflowSink,
+    ) {
+        *caller_total = caller_total.sat_sub(old, sink).sat_add(new, sink);
+        self.total_sz = self.total_sz.sat_sub(old, sink).sat_add(new, sink);
+    }
+
     #[inline]
     pub const fn is_empty(&self) -> bool {
         self.head.is_none() && self.tail.is_none()
@@ -261,8 +277,8 @@ impl OrderSlab {
         }))
     }
 
-    /// Reduce the remaining size of an occupied order in place, updating both `level.total_sz`
-    /// and `caller_total` with `#115` saturating subtraction.
+    /// #115 0x23ed1ec computes the remaining size before calling 0x25da3e0.
+    /// Equal sizes skip both aggregate updates (0x25da3fb).
     pub fn reduce_order_sz(
         &mut self,
         slot: SlabIndex,
@@ -272,15 +288,13 @@ impl OrderSlab {
         sink: &mut impl OverflowSink,
     ) -> Option<Sz> {
         let rec = self.get_mut(slot)?;
-        let (new_sz, borrow) = rec.sz.raw().overflowing_sub(fill_sz.raw());
-        if borrow {
-            sink.report(OverflowKind::UnsignedSub);
-            rec.sz = Sz::ZERO;
-        } else {
-            rec.sz = Sz(new_sz);
+        let previous = rec.sz;
+        let remaining = previous.sat_sub(fill_sz, sink);
+        if remaining == previous {
+            return Some(previous);
         }
-        level.total_sz = Sz(level.total_sz.raw().saturating_sub(fill_sz.raw()));
-        *caller_total = caller_total.sat_sub(fill_sz, sink);
+        rec.sz = remaining;
+        level.replace_size(caller_total, previous, remaining, sink);
         Some(rec.sz)
     }
 

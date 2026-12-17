@@ -10,6 +10,8 @@ mod account;
 mod builder_approvals;
 pub(crate) mod cache;
 mod asset;
+mod row;
+pub use row::{RowInput, RowPanic, RowValues, DEFAULT_MAX_LEVERAGE};
 mod caller;
 mod context;
 mod cross;

@@ -10,6 +10,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research/work-items/RE-012-i3911-lz4-error-and-limited-display"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -60,7 +71,7 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
         bodies_sha = hashlib.sha256((PACKET_DIR / "bodies.bin").read_bytes()).hexdigest()
         records_sha = hashlib.sha256((PACKET_DIR / "records.json").read_bytes()).hexdigest()
 
-        base_reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        base_reg = _load_sharded_registry(REPO_ROOT)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         packet_rel = "research/work-items/RE-012-i3911-lz4-error-and-limited-display"
         existing_ids = {w["id"] for w in base_reg["windows"]}
@@ -69,6 +80,17 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
         if not new_ids.issubset(existing_ids):
             base_reg["evidence_sha256"][f"{packet_rel}/bodies.bin"] = bodies_sha
             base_reg["evidence_sha256"][f"{packet_rel}/records.json"] = records_sha
+            # Only an identical node #115 FDE twin can give way to this candidate.
+            # Keep every other overlap for load_coverage to reject.
+            twins = {
+                (f"node115-fde-twin-{r['start']:x}", r["start"], r["end"], r["target_body_sha256"])
+                for r in doc["records"] if r["id"] not in existing_ids
+            }
+            base_reg["windows"] = [
+                w for w in base_reg["windows"]
+                if w["target"] != "node115"
+                or (w["id"], w["start"], w["end"], w["target_body_sha256"]) not in twins
+            ]
             for idx, r in enumerate(doc["records"]):
                 if r["id"] in existing_ids:
                     continue

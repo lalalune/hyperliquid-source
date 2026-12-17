@@ -1,0 +1,174 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "history_record",
+      "symbol": "_ZN5probe7Tracker6record17h4c31faeeade96430E",
+      "start": 69253376,
+      "end": 69253566,
+      "target_body_sha256": "2bb68f7641765d2b6eaaacf24a964f227fa6b8fb0d40325814ce72f737d6a75b",
+      "source_offset": 0,
+      "source_length": 190,
+      "source_body_sha256": "d5a40581dbbf0733fd672f5a9d6a818a9ea4e9a6c66bad97aa8476d0f8f77617",
+      "relocations": [
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 43,
+          "kind": 4,
+          "instruction": "0x420b92a",
+          "source_symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h3d4b7993eff42628E.llvm.4178670318454218570",
+          "effective_va": "0x3926e50",
+          "window": "node115-coll-w12-3926e50"
+        },
+        {
+          "offset": 81,
+          "kind": 4,
+          "instruction": "0x420b950",
+          "source_symbol": ".text._ZN5probe16History$LT$V$GT$6insert17he32efa84b830836aE",
+          "effective_va": "0x3ce1720",
+          "open_callee_body_bytes": 1059
+        },
+        {
+          "offset": 99,
+          "kind": 4,
+          "instruction": "0x420b962",
+          "source_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb31f48b0b652d399E",
+          "effective_va": "0x392ea10",
+          "window": "node115-rsc-392ea10"
+        },
+        {
+          "offset": 145,
+          "kind": 4,
+          "instruction": "0x420b990",
+          "source_symbol": ".text._ZN5probe16History$LT$V$GT$9pop_first17heb4fc756ff390782E",
+          "effective_va": "0x3ceb040",
+          "open_callee_body_bytes": 686
+        },
+        {
+          "offset": 161,
+          "kind": 4,
+          "instruction": "0x420b9a0",
+          "source_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb31f48b0b652d399E",
+          "effective_va": "0x392ea10",
+          "window": "node115-rsc-392ea10"
+        },
+        {
+          "offset": 180,
+          "kind": 2,
+          "instruction": "0x420b9b1",
+          "source_symbol": "anon.8c533f6c0c60aa26b899ad74c658e058.7.llvm.4178670318454218570",
+          "effective_va": "0x646f278",
+          "location": {
+            "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+            "line": 306,
+            "column": 46
+          }
+        },
+        {
+          "offset": 186,
+          "kind": 9,
+          "instruction": "0x420b9b8",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "effective_va": "0x64df830",
+          "destination": "0x1680c10"
+        }
+      ],
+      "comparison": {
+        "bytes": 190,
+        "raw_equal_bytes": 162,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 162,
+        "equal_non_relocation_bytes": 162,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          43,
+          44,
+          45,
+          46,
+          81,
+          82,
+          83,
+          84,
+          99,
+          100,
+          101,
+          102,
+          145,
+          146,
+          147,
+          148,
+          161,
+          162,
+          163,
+          164,
+          180,
+          181,
+          182,
+          183,
+          186,
+          187,
+          188,
+          189
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "call_sites": [
+        "0x3c12946"
+      ],
+      "controls": [
+        {
+          "control": "codegen-units=1",
+          "body_bytes": 1442
+        },
+        {
+          "control": "History::insert/pop_first without inline(never)",
+          "body_bytes": 1293
+        }
+      ]
+    }
+  ]
+}

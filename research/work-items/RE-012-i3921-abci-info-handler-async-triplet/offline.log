@@ -1,0 +1,402 @@
+$ build reproducer_main.rs (rustc 1.95.0, codegen-units=256)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin 17h4eb981a4fcac5f07E
+_ZN49_$LT$mybin..Z$LT$T$GT$$u20$as$u20$mybin..Info$GT$11handle_info28_$u7b$$u7b$closure$u7d$$u7d$17h4eb981a4fcac5f07E 194 172
+differing diff lines: 116
+comparison.diff: identical to committed
+$ build reproducer_inner_main.rs (rustc 1.95.0, codegen-units=256)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin 17h1050d288623c973dE
+_ZN47_$LT$mybin..Z2$LT$T$GT$$u20$as$u20$mybin..G$GT$1g28_$u7b$$u7b$closure$u7d$$u7d$17h1050d288623c973dE 151 143
+differing diff lines: 72
+comparison-inner.diff: identical to committed
+$ build wave-2 harness + w2outer/outer_o16.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h4bcf585561bbae8cE 194 194
+differing diff lines: 14
+15d14
+< mov    rax,QWORD PTR [rbx+0x18]
+42a42,44
+> movups xmm0,XMMWORD PTR [rbx+0x18]
+> mov    rax,QWORD PTR [rbx+0x28]
+> mov    BYTE PTR [rbx+0x43],0x0
+46,49c48,49
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+< mov    QWORD PTR [rsp+0x38],rax
+< movups XMMWORD PTR [rsp+0x40],xmm0
+---
+> movups XMMWORD PTR [rsp+0x38],xmm0
+> mov    QWORD PTR [rsp+0x48],rax
+183,184c183,184
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x42],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17he0873afe33f5aad5E 151 151
+differing diff lines: 0
+$ build wave-2 harness + w2outer/outer_o17.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h3a4b0c83c6a0b4f1E 194 194
+differing diff lines: 10
+15d14
+< mov    rax,QWORD PTR [rbx+0x18]
+42a42,44
+> movups xmm0,XMMWORD PTR [rbx+0x18]
+> mov    rax,QWORD PTR [rbx+0x28]
+> mov    BYTE PTR [rbx+0x43],0x0
+46,47d47
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+183,184c183,184
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x42],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17he0873afe33f5aad5E 151 151
+differing diff lines: 0
+$ build wave-2 harness + w2outer/outer_o5c.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h4bcf585561bbae8cE 194 194
+differing diff lines: 14
+15d14
+< mov    rax,QWORD PTR [rbx+0x18]
+42a42,44
+> movups xmm0,XMMWORD PTR [rbx+0x18]
+> mov    rax,QWORD PTR [rbx+0x28]
+> mov    BYTE PTR [rbx+0x43],0x0
+46,49c48,49
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+< mov    QWORD PTR [rsp+0x38],rax
+< movups XMMWORD PTR [rsp+0x40],xmm0
+---
+> movups XMMWORD PTR [rsp+0x38],xmm0
+> mov    QWORD PTR [rsp+0x48],rax
+183,184c183,184
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x42],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17hd0dc532811d7a39dE 151 151
+differing diff lines: 4
+$ build wave-2 harness + w2outer/outer_o7c.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h3a4b0c83c6a0b4f1E 194 194
+differing diff lines: 10
+15d14
+< mov    rax,QWORD PTR [rbx+0x18]
+42a42,44
+> movups xmm0,XMMWORD PTR [rbx+0x18]
+> mov    rax,QWORD PTR [rbx+0x28]
+> mov    BYTE PTR [rbx+0x43],0x0
+46,47d47
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+183,184c183,184
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x42],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17hd0dc532811d7a39dE 151 151
+differing diff lines: 4
+$ build wave-2 harness + w2outer/outer_o2r.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h21f594182e452fdcE 194 185
+differing diff lines: 29
+15c15
+< mov    rax,QWORD PTR [rbx+0x18]
+---
+> mov    BYTE PTR [rbx+0x41],0x0
+19,20d18
+< mov    WORD PTR [rbx+0x41],0x0
+< mov    BYTE PTR [rbx+0x43],0x1
+22a21
+> mov    bp,0x158
+27,31c26,27
+< movzx  eax,BYTE PTR [rbx+0x42]
+< mov    BYTE PTR [rbx+0x43],0x0
+< mov    bp,0x158
+< cmp    al,0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x41],0x0
+> je T
+42a39,40
+> movups xmm0,XMMWORD PTR [rbx+0x18]
+> mov    rax,QWORD PTR [rbx+0x28]
+46,49c44,45
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+< mov    QWORD PTR [rsp+0x38],rax
+< movups XMMWORD PTR [rsp+0x40],xmm0
+---
+> movups XMMWORD PTR [rsp+0x38],xmm0
+> mov    QWORD PTR [rsp+0x48],rax
+116d111
+< mov    BYTE PTR [rbx+0x43],0x0
+119,121d113
+< jmp T
+< mov    BYTE PTR [rbx+0x43],0x0
+< mov    bp,0x158
+182,184c174,175
+< mov    BYTE PTR [rbx+0x43],0x0
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x41],0x0
+> je T
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17he0873afe33f5aad5E 151 151
+differing diff lines: 0
+$ build wave-2 harness + w2outer/outer_o1r.rs (rustc 1.95.0, default codegen units)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin <ob_str closure>
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17h21f594182e452fdcE 194 193
+differing diff lines: 179
+4d3
+< push   r13
+7c6
+< sub    rsp,0xe8
+---
+> sub    rsp,0xe0
+10c9
+< movzx  eax,BYTE PTR [rsi+0x40]
+---
+> movzx  eax,BYTE PTR [rsi+0x58]
+15,22c14,22
+< mov    rax,QWORD PTR [rbx+0x18]
+< mov    rsi,QWORD PTR [rbx]
+< mov    rdi,QWORD PTR [rbx+0x8]
+< mov    r12,QWORD PTR [rbx+0x10]
+< mov    WORD PTR [rbx+0x41],0x0
+< mov    BYTE PTR [rbx+0x43],0x1
+< cmp    r12,0x65
+< jb T
+---
+> mov    WORD PTR [rbx+0x59],0x100
+> movups xmm0,XMMWORD PTR [rbx]
+> movups XMMWORD PTR [rbx+0x30],xmm0
+> mov    rax,QWORD PTR [rbx+0x10]
+> mov    QWORD PTR [rbx+0x40],rax
+> cmp    rax,0x64
+> jbe T
+> lea    rax,[rbx+0x30]
+> mov    rsi,QWORD PTR [rax]
+24a25
+> mov    rdi,QWORD PTR [rbx+0x38]
+27,28c28
+< movzx  eax,BYTE PTR [rbx+0x42]
+< mov    BYTE PTR [rbx+0x43],0x0
+---
+> mov    BYTE PTR [rbx+0x5a],0x0
+30,31c30,31
+< cmp    al,0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x59],0x0
+> je T
+39,40c39,40
+< mov    rsi,QWORD PTR [rbx+0x30]
+< mov    rax,QWORD PTR [rbx+0x38]
+---
+> mov    rsi,QWORD PTR [rbx+0x48]
+> mov    rax,QWORD PTR [rbx+0x50]
+43,50c43,52
+< mov    QWORD PTR [rsp+0x20],rsi
+< mov    QWORD PTR [rsp+0x28],rdi
+< mov    QWORD PTR [rsp+0x30],r12
+< mov    BYTE PTR [rbx+0x43],0x0
+< movups xmm0,XMMWORD PTR [rbx+0x20]
+< mov    QWORD PTR [rsp+0x38],rax
+< movups XMMWORD PTR [rsp+0x40],xmm0
+< mov    BYTE PTR [rsp+0x60],0x0
+---
+> movups xmm0,XMMWORD PTR [rbx+0x18]
+> mov    rax,QWORD PTR [rbx+0x28]
+> mov    BYTE PTR [rbx+0x5a],0x0
+> mov    rcx,QWORD PTR [rbx+0x10]
+> mov    QWORD PTR [rsp+0x10],rcx
+> movups xmm1,XMMWORD PTR [rbx]
+> movaps XMMWORD PTR [rsp],xmm1
+> movups XMMWORD PTR [rsp+0x18],xmm0
+> mov    QWORD PTR [rsp+0x28],rax
+> mov    BYTE PTR [rsp+0x40],0x0
+56c58
+< mov    rax,QWORD PTR [rsp+0x60]
+---
+> mov    rax,QWORD PTR [rsp+0x40]
+58,61c60,63
+< movups xmm0,XMMWORD PTR [rsp+0x20]
+< movups xmm1,XMMWORD PTR [rsp+0x30]
+< movups xmm2,XMMWORD PTR [rsp+0x40]
+< movups xmm3,XMMWORD PTR [rsp+0x50]
+---
+> movaps xmm0,XMMWORD PTR [rsp]
+> movaps xmm1,XMMWORD PTR [rsp+0x10]
+> movaps xmm2,XMMWORD PTR [rsp+0x20]
+> movaps xmm3,XMMWORD PTR [rsp+0x30]
+66c68
+< mov    QWORD PTR [rbx+0x30],rsi
+---
+> mov    QWORD PTR [rbx+0x48],rsi
+68c70
+< mov    QWORD PTR [rbx+0x38],rax
+---
+> mov    QWORD PTR [rbx+0x50],rax
+70c72
+< lea    rdi,[rsp+0x20]
+---
+> mov    rdi,rsp
+72c74
+< movzx  ebp,WORD PTR [rsp+0x20]
+---
+> movzx  ebp,WORD PTR [rsp]
+78,93c80,82
+< movzx  eax,WORD PTR [rsp+0x26]
+< mov    WORD PTR [rsp+0xc],ax
+< mov    eax,DWORD PTR [rsp+0x22]
+< mov    DWORD PTR [rsp+0x8],eax
+< mov    rax,QWORD PTR [rsp+0x28]
+< mov    QWORD PTR [rsp+0x18],rax
+< mov    rax,QWORD PTR [rsp+0x30]
+< mov    QWORD PTR [rsp+0x10],rax
+< mov    r12,QWORD PTR [rsp+0x38]
+< movaps xmm0,XMMWORD PTR [rsp+0x40]
+< movaps XMMWORD PTR [rsp+0x90],xmm0
+< movaps xmm0,XMMWORD PTR [rsp+0x50]
+< movaps XMMWORD PTR [rsp+0xa0],xmm0
+< movaps xmm0,XMMWORD PTR [rsp+0x60]
+< movaps XMMWORD PTR [rsp+0xb0],xmm0
+< movaps xmm0,XMMWORD PTR [rsp+0x70]
+---
+> movups xmm0,XMMWORD PTR [rsp+0x60]
+> movups XMMWORD PTR [rsp+0xce],xmm0
+> movups xmm0,XMMWORD PTR [rsp+0x52]
+95,99c84,96
+< movaps xmm0,XMMWORD PTR [rsp+0x80]
+< movaps XMMWORD PTR [rsp+0xd0],xmm0
+< mov    r15,QWORD PTR [rbx+0x30]
+< mov    r13,QWORD PTR [rbx+0x38]
+< mov    rax,QWORD PTR [r13+0x0]
+---
+> movups xmm0,XMMWORD PTR [rsp+0x42]
+> movaps XMMWORD PTR [rsp+0xb0],xmm0
+> movups xmm0,XMMWORD PTR [rsp+0x2]
+> movups xmm1,XMMWORD PTR [rsp+0x12]
+> movups xmm2,XMMWORD PTR [rsp+0x22]
+> movups xmm3,XMMWORD PTR [rsp+0x32]
+> movaps XMMWORD PTR [rsp+0xa0],xmm3
+> movaps XMMWORD PTR [rsp+0x90],xmm2
+> movaps XMMWORD PTR [rsp+0x80],xmm1
+> movaps XMMWORD PTR [rsp+0x70],xmm0
+> mov    r15,QWORD PTR [rbx+0x48]
+> mov    r12,QWORD PTR [rbx+0x50]
+> mov    rax,QWORD PTR [r12]
+104c101
+< mov    rsi,QWORD PTR [r13+0x8]
+---
+> mov    rsi,QWORD PTR [r12+0x8]
+107c104
+< mov    rax,QWORD PTR [r13+0x10]
+---
+> mov    rax,QWORD PTR [r12+0x10]
+116,118c113
+< mov    BYTE PTR [rbx+0x43],0x0
+< mov    rcx,QWORD PTR [rsp+0x18]
+< mov    rdx,QWORD PTR [rsp+0x10]
+---
+> mov    BYTE PTR [rbx+0x5a],0x0
+120c115
+< mov    BYTE PTR [rbx+0x43],0x0
+---
+> mov    BYTE PTR [rbx+0x5a],0x0
+123,139c118,131
+< mov    eax,DWORD PTR [rsp+0x8]
+< mov    DWORD PTR [r14+0x2],eax
+< movzx  eax,WORD PTR [rsp+0xc]
+< mov    WORD PTR [r14+0x6],ax
+< mov    QWORD PTR [r14+0x8],rcx
+< mov    QWORD PTR [r14+0x10],rdx
+< mov    QWORD PTR [r14+0x18],r12
+< movaps xmm0,XMMWORD PTR [rsp+0x90]
+< movaps xmm1,XMMWORD PTR [rsp+0xa0]
+< movaps xmm2,XMMWORD PTR [rsp+0xb0]
+< movaps xmm3,XMMWORD PTR [rsp+0xc0]
+< movaps XMMWORD PTR [r14+0x20],xmm0
+< movaps XMMWORD PTR [r14+0x30],xmm1
+< movaps XMMWORD PTR [r14+0x40],xmm2
+< movaps XMMWORD PTR [r14+0x50],xmm3
+< movaps xmm0,XMMWORD PTR [rsp+0xd0]
+< movaps XMMWORD PTR [r14+0x60],xmm0
+---
+> movaps xmm0,XMMWORD PTR [rsp+0x70]
+> movaps xmm1,XMMWORD PTR [rsp+0x80]
+> movaps xmm2,XMMWORD PTR [rsp+0x90]
+> movaps xmm3,XMMWORD PTR [rsp+0xa0]
+> movups XMMWORD PTR [r14+0x2],xmm0
+> movups XMMWORD PTR [r14+0x12],xmm1
+> movups XMMWORD PTR [r14+0x22],xmm2
+> movups XMMWORD PTR [r14+0x32],xmm3
+> movaps xmm0,XMMWORD PTR [rsp+0xb0]
+> movups XMMWORD PTR [r14+0x42],xmm0
+> movaps xmm0,XMMWORD PTR [rsp+0xc0]
+> movups XMMWORD PTR [r14+0x52],xmm0
+> movups xmm0,XMMWORD PTR [rsp+0xce]
+> movups XMMWORD PTR [r14+0x60],xmm0
+141c133
+< mov    BYTE PTR [rbx+0x40],al
+---
+> mov    BYTE PTR [rbx+0x58],al
+143c135
+< add    rsp,0xe8
+---
+> add    rsp,0xe0
+146d137
+< pop    r13
+160c151
+< mov    rsi,QWORD PTR [r13+0x8]
+---
+> mov    rsi,QWORD PTR [r12+0x8]
+163c154
+< mov    rax,QWORD PTR [r13+0x10]
+---
+> mov    rax,QWORD PTR [r12+0x10]
+174,175c165,166
+< mov    rdi,QWORD PTR [rbx+0x30]
+< mov    rsi,QWORD PTR [rbx+0x38]
+---
+> mov    rdi,QWORD PTR [rbx+0x48]
+> mov    rsi,QWORD PTR [rbx+0x50]
+180c171
+< lea    rdi,[rsp+0x20]
+---
+> mov    rdi,rsp
+182,184c173,183
+< mov    BYTE PTR [rbx+0x43],0x0
+< cmp    BYTE PTR [rbx+0x42],0x1
+< jne T
+---
+> cmp    BYTE PTR [rbx+0x5a],0x0
+> je T
+> mov    rsi,QWORD PTR [rbx+0x30]
+> test   rsi,rsi
+> je T
+> mov    rdi,QWORD PTR [rbx+0x38]
+> xor    edx,edx
+> call   QWORD PTR [rip+X]
+> mov    BYTE PTR [rbx+0x5a],0x0
+> cmp    BYTE PTR [rbx+0x59],0x0
+> je T
+191c190
+< mov    BYTE PTR [rbx+0x40],0x2
+---
+> mov    BYTE PTR [rbx+0x58],0x2
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin <wa_str_ro closure>   (inner, already registered window)
+_ZN5mylib20AbciStateInfoHandler9wa_str_ro28_$u7b$$u7b$closure$u7d$$u7d$17he0873afe33f5aad5E 151 151
+differing diff lines: 0

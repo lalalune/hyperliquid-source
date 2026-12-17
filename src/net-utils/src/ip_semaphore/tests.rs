@@ -1,6 +1,7 @@
 use super::*;
 use chrono::TimeDelta;
 use std::{
+    cell::Cell,
     net::{Ipv4Addr, Ipv6Addr},
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Barrier,
@@ -8,6 +9,28 @@ use std::{
 
 fn ip(last: u8) -> IpAddr {
     Ipv4Addr::new(192, 0, 2, last).into()
+}
+
+// Feed the UTC read, leaving the actual gate in place even on rejection.
+thread_local! {
+    static NEXT_SAMPLE: Cell<Option<NaiveDateTime>> = const { Cell::new(None) };
+}
+
+pub(super) fn utc_now() -> NaiveDateTime {
+    NEXT_SAMPLE
+        .take()
+        .unwrap_or_else(node115_base::time::utc_now)
+}
+
+fn acquire_at(
+    r: &mut Registry,
+    ip: IpAddr,
+    now: NaiveDateTime,
+) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+    assert!(NEXT_SAMPLE.replace(Some(now)).is_none());
+    let result = r.acquire(&ip);
+    assert!(NEXT_SAMPLE.take().is_none());
+    result
 }
 
 #[test]
@@ -25,8 +48,7 @@ fn global_precedence_lazy_local_validation_and_unwind_refund() {
             .per_ip_semaphores
             .lock_registry()
             .cadence
-            .last
-            .is_none()
+            .tick(&NaiveDateTime::MIN)
     );
     disabled.close();
     assert_eq!(
@@ -60,44 +82,42 @@ fn first_timestamp_strict_deadline_rollback_and_saturation() {
     let mut cadence = Registry::new(1).cadence;
     let start = NaiveDateTime::default() - TimeDelta::nanoseconds(1);
     let boundary = start + TimeDelta::seconds(60);
-    assert!(cadence.tick(Sample(start)));
+    assert!(cadence.tick(&(start)));
     for t in [
         start,
         start - TimeDelta::days(1),
         boundary - TimeDelta::nanoseconds(1),
         boundary,
     ] {
-        assert!(!cadence.tick(Sample(t)));
-        assert_eq!(cadence.last, Some(Sample(start)));
+        assert!(!cadence.tick(&(t)));
     }
     let after = boundary + TimeDelta::nanoseconds(1);
-    assert!(cadence.tick(Sample(after)));
-    assert!(!cadence.tick(Sample(after + TimeDelta::seconds(60))));
+    assert!(cadence.tick(&(after)));
+    assert!(!cadence.tick(&(after + TimeDelta::seconds(60))));
     let almost_max = NaiveDateTime::MAX - TimeDelta::seconds(1);
-    assert!(cadence.tick(Sample(almost_max)));
-    assert!(!cadence.tick(Sample(NaiveDateTime::MAX)));
-    assert_eq!(cadence.last, Some(Sample(almost_max)));
+    assert!(cadence.tick(&(almost_max)));
+    assert!(!cadence.tick(&(NaiveDateTime::MAX)));
 }
 
 #[test]
 fn sweep_precedes_lookup_and_preserves_live_owners() {
     let mut r = Registry::new(1);
     let t = NaiveDateTime::default();
-    let held = r.acquire(ip(1), t).unwrap();
-    drop(r.acquire(ip(2), t).unwrap());
+    let held = acquire_at(&mut r, ip(1), t).unwrap();
+    drop(acquire_at(&mut r, ip(2), t).unwrap());
     let original = Arc::downgrade(r.map.get(&ip(2)).unwrap());
     let boundary = t + TimeDelta::seconds(60);
-    drop(r.acquire(ip(2), boundary).unwrap());
+    drop(acquire_at(&mut r, ip(2), boundary).unwrap());
     assert!(original.upgrade().is_some());
     let after = boundary + TimeDelta::nanoseconds(1);
-    drop(r.acquire(ip(2), after).unwrap());
+    drop(acquire_at(&mut r, ip(2), after).unwrap());
     assert!(original.upgrade().is_none());
     assert!(matches!(
-        r.acquire(ip(1), after),
+        acquire_at(&mut r, ip(1), after),
         Err(TryAcquireError::NoPermits)
     ));
     drop(held);
-    drop(r.acquire(ip(2), after + TimeDelta::seconds(61)).unwrap());
+    drop(acquire_at(&mut r, ip(2), after + TimeDelta::seconds(61)).unwrap());
     assert!(r.map.get(&ip(1)).is_none());
 }
 
@@ -107,20 +127,20 @@ fn sweep_across_tree_and_sorted_ring_thresholds() {
     let t = NaiveDateTime::default();
     let mut held = Vec::new();
     for i in (0..64).rev() {
-        held.push(r.acquire(ip(i), t).unwrap());
+        held.push(acquire_at(&mut r, ip(i), t).unwrap());
     }
     assert!(!r.map.is_large());
-    assert!(r.acquire(ip(20), t).is_err());
+    assert!(acquire_at(&mut r, ip(20), t).is_err());
     assert!(!r.map.is_large());
-    drop(r.acquire(ip(64), t).unwrap());
+    drop(acquire_at(&mut r, ip(64), t).unwrap());
     assert!(r.map.is_large());
     held.truncate(32);
     let t = t + TimeDelta::seconds(61);
-    assert!(r.acquire(ip(63), t).is_err());
+    assert!(acquire_at(&mut r, ip(63), t).is_err());
     assert_eq!(r.map.len(), 32);
     assert!(r.map.is_large());
     held.pop();
-    assert!(r.acquire(ip(63), t + TimeDelta::seconds(61)).is_err());
+    assert!(acquire_at(&mut r, ip(63), t + TimeDelta::seconds(61)).is_err());
     assert_eq!(r.map.len(), 31);
     assert!(!r.map.is_large());
     assert_eq!(
@@ -144,7 +164,7 @@ fn wrapped_ring_and_tree_prune_only_the_exact_limit() {
     for tree in [false, true] {
         let mut registry = Registry::new(2);
         let t = NaiveDateTime::default();
-        assert!(registry.cadence.tick(Sample(t)));
+        assert!(registry.cadence.tick(&(t)));
         let mut ring = VecDeque::with_capacity(8);
         // Keep the first real key in the ring while advancing the head.
         for _ in 0..5 {
@@ -165,7 +185,7 @@ fn wrapped_ring_and_tree_prune_only_the_exact_limit() {
             L1Map::Small(ring)
         };
         assert!(matches!(
-            registry.acquire(keys[5], t + TimeDelta::seconds(61)),
+            acquire_at(&mut registry, keys[5], t + TimeDelta::seconds(61)),
             Err(TryAcquireError::NoPermits)
         ));
         assert!(!registry.map.is_large());
@@ -272,4 +292,31 @@ fn profile_observers_match_the_constructor_and_compute_closure() {
         expected("profiled_mutex/gossip_rpc_ip_semaphore/compute/prune", 0.5)
     );
     assert!(per_ip.profile.enabled);
+}
+
+#[test]
+fn exhausted_ip_still_advances_the_sweep_deadline() {
+    let mut registry = Registry::new(1);
+    let start = NaiveDateTime::default();
+    let period = TimeDelta::seconds(60);
+    let step = TimeDelta::nanoseconds(1);
+    let held = acquire_at(&mut registry, ip(1), start).unwrap();
+    drop(acquire_at(&mut registry, ip(2), start).unwrap());
+
+    // #115 sweeps at 0x4784abd before testing local exhaustion at 0x4784b14.
+    let sweep = start + period + step;
+    for (now, retained) in [(start + period, true), (sweep, false)] {
+        assert!(matches!(
+            acquire_at(&mut registry, ip(1), now),
+            Err(TryAcquireError::NoPermits)
+        ));
+        assert_eq!(registry.map.get(&ip(2)).is_some(), retained);
+    }
+
+    // Rejection commits the new deadline even after the permit returns.
+    drop(held);
+    drop(acquire_at(&mut registry, ip(2), sweep + period).unwrap());
+    assert!(registry.map.get(&ip(1)).is_some());
+    drop(acquire_at(&mut registry, ip(2), sweep + period + step).unwrap());
+    assert!(registry.map.get(&ip(1)).is_none());
 }

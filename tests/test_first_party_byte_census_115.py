@@ -69,6 +69,9 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.update(w['id'] for w in json.loads(assets.read_text())['windows'])
         staking = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors/windows.json'
         rebuilt_ids.update(w['id'] for w in json.loads(staking.read_text())['records'])
+        for batch in (1, 2, 3):
+            vaults = ROOT / f'research/work-items/RE-007-node115-vaults-identity-batch-{batch}/windows.json'
+            rebuilt_ids.update(w['id'] for w in json.loads(vaults.read_text())['windows'])
         # The 811-byte method is implemented by the local RegistryKey type.
         ep, = [r for r in fp_rows if r['id'] == 'node115-tcp-reports-4781f10']
         self.assertEqual((ep['component'], ep['bytes'], ep['raw_equal']), ('transport', 811, True))
@@ -149,6 +152,11 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual({r['start']: (r['bytes'], r['raw_equal_bytes'], r['relocation_bytes'])
                           for r in lazy}, {0x24226c0: (279, 259, 24), 0x4da4790: (279, 259, 24),
                                           0x2422930: (263, 242, 24), 0x4da5330: (263, 241, 24)})
+        timers = [r for r in fp_rows if r['evidence'] ==
+                  'research/work-items/RE-002-node115-elf-timer-link/records.json']
+        self.assertEqual(sorted((r['start'], r['bytes']) for r in timers),
+                         [(0x15d5cb0, 955), (0x15ebbe0, 955), (0x2d4f8b0, 784)])
+        self.assertTrue(all(r['raw_equal'] and not r['relocation_bytes'] for r in timers))
         visitor_packet = 'research/work-items/RE-001-node115-visitor-diagnostics'
         visitors = [r for r in fp_rows if r['evidence'] == visitor_packet + '/comparison.json']
         self.assertEqual(len(visitors), 80)
@@ -162,6 +170,10 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
         self.assertGreaterEqual(len(dep_rows), 73567)
+        self.assertEqual([(r['start'], r['bytes'], r['dependency'], r['raw_equal'])
+                          for r in sorted(dep_rows, key=lambda x: x['start'])
+                          if r['id'].startswith('node115-elf-panic-tls-')],
+                         [(0x5c9f140, 14, 'rust-std', True), (0x5c9f150, 50, 'rust-std', True)])
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), len(fp_rows))
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),

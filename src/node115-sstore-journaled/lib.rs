@@ -15,14 +15,22 @@
 //! The SLOAD handlers in slot `0x54` of the same tables, `0x2993ff0` and
 //! `0x2993bd0` ([`sload`]), call the same two loaders.
 //!
+//! Both drivers copy their table into a block that also holds one static price
+//! per opcode, chosen by spec byte ([`static_gas`]), and their dispatch loops
+//! (`0x22d9070`, and `0x29a3390` inline in the second driver) subtract that
+//! price before calling the handler ([`step`], [`dispatch`],
+//! [`dispatch_timed`], [`sload_step`], [`sstore_step`]).
+//!
 //! Journal undo follows the per-entry dispatcher `0x5be3400` (jump table
-//! `0x942248`, tags 2, 8 and 9) reached from the checkpoint revert `0x29710e0`.
+//! `0x942248`: tags 2, 8 and 9 of this path and the account tags 0, 1, 3, 4,
+//! 5, 6, 7 and 11) reached from the checkpoint revert `0x29710e0`.
 //! The twin handlers and the twin stores are instruction-identical apart from
 //! the store and loader they call. Names are inferred roles; the evidence
 //! packet `research/work-items/RE-011-node115-sstore-journaled-db` lists the
 //! bytes. No captured code is executed.
 #![forbid(unsafe_code)]
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 pub type Address = [u8; 20];
 /// Native little-limb-order u256 (the projection used by `node115-sstore-warm`).
@@ -197,19 +205,69 @@ pub struct Slot {
     pub cold: u8,
 }
 
-/// Journaled account: status byte `+0x8c` (bit 0x01 created, 0x04 touched) and
-/// its storage table.
+/// Journaled account, the value half of a 0xa8-byte map bucket (bucket
+/// `+0x18`): storage table `+0x00`, balance `+0x28` (little-endian limbs),
+/// code hash `+0x48`, nonce `+0x68`, code `+0x70` and status byte `+0x8c`. Status
+/// bits written by the undo arms: 0x04 (touched, cleared by tag 2), 0x10 (set by
+/// tag 0), 0x02 and 0x40 (cleared by tag 1), 0x80 and 0x01 (cleared by tag 7);
+/// the bit names are inferred.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Account {
     pub status: u8,
     pub storage: BTreeMap<Word, Slot>,
+    pub balance: Word,
+    pub nonce: u64,
+    pub code_hash: [u8; 32],
+    /// A counted reference, null when absent; only its presence and count are
+    /// modeled. Releasing the last reference calls `0x5bde820` (GOT
+    /// `0x64e4fa8`) natively.
+    pub code: Option<Arc<Vec<u8>>>,
 }
 
-/// Journal entries written on this path (0x58-byte native records).
+/// Journal entries (0x58-byte native records, tag byte `+0x00`; jump table
+/// `0x942248` of `0x5be3400`). The SSTORE path writes tags 2, 8 and 9. Tag 10
+/// (transient storage) is outside this module. Variant names are inferred;
+/// record offsets are given per variant.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Entry {
+    /// Tag 0, address `+0x01`.
+    AccountWarmed {
+        address: Address,
+    },
+    /// Tag 1: mode byte `+0x01`, address `+0x02`, target `+0x16`, amount `+0x30`.
+    AccountDestroyed {
+        mode: u8,
+        address: Address,
+        target: Address,
+        had_balance: Word,
+    },
     AccountTouched {
         address: Address,
+    },
+    /// Tag 3: address `+0x01`, previous balance `+0x18`.
+    BalanceChange {
+        address: Address,
+        old_balance: Word,
+    },
+    /// Tag 4: from `+0x01`, to `+0x15`, amount `+0x30`.
+    BalanceTransfer {
+        from: Address,
+        to: Address,
+        balance: Word,
+    },
+    /// Tag 5: address `+0x01`, previous nonce `+0x18`.
+    NonceChange {
+        address: Address,
+        previous_nonce: u64,
+    },
+    /// Tag 6, address `+0x01`.
+    NonceBump {
+        address: Address,
+    },
+    /// Tag 7: address `+0x01`, flag byte `+0x15` (a bool).
+    AccountCreated {
+        address: Address,
+        globally: bool,
     },
     StorageChanged {
         address: Address,
@@ -220,14 +278,26 @@ pub enum Entry {
         address: Address,
         key: Word,
     },
+    /// Tag 11, address `+0x01`.
+    CodeChange {
+        address: Address,
+    },
 }
 
 impl Entry {
     pub fn tag(&self) -> u8 {
         match self {
+            Entry::AccountWarmed { .. } => 0,
+            Entry::AccountDestroyed { .. } => 1,
             Entry::AccountTouched { .. } => 2,
+            Entry::BalanceChange { .. } => 3,
+            Entry::BalanceTransfer { .. } => 4,
+            Entry::NonceChange { .. } => 5,
+            Entry::NonceBump { .. } => 6,
+            Entry::AccountCreated { .. } => 7,
             Entry::StorageChanged { .. } => 8,
             Entry::StorageWarmed { .. } => 9,
+            Entry::CodeChange { .. } => 11,
         }
     }
 }
@@ -695,6 +765,179 @@ pub fn sload<D: StorageDatabase + ?Sized>(
     })
 }
 
+/// Raw out-of-gas status byte.
+pub const OUT_OF_GAS: u8 = 0x20;
+
+/// Static prices that both drivers write at instruction-table `+0x800` (one
+/// u16 per opcode, after the 256 handler pointers) for spec bytes from 7 up:
+/// rodata runs `0x601a48` (opcodes 0x00..=0x30), `0x601aac` (0x32..=0x39),
+/// `0x601ac8` (0x40..=0x4f) and `0x601af2` (0x55..=0xf0) and the builder
+/// immediates. [`static_gas`] overrides the ten spec-dependent opcodes.
+const STATIC_GAS: [u16; 256] = [
+    0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5, 0, 0, 0, 0, // 0x00
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0, // 0x10
+    30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0x20
+    2, 100, 2, 2, 2, 3, 2, 3, 2, 3, 2, 100, 100, 2, 3, 100, // 0x30
+    20, 2, 2, 2, 2, 2, 2, 5, 2, 3, 2, 2, 0, 0, 0, 0, // 0x40
+    2, 3, 3, 3, 100, 0, 8, 10, 2, 2, 2, 1, 100, 100, 3, 2, // 0x50
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x60
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x70
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x80
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x90
+    375, 375, 375, 375, 375, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xa0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xb0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xc0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xd0
+    0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, // 0xe0
+    0, 100, 100, 0, 100, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 5000, // 0xf0
+];
+
+/// Static price of `opcode` charged by the dispatch loop before its handler
+/// runs. The table builders (driver A `0x2962aa0` at `0x2962f18`, driver B
+/// `0x29a1290` at `0x29a14a1`) pick four price sets from the driver's spec
+/// byte (below 2, 2..=5, 6, from 7); `spec` is that byte, which driver A's
+/// frame initializer `0x29837a0` copies into interpreter `+0x1a9`. SLOAD
+/// (0x54) costs 50, 200, 800 or 100 here and SSTORE (0x55) 0: its whole
+/// price is charged by its handler.
+pub fn static_gas(spec: u8, opcode: u8) -> u16 {
+    let set = match spec {
+        0 | 1 => 0,
+        2..=5 => 1,
+        6 => 2,
+        _ => 3,
+    };
+    match opcode {
+        0x31 => [20, 400, 700, 100][set],
+        0x3b | 0x3c => [20, 700, 700, 100][set],
+        0x3f => [400, 400, 700, 100][set],
+        0x54 => [50, 200, 800, 100][set],
+        0xf1 | 0xf2 | 0xf4 | 0xfa => [40, 700, 700, 100][set],
+        0xff => [0, 5000, 5000, 5000][set],
+        _ => STATIC_GAS[usize::from(opcode)],
+    }
+}
+
+/// Halt routine `0x432cd90` (GOT `0x64e4e40`), which both loops call with a
+/// nonzero status when no action is pending (`+0x110` is 0x38): out of gas
+/// (0x20) also sets the gas word `+0x188` to zero before the gas block is
+/// copied into the frame result.
+pub fn halt(i: &mut Interpreter, status: u8) -> u8 {
+    if status == OUT_OF_GAS {
+        i.gas_remaining = 0;
+    }
+    status
+}
+
+/// One dispatch iteration for a fetched opcode (loop A `0x22d90e9..0x22d9106`,
+/// loop B `0x29a33a4..0x29a33bf`): the static price is subtracted from the gas
+/// word before the handler is called; a borrow halts with 0x20 without calling
+/// it (the native `sub` stores the wrapped word, which the halt then zeroes).
+/// A nonzero handler status halts; 0 continues. Handlers that set an action
+/// themselves are outside this model.
+pub fn step<H>(i: &mut Interpreter, opcode: u8, handler: H) -> u8
+where
+    H: FnOnce(&mut Interpreter) -> u8,
+{
+    let price = u64::from(static_gas(i.spec, opcode));
+    let Some(rest) = i.gas_remaining.checked_sub(price) else {
+        return halt(i, OUT_OF_GAS);
+    };
+    i.gas_remaining = rest;
+    match handler(i) {
+        0 => 0,
+        status => halt(i, status),
+    }
+}
+
+/// Dispatch loop B, inline in driver `0x29a1290` at `0x29a3390`: fetch the byte
+/// at the pc, advance it, and [`step`] until a nonzero status. The native loop
+/// has no bound check, so `code` must hold every opcode it reaches.
+pub fn dispatch<H>(i: &mut Interpreter, code: &[u8], pc: &mut usize, mut handler: H) -> u8
+where
+    H: FnMut(&mut Interpreter, u8) -> u8,
+{
+    loop {
+        let opcode = code[*pc];
+        *pc += 1;
+        let status = step(i, opcode, |i| handler(i, opcode));
+        if status != 0 {
+            return status;
+        }
+    }
+}
+
+/// Step counter `+0x18` and timeout flag `+0x20` of loop A's state block.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Timer {
+    pub counter: u64,
+    pub expired: bool,
+}
+
+/// Dispatch loop A `0x22d9070` (eth_call). Before every fetch the counter is
+/// incremented; when its low ten bits are zero and the flag is clear, the
+/// deadline is read first (`clock`, the `clock_gettime` path
+/// `0x22d9147..0x22d9242`; that path is taken from the disassembly and is not
+/// in the executed vectors). A set flag halts with 0x20 without a fetch. The
+/// log hook `0x5adf700` that follows LOG0..LOG4 (opcodes 0xa0..=0xa4) and
+/// handlers that clear the running flag `+0x149` are outside this model.
+pub fn dispatch_timed<H, C>(
+    i: &mut Interpreter,
+    code: &[u8],
+    pc: &mut usize,
+    timer: &mut Timer,
+    mut clock: C,
+    mut handler: H,
+) -> u8
+where
+    H: FnMut(&mut Interpreter, u8) -> u8,
+    C: FnMut() -> bool,
+{
+    loop {
+        if timer.counter & 0x3ff == 0 && !timer.expired {
+            timer.expired = clock();
+        }
+        timer.counter = timer.counter.wrapping_add(1);
+        if timer.expired {
+            return halt(i, OUT_OF_GAS);
+        }
+        let opcode = code[*pc];
+        *pc += 1;
+        let status = step(i, opcode, |i| handler(i, opcode));
+        if status != 0 {
+            return status;
+        }
+    }
+}
+
+/// SLOAD as dispatched: static price for opcode 0x54, then [`sload`].
+pub fn sload_step<D: StorageDatabase + ?Sized>(
+    i: &mut Interpreter,
+    host: &mut Host,
+    database: &mut D,
+    p: &GasTable,
+) -> u8 {
+    step(i, 0x54, |i| sload(i, host, database, p) as u8)
+}
+
+/// SSTORE as dispatched: static price for opcode 0x55 (always 0), then
+/// [`execute`]. A native overflow panic is returned as the fault.
+pub fn sstore_step<D: StorageDatabase + ?Sized>(
+    i: &mut Interpreter,
+    host: &mut Host,
+    database: &mut D,
+    p: &GasTable,
+) -> Result<u8, Fault> {
+    let mut fault = None;
+    let status = step(i, 0x55, |i| match execute(i, host, database, p) {
+        Ok(status) => status as u8,
+        Err(f) => {
+            fault = Some(f);
+            0
+        }
+    });
+    fault.map_or(Ok(status), Err)
+}
+
 /// Address `0x...03`, exempt from touch undo when the flag is set.
 pub const PRECOMPILE3: Address = {
     let mut a = [0u8; 20];
@@ -702,21 +945,105 @@ pub const PRECOMPILE3: Address = {
     a
 };
 
-/// Native panics of the undo arms (`entry.rs` lines 326, 395/398 and 408/411).
+/// Native panics of the undo arms (`entry.rs` Locations): the account looked up
+/// first (or only), the second account of tags 1 and 4, or the storage slot of
+/// tags 8 and 9.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RevertFault {
     MissingAccount,
+    MissingTarget,
     MissingSlot,
 }
 
-/// Undo one entry like `0x5be3400` arms `0x5be358e` (tag 2), `0x5be3915`
-/// (tag 8) and `0x5be3536` (tag 9). `flag` is the revert's `spec >= 3` byte.
+/// 256-bit wrapping add or subtract over little-endian limbs (`add`/`adc` and
+/// `sub`/`sbb` chains whose final carry is discarded).
+fn wrapping(a: &Word, b: &Word, subtract: bool) -> Word {
+    let mut out = ZERO;
+    let mut carry = false;
+    for k in 0..4 {
+        let (x, c1) = if subtract {
+            a[k].overflowing_sub(b[k])
+        } else {
+            a[k].overflowing_add(b[k])
+        };
+        let (y, c2) = if subtract {
+            x.overflowing_sub(u64::from(carry))
+        } else {
+            x.overflowing_add(u64::from(carry))
+        };
+        out[k] = y;
+        carry = c1 || c2;
+    }
+    out
+}
+
+/// Undo one entry like the arms of `0x5be3400` (jump table `0x942248`):
+/// tag 0 `0x5be3427`, 1 `0x5be365e`, 2 `0x5be358e`, 3 `0x5be35dc`, 4 `0x5be34be`,
+/// 5 `0x5be36bf`, 6 `0x5be36f1`, 7 `0x5be361d`, 8 `0x5be3915`, 9 `0x5be3536` and
+/// 11 `0x5be3458`. `flag` is the revert's `spec >= 3` byte (read by tag 2 only).
+/// Every lookup of a missing account or slot panics natively; tags 1 and 4 have
+/// already written the first account when the second lookup fails, and this
+/// returns the fault with that write kept.
 pub fn revert_entry(
     accounts: &mut BTreeMap<Address, Account>,
     entry: &Entry,
     flag: bool,
 ) -> Result<(), RevertFault> {
+    fn first<'a>(
+        accounts: &'a mut BTreeMap<Address, Account>,
+        address: &Address,
+    ) -> Result<&'a mut Account, RevertFault> {
+        accounts.get_mut(address).ok_or(RevertFault::MissingAccount)
+    }
     match entry {
+        Entry::AccountWarmed { address } => first(accounts, address)?.status |= 0x10,
+        Entry::AccountDestroyed {
+            mode,
+            address,
+            target,
+            had_balance,
+        } => {
+            let account = first(accounts, address)?;
+            match mode {
+                0 => account.status &= 0xbd,
+                1 => account.status &= 0xbf,
+                _ => {}
+            }
+            account.balance = wrapping(&account.balance, had_balance, false);
+            // Only this arm skips the second lookup for one address (`0x5be39b9`).
+            if target != address {
+                let target = accounts.get_mut(target).ok_or(RevertFault::MissingTarget)?;
+                target.balance = wrapping(&target.balance, had_balance, true);
+            }
+        }
+        Entry::BalanceChange {
+            address,
+            old_balance,
+        } => first(accounts, address)?.balance = *old_balance,
+        Entry::BalanceTransfer { from, to, balance } => {
+            let account = first(accounts, from)?;
+            account.balance = wrapping(&account.balance, balance, false);
+            let to = accounts.get_mut(to).ok_or(RevertFault::MissingTarget)?;
+            to.balance = wrapping(&to.balance, balance, true);
+        }
+        Entry::NonceChange {
+            address,
+            previous_nonce,
+        } => first(accounts, address)?.nonce = *previous_nonce,
+        Entry::NonceBump { address } => {
+            let account = first(accounts, address)?;
+            account.nonce = account.nonce.saturating_sub(1);
+        }
+        Entry::AccountCreated { address, globally } => {
+            let account = first(accounts, address)?;
+            account.status &= !(0x80 | u8::from(*globally));
+            account.nonce = 0;
+        }
+        Entry::CodeChange { address } => {
+            let account = first(accounts, address)?;
+            account.code_hash = KECCAK_EMPTY;
+            account.code = None;
+        }
         Entry::AccountTouched { address } => {
             if flag && *address == PRECOMPILE3 {
                 return Ok(());
@@ -758,7 +1085,8 @@ pub fn revert_entry(
 /// set to the checkpoint before the loop (`0x2971159`), then the removed
 /// entries are undone newest first with flag `spec >= 3` (`0x29711ab`).
 /// Depth, logs and the watermark are outside this module. Where the native
-/// arm panics, this returns the fault after the cut and the newer undos.
+/// arm panics, this returns the fault after the cut, the newer undos and any
+/// first-account write of a failing tag 1 or 4 arm.
 pub fn revert_to(host: &mut Host, checkpoint: usize, spec: u8) -> Result<(), RevertFault> {
     if checkpoint >= host.journal.len() {
         return Ok(());

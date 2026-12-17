@@ -74,3 +74,16 @@ matched structurally: each target must equal exactly one distinct compiled body.
 Next question: do the same layouts have outlined insert/split/remove helper bodies in node
 #115 that compile byte-identically from this probe, closing the container helpers that the
 orderbook level map depends on?
+
+## Registry overlap (correction, 2026-12-17)
+
+An independent audit found that this packet headline overstated what it adds. Checked by
+`research/work-items/RE-006-node115-btree-registry-overlap/overlap.py` (output in that packet
+`overlap.json` and `offline.log`): **10 of the 11 windows (1,460 B) were already registered** in
+`research/byte-windows.json` as foundation `rust-alloc` windows with the same extents and a source
+body hash equal to the target body hash: `node115-w3-thinlto-rust-alloc-35bf3c0`, `-35bd800`,
+`-35bddb0`, `-35be560`, `-35bf500`; `node115-w5-thinlto-rust-alloc-1d65b20`, `-4d380a0`;
+`node115-w2-thinlto-35bd660`; `node115-rust-vendor-w8-rust-alloc-35bd8a0`;
+`node115-w20-sysroot-mono-35bf460`. This packet is independent corroboration for those 10.
+The net-new result is **1 window, 146 B**: `0x35be3b0..0x35be442` (`i32` key). These are generic
+std monomorphizations owned by foundation (`rust-alloc`), not first-party orderbook bytes.

@@ -113,7 +113,7 @@ def main():
     for a in [0x5827930, 0x5827ae0, 0x58275b0, 0x5827760, 0x5827110, 0x58265d0] + CALLERS:
         print("  0x%x: %s" % (a, " ".join(callees(a, size(a)))))
     va, off, sz = text(S); st = sorted(F)
-    want = set([0x5827930, 0x5827ae0, 0x5827760, 0x5827110] + CALLERS); hits = {t: [] for t in want}
+    want = set([0x5827930, 0x5827ae0, 0x5827760, 0x5827110, 0x5826990, 0x5828000] + CALLERS); hits = {t: [] for t in want}
     for m in re.finditer(b"[\xe8\xe9]", b[off:off + sz]):
         i = m.start(); r, = struct.unpack_from("<i", b, off + i + 1); t = va + i + 5 + r
         if t in want: hits[t].append("0x%x in FDE 0x%x" % (va + i, st[bisect.bisect_right(st, va + i) - 1]))
@@ -137,6 +137,23 @@ def main():
                 a = odis(tmp / "v.o", s[0])
                 print("  %-44s %-6s insns %3d  vs new 0x%x %d: %.4f  vs registered 0x%x %d: %.4f" % (
                     label, k, len(a), NEW[k], len(tbl[k]), ratio(a, tbl[k]), OLD[k], len(old[k]), ratio(a, old[k])))
+    print("== civil rows: 0x5826990 (VecWriter) and 0x5828000 (SizeWriter), seed 10, cg1, lto off")
+    CIV = {"count": 0x5828000, "buffer": 0x5826990}
+    for k, a in CIV.items():
+        print("  0x%x..0x%x %d B: %s; registry: %s" % (a, a + size(a), size(a), " ".join(callees(a, size(a))), reg.get(a, "not registered")))
+    ct = {k: norm(tdis(a, size(a)), a, size(a)) for k, a in CIV.items()}
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t); harness(tmp, [HERE / "civil.rs"])
+        subprocess.run(FLAGS + ["-Ccodegen-units=1", "--crate-type=rlib", "-Crelocation-model=pie", "-Clto=off",
+                        "--emit=obj=c.o", SOURCE], cwd=tmp, check=True, env={**__import__("os").environ, "RUSTC_BOOTSTRAP": "cs_bincode_enc"})
+        for label, pat in [("VecDeque<([u8; 20], Civil)>", r"vec_deque8VecDequeTAhj14_NtB.*5CivilE"),
+                           ("G<struct CS>", r"_1GNtB6_2CSE"),
+                           ("G<newtype CT>", r"_1GNtB6_2CTE"), ("VecDeque<([u8; 20], Ndt)>", r"vec_deque8VecDequeTAhj14_NtB.*3NdtE")]:
+            for k, w in [("count", "10SizeWriter"), ("buffer", "9VecWriter")]:
+                sy = [x for x in syms(tmp / "c.o", pat) if w in x and "Encode6encode" in x]
+                if not sy: print("  %-30s %-6s no symbol" % (label, k)); continue
+                a = odis(tmp / "c.o", sy[0])
+                print("  %-30s %-6s insns %3d  vs 0x%x %d: %.4f" % (label, k, len(a), CIV[k], len(ct[k]), ratio(a, ct[k])))
     if "--sweep" in sys.argv:
         print("== CGU/LTO sweep of the registered source (cdylib roots, -Csave-temps, pic)")
         roots = "".join("\x23[no_mangle]\npub fn r_%s(d: &VecDeque<Signed>, e: &mut %s) -> Result<(), EncodeError> { %s(d, e) }\n" % (n, w, n)

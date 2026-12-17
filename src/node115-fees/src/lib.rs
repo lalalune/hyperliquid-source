@@ -11,6 +11,7 @@
 pub mod cached_state;
 pub mod credit;
 pub mod lifecycle;
+pub mod open_order_cap;
 pub mod owned_scaling;
 pub mod perp_summary;
 pub mod referral_volume;
@@ -28,6 +29,7 @@ pub mod spot_levels;
 pub mod spot_members;
 pub mod spot_ordered;
 pub mod spot_routes;
+pub mod stake_delta;
 pub mod tiers;
 pub mod vlm;
 pub mod volume_fold;

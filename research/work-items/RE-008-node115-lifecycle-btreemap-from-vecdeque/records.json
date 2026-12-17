@@ -1,0 +1,192 @@
+{
+ "work_item": "RE-008-node115-lifecycle-btreemap-from-vecdeque",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 59233728,
+   "end": 59234139,
+   "file_offset": 59229632,
+   "source_offset": 0,
+   "symbol": ".text._ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17ha42a13aa03baae90E",
+   "candidate": "candidate.rs",
+   "upstream": "bridge.rs",
+   "build": [
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "lib.so"
+    ]
+   ],
+   "candidate_sha256": "65a3284c6af342aa659425ea5c86d0cc82164189f5c0693a213c88cdab95a56e",
+   "upstream_sha256": "f804f15276bd9e5c9e6f3a15851eef8e90c101f91e8a00acf8e8ac59b8d376a1",
+   "source": "source.hex",
+   "source_body_sha256": "1c0b520519b03122455ff57a0699444841c03674e907ae130ca3c7ded65f413c",
+   "target_body_sha256": "5f4f6bce48921d3080e759893b54b17239a46872a7673efbdb85f3bfe71f1cf8",
+   "relocations": [
+    {
+     "offset": 45,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 317,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 338,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 399,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 45,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17he9ff7da49ab1e429E",
+     "resolved_va": "0x3db7f00"
+    },
+    {
+     "offset": 100,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "resolved_va": "0x64df480"
+    },
+    {
+     "offset": 207,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h8951a062b2712227E",
+     "resolved_va": "0x35525a0"
+    },
+    {
+     "offset": 272,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 317,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h878c878de4c476f5E",
+     "resolved_va": "0x436d110"
+    },
+    {
+     "offset": 338,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "resolved_va": "0x64df490"
+    },
+    {
+     "offset": 357,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h2663ee1cf6b0d180E",
+     "resolved_va": "0x64e9140"
+    },
+    {
+     "offset": 399,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 407,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved_va": "0x63f0a50"
+    }
+   ]
+  }
+ ]
+}

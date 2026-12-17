@@ -11,6 +11,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
+
 PACKET = ROOT / "research/work-items/RE-005-i3912-tagged-arm-serializers"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -62,29 +65,25 @@ class TestActionWireI3912TaggedArmSerializers115(unittest.TestCase):
         self.assertEqual([c["literal_ascii"] for c in rec["caller_literals"]], ["Action", "ScheduleCancel", "type", "scheduleCancel"])
         self.assertEqual(rec["caller_sites"], [{"site_va": "0x36b3173", "target_va": "0x44c4360"}])
 
-        # Cross-check against research/byte-windows.json once synced on main
-        bw = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        bw = load_registry(ROOT)
         by_id = {w["id"]: w for w in bw["windows"]}
-        present = [r for r in doc["records"] if r["id"] in by_id]
-        if present:
-            self.assertEqual(len(present), 1)
-            rec_rel = str((PACKET / "records.json").relative_to(ROOT))
-            bin_rel = str((PACKET / "rebuilt.bin").relative_to(ROOT))
-            self.assertEqual(
-                bw["evidence_sha256"][rec_rel],
-                hashlib.sha256((PACKET / "records.json").read_bytes()).hexdigest(),
-            )
-            self.assertEqual(
-                bw["evidence_sha256"][bin_rel],
-                hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
-            )
-            for r in doc["records"]:
-                w = by_id[r["id"]]
-                self.assertEqual(w["component"], "action-wire")
-                self.assertNotIn("dependency", w)
-                self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
-                self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
-                self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+        rec_rel = str((PACKET / "records.json").relative_to(ROOT))
+        bin_rel = str((PACKET / "rebuilt.bin").relative_to(ROOT))
+        self.assertEqual(
+            bw["evidence_sha256"][rec_rel],
+            hashlib.sha256((PACKET / "records.json").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            bw["evidence_sha256"][bin_rel],
+            hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
+        )
+        for r in doc["records"]:
+            w = by_id[r["id"]]
+            self.assertEqual(w["component"], "action-wire")
+            self.assertNotIn("dependency", w)
+            self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
+            self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
+            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
 
 if __name__ == "__main__":

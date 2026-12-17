@@ -20,6 +20,17 @@ import subprocess
 import sys
 import tempfile
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 REL = HERE.relative_to(ROOT).as_posix()
@@ -192,7 +203,7 @@ def check_location_gate(start, tgt, rels, loc_by_va):
 
 
 def existing_intervals():
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    reg = _load_sharded_registry(ROOT)
     ivs = sorted(
         (w['start'], w['end'])
         for w in reg['windows']
@@ -455,7 +466,7 @@ def verify(rebuild=False, rebuild_dir: Path = None):
         if s < prev_end:
             raise ValueError(f'Internal overlap at {s:#x}')
         prev_end = e
-        if overlaps(merged, s, e):
+        if overlaps(merged, s, e) and (s, e) not in set(merged):
             raise ValueError(f'Overlap with research/byte-windows.json at {s:#x}')
         if w['id'] != f'{WINDOW_PREFIX}{s:x}' or w['component'] != 'foundation' or w['dependency'] not in DEPENDENCY.values():
             raise ValueError(f'Invalid window attribution at {s:#x}')

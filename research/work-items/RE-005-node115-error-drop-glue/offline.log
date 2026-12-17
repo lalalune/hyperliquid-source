@@ -1,0 +1,65 @@
+$ python3 research/work-items/RE-005-node115-error-drop-glue/check.py
+ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+== outer u16 tag at +0x0: destination block -> tags (0..418 inclusive; 418 = first out-of-range value)
+  0x36dae5d   2 126,137
+  0x36dae90   1 261
+  0x36daef5   3 61,200,392
+  0x36daf09  12 62,82,104,134-135,189,199,240,263,265,367,381
+  0x36daf27   1 193
+  0x36daf69   1 194
+  0x36daf92   1 192
+  0x36dafba   2 215-216
+  0x36dafcc   1 352
+  0x36dafea 395 0-60,63-81,83-103,105-125,127-133,136,138-188,190-191,195-198,201-214,217-239,241-260,262,264,266-351,353-366,368-380,382-391,393-418
+== tag 192, u8 tag at +0x8: jump table 0x79bd28 (7 entries), out-of-range -> default
+  0x36dafac 0-1
+  0x36dafba 5-6
+  0x36dafea 2-4
+== tag 352, u8 tag at +0x10: jump table 0x79bc98 (36 entries), out-of-range -> default
+  0x36dafea 0-2,4-14,16-20,22-26,28,32-33,35
+  0x36db006 21,27,29-30
+  0x36db018 15
+  0x36db026 3
+  0x36db06b 34
+  0x36db0c9 31
+== T drop 0x36dfe60: u64 tag, cmp 0x24 then bt 0x1fff3fffff; tags without drop: 0-21,24-36; dropping: 22-23; >0x24 Box<dyn>
+== io::Error (tagged-pointer Repr) drop called by value from tags 192/193: 0x36db3e0
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+== Error drop 0x36dae30: target 842 B / 235 ins, candidate 842 B / 235 ins, equal normalized ins: 231 with relative jump targets, 235 with jump targets masked
+  replace T 134 jmp +5b0
+          C 134 jmp +139
+  replace T 185 jmp +5b0
+          C 185 jmp +18a
+  replace T 1f1 jmp +5030
+          C 1f1 jmp +1f6
+  replace T 2ff jmp +5030
+          C 2ff jmp +304
+== 0x36dae30..0x36db17a proof: 788/842 bytes raw-equal; 16 relocation fields (64 bytes); outside them 778/778 equal
+  +0x20 PC32 jump table 0x79b9c0: 156 entries, every target block offset equal
+  +0x53 PC32 jump table 0x79bc30: 26 entries, every target block offset equal
+  +0x77 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0xf3 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0x135 R_X86_64_PLT32 std..io..error..Error -> 0x36db3e0
+  +0x15c GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0x16f PC32 jump table 0x79bd28: 7 entries, every target block offset equal
+  +0x186 R_X86_64_PLT32 std..io..error..Error -> 0x36db3e0
+  +0x1ad PC32 jump table 0x79bc98: 36 entries, every target block offset equal
+  +0x1c5 R_X86_64_PLT32 std..io..error..Error -> 0x36db3e0
+  +0x1f2 R_X86_64_PLT32 node115_error_drop..tm..T -> 0x36dfe60
+  +0x265 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0x2f3 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0x300 R_X86_64_PLT32 node115_error_drop..tm..T -> 0x36dfe60
+  +0x33e GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0x346 R_X86_64_PLT32 _Unwind_Resume -> 0x63f0a50
+  CFI: target FDE 37 rows equal to a candidate FDE: LOC CFA rbx r14 r15 ra | +0 rsp+8 u u u c-8 | +2 rsp+16 u u u c-8 | +4 rsp+24 u u u c-8 | +5 rsp+32 c-32 c-24 c-16 c-8 | +35 rsp+24 c-32 c-24 c-16 c-8 | +37 rsp+16 c-32 c-24 c-16 c-8 | +39 rsp+8 c-32 c-24 c-16 c-8 | +3b rsp+32 c-32 c-24 c-16 c-8 | +ed rsp+24 c-32 c-24 c-16 c-8 | +ef rsp+16 c-32 c-24 c-16 c-8 | +f1 rsp+8 c-32 c-24 c-16 c-8 | +f7 rsp+32 c-32 c-24 c-16 c-8 | +130 rsp+24 c-32 c-24 c-16 c-8 | +132 rsp+16 c-32 c-24 c-16 c-8 | +134 rsp+8 c-32 c-24 c-16 c-8 | +139 rsp+32 c-32 c-24 c-16 c-8 | +181 rsp+24 c-32 c-24 c-16 c-8 | +183 rsp+16 c-32 c-24 c-16 c-8 | +185 rsp+8 c-32 c-24 c-16 c-8 | +18a rsp+32 c-32 c-24 c-16 c-8 | +1bb rsp+24 c-32 c-24 c-16 c-8 | +1bd rsp+16 c-32 c-24 c-16 c-8 | +1bf rsp+8 c-32 c-24 c-16 c-8 | +1c0 rsp+32 c-32 c-24 c-16 c-8 | +1ed rsp+24 c-32 c-24 c-16 c-8 | +1ef rsp+16 c-32 c-24 c-16 c-8 | +1f1 rsp+8 c-32 c-24 c-16 c-8 | +1f6 rsp+32 c-32 c-24 c-16 c-8 | +2ed rsp+24 c-32 c-24 c-16 c-8 | +2ef rsp+16 c-32 c-24 c-16 c-8 | +2f1 rsp+8 c-32 c-24 c-16 c-8 | +2f7 rsp+32 c-32 c-24 c-16 c-8 | +2fb rsp+24 c-32 c-24 c-16 c-8 | +2fd rsp+16 c-32 c-24 c-16 c-8 | +2ff rsp+8 c-32 c-24 c-16 c-8 | +304 rsp+32 c-32 c-24 c-16 c-8
+  LSDA at 0x2bc3e0: 6 call sites equal; whole LSDA 40 bytes raw-equal (ffff012200c4030000c40305af0600c903680000b10405840600bf0505860600c405860100000000)
+== tm..T drop 0x36dfe60: target 226 B / 74 ins, candidate 226 B / 74 ins, equal normalized ins: 74 with relative jump targets, 74 with jump targets masked
+== 0x36dfe60..0x36dff42 proof: 210/226 bytes raw-equal; 4 relocation fields (16 bytes); outside them 210/210 equal
+  +0x65 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0xa9 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0xd6 GOTPCREL _rjem_sdallocx -> GOT 0x64df4a0 (RELATIVE -> 0x635de30)
+  +0xde R_X86_64_PLT32 _Unwind_Resume -> 0x63f0a50
+  CFI: target FDE 21 rows equal to a candidate FDE: LOC CFA rbx r14 r15 ra | +0 rsp+8 u u u c-8 | +2 rsp+16 u u u c-8 | +4 rsp+24 u u u c-8 | +5 rsp+32 c-32 c-24 c-16 c-8 | +1f rsp+24 c-32 c-24 c-16 c-8 | +21 rsp+16 c-32 c-24 c-16 c-8 | +23 rsp+8 c-32 c-24 c-16 c-8 | +24 rsp+32 c-32 c-24 c-16 c-8 | +47 rsp+24 c-32 c-24 c-16 c-8 | +49 rsp+16 c-32 c-24 c-16 c-8 | +4b rsp+8 c-32 c-24 c-16 c-8 | +4d rsp+32 c-32 c-24 c-16 c-8 | +5f rsp+24 c-32 c-24 c-16 c-8 | +61 rsp+16 c-32 c-24 c-16 c-8 | +63 rsp+8 c-32 c-24 c-16 c-8 | +69 rsp+32 c-32 c-24 c-16 c-8 | +a3 rsp+24 c-32 c-24 c-16 c-8 | +a5 rsp+16 c-32 c-24 c-16 c-8 | +a7 rsp+8 c-32 c-24 c-16 c-8 | +ad rsp+32 c-32 c-24 c-16 c-8
+  LSDA at 0x2bc894: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff010d007900007905ad01007e640000000000)
+bodies.bin equals the rebuilt bodies (1068 bytes)
+exit status 0

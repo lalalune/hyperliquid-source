@@ -299,6 +299,7 @@ fn evm_account(p: &Pools, f: &[&str]) -> (Address, Account) {
         Account {
             status: f[1].parse().unwrap(),
             storage,
+            ..Account::default()
         },
     )
 }

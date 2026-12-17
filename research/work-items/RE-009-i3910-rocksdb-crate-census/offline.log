@@ -1,0 +1,21 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd research/work-items/RE-009-i3910-rocksdb-crate-census/harness) CARGO_TARGET_DIR=<fresh> RUSTFLAGS=-C save-temps cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 1m 53s
+$ python3 research/work-items/RE-009-i3910-rocksdb-crate-census/census.py --generate <fresh>/release/deps
+Generated 8 pure-vendor FDEs (2,262 B, 1,890 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 1 Location-proven, rejected_1p=0)
+  rocksdb             :    8 FDEs,    2,262 B
+$ python3 research/work-items/RE-009-i3910-rocksdb-crate-census/census.py --verify
+bindings: 98 checked, statuses {'consistent': 78, 'section-local': 8, 'local-copy': 12}
+VERIFIED: 8 FDEs, 2,262 B (1,890 raw-equal), 0 overlaps, 0 first-party leaks.
+$ per-window records (start, end, bytes, raw_equal_bytes, locations, symbol)
+0x2455f90 0x24560b4 292 252 - _ZN7rocksdb8ffi_util8to_cpath17h30af7727c10abfbfE
+0x24560c0 0x24561d9 281 241 - _ZN7rocksdb8ffi_util8to_cpath17hbe86c492c6bf35aeE
+0x24561e0 0x2456304 292 252 - _ZN7rocksdb8ffi_util8to_cpath17h65c619f0d5de7127E
+0x2a0e680 0x2a0e7f2 370 298 /home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs:3195 _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hfea8b855d11effbcE
+0x2a98450 0x2a9856d 285 226 - _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$17h2be1878d4facb784E
+0x2c869b0 0x2c86acd 285 226 - _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$17h2be1878d4facb784E
+0x5a3e6f0 0x5a3e80d 285 238 - _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$17h2be1878d4facb784E
+0x5c3f100 0x5c3f1ac 172 157 - _ZN4core3ptr260drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$alloc..string..String$C$rocksdb..column_family..ColumnFamily$C$alloc..vec..into_iter..IntoIter$LT$$LP$alloc..string..String$C$rocksdb..column_family..ColumnFamily$RP$$GT$$GT$$GT$17h729a1ac444e0f560E

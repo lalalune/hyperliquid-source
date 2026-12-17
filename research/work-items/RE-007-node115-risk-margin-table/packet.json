@@ -1,0 +1,25 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-margin-table",
+ "windows": [
+  {
+   "id": "node115-risk-margin-count-through-4550ee0",
+   "function": "count_through",
+   "symbol": ["9vec_deque", "15partition_point", "13count_through"],
+   "dependency": "rust-alloc",
+   "start": "0x4550ee0",
+   "role": "alloc (rustc 1.95.0) VecDeque<(u64, 32-byte row)>::partition_point(|(k, _)| k <= key) instantiated by the margin-table range",
+   "attribution": "Direct callee of the unregistered margin-table range 0x3cd80d0 (Excluded start bound and Included end bound of the flat representation); 0x3cd80d0 has 9 direct call sites, including the registered risk windows 0x38b5300 and 0x38b54b0 and the margin_table.rs:145 lookups 0x37c0890/0x37c0bf0/0x37c0de0/0x37c1b60. These two functions have no other direct callers. Keys are u64 at row +0, rows are 40 bytes (lea r*5, *8)."
+  },
+  {
+   "id": "node115-risk-margin-count-below-45510d0",
+   "function": "count_below",
+   "symbol": ["9vec_deque", "15partition_point", "11count_below"],
+   "dependency": "rust-alloc",
+   "start": "0x45510d0",
+   "role": "alloc (rustc 1.95.0) VecDeque<(u64, 32-byte row)>::partition_point(|(k, _)| k < key) instantiated by the margin-table range",
+   "attribution": "Direct callee of the unregistered margin-table range 0x3cd80d0 (Included start bound and Excluded end bound of the flat representation), same rows and callers as 0x4550ee0."
+  }
+ ]
+}

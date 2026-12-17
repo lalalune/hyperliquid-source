@@ -138,3 +138,39 @@ M9 exit=101 passed=22 failed=['a_touch_whose_parent_cannot_be_created_stages_not
 mutations killed: 5/5
 exit=0
 publish.rs unchanged after the mutation run
+
+2026-12-17 review finding 2: checkpoint-creation marker callers and the RocksDB checks
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts, 953 one-bit mutations rejected, 24 equivalent REX.B encodings
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/mutations.py
+M0 exit=0 passed=24 failed=[]
+M3 exit=101 passed=23 failed=['staging_returns_the_primary_when_both_preparations_fail']
+M4 exit=101 passed=23 failed=['a_non_utf8_parent_prepares_the_whole_path']
+M5 exit=101 passed=23 failed=['created_directories_use_mode_0777_under_the_umask']
+M8 exit=101 passed=23 failed=['a_failing_mv_is_an_error_and_keeps_the_staged_bytes']
+M9 exit=101 passed=23 failed=['a_touch_whose_parent_cannot_be_created_stages_nothing']
+mutations killed: 5/5
+RocksDB-dependent checks (rocksdb 0.21.0 now in the offline cache), each check.sh run
+with --write and then unmodified in a fresh target; summary lines:
+crate-tests exit=0 6s
+exact-evm-restore write exit=0 37s
+exact-evm-restore check exit=0 11s
+owned-evm-restore write exit=0 96s
+owned-evm-restore check exit=0 5s
+current-evm-snapshot write exit=0 35s
+current-evm-snapshot check exit=0 3s
+checkpoint-hash-cache write exit=0 66s
+checkpoint-hash-cache check exit=0 2s
+checkpoint-hash-batches write exit=0 56s
+checkpoint-hash-batches check exit=0 2s
+rocksdb-checkpoint-properties write exit=0 42s
+rocksdb-checkpoint-properties check exit=0 2s
+crate-tests: rocksdb-checkpoint unit tests 2/2 in debug and release. The owned-evm-restore
+check also ran the node115-db and rocksdb-checkpoint suites in debug and release:
+256 passed, 0 failed. Records that changed only in compiler symbol names were reverted:
+rocksdb-checkpoint-properties 81, exact-evm-restore 15, current-evm-snapshot 15, checkpoint-hash-cache 20, checkpoint-hash-batches 16 lines.

@@ -21,6 +21,17 @@ import subprocess
 import sys
 import tempfile
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 PACKET_REL = PACKET_DIR.relative_to(REPO_ROOT).as_posix()
@@ -411,7 +422,7 @@ def make_delta(bodies: bytes, doc: dict) -> dict:
 
 
 def run_staged_coverage_check(delta: dict) -> dict:
-    reg = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+    reg = _load_sharded_registry(REPO_ROOT, BYTE_WINDOWS_PATH)
     reg["evidence_sha256"].update(delta["evidence_sha256"])
     new_ids = {w["id"] for w in delta["windows"]}
     new_spans = [(w.get("target", "node115"), w["start"], w["end"]) for w in delta["windows"]]

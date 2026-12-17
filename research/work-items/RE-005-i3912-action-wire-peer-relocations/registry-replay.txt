@@ -1,0 +1,56 @@
+RE-005 / RE-010 #3912, node #115, non-UI offline validation
+
+Blocker on 81d8a2cc1af9ac2e4d2d38e51c32b024938b3075
+The inline windows list omitted the action-wire shard. The peer reconstruction
+could not partition its inputs and the independent replay could not find the
+first comparison. Loading all shards exposed a second failure. Later visitor
+links had replaced both peers and witnesses. The rebuild needs the original
+unplaced census fields. Checks now follow prior candidates with the same
+target, extent and target digest and check the original census id.
+The remaining relocation stage initially produced duplicate ids. The rerun
+uses the upstream stage fix. Its temporary registry is not a coverage claim.
+The five serializer suites now require all nine registered body comparisons.
+
+Initial failures from the offline tests
+KeyError: 'node115-fp-ser-action-wire-240ed70'
+ValueError: overlapping partitions
+ValueError: Duplicate comparison id
+ValueError: Rebuilt placed.bin differs from committed artifact
+
+Reproduction after integration
++ git rev-parse HEAD
+c8c967035560095168f98363aa38c0dbb93ce4e7
++ python3 --version
+Python 3.14.10
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-005-i3912-action-wire-peer-relocations/rebuild.py --self-test
+PASS: 193 action-wire windows upgraded (38 newly 100% raw-equal, 648 relocations placed, +2473 raw-equal B -> 113541/115219 B; 648/648 +8B shifts rejected, 193/193 1-bit flips & reversibility verified).
++ python3 -B research/work-items/RE-010-i3912-action-wire-remaining-relocations/rebuild.py --check --stage-check
+CHECK PASS: action-wire remaining zero-peeking relocations: 391/483 windows upgraded (103100 B), 260 newly 100% raw-equal (6500 B), 476/476 slots placed (0 rejected), 1202 surviving relocs, +1900 raw-equal B (96468 -> 98368); rules={'heldout_symbol_band4': 91, 'heldout_symbol_global': 7, 'pinned_serde_table_va': 118, 'rodata_expecting_desc': 260}; controls={'bitflip_rejected': 391, 'bitflip_tested': 391, 'reversibility_verified': 391, 'shift_plus8_rejected': 476, 'shift_plus8_tested': 476}
+STAGE CHECK PASS: action-wire windows=683 raw_equal_windows=362 bytes=294921 raw_equal_bytes=281129 relocation_bytes=14304
++ python3 -B -m unittest discover -s tests -p 'test_action_wire_i3912*.py' -v
+test_committed_records_match_live_node115_verification (test_action_wire_i3912_entrypoint_bindings_115.ActionWireEntrypointBindingsTests.test_committed_records_match_live_node115_verification) ... ok
+test_library_helpers_strictly_separated_from_first_party_entrypoints (test_action_wire_i3912_entrypoint_bindings_115.ActionWireEntrypointBindingsTests.test_library_helpers_strictly_separated_from_first_party_entrypoints) ... ok
+test_negative_controls_digest_shift_and_got_edge_corruption (test_action_wire_i3912_entrypoint_bindings_115.ActionWireEntrypointBindingsTests.test_negative_controls_digest_shift_and_got_edge_corruption) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_multisig_rmp_serializers_115.TestActionWireI3912MultisigRmpSerializers115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_multisig_rmp_serializers_115.TestActionWireI3912MultisigRmpSerializers115.test_verify_self_test_and_records) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_multisig_tagged_rmp_115.TestActionWireI3912MultisigTaggedRmp115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_multisig_tagged_rmp_115.TestActionWireI3912MultisigTaggedRmp115.test_verify_self_test_and_records) ... ok
+test_independent_reversibility_controls_and_registry (test_action_wire_i3912_peer_relocations_115.TestActionWireI3912PeerRelocations115.test_independent_reversibility_controls_and_registry) ... ok
+test_manifest_and_rebuild_self_test (test_action_wire_i3912_peer_relocations_115.TestActionWireI3912PeerRelocations115.test_manifest_and_rebuild_self_test) ... ok
+test_prior_candidates_preserve_target_identity (test_action_wire_i3912_peer_relocations_115.TestActionWireI3912PeerRelocations115.test_prior_candidates_preserve_target_identity) ... ok
+test_committed_artifacts_match_fresh_blind_derivation (test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
+test_negative_controls_shift_bitflip_and_wrong_digest (test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_negative_controls_shift_bitflip_and_wrong_digest) ... ok
+test_staged_byte_progress_load_coverage_passes (test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_tagged_arm_order_115.TestActionWireI3912TaggedArmOrder115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_tagged_arm_order_115.TestActionWireI3912TaggedArmOrder115.test_verify_self_test_and_records) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_tagged_arm_serializers_115.TestActionWireI3912TaggedArmSerializers115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_tagged_arm_serializers_115.TestActionWireI3912TaggedArmSerializers115.test_verify_self_test_and_records) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_tagged_arm_serializers_o2_115.TestActionWireI3912TaggedArmSerializersO2115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_tagged_arm_serializers_o2_115.TestActionWireI3912TaggedArmSerializersO2115.test_verify_self_test_and_records) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 31.009s
+
+OK

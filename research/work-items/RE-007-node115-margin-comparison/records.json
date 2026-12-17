@@ -1,0 +1,562 @@
+{
+  "work_item": "RE-007-node115-margin-comparison",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16",
+    "--emit=obj",
+    "research/work-items/RE-007-node115-margin-comparison/probe.rs"
+  ],
+  "locations": {
+    "105311240": [
+      "alloc/src/collections/btree/navigate.rs",
+      94,
+      52
+    ],
+    "105311264": [
+      "alloc/src/collections/btree/navigate.rs",
+      95,
+      51
+    ],
+    "105309032": [
+      "l1/src/clearinghouse/margin_table.rs",
+      145,
+      105
+    ]
+  },
+  "sources": {
+    "research/work-items/RE-007-node115-margin-comparison/probe.rs": "6ae9dc2f87b2e9abeab15c72d3ad0556172854b03f45bf41f86ec9d1b4520a80",
+    "src/clearinghouse/src/margin_comparison.rs": "ab4a4a9a60a732193f325be471e60d684337b7d7aebeb2acbd172b7692d12e2d",
+    "src/clearinghouse/src/position_summary.rs": "44200985fde69546bf4d2cddacb4b1603320ef0955cb62974a825e9c0a8c5a86",
+    "src/clearinghouse/src/margin_resolver.rs": "f9a24cf880c182e36f939d9b5a398e0dd62ce36e8e9184f1544020e227c2b10a",
+    "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07",
+    "src/clearinghouse/src/margin_user_state.rs": "dded0d5b13ab793f82b0d9e8cf8cb289cbbf20250250c1259a5f671481c72f45"
+  },
+  "records": [
+    {
+      "function": "left rows, any higher",
+      "start": 58465120,
+      "end": 58465601,
+      "fde": {
+        "fde": 18954440,
+        "cie": 17028612,
+        "start": 58465120,
+        "end": 58465601,
+        "lsda": 2927452
+      },
+      "file_offset": 58461024,
+      "caller": 59463729,
+      "source_offset": 0,
+      "source_body_sha256": "6eb3f4899a2081a78a3a99d0f8ac0650737f2ec9409ca4df3c06f67a0beaf8fe",
+      "target_body_sha256": "1c5377e3809a0888cef6ad630070ac0ae0658f7cfe84da9f61d3036de26890aa",
+      "relocations": [
+        {
+          "offset": 148,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 454,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x37c9030",
+        "0x3cd80d0",
+        "0x646ec08",
+        "0x64df830",
+        "0x646ec20",
+        "0x64df830",
+        "0x646e368",
+        "0x64df830"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "tree iterator call",
+        "range call",
+        "panic location",
+        "missing relocation",
+        "body of fold 2",
+        "body of fold 3",
+        "body of fold 4"
+      ],
+      "bytes": 481,
+      "raw_equal_bytes": 453,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 449,
+      "equal_non_relocation_bytes": 449,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        148,
+        149,
+        210,
+        211,
+        212,
+        441,
+        442,
+        443,
+        444,
+        447,
+        448,
+        449,
+        450,
+        454,
+        455,
+        456,
+        457,
+        461,
+        462,
+        463,
+        469,
+        470,
+        471,
+        472,
+        475,
+        476,
+        477,
+        478
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "left rows, any lower",
+      "start": 58460304,
+      "end": 58460785,
+      "fde": {
+        "fde": 18954104,
+        "cie": 17028612,
+        "start": 58460304,
+        "end": 58460785,
+        "lsda": 2927368
+      },
+      "file_offset": 58456208,
+      "caller": 59463934,
+      "source_offset": 481,
+      "source_body_sha256": "5db92677bbd3914a5b47a343581107447e827532b4ae95961aea2e8971abaff5",
+      "target_body_sha256": "3950912f1320908669b0b0feb5711a2d28cab690605f8fc7dfdf05aee2e1520f",
+      "relocations": [
+        {
+          "offset": 148,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 454,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x37c9030",
+        "0x3cd80d0",
+        "0x646ec08",
+        "0x64df830",
+        "0x646ec20",
+        "0x64df830",
+        "0x646e368",
+        "0x64df830"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "tree iterator call",
+        "range call",
+        "panic location",
+        "missing relocation",
+        "body of fold 1",
+        "body of fold 3",
+        "body of fold 4"
+      ],
+      "bytes": 481,
+      "raw_equal_bytes": 452,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 449,
+      "equal_non_relocation_bytes": 449,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        148,
+        149,
+        210,
+        211,
+        212,
+        441,
+        442,
+        443,
+        444,
+        447,
+        448,
+        449,
+        450,
+        454,
+        455,
+        456,
+        457,
+        460,
+        461,
+        462,
+        463,
+        469,
+        470,
+        471,
+        472,
+        475,
+        476,
+        477,
+        478
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "right rows, any higher",
+      "start": 58461168,
+      "end": 58461649,
+      "fde": {
+        "fde": 18954188,
+        "cie": 17028612,
+        "start": 58461168,
+        "end": 58461649,
+        "lsda": 2927388
+      },
+      "file_offset": 58457072,
+      "caller": 59463968,
+      "source_offset": 962,
+      "source_body_sha256": "6e61129cc683504674592db864b3f4daf3863dadc68dc6f0bb2a0c155ec6be57",
+      "target_body_sha256": "a15fe28c312d0f8a20bc8d9e4abf3ed0f98b0e3ae13254d24c09ccf0b4468077",
+      "relocations": [
+        {
+          "offset": 148,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 454,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x37c9030",
+        "0x3cd80d0",
+        "0x646ec08",
+        "0x64df830",
+        "0x646ec20",
+        "0x64df830",
+        "0x646e368",
+        "0x64df830"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "tree iterator call",
+        "range call",
+        "panic location",
+        "missing relocation",
+        "body of fold 1",
+        "body of fold 2",
+        "body of fold 4"
+      ],
+      "bytes": 481,
+      "raw_equal_bytes": 452,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 449,
+      "equal_non_relocation_bytes": 449,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        148,
+        149,
+        206,
+        207,
+        208,
+        441,
+        442,
+        443,
+        444,
+        447,
+        448,
+        449,
+        450,
+        454,
+        455,
+        456,
+        457,
+        460,
+        461,
+        462,
+        463,
+        469,
+        470,
+        471,
+        472,
+        475,
+        476,
+        477,
+        478
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "right rows, any lower",
+      "start": 58461664,
+      "end": 58462145,
+      "fde": {
+        "fde": 18954272,
+        "cie": 17028612,
+        "start": 58461664,
+        "end": 58462145,
+        "lsda": 2927408
+      },
+      "file_offset": 58457568,
+      "caller": 59464010,
+      "source_offset": 1443,
+      "source_body_sha256": "f37b3a7565ca6783287c7e669c7631bdec9def3882b392ba063399401917f953",
+      "target_body_sha256": "44ab92d5a067a8ac6f4feca14e0f3a6b10a2099ee6e759504ef7999f65ac3647",
+      "relocations": [
+        {
+          "offset": 148,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 454,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x37c9030",
+        "0x3cd80d0",
+        "0x646ec08",
+        "0x64df830",
+        "0x646ec20",
+        "0x64df830",
+        "0x646e368",
+        "0x64df830"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "tree iterator call",
+        "range call",
+        "panic location",
+        "missing relocation",
+        "body of fold 1",
+        "body of fold 2",
+        "body of fold 3"
+      ],
+      "bytes": 481,
+      "raw_equal_bytes": 452,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 449,
+      "equal_non_relocation_bytes": 449,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        148,
+        149,
+        206,
+        207,
+        208,
+        441,
+        442,
+        443,
+        444,
+        447,
+        448,
+        449,
+        450,
+        454,
+        455,
+        456,
+        457,
+        460,
+        461,
+        462,
+        463,
+        469,
+        470,
+        471,
+        472,
+        475,
+        476,
+        477,
+        478
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "uncredited_parent": {
+    "start": 59463168,
+    "end": 59464041,
+    "target_bytes": 873,
+    "source_bytes": 876,
+    "source_body_sha256": "f8da70a3ad91c8854e87950eac02c9e8046096474c993081fee2e3739ac33644",
+    "target_body_sha256": "0b50cc8c6ecf39c6afabaf19829c5e3d285f8e95edfc53818039804417d3ed63"
+  }
+}

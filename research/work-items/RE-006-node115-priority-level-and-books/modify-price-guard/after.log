@@ -1,0 +1,61 @@
+     Running tests/modify_price_guard.rs (work/guard3915/target/debug/deps/modify_price_guard-0fe0aeadd162e085)
+
+running 1 test
+test present_level_bypasses_sign_check_even_on_total_borrow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/modify_price_guard.rs (work/guard3915/target/debug/deps/modify_price_guard-0fe0aeadd162e085)
+
+running 3 tests
+test absent_level_checks_sign_after_record_diff_and_total ...
+thread 'absent_level_checks_sign_after_record_diff_and_total' (311869) panicked at src/priority_level.rs:307:55:
+called `Result::unwrap()` on an `Err` value: TryFromIntError(NegOverflow)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test present_level_bypasses_sign_check_even_on_total_borrow ... ok
+test unchanged_size_skips_sign_check_and_arithmetic_without_level ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (work/guard3915/target/debug/deps/node115_orderbook-28600cb92f743919)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adversarial_matching.rs (work/guard3915/target/debug/deps/adversarial_matching-c1102661fb0f9ac0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/guard3915/target/debug/deps/integration-51a6053e6cb0a05b)
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/modify_price_guard.rs (work/guard3915/target/debug/deps/modify_price_guard-0fe0aeadd162e085)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/price_shape_tick.rs (work/guard3915/target/debug/deps/price_shape_tick-b3e3d98fe229fc14)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_drain.rs (work/guard3915/target/debug/deps/twap_drain-3bc285efceb48f1f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_reference.rs (work/guard3915/target/debug/deps/twap_reference-7129152af7057fc8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_take.rs (work/guard3915/target/debug/deps/twap_take-5538bc11010b0359)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_orderbook
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1.28s
+     Running unittests src/lib.rs (work/guard3915/target/release/deps/node115_orderbook-331d4ea2aac66af8)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adversarial_matching.rs (work/guard3915/target/release/deps/adversarial_matching-60a5673bf20752c4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/guard3915/target/release/deps/integration-0572cd87b09f2556)
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/modify_price_guard.rs (work/guard3915/target/release/deps/modify_price_guard-12d130e0058b1efc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/price_shape_tick.rs (work/guard3915/target/release/deps/price_shape_tick-32045061bb2179dd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_drain.rs (work/guard3915/target/release/deps/twap_drain-d7a5237f1ecde780)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_reference.rs (work/guard3915/target/release/deps/twap_reference-ad9e7cc9cf3132b5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_take.rs (work/guard3915/target/release/deps/twap_take-6ebd11130ad02d22)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_orderbook
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

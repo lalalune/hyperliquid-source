@@ -1,0 +1,48 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum research/work-items/RE-008-node115-consensus-referenced-helpers/fields.rs
+39ec5f94854803bb99708eab387aea77a10c1611ea784029a44fa24c36662319  research/work-items/RE-008-node115-consensus-referenced-helpers/fields.rs
+$ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/build.py --generate
+strides 48
+$ rm -rf work/jsonentry-target  (clean build)
+$ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/build.py --build
+    Finished `release` profile [optimized] target(s) in 4.93s
+    Finished `release` profile [optimized] target(s) in 3.65s
+bodies 96 bytes 33766
+$ sha256sum research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
+4f260ce7978eaab6699e5fa9f02bb8346e84e7f51c1a23072d7b6ce0446358d0  research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
+$ python3 research/work-items/RE-001-node115-foundation-json-entry-variants/build.py --register
+{
+ "windows": 127,
+ "bytes": 44093,
+ "raw_equal_bytes": 41218,
+ "strides_matched": [
+  16,
+  56,
+  72,
+  112,
+  120,
+  152,
+  160,
+  168,
+  184,
+  208
+ ],
+ "compiled_bodies": 96,
+ "registered_windows_reproduced": 79,
+ "registered_windows_considered": 95,
+ "canonical_binding_sets": 3,
+ "rejected_on_destination": 0
+}
+$ per-record statistics from windows.json
+binding groups (canonical window -> windows) {'node115-re008-referenced-2595820': 42, 'node115-re008-referenced-4642360': 43, 'node115-re008-referenced-506a430': 42}
+windows per (stride, mode, length) [(('0x10', 'base', 344), 34), (('0x38', 'base', 346), 51), (('0x48', 'base', 349), 10), (('0x70', 'base', 346), 9), (('0x78', 'base', 346), 3), (('0x98', 'base', 355), 2), (('0xa0', 'base', 358), 3), (('0xa8', 'base', 355), 3), (('0xb8', 'base', 355), 3), (('0xd0', 'base', 355), 9)]
+relocation fields bound to canonical / collect {'True': 635, 'False': 127}
+distinct collect callees 124
+registered RE-008 entry windows considered / reproduced by this harness 95 79
+$ second clean build: rm -rf work/jsonentry-target; build.py --build; sha256sum bodies.bin
+4f260ce7978eaab6699e5fa9f02bb8346e84e7f51c1a23072d7b6ce0446358d0  research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
+$ python3 -m unittest tests/test_foundation_json_entry_variants_115.py
+Ran 4 tests in 0.983s
+
+OK

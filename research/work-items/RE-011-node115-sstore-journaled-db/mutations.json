@@ -1,6 +1,6 @@
 {
  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
- "unmutated_tests_passed": 14,
+ "unmutated_tests_passed": 18,
  "mutations": [
   {
    "mutation": "loader: no original refresh on a slow-path hit (0x4e33680/0x433bcf0)",
@@ -81,7 +81,8 @@
    "mutation": "handler: modern pricing from spec 7",
    "failing_tests": [
     "composed_family_a_path_matches_composed_validated_models",
-    "handlers_match_validated_model"
+    "handlers_match_validated_model",
+    "sload_and_sstore_steps_charge_the_static_price_first"
    ]
   },
   {
@@ -219,6 +220,7 @@
   {
    "mutation": "sload: warm load charged (0x2994389)",
    "failing_tests": [
+    "sload_and_sstore_steps_charge_the_static_price_first",
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
     "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
@@ -227,6 +229,7 @@
   {
    "mutation": "sload: skipped load pushes the slot (0x2994304)",
    "failing_tests": [
+    "sload_and_sstore_steps_charge_the_static_price_first",
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
     "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"

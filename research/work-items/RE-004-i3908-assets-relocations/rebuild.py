@@ -41,6 +41,17 @@ import struct
 import sys
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -297,7 +308,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     str_entries = build_dr_str_index(blob, rodata, dr, rela)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = _load_sharded_registry(REPO_ROOT, registry_path)
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 
@@ -483,13 +494,36 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     # Phase 2: Freeze ALL predictions for pre-swarm first-party `assets` windows
     # STRICT ZERO-PEEKING: never read target `.text` bytes in this loop!
+    eligible_ev_dirs = {
+        "RE-001-node115-first-party-byte-census",
+        "RE-001-node115-first-party-debug-wave1-census",
+        "RE-001-node115-first-party-debug-wave2-census",
+        "RE-001-node115-first-party-serde-thinlto-census",
+        "RE-001-node115-first-party-serde-wave2-census",
+        "RE-001-node115-first-party-serde-wave3-census",
+        "RE-001-node115-first-party-serialize-wave2-census",
+        "RE-001-node115-first-party-serialize-wave3-census",
+        "RE-001-node115-first-party-serialize-wave4-census",
+        "RE-001-node115-first-party-serialize-wave5-census",
+        "RE-001-node115-first-party-wave4-consolidation",
+        "RE-001-node115-first-party-wave5-consolidation",
+        "RE-001-node115-first-party-wave7-consolidation",
+        "RE-001-node115-first-party-wave8-consolidation",
+        "RE-001-node115-first-party-wave9-consolidation",
+        "RE-004-node115-wave20-fp-l1-census",
+        "RE-010-node115-admission-spot-classes",
+        "RE-010-node115-claim-settlement",
+        "RE-010-node115-exchange-leg",
+        "RE-010-node115-exchange-wide",
+        "RE-004-i3908-assets-relocations",
+    }
     raw_assets_windows = [
         load_original_assets_window(w)
         for w in wins
         if w.get("component") == "assets"
         and "dependency" not in w
         and w.get("comparison_mode", "offset-aligned") == "offset-aligned"
-        and not w["id"].startswith("node115-i3908-")
+        and load_original_assets_window(w).get("evidence", "").split("/")[-2] in eligible_ev_dirs
     ]
 
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}

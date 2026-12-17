@@ -5,7 +5,9 @@
 
 #![forbid(unsafe_code)]
 
+pub mod asset_mark;
 pub mod liquidation;
+pub mod margin_comparison;
 pub mod margin_resolver;
 pub mod margin_table_registration;
 pub mod margin_table_snapshot;
@@ -16,6 +18,7 @@ pub mod oracle_notional;
 pub mod position_risk;
 pub mod position_summary;
 pub mod reference_oracle;
+pub mod row_requests;
 pub mod spot_clearinghouse;
 
 pub use node115_borrow_lend_codec as borrow_lend_codec;

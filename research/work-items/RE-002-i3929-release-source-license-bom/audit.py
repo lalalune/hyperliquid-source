@@ -21,12 +21,15 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 PERMISSIVE_VENDOR_LICENSES = frozenset({
     'MIT',
     'MIT OR Apache-2.0',
+    'MIT/Apache-2.0',  # legacy Cargo spelling of OR
     'Apache-2.0 OR MIT',
     'Unlicense OR MIT',
     'BSD-2-Clause OR Apache-2.0 OR MIT',
+    'CC0-1.0 OR MIT-0 OR Apache-2.0',
     '(MIT OR Apache-2.0) AND Unicode-3.0',
     'CC0-1.0',
     'BSD-3-Clause',
+    'Zlib',
 })
 LICENSE_FILE_TOKENS = ('license', 'copying', 'unlicense')
 

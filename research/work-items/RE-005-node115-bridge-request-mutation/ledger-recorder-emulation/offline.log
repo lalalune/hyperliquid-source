@@ -1,0 +1,45 @@
+# offline.log: ledger-recorder-emulation (RE-005, #3917)
+date (UTC): 2026-12-17T06:43:01Z
+repository base: 6350dcad4dec618ae4e70cf6178b3f42a5d43c10
+host: Linux x86_64; Python 3.12.3
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static interpretation only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-emulation/verify.py
+shift byte: event_line_shift == event_line
+shift byte: buffer_room_shift == buffer_room
+shift byte: block_line_shift_0x80 == block_line_shift
+control collector_jno_to_jo          0x51fb370 0x71 -> 0x70: 119 rows changed
+control collector_shift_from_0xb69   0x51fb3a1 0x68 -> 0x69: 7 rows changed
+control collector_time_from_plus_4   0x51fb3c8 0x00 -> 0x04: 98 rows changed
+control recorder_event_line_je_to_jne 0x51ca517 0x74 -> 0x75: 105 rows changed
+control recorder_buffer_cmp_2        0x51ca51c 0x01 -> 0x02: 84 rows changed
+control recorder_stride_0xf0         0x51ca544 0xf8 -> 0xf0: 28 rows changed
+control recorder_block_time_from_0xc 0x51ca585 0x08 -> 0x0c: 7 rows changed
+control recorder_shift_je_to_jne     0x51ca5a7 0x84 -> 0x85: 42 rows changed
+control recorder_block_number_lane_0x120 0x51ca746 0x28 -> 0x20: 42 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+keys 0x4e3c5a0>0x50e24f0>0x51cb290: time@+0xe8, hash@+0xc8, inner@+0x0
+keys 0x4e3be20>0x50e1d60>0x51ce1a0: local_time@+0x100, block_time@+0x10c, block_number@+0xf8, events@+0x0
+rows 119 (7 delta rows x 17 recorder states), controls detected 9/9
+  block_line:now>now>block_line>dealloc:users:0x14:0
+  block_line_no_block_time:now>dealloc:users:0x14:0
+  block_line_shift:now>now>block_line>dealloc:users:0x14:0
+  block_line_shift_0x80:now>now>block_line>dealloc:users:0x14:0
+  block_line_shift_leap_day:now>now>block_line>dealloc:users:0x14:0
+  block_line_shift_max:now>now>block_line>dealloc:users:0x14:0
+  block_line_shift_midnight:now>now>block_line>dealloc:users:0x14:0
+  buffer_empty:now>grow:0->4
+  buffer_full:now>grow:1->4
+  buffer_last_slot:now
+  buffer_room:now
+  buffer_room_shift:now
+  event_line:now>event_line>dealloc:users:0x14:0
+  event_line_shift:now>event_line>dealloc:users:0x14:0
+  none:dealloc:users:0x14:0
+  none_buffer:dealloc:users:0x14:0
+  some_min_plus_1_event_line:now>event_line>dealloc:users:0x14:0
+oracle.tsv matches
+PASS
+exit 0

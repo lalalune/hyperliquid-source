@@ -44,7 +44,7 @@ class ThinLTOExternalSlots(unittest.TestCase):
         self.assertEqual(len(entries), len(report["records"]))
         enabled = set(entries).union(report["skipped"])
         self.assertEqual((len(enabled), len(report["skipped"])), (1773, 206))
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = byte_progress.load_registry(ROOT)
         owners = {r["id"]: r for r in db["windows"] if r["id"] in enabled}
         self.assertEqual(set(owners), enabled)
         addresses = {r["start"] for r in owners.values()}

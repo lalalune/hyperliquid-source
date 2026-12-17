@@ -13,7 +13,7 @@
 
 ## Result
 
-**9 windows / 3,855 B, all complete FDEs, 0 non-relocation differences, 3,398 / 3,855 B raw-equal.**
+**16 windows / 8,958 B, all complete FDEs, 0 non-relocation differences, 8,138 / 8,958 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -27,10 +27,17 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c3f390` | 585 | `perp_op` closure on `ExM` (depth counter `+0x58`, inlined perp cursor) | `books.rs:19:47` unwrap (`0x6437540`); `UnknownPdi` (0x156) `Result::unwrap` |
 | `0x559cb10` | 585 | same on `ExL` | same lead |
 | `0x5593ec0` | 585 | same on `ExM`, second copy with different callees | same lead |
+| `0x55c7b00` | 773 | `lib_jem.rs`: `ExL::ob_cancel_user_books` (validate, copy the group book-index vector, per book: book cancel, side cancel, commit) | `books.rs:19:47` lead; direct `malloc` / `sdallocx` GOT calls; `panic_in_cleanup` pad |
+| `0x55c7e10` | 773 | same on `ExM` (spot books `+0x3ad8`, side `+0x3ce8`) | same |
+| `0x2c55040` | 680 | same on `ExM`, third copy (callees `0x23e3680`, `0x2d34a60`, commit `0x241a3c0`); index copy lowered without the overflow check and with an empty-vector exit (`clone` in the rebuild) | same |
+| `0x55c46c0` | 762 | `lib_jem.rs`: `ExM::ob_quote_off` (reject token 0 / token not enabled, mark the token in the map at `+0x378`, collect the `+0x90` entries quoted in it, per entry: book-map remove, book callee, side callee, commit) | `books.rs:19:47` lead; `.rodata` string "quote token is not currently enabled" (`0x7bc24b`, 36 B); `sdallocx` GOT call |
+| `0x55c49c0` | 762 | same on `ExL` | same |
+| `0x2c53550` | 762 | same on `ExM`, third copy (callees `0x235feb0`, `0x23e8450`, `0x2d324a0`, commit `0x241a3c0`) | same |
+| `0x3c11b90` | 591 | `lib_jem.rs`: `pxctx::ob_ctx_px` (record key not in a `BTreeSet`, mapped through two `IndexMap`s -> GOT validator payload; else the two-word book result of `0x46df360`) | `books.rs:14:16` bounds check (`0x647dc08`); GOT `0x64e9620`; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x46df360` |
 
-Denominators: 9 / 180 candidate FDEs; 3,855 / 750,257 candidate bytes (0.51%). Before this packet
-27 of the 180 were registered. At `origin/main @ 3a592a306`, counting every registry shard plus this
-packet, 133 of the 180 have no window. This is a selected-window count,
+Denominators: 16 / 180 candidate FDEs; 8,958 / 750,257 candidate bytes (1.19%). Before this packet
+27 of the 180 were registered. At `origin/main @ a67261ed3`, counting every registry shard plus this
+packet, 124 of the 180 (725,099 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -98,6 +105,56 @@ the reason byte is a constant at each call site (0x27, 0x09, 0x10 seen); the tar
 called from a local caller. Unknown: names and meaning of the callees, the reason codes, the event
 variant and the `0xc9` error variant.
 
+Allocating group cancel (`0x55c7b00` on `ExL`, `0x55c7e10` and `0x2c55040` on `ExM`, pool `jem`). Arguments:
+`(sret, &exchange, group, &user [u8; 20], all: bool)`. A validator reached through the GOT (slot
+`0x64e7d10`) gets `(&exchange+0x90, group, user copy)`; a non-`Ok` result (tag != 0x1a2) is copied
+whole (0x70 B) to the return slot. With `all` set, `groups.get(group).unwrap()` (0x158-byte elements
+at `+0xa8`) and its `Vec<usize>` at `+0x50` is copied (overflow-checked `to_vec`, `malloc`,
+`memcpy`). For each index: an empty pending vector, `spot_books.get(i).unwrap()`, book callee
+`0x58f46b0(book, user, true, exchange, &mut pending, 0x10)`, side callee
+`0x5a1c770(exchange+0x4858, user, 1u64, i, exchange, &mut pending)`, commit `0x593be40(pending,
+exchange)`; the user is copied again before each call (callees may write their by-value argument);
+the copy is freed with `sdallocx(ptr, len*8, 0)`. Unknown: the role of the 0x158-byte group
+elements, callee names, and the meaning of the reason byte 0x10 and the constant 1.
+
+Quote-token disable (`0x55c46c0` and `0x2c53550` on `ExM`, `0x55c49c0` on `ExL`, pool `jem`; the
+three bodies are identical up to relocation fields). Observations: arguments `(sret, &mut exchange,
+token: u64)`; token 0 returns error tag `0x101`; otherwise the map at `+0x378` (a 32-byte enum whose
+large form is a `BTreeMap<u64, u8>` selected by capacity word `0x8000000000000000`, keys at node
+`+0x8`, `len` at `+0x62`, one-byte values at `+0x63`, edges at `+0x70`; small form a 16-byte-element
+`VecDeque` searched out of line by `0x4556d70`) is looked up, and a missing token or value byte 1
+returns tag `0xee` with the 36-byte message above. Both error paths store the message words (one
+merged return block). Then `0x3cd8900(map, token, 1)`; `0x235feb0` / `0x5b7c5a0` collects the indices
+`i < len` of the 0x20-byte vector at `+0x90` whose word `+8` equals the token (bounds-checked
+indexing, `Vec<usize>`); per index: `0x3ce6d20(&mut out, exchange+0x4038 (ExM) / +0x4ba8 (ExL), &i)`
+(a map remove whose 0x50-byte `Option` result is ignored), an empty pending vector,
+`spot_books.get(i).unwrap()`, book callee `(book, exchange, &mut pending)`, side callee
+`(exchange+0x3ce8 / +0x4858, i, exchange, &mut pending)`, commit `(pending, exchange)`; the index vector
+is freed with `sdallocx`; return tag `0x1a2`. Inferences: names come from the message only; value 1
+means disabled (the function writes 1 and rejects 1); the value byte is not a `bool` (the target
+compares it with 1, which a `bool` load with range metadata does not keep). Rebuild devices (not
+recovered source): the `collect` sits in a helper shared by both exchange layouts so its instance
+stays out of line, the iterator is bound to a local, the key reaches the map lookup through a
+by-value wrapper, and `&self.meta` is taken before the insert. Unknown: callee names, the type of
+the `+0x4038` map values, and why token 0 is a separate error.
+
+Price-context lookup (`0x3c11b90`, pool `jem`, module `pxctx`). Observations: arguments `(sret, ctx,
+idx, books: &Vec<0x120-byte book>)`, 16-byte result. The key is word 0 of element `idx` of the 0x20-byte
+vector at `ctx+0x10` (bounds-checked). If the `BTreeSet<u64>` at `+0x210` holds the key, or the
+`IndexMap` at `+0x58` (entries `{hash, key, value}`, 0x18 B; one-entry fast path; else hash
+`0x47172c0 (k0, k1, key)` with the two hasher words at map `+0x38` and probe `0x3ed2180`) has no entry,
+or the value copied from it is not a key of the `IndexMap` at `+0xe8` (key at entry `+0x98`, value at
+entry `+0`, probe `0x3ed2280`), the result is `0x46df360 (sret, &books[idx]+0xa8, &books[idx])`.
+Otherwise the GOT validator is called with `(sret, ctx+0x10, idx, books)`; a byte tag of 0 returns the
+16 bytes at its result `+0x10`, tag 1 falls back to the book result. Inferences: the `IndexMap` and
+hasher shape (indexmap 2), the validator result type `Result<(u64, [u64; 2]), u8-sized error>` (only the
+byte tag and the payload offset are observed), and the validator taking `idx` and `books`: both are
+still in `rdx`/`rcx` at the call, and only that signature reproduces the target register assignment
+(without them 17 bytes differ, see offline.log). The map value must go out of scope before the
+validator call for the shared stack slot. Unknown: names, and what the validator and `0x46df360`
+compute (the latter returns the absolute values of the first keys of two book sides).
+Siblings `0x3c11290` (731 B) and `0x3c11570` (871 B) share the prefix and are not matched.
+
 ## Reproduce
 
 ```sh
@@ -109,6 +166,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-f
 ```
 
 Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, x86-64 Linux, offline, no external crates.
+Pool `jem` (`lib_jem.rs`): node #115 is LTO-linked against jemalloc, so `Vec` allocation appears as
+direct `malloc` / `sdallocx` GOT calls without an alignment argument. `lib_jem.rs` is built as an
+rlib (`-C relocation-model=pie -C codegen-units=1 -C embed-bitcode=yes`) and ThinLTO-linked
+(`-C lto=thin -C save-temps --emit=obj,link`, unresolved externs ignored, never run) into a
+throwaway bin; its global allocator is an in-file shim with the jemalloc call shape
+(`malloc` for align <= 16 and <= size, else `mallocx`; sized `sdallocx`), so no crate download is
+needed. The compared bodies come from the post-LTO `main.ob_jem.*.rcgu.o` object.
 `stubs.rs` is built as an rlib at `opt-level=3`. `lib_pie.rs` is built with `--crate-type=lib
 -C relocation-model=pie -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C save-temps`.
 Each `mod` becomes one codegen unit and rustc runs crate-local ThinLTO across them; the compared
@@ -140,10 +204,12 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 5 / 5 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
+- 15 / 15 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
   `windows.json` for this revision.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.
+- The `jem` allocator shim reproduces the call shape of the allocator, not jemalloc itself; the
+  relocation names (`malloc`, `sdallocx`) are masked like every other relocation field.
 - No gate is requested. Next question: can the level/slab link and unlink FDEs
   (`0x58dfbc0`, `0x58dff20`, `0x23cd2d0` family) be rebuilt the same way?

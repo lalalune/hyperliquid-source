@@ -1,0 +1,50 @@
+ok: probe base
+ok: mask bits
+ok: ror12
+ok: probe all-ones hit
+ok: probe missing bit miss
+ok: probe rounds-0 hit
+ok: probe rounds-0 miss
+ok: probe rotation hit
+ok: probe rotation miss
+ok: probe corruption control
+ok: probe base count dword
+ok: probe base hash dword
+ok: probe base negative count dword
+ok: probe hash dword miss
+ok: probe rounds dword
+ok: prefix 1-byte
+ok: prefix varint
+ok: prefix varint dword wrap
+ok: prefix varint dword wrap high bits only
+ok: all 128 terminating fifth bytes preserve only bits 28..31
+ok: wrapped length advances past the lower trailer
+ok: Python prefix input guards
+ok: stop at equal user key, equal trailer
+ok: ready after stop
+ok: trailer below advances
+ok: trailer above stops
+ok: advance past smaller
+ok: probe miss ready False
+ok: probe miss no inner seek
+ok: probe miss perf
+ok: probe skipped, inner seek runs
+ok: reader fail reports
+ok: reader fail stops at entry
+ok: reader ok no report
+ok: reader ok stops at entry
+ok: unknown False -> status copy
+ok: unknown predicate called twice
+ok: unknown polarity stops at entry
+ok: unknown True -> no status copy
+ok: perf entry + fill counters
+ok: perf timer destroyed
+ok: records window start
+ok: records window end
+ok: records window size
+ok: records digest
+ok: excerpt window entry
+ok: excerpt has report call
+ok: excerpt has reader call
+ok: records no mnemonic list
+ALL MODEL TESTS PASSED

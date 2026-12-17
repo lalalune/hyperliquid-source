@@ -69,9 +69,7 @@ def closure_fdes():
 
 
 def occupied():
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    return sorted((w['start'], w['end']) for w in reg['windows']
-                  if w['target'] == 'node115' and not w['id'].startswith(PREFIX))
+    return sorted((w['start'], w['end']) for w in registry_rows() if not w['id'].startswith(PREFIX))
 
 
 def overlaps(iv, s, e):
@@ -257,28 +255,44 @@ def registry_rows():
     return [w for w in reg['windows'] + shard_rows(reg) if w['target'] == 'node115']
 
 
-def register():
-    path = ROOT / 'research/byte-windows.json'
+def edit_json(path, change):
+    """Apply `change` to a compact JSON file, keeping its committed non-ASCII escaping."""
     text = path.read_text(encoding='utf-8')
-    reg = json.loads(text)
+    doc = json.loads(text)
 
     def dump(d, ascii_only):
         tail = '\n' if text.endswith('\n') else ''
         return json.dumps(d, separators=(',', ':'), ensure_ascii=ascii_only) + tail
-    # Writers differ in non-ASCII escaping; keep the committed form.
-    ascii_only = next((a for a in (False, True) if dump(reg, a) == text), None)
+    ascii_only = next((a for a in (False, True) if dump(doc, a) == text), None)
     if ascii_only is None:
-        raise SystemExit('registry round trip differs; refusing to rewrite')
+        raise SystemExit(f'{path.name}: round trip differs; refusing to rewrite')
+    change(doc)
+    new = dump(doc, ascii_only)
+    if new != text:
+        path.write_text(new, encoding='utf-8')
+    return doc
+
+
+def register():
+    """Replace this packet's rows, skipping windows that another packet already covers."""
+    path = ROOT / 'research/byte-windows.json'
     doc = json.loads((HERE / 'windows.json').read_text())
-    reg['windows'] = [w for w in reg['windows'] if not w['id'].startswith(PREFIX)]
-    # Skip windows that a shard or another packet already covers.
-    held = reg['windows'] + shard_rows(reg)
-    rows = [w for w in doc['windows'] if not any(r['target'] == w['target'] and r['start'] < w['end']
-                                                 and w['start'] < r['end'] for r in held)]
-    reg['windows'] += rows
-    for name in PINNED:
-        reg['evidence_sha256'][f'{REL}/{name}'] = sha((HERE / name).read_bytes())
-    path.write_text(dump(reg, ascii_only), encoding='utf-8')
+
+    def drop(d):
+        d['windows'] = [w for w in d['windows'] if not w['id'].startswith(PREFIX)]
+    for shard in json.loads(path.read_text(encoding='utf-8')).get('shards', []):
+        if PREFIX in (ROOT / shard).read_text(encoding='utf-8'):
+            edit_json(ROOT / shard, drop)
+    held = [r for r in registry_rows() if not r['id'].startswith(PREFIX)]
+    rows = [w for w in doc['windows']
+            if not any(r['start'] < w['end'] and w['start'] < r['end'] for r in held)]
+
+    def add(d):
+        drop(d)
+        d['windows'] += rows
+        for name in PINNED:
+            d['evidence_sha256'][f'{REL}/{name}'] = sha((HERE / name).read_bytes())
+    edit_json(path, add)
     print(f'registered {len(rows)} of {len(doc["windows"])} windows under {PREFIX}*')
 
 

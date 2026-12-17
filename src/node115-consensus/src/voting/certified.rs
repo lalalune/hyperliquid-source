@@ -1,6 +1,55 @@
-//! Certified-block lookup and equivocation at #115 VA 0x2e1fe30.
+//! Certified-block lookup and equivocation at #115 VA 0x2e1fe30, and the
+//! FIFO upsert 0x2cacdb0 that bounds the certified map.
 use super::CertifiedHash;
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
+
+/// Eviction limit of the certified-hash FIFO. The consensus constructor 0x2e1b6b0
+/// stores it at 0x2e1c11d (`mov qword ptr [rsp+0xbc0], 0x186a0`); the FIFO then moves
+/// to mempool+0xa0 and state+0x158, so the limit sits at state+0x198. The two other
+/// FIFOs built in the same block (mempool+0x00, +0x50) get the same value.
+pub const CERTIFIED_LIMIT: u64 = 100_000;
+
+/// Key queue and limit of the FIFO at state+0x158 (`RE-008-node115-certified-fifo-emulation`).
+/// The queue holds rounds oldest-inserted first. The map it bounds stays with the caller,
+/// as `HotStuffVoteState::certified_blocks`; its ring/tree representation is not modeled.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Fifo {
+    pub order: VecDeque<u64>,
+    pub limit: u64,
+}
+
+impl Default for Fifo {
+    fn default() -> Self {
+        Self {
+            order: VecDeque::new(),
+            limit: CERTIFIED_LIMIT,
+        }
+    }
+}
+
+impl Fifo {
+    /// Reconstructs 0x2cacdb0. A present key has its payload replaced in place and is not
+    /// queued again; a missing key is inserted and appended. Both paths then pop the oldest
+    /// queued key and remove it from the map while the queue is longer than the limit, so a
+    /// limit of zero also removes the key just written.
+    pub fn upsert(&mut self, map: &mut BTreeMap<u64, CertifiedHash>, key: u64, value: CertifiedHash) {
+        match map.entry(key) {
+            Entry::Occupied(mut slot) => {
+                slot.insert(value);
+            }
+            Entry::Vacant(slot) => {
+                slot.insert(value);
+                self.order.push_back(key);
+            }
+        }
+        while self.order.len() as u64 > self.limit {
+            let Some(oldest) = self.order.pop_front() else {
+                break;
+            };
+            map.remove(&oldest);
+        }
+    }
+}
 
 /// Both representations associate at most one hash with an unsigned round.
 /// Ring rows are sorted in logical order, including across a wrap.

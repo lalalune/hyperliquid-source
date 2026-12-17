@@ -1,0 +1,83 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+element drop copy 1                0x2328ce0..0x2328df4   276 B sha256 540be761d0274cba543b873849920a45f156613e96bada8d4c90ef3aeed9bd9c
+B-tree drain copy 1                0x2447f90..0x244833a   938 B sha256 4e3569c3d39b645d44770cfec7a97ca4d42ea5df7c2ac7b2c4454c5b3596d6f4
+VecDeque from Vec copy 1           0x24d83f0..0x24d853e   334 B sha256 7e2d2e55db822985b0d8292ff6510e241f5d0d3f8262c089de053ab297884456
+insertion sort copy 1              0x26d1fd0..0x26d2188   440 B sha256 a8bfe637d865f08e30f69aef30e4eb1d579f35ca0473e2efd38f3171b81b63d1
+table from Vec copy 1              0x2da2f60..0x2da3147   487 B sha256 0418f883f6a51b8f67818843faa36c729e960940cf9a7bcee67f23eb96714475
+driftsort main (GOT 0x64e8308)     0x36f4870..0x36f499a   298 B sha256 1f651c37476ac8a9354b81d9b58ae1510ad38ec9bd30509fb9127df0ca49090f
+B-tree drain copy 2                0x39094e0..0x390988a   938 B sha256 fbb775b53f3715a254e21c890f6f50772350b225339e01ef71c2b99e2cff3002
+table from Vec copy 2              0x3cb9cd0..0x3cb9eb7   487 B sha256 4b002131b60e411ec06f9c0f2f4671435f4313cd40344a77af45bf5a8317b831
+element drop copy 2                0x3da3f60..0x3da4074   276 B sha256 b4ba8605f5de8c16b340322a28c9206f8f717005ec81cf4e38901981a1f6a2f3
+drift sort                         0x3e453f0..0x3e45be7  2039 B sha256 98dc27109db89d1425be2eee05a8cda7795182de6465a429a97435b84cd55e10
+stable quicksort (GOT 0x64e9de8)   0x427ae00..0x427b49a  1690 B sha256 6837c0fa1284ad853bd815644b6322ac3d658c0cd88c820fbadc89e3fdb577c5
+small sort                         0x4365620..0x4365823   515 B sha256 46a9d186855db91f47eb7f955b7917ff9dc2e18547cb1f614c1cd80179cd36ba
+insertion sort copy 2              0x4370b40..0x4370cf8   440 B sha256 a8bfe637d865f08e30f69aef30e4eb1d579f35ca0473e2efd38f3171b81b63d1
+merge step                         0x43a8460..0x43a8a4f  1519 B sha256 c9829ab4723ec904ec312d42906a45f00a0ca97c78cfc417ea173f3a25b08b78
+VecDeque from Vec copy 2           0x456aad0..0x456ac1e   334 B sha256 a5e0700d3668ada181e01461d9d70a316aa3c35f0406fc4ebee848850238a623
+table from Vec copy 3              0x4db1490..0x4db1677   487 B sha256 ae47221ce83acc3c1b91140f5368de175aeea2c679233723fa8a164b5cb2076d
+B-tree drain copy 3                0x51dc470..0x51dc81a   938 B sha256 46d6927cb8bf1656ffa9f9ec683f0f92a2da5bfd3a136b7d36a76fe178a393e5
+insertion sort copy 3              0x53ee1b0..0x53ee368   440 B sha256 a8bfe637d865f08e30f69aef30e4eb1d579f35ca0473e2efd38f3171b81b63d1
+VecDeque from Vec copy 3           0x5806e70..0x5806fbe   334 B sha256 60adff1daadf5dd82730e59d970b5b8ad12b0e0b298c587a825c84542c69297f
+element drop copy 3                0x5b4c2a0..0x5b4c3b4   276 B sha256 86f67a090c435ae11421fbf373caf2fd63035dfc6d6fb924a00d4eb2d2996692
+anchor 0x1af4ff9 jne     0x1af73ff  Hip3Schema field 6 already set -> duplicate field error
+anchor 0x1af500e call    0x1b56d40  Hip3Schema field 6 value -> container decoder
+anchor 0x1af73ff lea     0x5c891e   duplicate field name 'sub_deployers'
+anchor 0x1b56e75 call    0x279a260  MessagePack map -> map visitor
+anchor 0x1b56f23 call    0x281b430  MessagePack array -> sequence visitor
+anchor 0x281b4f4 call    0x1a996a0  sequence element (action, address set)
+anchor 0x281b534 cmp al  0x17       element tag 0x17 ends the sequence
+anchor 0x281b5b2 call    0x2da2f60  sequence Vec -> table
+anchor 0x281b72e lea     0x5f7454   rejection text 'duplicate key'
+anchor 0x279a453 call    0x2da2f60  map Vec -> table
+anchor 0x279a61d lea     0x5f7454   rejection text 'duplicate key'
+anchor 0x2da2f83 cmp r12 0x2        len < 2: no sort
+anchor 0x2da2fed cmp r12 0x15       len < 21: insertion sort, else driftsort
+anchor 0x2da3099 cmp r12 0x40       len <= 64: VecDeque, else B-tree
+Hip3Schema field jump table 0x562f7c[6] = 0x1af4fe9
+direct calls to 0x2da2f60: 0x279a453 0x27c0cbd 0x27ed456 0x28113c4 0x281b5b2
+empty           -                            -> ring cap=0 head=0    none      empty
+single-star     5                            -> ring cap=1 head=0    none      5@0
+single-outer    14                           -> ring cap=1 head=0    none      14@0
+rank-pair       8,0                          -> ring cap=2 head=0    insertion 8@0 0@1
+raw-pair        0,8                          -> ring cap=2 head=0    insertion 8@1 0@0
+star-pair       7,0                          -> ring cap=2 head=0    insertion 0@1 7@0
+outer-pair      22,9                         -> ring cap=2 head=0    insertion 9@1 22@0
+raw-20          0,1,2,3,4,5,6,7,8,9,10,11,12 -> ring cap=20 head=0   insertion 8@8 9@9 10@10 11@11 12@12 13@13 14@14 15@15 16@16 17@17 18@18 19@19 0@
+raw-21          0,1,2,3,4,5,6,7,8,9,10,11,12 -> ring cap=21 head=0   drift     8@8 9@9 10@10 11@11 12@12 13@13 14@14 15@15 16@16 17@17 18@18 19@19 20
+raw-23          0,1,2,3,4,5,6,7,8,9,10,11,12 -> ring cap=23 head=0   drift     8@8 9@9 10@10 11@11 12@12 13@13 14@14 15@15 16@16 17@17 18@18 19@19 20
+reversed-23     22,21,20,19,18,17,16,15,14,1 -> ring cap=23 head=0   drift     8@14 9@13 10@12 11@11 12@10 13@9 14@8 15@7 16@6 17@5 18@4 19@3 20@2 21
+rank-23         8,9,10,11,12,13,14,15,16,17, -> ring cap=23 head=0   drift     8@0 9@1 10@2 11@3 12@4 13@5 14@6 15@7 16@8 17@9 18@10 19@11 20@12 21@1
+shuffled-23     5,18,21,15,7,14,22,20,6,19,1 -> ring cap=23 head=0   drift     8@12 9@14 10@22 11@15 12@20 13@10 14@5 15@3 16@11 17@17 18@1 19@9 20@7
+shuffled-12     19,2,11,0,21,7,8,15,4,13,22, -> ring cap=12 head=0   insertion 8@6 11@2 13@9 15@7 19@0 21@4 22@10 0@3 1@11 2@1 4@8 7@5
+spare-capacity  3,9,1,20,0                   -> ring cap=5 head=0    insertion 9@1 20@3 0@4 1@2 3@0
+dup-outer       9,9                          -> duplicate key        insertion -
+dup-star        3,3                          -> duplicate key        insertion -
+dup-apart       3,10,15,3                    -> duplicate key        insertion -
+dup-mixed       8,0,8                        -> duplicate key        insertion -
+dup-22          0,1,2,3,4,5,6,7,8,9,10,11,12 -> duplicate key        drift     -
+dup-24          0,1,2,3,4,5,6,7,8,9,10,11,12 -> duplicate key        drift     -
+dup-all-46      0,1,2,3,4,5,6,7,8,9,10,11,12 -> duplicate key        drift     -
+copy 2 (0x3cb9cd0): 22/22 records equal copy 1
+copy 3 (0x4db1490): 22/22 records equal copy 1
+control 0x2da2f86 02->03 sort threshold len >= 2 -> len >= 3                 6/22 records change
+control 0x2da2ff0 15->18 driftsort threshold 21 -> 24                        6/22 records change
+control 0x2da3036 08->07 duplicate-check rank offset k - 8 -> k - 7 (previous entry)  9/22 records change
+control 0x2da3056 0f->0e duplicate-check star rank 15 -> 14                  9/22 records change
+control 0x2da3051 75->74 duplicate-check rank compare jne -> je             13/22 records change
+control 0x2da309c 40->10 B-tree threshold 64 -> 16 (builder not run: halts)  6/22 records change
+control 0x26d203f 08->09 insertion-sort rank offset k - 8 -> k - 9 (current entry)  4/22 records change
+control 0x26d2060 0f->0e insertion-sort star rank 15 -> 14                   3/22 records change
+oracle.tsv sha256 523e8ca5e3e83e2443da1b8d75e2917002b887f2a4d9e1acb074bc7088b91ac8
+OK: oracle.tsv re-derived from #115 bytes
+digest control: verify.py refuses another input
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+sub_deployer_table_decode_emulated: 1 passed
+last duplicate kept    fails: dup-outer: SubDeployers { permissions: {SetOracle: {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 
+first duplicate kept   fails: dup-outer: SubDeployers { permissions: {SetOracle: {[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
+raw tag order          fails: assertion `left == right` failed: rank-pair
+hip3Star tags first    fails: assertion `left == right` failed: rank-pair
+star tags descending   fails: assertion `left == right` failed: star-pair
+unmutated copy: passes
+5 of 5 mutations fail the replay
+dex-registry: 34 passed, 0 failed

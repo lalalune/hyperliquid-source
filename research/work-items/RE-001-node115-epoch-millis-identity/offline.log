@@ -10,7 +10,7 @@ bucket_guard::BucketGuard::restart 0024c474 0000000000000010 0024c478 FDE cie=00
   GOT 00000000064e6b70 -> 0x469b7e0
   call [GOT] sites 3 0x28d33f3 0x53924bb 0x539d2db
 src/node115-base/src/time.rs 50951d7c8648c0531e9be550810218bd2382579ebefa0feefed82ff0a40f992c
-src/node115-base/src/bucket_guard.rs 24b5a8bd0e0c1d507c1e6cc0a961d2e494fd82fd428b7571e914582e787e0b31
+src/node115-base/src/bucket_guard.rs a1dd55b1289f2738f6728a115535b2df210bb95489a8b071f9891400dc8bd778
 cargo rustc --release --offline --lib (overflow-checks=true, codegen-units=1) -- --emit=obj
 time::unix_millis _ZN12node115_base4time11unix_millis17h366b56faf3d56d8bE source 168 target 168 raw equal 168 relocations 0
   all 1344 single-bit source mutations rejected

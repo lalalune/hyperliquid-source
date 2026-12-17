@@ -1,6 +1,7 @@
 //! Account state that blocks and gossip do not carry: staking balances and
 //! withdrawals, spot balances, builder fee approvals, nonces, the block
-//! lane, trigger orders, order books, running TWAPs and the bridge.
+//! lane, trigger orders, order books, running TWAPs, the bridge, the EVM
+//! adapter, the replay checks of signed actions and the perpetual markets.
 //!
 //! The encoding is local to this engine. It is canonical, so one state has one
 //! digest, and `decode` refuses any other spelling of that state.
@@ -13,6 +14,7 @@ use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouse, SpotTokenSpec, TokenGenesis,
 };
+use evm::{EvmAccountRecord, EvmStateAdapter};
 use global_constants::ChainName;
 use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
@@ -20,6 +22,7 @@ use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_fees::tiers::BuilderFeeRegistry;
 use node115_orderbook::matching::{Book, BookKind};
 use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::twap::{ActiveTwap, TwapEngine};
 use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
 use node115_orderbook::Books;
@@ -29,7 +32,9 @@ use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
 };
 
+use crate::block_actions::ReplayLedger;
 use crate::bridge_ledger;
+use crate::perp_ledger::PerpLedger;
 
 type Address = [u8; 20];
 type Time = (i32, (u32, u32));
@@ -62,6 +67,10 @@ pub(crate) struct Ledgers {
     /// Liquidation orders built so far. Their local oids count up from one.
     pub bole_orders: u64,
     pub bridge: Bridge2State,
+    /// Its `lt_hashes` is not maintained by the adapter and is not stored.
+    pub evm: EvmStateAdapter,
+    pub replay: ReplayLedger,
+    pub perps: PerpLedger,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -133,8 +142,13 @@ fn side(flags: u8) -> Side {
     if flags & 1 != 0 { Side::Bid } else { Side::Ask }
 }
 
+const TIFS: [Tif; 5] =
+    [Tif::Alo, Tif::Ioc, Tif::Gtc, Tif::FrontendMarket, Tif::LiquidationMarket];
+
+/// The flags hold side, reduce-only, then 0 or the `tif` tag plus 1.
 fn order_row(order: &OrderRecord) -> OrderRow {
-    let flags = bits(&[order.side == Side::Bid, order.reduce_only]);
+    let flags = bits(&[order.side == Side::Bid, order.reduce_only])
+        | order.tif.map_or(0, |tif| tif.tag() + 1) << 2;
     (
         (order.oid, (order.user, flags)),
         ((order.limit_px.0, order.sz.0), (order.orig_sz.0, order.timestamp)),
@@ -157,6 +171,7 @@ fn order_record(row: OrderRow) -> OrderRecord {
         orig_sz: Sz(orig_sz),
         reduce_only: flags & 2 != 0,
         timestamp,
+        tif: TIFS.into_iter().find(|tif| tif.tag() + 1 == flags >> 2),
         cloid,
         prev: None,
         next: None,
@@ -244,6 +259,45 @@ fn take_twaps(input: &mut &[u8]) -> Result<TwapEngine, String> {
     Ok(twaps)
 }
 
+fn new_evm() -> EvmStateAdapter {
+    let mut evm = EvmStateAdapter::new();
+    evm.install_system_contract_markers();
+    evm
+}
+
+/// Transient storage and warm slots end with their transaction. System accounts
+/// are listed only when they differ from the ones every state begins with.
+fn encode_evm(evm: &EvmStateAdapter) -> Vec<u8> {
+    let (mut out, initial) = (Vec::new(), new_evm());
+    put(
+        &mut out,
+        evm.accounts()
+            .filter(|(user, account)| initial.account(user) != Some(account))
+            .map(|(user, a)| (*user, (a.nonce, a.balance), a.code_hash))
+            .collect::<Vec<_>>(),
+    );
+    put(&mut out, evm.contracts().map(|(hash, code)| (*hash, code.clone())).collect::<Vec<_>>());
+    put(&mut out, evm.storage().map(|(slot, value)| (*slot, *value)).collect::<Vec<_>>());
+    out
+}
+
+fn take_evm(input: &mut &[u8]) -> Result<EvmStateAdapter, String> {
+    let mut evm = new_evm();
+    for (user, (nonce, balance), code_hash) in
+        take::<Vec<(Address, (u64, u128), [u8; 32])>>(input)?
+    {
+        evm.set_account(user, EvmAccountRecord { nonce, balance, code_hash });
+    }
+    for (hash, code) in take::<Vec<([u8; 32], Vec<u8>)>>(input)? {
+        evm.insert_code(hash, code);
+    }
+    for ((user, slot), value) in take::<Vec<((Address, [u8; 32]), [u8; 32])>>(input)? {
+        evm.sstore(user, slot, value);
+    }
+    evm.end_transaction();
+    Ok(evm)
+}
+
 impl Ledgers {
     pub fn new(chain: ChainName) -> Self {
         Self {
@@ -257,6 +311,9 @@ impl Ledgers {
             twaps: TwapEngine::new(),
             bole_orders: 0,
             bridge: bridge_ledger::empty(chain),
+            evm: new_evm(),
+            replay: ReplayLedger::default(),
+            perps: PerpLedger::default(),
         }
     }
 
@@ -339,7 +396,14 @@ impl Ledgers {
         put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
         put_twaps(&mut markets, &self.twaps);
         put(&mut markets, self.bole_orders);
-        let mut sections = vec![out, markets, bridge_ledger::encode(&self.bridge)];
+        let mut sections = vec![
+            out,
+            markets,
+            bridge_ledger::encode(&self.bridge),
+            encode_evm(&self.evm),
+            self.replay.encode(),
+            self.perps.encode(),
+        ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
         }
@@ -424,6 +488,15 @@ impl Ledgers {
         if !input.is_empty() {
             out.bridge = bridge_ledger::decode(chain, input)?;
         }
+        if !input.is_empty() {
+            out.evm = take_evm(input)?;
+        }
+        if !input.is_empty() {
+            out.replay = ReplayLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps = PerpLedger::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -498,7 +571,7 @@ mod tests {
                 peer_oid: (!set).then_some(17),
             });
         }
-        let order = |oid, side, px, cloid| OrderRecord {
+        let order = |oid, side, px, cloid: Option<_>| OrderRecord {
             oid,
             user: [0xd; 20],
             side,
@@ -507,6 +580,7 @@ mod tests {
             orig_sz: Sz(25),
             reduce_only: side == Side::Ask,
             timestamp: 26,
+            tif: cloid.map(|_| Tif::LiquidationMarket),
             cloid,
             prev: None,
             next: None,
@@ -539,6 +613,14 @@ mod tests {
         l.twaps.cancel_twap([0xe; 20], 42).unwrap();
         l.bole_orders = 48;
         l.bridge = full_bridge();
+        l.evm.set_account([67; 20], EvmAccountRecord { nonce: 68, balance: u128::MAX, code_hash: [0; 32] });
+        l.evm.set_contract([69; 20], [70; 32], vec![71, 0]);
+        l.evm.set_contract(evm::system::CORE_WRITER_ADDRESS, [72; 32], vec![]);
+        l.evm.insert_code([73; 32], vec![74]);
+        l.evm.sstore([69; 20], [75; 32], [76; 32]);
+        l.evm.end_transaction();
+        l.replay = ReplayLedger::sample();
+        l.perps = PerpLedger::sample();
         l
     }
 
@@ -578,9 +660,24 @@ mod tests {
         b
     }
 
+    /// The state before perpetual markets were stored.
+    fn without_perps() -> Ledgers {
+        Ledgers { perps: PerpLedger::default(), ..full() }
+    }
+
+    /// The state before signed actions were executed.
+    fn without_replay() -> Ledgers {
+        Ledgers { replay: ReplayLedger::default(), ..without_perps() }
+    }
+
+    /// The state before the EVM adapter was stored.
+    fn without_evm() -> Ledgers {
+        Ledgers { evm: new_evm(), ..without_replay() }
+    }
+
     /// The state before the bridge was stored.
     fn without_bridge() -> Ledgers {
-        Ledgers { bridge: bridge_ledger::empty(CHAIN), ..full() }
+        Ledgers { bridge: bridge_ledger::empty(CHAIN), ..without_evm() }
     }
 
     /// The state before books and TWAPs were stored.
@@ -617,6 +714,11 @@ mod tests {
         assert_eq!(after.bole_orders, 48);
         let b = &after.bridge;
         assert_eq!(*b, before.bridge);
+        assert_eq!(after.evm, before.evm);
+        assert_eq!(after.replay, before.replay);
+        assert_eq!(after.perps, before.perps);
+        assert_eq!(after.evm.account_count(), 5);
+        assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
         assert!(!b.eth_id_to_deposit_votes.is_empty() && b.finished_deposits_data.len() == 2);
         assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
@@ -631,9 +733,16 @@ mod tests {
         assert!(Ledgers::new(CHAIN).encode().is_empty());
         assert!(decode(&[0; 13]).is_err());
         let bytes = full().encode();
-        // Files from before markets or the bridge were stored are prefixes.
-        let earlier = [without_markets().encode(), without_bridge().encode()];
-        assert!(earlier[0].len() < earlier[1].len() && earlier[1].len() < bytes.len());
+        // Files from before a section existed are prefixes of this one.
+        let earlier = [
+            without_markets(),
+            without_bridge(),
+            without_evm(),
+            without_replay(),
+            without_perps(),
+        ]
+        .map(|ledgers| ledgers.encode());
+        assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
         for file in &earlier {
             assert!(bytes.starts_with(file));
             assert_eq!(decode(file).unwrap().encode(), *file);

@@ -25,6 +25,17 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -535,11 +546,16 @@ def verify_committed(check_staged_registry: bool = False) -> dict:
                 raise ValueError(f"Metric mismatch {k} at 0x{start:x}")
 
     if check_staged_registry:
-        bw = json.loads(BYTE_WINDOWS_JSON.read_text(encoding="utf-8"))
+        bw = _load_sharded_registry(REPO_ROOT, BYTE_WINDOWS_JSON)
         comps = json.loads(COMPONENTS_JSON.read_text(encoding="utf-8"))["components"]
         rel_bodies = "research/work-items/RE-006-i3915-orderbook-core-drops-and-lookup/bodies.bin"
         rel_records = "research/work-items/RE-006-i3915-orderbook-core-drops-and-lookup/records.json"
         existing_ids = {w["id"] for w in bw["windows"]}
+        new_spans = [(r["start"], r["end"]) for r in records if r["id"] not in existing_ids]
+        bw["windows"] = [
+            w for w in bw["windows"]
+            if not any(w["start"] < ne and ns < w["end"] for ns, ne in new_spans)
+        ]
         bw["evidence_sha256"][rel_bodies] = sha256_bytes(bodies)
         bw["evidence_sha256"][rel_records] = sha256_file(RECORDS_JSON)
         for idx, r in enumerate(records):

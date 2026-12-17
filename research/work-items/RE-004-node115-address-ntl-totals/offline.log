@@ -1,0 +1,37 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/ntt RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-address-ntl-totals/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.66s
+[exit 0]
+$ python3 research/work-items/RE-004-node115-address-ntl-totals/census.py --generate /tmp/ntt/x86_64-unknown-linux-gnu/release/deps
+Generated 4 windows (1496 B, raw_equal=1383 B, unique_bodies=4, bodies.bin=1496 B)
+[exit 0]
+$ python3 research/work-items/RE-004-node115-address-ntl-totals/census.py --verify --rebuild 2>&1 | grep -v Compiling | tail -2
+    Finished `release` profile [optimized] target(s) in 35.78s
+Verified 4 complete first-party assets FDE(s) (1496 B, raw_equal=1383 B / 92.45%)
+[exit 0]
+# negative control 1: Ctx without repr(C) (rustc puts the flag at bit 32)
+$ python3 -c "p='/tmp/negn/l1/src/lib.rs';s=open(p).read();t='\x23[repr(C)]\npub struct Ctx';assert t in s;open(p,'w').write(s.replace(t,'pub struct Ctx'))"
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/negnt RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/negn/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.09s
+[exit 0]
+$ python3 /tmp/cmpsz.py /tmp/negnt/x86_64-unknown-linux-gnu/release/deps
+[('9add_ntl_a17h6fc6a5a1bc587fd3E', 371), ('9add_ntl_b17h3779c7a2847644b6E', 371), ('take_ntl_a17hde5cc8d3e9d76d85E', 379), ('take_ntl_b17h5b152e1a8a620b1fE', 379)] targets take 379, 379; add 369, 369
+[exit 0]
+# negative control 2: sub_note only black_boxes its arguments (does not consume the key)
+$ python3 -c "p='/tmp/negn/l1/src/lib.rs';s=open(p).read();t='s.last.insert(user, (a, f, b, c));';assert t in s;open(p,'w').write(s.replace(t,'black_box((s as *mut Sub as usize, user, a, f, b, c));'))"
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/negnt RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/negn/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.30s
+[exit 0]
+$ python3 /tmp/cmpsz.py /tmp/negnt/x86_64-unknown-linux-gnu/release/deps
+[('9add_ntl_a17h227a94af4bb71727E', 369), ('9add_ntl_b17h127faa90f95dc016E', 369), ('take_ntl_a17hde5cc8d3e9d76d85E', 353), ('take_ntl_b17h5b152e1a8a620b1fE', 353)] targets take 379, 379; add 369, 369
+[exit 0]

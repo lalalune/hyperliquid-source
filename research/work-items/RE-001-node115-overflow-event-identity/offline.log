@@ -1,0 +1,169 @@
+RE-001 3906 Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-overflow-event/src/overflow_event.rs 713930f28f147b396dc1a3752c8adb4193a53039e0ee2a0f0a46aa3f46dbe177
+src/node115-overflow-event/src/adaptive_map.rs e56dac681b66f29b96ecb07f215efcd58adb8135b068425059d5528c53d5ec0f
+src/node115-overflow-event/src/lib.rs 4452fa9c13ab1404b9113798f9d514242734f722c87de37ddbcff30575a389e4
+src/node115-overflow-event/Cargo.toml ba47cda1b423a081e6ffbc78218e839b40a2a286882d75fb3643481d5dc3a385
+research/work-items/RE-001-node115-overflow-event-identity/probe/Cargo.toml 95f69c08f2e1b633ce004e18b909191208036d466cb3beb6acf176fc1cd7baf0
+research/work-items/RE-001-node115-overflow-event-identity/probe/Cargo.lock c667b89512cfb549ef4599ba16663bf029e7ad98a048ac357637bdb4f4cd6cac
+research/work-items/RE-001-node115-overflow-event-identity/probe/src/main.rs dee3e3402388bb9d29899ea6164bd2a17759280db872d29f06a84002e7bf4585
+cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator global allocator, -C save-temps)
+AdaptiveMap::insert defined in post-ThinLTO unit 14 size 1236 bytes; target 0x3cded00 FDE is 1177 bytes (not compared, not matched)
+== overflow_event::overflow_event 0x4524e40
+FDE 00603640 0000000000000038 0026cf18 FDE cie=0039672c pc=0000000004524e40..0000000004524fb1
+  GOT 0x64e4ea8 call [GOT] sites 1047
+  target sha256 757524c681b8370fb31aede37a22db604ac1ba162ca15b9160a58647d4707b14
+  object unit 06 (insert unit 14)
+  source 369 target 369 relocation fields 26 non-relocation bytes equal 265 / 265
+    +0x009 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb28
+    +0x01d R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x02a R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x031 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb01
+    +0x054 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb08
+    +0x063 R_X86_64_PLT32    _ZN22node115_overflow_event12adaptive_map24AdaptiveMap$LT$ -> 0x3cded00
+    +0x073 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x088 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x09e R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb28
+    +0x0a5 R_X86_64_PC32     anon.a12911c431870b889db24e7916cc43e1.0.llvm.7282993129525 -> 0x648f290
+    +0x0ac R_X86_64_PC32     anon.a12911c431870b889db24e7916cc43e1.2.llvm.7282993129525 -> 0x648f2b8
+    +0x0c4 R_X86_64_GOTPCREL _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5 -> 0x64df9f0 GOT slot holds 0x5c87d50
+    +0x0d9 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x0e6 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x0f9 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slo -> 0x64e0ff0 GOT slot holds 0x5bb2440
+    +0x105 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x10c R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb01
+    +0x11c R_X86_64_PC32     anon.a12911c431870b889db24e7916cc43e1.5.llvm.7282993129525 -> 0x648f4e0
+    +0x122 R_X86_64_GOTPCREL _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_ -> 0x64df520 GOT slot holds 0x1681da0
+    +0x129 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x131 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_s -> 0x64e1000 GOT slot holds 0x5bb35f0
+    +0x14c R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x156 R_X86_64_PLT32    _Unwind_Resume                                             -> 0x63f0a50
+    +0x15d R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x165 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_s -> 0x64e1000 GOT slot holds 0x5bb35f0
+    +0x16d R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup      -> 0x64df4c0 GOT slot holds 0x1680cab
+  symbol _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call -> 0x5c87d50
+  symbol _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  symbol _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_ov -> 0x1681da0
+  symbol _Unwind_Resume -> 0x63f0a50
+  symbol _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17h2793de36 -> 0x5bb2440
+  symbol _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h3d605a -> 0x5bb35f0
+  symbol _ZN22node115_overflow_event12adaptive_map24AdaptiveMap$LT$K$C$V$GT$6in -> 0x3cded00
+  symbol _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff720ae3a40ecE -> 0x64fdb00
+  symbol anon.a12911c431870b889db24e7916cc43e1.0.llvm.7282993129525576561 -> 0x648f290
+  symbol anon.a12911c431870b889db24e7916cc43e1.2.llvm.7282993129525576561 -> 0x648f2b8
+  symbol anon.a12911c431870b889db24e7916cc43e1.5.llvm.7282993129525576561 -> 0x648f4e0
+  all 2120 single-bit mutations of non-relocation source bytes rejected
+== overflow_event::reset 0x4524c20
+FDE 00603600 000000000000003c 0026ced8 FDE cie=0039672c pc=0000000004524c20..0000000004524e33
+  GOT 0x64e6b50 call [GOT] sites 3
+  target sha256 16368d80f107f55e52f18d1b7eb320738f19e2f27ce33b00b6d2d942da126eb4
+  object unit 06 (insert unit 14)
+  source 531 target 531 relocation fields 37 non-relocation bytes equal 383 / 383
+    +0x009 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb28
+    +0x021 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x02e R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x035 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb01
+    +0x045 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb08
+    +0x054 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb10
+    +0x060 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb20
+    +0x067 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb18
+    +0x09d R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb10
+    +0x0a9 R_X86_64_GOTPCREL _rjem_sdallocx                                             -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x0d7 R_X86_64_PLT32    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT -> 0x3904070
+    +0x0e6 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb04
+    +0x0f1 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb0c
+    +0x0ff R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb18
+    +0x10f R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x124 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x13a R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb28
+    +0x141 R_X86_64_PC32     anon.a12911c431870b889db24e7916cc43e1.0.llvm.7282993129525 -> 0x648f290
+    +0x148 R_X86_64_PC32     anon.a12911c431870b889db24e7916cc43e1.2.llvm.7282993129525 -> 0x648f2b8
+    +0x158 R_X86_64_GOTPCREL _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5 -> 0x64df9f0 GOT slot holds 0x5c87d50
+    +0x168 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x175 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x180 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slo -> 0x64e0ff0 GOT slot holds 0x5bb2440
+    +0x187 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x18e R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb01
+    +0x19e R_X86_64_PC32     anon.a12911c431870b889db24e7916cc43e1.5.llvm.7282993129525 -> 0x648f4e0
+    +0x1a4 R_X86_64_GOTPCREL _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_ -> 0x64df520 GOT slot holds 0x1681da0
+    +0x1ab R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x1b3 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_s -> 0x64e1000 GOT slot holds 0x5bb35f0
+    +0x1c5 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb04
+    +0x1d0 R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb0c
+    +0x1de R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb18
+    +0x1ee R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x1f8 R_X86_64_PLT32    _Unwind_Resume                                             -> 0x63f0a50
+    +0x1ff R_X86_64_PC32     _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff -> 0x64fdb00
+    +0x207 R_X86_64_GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_s -> 0x64e1000 GOT slot holds 0x5bb35f0
+    +0x20f R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup      -> 0x64df4c0 GOT slot holds 0x1680cab
+  symbol _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call -> 0x5c87d50
+  symbol _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  symbol _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_ov -> 0x1681da0
+  symbol _Unwind_Resume -> 0x63f0a50
+  symbol _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17h2793de36 -> 0x5bb2440
+  symbol _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h3d605a -> 0x5bb35f0
+  symbol _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff720ae3a40ecE -> 0x64fdb00
+  symbol _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex -> 0x3904070
+  symbol _rjem_sdallocx -> 0x635de30
+  symbol anon.a12911c431870b889db24e7916cc43e1.0.llvm.7282993129525576561 -> 0x648f290
+  symbol anon.a12911c431870b889db24e7916cc43e1.2.llvm.7282993129525576561 -> 0x648f2b8
+  symbol anon.a12911c431870b889db24e7916cc43e1.5.llvm.7282993129525576561 -> 0x648f4e0
+  all 3064 single-bit mutations of non-relocation source bytes rejected
+== Vec<(Kind, Site)> from BTreeMap IntoIter (called by AdaptiveMap insert) 0x3dd6300
+FDE 005c7de8 0000000000000050 002316c0 FDE cie=0039672c pc=0000000003dd6300..0000000003dd65c1
+  no GOT slot; direct call sites ['0x3cdedcd']
+  target sha256 7587f9e7276a60d8db6cb3d5d54b3987812c5bf638ef7d4a06822221a91ba388
+  object unit 08 (insert unit 14)
+  source 705 target 705 relocation fields 14 non-relocation bytes equal 649 / 649
+    +0x041 R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error           -> 0x64df498 GOT slot holds 0x141e264
+    +0x057 R_X86_64_GOTPCREL _rjem_malloc                                               -> 0x64df480 GOT slot holds 0x6355830
+    +0x137 R_X86_64_PLT32    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT -> 0x3904070
+    +0x1b7 R_X86_64_PLT32    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT -> 0x3904070
+    +0x1fc R_X86_64_PLT32    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserv -> 0x43bd910
+    +0x226 R_X86_64_PLT32    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT -> 0x3904070
+    +0x236 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup      -> 0x64df4c0 GOT slot holds 0x1680cab
+    +0x257 R_X86_64_PLT32    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT -> 0x3904070
+    +0x27a R_X86_64_GOTPCREL _rjem_sdallocx                                             -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x282 R_X86_64_PLT32    _Unwind_Resume                                             -> 0x63f0a50
+    +0x288 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup      -> 0x64df4c0 GOT slot holds 0x1680cab
+    +0x2a7 R_X86_64_PLT32    _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT -> 0x3904070
+    +0x2b7 R_X86_64_PLT32    _Unwind_Resume                                             -> 0x63f0a50
+    +0x2bd R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup      -> 0x64df4c0 GOT slot holds 0x1680cab
+  symbol _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab
+  symbol _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  symbol _Unwind_Resume -> 0x63f0a50
+  symbol _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex -> 0x3904070
+  symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle -> 0x43bd910
+  symbol _rjem_malloc -> 0x6355830
+  symbol _rjem_sdallocx -> 0x635de30
+  all 5192 single-bit mutations of non-relocation source bytes rejected
+== BTreeMap<Kind, Site> from VecDeque IntoIter (called by AdaptiveMap insert) 0x3888780
+FDE 0057015c 0000000000000040 001d9a34 FDE cie=0039672c pc=0000000003888780..000000000388890f
+  no GOT slot; direct call sites ['0x3cdeee1']
+  target sha256 ad890addcb01392a85c47d805531b82ff97cceb8a1cc26dafbd161c38f934f5a
+  object unit 07 (insert unit 14)
+  source 399 target 399 relocation fields 9 non-relocation bytes equal 363 / 363
+    +0x02d R_X86_64_PLT32    _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec.. -> 0x3dbaa40
+    +0x064 R_X86_64_GOTPCREL _rjem_malloc                                               -> 0x64df480 GOT slot holds 0x6355830
+    +0x0c8 R_X86_64_PLT32    _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc. -> 0x3592d90
+    +0x105 R_X86_64_GOTPCREL _rjem_sdallocx                                             -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x132 R_X86_64_PLT32    _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift -> 0x43769a0
+    +0x147 R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error       -> 0x64df490 GOT slot holds 0x141e251
+    +0x15a R_X86_64_GOTPCREL _ZN4core5slice4sort6stable14driftsort_main17h43e7648dcc40c -> 0x64e9228 GOT slot holds 0x36f0a20
+    +0x183 R_X86_64_GOTPCREL _rjem_sdallocx                                             -> 0x64df4a0 GOT slot holds 0x635de30
+    +0x18b R_X86_64_PLT32    _Unwind_Resume                                             -> 0x63f0a50
+  symbol _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> 0x141e251
+  symbol _Unwind_Resume -> 0x63f0a50
+  symbol _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hdd0f -> 0x43769a0
+  symbol _ZN4core5slice4sort6stable14driftsort_main17h43e7648dcc40c0f1E -> 0x36f0a20
+  symbol _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections -> 0x3592d90
+  symbol _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_it -> 0x3dbaa40
+  symbol _rjem_malloc -> 0x6355830
+  symbol _rjem_sdallocx -> 0x635de30
+  all 2904 single-bit mutations of non-relocation source bytes rejected
+Location 0x648f4e0 /home/ubuntu/hl/code_Mainnet/z_vendor/parking_lot/src/raw_rwlock.rs:1145:45
+Location 0x648f2b8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+closure vtable 0x648f290 size 8 align 8
+GOT 0x64df4a0 (sdallocx-shaped free with flags 0) holds 0x635de30
+bodies.bin 86a04ab4b669dad0496eb263dd8592728f78a45e1c0e73d7c0ec0871f51d11ad windows.json 57c61ab570d48408ee1e84b90519c63d6099cd42b8e23089748c4ec780dcd2da
+4 FDEs, 2004 target bytes; 0x4524e40 265/265, 0x4524c20 383/383, 0x3dd6300 649/649 and 0x3888780 363/363 non-relocation bytes equal; 86 relocation fields resolved

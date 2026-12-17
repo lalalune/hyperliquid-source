@@ -1,0 +1,19 @@
+$ git rev-parse HEAD
+4b4616c81d7495c88427a27c483ccced50fe9500
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -c import capstone; print(capstone.__version__)
+5.0.7
+$ python3 -B research/work-items/RE-005-node115-serialization-caller-frontier/frontier.py
+windows 65; caller FDEs 209 (inside the set 18, outside 191, 116724 bytes)
+edges 608 ({'call': 577, 'call-got': 31})
+got slots holding a window start 7; other RELATIVE words holding a window start 25
+outside caller: registry=consensus in_location_partition=False fdes=34 bytes=13108
+outside caller: registry=consensus in_location_partition=True fdes=12 bytes=5397
+outside caller: registry=node-runtime in_location_partition=False fdes=5 bytes=1903
+outside caller: registry=node-runtime in_location_partition=True fdes=2 bytes=1100
+outside caller: registry=transport in_location_partition=False fdes=3 bytes=1132
+outside caller: registry=unregistered in_location_partition=False fdes=78 bytes=55679
+outside caller: registry=unregistered in_location_partition=True fdes=57 bytes=38405
+census.json reproduced (binary-derived fields)
+exit 0
