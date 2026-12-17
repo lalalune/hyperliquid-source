@@ -295,3 +295,43 @@ pub fn credit_secondary<L: CreditLedger>(
     }
     Ok(())
 }
+
+impl SecondaryEntry {
+    /// Consume a fresh secondary_entry. The reader supplies only the used
+    /// prefix of each 32-byte row. Addresses are opaque, including on wrap.
+    /// A stop preserves earlier credits and prevents further reads or fallback.
+    pub fn distribute<L: CreditLedger>(
+        self,
+        key: u64,
+        ledger: &mut L,
+        mut read: impl FnMut(u64) -> Result<[u8; 28], L::Stop>,
+        mut overflow: impl FnMut(CreditWord, u64) -> Result<(), L::Stop>,
+    ) -> Result<(), L::Stop> {
+        let total = self.remaining as f64;
+        let mut remaining = self.remaining;
+        let mut cursor = self.cursor;
+        while cursor != self.end {
+            let row = read(cursor)?;
+            cursor = cursor.wrapping_add(32);
+            let numerator = u64::from_le_bytes(row[..8].try_into().unwrap());
+            let fraction = numerator as f64 / 100_000.0;
+            if fraction > 1.01 {
+                continue;
+            }
+            // Finite nonnegative product. Rust's saturating cast covers
+            // the target's split at 2^63 and its upper clamp.
+            let amount = (fraction * total) as u64;
+            if let Some(next) = remaining.checked_sub(amount) {
+                credit_secondary(
+                    ledger,
+                    row[8..].try_into().unwrap(),
+                    key,
+                    amount,
+                    &mut overflow,
+                )?;
+                remaining = next;
+            }
+        }
+        credit_secondary(ledger, &self.destination, key, remaining, overflow)
+    }
+}
