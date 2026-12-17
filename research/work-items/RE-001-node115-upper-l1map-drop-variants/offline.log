@@ -57,3 +57,45 @@ $ python3 -m unittest tests/test_upper_l1map_drop_variants_115.py
 Ran 4 tests in 1.967s
 
 OK
+
+== 2026-12-17 shard restore ==
+Commit 9a64b87d36 (packet RE-001-node115-foundation-l1map-drop-variants) wrote its windows to the same shard file research/byte-windows/foundation-l1map-drop-variants.json with the same id prefix, which removed the 222 windows of this packet from the registry. build.py now uses shard foundation-upper-l1map-drop-variants.json and id prefix node115-upper-l1mapdrop-.
+$ python3 research/work-items/RE-001-node115-upper-l1map-drop-variants/build.py --match --register
+{
+ "windows": 130,
+ "bytes": 5343,
+ "raw_equal_bytes": 4417,
+ "row_sizes": [
+  12,
+  16,
+  20,
+  21,
+  22,
+  24,
+  32,
+  48,
+  56,
+  62,
+  64,
+  72
+ ],
+ "compiled_bodies": 256,
+ "rejected_on_destination": 0,
+ "tail_call_fields": 130,
+ "tail_call_distinct_destinations": 23,
+ "tail_call_destinations_registered": 130,
+ "tail_call_destinations_registered_btree_label": 130
+}
+$ census of the earlier 222 records (previous windows.json) against the current registry
+earlier records 222 restored 130 now registered elsewhere or dropped 92
+49 ('node115-fdup', 'RE-001-i3906-foundation-l1map-drops-wave1')
+37 ('node115-fdup', 'RE-002-node115-elf-rmp-message-readers')
+6 ('elf-rmp-message-readers', 'RE-002-node115-elf-rmp-message-readers')
+$ overlaps.py
+(overlaps.py printed nothing above: no overlapping node115 windows)
+$ python3 -m unittest tests/test_upper_l1map_drop_variants_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.765s
+
+OK
