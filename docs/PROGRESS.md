@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,588,305/5,683,788 (98.32%) | 5,494/8,900 (61.73%) | 8,710/8,900 (97.87%) |
+| node115 | rust-alloc | 5,588,803/5,684,286 (98.32%) | 5,495/8,901 (61.73%) | 8,711/8,901 (97.87%) |
 | node115 | rust-core | 5,704,546/5,805,452 (98.26%) | 9,429/15,047 (62.66%) | 14,751/15,047 (98.03%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -65,7 +65,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
-| node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
 | node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | risk | 808 | 565 | Unmatched; no aligned-byte comparison |
@@ -80,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,688,273/83,719,936 bytes (56.96167%). Raw-equal positions: 46,162,930/83,719,936 (55.13971%). Whole ELF reproduced: no.
+Compared .text: 47,688,771/83,719,936 bytes (56.96226%). Raw-equal positions: 46,163,428/83,719,936 (55.14030%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 104,146 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 104,147 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -100283,6 +100282,7 @@ Of 135,313 node #115 unwind-index entries, 104,146 start at the address of a com
 | [Paired DEX registry scan and 96-byte row collection (0x2cfa1e0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2cfa1e0..0x2cfa3e2` | Independent Rust paired registry collector with projected cursors and outlined sort helpers | 464/514 (90.27%) |
 | [Registry reduction of equal labels in 96-byte rows (0x2319d50)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2319d50..0x2319fd8` | Independent Rust dex-registry reduction, projected Annotation and tikv-jemallocator | 624/648 (96.30%) |
 | [Registry drop of 72-byte annotation payload (0x2311360)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2311360..0x23113fd` | Independent Rust dex-registry reduction, projected Annotation and tikv-jemallocator | 141/157 (89.81%) |
+| [Registry reduction of equal labels in 48-byte rows (0x231ab80)](../research/work-items/RE-002-node115-vec-registry-reduction-link/linked-comparison.json) | `0x231ab80..0x231ad72` | Rust 1.95 Vec::dedup_by with a 48-byte two-string projection and ordered destruction | 498/498 (100.00%) |
 | [global_constants AwsName rmp_serde visit_enum [Ec, DummyTokyo, DummyTokyo2, ... (79 total)] (0x14be160)](../research/work-items/RE-001-node115-serde-w3-residual-visitors/records.json) | `0x14be160..0x14be627` | first-party clean-room rebuild | 1,215/1,223 (99.35%) |
 | [l1/staking register_active_validator: L1Map vacant insert of a default stake, AlreadyRegistered on occupied (0x4225b80)](../research/work-items/RE-008-node115-register-active-validator/records.json) | `0x4225b80..0x4225c74` | first-party clean-room rebuild | 221/244 (90.57%) |
 | [action-wire tagged Action::ReserveRequestWeight ReserveRequestWeightAction MessagePack Serialize::serialize (0x3c22740)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x3c22740..0x3c22879` | first-party clean-room rebuild | 287/313 (91.69%) |
