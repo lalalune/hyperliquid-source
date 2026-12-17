@@ -1,0 +1,38 @@
+RE-007 #3916 risk #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xeef488 [0x465cac0,0x465d199) 1753 bytes 453 instructions 68 local jumps
+FDE 0xe50004 [0x3c033f0,0x3c03696) 678 bytes 166 instructions 23 local jumps
+0x465cc95 4805c0000000 add rax, 0xc0
+0x465cd0c 488bb8b8000000 mov rdi, qword ptr [rax + 0xb8]
+0x465cdfc e8ef655aff call 0x3c033f0
+0x3c03453 e84807b100 call 0x4713ba0
+0x3c03496 e8151c0000 call 0x3c050b0
+0x3c034a9 488d8ba8000000 lea rcx, [rbx + 0xa8]
+0x3c034bf e80c0aa400 call 0x4643ed0
+0x3c034d7 4881c390000000 add rbx, 0x90
+0x3c034f0 e80b01a600 call 0x4663600
+0x3c03547 e8844f1900 call 0x3d984d0
+0x3c03581 ffd5 call rbp
+0x3c035a5 e866a37b00 call 0x43bd910
+0x3c035e2 ff1520d58d02 call qword ptr [rip + 0x28dd520]
+0x3c03610 e8fba27b00 call 0x43bd910
+0x3c03634 ff15f6c08d02 call qword ptr [rip + 0x28dc0f6]
+0x3c0364d e8bea27b00 call 0x43bd910
+0x3c0366e e89da27b00 call 0x43bd910
+0x3c03683 ff1597be8d02 call qword ptr [rip + 0x28dbe97]
+0x3c03690 ff15b2c18d02 call qword ptr [rip + 0x28dc1b2]
+0x7b9b9a b'o'
+0x7b9d7f b'f'
+0x7b9af9 b'd'
+0x7bc5f7 b'\n'
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 rustc -j2 --locked --offline --release --manifest-path src/node115-risk-question-entry/Cargo.toml --target-dir work/build47out --bin risk_question_entry -- -C save-temps
+
+linked Rust key bytes and newline verified
+raw equal 600 of 678 relocations 22 unmasked differences 0
+rejected target +0xbc 0xa8->0x90
+rejected target +0xa7 0x15->0x14
+cargo +1.95.0 test -j2 --locked --offline --release --manifest-path src/node115-risk-question-entry/Cargo.toml --target-dir work/build47out --test outcome_entry
+running 1 test
+test settled_pair_keeps_outer_fee_and_description_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,22 @@
+RE-007-node115-dex-registry-pdi-dispatch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
+caller 0x2c65980 site 0x2c65d16 -> 0x2a88a20 418b471089842490000000410f10070f29842480000000488db424800000004889df4c89f2e8052de2ff
+0x64df6a0 -> 0x1680c30
+0x64df4c0 -> 0x1680cab
+0x648c5f8 -> 0x44e0810
+0x648c610 -> 0x46ef6d0
+Two clean Cargo builds agree _ZN4main8Exchange19dexreg_pdi_dispatch17haf79bfa11df73434E 1b135fbb11428f014a3b23ed6e0fd0386965d7bc592f94196fc71a59242caec0 {'bytes': 202, 'raw_equal_bytes': 166, 'relocation_bytes': 36, 'non_relocation_bytes': 166, 'equal_non_relocation_bytes': 166, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [60, 61, 62, 63, 130, 131, 132, 133, 143, 144, 145, 146, 150, 151, 152, 153, 157, 158, 159, 160, 171, 172, 173, 174, 184, 185, 186, 187, 192, 193, 194, 195, 198, 199, 200, 201], 'non_relocation_difference_offsets': []}
++0x3c .text._ZN4core3ptr32drop_in_place$LT$main..L1Err$GT$17hb7abe4d2d72e7ed4E -> 0x44e0810
++0x82 .text._ZN4main8Exchange13inner_2a8865017h6f302c2b369ae4d7E -> 0x2a88650
++0x8f .rodata..Lanon.6506cd6898c0583d4c2ac699572b9012.20 -> 0x7d3212
++0x96 .data.rel.ro..Lanon.6506cd6898c0583d4c2ac699572b9012.19 -> 0x648c5f8
++0x9d .data.rel.ro..Lanon.6506cd6898c0583d4c2ac699572b9012.22 -> 0x648b990
++0xab _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x64df6a0
++0xb8 .text._ZN4core3ptr32drop_in_place$LT$main..L1Err$GT$17hb7abe4d2d72e7ed4E -> 0x44e0810
++0xc0 _Unwind_Resume -> 0x63f0a50
++0xc6 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0
+Unique interval, nine masked redirects rejected, 6 original controls passed
+PASS: 1/1 dex-registry FDEs verified (202 B first-party; raw_equal=166/202 B, reloc=36 B, negative_controls=6/6)
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

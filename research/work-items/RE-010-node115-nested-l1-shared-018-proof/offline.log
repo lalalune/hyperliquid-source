@@ -1,0 +1,59 @@
+RE-010 #3914 node #115 3.12.3 5.0.7 0.32
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1b27f60..0x1b28c7b path=223 name=0x5ffd73 provider=0x17ca720
+  1b27fcc 240f and al, 0xf
+  1b280ee 410fb6e8 movzx ebp, r8b
+  1b2814b 48c78424e000000014000000 mov qword ptr [rsp + 0xe0], 0x14
+  1b28174 e877beedff call 0x1a03ff0
+  1b28181 3c09 cmp al, 9
+  1b2843f 83fd01 cmp ebp, 1
+  1b28465 e8c6b7df00 call 0x2923c30
+  1b28492 80bc24a000000000 cmp byte ptr [rsp + 0xa0], 0
+  1b2849a 0f8448020000 je 0x1b286e8
+  1b28839 83fd02 cmp ebp, 2
+  1b288a2 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+  1b288aa 4889842418010000 mov qword ptr [rsp + 0x118], rax
+  1b288ba 0f11842420010000 movups xmmword ptr [rsp + 0x120], xmm0
+  1b28be3 0f115f30 movups xmmword ptr [rdi + 0x30], xmm3
+  1b28be7 0f115720 movups xmmword ptr [rdi + 0x20], xmm2
+out[8:28]=first[0:20] out[32:64]=nonce[8:40]
+  rejected 0x1b28466 c6->ce callee binding
+  rejected 0x1b288ae 18->10 nonce field provenance
+FDE 0x3369840..0x336a55b path=223 name=0x7c9582 provider=0x2f44ba0
+  33698ac 240f and al, 0xf
+  33699ce 410fb6e8 movzx ebp, r8b
+  3369a2b 48c78424e000000014000000 mov qword ptr [rsp + 0xe0], 0x14
+  3369a54 e8679cf7ff call 0x32e36c0
+  3369a61 3c09 cmp al, 9
+  3369d1f 83fd01 cmp ebp, 1
+  3369d45 e8e6dfeb00 call 0x4227d30
+  3369d72 80bc24a000000000 cmp byte ptr [rsp + 0xa0], 0
+  3369d7a 0f8448020000 je 0x3369fc8
+  336a119 83fd02 cmp ebp, 2
+  336a182 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+  336a18a 4889842418010000 mov qword ptr [rsp + 0x118], rax
+  336a19a 0f11842420010000 movups xmmword ptr [rsp + 0x120], xmm0
+  336a4c3 0f115f30 movups xmmword ptr [rdi + 0x30], xmm3
+  336a4c7 0f115720 movups xmmword ptr [rdi + 0x20], xmm2
+out[8:28]=first[0:20] out[32:64]=nonce[8:40]
+  rejected 0x3369d46 e6->ee callee binding
+  rejected 0x336a18e 18->10 nonce field provenance
+FDE 0x4bbfaa0..0x4bc07bb path=223 name=0x93eba4 provider=0x47c1ba0
+  4bbfb0c 240f and al, 0xf
+  4bbfc2e 410fb6e8 movzx ebp, r8b
+  4bbfc8b 48c78424e000000014000000 mov qword ptr [rsp + 0xe0], 0x14
+  4bbfcb4 e8b71ddcff call 0x4981a70
+  4bbfcc1 3c09 cmp al, 9
+  4bbff7f 83fd01 cmp ebp, 1
+  4bbffa5 e8a67cf400 call 0x5b07c50
+  4bbffd2 80bc24a000000000 cmp byte ptr [rsp + 0xa0], 0
+  4bbffda 0f8448020000 je 0x4bc0228
+  4bc0379 83fd02 cmp ebp, 2
+  4bc03e2 4889b42410010000 mov qword ptr [rsp + 0x110], rsi
+  4bc03ea 4889842418010000 mov qword ptr [rsp + 0x118], rax
+  4bc03fa 0f11842420010000 movups xmmword ptr [rsp + 0x120], xmm0
+  4bc0723 0f115f30 movups xmmword ptr [rdi + 0x30], xmm3
+  4bc0727 0f115720 movups xmmword ptr [rdi + 0x20], xmm2
+out[8:28]=first[0:20] out[32:64]=nonce[8:40]
+  rejected 0x4bbffa6 a6->ae callee binding
+  rejected 0x4bc03ee 18->10 nonce field provenance

@@ -1,0 +1,38 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+paths src/hash_builder/mod.rs=19 src/mask.rs=1 src/nodes/branch.rs=1 src/nodes/leaf.rs=1 src/proof/retainer.rs=7 src/root.rs=1
+5bcfbd9 via RELATIVE 64dfb60 -> 144a970
+FDE 144a970 call 144aa02 -> 144b500
+FDE 144b500 call 144b560 -> 1449600
+FDE 144b500 call 144bb02 -> 1447070
+FDE 144b500 call 144bb3d -> 1441a60
+FDE 1447070 call 14471c2 -> 1441bc0
+Location 63f5a20 -> 446886 hash_builder/mod.rs:146:9
+FDE 1441a60 call 1441a9b -> 1441bc0
+storage_root_unhashed target/build 1848 1839
+update target/build 21668 [20472]
++027/4 144b140 465d0 dying_next
++08f/4 457f80 127a0 zero16
++0a0/4 457f90 127b0 zero16
++1f2/4 633a380 ce980 KECCAK_ASM_SHA3_absorb
++20a/4 633a460 cea60 KECCAK_ASM_SHA3_squeeze
++287/4 6355830 8a420 _rjem_malloc
++339/4 144b140 465d0 dying_next
++3b0/4 457f90 127b0 zero16
++3bc/4 457f80 127a0 zero16
++4e9/4 633a380 ce980 KECCAK_ASM_SHA3_absorb
++504/4 633a460 cea60 KECCAK_ASM_SHA3_squeeze
++5b8/4 144d070 43930 do_reserve_and_handle
++647/4 144b140 465d0 dying_next
++677/4 144b140 465d0 dying_next
++6c1/4 141e264 302a4 handle_error
++6e7/4 144b140 465d0 dying_next
++70d/4 635de30 8e270 _rjem_sdallocx
++715/4 63f0a50 ced50 _Unwind_Resume
++71b/4 1680cab 35d1b panic_in_cleanup
++737/4 144b140 465d0 dying_next
++74a/4 63f0a50 ced50 _Unwind_Resume
++750/4 1680cab 35d1b panic_in_cleanup
+sha256 target a0e3952ae6d502f0d344a4e8398f4e98d6927eb8999bfc5a83f088a9016e4fa8 build c8d28a9f66df1378185567505c476d1fc70f4196bf5a7b5e3f63a3a5c3a739c9
+size 1876 instructions 313 local branches 16 raw equal 1815 unmasked 1788
+rejected opcode
+rejected zero literal

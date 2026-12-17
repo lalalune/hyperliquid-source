@@ -1,0 +1,72 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+0x43468e src/lib.rs [(45, 14), (49, 33)]
+0x43dd16 src/pippenger.rs [(477, 1), (496, 1), (531, 19), (543, 26), (545, 19), (545, 37), (548, 15), (548, 33), (550, 14)]
+FDE cbda38 1615c90+654 ins=177 branches=29
+blst-0.3.16 lock 1a4adbff38c3c9f31ac5d71edb25cc51c88d295f725ef3a60f1c030cb63dd337 bytes 740 relocs 26 raw c1f0f72fac0b2af8205f3041478c6d1156add1575001aee0cf7f166fd0c8a6ce
+blst-0.3.17 lock 477c46b0d6c5172a3f1fedfab6796ab6a808cd1e5f11d2170fabc9b6163afafb bytes 654 relocs 14 raw 955a0cdf1e3dff7e7a78a256946d283286d49c2c55e0f2762f83361655af20e4
+FDE cc3320 1681e40+25 ins=6 branches=0
+64df848 -> 1681e40 attempt to subtract with overflow
+FDE cc32b0 1681dc0+25 ins=6 branches=0
+64df870 -> 1681dc0 attempt to multiply with overflow
+FDE cc325c 1681d60+25 ins=6 branches=0
+64df878 -> 1681d60 attempt to divide by zero
++04c type=2 (531, 19) -> 6403d58 78e0de04
++052 type=9 sub_overflow -> 64df848 629bec04
++243 type=2 (543, 26) -> 6403ce0 09dede04
++249 type=9 mul_overflow -> 64df870 9399ec04
++250 type=2 (545, 37) -> 6403d28 44dede04
++256 type=9 mul_overflow -> 64df870 8699ec04
++25d type=2 (545, 19) -> 6403d40 4fdede04
++263 type=9 sub_overflow -> 64df848 5199ec04
++26a type=2 (550, 14) -> 6403d70 72dede04
++270 type=9 div_by_zero -> 64df878 7499ec04
++277 type=2 (548, 33) -> 6403cf8 edddde04
++27d type=9 mul_overflow -> 64df870 5f99ec04
++284 type=2 (548, 15) -> 6403d10 f8ddde04
++28a type=9 sub_overflow -> 64df848 2a99ec04
+raw equal 598 linked equal 654 8941a71ccc668d0321ca6260c84fac809ce0548136888a778ce8a63f92dd683e
+corrupt GOT displacement rejected mismatch at +0x52
+FDE 10642f4 1616e90+4572 ins=951 branches=170
+1616f9d 4883fb20 cmp rbx, 0x20
+1616fa1 0f82da000000 jb 0x1617081
+1616fa7 4839eb cmp rbx, rbp
+1616faa 0f82d1000000 jb 0x1617081
+1616fb0 31d2 xor edx, edx
+1616fb2 4881fb00200000 cmp rbx, 0x2000
+1616fb9 4883d23c adc rdx, 0x3c
+1616fbd 480fbdc3 bsr rax, rbx
+1616fc1 4883f03f xor rax, 0x3f
+1616fc5 4829c2 sub rdx, rax
+1616fc8 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+1616fd0 4c89f6 mov rsi, r14
+1616fd3 4889e9 mov rcx, rbp
+1616fd6 e8b5ecffff call 0x1615c90
+FDE fea350 5d1f7e0+118 ins=35 branches=4
+1616f50 -> 64e1a58 -> 5d1f7e0 blst_p1s_mult_pippenger_scratch_sizeof
+16175ad -> 64e1a58 -> 5d1f7e0 blst_p1s_mult_pippenger_scratch_sizeof
+FDE fea38c 5d1f8a0+936 ins=219 branches=24
+161739e -> 64e1a60 -> 5d1f8a0 blst_p1s_mult_pippenger
+FDE 1064348 1618070+4780 ins=974 branches=170
+1618180 4883fb20 cmp rbx, 0x20
+1618184 0f82dc000000 jb 0x1618266
+161818a 4839eb cmp rbx, rbp
+161818d 0f82d3000000 jb 0x1618266
+1618193 31d2 xor edx, edx
+1618195 4881fb00200000 cmp rbx, 0x2000
+161819c 4883d23c adc rdx, 0x3c
+16181a0 480fbdc3 bsr rax, rbx
+16181a4 4883f03f xor rax, 0x3f
+16181a8 4829c2 sub rdx, rax
+16181ab 488dbc24d0000000 lea rdi, [rsp + 0xd0]
+16181b3 4c89f6 mov rsi, r14
+16181b6 4889e9 mov rcx, rbp
+16181b9 e8d2daffff call 0x1615c90
+FDE fea3bc 5d1fc50+118 ins=35 branches=4
+1618133 -> 64e1a78 -> 5d1fc50 blst_p2s_mult_pippenger_scratch_sizeof
+16187ed -> 64e1a78 -> 5d1fc50 blst_p2s_mult_pippenger_scratch_sizeof
+FDE fea3f8 5d1fd10+313 ins=85 branches=9
+16185d7 -> 64e1a80 -> 5d1fd10 blst_p2s_mult_pippenger

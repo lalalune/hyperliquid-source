@@ -1,0 +1,59 @@
+   Compiling node115-tcp-compression-plan v0.1.0 (/var/tmp/hl115/part-transport-05/tree/src/node115-tcp-compression-plan)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running unittests src/lib.rs (work/t05-target/debug/deps/node115_tcp_compression_plan-1ad76e5b4cd0df6e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/probe.rs (work/t05-target/debug/deps/compression_plan_probe-ca69e85858208295)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/t05-target/debug/deps/contract-c90199fa6e4f5bb3)
+
+running 3 tests
+test raw_threshold_and_context_low16_bypass_arms ... ok
+test compress_plan_multiply_overflow_and_finish_boundaries ... ok
+test compress_plan_sizing_codec_cutover_and_inner_prefix_truncation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/encode.rs (work/t05-target/debug/deps/encode-ad97c672ea2cc1d7)
+
+running 1 test
+test allocation_edges_and_codec_lifetime ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node115.rs (work/t05-target/debug/deps/node115-a40612383e9dd560)
+
+running 2 tests
+test low_word_bypasses_and_selected_lengths_have_distinct_endian ... ok
+test table_split_and_independent_width_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/report.rs (work/t05-target/debug/deps/report-7e49e357d61fea8d)
+
+running 2 tests
+test report_survives_wire_failure_and_inner_prefix_truncation ... ok
+test report_uses_clamped_length_and_skips_early_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/resize.rs (work/t05-target/debug/deps/resize-267b6483f2afeb39)
+
+running 2 tests
+test null_stops_before_report_and_wire_check ... ok
+test strict_shrink_transfers_the_selected_buffer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_compression_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

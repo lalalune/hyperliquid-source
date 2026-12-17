@@ -93,3 +93,47 @@ still require three direct owners. From the repository root run
 python3 -B -m unittest discover -s tests -p 'test_l1_shared_address_sets_115.py'
 python3 -B -m unittest discover -s tests -p 'test_l1_shared_*byte_match*_115.py'
 ```
+
+## Linux replay repair (#3929)
+
+At base `fb902e17b6a05d0b0f6a9669987d044804705360`, the exact command
+`python3 -B -m unittest discover -s tests -p test_l1_shared_address_sets_115.py -v`
+ran three tests: registry and corruption checks passed, but packet replay
+failed. Running `verify.py` directly exposed `ValueError: unrecognized probe
+layout` in `verify_layout`. No missing dependency caused this failure.
+
+On the authorized Linux x86-64 checkout, Rust
+`1.95.0 (59807616e 2026-04-14)` rebuilt the unchanged, dependency-free locked
+probe twice with identical bodies. The fresh concatenated body SHA-256 is
+`09ffa8d927df7dd8870fc969529a108435670f6ada5dbf8176734d5af054469f`.
+The complete comparison report is retained in `linux-replay.json` (SHA-256
+`1a5f6662e1d404ac48e6602223bb0f96c093bb9d878e08167069fb63f5f90b45`).
+It authenticates the same #115 digest stated above and the same three FDEs.
+
+Compared with the original `body.bin`, exactly nine bytes differ, at offsets
+`0xd6`, `0x1d6`, and `0x28f` within each 968-byte body. Each corresponding
+signed displacement decreases by three. All ten other displacement fields
+per body remain identical. Static checks of each freshly linked ELF resolve
+all three relocated key references to the expected 20-byte constants,
+validate the first key immediates, and validate calls and GOT destinations.
+Each body retains all 916/916 non-relocation bytes against #115. The cause
+of the different link layout remains unestablished.
+
+The repair adds only this exact third body/report pair and its displacement
+deltas to the existing verifier. It retains the two previously accepted
+layouts and independently remeasures the archived candidate against #115,
+including the original mutation and missing-mask controls, before requiring
+byte-exact equality with the original `records.json`. Historical bodies,
+records, logs, registry ownership, masks and expected counts are unchanged.
+The scoped tests additionally build the current probe and reject mutations
+at every byte of every displacement field in all three functions, plus the
+original code-byte control, for both current and archived layouts. Corrupt
+archived input is also rejected at every tested offset.
+
+After the repair, the same unittest command passes all three tests; direct
+`python3 -B research/work-items/RE-010-node115-chain-ext-address-sets/verify.py`
+replay returns `[["set1", 968, 916, 916], ["set2", 968, 916, 916],
+["set3", 968, 916, 916]]`. Only locally compiled probes are built; neither
+captured nor reconstructed code is executed. This repair adds no coverage or
+completion claim. Full repository tests, catalogue and integration validation
+remain the coordinator's responsibility.

@@ -1,0 +1,22 @@
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+path, location, panic GOT, long GOT 0x438b11 0x6410ac0 0x64df848 0x64dfa80 39000000000000004e01000037000000
+FDE 0xcaa4d0 0x1452150 127 56b6e9ddd8e03de3a02b20270899f7f580efc4a971bc73434e53e6438db21d39
+FDE 0xcc3320 0x1681e40 25 8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b
+FDE 0xcce084 0x1770830 563 c44eee9202607a18bd5254bb6fc384cec717b6addc230906a5fb107e54b4d85a
+FDE 0xd1679c 0x24b6f80 127 98179adbbe07ec0101ecd54142e6f96df72a705888b1c7ccef35e87189953b7f
+panic text 0x46eb80 downstream 0x1680e80
+CFG 0x1770830 161 instructions, call 0x17709b2 0x64df848
+CFG 0x1452150 39 instructions, call 0x14521c3 0x64dfa80
+CFG 0x24b6f80 39 instructions, call 0x24b6ff3 0x64dfa80
+archive 0.1.5 d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2
+object _ZN8foldhash15hash_bytes_long17h87c06f4383faca8eE 439 72c965b4878b6f6b07063e018b14c88d9998bc9afed94bfed65122a9c7036de0 (429, 2, -4) (435, 9, -4) (57, 280, 34)
+0.1.5 rejected by location and body size
+archive 0.2.0 77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb
+object _ZN8foldhash15hash_bytes_long17he3e816a8e8da6b06E 563 897519dbac0da941082cafc28ac6e1561f018abc2fcc1fa61d2e7860ea68d948 (382, 2, -4) (388, 9, -4) (57, 334, 55)
+exact 0x1770830 563 raw differing bytes 8 shifted bindings rejected 2
+corrupt target jb condition rejected
+exact 0x1452150 127 raw differing bytes 4 shifted bindings rejected 1
+exact 0x24b6f80 127 raw differing bytes 4 shifted bindings rejected 1
+0.2.0 unchecked rejected 532 bytes, no relocations

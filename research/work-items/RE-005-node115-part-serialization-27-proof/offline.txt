@@ -1,0 +1,88 @@
+RE-005 #3907 Linux AMD64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE da5eb8 [2f18910,2f18a5d) 333B 90 insns 14 local jumps 89eda248f437489de740f192d08612e199de67ac35600b9f8f0160927cb11430
+FDE da1690 [2ec9bd0,2ec9e58) 648B 167 insns 21 local jumps a6075f45fa503131070a9aebf3c29538f12b729495ae13281a218e868cf6fb52
+FDE da5e68 [2f186b0,2f1890c) 604B 145 insns 26 local jumps 83bb585fe82259823de925883c5d9dfc24ef0e3e4b84052a9af8185a856be0b7
+FDE da0ecc [2ec6470,2ec66a9) 569B 155 insns 16 local jumps 0a4565a633355e406663c857b2f7d99ddc925e2a484cb6346ce03b93eb26742b
+FDE d9f654 [2ebb830,2ebb9b3) 387B 103 insns 10 local jumps ed3075d9964fc254f4383e59587c8a96361be124b455138c14919fc11fcc4e3d
+FDE da3110 [2ee1ee0,2ee2092) 434B 110 insns 16 local jumps 5a1db6e57e48a2aa61912da5a5cb37c9f400cefd421825ba7c1fa2846c510683
+2f1894c 488d358d1254fd       lea rsi, [rip - 0x2abed73]
+2f18983 488d3557bc72fd       lea rsi, [rip - 0x28d43a9]
+2f189a6 488d3540bc72fd       lea rsi, [rip - 0x28d43c0]
+keys [b'universe', b'marginTables', b'collateralToken']
+2f1891e 4c8b7f30             mov r15, qword ptr [rdi + 0x30]
+2f18936 c604017b             mov byte ptr [rcx + rax], 0x7b
+2f18941 66c704240001         mov word ptr [rsp], 0x100
+2f18956 ba08000000           mov edx, 8
+2f1895b 4889d9               mov rcx, rbx
+2f1895e e86d12fbff           call 0x2ec9bd0
+2f18966 740c                 je 0x2f18974
+2f18974 4d85ff               test r15, r15
+2f18977 7423                 je 0x2f1899c
+2f1897f 488d4b18             lea rcx, [rbx + 0x18]
+2f1898d ba0c000000           mov edx, 0xc
+2f18992 e8d9dafaff           call 0x2ec6470
+2ec6548 498b5618             mov rdx, qword ptr [r14 + 0x18]
+2ec654c 4885d2               test rdx, rdx
+2f189a2 4883c338             add rbx, 0x38
+2f189b0 ba0f000000           mov edx, 0xf
+2f189b5 4889d9               mov rcx, rbx
+2f189b8 e8732efaff           call 0x2ebb830
+2f189e6 c604307d             mov byte ptr [rax + rsi], 0x7d
+2ec9beb 807f0101             cmp byte ptr [rdi + 1], 1
+2ec9bef 741f                 je 0x2ec9c10
+2ec9c10 c6470102             mov byte ptr [rdi + 1], 2
+2ec9c36 e8950f0000           call 0x2ecabd0
+2ec9c57 4d8b7708             mov r14, qword ptr [r15 + 8]
+2ec9c5b 4d8b6710             mov r12, qword ptr [r15 + 0x10]
+2ec9c73 c604303a             mov byte ptr [rax + rsi], 0x3a
+2ec9c92 c604305b             mov byte ptr [rax + rsi], 0x5b
+2ec9c9d 4d85e4               test r12, r12
+2ec9ca0 0f8486000000         je 0x2ec9d2c
+2ec9cac e8ffe90400           call 0x2f186b0
+2ec9cb4 0f858c000000         jne 0x2ec9d46
+2ec9cba 49c1e406             shl r12, 6
+2ec9cbe 4983c640             add r14, 0x40
+2ec9cc2 4983c4c0             add r12, -0x40
+2ec9cd6 7450                 je 0x2ec9d28
+2ec9ce5 c604302c             mov byte ptr [rax + rsi], 0x2c
+2ec9cf6 e8b5e90400           call 0x2f186b0
+2ec9cfb 4983c640             add r14, 0x40
+2ec9cff 4983c4c0             add r12, -0x40
+2ec9d06 74c8                 je 0x2ec9cd0
+2ec9d08 eb3c                 jmp 0x2ec9d46
+2ec9d39 c604305d             mov byte ptr [rax + rsi], 0x5d
+2ebb844 4889cb               mov rbx, rcx
+2ebb865 c604012c             mov byte ptr [rcx + rax], 0x2c
+2ebb896 e835f30000           call 0x2ecabd0
+2ebb8cb c604303a             mov byte ptr [rax + rsi], 0x3a
+2ebb8d9 488b33               mov rsi, qword ptr [rbx]
+2ebb8dc e8ff650200           call 0x2ee1ee0
+2ee1eee 41bc14000000         mov r12d, 0x14
+2ee1ef4 4881fe10270000       cmp rsi, 0x2710
+2ee1efb 0f82b2000000         jb 0x2ee1fb3
+2ee1f06 48bf4b598638d6c56d34 movabs rdi, 0x346dc5d63886594b
+2ee1f23 48f7e7               mul rdi
+2ee1f33 48c1ea0b             shr rdx, 0xb
+2ee1f37 4c69ca10270000       imul r9, rdx, 0x2710
+2ee1f41 4c29c8               sub rax, r9
+2ee1f47 41c1e902             shr r9d, 2
+2ee1f4f 4569d17b140000       imul r10d, r9d, 0x147b
+2ee1f56 41c1ea11             shr r10d, 0x11
+2ee1f89 4881feffe0f505       cmp rsi, 0x5f5e0ff
+2ee1f93 778b                 ja 0x2ee1f20
+2ee1faa 80ca30               or dl, 0x30
+2ee1fb6 4883fa63             cmp rdx, 0x63
+2ee1fce 69c07b140000         imul eax, eax, 0x147b
+2ee1ff2 4883fa0a             cmp rdx, 0xa
+2ee2049 4c897b10             mov qword ptr [rbx + 0x10], r15
+rejected 4983c660 ('0x2ec9cfb', 'add r14, 0x60', 'add r14, 0x40')
+rejected 408b33 ('0x2ebb8d9', 'mov esi, dword ptr [rbx]', 'mov rsi, qword ptr [rbx]')
+rejected 7523 ('0x2f18977', 'jne 0x2f1899c', 'je 0x2f1899c')
+2ee1f10 4c8d05420576fd       lea r8, [rip - 0x289fabe]
+2ee1fdf 488d15730476fd       lea rdx, [rip - 0x289fb8d]
+2ee1ffe 488d05540476fd       lea rax, [rip - 0x289fbac]
+pair table bedfbc17dfedc3a783c817da8b2eec13baff8e36c4e6a61c346332973895315a reciprocal excess 432
+rustc 1.95.0 (59807616e 2026-04-14)
+Rust output first/last b'{"universe":[],"collateralToken":0}' b'{"universe":[{"szDecimals":6,"name":"XYZ","maxLeverage":50,"marginTableId":56,"growthMode":"enabled"},{"szDecimals":6,"name":"XYZ","maxLeverage":50,"marginTableId":56,"growthMode":"enabled","deployerFeeScale":"1.0"},{"szDecimals":6,"name":"XYZ","maxLeverage":50,"marginTableId":56,"growthMode":"enabled"}],"collateralToken":18446744073709551615}'
+10053 tokens x 4 lengths = 40212 matches, 0 differences 96e3cd62edb6aa3ab3b8fbfd17c1d85ebd7a2f9406be92bf1f6ae15033a62279
