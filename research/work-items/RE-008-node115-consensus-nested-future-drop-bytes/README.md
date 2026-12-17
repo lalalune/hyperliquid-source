@@ -1,7 +1,7 @@
-RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0 (relocation-qualified, 990 B)
+RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120 (relocation-qualified, 1,312 B)
 =======================================================================================================================================================================================================================
 
-Lane: consensus approach B (issue 3926). Eleven complete .text FDEs, newly registered in
+Lane: consensus approach B (issue 3926). Thirteen complete .text FDEs, newly registered in
 research/byte-windows.json: 0x5a48650..0x5a486c3 (node115-fp-re008-nested-future-drop-5a48650,
 first commit of this packet) and 0x5a44740..0x5a447a1 (node115-fp-re008-nested-future-drop-5a44740,
 added in a follow-up commit) and 0x5a486d0..0x5a48720 (node115-fp-re008-nested-future-drop-5a486d0,
@@ -10,7 +10,8 @@ follow-up), and 0x5b133d0..0x5b1340e (node115-fp-re008-nested-future-drop-5b133d
 and the twins 0x2aa29c0..0x2aa29fe and 0x2c8e900..0x2c8e93e (node115-fp-re008-nested-future-drop-2aa29c0
 and -2c8e900, fifth follow-up), and the twins 0x2aa2190..0x2aa21f4 and 0x2c8e090..0x2c8e0f4
 (node115-fp-re008-nested-future-drop-2aa2190 and -2c8e090, sixth follow-up), and the twins
-0x2aaa060..0x2aaa0dc and 0x2c928c0..0x2c9293c (-2aaa060 and -2c928c0, seventh follow-up). No registered window (inline or in any research/byte-windows/*.json
+0x2aaa060..0x2aaa0dc and 0x2c928c0..0x2c9293c (-2aaa060 and -2c928c0, seventh follow-up), and the
+twins 0x2ab4880..0x2ab4921 and 0x2c9a120..0x2c9a1c1 (-2ab4880 and -2c9a120, eighth follow-up). No registered window (inline or in any research/byte-windows/*.json
 shard) overlapped either extent before registration (overlaps.py output in offline.log is empty).
 
 Result
@@ -46,7 +47,9 @@ Eighth and ninth, drop glue of Sx / Sx2 = { p: (&u64, u64, u64), a: Arc<W>, u: U
 reference in p gives the struct its largest niche at offset 0, which keeps p first and the Arc
 second; W holds a Box<dyn Any> so Arc<W>::drop_slow may unwind, as in the target. Tenth and
 eleventh, Sy / Sy2 = { p, m: HashMap<u64, [u64; 4], BuildHasherDefault<Hz>> (40-byte Copy entries,
-zero-size hasher), u: U, z: UnsafeCell<Zt> (Zt2) }.
+zero-size hasher), u: U, z: UnsafeCell<Zt> (Zt2) }. Twelfth and thirteenth, Sv<Zt> / Sv<Zt5> =
+{ f: UnsafeCell<Z>, s: String, w: Wv }, where Wv = { v: Vec<u8>, x: [u64; 3] } lives in the upstream
+crate with a Drop impl that may panic (so its drop glue calls Wv::drop through the GOT, then frees v).
 Comparison of each whole symbol with its target FDE:
 
 | target | extent | bytes | non-relocation equal | relocation bytes |
@@ -62,6 +65,8 @@ Comparison of each whole symbol with its target FDE:
 | 0x2c8e090 | 0x2c8e090..0x2c8e0f4 | 100 | 72/72 | 28 (3 PLT32, 4 GOTPCREL) |
 | 0x2aaa060 | 0x2aaa060..0x2aaa0dc | 124 | 100/100 | 24 (3 PLT32, 3 GOTPCREL) |
 | 0x2c928c0 | 0x2c928c0..0x2c9293c | 124 | 100/100 | 24 (3 PLT32, 3 GOTPCREL) |
+| 0x2ab4880 | 0x2ab4880..0x2ab4921 | 161 | 121/121 | 40 (4 PLT32, 6 GOTPCREL) |
+| 0x2c9a120 | 0x2c9a120..0x2c9a1c1 | 161 | 121/121 | 40 (4 PLT32, 6 GOTPCREL) |
 
 Relocation fields: two tail jmps to the inner big() future drop (target 0x5a3a2c0), one call to
 the OuterG<T> drop (target 0x5a411d0; in the rebuild LLVM folds it into the identical Outer2<T>
@@ -81,7 +86,7 @@ records as not present.
 | 0x5a48650 | reproduces (115 B) | no single copy |
 | 0x5a44740 | reproduces | reproduces |
 | 0x5a486d0 | reproduces (80 B) | no single copy |
-| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0 | reproduces | reproduces |
+| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0, 0x2ab4880, 0x2c9a120 | reproduces | reproduces |
 
 Drop glue of this kind does not depend on the codegen-unit count, so the controls do not
 discriminate; the evidence is the codegen-units=1 candidate.
@@ -117,6 +122,8 @@ Observations (static reads of artifacts/node/115/hl-node only)
   (ctrl pointer at +0x18 minus the 40-byte-bucket area); then the +0x38 Drop impl and the +0x60
   drop. One direct caller each, 0x2af408e (FDE 0x2af0660) and 0x2cbf703 (FDE 0x2cbbbe0), both in
   FDEs referencing consensus/server.rs.
+* 0x2ab4880 / 0x2c9a120: 54 / 46 direct callers in 32 / 28 FDEs; one caller FDE each (0x2af0660 /
+  0x2cbbbe0) references consensus/server.rs, the others have no consensus Location references.
 
 Inferences
 ----------
