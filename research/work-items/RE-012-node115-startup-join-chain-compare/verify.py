@@ -7,6 +7,11 @@ directly with byte +0xb9a of the box returned by the state builder 0x3c13610, th
 writes result tag 0x43, and that the builder's input is the value word the decode thread stored
 into the join packet (packet +0x18, written from the thread body's output +8).
 
+It also re-derives the builder hop. The builder returns a new 0x42c8-byte box whose first 0xba0
+bytes are its input's first 0xba0 bytes, unchanged. The materializer 0x3c2e860 writes them with
+one memcpy from the input, and the builder copies the materializer's whole frame output into the
+box. So [box+0xb9a] is the decoded state's own +0xb9a byte.
+
 The flow engine (CFG, forward values, reaching definitions with bound register roles, store
 writers carrying their source operand) is the one of RE-012-node115-startup-join-input-sources,
 loaded from that packet and pinned by digest. Static only: the target is read as bytes and
@@ -48,8 +53,15 @@ CALL_SITE = 0x2ad9fcc                          # call of the join helper in the 
 BUILDER_SLOT, BUILDER = 0x64e73a0, 0x3c13610   # state builder
 CMP = 0x5646ba8                                # cmp byte ptr [rax + 0xb9a], r15b
 EXIT_JNE, EXIT_STORE = 0x5646bb7, 0x5646c37    # mismatch edge and its tag store
-ALLOC_SLOT, ALLOC = 0x64df480, 0x6355830       # allocation slot used by the spawn helper
+ALLOC_SLOT, ALLOC = 0x64df480, 0x6355830       # allocation slot used by the spawn helper and the builder
 BODY_SLOT = 0x64e86b0
+BUILDER_END = 0x3c136ed                        # builder FDE end
+MATERIALIZE_SLOT, MATERIALIZE = 0x64e9630, 0x3c2e860   # state materializer called by the builder
+MATERIALIZE_END = 0x3c2f45b
+FREE_SLOT, FREE = 0x64df4a0, 0x635de30         # deallocation slot (pointer, size, flags)
+HEAD = 0xba0                                   # bytes the materializer copies from its input
+BOX = 0x42c8                                   # size of the box the builder returns
+INPUT_BOX = 0x27a8                             # size of the input box the builder frees
 
 
 def insn_is(f, a, expect, what):
@@ -196,6 +208,159 @@ def spawn(elf, ext):
     ]
 
 
+def frame(f, prologue, epilogue, size, what):
+    """rsp is constant between the prologue and the epilogue. On normal flow the only non-call
+    instructions that write rsp are the pinned prologue and epilogue, and the prologue subtracts
+    what the epilogue adds. The engine names every frame address relative to that constant rsp."""
+    got = [text(f.insns[a]) for a in f.order if a in f.state and f.insns[a].mnemonic != 'call'
+           and 'rsp' in {v.canon(f.insns[a], r) for r in f.insns[a].regs_access()[1]}]
+    need(got == prologue + epilogue, f'frame of {h(f.lo)} ({what}): rsp writers {got}')
+
+    def total(rows, op):
+        return sum(int(r.rsplit(', ', 1)[1], 16) for r in rows if f' {op} rsp, ' in r)
+    need(total(prologue, 'sub') == total(epilogue, 'add') == size,
+         f'frame of {h(f.lo)} ({what}): sub {h(total(prologue, "sub"))} add {h(total(epilogue, "add"))}')
+    return {'function': h(f.lo), 'rsp_writers': got, 'frame_bytes': h(size), 'meaning': what}
+
+
+def untouched(f, use, space, lo, n, what):
+    """No store, copy or pointer-taking call writes [space+lo, +n) on any path from the entry to use."""
+    w, roots = f.mem_defs(use, space, lo, n)
+    got = sorted(v.fmt(e) for e in w)
+    need(not got and roots == {f.lo},
+         f'object {space}+{h(lo)}/{h(n)} at {h(use)} ({what}): {got} roots {[h(r) for r in roots]}')
+    return {'use': h(use), 'range': f'{space}+{h(lo)}/{h(n)}', 'writers': [], 'reaches': 'function entry',
+            'meaning': what}
+
+
+def returned(f, ret, expect, what):
+    """ret is the only return on normal flow and rax there holds exactly the expected value."""
+    rets = [a for a in f.order if a in f.state and f.insns[a].mnemonic == 'ret']
+    need(rets == [ret], f'returns of {h(f.lo)}: {[h(a) for a in rets]}')
+    got = v.vals(f.at(ret, 'rax'))
+    need(got == sorted(expect), f'rax at {h(ret)} ({what}): {got}')
+    return {'at': h(ret), 'insn': text(f.insns[ret]), 'reg': 'rax', 'values': got, 'meaning': what}
+
+
+def copy_call(f, a, what):
+    i = f.insns[a]
+    need(i.mnemonic == 'call' and f.call_kind(f.state[a], i) == ('memcpy', v.MEMCPY_SLOT),
+         f'memcpy at {h(a)} ({what}): {text(i)}')
+    return {'at': h(a), 'insn': text(i), 'callee': f'memcpy (GLOB_DAT {h(v.MEMCPY_SLOT)})', 'meaning': what}
+
+
+def dominates(f, d, a, what):
+    """Every normal-flow path from the entry to a passes through d."""
+    seen, todo = set(), [f.lo]
+    while todo:
+        b = todo.pop()
+        if b in seen or b == d:
+            continue
+        seen.add(b)
+        todo.extend(f.succ[b])
+    need(a not in seen, f'{h(d)} does not dominate {h(a)} ({what})')
+    return {'dominator': text(f.insns[d]), 'of': text(f.insns[a]), 'meaning': what}
+
+
+def after_copy(f, lo, ret, calls, what):
+    """From lo to ret the builder runs a straight line that stores to no memory; its calls are pinned."""
+    a, seen_calls = lo, []
+    while True:
+        i = f.insns[a]
+        need(a in f.state and not v.stores(i), f'after the copy at {h(a)} ({what}): {text(i)}')
+        if i.mnemonic == 'call':
+            seen_calls.append(text(i))
+        if a == ret:
+            break
+        nxt = a + i.size
+        need(f.succ[a] == [nxt], f'after the copy at {h(a)} ({what}): successors {[h(s) for s in f.succ[a]]}')
+        a = nxt
+    need(seen_calls == calls, f'after the copy ({what}): calls {seen_calls}')
+    return {'from': h(lo), 'to': h(ret), 'memory_stores': 0, 'calls': seen_calls, 'meaning': what}
+
+
+def builder(elf, ext):
+    """The builder materializes its input into its frame, copies the frame into a new box and frees the input."""
+    need(ext.get(BUILDER) == BUILDER_END, 'builder FDE extent')
+    f = v.Flow(elf, BUILDER, BUILDER_END, {'rdi': ('O', 0)})
+    need(elf.relocated(ALLOC_SLOT) == ALLOC and elf.relocated(FREE_SLOT) == FREE, 'allocation and free slots')
+    rec = {'fde': [h(BUILDER), h(BUILDER_END)], 'instructions': len(f.insns), 'normal_flow': len(f.state)}
+    rec['frame'] = frame(
+        f, [text(f.insns[a]) for a in (0x3c13610, 0x3c13612, 0x3c13613, 0x3c13622, 0x3c13631, 0x3c13640, 0x3c1364f)],
+        [text(f.insns[a]) for a in (0x3c136a2, 0x3c136a9, 0x3c136aa, 0x3c136ac)], BOX,
+        'two pushes, four probed pages, 0x2c8 more; the body runs at one rsp')
+    rec['materialize'] = [
+        slot_target(elf, f, 0x3c13665, MATERIALIZE_SLOT, MATERIALIZE, 'the builder calls the materializer'),
+        v.value(f, 0x3c13665, 'rdi', ['SP+0x0'], 'materializer output = the builder frame at rsp'),
+        v.value(f, 0x3c13665, 'rsi', ['O+0x0'], 'materializer input = the builder input (rdi at entry)'),
+        untouched(f, 0x3c13665, 'O', 0, HEAD, 'the input head is unchanged from entry to the call'),
+    ]
+    rec['box'] = [
+        slot_target(elf, f, 0x3c13670, ALLOC_SLOT, ALLOC, 'allocate the result box'),
+        v.value(f, 0x3c13670, 'rdi', [f'imm {h(BOX)}'], 'box size = the frame size'),
+        insn_is(f, 0x3c13679, 'je 0x3c136ad', 'a null box goes to the allocation-failure call and ud2'),
+        copy_call(f, 0x3c13689, 'copy the frame into the box'),
+        v.value(f, 0x3c13689, 'rdi', ['ret 0x3c13670'], 'destination = the new box'),
+        v.value(f, 0x3c13689, 'rsi', ['SP+0x0'], 'source = the materializer output'),
+        v.value(f, 0x3c13689, 'rdx', [f'imm {h(BOX)}'], 'length = the whole frame, which covers the head'),
+        v.slot_hop(f, 0x3c13689, 0, HEAD, ['call 0x3c13665 slot 0x64e9630 via rdi+0x0'],
+                   'the copied head was last written by the materializer call'),
+        dominates(f, 0x3c13689, 0x3c136ac, 'the box is filled before every return'),
+        after_copy(f, 0x3c1368f, 0x3c136ac, ['0x3c13699 call qword ptr [rip + 0x28cbe01]'],
+                   'nothing writes memory between the copy and the return'),
+        slot_target(elf, f, 0x3c13699, FREE_SLOT, FREE, 'free the input box'),
+        v.value(f, 0x3c13699, 'rdi', ['O+0x0'], 'freed pointer = the builder input, not the box'),
+        v.value(f, 0x3c13699, 'rsi', [f'imm {h(INPUT_BOX)}'], 'freed size'),
+        returned(f, 0x3c136ac, ['ret 0x3c13670'], 'the builder returns the box'),
+    ]
+    return rec
+
+
+def materializer(elf, ext):
+    """The materializer's output head is one memcpy of its input head, and neither is written otherwise."""
+    need(ext.get(MATERIALIZE) == MATERIALIZE_END, 'materializer FDE extent')
+    g = v.Flow(elf, MATERIALIZE, MATERIALIZE_END, {'rdi': ('O', 0), 'rsi': ('F', 0)})
+    pushes = (0x3c2e860, 0x3c2e861, 0x3c2e863, 0x3c2e865, 0x3c2e867, 0x3c2e869)
+    epilogue = (0x3c2f2c3, 0x3c2f2ca, 0x3c2f2cb, 0x3c2f2cd, 0x3c2f2cf, 0x3c2f2d1, 0x3c2f2d3, 0x3c2f2d4)
+    rec = {'fde': [h(MATERIALIZE), h(MATERIALIZE_END)], 'instructions': len(g.insns), 'normal_flow': len(g.state)}
+    rec['frame'] = frame(
+        g, [text(g.insns[a]) for a in pushes + (0x3c2e86a, 0x3c2e879, 0x3c2e888, 0x3c2e897)],
+        [text(g.insns[a]) for a in epilogue], 0x3c88, 'six pushes, three probed pages, 0xc88 more; one body rsp')
+    rec['head'] = [
+        copy_call(g, 0x3c2f00a, 'the head copy (memcpy through r13)'),
+        v.value(g, 0x3c2f00a, 'rdi', ['O+0x0'], 'destination = output +0'),
+        v.value(g, 0x3c2f00a, 'rsi', ['F+0x0'], 'source = input +0'),
+        v.value(g, 0x3c2f00a, 'rdx', [f'imm {h(HEAD)}'], 'length 0xba0'),
+        untouched(g, 0x3c2f00a, 'F', 0, HEAD, 'the input head is unchanged from entry to the copy'),
+        v.obj_hop(g, 0x3c2f2d4, 'O', 0, HEAD, ['memcpy 0x3c2f00a dst+0x0 n 0xba0 src F+0x0'],
+                  'at the return the output head was last written by the copy, on every path'),
+        v.census_hop(g, 'O', 0, HEAD, ['memcpy 0x3c2f00a dst+0x0 n 0xba0 src F+0x0'],
+                     'no other store or copy in the FDE writes the output head'),
+        v.census_hop(g, 'F', 0, HEAD, [], 'no store or copy in the FDE writes the input head'),
+        returned(g, 0x3c2f2d4, ['O+0x0'], 'the materializer returns its output pointer'),
+    ]
+    # The census and the walks see every store and copy only if each destination resolves to a
+    # tracked object: none on normal flow may write through an address of unknown origin.
+    unresolved = []
+    for a in g.order:
+        if a not in g.state:
+            continue
+        i, st = g.insns[a], g.state[a]
+        if i.mnemonic == 'call':
+            if g.call_kind(st, i)[0] == 'memcpy':
+                dst = g.memcpy_args(st)[0]
+                if dst is None or any(d[0] not in v.PTR for d in dst):
+                    unresolved.append(text(i))
+            continue
+        for op in v.stores(i):
+            av = g.addr_vals(st, i, op)
+            if av is None or any(d[0] not in v.PTR for d in av):
+                unresolved.append(text(i))
+    need(not unresolved, f'materializer writes through unresolved addresses: {unresolved[:5]}')
+    rec['unresolved_writes'] = 0
+    return rec
+
+
 def derive(data, ext, authenticate=True):
     if authenticate:
         need(hashlib.sha256(data).hexdigest() == v.DIGEST, 'target digest')
@@ -207,7 +372,9 @@ def derive(data, ext, authenticate=True):
             'call_site': call_site(elf, ext),
             'join_helper': join_helper(elf, ext),
             'thread_main': thread_main(elf, ext),
-            'spawn': spawn(elf, ext)}
+            'spawn': spawn(elf, ext),
+            'builder': builder(elf, ext),
+            'materializer': materializer(elf, ext)}
 
 
 CONTROLS = [  # (VA, replacement bytes, substring of the expected rejection, what the mutation does)
@@ -220,6 +387,19 @@ CONTROLS = [  # (VA, replacement bytes, substring of the expected rejection, wha
     (0x2ad9ec4, '5a', 'reaching rcx at 0x2ad9fcc', 'poll passes F+0x95a'),
     (0x2dd698d, '18', 'store base at 0x2dd6988', 'thread main stores the body output at packet +0x18'),
     (0x2d47253, '4c', 'frame slot rsp+0x70', 'closure +0x20 takes rcx'),
+    (0x3c13667, 'cd', 'call at 0x3c13665', 'the builder calls slot 0x64e9638'),
+    (0x3c13664, 'ce', 'value of rsi at 0x3c13665', 'the materializer input comes from rcx'),
+    (0x3c13656, '488917', 'object O+0x0/0xba0 at 0x3c13665', 'the builder stores into its input first'),
+    (0x3c1367d, 'de', 'value of rsi at 0x3c13689', 'the box copies the input instead of the frame'),
+    (0x3c1367f, '900b', 'value of rdx at 0x3c13689', 'the box copy is 0xb90 bytes'),
+    (0x3c1369f, '4889d8', 'rax at 0x3c136ac', 'the builder returns its input'),
+    (0x3c13697, '5290', 'frame of 0x3c13610', 'a push in the body moves rsp'),
+    (0x3c13652, 'c0', 'frame of 0x3c13610', 'the prologue reserves 0x8 fewer bytes than the epilogue releases'),
+    (0x3c2f000, '90', 'value of rdx at 0x3c2f00a', 'the head copy is 0xb90 bytes'),
+    (0x3c2f006, 'ef', 'value of rdi at 0x3c2f00a', 'the head copy writes through rbp'),
+    (0x3c2f009, 'fe', 'value of rsi at 0x3c2f00a', 'the head copy reads through r15'),
+    (0x3c2e89e, '48894e0890', 'object F+0x0/0xba0 at 0x3c2f00a', 'the materializer stores into its input head'),
+    (0x3c2e89a, '90', 'frame of 0x3c2e860', 'the materializer prologue reserves 0x8 more bytes'),
 ]
 
 
@@ -247,6 +427,7 @@ def main():
         need(RECORDS.exists() and RECORDS.read_text() == out, 'records.json differs from the derived records')
     print(f'OK: authenticated {v.DIGEST[:16]}...; F+0x959 -> ecx -> r15b, read once by cmp [builder box+0xb9a] at '
           f'{h(CMP)}; mismatch -> tag 0x43 at {h(EXIT_STORE)}; builder input = packet +0x18 = decode-thread value; '
+          f'box head [0, {h(HEAD)}) = input head via materializer memcpy 0x3c2f00a and box copy 0x3c13689; '
           f'{len(outcomes)}/{len(CONTROLS)} corruption controls rejected')
 
 
