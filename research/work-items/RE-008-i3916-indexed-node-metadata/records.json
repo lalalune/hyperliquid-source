@@ -1,0 +1,186 @@
+{
+  "component": "node-runtime",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 92027168,
+  "end": 92027473,
+  "symbol": "<indexed_node_metadata::IndexedNodeMetadata as serde_core::de::Deserialize>::deserialize::<serde_json::value::Value>",
+  "source_sha256": "d8760f93c2b45370f0f15f5df4266a77224629fabd249dc76565581e04e778b1",
+  "target_body_sha256": "173ac61676d27909480b25a1b69d4aef18ca94886d3e4aa955c98406d03fe3dc",
+  "raw_equal": 267,
+  "non_relocation_equal": 261,
+  "differing_offsets": [
+    18,
+    19,
+    20,
+    21,
+    25,
+    26,
+    27,
+    49,
+    50,
+    51,
+    52,
+    111,
+    112,
+    113,
+    183,
+    184,
+    185,
+    186,
+    193,
+    194,
+    195,
+    196,
+    233,
+    234,
+    235,
+    236,
+    258,
+    259,
+    260,
+    287,
+    288,
+    289,
+    295,
+    296,
+    297,
+    301,
+    302,
+    303
+  ],
+  "caller": 84778837,
+  "caller_fde": [
+    84778064,
+    84779218
+  ],
+  "relocations": [
+    {
+      "offset": 18,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 25,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 49,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 111,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 183,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 193,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 233,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 258,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 287,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 295,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 301,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 18,
+      "source": "compiler data, 20 bytes",
+      "target": "data 0x935f75"
+    },
+    {
+      "offset": 25,
+      "source": "compiler data, 32 bytes",
+      "target": "field table 0x64b0998: hyperliquid_index@0x935f89, c@0x935f9a"
+    },
+    {
+      "offset": 49,
+      "source": "<serde_json::value::Value as serde_core::de::Deserializer>::deserialize_struct::<<node_artifacts::IndexedArtifactSerde as serde_core::de::Deserialize>::deserialize::__Visitor>",
+      "target": "FDE 0x4d51ec0..0x4d51fb5"
+    },
+    {
+      "offset": 111,
+      "source": "memcpy",
+      "target": "GOT 0x64df508 -> GLOB_DAT memcpy"
+    },
+    {
+      "offset": 183,
+      "source": "compiler data, 15 bytes",
+      "target": "data 0x935f9b"
+    },
+    {
+      "offset": 193,
+      "source": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+      "target": "FDE 0x4fb4000..0x4fb407b"
+    },
+    {
+      "offset": 233,
+      "source": "<alloc::collections::btree::map::BTreeMap<node_artifacts::Address, node_artifacts::Address> as core::ops::drop::Drop>::drop",
+      "target": "FDE 0x5245460..0x52457ad"
+    },
+    {
+      "offset": 258,
+      "source": "_rjem_sdallocx",
+      "target": "GOT 0x64df4a0 -> RELATIVE 0x635de30 (FDE start)"
+    },
+    {
+      "offset": 287,
+      "source": "core::ptr::drop_in_place::<node_artifacts::IndexedArtifactContentSerde>",
+      "target": "FDE 0x57d7560..0x57d7591"
+    },
+    {
+      "offset": 295,
+      "source": "_Unwind_Resume",
+      "target": "PLT 0x63f0a50 -> slot 0x64ee178 JUMP_SLOT _Unwind_Resume"
+    },
+    {
+      "offset": 301,
+      "source": "core::panicking::panic_in_cleanup",
+      "target": "GOT 0x64df4c0 -> RELATIVE 0x1680cab (FDE start)"
+    }
+  ],
+  "data_hex": {
+    "18": "496e646578656441727469666163745365726465",
+    "25": "0000000000000000110000000000000000000000000000000100000000000000",
+    "183": "696e76616c696420636f6e74656e74"
+  }
+}

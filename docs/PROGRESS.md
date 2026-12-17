@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 65,232 | 101 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 120,580 | 217 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 229,172 | 633 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 390,304 | 683 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 390,609 | 684 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 745,195 | 2,062 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,551,066 | 3,691 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 631,645 | 615 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 9966 #115 research work items.**
+**371 active Rust implementation areas · 369 top-level Cargo manifests · 9975 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,347,408/83,719,936 | 74.47140% |
-| Target .text bytes raw-equal | 59,884,896/83,719,936 | 71.53003% |
-| Target .text bytes relocation-qualified | 62,194,038/83,719,936 | 74.28821% |
-| Whole-ELF bytes compared | 62,347,408/105,896,032 | 58.87606% |
-| Whole-ELF bytes raw-equal | 59,884,896/105,896,032 | 56.55065% |
-| First-party .text bytes compared | 16,745,662/83,719,936 | 20.00200% |
-| Indexed unwind starts with a comparison window at the same address | 120,193/135,313 | 88.82591% |
+| Target .text bytes compared | 62,347,713/83,719,936 | 74.47176% |
+| Target .text bytes raw-equal | 59,885,163/83,719,936 | 71.53035% |
+| Target .text bytes relocation-qualified | 62,194,343/83,719,936 | 74.28857% |
+| Whole-ELF bytes compared | 62,347,713/105,896,032 | 58.87634% |
+| Whole-ELF bytes raw-equal | 59,885,163/105,896,032 | 56.55090% |
+| First-party .text bytes compared | 16,745,967/83,719,936 | 20.00236% |
+| Indexed unwind starts with a comparison window at the same address | 120,194/135,313 | 88.82665% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 368/371 | 99.19% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,838/9,966 | 98.72% |
+| Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,847/9,975 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -66,7 +66,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**371 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**374 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 ### Existing open-source dependency comparisons
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,347,408/83,719,936 bytes (74.47140%). Raw-equal positions: 59,884,896/83,719,936 (71.53003%). Whole ELF reproduced: no.
+Compared .text: 62,347,713/83,719,936 bytes (74.47176%). Raw-equal positions: 59,885,163/83,719,936 (71.53035%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 120,194 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -109250,6 +109250,7 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [hl-node Command: StructOpt from_subcommand (0x5654bf0)](../research/work-items/RE-012-node115-cli-structopt-derive/records.json) | `0x5654bf0..0x5655d5c` | first-party clean-room rebuild | 3,900/4,460 (87.44%) |
 | [hl-node Command: String argument validator closure (0x561fb30)](../research/work-items/RE-012-node115-cli-structopt-derive/records.json) | `0x561fb30..0x561fbdb` | first-party clean-room rebuild | 150/171 (87.72%) |
 | [NodeIp FromStr, called only by the hl-node command line (0x15b1290)](../research/work-items/RE-012-node115-cli-structopt-derive/records.json) | `0x15b1290..0x15b12f8` | first-party clean-room rebuild | 101/104 (97.12%) |
+| [Indexed artifact record Deserialize over serde_json Value accepting only NodeMetadata content, else invalid content (0x57c3920)](../research/work-items/RE-008-i3916-indexed-node-metadata/records.json) | `0x57c3920..0x57c3a51` | first-party clean-room rebuild | 267/305 (87.54%) |
 | [Book::cancel order and its child orders, user passed by reference, instance A (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e0280..0x58e06e0` | first-party rebuild | 1,072/1,120 (95.71%) |
 | [Book::cancel order and its child orders, user passed by value, instance A (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e06e0..0x58e0b38` | first-party rebuild | 1,064/1,112 (95.68%) |
 | [Book::cancel order and its child orders, user passed by value, instance B (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e0b40..0x58e0f98` | first-party rebuild | 1,064/1,112 (95.68%) |
