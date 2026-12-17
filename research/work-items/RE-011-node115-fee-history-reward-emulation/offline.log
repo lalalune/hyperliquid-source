@@ -1,0 +1,43 @@
+$ python3 -B research/work-items/RE-011-node115-fee-history-reward-emulation/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 105896032 bytes; python 3.12.3
+tool x86_115.py 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+tool elf_index.py 3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03
+tool fde_extents.py d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2
+fde fee-history future 0x2a1fd20..0x2a21c6d
+fde reward-row constructor 0x2355610..0x23558f1
+fde insertion sort 0x26ce540..0x26ce5ec
+fde large-slice sort entry 0x57e6000..0x57e619b
+fde reserve (rows) 0x231e050..0x231e0de
+fde finish_grow (rows) 0x231dc90..0x231dd79
+slot 0x64df480 alloc -> 0x6355830
+slot 0x64df4a0 dealloc -> 0x635de30
+slot 0x64df498 alloc-error -> 0x141e264
+slot 0x64df580 realloc-aligned -> 0x635a790
+slot 0x64df588 realloc -> 0x635a7a0
+slot 0x64df590 alloc-aligned -> 0x63577f0
+slot 0x64df848 panic-sub-overflow -> 0x1681e40
+slot 0x64df520 panic-add-overflow -> 0x1681da0
+slot 0x64df620 panic-bounds -> 0x1680cbf
+slot 0x64e7018 large-slice sort -> 0x57e6000
+slot 0x64e7008 grow-one (output) -> 0x5963490
+location 0x642d118 z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28
+location 0x64438f8 z_forks/reth-rpc-eth-types/src/fee_history.rs:68:13
+location 0x64438e0 z_forks/reth-rpc-eth-types/src/fee_history.rs:70:43
+constant 0x459498 0x4059000000000000 100.0
+constant 0x459360 0x43e0000000000000 9.223372036854776e+18
+constant 0x458d58 0x43efffffffffffff 1.844674407370955e+19
+call 0x2a20e11 -> 0x2355610
+call 0x2a2121d -> 0x26ce540
+call 0x2355844 -> 0x231e050
+cases 508 ok 472 panics [('panic-sub-overflow', '0x23558a4', 36)]
+emulated instructions 1048977; distinct addresses 1176
+reached 0x2a20e46=1 0x2a20f50=1 0x2a2121d=1 0x2a21242=1 0x57e6087=1 0x57e6100=1 0x57e6199=1 0x2a21087=0 0x2355844=1 0x231dd05=1
+vectors.tsv c88428a03996f39cece8b8f5fde34569cb3b7ab25e31861150b81e4353727a96 (matches)
+control threshold-ge->gt (selection advances while acc <= threshold): first differing case paired: rewards [0x0,0x7,0x7,0xffffffffffffffff,0xffffffffffffffff] instead of rewards [0x0,0x0,0x7,0xffffffffffffffff,0xffffffffffffffff]
+control last-row-bound (cursor may advance past len-1): first differing case cast-nan-inf: panic panic-bounds instead of rewards [0x4,0x10000000000000004,0x10000000000000004,0x10000000000000004,0x10000000000000004]
+control prefix-lt-3 (second cap applies from prefix 3): first differing case paired: rewards [0x0,0x0,0xc3,0xffffffffffffffff,0xffffffffffffffff] instead of rewards [0x0,0x0,0x7,0xffffffffffffffff,0xffffffffffffffff]
+control cap-select-swapped (zero prefix selects the +0x50 cap): first differing case paired: rewards [0x0,0x0,0x0,0x0,0x37f] instead of rewards [0x0,0x0,0x7,0xffffffffffffffff,0xffffffffffffffff]
+control total-second-last (total reads the preceding receipt): first differing case paired: rewards [0x0,0x0,0x0,0x7,0x7] instead of rewards [0x0,0x0,0x7,0xffffffffffffffff,0xffffffffffffffff]
+control divisor-99 (threshold divides by 99.0): first differing case total-2^53+1: rewards [0x2,0x2] instead of rewards [0x1,0x2]
+control no-saturation (thresholds above u64 keep the 2^63 conversion): first differing case cast-huge: rewards [0x7,0x7,0x7] instead of rewards [0x10000000000000004,0x10000000000000004,0x10000000000000004]
+exit 0

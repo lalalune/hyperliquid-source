@@ -91,7 +91,11 @@ pub struct RewardRow {
     pub gas_used: u64,
 }
 
-/// Select weighted rewards for sorted `rows` matching `0x2a20078..0x2a200b4` (`RE-011-evm-fee-history-115`).
+/// Select weighted rewards for reward-ordered `rows`, matching the selection
+/// loop `0x2a20ff8..0x2a210a6` of the fee-history future (`0x2a20078..0x2a200b4`
+/// is the percentile validation loop, not this one). On node #115 the caller's
+/// `total_gas_used` is the last receipt's cumulative gas (`0x2a20e1b`), zero
+/// without receipts; see `RE-011-node115-fee-history-reward-emulation`.
 pub fn select_weighted_rewards(
     sorted_rows: &[RewardRow],
     total_gas_used: u64,

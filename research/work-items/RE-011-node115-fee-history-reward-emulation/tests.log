@@ -1,0 +1,109 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fee-history-reward/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (src/node115-fee-history-reward/target/debug/deps/node115_fee_history_reward-99da9753b5022fd5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-fee-history-reward/target/debug/deps/contract-1ac8cf0c3f965907)
+
+running 7 tests
+test explicit_order_composes_constructed_rows_with_selection ... ok
+test ordered_selection_keeps_cursor_and_independent_total ... ok
+test percentile_cast_handles_nonfinite_negative_and_large_values ... ok
+test paired_construction_and_failure_are_bounded ... ok
+test unsigned_total_conversion_at_binary64_precision_boundary ... ok
+test deterministic_limb_crosscheck ... ok
+test prior_python_selection_model_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/native_emulation.rs (src/node115-fee-history-reward/target/debug/deps/native_emulation-c3005f11adbe3263)
+
+running 7 tests
+test native_total_is_last_receipt_cumulative ... ok
+test selection_matches_native_order ... ok
+test vectors_cover_both_outcomes_and_sort_paths ... ok
+test composed_block_rewards_match_native ... ok
+test construction_matches_native_rows_and_underflow_index ... ok
+test reward_tie_order_does_not_change_selection ... ok
+test vectors_reject_near_miss_models ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_fee_history_reward
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+   Compiling evm-rpc v0.1.0 (src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc-4a0f3cc951193f41)
+
+running 2 tests
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text-39f1d2e9b603e8b7)
+
+running 3 tests
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_native.rs (src/evm-rpc/target/debug/deps/fee_history_native-8eea5c8618e64853)
+
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result-0b515695f2de5adf)
+
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test optional_blob_fields_are_independent ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration-81ac9386ae54f3a6)
+
+running 5 tests
+test all_29_methods_register_and_reject_duplicates ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test permit_limiter_and_filter_bounds ... ok
+test fee_history_and_store_key_codecs ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transaction.rs (src/evm-rpc/target/debug/deps/transaction-11b4e330049072c0)
+
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test resume_in_place_and_release_after_ready ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm_rpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo +1.95.0 clippy --offline --locked --all-targets --manifest-path src/node115-fee-history-reward/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+exit 0
