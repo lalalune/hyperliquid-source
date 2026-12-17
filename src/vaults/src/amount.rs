@@ -280,6 +280,15 @@ pub fn vault_amount_from_rows(
     held: u64,
     extra: Option<(u8, u64)>,
 ) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
+    amount_after_conversion(cell, default, values, || (held, extra))
+}
+
+fn amount_after_conversion(
+    cell: Option<ConversionCell<'_>>,
+    default: ConversionCell<'_>,
+    values: &[u64],
+    lookup: impl FnOnce() -> (u64, Option<(u8, u64)>),
+) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
     let selected = cell.unwrap_or(default);
     let converted = accumulate_base_conversion(
         selected.start,
@@ -290,6 +299,7 @@ pub fn vault_amount_from_rows(
         0, // Direct division ignores the cap byte.
         |_, _, _| unreachable!("direct division never calls the scaling hook"),
     )?;
+    let (held, extra) = lookup();
     let (flag, bonus) = extra.unwrap_or_default();
     let result = vault_amount(
         Some(converted.signed_total),
@@ -323,6 +333,36 @@ pub fn held_amount(store: Option<HeldStore<'_>>, default: HeldStore<'_>) -> u64 
     }
 }
 
+/// Third map value. Only key membership matters for the call at 0x44a9687.
+/// Deque keys must be sorted and unique. Payload words remain opaque.
+#[derive(Clone, Copy, Debug)]
+pub enum BonusStore<'a> {
+    Deque(&'a std::collections::VecDeque<[u64; 5]>),
+    Tree(&'a std::collections::BTreeMap<u64, [u64; 4]>),
+}
+
+/// Amount from resolved stores. The caller supplies the extra calculation
+/// for this store and its context, with both native scalar arguments zero.
+/// It runs only after successful conversion and a third-store key-zero hit.
+pub fn vault_amount_from_stores(
+    cell: Option<ConversionCell<'_>>,
+    default: ConversionCell<'_>,
+    values: &[u64],
+    held: Option<HeldStore<'_>>,
+    default_held: HeldStore<'_>,
+    bonus: BonusStore<'_>,
+    calculate_extra: impl FnOnce() -> (u8, u64),
+) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
+    amount_after_conversion(cell, default, values, || {
+        let amount = held_amount(held, default_held);
+        let present = match bonus {
+            BonusStore::Deque(rows) => rows.binary_search_by_key(&0, |row| row[0]).is_ok(),
+            BonusStore::Tree(rows) => rows.contains_key(&0),
+        };
+        (amount, present.then(calculate_extra))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -353,6 +393,26 @@ mod tests {
             start: 0,
             items: &[(0, ConversionRow { divisor: 0, ..row })],
         };
+        let held = std::collections::VecDeque::from([[0, 99, 0, 0]]);
+        let bonus = std::collections::BTreeMap::from([(0, [0; 4])]);
+        let from_stores = |cell, fallback, extra: fn() -> (u8, u64)| {
+            vault_amount_from_stores(
+                cell,
+                fallback,
+                &[3, 5],
+                None,
+                HeldStore::Deque(&held),
+                BonusStore::Tree(&bonus),
+                extra,
+            )
+        };
+        assert_eq!(from_stores(None, default, || (2, 101)).unwrap().0.value, 5);
+        assert_eq!(
+            from_stores(Some(bad), default, || panic!(
+                "extra called before conversion"
+            )),
+            Err(ConversionStop::DivideByZeroHalt)
+        );
         let run =
             |cell, fallback| vault_amount_from_rows(cell, fallback, &[3, 5], 99, Some((2, 101)));
         assert_eq!(run(None, default).unwrap().0.value, 5);
