@@ -33,7 +33,7 @@ No earlier packet or registry is modified.
 | timed | `0x54a3a00` | `0x54fb060` | `0x58c17e0..0x58c1861` | `0x55f99b0` | `0x5577ed0..0x55788d8` |
 | recording | `0x54a2f90` | `0x553b0d0` | `0x58c1870..0x58c18f1` | `0x55faa80` | `0x55774c0..0x5577ec8` |
 
-Each outer table's arm 75 calls its wrapper. Each wrapper has one direct call
+Each outer table's arm 75 calls its wrapper. Each wrapper has one entry-CFG-reachable direct call
 to its guard and no direct call to its handler. Each 129-byte guard has exactly
 one call, to that handler. The corresponding inner table arm calls the same
 handler directly after testing the same state flag. Thus the extra boundary
@@ -56,7 +56,8 @@ The handler then has two **separate** downstream calls:
 Immediately after preparation returns, all three handlers compare a stack
 result **dword** with 1 and use `jne`. The unequal branch reaches execution;
 the equal branch cannot reach it in the local normal-flow CFG. All three set
-`r8d = 1` shortly before execution. Preparation itself has no resolved direct
+`r8d = 1` shortly before execution; no intervening instruction writes any
+alias of that register. Preparation itself has no resolved direct
 or RIP-relative call to execution. The functions must remain distinct in the
 ownership graph; a prose sequence “preparation to execution” must not be
 converted into an invented preparation→execution call edge.

@@ -128,6 +128,8 @@ def build(t):
   oa=arm(t,outer,75,wrapper);ia=arm(t,inner,75,handler)
   links=[row(i) for i,d in t.calls(wrapper) if d==adapter]
   if len(links)!=1 or any(d==handler for i,d in t.calls(wrapper)):raise ValueError('wrapper adapter boundary')
+  _,reachable,unknown=walk(t,wrapper,wrapper)
+  if adapter not in reachable or unknown:raise ValueError('wrapper entry cannot reach adapter')
   ac=t.calls(adapter)
   if len(ac)!=1 or ac[0][1]!=handler or t.fdes[adapter]['end']-adapter!=129:raise ValueError('adapter extent/call')
   hc={d for i,d in t.calls(handler)}
@@ -146,6 +148,10 @@ def build(t):
   preceding=[i for i in code.values() if execution[0].address-64<=i.address<execution[0].address]
   r8=[i for i in preceding if i.mnemonic=='mov' and i.op_str=='r8d, 1']
   if len(r8)!=1:raise ValueError('execution fifth argument')
+  for ins in preceding:
+   if r8[0].address<ins.address:
+    _,written=ins.regs_access()
+    if any(ins.reg_name(reg) in ('r8','r8d','r8w','r8b') for reg in written):raise ValueError('fifth argument overwritten')
   result['copies'][name]={'outer_arm':oa,'wrapper_to_guard':links[0], 'guard_to_handler':row(ac[0][0]),
     'outline_guard':guard(t,adapter,adapter,handler,flag), 'inner_arm':ia,
     'inline_guard':guard(t,inner,int(ia['landing'],16),handler,flag),
