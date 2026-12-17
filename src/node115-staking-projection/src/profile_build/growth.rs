@@ -1,6 +1,6 @@
 use crate::{
     profiles::{locate, Entry},
-    word, ProjectedRow,
+    short, word, ProjectedRow,
 };
 
 const LEAF: usize = 0x220;
@@ -41,7 +41,7 @@ pub(super) fn split(
     base: u64,
     row: ProjectedRow,
 ) -> Option<bool> {
-    if word(header, 8)? != 0 || arena.len() < 2 * LEAF + ROOT {
+    if word(header, 8)? > 1 || arena.len() < 2 * LEAF + ROOT {
         return Some(false);
     }
     base.checked_add((2 * LEAF + ROOT - 1) as u64)?;
@@ -50,6 +50,9 @@ pub(super) fn split(
     else {
         return None;
     };
+    if word(header, 8)? == 1 {
+        return promote(header, arena, base, leaf, index, row);
+    }
     if leaf != base {
         return None;
     }
@@ -68,6 +71,46 @@ pub(super) fn split(
     header[..8].copy_from_slice(&parent.to_le_bytes());
     header[8..16].copy_from_slice(&1u64.to_le_bytes());
     header[16..].copy_from_slice(&12u64.to_le_bytes());
+    Some(true)
+}
+
+// Only called on trees produced by build_in. At height one the root is
+// always the third allocation and each separator adds exactly one leaf.
+fn promote(
+    header: &mut [u8; 24],
+    arena: &mut [u8],
+    base: u64,
+    leaf: u64,
+    index: usize,
+    row: ProjectedRow,
+) -> Option<bool> {
+    let parent = word(header, 0)?;
+    let root = (parent.checked_sub(base)?) as usize;
+    let count = short(arena, root + 0x21a)?;
+    let used = ROOT + (count + 1) * LEAF;
+    if count >= 11 || arena.len() < used + LEAF {
+        return Some(false);
+    }
+    base.checked_add((used + LEAF - 1) as u64)?;
+    let sibling = base + used as u64;
+    let offset = leaf.checked_sub(base)? as usize;
+    let edge = short(arena, offset + 0x218)?;
+    let (old, fresh) = arena.split_at_mut(used);
+    let separator = divide(&mut old[offset..offset + LEAF], fresh, index, row);
+    let node = &mut old[root..root + ROOT];
+    node.copy_within(edge * 48..count * 48, (edge + 1) * 48);
+    node[edge * 48..(edge + 1) * 48].copy_from_slice(&separator);
+    let start = LEAF + 8 * (edge + 1);
+    let end = LEAF + 8 * (count + 1);
+    node.copy_within(start..end, start + 8);
+    node[start..start + 8].copy_from_slice(&sibling.to_le_bytes());
+    node[0x21a..0x21c].copy_from_slice(&((count + 1) as u16).to_le_bytes());
+    for i in edge + 1..=count + 1 {
+        let child = word(arena, root + LEAF + 8 * i)?.checked_sub(base)? as usize;
+        link(&mut arena[child..], parent, i as u16);
+    }
+    let len = word(header, 16)?.wrapping_add(1);
+    header[16..].copy_from_slice(&len.to_le_bytes());
     Some(true)
 }
 
@@ -101,4 +144,27 @@ fn root_split_requires_complete_storage() {
             Some(Outcome::Duplicate)
         );
     }
+}
+
+#[test]
+fn stop_before_splitting_full_parent() {
+    use crate::profile_insert::{insert, Outcome};
+    let mut header = [0; 24];
+    let mut arena = [0xa5; 13 * LEAF + 2 * ROOT];
+    for total in (0..89).rev() {
+        let row = ProjectedRow {
+            total,
+            first: [0; 20],
+            second: [0; 20],
+        };
+        if insert(&mut header, &mut arena, 8, Some(8), row) == Some(Outcome::NeedsSplit) {
+            let before = (header, arena);
+            assert_eq!(split(&mut header, &mut arena, 8, row), Some(total != 0));
+            if total == 0 {
+                assert_eq!(before, (header, arena));
+            }
+        }
+    }
+    assert_eq!(word(&header, 16), Some(88));
+    assert_eq!(short(&arena, 2 * LEAF + 0x21a), Some(11));
 }
