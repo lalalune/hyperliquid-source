@@ -65,6 +65,22 @@ fn seeded_info_server() -> InfoApiServer {
 }
 
 #[test]
+fn spot_meta_preserves_wire_order_for_empty_and_supplied_snapshots() {
+    let mut srv = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let request = br#"{"type":"spotMeta"}"#;
+    let empty = srv.handle_post(peer, request, 0.0);
+    assert_eq!(empty.status, 200);
+    assert_eq!(empty.body, r#"{"universe":[],"tokens":[]}"#);
+
+    let supplied = r#"{"universe":[{"tokens":[8,3],"name":"B/Q","index":12,"isCanonical":false}],"tokens":[]}"#;
+    srv.snapshot.spot_meta_json = supplied.to_owned();
+    let populated = srv.handle_post(peer, request, 0.0);
+    assert_eq!(populated.status, 200);
+    assert_eq!(populated.body, supplied);
+}
+
+#[test]
 fn max_market_order_ntls_preserves_pair_order_and_amount_strings() {
     let mut srv = seeded_info_server();
     let peer = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));

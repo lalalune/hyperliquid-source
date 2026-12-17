@@ -358,15 +358,27 @@ by its `_t<address>` suffix.
   (`Option<Resp>` or `Result<Resp, ()>`, niche-packed into the 0x60-byte layout) also keeps the
   local, because it is moved into a variant field; wrapping it before the decrement
   (`let res = Some(out); depth -1; res`) reproduces the target order (common store tail, then
-  the decrement) at 919 B / 124 lines with `Failed(Fail)` (130 with `Failed(head, tail)`).
-  Still different: stack slots (the target reuses the request slot for the 32-byte slice and the
-  owned slot for the 48-byte slice; frame 0x168 vs 0x198) and the Result niche test (the target
+  the decrement) at 919 B / 124 lines with `Failed(Fail)` (130 with `Failed(head, tail)`);
+  wrapping the `map_or_else` value directly (`let res = Some(r.map_or_else(..)); depth -1; res`)
+  gives 901 B / 116 lines with frame 0x158 (target 0x168); a local two-variant enum wrapper gives
+  the same as `Option`. Still different: stack slots (the target reuses the request slot for the
+  32-byte slice and the owned slot for the 48-byte slice) and the Result niche test (the target
   loads word 0 as a scalar, `neg`/`jno`, and reuses it as the failure's first word; ours tests
   it in memory and copies it inside a 16-byte vector). The sibling `0x2c3cb80` returns the same
   response inside a 0x80-byte wrapper at +0x10 with the same tail-then-decrement order. Inference:
   `0x2c3cf30` returns a niche-packed wrapper of the response; its type is unknown (the caller
-  `0x2c3a010` passes its own return slot through). `variants.py perpreq_variants.json` reruns
-  all 29 spellings. No window is claimed.
+  `0x2c3a010` passes its own return slot through). A destructuring `match` inside the wrapper
+  (`Some(match r { Err(e) => Failed(e.head, e.tail), Ok(p) => Done(id, Pay { k: p.k, s: p.s }) })`)
+  reproduces the scalar niche test (`neg`/`jno` on word 0, reused as the failure's first word)
+  and the 8-byte slice at +8: 976 B / 92 lines; with an 8-aligned padding variant
+  (`Pad([u64; 12])`, so the tail uses `movups` like the target) 976 B / 86 lines, the closest
+  spelling so far (base model 107). Moving `r` whole first (`match { r }`, a closure) loses the
+  niche test again (116). Still different: Ok/Err block order, the [+0x28, +0x30) slice (target
+  keeps it in the 32-byte stack copy, ours carries it in a register), and the flush landing pad
+  (target calls the result drop `0x2c8ff30`; ours inlines it as Err-call plus String free). The
+  target drop tests the Ok payload's first word with `js`/`je` (an `Option<String>`-like
+  capacity niche); typing `Pay.s` as `Option<String>` gives the same 86 lines. `variants.py
+  perpreq_variants.json` reruns all 48 spellings. No window is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`

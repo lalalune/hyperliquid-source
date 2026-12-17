@@ -25,6 +25,7 @@ pub mod perp_ledger;
 mod signers;
 mod spot_send;
 pub mod spot_state;
+pub mod trades;
 mod usd;
 mod validators;
 pub mod wiring;

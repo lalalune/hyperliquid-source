@@ -1,0 +1,58 @@
+# RE-004: node 115 spot quote lookup 0x420e860 (561 B, relocation-qualified match)
+
+Issue: 3908 (assets / fixed-point quantities, RE-004). Target: Linux x86-64 node 115
+(SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301).
+
+## Result (observed, see offline.log)
+
+| FDE | size | raw-equal | relocation-qualified |
+|-----|------|-----------|----------------------|
+| 0x420e860..0x420ea91 | 561 B | 534 B | yes (0 non-relocation difference bytes, 140 = 140 instructions) |
+
+One **new window** `node115-re004-spotql-assets-420e860`; census.py refuses extents that overlap the registry or
+shards, and overlaps.py printed nothing after registration. This is a relocation-qualified match, not a
+byte-for-byte one: the 27 differing bytes all lie inside the 7 relocation fields (28 B: the direct call to the
+binary_search_by monomorph 0x4551e90, three Location loads, the GOT unwrap_failed call and two GOT
+panic_bounds_check calls).
+
+Twin scan (checks.py twins): of the 42 561-byte .text FDEs only 0x420e860 is relocation-qualified against bodies.bin.
+
+The callee 0x4551e90 is already registered (`node115-foundation-map-search-4551e90`, rust-alloc dependency) and is
+not credited here; nothing beyond this one FDE is credited.
+
+## Shape (observed from the target disassembly)
+
+`fn(out: *mut Option<Out>, book: &Book, meta: &Meta, quote: u64)`:
+
+1. `meta.kind` (u32 at +0) != 1 -> None;
+2. `tok = meta.tokens.get(meta.token).unwrap()` (tokens ptr +0x30 / len +0x38, stride 0x158; token +0x8;
+   Location l1/src/spot_meta.rs:119:33);
+3. two linear scans over `tok.spots` (Vec<u64>, ptr +0x58 / len +0x60): the first spot whose
+   `meta.universe[i]` (ptr +0x18 / len +0x20, stride 32, bounds check at l1/src/spot_meta.rs:590:25) has word +8 == 0
+   (kept on the stack as the lookup key), then the first whose word +8 == `quote`; either miss -> None;
+4. hybrid book lookup by that key: cap niche i64::MIN marks Large (BTreeMap<u64, Val 72 B>: keys +0x8, vals +0x60,
+   len +0x37a, edges +0x380, search inlined); Small is VecDeque<(u64, Val)> (stride 0x50) searched by the
+   out-of-line binary_search_by 0x4551e90 and then indexed (wrapped head);
+5. hit -> Some { spot: second scan result, x: Val+0x38 / 100, f1: Val+0x10 (f64), f2: Val+0x40 (f64) }; the tag
+   (0 or 1) is a single phi store after the lookup.
+
+## Inferences (not proven by bytes alone)
+
+* Source shape: `book.get(&a).map(|v| { let x = v.x; Out { spot: b, f2: v.f2, x: x / 100, f1: v.f1 } })` after two
+  `find(..)?` scans. The `.map` closure (not `let v = book.get(&a)?; Some(..)`) gives the phi-stored tag; reading
+  `v.x` before `v.f2` and `v.f2` before the division gives the target's load order. The literal-order negative
+  control `Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 }` is 561 B but not relocation-qualified (offline.log).
+* Word +8 of a universe entry reads as the pair's quote token (0 = the base quote token), so `a` is the token's
+  spot pair against token 0 and `b` the pair against `quote`; Val, x / 100 and the two f64 fields are **unknown**
+  in meaning. All names are inferred.
+
+## Reproduce
+
+    python3 RE/census.py --verify
+    python3 RE/census.py --verify --rebuild
+    python3 RE/compare.py DEPS_DIR
+    python3 RE/checks.py twins
+
+(RE = research/work-items/RE-004-node115-spot-quote-lookup.) Toolchain: rustc 1.95.0, opt-level=3,
+overflow-checks, lto=thin, codegen-units=256 for hl_sl_l1; only external crate tikv-jemallocator =0.6.0 (global
+allocator). Harness l1 source is forbid(unsafe_code) clean-room Rust under MIT.

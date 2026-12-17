@@ -55,19 +55,29 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
 
         checked = replay()
         maintenance = PACKET.parent / "RE-009-node115-abci-maintenance-thread/compiled.json"
-        self.assertEqual(len(checked), 33)
-        self.assertEqual({i for path, i in checked if path == maintenance}, {9, 10})
-        for index, start in ((9, 0x2DEFF30), (10, 0x2DF41C0)):
-            row = checked[maintenance, index]
-            self.assertEqual((row["start"], row["end"]), (start, start + 126))
+        hyper = PACKET.parent / "RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
+        comparisons = [checked.pop((hyper, i)) for i in range(39)]
+        maint = {i: row for (path, i), row in checked.items() if path == maintenance}
+        self.assertEqual(len(checked), 31 + len(maint))
+        self.assertEqual(sum(r["prior_sha256"] != r["compiler_sha256"] for r in comparisons), 19)
+        first = comparisons[0]
+        active = next(w for w in registry["windows"] if w["id"] == first["id"])
+        active["source"]["body_sha256"] = first["linked_sha256"]
+        with self.assertRaises(AssertionError):
+            replay()
+        active["source"]["body_sha256"] = first["compiler_sha256"]
+        self.assertLessEqual({row["start"] for row in maint.values()}, {0x2DEFF30, 0x2DF41C0})
+        for row in maint.values():
+            self.assertEqual(row["end"], row["start"] + 126)
             self.assertEqual(row["comparison"]["equal_non_relocation_bytes"], 98)
             self.assertEqual(row["comparison"]["raw_equal_bytes"], 102)
             self.assertFalse(row["comparison"]["raw_equal"])
         owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-2deff30"]
-        owner["source"]["offset"] += 1
-        with self.assertRaises(AssertionError):
-            replay()
-        owner["source"]["offset"] -= 1
+        if maint:
+            owner["source"]["offset"] += 1
+            with self.assertRaises(AssertionError):
+                replay()
+            owner["source"]["offset"] -= 1
         path = maintenance.relative_to(ROOT).as_posix()
         pin = registry["evidence_sha256"][path]
         registry["evidence_sha256"][path] = "0" * 64

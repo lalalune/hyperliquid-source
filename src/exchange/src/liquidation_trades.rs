@@ -32,6 +32,9 @@ pub struct LiquidationTrade {
     pub order: u64,
 }
 
+/// The token, the wei and the part of the oracle price for one supply.
+type Taken = (u64, u64, f64);
+
 struct Market<'a> {
     reserves: &'a BTreeMap<u64, Reserve>,
     spot: &'a SpotView<'a>,
@@ -65,9 +68,8 @@ impl Market<'_> {
         Ok(Some(total))
     }
 
-    /// The token, the wei and the part of the oracle price for each supply taken, or `None` if
-    /// nothing is traded.
-    fn taken(&self, plan: &LiquidationPlan) -> Result<Option<Vec<(u64, u64, f64)>>, MetaError> {
+    /// Every supply taken, or `None` if nothing is traded.
+    fn taken(&self, plan: &LiquidationPlan) -> Result<Option<Vec<Taken>>, MetaError> {
         let Some(seized) = &plan.seized else {
             let debts = self.value(&plan.debts, true)?;
             let supplies = self.value(&plan.supplies, false)?;
@@ -94,7 +96,7 @@ impl Market<'_> {
     /// used; token 0 itself, and a token without such a pair, are not traded.
     fn trade(
         &self,
-        (token, wei, part): (u64, u64, f64),
+        (token, wei, part): Taken,
         next_order: &mut u64,
     ) -> Result<Option<LiquidationTrade>, MetaError> {
         if token == 0 {

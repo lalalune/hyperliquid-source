@@ -260,7 +260,7 @@ impl InfoStateSnapshot {
             // The startup build of a node whose vault table was empty.
             vault_cache: VaultSummaryCache::from_startup_build(Vec::new()),
             vault_now_ms: exchange_time_ms,
-            spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
+            spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
             spot_balances: BTreeMap::new(),
             open_orders: BTreeMap::new(),

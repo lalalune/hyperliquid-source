@@ -1122,3 +1122,119 @@ fn modify_keeps_builder_for_both_roles_and_clears_priority() {
         }
     }
 }
+
+// RE-006 #3915, node #115 0x59121b0..0x59121f2. Bound each taker quote
+// independently so a spurious retry cannot masquerade as a single fill.
+struct TakerBound(u64);
+
+impl BookRiskOracle for TakerBound {
+    fn signed_position(&self, _: &[u8; 20]) -> Szi {
+        panic!("self-cross must precede the reduce-only check")
+    }
+
+    fn max_trade_sz(
+        &self,
+        owner: &[u8; 20],
+        _: Side,
+        px: Px,
+        requested: Sz,
+        _: Option<&OrderBuilder>,
+    ) -> Sz {
+        if *owner == user(4) {
+            Sz(3.min(requested.0))
+        } else if *owner == user(1) && px == Px(100) {
+            Sz(self.0.min(requested.0))
+        } else {
+            requested
+        }
+    }
+}
+
+#[test]
+fn taker_bound_stops_at_equal_price_after_better_fill_and_self_cross() {
+    for (side, better) in [(Side::Bid, 99), (Side::Ask, 101)] {
+        for cap in [2, 0] {
+            let mut book = Book::new();
+            let mut risk = TakerBound(cap);
+            let mut sink = NoopOverflowSink;
+            for (oid, owner, px, size) in [(1, 1, 100, 3), (2, 2, 100, 5), (3, 3, better, 1)] {
+                let order = order_req(oid, user(owner), side.opposite(), px, size, Tif::Gtc, owner == 1);
+                book.insert_order(order, &mut risk, &mut sink).unwrap();
+            }
+            let taker = order_req(4, user(1), side, 100, 9, Tif::Gtc, false);
+            let out = book.insert_order(taker, &mut risk, &mut sink).unwrap();
+            assert_eq!(out.cancelled_resting, [(1, RestingCancelReason::SelfTrade)]);
+            assert_eq!(out.fills[0].maker_oid, 3);
+            assert_eq!(out.fills.len(), if cap == 0 { 1 } else { 2 });
+            if cap != 0 {
+                assert_eq!((out.fills[1].maker_oid, out.fills[1].sz), (2, Sz(cap)));
+            }
+            assert_eq!(
+                out.status,
+                OrderStatus::TakerLimit { filled: Sz(1 + cap), cancelled: Sz(8 - cap) }
+            );
+            assert_eq!(book.total_sz(), Sz(5 - cap));
+            assert_eq!(book.get_order(2).unwrap().sz, Sz(5 - cap));
+            assert!(book.get_order(4).is_none());
+            book.assert_not_crossed();
+        }
+    }
+}
+
+#[test]
+fn taker_bound_no_fill_preserves_self_cross_and_best_maker() {
+    let mut book = Book::new();
+    let mut risk = TakerBound(0);
+    let mut sink = NoopOverflowSink;
+    for (oid, px) in [(1, 99), (2, 100)] {
+        let maker = order_req(oid, user(oid as u8), Side::Ask, px, 5, Tif::Gtc, oid == 1);
+        book.insert_order(maker, &mut risk, &mut sink).unwrap();
+    }
+    let taker = order_req(3, user(1), Side::Bid, 100, 3, Tif::Gtc, false);
+    let result = book.insert_order(taker, &mut risk, &mut sink);
+    assert_eq!(result, Err(InsertError::TakerLimit));
+    assert_eq!(book.best_order(Side::Ask).unwrap().oid, 1);
+    assert_eq!(book.total_sz(), Sz(10));
+    assert_eq!(book.last_trade_px(), None);
+    book.assert_not_crossed();
+}
+
+#[test]
+fn taker_bound_equal_candidate_allows_uncrossed_residual() {
+    let mut book = Book::new();
+    let mut risk = TakerBound(3);
+    let mut sink = NoopOverflowSink;
+    for (oid, px) in [(1, 101), (2, 100)] {
+        let maker = order_req(oid, user(2), Side::Ask, px, 3, Tif::Gtc, false);
+        book.insert_order(maker, &mut risk, &mut sink).unwrap();
+    }
+    let taker = order_req(3, user(1), Side::Bid, 100, 5, Tif::Gtc, false);
+    let out = book.insert_order(taker, &mut risk, &mut sink).unwrap();
+    assert_eq!(out.status, OrderStatus::Resting { oid: 3, remaining: Sz(2) });
+    assert_eq!(book.bbo(), (Some(Px(100)), Some(Px(101))));
+}
+
+#[test]
+fn taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag() {
+    for cap in [0, 2, 3] {
+        let mut book = Book::new();
+        let mut risk = TakerBound(cap);
+        let mut sink = NoopOverflowSink;
+        for (oid, owner, px, size) in [(1, 2, 99, 1), (2, 4, 100, 5)] {
+            let maker = order_req(oid, user(owner), Side::Ask, px, size, Tif::Gtc, false);
+            book.insert_order(maker, &mut risk, &mut sink).unwrap();
+        }
+        let taker = order_req(3, user(1), Side::Bid, 100, 8, Tif::Ioc, false);
+        let out = book.insert_order(taker, &mut risk, &mut sink).unwrap();
+        assert_eq!(out.cancelled_resting, [(2, RestingCancelReason::InsufficientMargin)]);
+        assert_eq!(book.total_open_orders(), 0);
+        let filled = Sz(1 + cap);
+        let cancelled = Sz(7 - cap);
+        let expected = if cap == 3 {
+            OrderStatus::IocRemainderCancelled { filled, cancelled }
+        } else {
+            OrderStatus::TakerLimit { filled, cancelled }
+        };
+        assert_eq!(out.status, expected);
+    }
+}
