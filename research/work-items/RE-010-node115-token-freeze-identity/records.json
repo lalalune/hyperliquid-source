@@ -1,0 +1,125 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 15024976,
+    "cie": 13266648,
+    "start": 63219072,
+    "end": 63219504,
+    "lsda": null
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\n\n[profile.release.package.hl_l1s_freeze_l1]\ncodegen-units = 256",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    {
+      "offset": 72,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x7bc29c"
+    },
+    {
+      "offset": 101,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x7bc2af"
+    },
+    {
+      "offset": 136,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3903190"
+    },
+    {
+      "offset": 250,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64dfb50"
+    },
+    {
+      "offset": 387,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3708fc0"
+    },
+    {
+      "offset": 422,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64768f0"
+    },
+    {
+      "offset": 428,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df830"
+    }
+  ],
+  "target_locations": [
+    [
+      "l1/src/spot_meta.rs",
+      125,
+      37
+    ]
+  ],
+  "probe_location_lines": [
+    [
+      462,
+      46
+    ]
+  ],
+  "target_body_sha256": "0e3d28606be29aa3e4e60a75aa47413e61e99388de378bcf36d316cef25eba00",
+  "source_body_sha256": "f8a678ef7e7adf0cd96350805b919fd78aa095c33a2364b016b68d493139aea9",
+  "comparison": {
+    "bytes": 432,
+    "raw_equal_bytes": 407,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 404,
+    "equal_non_relocation_bytes": 404,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      72,
+      73,
+      74,
+      75,
+      101,
+      102,
+      103,
+      104,
+      136,
+      137,
+      138,
+      250,
+      251,
+      252,
+      253,
+      388,
+      389,
+      422,
+      423,
+      424,
+      425,
+      428,
+      429,
+      430,
+      431
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "rejected_mutations": 12
+}
