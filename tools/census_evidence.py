@@ -31,9 +31,14 @@ def own_placements(root, registry, prefix):
         sources = [(w['evidence'], w['source']['body_sha256'])]
         # A linked body can replace an earlier partial placement with its
         # own archived input. Only follow the same registered FDE.
+        seen_priors = set()
         while prior.get('prior_candidate') and all(
             prior.get(key) == w[key] for key in ('id', 'start', 'end', 'target_body_sha256')
         ):
+            if id(prior) in seen_priors:
+                raise ValueError(
+                    f"cyclic prior_candidate chain for window {w['id']!r}")
+            seen_priors.add(id(prior))
             sources.append((prior['evidence'], prior['source']['body_sha256']))
             prior = prior['prior_candidate']
         sources.append((prior.get('path'), w['target_body_sha256']))
