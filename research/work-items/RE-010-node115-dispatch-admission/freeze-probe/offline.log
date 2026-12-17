@@ -22,7 +22,11 @@ variant h_spot    size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
 variant h_iflet   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
 variant h_mapor   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
 variant h_ref     size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
-identical to base: 16 of 21 any base contarm copied flatfull guard2 h_iflet h_mapor h_ref h_spot iflet iterfor letelse spotfirst tryfe wild
+variant isspot    size 1017 hunks 14 tag-test rax, 1 sha 3e4538dd9f431d2f
+variant notperp   size 1017 hunks 15 tag-test  sha 6fe43b5bc33f857f
+variant ifspot    size 1017 hunks 14 tag-test rax, 1 sha 3e4538dd9f431d2f
+variant eqdisc    size 1017 hunks 14 tag-test rax, 1 sha 3e4538dd9f431d2f
+identical to base: 16 of 25 any base contarm copied flatfull guard2 h_iflet h_mapor h_ref h_spot iflet iterfor letelse spotfirst tryfe wild
 ir-probe base    size 1019 hunks 15 tag-test al, 1
 ir-probe patched size 1019 hunks 14 tag-test rax, 1
 mir before inner Market switch: switchInt(move _20) -> [1: bb9, otherwise: bb8];

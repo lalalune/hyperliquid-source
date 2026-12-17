@@ -104,7 +104,8 @@ def main():
         prepare(plain)
         prepare(helped, spec["layout_helpers"])
         runs = [("base", False, base_src)] + [
-            (x["name"], x["layout_helpers"], base_src[:a] + x["body"] + base_src[e:]) for x in spec["variants"]]
+            (x["name"], x["layout_helpers"], base_src[:a] + x["body"] + base_src[e:] + x.get("append", ""))
+            for x in spec["variants"]]
         for name, helpers, text in runs:
             d = helped if helpers else plain
             args = root_for(d, text)
