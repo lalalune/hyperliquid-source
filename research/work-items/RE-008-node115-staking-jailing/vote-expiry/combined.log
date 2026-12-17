@@ -1,0 +1,24 @@
+29d6697d4a3fd394627ff0d54468a22f829d7038
+f601fc74dcbf771e66c399e39e0f5ab24d3f12d1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.87s
+     Running tests/live_jailing.rs (work/vote-overlay.IFLk2G/target/debug/deps/live_jailing-a25b042ca81513b8)
+
+running 6 tests
+test rotation_changes_target_membership_without_transferring_votes ... ok
+test self_jail_uses_other_protected_owners_even_after_unregister ... ok
+test vote_expiry_changes_the_next_quorum_crossing ... ok
+test votes_use_current_target_signer_and_separate_snapshot_then_gate_manual_release ... ok
+test vote_expiry_keeps_whole_targets_with_any_future_proposal ... ok
+test two_voters_match_widened_crossing_and_sorted_median ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/manual_unjail.rs (work/vote-overlay.IFLk2G/target/debug/deps/manual_unjail-b9fc4e6414ab2a5e)
+
+running 4 tests
+test expiry_drops_elapsed_history_without_releasing_the_signer ... ok
+test live_expiry_preserves_independent_clocks_and_manual_admission ... ok
+test protected_current_signer_bypasses_both_clocks_but_retirement_wins ... ok
+test registration_unjail_ip_jail_and_occupied_clock_replacement ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

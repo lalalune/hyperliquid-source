@@ -48,6 +48,8 @@ TARGETS = [
          start=0x2c9a120, end=0x2c9a1c1, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt5$GT$$GT$",)),
     dict(name="drop_in_place of Box<enum> with a 0xe8-byte enum (u32 tag; variant 1 owns a payload with outlined drop)",
          start=0x2aad8a0, end=0x2aad8e7, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Qe$GT$",)),
+    dict(name="drop_in_place of a struct { Arc<A>, Arc<B>, Arc<B> } whose Arc payload drops can unwind",
+         start=0x5a56f00, end=0x5a56f94, symbol=(b"drop_in_place$LT$nested_future_drop..T3$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50

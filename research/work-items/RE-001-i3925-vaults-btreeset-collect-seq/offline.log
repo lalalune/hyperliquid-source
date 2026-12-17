@@ -1,0 +1,74 @@
+Packet RE-001-i3925-vaults-btreeset-collect-seq, offline log (2026-12-17T10:29Z). Commands run from the repository root.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+verify.py --rebuild runs: RUSTFLAGS="-C save-temps" cargo +1.95.0 build --locked --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml (fresh temp CARGO_TARGET_DIR)
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-btreeset-collect-seq/verify.py --rebuild --callers
+rebuilt _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h112aeb00c6342ee2E 701 B, relocations 13
+masked occurrences in .text: ['0x2219b40', '0x2228ba0', '0x2236530', '0x527bfb0', '0x527eaf0', '0x52808c0']
+0x2219b40 701 B relocs 13 rodata literals equal 0 raw_equal False relocation_bytes 52 negative {'bit_flips_rejected': 649, 'bit_flip_sites': 649, 'reloc_shifts_rejected': 13, 'truncation_rejected': 1}
+  callee checks (symbol, destination, rebuilt size, target FDE size, masked_equal): [('3rmp6encode15write_array_len17h04d1cede1018a128E', '0x25e7c10', 291, 291, False), ('.iterator..Iterator$GT$4next17h983e1eeeec65254eE', '0x2387b20', 534, 534, True), ('_ZN3rmp6encode3str9write_str17h3dc88d89432be2abE', '0x25e8bf0', 532, 650, False), ('e..ser..SerializeSeq$GT$3end17h64bf8e7b3be719eeE', '0x227e1b0', 298, 298, True)]
+  rel32 sites into 0x2219b40 ['0x276fa3a']
+0x2228ba0 701 B relocs 13 rodata literals equal 0 raw_equal False relocation_bytes 52 negative {'bit_flips_rejected': 649, 'bit_flip_sites': 649, 'reloc_shifts_rejected': 13, 'truncation_rejected': 1}
+  callee checks (symbol, destination, rebuilt size, target FDE size, masked_equal): [('3rmp6encode15write_array_len17h04d1cede1018a128E', '0x25e7c10', 291, 291, False), ('.iterator..Iterator$GT$4next17h983e1eeeec65254eE', '0x2387b20', 534, 534, True), ('_ZN3rmp6encode3str9write_str17h3dc88d89432be2abE', '0x25e8bf0', 532, 650, False), ('e..ser..SerializeSeq$GT$3end17h64bf8e7b3be719eeE', '0x227e1b0', 298, 298, True)]
+  rel32 sites into 0x2228ba0 ['0x229912f', '0x274fd9b', '0x2757166', '0x2759447', '0x282f498', '0x293e311', '0x293e44a']
+0x2236530 701 B relocs 13 rodata literals equal 0 raw_equal False relocation_bytes 52 negative {'bit_flips_rejected': 649, 'bit_flip_sites': 649, 'reloc_shifts_rejected': 13, 'truncation_rejected': 1}
+  callee checks (symbol, destination, rebuilt size, target FDE size, masked_equal): [('3rmp6encode15write_array_len17h04d1cede1018a128E', '0x25e7c10', 291, 291, False), ('.iterator..Iterator$GT$4next17h983e1eeeec65254eE', '0x2387b20', 534, 534, True), ('_ZN3rmp6encode3str9write_str17h3dc88d89432be2abE', '0x25e8bf0', 532, 650, False), ('e..ser..SerializeSeq$GT$3end17h64bf8e7b3be719eeE', '0x227e1b0', 298, 298, True)]
+  rel32 sites into 0x2236530 ['0x2768f57', '0x293cba8']
+0x527bfb0 701 B relocs 13 rodata literals equal 0 raw_equal False relocation_bytes 52 negative {'bit_flips_rejected': 649, 'bit_flip_sites': 649, 'reloc_shifts_rejected': 13, 'truncation_rejected': 1}
+  callee checks (symbol, destination, rebuilt size, target FDE size, masked_equal): [('3rmp6encode15write_array_len17h04d1cede1018a128E', '0x57cee80', 291, 291, False), ('.iterator..Iterator$GT$4next17h983e1eeeec65254eE', '0x5138730', 534, 534, True), ('_ZN3rmp6encode3str9write_str17h3dc88d89432be2abE', '0x57cf5d0', 532, 650, False), ('e..ser..SerializeSeq$GT$3end17h64bf8e7b3be719eeE', '0x5306d60', 298, 298, True)]
+  rel32 sites into 0x527bfb0 ['0x4e0e8c8', '0x53cdd07']
+0x527eaf0 701 B relocs 13 rodata literals equal 0 raw_equal False relocation_bytes 52 negative {'bit_flips_rejected': 649, 'bit_flip_sites': 649, 'reloc_shifts_rejected': 13, 'truncation_rejected': 1}
+  callee checks (symbol, destination, rebuilt size, target FDE size, masked_equal): [('3rmp6encode15write_array_len17h04d1cede1018a128E', '0x57cee80', 291, 291, False), ('.iterator..Iterator$GT$4next17h983e1eeeec65254eE', '0x5138730', 534, 534, True), ('_ZN3rmp6encode3str9write_str17h3dc88d89432be2abE', '0x57cf5d0', 532, 650, False), ('e..ser..SerializeSeq$GT$3end17h64bf8e7b3be719eeE', '0x5306d60', 298, 298, True)]
+  rel32 sites into 0x527eaf0 ['0x593f0da']
+0x52808c0 701 B relocs 13 rodata literals equal 0 raw_equal False relocation_bytes 52 negative {'bit_flips_rejected': 649, 'bit_flip_sites': 649, 'reloc_shifts_rejected': 13, 'truncation_rejected': 1}
+  callee checks (symbol, destination, rebuilt size, target FDE size, masked_equal): [('3rmp6encode15write_array_len17h04d1cede1018a128E', '0x57cee80', 291, 291, False), ('.iterator..Iterator$GT$4next17h983e1eeeec65254eE', '0x5138730', 534, 534, True), ('_ZN3rmp6encode3str9write_str17h3dc88d89432be2abE', '0x57cf5d0', 532, 650, False), ('e..ser..SerializeSeq$GT$3end17h64bf8e7b3be719eeE', '0x5306d60', 298, 298, True)]
+  rel32 sites into 0x52808c0 ['0x4d780f7', '0x518ab36', '0x53208cf', '0x5ab0611', '0x5ab0e0a', '0x5aec3eb', '0x5b682e8']
+twin group (all 13 relocation destinations equal): ['0x2219b40', '0x2228ba0', '0x2236530']
+twin group (all 13 relocation destinations equal): ['0x527bfb0', '0x527eaf0', '0x52808c0']
+rebuild reproduces committed body, relocations and callee checks
+VERIFIED research/work-items/RE-001-i3925-vaults-btreeset-collect-seq: 6 FDEs relocation-qualified, 4206 B, 312 relocation bytes, 0 non-relocation differences
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-btreeset-collect-seq/control.py
+control build: 701-B collect_seq instances: 2
+  zer$GT$11collect_seq17h112aeb00c6342ee2E relocation_qualified False non-relocation differing bytes 123
+  zer$GT$11collect_seq17ha6df4a687eaa91e7E relocation_qualified False non-relocation differing bytes 123
+CONTROL: without the second from user no 701-B instance matches 0x2236530 (min 123 differing bytes)
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-btreeset-collect-seq/register.py
+6 unclaimed of 6 records: 6 added, 0 replaced
+
+$ python3 -B tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0
+
+== Harness shape exploration (session log excerpts, 2026-12-17; diffs from capstone-normalized instruction streams
+== vs 0x2236530 and byte_progress.compare; these runs used scratch copies and are NOT re-run by verify.py/control.py)
+base harness (no ser_unknown; = control.py): 701-B collect_seq, 123 non-relocation differing bytes; only change:
+  movzx [r14+0x18]/[r14+0x1a]/[r14+0x1c] (depth u16 + RuntimeConfig) hoisted above the malloc call (target: after).
+rmp-serde 1.3.1 (cargo update --precise): same 123-B difference.
+tikv-jemallocator feature unprefixed_malloc_on_supported_platforms: same 123-B difference (calls malloc instead of _rjem_malloc).
+-C llvm-args=-print-changed=quiet -filter-print-funcs=<UnknownLengthCompound::from symbols>: loads move ahead of the
+  RawVecInner::try_allocate_in call at ArgumentPromotionPass (from is internal, single CGU).
+diagnostic only, patched local rmp-serde copy: inline hint on from -> same 123 B; inline(always) on from -> loads after
+  malloc but 3 separate field stores (and 0xffff0101): 131 B. Not used for any claim.
+second from user in a NEW module (filter collect_seq, or serialize_map(None)+end): from hidden-external, but post-link
+  ThinLTO inlines btree Iter::next into collect_seq -> 1174/1204 B, no match.
+second from user in the crate ROOT module (this harness, ser_unknown): 701 B, 0 non-relocation differences vs
+  0x2236530 and 0x527bfb0 (owned writer).
+also adding a root user for Serializer<&mut Vec<u8>, StructMapConfig> (separately or in the same fn): both
+  collect_seq instances become 1174/1204 B. The &mut-writer copies 0x2250100 / 0x52a50f0 (config at +8) remain
+  unmatched: 123 B with this harness (3 B vs the owned body, offsets only).

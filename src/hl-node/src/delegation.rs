@@ -18,7 +18,7 @@ use node115_staking::withdrawal_queue::WithdrawalQueueState;
 
 use crate::ledgers::{put, take};
 
-type Time = (i32, (u32, u32));
+pub(crate) type Time = (i32, (u32, u32));
 type ValidatorRow = (Address, ((bool, bool), Time));
 type UserRow = ((Address, Address), (u64, Time));
 type EpochRow = ((Address, Address), (u64, (u64, u64)));
@@ -49,25 +49,39 @@ pub(crate) fn run(
             state.permanent_self_delegation_validators.insert(validator);
         }
     }
-    state.native_token_exists = true;
-    state.user_balances = std::mem::take(&mut queue.user_balances);
-    state.pending_withdrawals = [(user, queue.pending_wei(&user))].into();
-    let result = state.handle_token_delegate(chain, now, user, validator, wei, is_undelegate.into());
-    queue.user_balances = std::mem::take(&mut state.user_balances);
-    state.pending_withdrawals.clear();
+    let result = lend(state, queue, true, user, |state| {
+        state.handle_token_delegate(chain, now, user, validator, wei, is_undelegate.into())
+    });
     state.permanent_self_delegation_validators.clear();
-    state.native_token_exists = false;
     if state.add_overflow_alerts != 0 {
         return Err("the stake of a validator overflows".into());
     }
     Ok(result.map_err(|error| error.native_tag()))
 }
 
-fn from_time(time: &JailingTime) -> Time {
+/// Run `work` with the free stake, and what `user` withdraws, in `state`.
+pub(crate) fn lend<T>(
+    state: &mut DelegationState,
+    queue: &mut WithdrawalQueueState,
+    native_token: bool,
+    user: Address,
+    work: impl FnOnce(&mut DelegationState) -> T,
+) -> T {
+    state.native_token_exists = native_token;
+    state.user_balances = std::mem::take(&mut queue.user_balances);
+    state.pending_withdrawals = [(user, queue.pending_wei(&user))].into();
+    let result = work(state);
+    queue.user_balances = std::mem::take(&mut state.user_balances);
+    state.pending_withdrawals.clear();
+    state.native_token_exists = false;
+    result
+}
+
+pub(crate) fn from_time(time: &JailingTime) -> Time {
     (time.major, (time.seconds, time.nanos))
 }
 
-fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
+pub(crate) fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
     JailingTime { major, seconds, nanos }
 }
 

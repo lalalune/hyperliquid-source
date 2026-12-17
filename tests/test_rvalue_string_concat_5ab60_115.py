@@ -116,3 +116,24 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool/list native field not refused")
+
+
+def test_heap_result_capacity_is_usable():
+    from tools.rvalue_string_concat_5ab60_115 import capacity
+    result, path, _lhs_after, _rhs_after = concat(
+        make_string(b"0123456789abcdef"), make_string(b"XYZ"))
+    assert path == "append" and not result["sso"]
+    assert result["capacity"] == len(result["bytes"])
+    assert capacity(result) == len(result["bytes"])
+    again, _path, _l, _r = concat(result, make_string(b"!"))
+    assert again["bytes"] == b"0123456789abcdefXYZ!"
+    # Insert path move-constructs rhs, so its capacity survives.
+    inserted, path, _l, _r = concat(
+        make_string(b"a" * 20, capacity=20, sso=False),
+        make_string(b"b" * 10, capacity=64, sso=False))
+    assert path == "insert" and inserted["capacity"] == 64
+    # Append into a roomy heap lhs keeps that buffer's capacity.
+    appended, path, _l, _r = concat(
+        make_string(b"a" * 20, capacity=64, sso=False),
+        make_string(b"b" * 10, capacity=10, sso=False))
+    assert path == "append" and appended["capacity"] == 64
