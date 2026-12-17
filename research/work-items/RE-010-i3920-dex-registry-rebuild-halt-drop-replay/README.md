@@ -79,3 +79,35 @@ Whole halt semantics, populated-account collection at `0x4473440`, dynamic
 vtable closure, allocator internals and platform unwinder remain unresolved.
 Next task: recover the populated-account path with appropriate clearinghouse
 ownership. No full-scope gate or coverage increase is requested.
+
+## Fresh-root replay of the three Rust symbols
+
+The original `comparison.json` remains pinned byte-for-byte. The
+[receipt](symbol-roots.json) lists the exact compiler symbols observed
+at each of two fresh source roots. Each run preserved its two equal
+builds, both helper bodies, the complete parent, all 16 fields, four
+tables, unwind data, caller observations and previous negative cases.
+
+Three Rust disambiguators changed. Their 22 appearances consist of
+two helper definitions, one parent and its comparison record, and
+nine dependent references in each parent copy. The graph check
+requires each helper reference to name exactly the helper compiled
+in that build. The four read-only sections must use that build's
+exact parent name, with offsets 0, 624, 872 and 728 respectively.
+Imports remain literal. Only three 16-hex-digit suffixes may vary at
+those verified positions. The remaining object and comparison fields
+must agree with the archived JSON, including order and all data bytes.
+
+Archived and live object rows separately undergo target placement,
+FDE and unwind checks. Changing one suffix at any of the 22 sites
+must break that set of bindings. This check runs on both graphs.
+The original ABI, ownership, wrong-callee, length, instruction,
+relocation and jump-table controls remain in force. A fresh report
+with all current symbol names is saved under
+`work/dex-halt-proof-*/comparison.json` on each replay.
+The old report is never rewritten.
+
+The 842-byte parent still has 788 raw equal bytes and all 778
+unmasked bytes equal. Its 209-byte and 226-byte helpers are checked
+by the existing placement rules. The result remains a static
+comparison of the same three functions with no added byte credit.

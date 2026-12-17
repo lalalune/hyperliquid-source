@@ -9,10 +9,13 @@ import re
 import struct
 import subprocess
 import tempfile
+import sys
 import capstone
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE))
+from symbol_graph import archived, controls as symbol_controls, graph, require
 PRIOR = HERE.parent / 'RE-010-node115-error-drop-copies'
 spec = importlib.util.spec_from_file_location('error_copies', PRIOR / 'verify.py')
 m = importlib.util.module_from_spec(spec)
@@ -68,12 +71,42 @@ def rejected(fn):
         return
     raise AssertionError('negative control accepted')
 
+def compare_helpers(helpers, frames, names, stubs):
+    # Independently compare both direct Rust callees from the same fresh build.
+    helper_records = []
+    for row in sorted(helpers, key=lambda r:r['symbol']):
+        start = 0x4232440 if 'std..io..error..Error' in row['symbol'] else 0x4233f10
+        plan = [m.FREE] * (len(row['relocations'])-1) + [m.base.RESUME]
+        held = frames.get(start)
+        target = frames.read(start, held['size'])
+        assert m.base.place(frames, names, stubs, start, plan, row) == target
+        assert m.u.compare(held, frames.read, bytes.fromhex(row['cie']), bytes.fromhex(row['cfi']),
+                           row['lsda'] and bytes.fromhex(row['lsda'])) == 0
+        helper_records.append(dict(start=hex(start), end=hex(start+len(target)),
+            target_sha256=m.d.digest(target), comparison=m.d.compare(bytes.fromhex(row['body']),target,row['relocations'])))
+    return helper_records
+
+
+def verify_archive(frames, names, stubs):
+    saved = archived(HERE)
+    records = m.check(frames, saved['objects'])
+    for entry in records:
+        entry['body'] = entry['body'].hex()
+    require(records == saved['records'], 'archived FDE replay')
+    require(compare_helpers(saved['helpers'], frames, names, stubs) == saved['helper_comparisons'],
+            'archived helper comparison')
+    graph(saved)
+    symbol_controls(saved)
+    return saved
+
+
 def main(record=False):
     frames = m.u.Frames(m.d.read_target(m.d.NODE.read_bytes()))
     assert frames.get(0x2913750)['size'] == 0x2914169 - 0x2913750
     assert frames.get(0x2bee760)['size'] == 0x2beecce - 0x2bee760
     assert frames.get(START)['size'] == 842
     names, stubs = m.base.imports(frames.image)
+    saved = verify_archive(frames, names, stubs)
     work = ROOT / 'work'
     work.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='dex-halt-drop-', dir=work) as scratch:
@@ -91,18 +124,7 @@ def main(record=False):
         assert rows == again and helpers == again_helpers
         mutant, _ = build(tmp, 'unowned_string', mutant=True)
         rejected(lambda: m.check(frames, mutant))
-    # Independently compare both direct Rust callees from the same fresh build.
-    helper_records = []
-    for row in sorted(helpers, key=lambda r:r['symbol']):
-        start = 0x4232440 if 'std..io..error..Error' in row['symbol'] else 0x4233f10
-        plan = [m.FREE] * (len(row['relocations'])-1) + [m.base.RESUME]
-        held = frames.get(start)
-        target = frames.read(start, held['size'])
-        assert m.base.place(frames, names, stubs, start, plan, row) == target
-        assert m.u.compare(held, frames.read, bytes.fromhex(row['cie']), bytes.fromhex(row['cfi']),
-                           row['lsda'] and bytes.fromhex(row['lsda'])) == 0
-        helper_records.append(dict(start=hex(start), end=hex(start+len(target)),
-            target_sha256=m.d.digest(target), comparison=m.d.compare(bytes.fromhex(row['body']),target,row['relocations'])))
+    helper_records = compare_helpers(helpers, frames, names, stubs)
     # Replay hardening: independently attack actual relocation kinds and operands.
     relocation_controls = 0
     for i, field in enumerate(rows[0]['relocations']):
@@ -185,8 +207,17 @@ def main(record=False):
         controls=dict(instruction_mutations=778,jump_table_mutations=sum(len(x['table']) for x in rows[0]['data'].values()),
                       promoted_abi=True,unowned_string=True,wrong_callee=True,two_builds=True))
     encoded = json.dumps(result,indent=1)+'\n'
-    if record: (HERE/'comparison.json').write_text(encoded)
-    assert (HERE/'comparison.json').read_text() == encoded
+    live = json.loads(encoded)
+    old_names, old = graph(saved)
+    live_names, current = graph(live)
+    require(json.dumps(old, indent=1) == json.dumps(current, indent=1),
+            'changed evidence beyond exact function disambiguators')
+    require(set(old_names) == set(live_names), 'function inventory')
+    symbol_controls(live)
+    receipt = Path(tempfile.mkdtemp(prefix='dex-halt-proof-', dir=work))
+    (receipt / 'comparison.json').write_text(encoded)
+    print('Archive and live object graphs verified, 22 symbol controls each')
+    print('Fresh report:', receipt.relative_to(ROOT))
     print('node115',m.d.SHA)
     print('842-byte FDE: raw 788/842; non-relocation 778/778; 16 real relocations; 4 complete tables')
     print('209-byte I/O drop and 226-byte nested drop: complete fresh compiler comparisons, CFI/LSDA checked')
