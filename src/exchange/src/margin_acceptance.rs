@@ -140,6 +140,7 @@ impl MarginState {
         &mut self,
         user: Address,
         account: &mut FundingAccount,
+        zero_leverage: &mut std::collections::BTreeSet<(Address, u64)>,
         asset: PerpAsset,
     ) -> Result<(), PerpSubmissionError> {
         const TERMS: PositionTerms = PositionTerms {
@@ -173,6 +174,9 @@ impl MarginState {
             None
         };
         self.terms.insert((user, asset), TERMS);
+        // 0x4201c73 writes the same +4 word tested by funding. Preserve
+        // the write even if the secondary update subsequently fails.
+        zero_leverage.remove(&(user, asset.0));
         if old_leverage != Some(TERMS.leverage) {
             leverage_aggregate::update(&mut self.leverage_index, &user, asset.0, TERMS.leverage)
                 .map_err(|_| InvalidState)?;
@@ -193,7 +197,12 @@ impl PerpDexClearinghouse {
         let account = self.funding.accounts.entry(user).or_default();
         if protected {
             self.funding.touched.insert(user);
-            return self.margin.protected_position(user, account, asset);
+            return self.margin.protected_position(
+                user,
+                account,
+                &mut self.funding.zero_leverage,
+                asset,
+            );
         }
         let Some(pos) = account.positions.get(&asset.0) else {
             return Ok(());

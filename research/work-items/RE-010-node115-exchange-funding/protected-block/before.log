@@ -1,0 +1,98 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+7a85e890512d1a18ad8e113f7e31048a1364ddd9a8bb50e31d64751937c54c2c  src/exchange/Cargo.lock
+77e9144121a42420a5c57e3568e3afdbf8ed1a34f648c479ee4b4e2d52f303dc  src/exchange/tests/margin_acceptance.rs
+741342f8327e50502dac3f571b3a6dcd8f92270e04a77ca60d083df66ec90443  src/exchange/src/margin_acceptance.rs
+d9c9871a3086691bb6b4005526ad8e13a8ce173ac06468eaed8d9596c87ea48a  src/exchange/src/funding_settlement.rs
+1f85020975891763c1a0a3767376263cbb02267a82e9736794744188a2957c11  src/exchange/src/begin_block.rs
+5223cc9940d8ced7e00ea07d961325afbba3130499e54cf20a0e4ba5a3c097a3  research/work-items/RE-010-node115-exchange-funding/protected-block/compare.rs
+869c3a113c4393ed5d3bc97b30a3c5c6c50cb5f98f5ff50cf22eda09496d9038  research/work-items/RE-010-node115-exchange-funding/protected-block/probe.py
+961a8f2438c6ddf9d30b9bf5b70e4de40fa3f26aad80d9b8e141f5ce90a84f4d  research/work-items/RE-010-node115-exchange-funding/protected-block/../settlement.py
+9f4c8cb0ceb47dedb8b16ca8caaf832a22141046d817c7fffded23a8778314bd  research/work-items/RE-010-node115-exchange-funding/protected-block/../verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x447df40 0x447e7b7
+FDE 0x42019b0 0x4201dc4
+FDE 0x4206f70 0x4207104
+FDE 0x44831a0 0x44834f3
+FDE 0x3914040 0x3914414
+FDE 0x44770f0 0x4477927
+FDE 0x4203d00 0x42040ea
+input 0 0
+target 0 20 50 20 885 76 120 124 39 40 41 -13
+input 1 0
+target 0 20 50 20 885 196 120 124 39 40 41 -13
+input 0 19
+target 0 20 50 20 885 76 120 124 39 40 41 -13
+input 1 19
+target 0 20 50 20 885 196 120 124 39 40 41 -13
+input 0 20
+target 0 20 50 7 1000 76 120 124 39 40 41 -13
+input 1 20
+target 0 20 50 7 1000 196 120 124 39 40 41 -13
+input 0 21
+target 0 20 50 20 885 76 120 124 39 40 41 -13
+input 1 21
+target 1 21 3 7 1000 100 96 124 39 40 41 -13
+input 0 0
+target 0 20 50 20 885 76 120 124 39 40 41 -13
+input 1 0
+target 0 20 50 20 885 196 120 124 39 40 41 -13
+input 0 19
+target 0 20 50 20 885 76 120 124 39 40 41 -13
+input 1 19
+target 0 20 50 20 885 196 120 124 39 40 41 -13
+input 0 20
+target 0 20 50 7 1000 76 120 124 39 40 41 -13
+input 1 20
+target 0 20 50 7 1000 196 120 124 39 40 41 -13
+input 0 21
+target 0 20 50 20 885 76 120 124 39 40 41 -13
+input 1 21
+target 1 21 3 7 1000 100 96 124 39 40 41 -13
+detected 0x4201c36 119 115 5
+detected 0x4201c49 1 41 1
+detected 0x4201c67 50 49 0
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+0 20 50 20 885 76 120 124 39 40 41 -13
+0 20 50 20 885 196 120 124 39 40 41 -13
+0 20 50 7 1000 76 120 124 39 40 41 -13
+0 20 50 7 1000 196 120 124 39 40 41 -13
+0 20 50 20 885 76 120 124 39 40 41 -13
+1 21 3 7 1000 100 96 124 39 40 41 -13
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+0 20 50 20 885 76 120 124 39 40 41 -13
+0 20 50 20 885 196 120 124 39 40 41 -13
+0 20 50 7 1000 76 120 124 39 40 41 -13
+0 20 50 7 1000 196 120 124 39 40 41 -13
+0 20 50 20 885 76 120 124 39 40 41 -13
+1 21 3 7 1000 100 96 124 39 40 41 -13
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+0 20 50 20 885 76 120 124 39 40 41 -13
+0 20 50 20 885 196 120 124 39 40 41 -13
+0 20 50 7 1000 76 120 124 39 40 41 -13
+0 20 50 7 1000 196 120 124 39 40 41 -13
+0 20 50 20 885 76 120 124 39 40 41 -13
+1 21 3 7 1000 100 96 124 39 40 41 -13
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+stop Settlement { row: Pdi(0), cause: Leverage { user: [198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24, 216], asset: 0, cause: NewLeverageZero } }
+0 20 50 20 885 76 120 124 39 40 41 -13
+0 20 50 20 885 196 120 124 39 40 41 -13
+0 20 50 7 1000 76 120 124 39 40 41 -13
+0 20 50 7 1000 196 120 124 39 40 41 -13
+0 20 50 20 885 76 120 124 39 40 41 -13
+1 21 3 7 1000 100 96 124 39 40 41 -13
+b1a2a6f6982b7098361ce5fd15c608632a9e03cbb0ecb206bad464d6d077380d  work/protected-block/ref
+340627ec4c2d4999ef38ed219cf671d07be87e57d338215119fb02444c9d5284  work/protected-block/debug
+340627ec4c2d4999ef38ed219cf671d07be87e57d338215119fb02444c9d5284  work/protected-block/release
