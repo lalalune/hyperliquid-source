@@ -191,7 +191,12 @@ def reviewed_peers(registry, doc, bodies, data, text):
     assert sha(bodies) == pins[f"{PACKET_REL}/bodies.bin"]
     assert doc == json.loads(pinned(f"{PACKET_REL}/census.json"))
     owners = {w["id"]: w for w in registry["windows"] if w["id"].startswith(WINDOW_PREFIX)}
+    expected = build_delta(doc["records"], sha(bodies), pins[f"{PACKET_REL}/census.json"])["windows"]
     originals = {w["start"]: w for w in doc["records"]}
+    withdrawal = "research/work-items/RE-002-node115-serde-alloy-withdrawals/"
+    evidence = withdrawal + "comparison.json"
+    # Only these two previously audited Alloy sections have a typed replay.
+    withdrawal_rows = {156: (1050, 0), 249: (1467, 1)}
     checked = {}
     lines = ["packet\tindex\tstart\tend\ttarget_sha256\thse_sha256\tpeer_sha256\t"
              "hse_equal\tpeer_equal\thse_non_relocation_differences"]
@@ -230,11 +235,27 @@ def reviewed_peers(registry, doc, bodies, data, text):
             lines.append("\t".join(map(str, (packet, index, hex(start), hex(end), sha(target), sha(old), sha(new),
                                              before["raw_equal_bytes"], after["raw_equal_bytes"],
                                              ",".join(map(str, failures)) or "-"))))
-            # No exemption for new windows, new evidence or a changed owner.
             owner = owners.get(original["id"])
             if owner is not None:
                 assert owner["target"] == "node115" and (owner["start"], owner["end"]) == (start, end)
-                assert owner["target_body_sha256"] == sha(target) and owner["source"]["body_sha256"] == sha(old)
+                assert owner["target_body_sha256"] == sha(target)
+                if binary and index in withdrawal_rows and evidence in pins:
+                    hse, slot = withdrawal_rows[index]
+                    assert owner["prior_candidate"] == expected[hse]
+                    assert owner["evidence"] == evidence
+                    assert owner["relocations"] == dict(path=evidence, pointer=["records", slot, "relocations"])
+                    report = json.loads(pinned(evidence))
+                    assert report["target_sha256"] == TARGET_SHA256
+                    assert pinned(withdrawal + "bodies.bin") == new
+                    assert owner["source"] == dict(path=withdrawal + "bodies.bin", encoding="binary",
+                                                  offset=0, length=len(new), body_sha256=sha(new))
+                    entry = report["records"][slot]
+                    assert (entry["id"], entry["start"], entry["end"]) == (original["id"], start, end)
+                    assert (entry["alloy_index"], entry["previous_index"]) == (index, hse)
+                    assert entry["previous_comparison"] == before and entry["comparison"] == after
+                    assert entry["relocations"] == row["relocations"]
+                else:
+                    assert owner["source"]["body_sha256"] == sha(old)
                 checked[ROOT / path, index] = row
     assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
 
@@ -247,7 +268,6 @@ def reviewed_peers(registry, doc, bodies, data, text):
     peer = json.loads(pinned(path))
     assert peer["target_sha256"] == TARGET_SHA256
     source = pinned(directory + "bodies.bin")
-    expected = build_delta(doc["records"], sha(bodies), pins[f"{PACKET_REL}/census.json"])["windows"]
     by_start = {r["start"]: (i, r) for i, r in enumerate(peer["records"]) if r.get("role") == "closure_drop"}
     for hse_index, start in ((1276, 0x2DEFF30), (1280, 0x2DF41C0)):
         if start not in by_start:
