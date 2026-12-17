@@ -133,3 +133,34 @@ def test_native_width_exactness_2300():
     else:
         raise AssertionError("accepted bool capacity")
     assert vec.size == 1
+
+def test_register_refuses_broken_vector_shape_before_mutating():
+    # A groups container that cannot append used to fail after
+    # the growth capacity was already stored, leaving capacity
+    # describing a vector that never grew.
+    vec = GroupVector()
+    vec.register("a", 0x20, 0x1000, 1)
+    vec.groups = tuple(vec.groups)
+    try:
+        vec.register("b", 0x20, 0x1000, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted tuple groups")
+    assert vec.capacity == 1
+    # Phantom elements and a capacity past MAX_SIZE (including
+    # the negative spelling wrapping to a huge qword) refuse
+    # with the vector untouched.
+    for groups, capacity in (([object()], 1), ([], MAX_SIZE + 1),
+                             ([], -1)):
+        vec = GroupVector()
+        vec.groups = groups
+        vec.capacity = capacity
+        try:
+            vec.register("b", 0x20, 0x1000, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                f"accepted groups={groups!r} capacity={capacity!r}")
+        assert vec.groups is groups and vec.capacity == capacity
