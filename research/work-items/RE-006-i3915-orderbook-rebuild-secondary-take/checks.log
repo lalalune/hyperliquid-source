@@ -1,0 +1,42 @@
+   Compiling node115-orderbook v0.1.0 (/home/user/jobs/4/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.58s
+     Running tests/twap_result_reducer.rs (src/node115-orderbook/target/debug/deps/twap_result_reducer-dfa3e2d1c8fbdfde)
+
+running 4 tests
+test aggregate_validation_and_key_rejection ... ok
+test complete_error_bit_gate_and_non_success_tags ... ok
+test overflow_precedes_key_rejection_and_stores ... ok
+test wide_integer_reference_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_secondary_take.rs (src/node115-orderbook/target/debug/deps/twap_secondary_take-3e365d03191ff9dd)
+
+running 4 tests
+test misses_preserve_other_records_and_live_failure_ordering ... ok
+test empty_secondary_user_pruned_on_miss_before_live_fallback ... ok
+test secondary_precedes_live_and_market_validation_for_both_routes ... ok
+test all_tags_and_ordered_removal_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (src/node115-orderbook/target/debug/deps/twap_take-11d98ca9904154df)
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-orderbook v0.1.0 (/home/user/jobs/4/src/node115-orderbook)
+    Finished `release` profile [optimized] target(s) in 4.43s
+     Running tests/twap_secondary_take.rs (src/node115-orderbook/target/release/deps/twap_secondary_take-9239ca200012c09a)
+
+running 4 tests
+test all_tags_and_ordered_removal_boundaries ... ok
+test empty_secondary_user_pruned_on_miss_before_live_fallback ... ok
+test secondary_precedes_live_and_market_validation_for_both_routes ... ok
+test misses_preserve_other_records_and_live_failure_ordering ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
