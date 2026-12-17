@@ -8,6 +8,7 @@ pub type Entries<'a> = Vec<(Cow<'a, [u8]>, Content<'a>)>;
 #[derive(Debug, PartialEq, Eq)]
 pub enum Content<'a> {
     Scalar(Value<'a>),
+    Array(Vec<Content<'a>>),
     Object(Entries<'a>),
 }
 
@@ -39,24 +40,53 @@ fn object<'a>(
             }
             Member::InvalidCursor => return Err(Halt::Value(Stop::InvalidCursor)),
         };
-        let (content, end) = match value::read(input, cursor) {
-            Ok((scalar, end)) => (Content::Scalar(scalar), end),
-            Err(Stop::BeforeContainer { cursor }) => {
-                if remaining == 1 {
-                    return Err(Halt::Value(Stop::Syntax { code: 24, cursor }));
-                }
-                if input[cursor] == b'[' {
-                    return Err(Halt::Value(Stop::BeforeContainer { cursor }));
-                }
-                let first = member::read(input, cursor + 1, true);
-                let (members, close) = object(input, first, remaining - 1)?;
-                // 0x1700a10 consumes the inner close before returning tag 21.
-                (Content::Object(members), close + 1)
-            }
-            Err(stop) => return Err(Halt::Value(stop)),
-        };
+        let (content, end) = item(input, cursor, remaining)?;
         rows.push((key, content));
         next = member::after_value(input, end);
+    }
+}
+
+fn item(input: &[u8], cursor: usize, remaining: u8) -> Result<(Content<'_>, usize), Halt> {
+    Ok(match value::read(input, cursor) {
+        Ok((scalar, end)) => (Content::Scalar(scalar), end),
+        Err(Stop::BeforeContainer { cursor }) => {
+            if remaining == 1 {
+                return Err(Halt::Value(Stop::Syntax { code: 24, cursor }));
+            }
+            if input[cursor] == b'[' {
+                return array(input, cursor + 1, remaining - 1);
+            }
+            let first = member::read(input, cursor + 1, true);
+            let (members, close) = object(input, first, remaining - 1)?;
+            // 0x1700a10 consumes the inner close before returning tag 21.
+            (Content::Object(members), close + 1)
+        }
+        Err(stop) => return Err(Halt::Value(stop)),
+    })
+}
+
+// 0x1705620 checks the terminator before requiring a comma. Once a comma
+// has been consumed, EOF and the terminator are both errors.
+fn array(input: &[u8], mut cursor: usize, remaining: u8) -> Result<(Content<'_>, usize), Halt> {
+    let mut values = Vec::new();
+    let syntax = |code, cursor| Halt::Value(Stop::Syntax { code, cursor });
+    loop {
+        cursor = member::skip(input, cursor);
+        match input.get(cursor) {
+            None => return Err(syntax(2, cursor)),
+            Some(b']') => return Ok((Content::Array(values), cursor + 1)),
+            _ if values.is_empty() => {}
+            Some(b',') => {
+                cursor = member::skip(input, cursor + 1);
+                if input.get(cursor) == Some(&b']') {
+                    return Err(syntax(21, cursor));
+                }
+            }
+            _ => return Err(syntax(7, cursor)),
+        }
+        let (value, end) = item(input, cursor, remaining)?;
+        values.push(value);
+        cursor = end;
     }
 }
 
@@ -104,7 +134,6 @@ mod tests {
                     cursor: 6,
                 },
             ),
-            (br#"{"x":[]}"#, Stop::BeforeContainer { cursor: 5 }),
             (
                 br#"{"x":{,}}"#,
                 Stop::Syntax {
@@ -115,6 +144,34 @@ mod tests {
             (br#"{"x":{}"#, Stop::Syntax { code: 3, cursor: 7 }),
         ] {
             assert_eq!(before_selection(input), Err(Halt::Value(stop)));
+        }
+    }
+
+    #[test]
+    fn arrays_share_container_budget_and_preserve_sequence() {
+        let input = br#"{"x":[[],{"a":true},null]}"#;
+        let (rows, close) = before_selection(input).unwrap();
+        assert_eq!(close, input.len() - 1);
+        assert!(
+            matches!(&rows[0].1,Content::Array(v) if matches!(v.as_slice(),
+            [Content::Array(a), Content::Object(b), Content::Scalar(Value::Null)]
+            if a.is_empty() && b.len()==1))
+        );
+        for (suffix, code, at) in [
+            ("[ ", 2, 2),
+            ("[null x", 7, 6),
+            ("[null, ", 5, 7),
+            ("[null, ]", 21, 7),
+            ("[,]", 10, 1),
+        ] {
+            let buf = format!("{{\"x\":{suffix}");
+            assert_eq!(
+                before_selection(buf.as_bytes()),
+                Err(Halt::Value(Stop::Syntax {
+                    code,
+                    cursor: 5 + at
+                }))
+            );
         }
     }
 }

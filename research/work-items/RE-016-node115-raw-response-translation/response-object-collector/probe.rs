@@ -20,6 +20,7 @@ fn dump(rows: &Entries<'_>) {
         bytes(k);
         print!("=");
         match v {
+            Content::Array(_) => panic!("outside object fixtures"),
             Content::Object(inner) => {
                 print!("21");
                 dump(inner);
