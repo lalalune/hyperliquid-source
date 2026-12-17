@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 153,570 | 485 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 161,573 | 599 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,486 | 391 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 64,509 | 194 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 66,903 | 197 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 70,863 | 191 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 111,496 | 241 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 462,751 | 267 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,386,554/83,719,936 bytes (56.60128%). Raw-equal positions: 45,845,811/83,719,936 (54.76092%). Whole ELF reproduced: no.
+Compared .text: 47,388,948/83,719,936 bytes (56.60414%). Raw-equal positions: 45,848,101/83,719,936 (54.76366%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 103,557 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 103,560 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9253,6 +9253,9 @@ Of 135,313 node #115 unwind-index entries, 103,557 start at the address of a com
 | [UserFeeBucket::serialize CGU3 (0x549b060)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave1/records.json) | `0x549b060..0x549b305` | first-party clean-room rebuild | 611/677 (90.25%) |
 | [Fee-rate struct (keys r: FeeRateMap, b: f64, t: Option<DayRates>, s: f64; skip-if-zero/None) rmp-serde Serialize at 0x549a430](../research/work-items/RE-004-node115-fee-day-rates-parent-rmp/records.json) | `0x549a430..0x549a713` | Rust 1.95.0 ThinLTO first-party fee-rate rmp-serde serializer | 685/739 (92.69%) |
 | [DayRates (keys b, n: FeeRateMap skip-if-zero; e: chrono::NaiveDate via collect_str) rmp-serde Serialize at 0x54981f0](../research/work-items/RE-004-node115-fee-day-rates-rmp/records.json) | `0x54981f0..0x54984de` | Rust 1.95.0 ThinLTO first-party fee-rate rmp-serde serializer (second-crate mono) | 703/750 (93.73%) |
+| [Maker fraction fee tier (maker_fraction_cutoff, add) rmp-serde Serialize into an owned Vec<u8> at 0x5495e50](../research/work-items/RE-004-node115-fee-owned-vec-rmp/records.json) | `0x5495e50..0x5496163` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 756/787 (96.06%) |
+| [VipFees (ntl_cutoff, rates, staking_keep_frac_for_referrer) rmp-serde Serialize into an owned Vec<u8> at 0x54961f0](../research/work-items/RE-004-node115-fee-owned-vec-rmp/records.json) | `0x54961f0..0x5496534` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 790/836 (94.50%) |
+| [Staking discount tier (boms, discount) rmp-serde Serialize into an owned Vec<u8> at 0x5496ff0](../research/work-items/RE-004-node115-fee-owned-vec-rmp/records.json) | `0x5496ff0..0x54972f3` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 744/771 (96.50%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
