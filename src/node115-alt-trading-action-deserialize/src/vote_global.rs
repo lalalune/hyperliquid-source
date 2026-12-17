@@ -4,7 +4,7 @@
 //! target's expectation string. No string names the others, which keep their letters.
 use crate::outcome::OutcomeDeployOperation;
 use crate::types::Hash;
-use crate::types::{Address, DecimalString, Index, L1Map, Text, TokenNumber, Units};
+use crate::types::{Address, DecimalString, Index, L1Map, TokenNumber, Units};
 use crate::unvalidated::{
     Unvalidated, UnvalidatedCollection, UnvalidatedMap, UnvalidatedString, UnvalidatedVec,
 };
@@ -117,12 +117,12 @@ pub struct RawMarginTier {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RawMarginTable {
-    pub description: Text,
+    pub description: UnvalidatedString,
     pub margin_tiers: UnvalidatedCollection<Vec<RawMarginTier>>,
 }
 
 #[derive(Deserialize)]
-pub enum Side {
+pub enum VaultSpotMode {
     D,
     U,
 }
@@ -138,7 +138,7 @@ pub struct VoteGlobalVaultModification {
     pub a: Option<bool>,
     pub w: Option<bool>,
     pub p: bool,
-    pub s: Option<Side>,
+    pub s: Option<VaultSpotMode>,
 }
 
 #[derive(Deserialize)]
@@ -152,9 +152,9 @@ pub enum MarginMode {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RegisterAssetRequest2 {
-    pub coin: Text,
+    pub coin: UnvalidatedString,
     pub sz_decimals: u8,
-    pub oracle_px: Text,
+    pub oracle_px: UnvalidatedString,
     pub margin_table_id: MarginTableId,
     pub margin_mode: MarginMode,
 }
@@ -167,7 +167,7 @@ pub enum SetUsdcEvmContract {
     #[serde(rename = "L")]
     Flag(bool),
     #[serde(rename = "i")]
-    Rows(UnvalidatedCollection<L1Map<Address, u64>>),
+    Rows(UnvalidatedMap<Address, u64>),
     #[serde(rename = "d")]
     D,
     #[serde(rename = "b")]
@@ -218,20 +218,20 @@ pub struct GasAuctionParams {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NewPriorityRateDelayParams {
-    pub d: Option<Text>,
-    pub D: Option<Text>,
+    pub d: Option<UnvalidatedString>,
+    pub D: Option<UnvalidatedString>,
     pub r: Option<DecimalString>,
-    pub w: Option<Text>,
+    pub w: Option<UnvalidatedString>,
     pub e: Option<bool>,
-    pub b: Option<Text>,
+    pub b: Option<UnvalidatedString>,
     pub m: Option<u64>,
     pub a: Option<bool>,
-    pub A: Option<Text>,
+    pub A: Option<UnvalidatedString>,
 }
 
 #[derive(Deserialize)]
 pub enum ValidatorL1VoteAction {
-    D(Text),
+    D(Decimal),
     #[serde(rename = "Q")]
     QuarantineUser(User, bool),
     #[serde(rename = "C")]
@@ -285,10 +285,10 @@ pub struct EvmEscrowLimits {
 
 #[derive(Deserialize)]
 pub struct RawRateCurve {
-    pub min_rate: Text,
-    pub max_rate: Text,
-    pub kink_rate: Text,
-    pub kink_utilization: Text,
+    pub min_rate: UnvalidatedString,
+    pub max_rate: UnvalidatedString,
+    pub kink_rate: UnvalidatedString,
+    pub kink_utilization: UnvalidatedString,
 }
 
 #[allow(non_snake_case)]
@@ -323,7 +323,7 @@ pub enum SetBole {
     #[serde(rename = "mu")]
     Mu(bool),
     #[serde(rename = "f")]
-    F(Text),
+    F(UnvalidatedString),
     #[serde(rename = "t")]
     TestnetAction {
         u: Address,
@@ -378,19 +378,19 @@ pub enum VoteGlobalAction {
     #[serde(rename = "b")]
     B_(u64),
     #[serde(rename = "c")]
-    C_(L1Map<Text, u64>),
+    C_(L1Map<UnvalidatedString, u64>),
     #[serde(rename = "d")]
-    D_(Text),
+    D_(UnvalidatedString),
     #[serde(rename = "e")]
     E_(u64),
     #[serde(rename = "f")]
-    F_(Text),
+    F_(UnvalidatedString),
     #[serde(rename = "g")]
     G_(RawMarginTable),
     #[serde(rename = "h")]
-    H_(L1Map<Text, u32>),
+    H_(L1Map<UnvalidatedString, u32>),
     #[serde(rename = "j")]
-    J_(L1Map<Text, u8>),
+    J_(L1Map<UnvalidatedString, u8>),
     #[serde(rename = "k")]
     K_(bool),
     #[serde(rename = "l")]
@@ -398,11 +398,11 @@ pub enum VoteGlobalAction {
     #[serde(rename = "m")]
     M_(u64),
     #[serde(rename = "n")]
-    N_(L1Map<Text, bool>),
+    N_(L1Map<UnvalidatedString, bool>),
     #[serde(rename = "o")]
     O_(NonZeroU64),
     #[serde(rename = "p")]
-    P_(L1Map<Text, bool>),
+    P_(L1Map<UnvalidatedString, bool>),
     #[serde(rename = "q")]
     Q_(u64),
     #[serde(rename = "r")]
@@ -412,17 +412,17 @@ pub enum VoteGlobalAction {
     #[serde(rename = "t")]
     T_,
     #[serde(rename = "u")]
-    U_(L1Map<Text, Text>),
+    U_(L1Map<UnvalidatedString, UnvalidatedString>),
     #[serde(rename = "v")]
-    V_(L1Map<Text, Text>),
+    V_(L1Map<UnvalidatedString, UnvalidatedString>),
     #[serde(rename = "w")]
-    W_(L1Map<Text, Text>),
+    W_(L1Map<UnvalidatedString, UnvalidatedString>),
     #[serde(rename = "x")]
     X_(Vec<Index>),
     #[serde(rename = "y")]
     Y_(bool),
     #[serde(rename = "z")]
-    Z_(Text),
+    Z_(UnvalidatedString),
     #[serde(rename = "A")]
     QuarantineUser(User, bool),
     #[serde(rename = "B")]
@@ -495,7 +495,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "ee")]
     Ee_(bool),
     #[serde(rename = "ff")]
-    Ff_(Option<Text>),
+    Ff_(Option<UnvalidatedString>),
     #[serde(rename = "gg")]
     SetEvmBlockDuration {
         i: bool,
@@ -583,7 +583,7 @@ pub enum VoteGlobalAction {
     JJ(Hip3CrossMarginTradingMode),
     KK(bool),
     LL(OutcomeDeployOperation),
-    OO(Text),
+    OO(UnvalidatedString),
     PP(SetGossipPriority),
     QQ(NewPriorityRateDelayParams),
     RR(Quantity),
@@ -613,7 +613,7 @@ pub enum VoteGlobalAction {
         i: Decimal,
     },
     YY(Option<ValidatorL1VoteAction>),
-    ZZ(Text),
+    ZZ(UnvalidatedString),
     #[serde(rename = "aaa")]
     ModifyCStakingChangeSignerDelays {
         g: Option<Duration>,
@@ -630,11 +630,11 @@ pub enum VoteGlobalAction {
     #[serde(rename = "fff")]
     Fff_(SetUsdcRouting),
     #[serde(rename = "ggg")]
-    Ggg_(L1Map<Text, Option<Text>>),
+    Ggg_(L1Map<UnvalidatedString, Option<UnvalidatedString>>),
     #[serde(rename = "hhh")]
-    Hhh_(Option<Text>),
+    Hhh_(Option<UnvalidatedString>),
     #[serde(rename = "iii")]
-    Iii_(L1Map<PerpCoin, Option<Text>>),
+    Iii_(L1Map<PerpCoin, Option<UnvalidatedString>>),
     #[serde(rename = "jjj")]
     Jjj_(bool),
     #[serde(rename = "kkk")]
@@ -651,7 +651,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "ooo")]
     Ooo_(NonZeroU64),
     #[serde(rename = "ppp")]
-    Ppp_(L1Map<PerpCoin, Option<Text>>),
+    Ppp_(L1Map<PerpCoin, Option<UnvalidatedString>>),
     #[serde(rename = "qqq")]
     Qqq_(Option<EvmEscrowLimits>),
     #[serde(rename = "rrr")]

@@ -2,7 +2,7 @@
 //!
 //! Field order, keys, enum variants and container kinds follow the target's serializers; aliases and strictness follow its decoders.
 pub use crate::bytes::{H128, H160, H256, U256};
-pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection};
+pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection, UnvalidatedString};
 use crate::vote_global::User;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -18,7 +18,7 @@ macro_rules! newtype {
         pub struct $name(pub $inner);
     )*};
 }
-newtype!(Text UnvalidatedCollection<String>, Hash H256, Cloid H128, EvmBytes String, DecimalString String, Nonce u64, Units u64, TokenNumber usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
+newtype!(Hash H256, Cloid H128, EvmBytes String, DecimalString String, Nonce u64, Units u64, TokenNumber usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
          Decibps u64, PriorityRate u32, Amount String, AgentName String, EthTxHash Hash);
 
 /// Account address. The target names this wrapper around its 20 bytes.
@@ -118,14 +118,14 @@ pub struct CancelByCloid {
 
 #[derive(Deserialize)]
 #[serde(untagged)]
-pub enum OrderId {
+pub enum OidOrCloid {
     Oid(Oid),
     Cloid(Cloid),
 }
 
 #[derive(Deserialize)]
 pub struct ModifyWire {
-    pub oid: OrderId,
+    pub oid: OidOrCloid,
     pub order: Order,
 }
 
@@ -253,14 +253,14 @@ pub struct TwapWireSerde {
 
 #[derive(Deserialize)]
 pub struct TwapTriggerWire {
-    pub p: Text,
+    pub p: UnvalidatedString,
     pub a: bool,
 }
 
 #[derive(Deserialize)]
 pub struct TwapDetailsWire {
     pub t: Option<TwapTriggerWire>,
-    pub s: Option<Text>,
+    pub s: Option<UnvalidatedString>,
 }
 
 #[derive(Deserialize)]
@@ -329,6 +329,6 @@ pub struct MultiSigPayload {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum RetracementWire {
-    Pct(Text),
-    Px(Text),
+    Pct(UnvalidatedString),
+    Px(Unvalidated<DecimalString>),
 }
