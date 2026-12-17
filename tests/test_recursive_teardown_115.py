@@ -178,6 +178,19 @@ def test_exact_pointer_and_node_shapes():
             continue
         raise AssertionError("malformed shape accepted: %r" % (fn,))
 
+
+def test_deep_child_chain_beyond_python_recursion():
+    # The binary descends on its native stack, so a child chain far
+    # deeper than Python's recursion limit still tears down,
+    # deepest-first. (Id 0 is the null qword, so ids start at 1.)
+    depth = 5000
+    nodes = {
+        i: {"next": None, "child": i + 1 if i < depth else None}
+        for i in range(1, depth + 1)
+    }
+    assert run_teardown(1, nodes) == list(range(depth, 0, -1))
+
+
 TESTS = [
     test_null_head_deletes_nothing,
     test_single_node_no_child_no_next,
@@ -191,6 +204,7 @@ TESTS = [
     test_packet_records,
     test_node_pointers_read_at_qword_width,
     test_exact_pointer_and_node_shapes,
+    test_deep_child_chain_beyond_python_recursion,
 ]
 
 
