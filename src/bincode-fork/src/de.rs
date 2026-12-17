@@ -1365,3 +1365,13 @@ fn tcp_greeting_slice_state_matches_the_three_read_sites() {
         }
     }
 }
+
+impl Decode for node115_bulk_record_decoder::Record {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // Both #115 calls at 0x5968872 and 0x596888a use the usize
+        // diagnostic even though Record exposes two 64-bit words.
+        let fields = [decoder.read_usize()? as u64, decoder.read_usize()? as u64];
+        let bytes = <[u8; 2048]>::decode(decoder)?;
+        Ok(Self { fields, bytes })
+    }
+}
