@@ -38,6 +38,7 @@ pub mod liner;
 pub mod proposer;
 pub mod round_progression;
 pub mod rpc_block;
+pub mod rpc_prefix;
 pub mod rpc_store;
 pub mod signature_decode;
 pub mod signing;
