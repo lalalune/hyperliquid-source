@@ -87,7 +87,9 @@ fn remove_named<T>(rows: &mut Vec<T>, name: &str, key: impl Fn(&T) -> &str) -> O
 #[cfg(feature = "tracker")]
 mod tracker;
 #[cfg(feature = "tracker")]
-pub use tracker::{Allowance, apply_approval, clear_named, erase_decoded, write_primary};
+pub use tracker::{
+    Allowance, apply_approval, clear_named, erase_decoded, sweep_agents, write_primary,
+};
 
 #[cfg(feature = "tracker")]
 pub mod approval;

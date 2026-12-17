@@ -42,6 +42,15 @@ fn live_total_precedes_profile_and_removal_precedes_next_capture() {
             epoch_min_stake: 0,
         },
     );
+    // The runtime row is required even before the lifecycle profile exists.
+    live.validators.insert(
+        OWNER,
+        ValidatorDelegationInfo {
+            profile_disabled: false,
+            delegations_disabled: false,
+            registered_at: NOW,
+        },
+    );
     live.user_balances.insert(SIGNER, 100);
     live.delegate_or_undelegate(
         StakingChain::Testnet,

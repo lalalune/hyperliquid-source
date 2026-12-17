@@ -21,7 +21,7 @@ impl<const N: usize> VolumeMap<'_, N> {
         self.lookup(key).map(|row| volume_lanes(row, scaled))
     }
 
-    fn lookup(&self, key: &UserAddress) -> Option<&[u8; N]> {
+    pub(crate) fn lookup(&self, key: &UserAddress) -> Option<&[u8; N]> {
         let rows = &self.rows[..word(self.header, 16)];
         lookup_row(rows, key, N - 24, || {
             let count = word(self.header, 32).checked_add(1).unwrap();

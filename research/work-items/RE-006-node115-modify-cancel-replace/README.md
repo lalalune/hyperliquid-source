@@ -9,7 +9,8 @@
   location records, literals and CFG walks. **Inference** for role names ("cancel",
   "place", "journal", "perp", "spot"), marked where used. Unresolved items are listed at the end.
 - Scope included: the three copies of the single-modify operation, their removal → journal
-  hand-off → re-placement → refetch sequence and its disabled crossed-check call, the binding of each removal to the
+  hand-off → re-placement → refetch sequence and its disabled crossed-check call, the failed
+  re-placement branch that cancels the removed order's linked oids with reason 2, the binding of each removal to the
   unlink twins and of each re-placement to `insert_order`, the ring-append twins and the
   shared-insert twins, journal element-size pairing, both book fetch contracts, and the reason
   bytes that distinguish modify from the post-match cancel loop.
@@ -29,20 +30,26 @@ make verify catalogue-check
 
 Run with Python 3.12.3, Capstone 5.0.7 (the verifier requires that exact version) and NumPy
 2.3.5. NumPy is optional; a pure-Python fallback runs the censuses much more slowly. The run takes
-about 40 s.
+about 45 s.
 `verify.py` authenticates the whole-file SHA-256 and reads eh_frame through
 `tools/fde_extents.py`. It decodes every listed FDE body from its start and checks FDE extents and
 body SHA-256 values. It re-derives every record and requires `verification.json` to equal the run's
-summary byte for byte (`--write` regenerates it). Nothing from the target is executed or emulated,
-and nothing touches the network.
+summary byte for byte (`--write` regenerates it). Six short cancel wrappers are interpreted by the
+shared offline interpreter `tools/x86_115.py`, which decodes the pinned bytes and stubs every
+outgoing call. Nothing from the target is executed natively, and nothing touches the network.
 
 ## Evidence
 
-Coordinates are ELF virtual addresses. `records.json` holds 63 FDE identities (291,314 bytes),
-70 direct calls, 8 relocated-slot calls, 181 instruction facts, 15 location records, 1
-literal, 23 whole-`.text` caller censuses, 3 codegen twin pairs, 25 CFG walks, 6
-reciprocal-division checks, 4 mode-gated bodies with their whole-`.text` reference censuses,
-and 1 panic-template reference census.
+Coordinates are ELF virtual addresses. `records.json` holds:
+
+- 77 FDE identities (305,785 bytes);
+- 98 direct calls, 8 relocated-slot calls and 4 import (`memcpy`) calls;
+- 247 instruction facts, 15 location records and 1 literal;
+- 35 whole-`.text` caller censuses and 3 codegen twin pairs;
+- 38 CFG walks and 6 reciprocal-division checks;
+- 4 mode-gated bodies with their whole-`.text` reference censuses, and 1 panic-template reference
+  census;
+- 4 frame-slot write censuses and 6 interpreter runs.
 
 ### Entry (prior work credited)
 
@@ -158,6 +165,70 @@ which contain `book_orders.rs:137:44` and `145:44`. It places through
 checks are `0x23d4790` and `0x23d76c0`, called with mode 0 at `0x2c2798c` and `0x2c281bb`. CGU-A coverage is limited to call edges, the guard and the
 reason immediates; no CFG walks were recorded for it.
 
+### Failed re-placement: the removed order's linked oids are cancelled with reason 2
+
+Both arms branch on the placement result word. Arm X tests `cmp word [rsp+0x2e0], 0x1a2` and
+`jne 0x555e141` (`0x555e025`/`0x555e02f`). Arm Y tests `[rsp+0x190]` and `jne 0x555e970`
+(`0x555e85d`/`0x555e867`). On failure each arm continues as follows; addresses are given as
+X / Y.
+
+1. **Tag test.** The lookup tag is re-tested: `cmp dword [rsp+0x18], 2` / `cmp dword [rsp+0x10], 2`
+   (`0x555e1a5` / `0x555e9d7`). Tag 2, where no removal happened, skips to the consumer.
+2. **Copy.** Otherwise `memcpy(rsp+0x5d8, rsp+0x448, 0xb8)` copies the lookup result (`0x555e1c1` /
+   `0x555e9f3`). The call goes through the `GLOB_DAT memcpy` slot `0x64df508`.
+3. **Linked cancel.** Then `0x58ed7a0` / `0x58ed660` is called at `0x555e1f0` / `0x555ea27` with:
+   - RDI = the refetched book (R13 from `0x555e001`, or RBP from `0x555e839`);
+   - RSI = the user identity copy `rsp+0x150`;
+   - RDX = `[rsp+0x28]`, the entry key-lane pointer, which the callees never read;
+   - RCX = the copy;
+   - R8 = the refetched exchange (R12 from `0x555e006` / `0x555e83e`);
+   - R9 = the refetch journal (`rsp+0x270` / `rsp+0x170`).
+4. **Consumer.** The refetch journal is moved to `rsp+0x190` / `rsp+0x210` and consumed: by
+   `0x593a7a0(&journal, key/10000, exchange)` at `0x555e226` (RBP is the quotient from `0x555dd14`)
+   or by `0x593cad0(&journal, exchange)` at `0x555ea5a`.
+
+Walks protect each argument register from its pinned definition to the call. They also protect
+RBP, R12 and R13 from the cancel or refetch through the failure branch. The tag re-tests agree
+with the skip-removal tests (`0x555dcc2`/`0x555dd3a` and `0x555e637`/`0x555e6a0`).
+
+**Linked-cancel wrappers.** The wrappers loop over the copy's `Vec<u64>` (capacity `+0x30`, pointer
+`+0x38`, length `+0x40`). For each oid they call a tree cancel with `(book, user, oid, exchange,
+journal, R9D = 2)`. Then they free that Vec and the 32-byte-element Vec at `+0x58`/`+0x60`. The
+interpreter runs all six copies with two oids (`0x1111`, `0x2222`) and capacity 1 for the second
+Vec. Each gives exactly two cancels in order, then `dealloc(oids, 0x10)` and `dealloc(extra,
+0x20)`. The arm Y copies pass a fresh 20-byte copy of the user per oid instead of the user pointer.
+
+| Copy | Wrapper (`mov r9d, 2`) | Called from | Tree cancel | Removal (site) |
+| --- | --- | --- | --- | --- |
+| X | `0x58ed7a0` (`0x58ed7f5`) | `0x555e1f0` | `0x58e0280` | `0x58e2a80` (`0x58e0694`) |
+| Y | `0x58ed660` (`0x58ed6d7`) | `0x555ea27` | `0x58e06e0` | `0x58e1f40` (`0x58e0aec`) |
+| twin X | `0x58ed8c0` (`0x58ed915`) | `0x555fe80` | `0x58e0fa0` | `0x58e36c0` (`0x58e13b4`) |
+| twin Y | `0x58ed9e0` (`0x58eda57`) | `0x55606b7` | `0x58e0b40` | `0x58e1400` (`0x58e0f4c`) |
+| CGU-A 1 | `0x23def70` (`0x23defce`) | `0x2c27aaa` | `0x23cdb30` | `0x23ce3e0` (`0x23cdf16`) |
+| CGU-A 2 | `0x23df070` (`0x23df0e7`) | `0x2c282cc` | `0x23cdf70` | `0x23d0600` (`0x23ce383`) |
+
+Each wrapper has exactly one direct caller.
+
+**Reason forwarding in the tree cancels.** In each CGU-B tree cancel the reason byte goes R9D → EBP
+(for example `0x58e028e`), is stored once to `[rsp+0x1c]` (`0x58e02d2`), and is reloaded into R14D
+(`0x58e05f3`/`0x58e0618`). It then goes back into R9D for two calls:
+
+- the self-recursion over the oid's own linked oids (`0x58e0653` → `0x58e0656`);
+- the removal of the oid itself (`0x58e0691` → `0x58e0694`).
+
+The frame-slot census shows that `[rsp+0x1c]` has exactly one writer in each of the four bodies. No
+pointer below `rsp+0x20` is materialized, and only the prologue and epilogue adjust RSP. Three walks
+in `0x58e0280` protect R14 from each reload to the recursion and to the removal. CGU-A forwards
+the same way through EBX / EBP (`0x23cdedf`/`0x23cdf13`, `0x23ce34a`/`0x23ce380`); only those call
+edges are recorded.
+
+The tree cancels have other callers, such as `0x5903b8c` in `insert_order`. Those callers are
+outside this packet.
+
+**Inference.** The tree cancel looks the oid up through `0x4ef4010` and copies that entry's own oid
+list with `memcpy` (`0x58e0629`) before recursing. That reading of the lookup and the list's role
+("linked" orders) is an inference and is not checked here.
+
 ### Crossed-book check is disabled in #115
 
 Each of the four bodies that contain the `mod.rs:1153:17` panic opens with the same gate:
@@ -270,6 +341,10 @@ Not yet implemented; this packet changes no Rust code. Compared with
   - A post-place call follows the re-placement. The crossed-book check call after it is disabled:
     mode 0, gated off in all four bodies. It must not be modelled as an assertion.
   - Modify passes reason 2, while the post-match loop passes 5 or 1.
+  - A failed re-placement (result word ≠ `0x1a2`) with lookup tag ≠ 2 cancels every oid in the
+    removed order's linked-oid `Vec<u64>` with reason 2. Each goes through the recursive tree
+    cancel (its own linked oids first, then the oid), into the refetch journal, which is then
+    consumed. The crate's `modify_order` has no such step.
   - The `#115` kind-3 removal record has no size field (`RE-006-node115-book-order-unlink`), but
     the crate's `LevelDiffEvent::OrderRemoved` carries `sz`.
 
@@ -277,7 +352,7 @@ These are recorded for a later Rust unit, not changed here.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 30 in-memory corruption
+`verification.json` records the result. All facts pass, and each of the 41 in-memory corruption
 controls is rejected by its expected fact family. A control may patch both codegen twins at
 once, so the twin comparison cannot be what rejects it. For example:
 
@@ -303,12 +378,17 @@ Assumptions:
 - SysV callee-saved registers are preserved.
 - Callees write only through pointers passed on the walk, and not past the reviewed frame
   pointers. In particular, the lookup is assumed not to modify the new-order copy.
+- The interpreter runs use synthetic inputs: a two-oid `Vec` and stubs for the tree cancel and
+  `dealloc`. They establish the wrappers' loop, argument order and reason, not the content of real
+  lookup results.
 - The refetch yields the same book as the removal only if placement does not reallocate the book
   tables. That is unproved.
 
 Unresolved:
 
 - the meaning of lookup tags 2 and 3, the classifier tag, and result flag `+0x59`;
+- what the linked-oid `Vec` at lookup result `+0x30..+0x48` holds (for example attached child
+  orders), the 32-byte `Vec` at `+0x58`, and the tree cancel's lookup `0x4ef4010`;
 - which journal receives the placement's insert records;
 - whether the re-placed order reuses the freed slot (matching may free other slots first);
 - the consumer, post-place and conversion semantics;
@@ -318,6 +398,19 @@ Unresolved:
 No gate change is requested.
 
 ## Review corrections
+
+- **Failed re-placement branch (bytes review).** The first version walked only the `0x1a2` success
+  branch and mentioned `0x58ed7a0`/`0x58ed660` only inside the twin difference list. The failure
+  branch now has the following records: calls, instruction facts, `memcpy` import calls, ten
+  walks, the reason-slot frame census, wrapper censuses and interpreter runs of all six wrappers.
+  New controls:
+  - the overlays `2→3` at `0x58ed7f7` and `0x58ed6d9`, which survived before; they are now
+    rejected by `insns` and `emulation`;
+  - a loop-stride change, rejected by `emulation`;
+  - a fixed removal reason in the tree cancel, rejected by `insns`;
+  - an unconditional skip, rejected by `insns`;
+  - an RBP clobber before the consumer, rejected by `paths`;
+  - a second reason-slot store, rejected by `frame_slots`.
 
 - **Crossed-book check (bytes review).** The first version listed a crossed-book check as the last
   step of modify and as a behaviour to add to the Rust model. In #115 the check is gated by its

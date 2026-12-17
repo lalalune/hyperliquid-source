@@ -1,0 +1,17 @@
+[package]
+name = "admit_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+addrs = { path = "addrs" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["std"] }
+
+[profile.release]
+lto = false
+codegen-units = 16
+overflow-checks = true
+
+[workspace]

@@ -374,3 +374,24 @@ fn nonce_set_deserialization_and_state_guards_enforce_node115_invariants() {
         BoleUserLookupOutcome::Resolved { reserve_index: 3 }
     );
 }
+
+#[test]
+fn nonce_set_validates_past_the_initial_messagepack_reserve() {
+    // #115 reader 0x17ca95a caps the initial allocation, while 0x17ca9b2
+    // counts down the original length. Exercise the post-decode boundary.
+    const RESERVE: usize = 0x20000;
+    let mut values: Vec<u64> = (0..=RESERVE as u64).collect();
+    let ring = NonceRing::from_deserialized(values.clone()).unwrap();
+    assert!(ring.iter().eq(values.iter().copied()));
+
+    let last = values[RESERVE - 1];
+    values[RESERVE] = last;
+    assert_eq!(
+        NonceRing::from_deserialized(values),
+        Err(NonceInvariantError {
+            index: RESERVE,
+            prev: last,
+            next: last,
+        })
+    );
+}

@@ -1,0 +1,31 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-u64x4-decode-limit-branch/repro.py --self-test --rebuild --block-order --negatives
+self-test: target authenticated; claim check 833e0175 at +20 in both FDEs; unclaim 49833e0074 at 0x5821540+125
+is_some  len=479 raw-equal=448/479 reloc-masked-bytes=32 non-reloc diffs=[20, 22, 23]
+if_let   len=479 raw-equal=442/479 reloc-masked-bytes=32 non-reloc diffs=[125, 128, 129, 192, 195, 196, 255, 258, 259]
+rebuild: both variants reproduce the recorded residuals (neither is byte-identical)
+as_optimized                                  len=479 diffs=[20, 22, 23, 95, 96, 162, 163, 229, 230, 292, 293] call-rel32-only=False other=[20, 22, 23]
+false_successor_after_true(bb6 after bb11)    len=479 diffs=[95, 96, 162, 163, 229, 230, 292, 293] call-rel32-only=True other=[]
+block-order: moving only the entry false-successor block yields 0x5821540 up to direct-call rel32 fields
+unclaim_field_is_some        len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+unclaim_ne_none              len=479 raw-equal=442/479 first4@20=833e0175 non-reloc diffs=[125, 128, 129, 192, 195, 196, 255, 258, 259]
+unclaim_not_matches_none     len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+unclaim_is_none_else         len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+claim_match_none_first       len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+limit_inline_never           len=528 raw-equal=27/479 first4@20=ff150000 non-reloc diffs=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, '...(420 total)']
+limit_inline_hint            len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+claim_unclaim_inline_hint    len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+codegen_units_16             len=482 raw-equal=416/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 108, 141, 175, 208, 209, 242, 271, 305, 439, '...(38 total)']
+codegen_units_256            len=482 raw-equal=416/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 108, 141, 175, 208, 209, 242, 271, 305, 439, '...(38 total)']
+lto_fat                      len=470 raw-equal=435/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 141, 208, 271, 460, 465]
+no_lto                       len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+opt_level_2                  len=482 raw-equal=416/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 108, 141, 175, 208, 209, 242, 271, 305, 439, '...(38 total)']
+panic_abort                  len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+debuginfo_1                  len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+bootstrap_env_control        len=479 raw-equal=448/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23]
+Zinline_mir_no               len=490 raw-equal=43/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 24, 30, 31, 32, 33, 34, 35, 36, 37, '...(412 total)']
+Zmir_opt_level_1             len=490 raw-equal=44/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 24, 30, 31, 32, 33, 34, 35, 36, 37, '...(411 total)']
+Zmir_no_jumpthreading        len=489 raw-equal=38/479 first4@20=803e0074 non-reloc diffs=[20, 22, 23, 24, 30, 31, 32, 33, 34, 35, 36, 37, '...(418 total)']
+negatives: 19 scripted variants; none is byte-identical to 0x5821540
+exit=0

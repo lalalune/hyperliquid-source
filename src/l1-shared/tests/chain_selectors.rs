@@ -19,6 +19,13 @@ const RECORDS: &str = include_str!(concat!(
     "/../../research/work-items/RE-015-node115-chain-set-selectors/records.json"
 ));
 
+/// Gate records that `verify.py` in `RE-015-node115-locus-chain-field-and-gate` re-derives from the
+/// pinned binary: per poll body, the `cmp byte [rbx+0x72], imm` immediate and the branch that follows.
+const GATE_RECORDS: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../research/work-items/RE-015-node115-locus-chain-field-and-gate/records.json"
+));
+
 fn hex(a: &Address) -> String {
     a.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -108,4 +115,58 @@ fn gated_tag3_selector_fires_only_for_mainnet() {
     // and the gated extra key is not in the wrapper set.
     assert_eq!(is_gated_tag3_address(ChainKind::Mainnet, &MAINNET_WRAPPER_EXTRA), Some(false));
     assert_eq!(is_chain_wrapper_address(ChainKind::Mainnet, &GATED_TAG3_EXTRA), Ok(false));
+}
+
+/// The value of `key` on its line inside one gate object of the packet records.
+fn gate_field<'a>(chunk: &'a str, key: &str) -> &'a str {
+    let at = chunk.find(key).expect("gate key") + key.len();
+    chunk[at..].lines().next().expect("gate value").trim().trim_end_matches(',').trim_matches('"')
+}
+
+/// `(cmp immediate, branch mnemonic)` for each gate body listed in the packet records.
+fn gate_rows(records: &str) -> Vec<(u8, String)> {
+    records
+        .split("\"body\": ")
+        .skip(1)
+        .map(|chunk| {
+            let imm = gate_field(chunk, "\"cmp_imm\": ").parse::<u8>().expect("cmp_imm");
+            (imm, gate_field(chunk, "\"branch\": ").to_owned())
+        })
+        .collect()
+}
+
+/// Whether the native body reads static 0x64fdbb0 for a given `+0x72` tag: the set loads sit on the
+/// fall-through of the branch after the compare, so `jne` reads it only when the tag equals the
+/// immediate and `je` only when it differs.
+fn native_reads_gated_set(rows: &[(u8, String)], tag: u8) -> bool {
+    rows.iter().all(|(imm, branch)| match branch.as_str() {
+        "jne" => tag == *imm,
+        "je" => tag != *imm,
+        other => panic!("unexpected gate branch {other}"),
+    })
+}
+
+fn gated_model_matches(records: &str) -> bool {
+    let rows = gate_rows(records);
+    rows.len() == 2
+        && (0u8..=3).all(|tag| {
+            let chain = ChainKind::from_byte(tag).expect("chain tag");
+            gated_tag3_addresses(chain).is_some() == native_reads_gated_set(&rows, tag)
+        })
+}
+
+#[test]
+fn gated_selector_matches_the_binary_derived_gate_records() {
+    let rows = gate_rows(GATE_RECORDS);
+    assert_eq!(rows, vec![(3, "jne".to_owned()), (3, "jne".to_owned())]);
+    assert!(gated_model_matches(GATE_RECORDS));
+}
+
+#[test]
+fn gate_record_comparison_rejects_an_inverted_or_shifted_gate() {
+    // Negative controls: the model must disagree with a record whose branch is inverted or whose
+    // immediate names another chain.
+    assert!(!gated_model_matches(&GATE_RECORDS.replacen("\"branch\": \"jne\"", "\"branch\": \"je\"", 1)));
+    assert!(!gated_model_matches(&GATE_RECORDS.replacen("\"cmp_imm\": 3", "\"cmp_imm\": 2", 1)));
+    assert!(!gated_model_matches(&GATE_RECORDS.replacen("\"cmp_imm\": 3", "\"cmp_imm\": 0", 2)));
 }

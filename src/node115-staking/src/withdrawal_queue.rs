@@ -131,38 +131,42 @@ impl WithdrawalQueueState {
         Ok(maturity)
     }
 
-    /// Reconstructs `0x3c3b790` (`c_staking::drain_withdrawals`):
-    /// drains all buckets with `maturity <= now`, decrements `[state+0x268]`
-    /// pending summaries, subtracts payouts from `[state+0x228]` user balances,
-    /// and returns completed withdrawals in chronological order.
+    /// Reconstructs `0x3c3b790` (`c_staking::drain_withdrawals`).
+    ///
+    /// - `0x3cec4e0` splits the queue at `now` and keeps `maturity >= now` queued: the
+    ///   compact search at `0x3d5c5d0` counts keys strictly below `now`, like the tree split.
+    /// - `0x3d70460` first releases every matured row from `[state+0x268]`. The summary is
+    ///   removed when its count was at most one (`0x3d6ba00`), whatever wei remains.
+    /// - `0x3d5dfb0` then debits `[state+0x228]`. A row whose user has no balance, or too
+    ///   small a balance (`0x3d5e15f`), is dropped from the result and changes nothing.
+    ///   A balance debited to zero stays in the map.
     pub fn drain_mature_withdrawals(&mut self, now: JailingTime) -> Vec<QueuedWithdrawal> {
-        let mature_keys: Vec<JailingTime> = self
-            .queue_by_maturity
-            .range(..=now)
-            .map(|(&t, _)| t)
-            .collect();
-        let mut completed = Vec::new();
-        for key in mature_keys {
-            if let Some(entries) = self.queue_by_maturity.remove(&key) {
-                for entry in entries {
-                    if let Some(summary) = self.pending_by_user.get_mut(&entry.user) {
-                        summary.pending_wei = summary.pending_wei.saturating_sub(entry.wei);
-                        summary.pending_count = summary.pending_count.saturating_sub(1);
-                        if summary.pending_count == 0 && summary.pending_wei == 0 {
-                            self.pending_by_user.remove(&entry.user);
-                        }
-                    }
-                    if let Some(bal) = self.user_balances.get_mut(&entry.user) {
-                        *bal = bal.saturating_sub(entry.wei);
-                        if *bal == 0 {
-                            self.user_balances.remove(&entry.user);
-                        }
-                    }
-                    completed.push(entry);
+        let later = self.queue_by_maturity.split_off(&now);
+        let due = std::mem::replace(&mut self.queue_by_maturity, later);
+        let matured: Vec<QueuedWithdrawal> = due.into_values().flatten().collect();
+        for row in &matured {
+            if let Some(summary) = self.pending_by_user.get_mut(&row.user) {
+                summary.pending_wei = summary.pending_wei.saturating_sub(row.wei);
+                if summary.pending_count <= 1 {
+                    self.pending_by_user.remove(&row.user);
+                } else {
+                    summary.pending_count -= 1;
                 }
             }
         }
-        completed
+        matured
+            .into_iter()
+            .filter(|row| {
+                let Some(balance) = self.user_balances.get_mut(&row.user) else {
+                    return false;
+                };
+                let Some(rest) = balance.checked_sub(row.wei) else {
+                    return false;
+                };
+                *balance = rest;
+                true
+            })
+            .collect()
     }
 }
 
@@ -228,8 +232,10 @@ mod tests {
             Err(WithdrawalQueueError::InsufficientBalance)
         );
 
-        // Drain at day 57 + 10s completes the Mainnet withdrawal
-        let done2 = q.drain_mature_withdrawals(t(57, 10));
+        // A row maturing exactly at `now` stays queued until the next later time.
+        assert!(q.drain_mature_withdrawals(t(57, 10)).is_empty());
+        assert_eq!(q.pending_wei(&addr(1)), 200);
+        let done2 = q.drain_mature_withdrawals(t(57, 11));
         assert_eq!(
             done2,
             vec![QueuedWithdrawal {
@@ -239,6 +245,27 @@ mod tests {
         );
         assert_eq!(q.user_balances[&addr(1)], 400);
         assert_eq!(q.pending_wei(&addr(1)), 0);
+    }
+
+    #[test]
+    fn drain_skips_unpayable_rows_and_keeps_zero_balances() {
+        let mut q = WithdrawalQueueState::default();
+        let row = |user, wei| QueuedWithdrawal { user: addr(user), wei };
+        q.user_balances.insert(addr(1), 100);
+        q.user_balances.insert(addr(2), 50);
+        q.pending_by_user.insert(
+            addr(1),
+            PendingWithdrawalSummary { pending_wei: 900, pending_count: 1 },
+        );
+        // User 2 is short, user 3 has no balance, user 1 is debited to zero.
+        q.queue_by_maturity
+            .insert(t(1, 0), vec![row(2, 51), row(1, 100), row(3, 1)]);
+        assert_eq!(q.drain_mature_withdrawals(t(1, 1)), vec![row(1, 100)]);
+        assert_eq!(q.user_balances[&addr(1)], 0);
+        assert_eq!(q.user_balances[&addr(2)], 50);
+        // The last pending row removes the summary even with wei left over.
+        assert!(q.pending_by_user.is_empty());
+        assert!(q.queue_by_maturity.is_empty());
     }
 
     #[test]

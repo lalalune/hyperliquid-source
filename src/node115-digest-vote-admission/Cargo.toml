@@ -8,6 +8,10 @@ license = "MIT"
 [lib]
 path = "lib.rs"
 
-[dev-dependencies]
+[features]
+default = ["producer"]
+producer = []
+
+[dependencies]
 node115-digest-support-gate = { path = "../node115-digest-support-gate" }
 node115-digest-reference-handoff = { path = "../node115-digest-reference-handoff" }

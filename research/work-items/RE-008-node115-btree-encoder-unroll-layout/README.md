@@ -175,6 +175,11 @@ Observations:
 4. In the target, 1,224 of the 1,450 8x-unrolled pointer-chase loops in .text have the out-of-line prolog
    guard, and 109 of them follow a kept flag test. Seven kept-flag loops are inside already raw-equal windows,
    including the ThinLTO-harness BTreeSet<[u8; 20]> PartialEq::eq 0x52409f0 and Iter::cmp_by 0x51c88a0.
+5. The script then runs the same partition (A = the four encoder monomorphs + next_kv + into_kv) on the bincode-fork
+   [write.rs](../RE-008-node115-consensus-signing-bindings/write.rs) with the signing-bindings flags. All four
+   candidates reach the exact extent and differ from node #115 only inside relocation fields: write_tree
+   0x51ff790 781/781 (28 B masked), tree_size 0x5200190 761/761 (28), write_set 0x542d2c0 721/721 (24) and
+   set_size 0x542d860 676/676 (28).
 
 Inference: node #115 was built with ThinLTO, and in the consensus crate CGU partition the encoders shared a
 codegen unit with the next_kv and into_kv/next_leaf_edge monomorphs but not with Iter::next or init_front. This
@@ -182,8 +187,12 @@ replaces the PGO and "placement outside these pipelines" inferences above. -no-t
 removes the extra trailing ud2 from llc. Whether the rustc target machine sets it this way was not checked
 separately.
 
-Unknowns and limits: this is an llvm-extract emulation of CGU placement, not a cargo build that reproduces the
-rustc partitioner for the real crate. Relocation fields are compared through their target values, not linked.
-Which of into_kv or next_leaf_edge shared the unit is not determined, because both give identical bytes.
-tree_size 0x5200190 and set_size 0x542d860 (the SizeWriter instantiations) were not rerun here. No gate change
-is requested. Registering these two windows as matched needs a review of the emulation method under AGENTS.md.
+Relation to the registered windows: these four windows are already registered with aligned comparisons by
+[RE-008-node115-consensus-tree-writers](../RE-008-node115-consensus-tree-writers/README.md) (commit 536c26091),
+which builds with a real rustc `-Ccodegen-units=2 -Clto=thin` split. This replay is independent and adds the
+mechanism: which monomorphs must share the pre-link unit (next_kv plus into_kv or next_leaf_edge) and which must
+not (Iter::next, init_front), with controls for each choice.
+
+Unknowns and limits: the replay emulates CGU placement with llvm-extract; it is not the rustc partitioner. Which of
+into_kv or next_leaf_edge shared the unit is not determined, because both give identical bytes. Relocation fields
+are compared through their target values, not linked. No new byte credit and no gate change are requested here.

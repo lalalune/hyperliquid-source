@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import byte_progress
 class EvidenceSnapshotTests(unittest.TestCase):
  def fixture(self,root):
-  registry=json.loads((ROOT/'research/byte-windows.json').read_text())
+  registry=byte_progress.load_registry(ROOT,'research/byte-windows.json')
   source=Counter(w['source']['path'] for w in registry['windows']).most_common(1)[0][0]
   if source.startswith('artifacts/'):raise ValueError('snapshot fixture must mutate a copied source, never a linked capture')
   windows=[w for w in registry['windows'] if w['source']['path']==source][:2]

@@ -78,12 +78,13 @@ ELF as data. No captured code is executed or emulated.
 
 ```sh
 python3 research/work-items/RE-012-consensus-connection-builder-115/verify.py --controls
+python3 research/work-items/RE-012-consensus-connection-builder-115/mutants.py   # ~3 min
 (cd research/work-items/RE-012-consensus-connection-builder-115 && sha256sum -c MANIFEST.sha256)
 make verify catalogue-check
 ```
 
 `verify.py` checks the digest, then the 14 FDE extents listed in
-[records.json](records.json). It checks 283 instruction facts at exact
+[records.json](records.json). It checks 289 instruction facts at exact
 instruction starts, all on linear sweeps from each FDE start, and 25 RIP-relative
 bindings: `memcpy` GLOB_DAT slots, RELATIVE slots, string literals, the
 dispatch table and the vtables. It also runs these censuses:
@@ -91,14 +92,30 @@ dispatch table and the vtables. It also runs these censuses:
 - a whole-section reference census over every executable section;
 - store censuses for the key, the future block and the builder input;
 - "untouched" checks for each stack copy of the port word;
-- register-write checks over the relevant ranges;
+- register-liveness checks on the control-flow graph (below);
 - branch-source and straight-line checks for the copy paths.
 
-The output must equal the retained [records.json](records.json) and
+The checks form 23 named families. Each family must be the only rejector of at
+least one of the 44 corruption controls, so disabling any one family makes a
+control pass. One further control must be accepted, because its change lies on no
+checked path. Controls overlay bytes, relocations or FDE extents after the digest
+check. The output must equal the retained [records.json](records.json), which
+lists the rejecting families of every control, and
 [disassembly.txt](disassembly.txt), an export of nine of the FDEs (1,479
-instructions). Each of the 25 corruption controls overlays bytes or
-relocations after the digest check and must be rejected. The output names the
-check that rejected it ([validation.log](validation.log)).
+instructions). [mutants.py](mutants.py) disables 17 check families or parts of
+them in temporary source copies. Each mutant must fail on a control that it now
+accepts ([validation.log](validation.log)).
+
+**Register checks.** For the builder, the external builder, the server and
+the stream constructor, a register claim is (start, uses). The check builds
+successors from fall-through, direct branches and the server's one jump table
+`0x2afa3c8`. Any other indirect jump on a path is an error. Calls fall through
+and clobber the caller-saved registers. The check requires that `start`
+dominates every use. It also requires that no instruction on any path from
+`start` to a use writes the register. Paths that loop back through `start` are
+excluded. The acceptor is an async state machine with seven unresolved jump
+tables, so its five register claims stay linear. Its straight-line and
+branch-source facts close the direct entries into those ranges.
 
 ## Evidence
 
@@ -146,7 +163,9 @@ future base is rsp+0x170.
 | +0x394..+0x3a4 | `0x29f7545`, `0x29f7552`, `0x29f755e` | IPv4 word (`0x29f73c1`) or IPv6 bytes input+0xdc..+0xec |
 | +0x3a4 | `0x29f765f` | 0, the unresumed state |
 
-r12, r13, r15 and rbp are not written between their loads and these stores. The
+r12, r13, r15 and rbp are not written on any path from their loads to these
+stores. That includes the lock and unlock slow paths `0x29f76a3` and `0x29f76c6`,
+which rejoin at `0x29f73ec` and `0x29f7513`. The
 registry spill, flag spill and stream copy are not overwritten before use. The
 key block `0x29f73ec..0x29f7434` stores exactly
 +0x4c (r15b), +0x4d (r13d), +0x51 and +0x59 (the IPv6 tail) and +0x5e (r12w),
@@ -159,7 +178,7 @@ increment stores `rcx + 1`, saturated by `cmovne` (`0x29f74f3..0x29f7501`).
 | --- | --- |
 | Arm state | `0x2afab3a`/`0x2afab70`: state server+0x5f0 holds server+0x28, label `0x606201` "consensus network" (`0x2afab85`, 17). `0x2cde19a`/`0x2cde218`: the select polls `[rsi+8]+0x1c0` = server+0x5f0 at its three calls with `rsi = r13`. Each ready result goes to `0x2cde36c`, which copies 0xb8 bytes and returns index 1 (`0x2cde383`, `0x2cde400`). |
 | Dispatch | `0x2afabe3..0x2afabef`, table `0x604384`: index 1 → `0x2afa632` (0 → `0x2afa3ca` external tx, 2 → `0x2afa5bc`, 3 → the `select!` panic). |
-| Listener pointer | `0x2cc030b`, `0x2cc0612` → `0x2cc063f`: acceptor state+0xf8 = state+0 (or its copy at +0x18). The only other store to +0xf8 is `0x2cc058b` (1.0 s, the error delay). |
+| Listener pointer | `0x2cc030b`, `0x2cc0612` → `0x2cc063f`: acceptor state+0xf8 = state+0 (or its copy at +0x18). The only other store to +0xf8 is `0x2cc058b` (1.0 s, the error delay). A third entry, the resume path `0x2cc0335`/`0x2cc0354` → `jmp 0x2cc063f` (`0x2cc0357`), reloads rdx from state+0xf0. Only `0x2cc0625` (the same rdx, just before `0x2cc063f`) and `0x2cc057a` (r13, the error-delay state) write +0xf0. Inference: the resume reaches `0x2cc0354` only in the accept state, whose +0xf0 was set at `0x2cc0625`. The jump tables are not resolved. |
 | Constructor | `0x2cc0ca2..0x2cc0cbb`: ECX = DWORD `[listener+0x20]`, EDX = peer IPv4 (`r15 >> 16`). Slot `0x64e7540` → `0x4784d00`: `mov ebp, ecx` (`0x4784d0a`), `mov word ptr [r14 + 0x90], bp` (`0x4784da7`). |
 | Acceptor output | `0x2cc0cf1`, `0x2cc0d09`, `0x2cc0bf9` move the stream tail. `0x2cc0bff..0x2cc0c0e` store the `SocketAddr` (tag 0, peer IPv4, peer port `r15 >> 48`). `0x2cc0c4f` copies 0xb8 bytes to the caller. |
 | Server hops | `0x2afa365` → rsp+0x3e0, `0x2afa647` → +0x290, `0x2afa801` → +0x328, `0x2afa97a` → +0x478, `0x2afaa1c` (0xb0 bytes) → rsp+0xa8 = builder input. No store touches the tracked word between hops. |
@@ -180,16 +199,45 @@ made.
 | Metric | Value |
 | --- | --- |
 | FDE extents checked | 14 (3,781 instructions decoded) |
-| Instruction facts / RIP bindings | 283 / 25 |
+| Instruction facts / RIP bindings | 289 / 25 |
 | Reference census targets | 9, each with its expected unique reference set |
 | Store censuses (complete within window) | 3 (5 + 25 + 8 stores) |
-| Corruption controls rejected | 25 / 25 |
+| Register claims (CFG / linear) | 8 / 5 |
+| Corruption controls rejected | 44 / 44, plus 1 / 1 must-accept control accepted |
+| Check families with a sole control | 23 / 23 |
+| Source mutants killed | 17 / 17 |
+
+## Review correction (2026-12-17)
+
+An evidence reviewer showed that five source mutants of the first `verify.py`
+(no straight-line checks, no branch-source checks, no RIP target-content checks,
+no vtable trailer checks, and a census without E9) still rejected all 25
+controls. 17 controls were rejected only by an exact instruction fact. The
+control labelled "rbp clobbered before the tag store" patched `0x29f74a3`
+(`xor edx, edx` → `xor ebp, ebp`). That address is on the count ≥ 2
+rejection path `0x29f7459..0x29f74ee`, which jumps to the return at
+`0x29f7691` and never reaches the tag store `0x29f7602`. The linear register
+range caught it. The linear range also missed the unlock slow path
+`0x29f76c6..0x29f76d1`, which rejoins the admitted path at `0x29f7513`.
+
+Changes. The register checks now follow control-flow paths. The `0x29f74a3`
+patch is kept as the must-accept control. Two new rbp controls,
+`0x29f7504` (admitted path) and `0x29f76c6` (slow path), must be rejected.
+The first `verify.py` would have missed the second. New controls cover every
+family the mutants disabled, plus the import, relative, literal, Location, FDE,
+RIP-census, dominance and call-clobber checks. `mov r14, rdi` at `0x29f7791`
+is now pinned with an r14 path check to `0x29f7812`. The shared-registry claim
+rests on that instruction. The review also exposed the acceptor resume path
+into `0x2cc063f`, recorded above with its +0xf0 member census. No conclusion
+of the packet changed.
 
 Unresolved:
 
 - The numeric port that the `consensus network` listener binds. The next step
   is to find the writer of server+0x28..+0x50, the listener's +0x20.
 - Register-indirect calls are outside the reference census.
+- The acceptor's seven state jump tables are not resolved, so its register
+  claims are linear and the resume-path inference above is not proven.
 - The census assumes that callees write only through their pointer arguments.
 - The registry's type and its two representations. The teardown tests
   `[map+0x18] == i64::MIN`, and the allocation starts with the words 0, 8, 0, 0.

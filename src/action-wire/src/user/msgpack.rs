@@ -59,19 +59,42 @@ impl super::EvmRawTx<'_> {
     /// The data newtype at 0x226b6b0 uses the human-readable flag. Use
     /// a map and binary mode for the L1 signing body.
     pub fn encode(&self, mode: ContainerMode, data: DataMode) -> Result<Vec<u8>, LengthOverflow> {
-        let mut out = Writer {
-            bytes: vec![if mode == ContainerMode::Map {
-                0x82
-            } else {
-                0x92
-            }],
-            mode,
-        };
-        out.key("type")?;
-        out.string("evmRawTx")?;
-        out.key("data")?;
-        out.value(Field::Bytes(self.data), data)?;
-        Ok(out.bytes)
+        let mut out = Vec::new();
+        self.try_write(mode, data, |chunk| {
+            out.extend_from_slice(chunk);
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .map_err(|error| match error {
+            WriteFailure::LengthOverflow => LengthOverflow,
+            WriteFailure::Marker(never) | WriteFailure::Data(never) => match never {},
+        })?;
+        Ok(out)
+    }
+
+    /// Borrowed tag 0x8e writer at #115 VA 0x29aabd0. The sink accepts
+    /// one whole chunk at a time. Earlier chunks survive a later error.
+    pub fn try_write<E>(
+        &self,
+        mode: ContainerMode,
+        data: DataMode,
+        mut write: impl FnMut(&[u8]) -> Result<(), E>,
+    ) -> Result<(), WriteFailure<E>> {
+        let named = mode == ContainerMode::Map;
+        write(&[if named { 0x82 } else { 0x92 }]).map_err(WriteFailure::Marker)?;
+        if named {
+            write_blob(b"type", true, &mut write)?;
+        }
+        write_blob(b"evmRawTx", true, &mut write)?;
+        if named {
+            write_blob(b"data", true, &mut write)?;
+        }
+        match data {
+            DataMode::Binary => write_blob(self.data, false, &mut write),
+            DataMode::Hex => {
+                let text = prefixed_hex(self.data).map_err(|_| WriteFailure::LengthOverflow)?;
+                write_blob(text.as_bytes(), true, &mut write)
+            }
+        }
     }
 }
 

@@ -148,3 +148,47 @@ pub fn recheck(
     }
     rows
 }
+
+/// Materialized inputs to the two 0x5373e40 gates. The stored count
+/// is independent of the number of eligible keys visible here.
+#[cfg(feature = "producer")]
+pub struct RecheckContext<'a> {
+    pub weights: &'a BTreeMap<Key32, u64>,
+    pub eligible: &'a BTreeSet<Key20>,
+    pub fraction: f64,
+    pub stored_total: u64,
+}
+
+#[cfg(feature = "producer")]
+impl RecheckContext<'_> {
+    /// Normal 0x5afa3b0 pass with stable state and valid support maps.
+    /// Finish every selection before the first force or removal. A local
+    /// clock/descriptor rejection leaves selections and prior updates intact.
+    /// Supply the shared cell force operation as for apply_selected_lazy.
+    pub fn apply(
+        &self,
+        history: &mut History,
+        producer: &mut node115_digest_reference_handoff::timer::PendingProducer,
+        state_key: u64,
+        now: node115_digest_reference_handoff::timer::Clock,
+        force: impl Fn(),
+    ) -> Option<usize> {
+        let rows = recheck(history, |candidate| {
+            node115_digest_support_gate::supports(
+                self.weights,
+                &candidate.keys32,
+                self.fraction,
+                self.eligible,
+                self.stored_total,
+                &candidate.keys20,
+            )
+        });
+        producer.apply_selected_lazy(
+            history,
+            state_key,
+            now,
+            rows.into_iter().map(|row| row.height),
+            force,
+        )
+    }
+}

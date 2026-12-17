@@ -175,20 +175,24 @@ impl TwoChainCommitStore {
 impl crate::voting::HotStuffVoteState {
     /// Evaluate an admitted, acyclic pending chain keyed by block digest
     /// (0x57e8d40). A missing batch requests its containing block.
+    /// Read state+0x768 from the retained QC, including after a conflicting
+    /// or older certificate was observed. An uninitialized snapshot has no key.
     pub fn commit_pending(
         &mut self,
-        certified_hash: &[u8; 32],
         batches: &crate::voting::batch_lookup::BatchStore,
         mut requests: crate::voting::request::VoteRequests<
             '_,
             impl FnMut([u8; 32], u8) -> Option<u64>,
         >,
     ) -> TwoChainCommitOutcome {
+        let Some(qc) = &self.highest_qc else {
+            return TwoChainCommitOutcome::NoCommit;
+        };
         let blocks = &self.pending_blocks;
         commit_walk(
             &mut self.committed_round,
             self.zero_hash_round,
-            certified_hash,
+            &qc.summary().block_hash,
             |key| {
                 blocks.get(key).map(|b| CertifiedBlockNode {
                     block_hash: *key,

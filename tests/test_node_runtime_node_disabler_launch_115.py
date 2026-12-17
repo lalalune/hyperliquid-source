@@ -21,7 +21,7 @@ class NodeDisablerLaunch(unittest.TestCase):
         cls.compiled = json.loads((PACKET / 'compiled.json').read_bytes())
         cls.bodies, cls.document = REBUILD.build(cls.compiled)
         cls.elf = REBUILD.Elf((ROOT / REBUILD.BASE.TARGET).read_bytes())
-        registry = json.loads((ROOT / REBUILD.REGISTRY).read_bytes())
+        registry = REBUILD.BASE.load_registry(ROOT)
         cls.labels = {w['start']: w['label'] for w in registry['windows']}
         cls.windows = {}
         for record in cls.document['records']:

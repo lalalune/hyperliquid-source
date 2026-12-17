@@ -1,0 +1,189 @@
+RE-008 #3926/#3928 node #115 timed vote map
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a4d3a08738bab966fa861831e983547be55ff9338e843b2a935c2ba42c4fbc44  src/node115-consensus/Cargo.lock
+d97917780a7b56de4c663ffc15fd955ac1982c673dd3346eb3a599f1f31c84de  src/node115-consensus/tests/timed_vote_map.rs
+0x5960010..0x5960381
+ 5960255:	e8 76 13 00 00       	call   59615d0
+ 5960265:	e8 e6 f6 45 ff       	call   4dbf950
+0x59615d0..0x59618d9
+ 5961630:	4c 8d b4 24 28 01 00 00 	lea    r14,[rsp+0x128]
+ 5961662:	48 8b 44 24 40       	mov    rax,QWORD PTR [rsp+0x40]
+ 5961667:	49 89 44 24 18       	mov    QWORD PTR [r12+0x18],rax
+ 5961680:	41 0f 11 44 24 20    	movups XMMWORD PTR [r12+0x20],xmm0
+ 59616a1:	49 83 c4 68          	add    r12,0x68
+ 59616e1:	48 8b 4d 30          	mov    rcx,QWORD PTR [rbp+0x30]
+ 59616e5:	48 89 4c 24 40       	mov    QWORD PTR [rsp+0x40],rcx
+0x4dbf950..0x4dbfa71
+ 4dbf97e:	e8 ad e9 d6 00       	call   5b2e330
+ 4dbf98a:	49 8b 57 10          	mov    rdx,QWORD PTR [r15+0x10]
+ 4dbf98e:	48 83 fa 40          	cmp    rdx,0x40
+ 4dbf992:	76 38                	jbe    4dbf9cc
+ 4dbf9b8:	e8 73 4f 3a 00       	call   5164930
+ 4dbf9bd:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 4dbf9c7:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 4dbfa30:	ff 15 aa 8e 72 01    	call   QWORD PTR [rip+0x1728eaa]        # 64e88e0
+ 4dbfa36:	e9 40 ff ff ff       	jmp    4dbf97b
+0x5b2e330..0x5b2e5af
+ 5b2e350:	f3 0f 6f 86 30 ff ff ff 	movdqu xmm0,XMMWORD PTR [rsi-0xd0]
+ 5b2e358:	f3 0f 6f 4e 98       	movdqu xmm1,XMMWORD PTR [rsi-0x68]
+ 5b2e35d:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 5b2e361:	66 0f 6e 46 a8       	movd   xmm0,DWORD PTR [rsi-0x58]
+ 5b2e366:	66 0f 6e 96 40 ff ff ff 	movd   xmm2,DWORD PTR [rsi-0xc0]
+ 5b2e36e:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 5b2e372:	66 0f db d1          	pand   xmm2,xmm1
+ 5b2e376:	66 44 0f d7 ca       	pmovmskb r9d,xmm2
+ 5b2e37b:	41 81 f9 ff ff 00 00 	cmp    r9d,0xffff
+ 5b2e382:	74 0e                	je     5b2e392
+ 5b2e392:	0f 10 46 98          	movups xmm0,XMMWORD PTR [rsi-0x68]
+ 5b2e3b7:	0f 11 86 30 ff ff ff 	movups XMMWORD PTR [rsi-0xd0],xmm0
+ 5b2e3be:	0f 10 46 a8          	movups xmm0,XMMWORD PTR [rsi-0x58]
+ 5b2e3c7:	0f 11 86 40 ff ff ff 	movups XMMWORD PTR [rsi-0xc0],xmm0
+ 5b2e3ce:	0f 10 46 b8          	movups xmm0,XMMWORD PTR [rsi-0x48]
+ 5b2e3d6:	0f 11 86 50 ff ff ff 	movups XMMWORD PTR [rsi-0xb0],xmm0
+ 5b2e3dd:	0f 10 46 c8          	movups xmm0,XMMWORD PTR [rsi-0x38]
+ 5b2e3e5:	0f 11 86 60 ff ff ff 	movups XMMWORD PTR [rsi-0xa0],xmm0
+ 5b2e3ec:	0f 10 46 d8          	movups xmm0,XMMWORD PTR [rsi-0x28]
+ 5b2e3fb:	0f 11 86 70 ff ff ff 	movups XMMWORD PTR [rsi-0x90],xmm0
+ 5b2e407:	f3 0f 6f 4e e8       	movdqu xmm1,XMMWORD PTR [rsi-0x18]
+ 5b2e411:	f3 0f 7f 4e 80       	movdqu XMMWORD PTR [rsi-0x80],xmm1
+ 5b2e41a:	4c 8b 56 f8          	mov    r10,QWORD PTR [rsi-0x8]
+ 5b2e422:	4c 89 56 90          	mov    QWORD PTR [rsi-0x70],r10
+ 5b2e426:	4c 8d 48 01          	lea    r9,[rax+0x1]
+ 5b2e42a:	4d 39 c1             	cmp    r9,r8
+ 5b2e42d:	72 63                	jb     5b2e492
+ 5b2e42f:	e9 76 01 00 00       	jmp    5b2e5aa
+ 5b2e5aa:	48 89 47 10          	mov    QWORD PTR [rdi+0x10],rax
+0x5967060..0x596728e
+ 5967225:	49 8d b7 80 00 00 00 	lea    rsi,[r15+0x80]
+ 5967232:	e8 69 f4 47 ff       	call   4de66a0
+0x5967290..0x59674ae
+ 5967445:	49 8d b7 80 00 00 00 	lea    rsi,[r15+0x80]
+ 5967452:	e8 19 f2 47 ff       	call   4de6670
+0x4de66a0..0x4de66c9
+ 4de66a4:	31 c0                	xor    eax,eax
+ 4de66a6:	48 3b 06             	cmp    rax,QWORD PTR [rsi]
+ 4de66a9:	71 11                	jno    4de66bc
+ 4de66ab:	48 83 c6 08          	add    rsi,0x8
+ 4de66b2:	e8 29 97 41 00       	call   51ffde0
+0x4de6670..0x4de6699
+ 4de6674:	31 c0                	xor    eax,eax
+ 4de6676:	48 3b 06             	cmp    rax,QWORD PTR [rsi]
+ 4de6679:	71 11                	jno    4de668c
+ 4de667b:	48 83 c6 08          	add    rsi,0x8
+ 4de6682:	e8 89 a1 41 00       	call   5200810
+0x51ffde0..0x520018c
+ 51ffdf7:	4c 8b 76 10          	mov    r14,QWORD PTR [rsi+0x10]
+ 51ffe00:	48 8d 72 10          	lea    rsi,[rdx+0x10]
+ 51ffe04:	48 8d 7c 24 40       	lea    rdi,[rsp+0x40]
+ 51ffe09:	4c 89 f2             	mov    rdx,r14
+ 51ffe0c:	e8 ff 2a 62 00       	call   5822910
+ 51ffff7:	48 8d 1c 89          	lea    rbx,[rcx+rcx*4]
+ 51ffffb:	48 8d 34 9d 78 03 00 00 	lea    rsi,[rbx*4+0x378]
+ 5200011:	e8 ca 21 62 00       	call   58221e0
+ 5200025:	48 c1 e3 04          	shl    rbx,0x4
+ 5200029:	49 01 dd             	add    r13,rbx
+ 520002c:	49 8b 55 00          	mov    rdx,QWORD PTR [r13+0x0]
+ 5200037:	e8 d4 28 62 00       	call   5822910
+ 520004b:	49 8d 45 48          	lea    rax,[r13+0x48]
+ 520004f:	41 0f 10 45 28       	movups xmm0,XMMWORD PTR [r13+0x28]
+ 5200065:	41 0f 10 45 08       	movups xmm0,XMMWORD PTR [r13+0x8]
+ 520008f:	e8 3c 81 76 00       	call   59681d0
+0x58221e0..0x5822256
+ 58221fd:	8b 7e 10             	mov    edi,DWORD PTR [rsi+0x10]
+ 5822200:	42 89 7c 09 10       	mov    DWORD PTR [rcx+r9*1+0x10],edi
+ 582220d:	49 83 c1 14          	add    r9,0x14
+0x59681d0..0x5968332
+ 59681f2:	e8 19 a7 eb ff       	call   5822910
+ 5968210:	e8 fb a6 eb ff       	call   5822910
+ 596822e:	e8 dd a6 eb ff       	call   5822910
+ 596824c:	e8 bf a6 eb ff       	call   5822910
+ 596826a:	e8 a1 a6 eb ff       	call   5822910
+ 5968284:	e8 87 a6 eb ff       	call   5822910
+ 596829e:	e8 6d a6 eb ff       	call   5822910
+ 59682b8:	e8 53 a6 eb ff       	call   5822910
+ 59682dd:	40 88 2c 30          	mov    BYTE PTR [rax+rsi*1],bpl
+0x5822910..0x5822b90
+ 5822915:	48 81 fa fb 00 00 00 	cmp    rdx,0xfb
+ 582291c:	73 1c                	jae    582293a
+ 582292f:	88 14 01             	mov    BYTE PTR [rcx+rax*1],dl
+ 582293a:	48 81 fa 00 00 01 00 	cmp    rdx,0x10000
+ 5822941:	73 38                	jae    582297b
+ 5822957:	41 c6 04 00 fb       	mov    BYTE PTR [r8+rax*1],0xfb
+ 5822970:	66 41 89 14 00       	mov    WORD PTR [r8+rax*1],dx
+ 582297e:	48 c1 e8 20          	shr    rax,0x20
+ 5822982:	75 37                	jne    58229bb
+ 58229cf:	41 c6 04 00 fd       	mov    BYTE PTR [r8+rax*1],0xfd
+ 58229e8:	49 89 14 00          	mov    QWORD PTR [r8+rax*1],rdx
+0x5200810..0x5200b30
+ 5200827:	4c 8b 7e 10          	mov    r15,QWORD PTR [rsi+0x10]
+ 5200834:	4c 89 fa             	mov    rdx,r15
+ 5200837:	e8 54 23 62 00       	call   5822b90
+ 520083c:	83 7c 24 10 08       	cmp    DWORD PTR [rsp+0x10],0x8
+ 5200a2e:	e8 6d 19 62 00       	call   58223a0
+ 5200a59:	e8 72 bd 22 00       	call   542c7d0
+0x5822b90..0x5822c44
+ 5822b91:	48 81 fa fb 00 00 00 	cmp    rdx,0xfb
+ 5822b98:	73 1c                	jae    5822bb6
+ 5822ba7:	48 ff c0             	inc    rax
+ 5822baa:	48 89 06             	mov    QWORD PTR [rsi],rax
+ 5822bb6:	48 81 fa 00 00 01 00 	cmp    rdx,0x10000
+ 5822bcc:	48 89 0e             	mov    QWORD PTR [rsi],rcx
+ 5822bcf:	48 83 f8 fd          	cmp    rax,0xfffffffffffffffd
+ 5822bd3:	73 62                	jae    5822c37
+ 5822bd5:	48 83 c0 03          	add    rax,0x3
+ 5822bd9:	48 89 06             	mov    QWORD PTR [rsi],rax
+0x58223a0..0x58223cb
+ 58223a0:	48 8b 42 10          	mov    rax,QWORD PTR [rdx+0x10]
+ 58223a4:	48 83 f8 ec          	cmp    rax,0xffffffffffffffec
+ 58223a8:	73 13                	jae    58223bd
+ 58223aa:	48 83 c0 14          	add    rax,0x14
+ 58223ae:	48 89 42 10          	mov    QWORD PTR [rdx+0x10],rax
+ 58223c5:	ff 15 55 d1 cb 00    	call   QWORD PTR [rip+0xcbd155]        # 64df520
+debug
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+      6 warning: unexpected `cfg` condition name: `bench`
+     64 warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+     38 warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+release
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+      6 warning: unexpected `cfg` condition name: `bench`
+     64 warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+     38 warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+      6 warning: unexpected `cfg` condition name: `bench`
+     64 warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+     38 warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+negative control, expected rejection at offset 7557
+
+running 1 test
+test compacted_count_and_last_signed_row_survive_equal_size_encoding ... FAILED
+
+failures:
+
+---- compacted_count_and_last_signed_row_survive_equal_size_encoding stdout ----
+
+thread 'compacted_count_and_last_signed_row_survive_equal_size_encoding' (159447) panicked at work/pr11149_mutant.rs:110:13:
+assertion `left == right` failed: duplicate=true, offset=7557
+  left: 250
+ right: 249
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    compacted_count_and_last_signed_row_survive_equal_size_encoding
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: same-size round substitution rejected

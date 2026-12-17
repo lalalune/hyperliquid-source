@@ -12,7 +12,10 @@ copy 0x41adc70) are recorded without a field. For each visitor the indexed
 register allocation) reduce to one dispatch and one element-loop template.
 Every visitor, 0x4da3220 included, is then run on its own bytes with
 tools/x86_115.py (emulate.py) on 705 ring layouts until it calls its runner;
-the slots it hands over must equal the 64-bit replay in reference.py.
+the slots it hands over must equal the 64-bit replay in reference.py. The
+tree arm is run with the visitor's tree iterator executed as well, on B-tree
+node images laid out as the iterator's instructions read them: every visitor
+must hand over the in-order (node, index) sequence.
 records.json and oracle.tsv are rebuilt and compared with the committed files
 (`--write` regenerates them).
 """
@@ -256,7 +259,8 @@ def build(img):
     return {"target": {"path": "artifacts/node/115/hl-node", "sha256": SHA256},
             "capstone": capstone.__version__, "visitors": visitors, "variants": variants,
             "other_runner_visitors": others, "templates": templates,
-            "chains": chains(img), "emulation": emulation(), "controls": mutation_controls()}
+            "chains": chains(img), "emulation": emulation(), "tree": tree_emulation(img),
+            "controls": {**mutation_controls(), **tree_mutation_control(img)}}
 
 
 def chains(img):
@@ -341,6 +345,79 @@ def mutation_controls():
     return out
 
 
+# Tree shapes: an int is a leaf of that length, a list holds an internal
+# node's children. Heights 0, 1 and 2, small and full nodes.
+SHAPES = [1, 11, [5, 6], [2, 3, 1], [[5, 5], [6, 7, 8]], [[1, 2], [3, 4, 5]], [11] * 12]
+
+
+def tree_counts(size):
+    return list(range(size + 1)) if size <= 24 else sorted({0, 1, 2, 11, 12, 13, size - 1, size})
+
+
+def tree_runs(emu, layout, fit):
+    """Prefix counts must hand over the in-order (node, index) sequence; one
+    entry more than the tree holds must reach the iterator's panic call."""
+    runs = failures = 0
+    for shape in SHAPES:
+        tree = emulate.Tree(shape, layout)
+        for count in tree_counts(tree.size):
+            runs += 1
+            try:
+                ok = emulate.tree_pairs(emu, tree, count) == emulate.expected_pairs(fit, tree.order[:count])
+            except (emulate.Stop, x86_115.Halt):
+                ok = False
+            failures += not ok
+        try:
+            emulate.tree_pairs(emu, tree, tree.size + 1)
+            overrun = "no panic"
+        except emulate.Stop as stop:
+            overrun = str(stop)
+        runs += 1
+        failures += not overrun.startswith("iterator panic")
+    return runs, failures
+
+
+def tree_emulation(img):
+    """Run every visitor's tree arm with its tree iterator executed on node
+    images in the layout read from the iterator's own instructions."""
+    xi = x86_115.load_image()
+    out = {}
+    table = {**{k: (v[2], RUNNER) for k, v in VISITORS.items()}, **{k: (v[2], OTHER_RUNNER) for k, v in OTHERS.items()}}
+    for start, (iterator, runner) in table.items():
+        layout = emulate.iterator_layout(xi, iterator)
+        emu = emulate.Emulator(xi, start, runner, iterator, True)
+        fit = emulate.slot_map(emu, layout)
+        runs, failures = tree_runs(emu, layout, fit)
+        assert failures == 0, (hex(start), failures)
+        empty = emulate.Tree(3, layout)
+        assert emulate.tree_pairs(emu, empty, 3, root=0) == [], hex(start)  # null root: nothing, whatever the count
+        out[f"{start:#x}"] = {"tree_iterator": f"{iterator:#x}", "layout": {k: v if k == "instructions" else f"{v:#x}" for k, v in layout.items()},
+                              "slots": {k: f"{v:#x}" for k, v in fit.items()}, "in_order_runs": runs}
+    # The fit for 0x51362c0 equals the address arithmetic of its return block.
+    _, _, insns = img.decode(0x51362C0)
+    assert [text(i) for i in insns if 0x5136481 <= i.address <= 0x513648D] == [
+        "lea rax, [rdx + rcx*8]", "add rax, 8", "lea rcx, [rcx + rcx*8]", "lea rdx, [rdx + rcx*8 + 0x60]"]
+    assert out["0x4da0520"]["slots"] == {"key_offset": "0x8", "key_size": "0x8", "value_offset": "0x60", "value_size": "0x48"}
+    return out
+
+
+def tree_mutation_control(img):
+    """Advancing two entries per leaf step (`lea rsi, [rcx + 1]` patched to
+    `+ 2` in 0x51362c0) must break the in-order check."""
+    _, _, insns = img.decode(0x51362C0)
+    ins = next(i for i in insns if text(i) == "lea rsi, [rcx + 1]")
+    assert ins.bytes[-1] == 1
+    xi = x86_115.load_image()
+    at = ins.address + ins.size - 1
+    layout = emulate.iterator_layout(xi, 0x51362C0)
+    clean = emulate.Emulator(xi, 0x4DA0520, RUNNER, 0x51362C0, True)
+    fit = emulate.slot_map(clean, layout)
+    emu = emulate.Emulator(xi, 0x4DA0520, RUNNER, 0x51362C0, True, patches={at: 2})
+    runs, failures = tree_runs(emu, layout, fit)
+    assert failures > 0
+    return {f"0x51362c0 lea rsi, [rcx + 1] -> + 2 at {ins.address:#x}": failures}
+
+
 def check(records):
     for start, (stride, offset, iterator, _) in VISITORS.items():
         row = records["emulation"][f"{start:#x}"]
@@ -407,6 +484,10 @@ def main():
           f"tree-iterator calls bound; all hand over the replayed slots on {len(list(reference.cases(7)))} "
           f"layouts each ({sum(r['ring_layouts_equal_to_replay'] for r in emulated.values())} runs); mutation controls "
           + ", ".join(f"{k}: {v} mismatches" for k, v in records["controls"].items()))
+    trees = records["tree"]
+    print(f"PASS: tree arm of {len(trees)} visitors run with their {len({r['tree_iterator'] for r in trees.values()})} "
+          f"tree iterators on node images in the iterator's layout: {sum(r['in_order_runs'] for r in trees.values())} runs "
+          f"hand over the in-order (node, index) sequence or panic one entry past the end; a null root hands over nothing")
     print(f"PASS: ring replay agrees with the host model on {accepted} accepted layouts; {rejected} rejected layouts "
           f"leave the backing or repeat a slot; {oracle.count(chr(10))} oracle lines reproduced")
 

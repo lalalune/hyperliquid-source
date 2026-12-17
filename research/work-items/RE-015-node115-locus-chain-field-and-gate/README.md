@@ -1,15 +1,25 @@
 # RE-015: the node #115 Locus `chn` decode paths and the `+0x72` gated-set gate
 
-This packet closes two of the unknowns left open by
-`RE-015-node115-chain-set-selectors`: the type identity of the struct whose chain byte lives at
-state `+0xb9a`, and the type of the `+0x72` gate byte that selects the fifth address set
-`0x64fdbb0`. It also records what the startup path does with the chain byte, citing the
-cross-lane node-runtime packet rather than re-deriving it.
+This packet answers, for the constants lane, two questions left open by
+`RE-015-node115-chain-set-selectors`: which struct holds the chain byte at state `+0xb9a`, and what
+the `+0x72` byte that gates the fifth address set `0x64fdbb0` is. Both answers were already on
+`main` in other lanes when this packet was first written, and the first version cited neither:
+`RE-008-locus-msc-fields-115` (row 5 of its table: `chn`, decoder `0x467f840`, stack store
+`0x2fc288d`, box store `0x2fc32ad`, `+0xb9a`, size 1) and `RE-005-node115-key-consumers` with
+`RE-005-node115-config-fetch` (the shapers `0x2ae41e0`/`0x2cde430` write the chain tag at the gate
+future's `+0x70`, the gates copy it to `+0x72` and form `(tag << 24) + 1`, and the lookup callee's
+jump table maps tags 0..3 to Local..Mainnet). Observations 1 and 2 therefore corroborate them.
+What this packet adds: the correction that `0x2fc21d0` never yields a Locus and the positional
+`chn` store `0x3331687` (observation 1); a proof that the set is read only when the byte equals 3,
+with a binary-wide census and mutation controls (observation 2); and a re-derived writer chain from
+the `chain` CLI value to the gate byte (observation 4).
 
 - Component ID: `constants` (Global configuration, #3909); task `RE-015`. Continues
   `RE-015-node115-chain-set-selectors` (the five statics and the 28 selector calls) and reuses the
   `Chain` name/tag mapping of `RE-015-chain-codec-115` and the Locus field-name order of
-  `RE-008-locus-msgpack-fields-115` without re-deriving them.
+  `RE-008-locus-msgpack-fields-115` without re-deriving them. Prior results it corroborates or
+  extends: `RE-008-locus-msc-fields-115`, `RE-005-node115-key-consumers`,
+  `RE-005-node115-config-fetch`, `RE-012-cli-config-115` and `RE-017-node115-replay-restored-chain`.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
 - Source commit / reference commit: repository `main` at packet time (see `MANIFEST.sha256`). No
@@ -17,16 +27,18 @@ cross-lane node-runtime packet rather than re-deriving it.
 - Claim status: **observation** — FDE extents, decoded instructions, RIP-relative targets, branch
   targets, control-flow reachability, relocations, landing pads and file-backed
   `.rodata`/`.data.rel.ro` bytes re-derived by `verify.py`. **inference** — the serde roles (`visit_seq`, `invalid_length`, `invalid_type`), the
-  "poll future" labels, and the identification of the `+0x72`/`+0x70` byte as an `enum Chain`
-  discriminant. **unknown** — see the final section; in particular whether the startup expected
-  byte or the state `+0xb9a` byte ultimately derives from the `--chain` CLI value.
+  "poll future"/"shaper" labels, the reading of `0x564cce0`'s input as the parsed command line,
+  and the name `Chain` for the gate byte. **unknown** — see the final section; in particular
+  whether the startup expected byte or a restored state's `+0xb9a` byte derives from the `chain`
+  CLI value.
 - Scope included: the whole byte-payload Locus sequence visitor FDE `0x2fc21d0..0x2fc35b6` (entry,
   element 0, element 5 and the final assembly, as a control-flow graph with its 13 landing pads);
   its two element decoders `0x421da60` (element 0) and `0x467f840` (element 5, `enum Chain`
   Expected) and their error constructor `0x3046740`; in the MessagePack Locus decoder
   `0x332c430..0x333208d`, the raw-byte block that calls `0x2fc21d0`, both `chn` decode sites and
   stores, and the two `0xba0`-byte copies; the two node-run poll future FDEs `0x2aeaef0..0x2af0654`
-  and `0x2cb6500..0x2cbbbdf` on the gate path. Excluded: the other Locus elements' decoders, the
+  and `0x2cb6500..0x2cbbbdf` on the gate path; on the writer path, `0x564cce0..0x564cf36`, the
+  record copy in `0x2b7b640` and the tag hops in the shapers `0x2ae41e0` and `0x2cde430`. Excluded: the other Locus elements' decoders, the
   body of the live `chn` decoder `0x2f35c20`, the callers of `0x332c430`, the full bodies of the
   poll futures, and the source of the `+0x70`/expected bytes (left to the node-runtime lane). No
   progress gate is requested.
@@ -35,6 +47,7 @@ cross-lane node-runtime packet rather than re-deriving it.
 
 ```sh
 python3 research/work-items/RE-015-node115-locus-chain-field-and-gate/verify.py
+python3 research/work-items/RE-015-node115-locus-chain-field-and-gate/verify.py --write  # regenerate records.json
 (cd research/work-items/RE-015-node115-locus-chain-field-and-gate && sha256sum -c MANIFEST.sha256)
 (cd src/l1-shared && cargo +1.95.0 test --offline --locked)
 ```
@@ -48,9 +61,13 @@ edges, jump tables resolved from their `lea`/`movsxd`/`add`/`jmp` pattern (entri
 land on an instruction start inside the FDE, which can only add edges), and the function entry plus
 every LSDA landing pad as roots. Calls fall through, except in the one dominance check below, where
 a call whose callee body has no `ret`, no indirect jump and no jump out of its FDE loses its
-fall-through edge. All 57 checks pass on the authenticated image.
+fall-through edge. All 78 checks pass on the authenticated image, and a 79th requires the
+committed `records.json` to equal the records regenerated from the image (`--write` rewrites it).
+`records.json` lists, per poll body, the gate `cmp` bytes, operand and immediate, the following
+branch mnemonic, bytes and target, the derived `set_read_when`, the gated and cold blocks, the set
+loads, the state-0 table and arm, and the binary-wide census.
 
-`verify.py` then runs the same checks on seven mutated in-memory copies of the image (the digest
+`verify.py` then runs the same checks on eight mutated in-memory copies of the image (the digest
 gate applies only to the file read; the copies reuse its section, FDE, LSDA and relocation tables)
 and requires each to fail the named check: M1 replaces the `jne` after the gate `cmp` with `nop`s
 (`gate.0x2aeaef0.polarity`); M2 changes the gate immediate 3 to 2 (`gate.0x2aeaef0.cmp3`); M3
@@ -58,8 +75,9 @@ points dispatch-table entry 0 at the state-3 arm (`gate.0x2aeaef0.state0_copy`);
 `jne` into `je` (`gate.0x2aeaef0.polarity`); M5 retargets an unrelated RIP-relative load in
 `0x467f840` at `0x64fdbb0` (`census.window`); M6 redirects a `jmp` elsewhere in `0x2aeaef0` into
 the gated block (`gate.0x2aeaef0.sole_entry`); M7 replaces the `invalid_length(0)` call in
-`0x2fc21d0` with a jump to the Locus final assembly (`locus_seq.final_needs_elem0_success`). All 7
-are caught. A run takes about 12 s.
+`0x2fc21d0` with a jump to the Locus final assembly (`locus_seq.final_needs_elem0_success`); M8
+adds a third `+0x290` store in `0x2ae41e0` (`writer.0x2ae41e0.only_writers`). All 8 are caught. A
+run takes about 15 s.
 
 ## Observations (binary facts)
 
@@ -111,7 +129,10 @@ wrong. `0x2fc21d0` is a `struct Locus with 16 elements` visitor that can only re
   `RE-017-node115-replay-restored-chain` (field call `0x332d195`, store `0x3330c3e`, output copy
   `0x332e02a`); the positional element-5 store is added here.
 
-### 2. The `+0x72` gate byte is a `Chain` discriminant copied from `+0x70`
+### 2. The `+0x72` gate byte reaches `0x64fdbb0` only when it equals 3
+
+The copy and its use as a full `0..3` value were published in `RE-005-node115-key-consumers`; the
+first two bullets corroborate it. The polarity, entry and census results are new here.
 
 - In both node-run poll futures `0x2aeaef0..0x2af0654` and `0x2cb6500..0x2cbbbdf`, the initial
   dispatch arm copies the future's byte `+0x70` to `+0x72`:
@@ -144,10 +165,45 @@ wrong. `0x2fc21d0` is a `struct Locus with 16 elements` visitor that can only re
 `RE-012-node115-startup-join-selection-exits` (node-runtime lane, commit `43e703fb2`) establishes
 that the startup join helper `0x56467d0` builds a state through slot `0x64e73a0` → `0x3c13610` and
 compares the built state's byte `+0xb9a` with an expected byte (`cmp byte [rax+0xb9a], r15b` at
-`0x5646ba8`), returning result tag `0x43` on mismatch. `verify.py` here re-derives, for cross-check,
-that this comparison's `rax` is the builder result and `r15b` is the helper's `ecx` argument. That
-packet further binds the expected byte to gossip-future field `+0x959` (written at `0x2ad8679`
-inside `0x2ad7140`). This packet does not re-derive those; it cites them.
+`0x5646ba8`), returning result tag `0x43` on mismatch. `verify.py` checks only that the
+instruction at `0x5646ba8` in FDE `[0x56467d0, 0x56471a8)` is that compare. (The first version
+said `verify.py` also re-derived the roles of `rax` and `r15b`; it did not, and it still does not.)
+That packet further binds the expected byte to gossip-future field `+0x959` (written at
+`0x2ad8679` inside `0x2ad7140`). This packet cites those results without re-deriving them.
+
+### 4. The gate byte comes from the `chain` command-line value (re-derived)
+
+`RE-005-node115-config-fetch` and `RE-005-node115-key-consumers` trace this chain; `verify.py`
+re-checks each hop:
+
+- **Name to tag.** Slot `0x64e73c8` is a RELATIVE relocation to `0x564cce0`. With `rbx = rdi`, that
+  body asks `0x4e4ca30` for the value of the 5-byte key `chain` (`0x92a7be`, at `0x564ccf7`). It
+  accepts only exact, full-length names: length 5 `Local` → `ebp = 0`; length 7 `Sandbox` → 1,
+  `Testnet` → 2, `Mainnet` → 3 (dword immediates at `+0` and `+3`, decoded to the four names).
+  Any other value calls the no-return slot `0x64df6a0` (→ `0x1680c30`) with the 43-byte message
+  ``called `Result::unwrap()` on an `Err` value``. `0x564ceb5` stores `bpl` to record `+0x90`.
+  The four arms join at `0x564cd9f`, which dominates the store; none of the 65 instructions between
+  them writes `rbp`. `RE-012-cli-config-115` maps the root builder `0x564d700` (slot `0x64e73c0`)
+  that registers the `chain` option and its validator `0x564df90`.
+- **Record to shaper.** `0x2ae41e0` calls slot `0x64e73c8` with `rdi = rsp+0xd0` (`0x2ae437a`) and
+  moves record `+0x90` (`rsp+0x160`) through `rsp+0x620` to phase `+0xa0` (`0x2ae447f`), the record
+  head going to phase `+0x10`. `0x2cde430` gets the record from `0x2b7b640`, which calls the same
+  slot (`0x2b7b73f`) and copies the 0x98 bytes to its output; the shaper copies it to
+  `r13 + 0x10` (`memcpy` at `0x2cde55e`).
+- **Shaper to gate.** Each shaper loads `dword [self + 0xa0]` and stores its low byte at
+  `self + 0x1e8` (`0x2ae44ce` / `0x2cde56b`). Before each of its two gate calls (`0x2ae4627`,
+  `0x2ae548c` → `0x2aeaef0`; `0x2cde6f4`, `0x2cdf58b` → `0x2cb6500`; the binary-wide `E8`/`E9`
+  census finds no other caller and no relocation names either gate) it reloads that byte, stores
+  it to `self + 0x290`, stores 0 to `self + 0x291`, and passes `rdi = self + 0x220`. The
+  load-to-store run is straight-line with no other write to `eax`. The only other way to the call
+  is the shaper's own state dispatch resuming at the `lea` after the stores, which re-polls the
+  same future. So the gate future's `+0x70` is the `chain` tag and its dispatch byte `+0x71` starts
+  at 0. The only stores at displacements `+0x1e8` and `+0x290` in either shaper are the ones
+  listed; `+0xa0` is stored only at `0x2ae447f` (in `0x2cde430` it arrives by the `memcpy`).
+- The gate also builds `(tag << 24) + 1` from `+0x72` (`0x2aeb170`..`0x2aeb17f`, `shl ecx, 0x18;
+  inc ecx`).
+
+Control M8 adds a third `+0x290` store in `0x2ae41e0` and must fail `writer.0x2ae41e0.only_writers`.
 
 ## Inferences
 
@@ -159,26 +215,42 @@ inside `0x2ad7140`). This packet does not re-derive those; it cites them.
   `Chain` enum) can only report `invalid_type(Unexpected::Unsigned(b), ..)`; tag 6 is then the
   error variant of the reader's error type and 9 its `Ok` niche. These are serde/rmp-serde role
   inferences; the reachability result above does not depend on them.
-- The `+0x72`/`+0x70` byte is an `enum Chain` discriminant: same `== 3` gate as the `chn` tag, same
-  Mainnet-only set selected, and used as a `0..3` value. Tag `3 = Mainnet` per
-  `RE-015-chain-codec-115`.
+- The `+0x72` byte is the `Chain` tag of the node's configuration. The evidence is its writer
+  (observation 4): the four exact names map to 0..3 in `Chain` order (`RE-015-chain-codec-115`),
+  and `RE-005-node115-key-consumers` shows the lookup callee's table mapping the same tags to
+  Local..Mainnet. The `== 3` gate therefore selects `0x64fdbb0` for Mainnet only.
+- The input of `0x564cce0` is the parsed process command line (`RE-005-node115-config-fetch`,
+  `RE-012-cli-config-115`); `verify.py` does not re-derive the parser.
 
 ## Unknowns (left open / for other lanes)
 
-- The source of the poll future's `+0x70` byte (where the running node's chain comes from) is not
-  traced here.
-- Whether the startup expected byte (`+0x959`) or the restored state's `+0xb9a` byte derives from
-  the `--chain` CLI value at config `+0x90` is **not established**. A partial trace of `+0x959`
+- Resolved here (corroborating `RE-005-node115-key-consumers`): the poll future's `+0x70` byte is
+  the `chain` CLI tag (observation 4). No restored-checkpoint value reaches it: the only writers of
+  shaper `+0x1e8`/`+0x290` are the hops listed, and a restored `Locus.chn` is a different byte
+  (`+0xb9a` of a decoded Locus). Aliased stores through a register other than the shaper's self
+  pointer are not excluded by the displacement census.
+- Whether the startup expected byte (`+0x959`) or a restored state's `+0xb9a` byte derives from
+  the `chain` CLI value at config `+0x90` is **not established**. A partial trace of `+0x959`
   (`0x2ad8679` ← `cl` ← stack `+0x30`, fed by gossip-future fields `+0x962`/`+0x3aa` that ultimately
   read peer-greeting-region bytes at `+0x57`/`+0x7a`) did **not** reach config `+0x90`; it stays in
-  the gossip future's own state. The `--chain` path (`0x564ccf7` look-up, `0x564df90` validator,
-  store of `0/1/2/3` to config `+0x90` per `RE-012-cli-config-115`) is a distinct field. A decoded
-  Locus gets its `+0xb9a` byte from `0x2f35c20` inside `0x332c430` (observation 1), not from
-  `0x2fc21d0` and not from a direct store of config `+0x90`; which callers of `0x332c430` feed the
-  state that `0x56467d0` builds is not traced here. Tracing the writer of `+0x959` (peer response
-  vs. local config) is the next node-runtime step.
+  the gossip future's own state (the node-runtime lane continues that trace). A decoded Locus gets
+  its `+0xb9a` byte from `0x2f35c20` inside `0x332c430` (observation 1), not from `0x2fc21d0` and
+  not from a direct store of config `+0x90`; which callers of `0x332c430` feed the state that
+  `0x56467d0` builds is not traced here.
+- The body of the live `chn` decoder `0x2f35c20` (which names and indices it accepts) is not
+  covered by this packet.
 
 ## Implementation and comparison
+
+**Record-driven test (review finding 3).** The first version typed the Mainnet-only expectation
+into the Rust test by hand. `src/l1-shared/tests/chain_selectors.rs` now includes this packet's
+`records.json`: `gated_selector_matches_the_binary_derived_gate_records` reads each body's
+`cmp_imm` and `branch` and requires `gated_tag3_addresses` to fire for exactly the tags on which
+the native body reads `0x64fdbb0` (`jne`: tag equal to the immediate; `je`: tag different), for all
+four tags. `gate_record_comparison_rejects_an_inverted_or_shifted_gate` is the negative control: a
+record with the branch inverted to `je`, or with the immediate changed to 2 or 0, must not match the
+model. 7 selector tests pass (`cargo +1.95.0 test --offline --locked`, l1-shared: 5 adversarial,
+7 selector, 9 integration and 3 nonce-ring tests).
 
 `src/l1-shared/src/chain_ext.rs` previously declared `GATED_TAG3_ADDRESSES` but offered no selector,
 noting the gate byte's type was unestablished. With the gate established as a `Chain` discriminant,
@@ -187,5 +259,4 @@ this adds `gated_tag3_addresses(ChainKind) -> Option<&[Address; 5]>` and
 otherwise — modelling the `+0x72`-gated read of `0x64fdbb0`. `src/l1-shared/tests/chain_selectors.rs`
 adds `gated_tag3_selector_fires_only_for_mainnet`, checking the Mainnet-only firing, membership of
 the gated extra key, and that the gated set is distinct from the tag-3 wrapper set. Independently
-authored, MIT, std only. `cargo +1.95.0 test --offline --locked` passes (5 selector tests, 9
-integration tests).
+authored, MIT, std only.

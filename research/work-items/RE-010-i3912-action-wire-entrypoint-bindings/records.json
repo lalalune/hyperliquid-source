@@ -1,0 +1,796 @@
+{
+  "schema_version": 1,
+  "issue": 3912,
+  "defect": "DEF-08",
+  "component": "action-wire",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "slot_table_range": [
+    105818176,
+    105818920
+  ],
+  "summary": {
+    "library_helper_fdes": 3,
+    "library_helper_bytes": 4368,
+    "first_party_core_entrypoints": 14,
+    "first_party_eip712_wrappers": 38,
+    "total_first_party_entrypoints": 52,
+    "total_first_party_bytes": 74109
+  },
+  "library_helpers": [
+    {
+      "name": "alloc_slice_concat",
+      "start": 72244656,
+      "end": 72245053,
+      "bytes": 397,
+      "body_sha256": "62d3dfefa278702edcc4e61e204fe0503ac445e946f539147d80119c932f8f71",
+      "attribution": "rust-alloc",
+      "role": "alloc::slice::Concat::concat (library helper, NOT first-party EIP-712 digest)"
+    },
+    {
+      "name": "core_fmt_write",
+      "start": 23594240,
+      "end": 23594688,
+      "bytes": 448,
+      "body_sha256": "1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561",
+      "attribution": "rust-core",
+      "role": "core::fmt::write (library helper via GOT 0x64df6f0, NOT first-party template decoder)"
+    },
+    {
+      "name": "ethers_eip712_domain_separator",
+      "start": 23718224,
+      "end": 23721747,
+      "bytes": 3523,
+      "body_sha256": "bbba5a7cda8a2037b49b3614a781fc0821dac23743b5801b4c2013be7a7b65e9",
+      "attribution": "vendored-crates",
+      "role": "ethers_core::EIP712Domain::separator (vendored crate helper)"
+    }
+  ],
+  "first_party_core_entrypoints": [
+    {
+      "name": "l1_signer_direct_entry",
+      "category": "eip712-signing",
+      "start": 57322992,
+      "end": 57323278,
+      "bytes": 286,
+      "body_sha256": "d334db07754d3444527141f0c43ec5316b25cef9dac35cfdb48a6728d6052127",
+      "verified_edges": []
+    },
+    {
+      "name": "l1_signer_inner_entry",
+      "category": "eip712-signing",
+      "start": 69319536,
+      "end": 69320836,
+      "bytes": 1300,
+      "body_sha256": "868c831db5122aa461a9e22eac99c8db03e67174ffe079e9d27e62963e2da696",
+      "verified_edges": []
+    },
+    {
+      "name": "l1_signer_outer_entry",
+      "category": "eip712-signing",
+      "start": 64193840,
+      "end": 64194165,
+      "bytes": 325,
+      "body_sha256": "e4c0e636a4743015df1ad09c7e6c58eb96ef90b69e3bbccbb5cfbe6d943148a8",
+      "verified_edges": []
+    },
+    {
+      "name": "l1_agent_struct_hash",
+      "category": "eip712-signing",
+      "start": 21818208,
+      "end": 21819276,
+      "bytes": 1068,
+      "body_sha256": "270e56ed5aa0bec4264f9ce5659e8a7e92f855c508bb0d525a0b98eff5dec8fb",
+      "verified_edges": []
+    },
+    {
+      "name": "multisig_send_struct_hash",
+      "category": "eip712-signing",
+      "start": 62692128,
+      "end": 62693454,
+      "bytes": 1326,
+      "body_sha256": "ad14a1293b4657ad359095efcf9d1721953a7ad73312bfc9cb4cff63a1f2e7d4",
+      "verified_edges": []
+    },
+    {
+      "name": "multisig_send_type_hash",
+      "category": "eip712-signing",
+      "start": 62693456,
+      "end": 62694092,
+      "bytes": 636,
+      "body_sha256": "170e04e9d47b7294da7657a9e5bb06eb4625d76697e06b4c6572c70bf984bfa4",
+      "verified_edges": []
+    },
+    {
+      "name": "typed_signing_error",
+      "category": "eip712-signing",
+      "start": 70268048,
+      "end": 70268142,
+      "bytes": 94,
+      "body_sha256": "75b1a14f4e206a159cba8ce1d9ac6f09d379d68958a5ce492380539ab9c020e1",
+      "verified_edges": []
+    },
+    {
+      "name": "user_error_display_fmt_418",
+      "category": "error-template-display",
+      "start": 74381072,
+      "end": 74395951,
+      "bytes": 14879,
+      "body_sha256": "b3be984f6f1e3637e42d5a3576aeb39035d0972fff150fc033230a89e076bed4",
+      "verified_edges": [
+        {
+          "kind": "got-call",
+          "slot": 105772784,
+          "target": 23594240,
+          "callee": "core::fmt::write"
+        }
+      ]
+    },
+    {
+      "name": "public_error_code_lookup",
+      "category": "error-template-display",
+      "start": 74396176,
+      "end": 74396190,
+      "bytes": 14,
+      "body_sha256": "d27e72d4fef5de90a90e1ce9dc3a1d2ddc0a9bbc292dc83fc5f2b31e978b8a3e",
+      "verified_edges": []
+    },
+    {
+      "name": "action_error_reply_converter_1",
+      "category": "error-template-display",
+      "start": 39810976,
+      "end": 39811562,
+      "bytes": 586,
+      "body_sha256": "455229a927825e93cb411a0d174f2257d80fd257ce15209c7b47b67aa2345051",
+      "verified_edges": [
+        {
+          "kind": "got-call",
+          "slot": 105785504,
+          "target": 74381072,
+          "callee": "UserError::fmt"
+        },
+        {
+          "kind": "got-call",
+          "slot": 105799592,
+          "target": 74396176,
+          "callee": "public_error_code_lookup"
+        }
+      ]
+    },
+    {
+      "name": "action_error_reply_converter_2",
+      "category": "error-template-display",
+      "start": 74310704,
+      "end": 74311290,
+      "bytes": 586,
+      "body_sha256": "9315cfbd4c74eb1fea733b3d9284ab8a272905d8e09e54a0d7c4db1acdc78eda",
+      "verified_edges": [
+        {
+          "kind": "got-call",
+          "slot": 105785504,
+          "target": 74381072,
+          "callee": "UserError::fmt"
+        },
+        {
+          "kind": "got-call",
+          "slot": 105799592,
+          "target": 74396176,
+          "callee": "public_error_code_lookup"
+        }
+      ]
+    },
+    {
+      "name": "action_error_reply_converter_3",
+      "category": "error-template-display",
+      "start": 82101904,
+      "end": 82102490,
+      "bytes": 586,
+      "body_sha256": "6f98da812e19215d6baa6bde6b7827fa880465ecc22ca42fa8472a1ac7fdd29c",
+      "verified_edges": [
+        {
+          "kind": "got-call",
+          "slot": 105785504,
+          "target": 74381072,
+          "callee": "UserError::fmt"
+        },
+        {
+          "kind": "got-call",
+          "slot": 105799592,
+          "target": 74396176,
+          "callee": "public_error_code_lookup"
+        }
+      ]
+    },
+    {
+      "name": "action_92_method_dispatcher",
+      "category": "action-enum-dispatch",
+      "start": 57422208,
+      "end": 57430856,
+      "bytes": 8648,
+      "body_sha256": "2b6d6d6293927da5830faf3be215d723214127459e83b22fec10509dc14e8406",
+      "verified_edges": []
+    },
+    {
+      "name": "action_92_serializer",
+      "category": "action-enum-dispatch",
+      "start": 45933936,
+      "end": 45944549,
+      "bytes": 10613,
+      "body_sha256": "52f0eb85ce01acad03493c17073585de69cd58bfead4e30f1fd06e7c813ef926",
+      "verified_edges": []
+    }
+  ],
+  "user_signed_eip712_wrappers": [
+    {
+      "action": "ConvertToMultiSigUser",
+      "encode_type": "HyperliquidTransaction:ConvertToMultiSigUser(string hyperliquidChain,string signers,uint64 nonce)",
+      "start": 71492256,
+      "end": 71493131,
+      "bytes": 875,
+      "body_sha256": "993e30ccc38bfd7771c9d176f8ab393cdce2e624be2bcf9efa91f19d3aa705f6",
+      "slot_table_calls": [
+        {
+          "slot": 105818584,
+          "target": 71550848
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "ApproveAgent",
+      "encode_type": "HyperliquidTransaction:ApproveAgent(string hyperliquidChain,address agentAddress,string agentName,uint64 nonce)",
+      "start": 71493136,
+      "end": 71494011,
+      "bytes": 875,
+      "body_sha256": "7b4abf5378347cc251ae182ec82eb10ef1131db2244a7bce1648acc59bc1dd60",
+      "slot_table_calls": [
+        {
+          "slot": 105818536,
+          "target": 71479872
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "CDeposit",
+      "encode_type": "HyperliquidTransaction:CDeposit(string hyperliquidChain,uint64 wei,uint64 nonce)",
+      "start": 71494016,
+      "end": 71494886,
+      "bytes": 870,
+      "body_sha256": "e2d6080cddea7626a844dc867965c641d6c66a9bd2e24b3dd9d91920f2bd5cae",
+      "slot_table_calls": [
+        {
+          "slot": 105818312,
+          "target": 71127872
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "Withdraw",
+      "encode_type": "HyperliquidTransaction:Withdraw(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string destination,string amount,uint64 time)",
+      "start": 71494896,
+      "end": 71495771,
+      "bytes": 875,
+      "body_sha256": "27410670aa94d2347c826a1adbb7edcd3082d62e1deac1a959dd5f5c5be9acfd",
+      "slot_table_calls": [
+        {
+          "slot": 105818592,
+          "target": 72365936
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "ApproveAgent",
+      "encode_type": "HyperliquidTransaction:ApproveAgent(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address agentAddress,string agentName,uint64 nonce)",
+      "start": 71495776,
+      "end": 71496651,
+      "bytes": 875,
+      "body_sha256": "379fab6da7cfc001f74d2317cbe1120e16df0acd651a4f503ae2d7bf944cd9ea",
+      "slot_table_calls": [
+        {
+          "slot": 105818272,
+          "target": 71120400
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "GovPropose",
+      "encode_type": "HyperliquidTransaction:GovPropose(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string title,string description,string category,uint64 nonce)",
+      "start": 71496656,
+      "end": 71497531,
+      "bytes": 875,
+      "body_sha256": "9c3667eb769fc7a44749b6e7c94c458238911b8cd8ce4215bd5613185a978413",
+      "slot_table_calls": [
+        {
+          "slot": 105818208,
+          "target": 71106240
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "CWithdraw",
+      "encode_type": "HyperliquidTransaction:CWithdraw(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,uint64 wei,uint64 nonce)",
+      "start": 71497536,
+      "end": 71498406,
+      "bytes": 870,
+      "body_sha256": "f847e8531ba355e1165101d25c69699ed7059576af7bfdb040a78e94e4959c02",
+      "slot_table_calls": [
+        {
+          "slot": 105818176,
+          "target": 71099424
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "StakingLinkDisableTradingUser",
+      "encode_type": "HyperliquidTransaction:StakingLinkDisableTradingUser(string hyperliquidChain,address tradingUser,uint64 nonce)",
+      "start": 71498416,
+      "end": 71499286,
+      "bytes": 870,
+      "body_sha256": "0f5ee83c3fa8a656393eb41ae813c42b6d4c671c324aac17dbe3d1d719c5dbb4",
+      "slot_table_calls": [
+        {
+          "slot": 105818600,
+          "target": 71554640
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "GovVote",
+      "encode_type": "HyperliquidTransaction:GovVote(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,bytes32 id,string choice,uint64 nonce)",
+      "start": 71499296,
+      "end": 71500166,
+      "bytes": 870,
+      "body_sha256": "ffa176225c402daff12f5720e5ea1efee230462766f8bc2e8ed5bb9ec5a50d64",
+      "slot_table_calls": [
+        {
+          "slot": 105818608,
+          "target": 72350256
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UsdClassTransfer",
+      "encode_type": "HyperliquidTransaction:UsdClassTransfer(string hyperliquidChain,string amount,bool toPerp,uint64 nonce)",
+      "start": 71500176,
+      "end": 71501051,
+      "bytes": 875,
+      "body_sha256": "0fcfcabbb324989a9cf2f5f49a77e7082fdac68f7f1cba0558b520f503a42803",
+      "slot_table_calls": [
+        {
+          "slot": 105818616,
+          "target": 71530400
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "CUserModify",
+      "encode_type": "HyperliquidTransaction:CUserModify(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,bool extendLongTermStaking,uint64 nonce)",
+      "start": 71501056,
+      "end": 71501926,
+      "bytes": 870,
+      "body_sha256": "28b34381c7bc77ff543f0f951d08aebbd84e2cc118b47a6525b2f692188d7b14",
+      "slot_table_calls": [
+        {
+          "slot": 105818224,
+          "target": 71112304
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "Withdraw",
+      "encode_type": "HyperliquidTransaction:Withdraw(string hyperliquidChain,string destination,string amount,uint64 time)",
+      "start": 71501936,
+      "end": 71502811,
+      "bytes": 875,
+      "body_sha256": "99d94d9f5a9217caf2f1cd81e0513cb07913f00c381c3ece0561b6022ef51690",
+      "slot_table_calls": [
+        {
+          "slot": 105818344,
+          "target": 71134048
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "LinkStakingUser",
+      "encode_type": "HyperliquidTransaction:LinkStakingUser(string hyperliquidChain,address user,bool isFinalize,uint64 nonce)",
+      "start": 71502816,
+      "end": 71503686,
+      "bytes": 870,
+      "body_sha256": "b076d65d7f452ed95be271afa096def39535d091a41637496fdbbde8fd9f117c",
+      "slot_table_calls": [
+        {
+          "slot": 105818624,
+          "target": 71527792
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "SendAsset",
+      "encode_type": "HyperliquidTransaction:SendAsset(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string destination,string sourceDex,string destinationDex,string token,string amount,string fromSubAccount,uint64 nonce)",
+      "start": 71503696,
+      "end": 71504577,
+      "bytes": 881,
+      "body_sha256": "f283d0cbaff81d9523e0f97130a8edb77ab735fc18949d902bd6c3f8fadbdf20",
+      "slot_table_calls": [
+        {
+          "slot": 105818192,
+          "target": 71102144
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "TokenDelegate",
+      "encode_type": "HyperliquidTransaction:TokenDelegate(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address validator,uint64 wei,bool isUndelegate,uint64 nonce)",
+      "start": 71504592,
+      "end": 71505462,
+      "bytes": 870,
+      "body_sha256": "1423bfa29c1f2eab92bc539d70fd59e3502584a39a67d175c7b6ba75bc8f5a52",
+      "slot_table_calls": [
+        {
+          "slot": 105818296,
+          "target": 71123808
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "GovVote",
+      "encode_type": "HyperliquidTransaction:GovVote(string hyperliquidChain,bytes32 id,string choice,uint64 nonce)",
+      "start": 71505472,
+      "end": 71506342,
+      "bytes": 870,
+      "body_sha256": "3036ce73c1bab420d79a305f53ac02cf6734474224a89cc160725f741ef7c787",
+      "slot_table_calls": [
+        {
+          "slot": 105818240,
+          "target": 71114704
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "ApproveBuilderFee",
+      "encode_type": "HyperliquidTransaction:ApproveBuilderFee(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string maxFeeRate,address builder,uint64 nonce)",
+      "start": 71506352,
+      "end": 71507227,
+      "bytes": 875,
+      "body_sha256": "9b4ab965a4e945fab7bc6f54634c9efed21bc741846e65b6ff94f24a91ae307c",
+      "slot_table_calls": [
+        {
+          "slot": 105818424,
+          "target": 71150944
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "ConvertToMultiSigUser",
+      "encode_type": "HyperliquidTransaction:ConvertToMultiSigUser(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string signers,uint64 nonce)",
+      "start": 71507232,
+      "end": 71508107,
+      "bytes": 875,
+      "body_sha256": "4d57ee5c6e857f96f5d867b57673b678f2833a4f0c0e56cf41e1eb1557dec092",
+      "slot_table_calls": [
+        {
+          "slot": 105818552,
+          "target": 71482016
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UserDexAbstraction",
+      "encode_type": "HyperliquidTransaction:UserDexAbstraction(string hyperliquidChain,address user,bool enabled,uint64 nonce)",
+      "start": 71508112,
+      "end": 71508982,
+      "bytes": 870,
+      "body_sha256": "1253b331ccefb1694e6bc2903535ef445cc00ad09b0aa3d74fda3a564eb20614",
+      "slot_table_calls": [
+        {
+          "slot": 105818632,
+          "target": 71542672
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "SpotSend",
+      "encode_type": "HyperliquidTransaction:SpotSend(string hyperliquidChain,string destination,string token,string amount,uint64 time)",
+      "start": 71508992,
+      "end": 71509867,
+      "bytes": 875,
+      "body_sha256": "53aa603cd9a71e975b5c312b7baf081a004b167c3ba7f7e5db616739181274fb",
+      "slot_table_calls": [
+        {
+          "slot": 105818328,
+          "target": 71129952
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UserSetAbstraction",
+      "encode_type": "HyperliquidTransaction:UserSetAbstraction(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address user,string abstraction,uint64 nonce)",
+      "start": 71509872,
+      "end": 71510742,
+      "bytes": 870,
+      "body_sha256": "0d8e6328b59355423d5cf6c64e96712952e3c5b81e9490c07416bd6e664268ab",
+      "slot_table_calls": [
+        {
+          "slot": 105818472,
+          "target": 71465184
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UserPortfolioMargin",
+      "encode_type": "HyperliquidTransaction:UserPortfolioMargin(string hyperliquidChain,address user,bool enabled,uint64 nonce)",
+      "start": 71510752,
+      "end": 71511622,
+      "bytes": 870,
+      "body_sha256": "0b258f57df8249c7991aa475abf82ca4eb705b83f0d5bcb0c747ba0ede488908",
+      "slot_table_calls": [
+        {
+          "slot": 105818640,
+          "target": 71547216
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UsdSend",
+      "encode_type": "HyperliquidTransaction:UsdSend(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string destination,string amount,uint64 time)",
+      "start": 71511632,
+      "end": 71512507,
+      "bytes": 875,
+      "body_sha256": "46fc54a60396420f6f3368132d3589a1670683747c7e754015c2a47c992bbc21",
+      "slot_table_calls": [
+        {
+          "slot": 105818648,
+          "target": 72353392
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "SendAsset",
+      "encode_type": "HyperliquidTransaction:SendAsset(string hyperliquidChain,string destination,string sourceDex,string destinationDex,string token,string amount,string fromSubAccount,uint64 nonce)",
+      "start": 71512512,
+      "end": 71513393,
+      "bytes": 881,
+      "body_sha256": "ed5bef06e936a663486834ff9d609fe54dc14b19e76b3df9bb97125428a2f5e2",
+      "slot_table_calls": [
+        {
+          "slot": 105818392,
+          "target": 71143424
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UserPortfolioMargin",
+      "encode_type": "HyperliquidTransaction:UserPortfolioMargin(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address user,bool enabled,uint64 nonce)",
+      "start": 71513408,
+      "end": 71514278,
+      "bytes": 870,
+      "body_sha256": "6d1220649bf59e43b124b546492ebc3e6e3d167e8e9781dfe00e20d88ea80cce",
+      "slot_table_calls": [
+        {
+          "slot": 105818504,
+          "target": 71473136
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UsdSend",
+      "encode_type": "HyperliquidTransaction:UsdSend(string hyperliquidChain,string destination,string amount,uint64 time)",
+      "start": 71514288,
+      "end": 71515163,
+      "bytes": 875,
+      "body_sha256": "81d77c4cdc829caa5cc3e5c044cebac3e21d8db49a31c0529ca539d9ae301a16",
+      "slot_table_calls": [
+        {
+          "slot": 105818256,
+          "target": 71117600
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "StakingLinkDisableTradingUser",
+      "encode_type": "HyperliquidTransaction:StakingLinkDisableTradingUser(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address tradingUser,uint64 nonce)",
+      "start": 71515168,
+      "end": 71516038,
+      "bytes": 870,
+      "body_sha256": "ada58c72ba05bd11ec8b794441043b515133c355b8307fa88f7515f4ae371aa1",
+      "slot_table_calls": [
+        {
+          "slot": 105818656,
+          "target": 71532624
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "CDeposit",
+      "encode_type": "HyperliquidTransaction:CDeposit(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,uint64 wei,uint64 nonce)",
+      "start": 71516960,
+      "end": 71517830,
+      "bytes": 870,
+      "body_sha256": "c56099d12e1cb8aa314a35d9b7826d0bfc8a186ad54707f65d7c1760efe063bc",
+      "slot_table_calls": [
+        {
+          "slot": 105818664,
+          "target": 72358448
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UserSetAbstraction",
+      "encode_type": "HyperliquidTransaction:UserSetAbstraction(string hyperliquidChain,address user,string abstraction,uint64 nonce)",
+      "start": 71517840,
+      "end": 71518710,
+      "bytes": 870,
+      "body_sha256": "fe3900879475dbd39eea9fedf24b797783bf0545c8e79b2b339e5fd671bdfa94",
+      "slot_table_calls": [
+        {
+          "slot": 105818672,
+          "target": 71544832
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "TokenDelegate",
+      "encode_type": "HyperliquidTransaction:TokenDelegate(string hyperliquidChain,address validator,uint64 wei,bool isUndelegate,uint64 nonce)",
+      "start": 71518720,
+      "end": 71519590,
+      "bytes": 870,
+      "body_sha256": "6612dc5b5413af43ee1d77c04aea7df96321c7449f99f414b67ab5da785a5f0c",
+      "slot_table_calls": [
+        {
+          "slot": 105818568,
+          "target": 71484496
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "SpotSend",
+      "encode_type": "HyperliquidTransaction:SpotSend(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string destination,string token,string amount,uint64 time)",
+      "start": 71520512,
+      "end": 71521387,
+      "bytes": 875,
+      "body_sha256": "b1e7457c868863f9309c8e3bfebdf6411daa5ba4274ebe2d59affe7a35ed3e02",
+      "slot_table_calls": [
+        {
+          "slot": 105818688,
+          "target": 72362256
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UserDexAbstraction",
+      "encode_type": "HyperliquidTransaction:UserDexAbstraction(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address user,bool enabled,uint64 nonce)",
+      "start": 71521392,
+      "end": 71522262,
+      "bytes": 870,
+      "body_sha256": "c72570820230d3f4a8eb76d0f7c7e8d5aa782fffa775c75b6ec5c30365f1d799",
+      "slot_table_calls": [
+        {
+          "slot": 105818456,
+          "target": 71462544
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "GovPropose",
+      "encode_type": "HyperliquidTransaction:GovPropose(string hyperliquidChain,string title,string description,string category,uint64 nonce)",
+      "start": 71522272,
+      "end": 71523147,
+      "bytes": 875,
+      "body_sha256": "61c0e0ac75a05dc5f976469e842582e51ea30d28d380a862b422224867aab75d",
+      "slot_table_calls": [
+        {
+          "slot": 105818440,
+          "target": 71153680
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "CWithdraw",
+      "encode_type": "HyperliquidTransaction:CWithdraw(string hyperliquidChain,uint64 wei,uint64 nonce)",
+      "start": 71523152,
+      "end": 71524022,
+      "bytes": 870,
+      "body_sha256": "cddaa06af8aa0190416cd262ff28e3d3bca69155366f8d5f941a3d033f229106",
+      "slot_table_calls": [
+        {
+          "slot": 105818360,
+          "target": 71138368
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "LinkStakingUser",
+      "encode_type": "HyperliquidTransaction:LinkStakingUser(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,address user,bool isFinalize,uint64 nonce)",
+      "start": 71524032,
+      "end": 71524902,
+      "bytes": 870,
+      "body_sha256": "3ffe3b651bca1ca48cf0a215379892b3beaf030cd1a7bb3192a6bf9ebf32e69a",
+      "slot_table_calls": [
+        {
+          "slot": 105818376,
+          "target": 71140288
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "UsdClassTransfer",
+      "encode_type": "HyperliquidTransaction:UsdClassTransfer(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string amount,bool toPerp,uint64 nonce)",
+      "start": 71524912,
+      "end": 71525787,
+      "bytes": 875,
+      "body_sha256": "8c4e17ce8deaff1ce09d67299c5b17b5371731e05b7c8d0bec1b6d4ceb526b1e",
+      "slot_table_calls": [
+        {
+          "slot": 105818408,
+          "target": 71148192
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "ApproveBuilderFee",
+      "encode_type": "HyperliquidTransaction:ApproveBuilderFee(string hyperliquidChain,string maxFeeRate,address builder,uint64 nonce)",
+      "start": 71525792,
+      "end": 71526667,
+      "bytes": 875,
+      "body_sha256": "686e33b2cee46f20fcc380d517f75c9f17255edb53205358f0772fb8e92de30b",
+      "slot_table_calls": [
+        {
+          "slot": 105818696,
+          "target": 71535040
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    },
+    {
+      "action": "CUserModify",
+      "encode_type": "HyperliquidTransaction:CUserModify(string hyperliquidChain,bool extendLongTermStaking,uint64 nonce)",
+      "start": 71526672,
+      "end": 71527542,
+      "bytes": 870,
+      "body_sha256": "5559b42ae08008b1f6afe790b14402cebcee68e9bd941a6f4499d7b3de44819a",
+      "slot_table_calls": [
+        {
+          "slot": 105818520,
+          "target": 71475776
+        }
+      ],
+      "calls_eip712_domain_separator": true
+    }
+  ]
+}

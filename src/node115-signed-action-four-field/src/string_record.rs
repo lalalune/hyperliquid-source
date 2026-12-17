@@ -45,6 +45,49 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xdf {
+        // 0x2916104 compares a dword, leaving padding before the string.
+        let key = match u32::from_le_bytes(record.get(8..12)?.try_into().ok()?) {
+            0 => "pct",
+            1 => "px",
+            _ => return None,
+        };
+        let asset = u32::from_le_bytes(record.get(88..92)?.try_into().ok()?);
+        let buy = *record.get(92)?;
+        let reduce = *record.get(93)?;
+        if buy > 1 || reduce > 1 {
+            return None;
+        }
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x87 } else { 0x97 });
+        field_str(&mut out, mode, "type", b"trailingStop");
+        field_u64(&mut out, mode, "asset", asset.into());
+        if map {
+            write_str(&mut out, b"isBuy");
+        }
+        out.push(0xc2 | buy);
+        field_str(&mut out, mode, "sz", span(40)?);
+        if map {
+            write_str(&mut out, b"reduceOnly");
+        }
+        out.push(0xc2 | reduce);
+        if map {
+            write_str(&mut out, b"retracement");
+        }
+        out.push(0x81);
+        field_str(&mut out, ContainerMode::Map, key, span(16)?);
+        if map {
+            write_str(&mut out, b"activationPx");
+        }
+        // 0x293d204 skips both pointer and length for the absent price.
+        if word(64)? == 1 << 63 {
+            out.push(0xc0);
+        } else {
+            write_str(&mut out, span(64)?);
+        }
+        return Some(out);
+    }
     if action == 0xde {
         // 0x269fc21 tests overflow of 0 - capacity. Only i64::MIN
         // skips the descriptor. The outer tagged map is unconditional.
@@ -713,6 +756,28 @@ mod tests {
     }
 
     use super::*;
+    #[test]
+    fn trailing_stop_retains_nested_map_and_absent_price() {
+        let mut r = [0; 94];
+        r[0] = 0xdf;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x97\xactrailingStop\0\xc2\xa0\xc2\x81\xa3pct\xa0\xa0"
+        );
+        r[8] = 1;
+        r[12..16].fill(0xff);
+        r[71] = 0x80;
+        r[72..88].fill(0xff);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x97\xactrailingStop\0\xc2\xa0\xc2\x81\xa2px\xa0\xc0"
+        );
+        assert!(encode(&r[..93]).is_none());
+        r[9] = 1;
+        assert!(encode(&r).is_none());
+    }
+
     #[test]
     fn outcome_deployer_empty_venue_is_still_active() {
         let mut r = [0; 32];

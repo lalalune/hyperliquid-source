@@ -1,0 +1,30 @@
+
+running 2 tests
+tree_misses_and_corruption --- FAILED
+tree_position_words_and_gas --- FAILED
+
+failures:
+
+---- tree_misses_and_corruption stdout ----
+
+thread 'tree_misses_and_corruption' (175539) panicked at tests/position_snapshot.rs:125:9:
+assertion `left == right` failed
+  left: Output(Error("provider"))
+ right: Unavailable
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tree_position_words_and_gas stdout ----
+
+thread 'tree_position_words_and_gas' (175540) panicked at tests/position_snapshot.rs:101:17:
+assertion `left == right` failed
+  left: Output(Error("provider"))
+ right: Output(Ok { gas_used: 8425, bytes: [255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 137, 171, 205, 239, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+
+
+failures:
+    tree_misses_and_corruption
+    tree_position_words_and_gas
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test position_snapshot`
