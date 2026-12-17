@@ -87,4 +87,4 @@ fn remove_named<T>(rows: &mut Vec<T>, name: &str, key: impl Fn(&T) -> &str) -> O
 #[cfg(feature = "tracker")]
 mod tracker;
 #[cfg(feature = "tracker")]
-pub use tracker::erase_decoded;
+pub use tracker::{clear_named, erase_decoded, write_primary};
