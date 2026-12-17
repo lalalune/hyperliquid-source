@@ -54,6 +54,10 @@ This rejects 197 functions that equal one of the bodies outside relocations. 0x5
 example, equals `Cancel {a, o}` but writes other keys. Another 416 are left out
 because nothing identifies them.
 
+### Attribution of library generics (audit follow-up, 2026-12-17)
+
+The audit of 2026-12-17 found that windows on the `code` basis (a serde/rmp-serde generic of 128 B or more, accepted by its code alone) were all labelled as Action payload code under action-wire, although nothing tied them to an Action caller. `rebuild.py` now computes `action_called()`: the records reached from first-party (`node115_alt_trading`) records through PLT32 calls whose operand lands on the record and whose source symbol equals the record symbol, followed transitively. Every library-generic window now carries `dependency: vendored-crates` and its matched symbol in the label. Generics reached this way keep component action-wire (label "Serializer generic instantiated for an Action payload (symbol)"). The rest are registered neutrally under foundation (label "serde/rmp-serde generic instance, caller not established (symbol)"), so the owning component can claim them. Result of the rerun (raw output in `offline.log`): 708 windows (263,220 B) moved to the neutral label, 165 (68,239 B) keep an established Action caller, first-party `Serialize for ...` windows are unchanged. The rerun also registered 13 records (4,641 B) that RE-001 upper-twin windows had covered until fe03a5a501 retired those twins; their bodies and operand checks are the stored ones. Still open from the same audit: the one-to-one assignment of compiled bodies to target copies (2,502 records on 586 distinct bodies), and a raw log of two `--build` runs.
+
 ## What the code shows about the source
 
 These choices were tested by compiling both ways. Only the stated one gives the target's code.

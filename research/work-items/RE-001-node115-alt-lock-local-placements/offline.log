@@ -1,0 +1,20 @@
+Raw log (review follow-up, issue #3906): replay of rebuild.py and the packet test on the committed tree,
+Linux x86-64, commands prefixed with +. This packet builds nothing itself: it reads the compiler bodies of the
+packets listed in records.json and places relocation operands by the rules in README.md. The placed operand
+values are target-predicted, not produced by a link; their raw-equal credit is under the coordinator policy
+review of placed operands, and this log changes no credit.
+
++ python3 --version
+Python 3.12.3
++ python3 -B research/work-items/RE-001-node115-alt-lock-local-placements/rebuild.py
+65 {'other_unit_rejected': 910, 'bytes': 157427, 'raw_before': 153386, 'raw_after': 156942, 'placed': 994, 'open': 155} {'collector': 65, 'constant': 84, 'debug': 325, 'destroy': 130, 'display': 195, 'pop': 195}
++ echo rebuild_rc=0
+rebuild_rc=0
++ python3 -B -m unittest discover -s tests -p test_node115_alt_lock_local_placements.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.054s
+
+OK
++ echo test_rc=0
+test_rc=0

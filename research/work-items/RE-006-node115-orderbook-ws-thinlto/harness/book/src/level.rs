@@ -54,7 +54,7 @@ impl Level {
         let mut own_sz = 0;
         for o in self.orders(slab) {
             let sz = o.sz;
-            if o.user.0 == user.0 {
+            if o.is_of(user) {
                 own.push(o.oid);
                 add_alert(&mut own_sz, sz);
             } else {

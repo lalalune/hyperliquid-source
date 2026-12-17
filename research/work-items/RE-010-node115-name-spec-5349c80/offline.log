@@ -1,0 +1,13 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-name-spec-5349c80/verify.py
+{"start": "0x5349c80", "raw_equal": 252, "size": 267, "relocation_bytes": 16, "fields": [["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["put_spec", "0x55e7850", "direct"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-name-spec-5349c80/verify.py --negative
+{"variant": "let mut out = String::with_capacity(s.len());", "size": 283, "relocation_qualified": false}
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_name_spec_115.py
+...                                                                      [100%]
+3 passed in 1.73s
+exit=0

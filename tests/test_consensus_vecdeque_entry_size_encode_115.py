@@ -12,8 +12,9 @@ class VecDequeEntrySizeEncode115(unittest.TestCase):
     def test_verify_reproduces_records(self):
         r = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
-        self.assertIn("PASS 1 window, 340 B", r.stdout)
+        self.assertIn("PASS 2 windows, 620 B", r.stdout)
         self.assertIn("non-reloc 324/324", r.stdout)
+        self.assertIn("non-reloc 272/272", r.stdout)
 
 
 if __name__ == "__main__":

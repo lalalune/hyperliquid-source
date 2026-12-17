@@ -46,3 +46,6 @@ and did not change.
 python3 -B research/work-items/RE-001-node115-alt-line-writer-placements/rebuild.py
 python3 -B -m unittest discover -s tests -p test_node115_alt_line_writer_placements.py
 ```
+
+[offline.log](offline.log) is the raw output of the two commands above. The placed fields are predictions
+from this artifact's layout, not the output of a link; see the policy note at the top of that log.

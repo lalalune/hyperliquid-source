@@ -1,0 +1,61 @@
+RE-015 action-error-describe offline log (2026-12-17, rustc 1.95.0, node sha256 a6e2897c...)
+$ RE015_AED_TARGET_DIR=/tmp/aed3 python3 research/work-items/RE-015-node115-action-error-describe/verify.py --build
+build: fn _ZN4msgs8describe17h32ce2ae4dcceb855E 586 B sha256 9bcecf87a663d9d1b27000ca07e8636c4b35c28d9f3d56d68afbf23a948731ae relocations 24
+fn 0x25f77a0..0x25f79ea 586 B relocation_fields=24 raw_equal_bytes=490 relocation_qualified=True internal_branches=5
+  +26 lea .rodata -> 0x5f0510: jump table: 418 entries, all target offsets equal to the harness table (3 arms)
+  +88 lea .data.rel.ro -> 0x6433078: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x25f9bd0', '0x2505f80', '0x2505e70', '0x2dd34d0']
+  +107 call .got -> 0x46ef710: registered window node115-fp-action-wire-display-46ef710 (action-wire)
+  +203 lea .data.rel.ro -> 0x6433078: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x25f9bd0', '0x2505f80', '0x2505e70', '0x2dd34d0']
+  +222 call .got -> 0x46ef710: registered window node115-fp-action-wire-display-46ef710 (action-wire)
+  +272 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +293 call .got -> 0x46f3210: unregistered 14-B FDE, equal to harness ErrorCode::code outside its table field
+  +314 mov .got -> 0x1688a20: registered window node115-std-1688a20 (foundation)
+  +326 lea .rodata -> 0x449bd4: rodata 27 B equal to the harness: 17556e6578706563746564206572726f722028636f64653dc00129
+  +342 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +364 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +405 lea .rodata -> 0x5f218f: rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79
+  +412 lea .data.rel.ro -> 0x6433540: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x2505ca0']
+  +419 lea .data.rel.ro -> 0x64330a8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9']
+  +435 call .got -> 0x1680c30: registered window node115-std-1680c30 (foundation)
+  +444 lea .rodata -> 0x5f218f: rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79
+  +451 lea .data.rel.ro -> 0x6433540: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x2505ca0']
+  +458 lea .data.rel.ro -> 0x64330a8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9']
+  +474 call .got -> 0x1680c30: registered window node115-std-1680c30 (foundation)
+  +502 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +509 lea .data.rel.ro -> 0x6411248: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +525 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +574 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +582 call .plt -> 0x63f0a50: PLT stub
+twin 0x46de430 586 B relocation_qualified=True raw_equal=491 jump_table_equal=True other-destination fields=[26, 88, 203, 405, 412, 419, 444, 451, 458] credited=False
+twin 0x4e4c690 586 B relocation_qualified=True raw_equal=491 jump_table_equal=True other-destination fields=[26, 88, 203, 405, 412, 419, 444, 451, 458] credited=False
+[exit 0]
+$ python3 research/work-items/RE-015-node115-action-error-describe/verify.py --check
+check: records.json reproduces
+fn 0x25f77a0..0x25f79ea 586 B relocation_fields=24 raw_equal_bytes=490 relocation_qualified=True internal_branches=5
+$ python3 tools/byte_window_overlaps.py
+[exit 0, output above if any]
+$ objdump-free node disassembly is in records.json operands; relocations:
+26 2 30092 
+88 2 5004 
+107 9 -4 _ZN54_$LT$errs..ErrorCode$u20$as$u20$core..fmt..Display$GT$3fmt17h61b8
+203 2 5004 
+222 9 -4 _ZN54_$LT$errs..ErrorCode$u20$as$u20$core..fmt..Display$GT$3fmt17h61b8
+272 9 -4 _ZN16global_constants13static_config13STATIC_CONFIG17ha3f714b1204049ef
+293 9 -4 _ZN4errs9ErrorCode4code17h93b0f74b1731ce35E
+314 9 -4 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt
+326 2 -4 .Lanon.c14e7c34af6bd5f5cd782dc67cf05a3a.10
+342 9 -4 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+364 9 -4 _ZN16global_constants13static_config13STATIC_CONFIG17ha3f714b1204049ef
+405 2 31769 
+412 2 5076 
+419 2 5052 
+435 9 -4 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+444 2 31769 
+451 2 5076 
+458 2 5052 
+474 9 -4 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+502 2 4916 
+509 2 4956 
+525 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+574 9 -4 _rjem_sdallocx
+582 4 -4 _Unwind_Resume

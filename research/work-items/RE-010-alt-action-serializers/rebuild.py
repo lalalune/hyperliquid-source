@@ -241,11 +241,35 @@ def measure(image, stored, data):
     return dict(total)
 
 
-def window(index, record, image):
+def action_called(image, stored):
+    """Starts reached from first-party (own-crate) records through PLT32 calls whose source symbol is the callee.
+
+    Audit 2026-12-17: a library generic is attributed to an Action payload only when such a call reaches it;
+    otherwise window() registers it neutrally as a vendored serde/rmp-serde instance under foundation.
+    """
+    by_start = {r['start']: r for r in stored}
+    reached, queue = set(), collections.deque(r['start'] for r in stored if own(r['symbol']))
+    while queue:
+        caller = by_start[queue.popleft()]
+        for field, what in zip(caller['relocations'], caller['refers']):
+            if field['kind'] == PLT32 and what[0] == 'symbol':
+                callee = image.operand(caller['start'], field['offset'])
+                if callee in by_start and by_start[callee]['symbol'] == what[1] and callee not in reached:
+                    reached.add(callee)
+                    queue.append(callee)
+    return reached
+
+
+def window(index, record, image, called=frozenset()):
     start, evidence = record['start'], f'{REL}/comparison.json'
     name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if own(record['symbol']) else []
-    what = f'Serialize for {name[-1]}' if name else 'Serializer generic instantiated for an Action payload'
-    return dict(id=f'node115-alt-action-serialize-{start:x}', label=what, component='action-wire', target='node115',
+    attributed = bool(name) or own(record['symbol']) or start in called
+    what = (f'Serialize for {name[-1]}' if name else
+            f'Serializer generic instantiated for an Action payload ({record["symbol"]})' if attributed else
+            f'serde/rmp-serde generic instance, caller not established ({record["symbol"]})')
+    extra = {} if own(record['symbol']) else {'dependency': 'vendored-crates'}
+    return dict(id=f'node115-alt-action-serialize-{start:x}', label=what,
+                component='action-wire' if attributed else 'foundation', **extra, target='node115',
                 start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
                 source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
                             body_sha256=record['source_body_sha256']),
@@ -260,13 +284,13 @@ def register(image, stored):
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
     import bisect
-    added = []
+    added, called = [], action_called(image, stored)
     for index, record in enumerate(stored):
         if record['symbol'].startswith(VENDORED):
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
-            added.append(window(index, record, image))
+            added.append(window(index, record, image, called))
     shard['windows'] += added
     SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
