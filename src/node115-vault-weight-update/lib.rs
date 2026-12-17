@@ -24,34 +24,73 @@ pub fn continuation_after_normal_prepass(
     let sum = initial
         .checked_add(delta)
         .ok_or(Stop::BeforeSignedOverflow)?;
-    let denom = (sum.max(0) as f64) / 1_000_000.0;
-    let old = (initial as f64) / 1_000_000.0;
-    let increment = (delta as f64) / 1_000_000.0;
-    let mut snapshot: BTreeMap<[u8; 20], f64> = map
-        .iter()
-        .map(|(key, value)| (*key, value.ratio * old))
-        .collect();
-    *snapshot.entry(target).or_insert(0.0) += increment;
-    for (key, numerator) in snapshot {
-        let ratio = if denom == 0.0 || !numerator.is_finite() || numerator < 1e-7 {
-            0.0
-        } else {
-            let value = numerator / denom;
-            if value == f64::INFINITY {
+    WeightChange {
+        initial,
+        delta,
+        sum,
+    }
+    .write_back(map, target, seed);
+    Ok(())
+}
+
+/// Inputs saved across the optional amount lookups in #115.
+#[must_use]
+pub struct WeightChange {
+    initial: i64,
+    delta: i64,
+    sum: i64,
+}
+
+impl WeightChange {
+    /// Prepare before the prepass. The diagnostic at 0x44ae2c4 may return.
+    /// The existing checked continuation remains available to stop on overflow.
+    pub fn prepare(initial: i64, delta: i64, report_overflow: impl FnOnce()) -> Self {
+        let sum = initial.checked_add(delta).unwrap_or_else(|| {
+            report_overflow();
+            initial.saturating_add(delta)
+        });
+        Self {
+            initial,
+            delta,
+            sum,
+        }
+    }
+
+    /// Apply to the map as it stands after any prepass effects.
+    pub fn write_back(self, map: &mut BTreeMap<[u8; 20], Value>, target: [u8; 20], seed: [u8; 12]) {
+        let Self {
+            initial,
+            delta,
+            sum,
+        } = self;
+        let denom = (sum.max(0) as f64) / 1_000_000.0;
+        let old = (initial as f64) / 1_000_000.0;
+        let increment = (delta as f64) / 1_000_000.0;
+        let mut snapshot: BTreeMap<[u8; 20], f64> = map
+            .iter()
+            .map(|(key, value)| (*key, value.ratio * old))
+            .collect();
+        *snapshot.entry(target).or_insert(0.0) += increment;
+        for (key, numerator) in snapshot {
+            let ratio = if denom == 0.0 || !numerator.is_finite() || numerator < 1e-7 {
                 0.0
             } else {
-                value
-            }
-        };
-        let value = map.entry(key).or_insert_with(|| {
-            let mut tail = [0; 40];
-            tail[16..28].copy_from_slice(&seed);
-            tail[28..40].copy_from_slice(&seed);
-            Value { ratio: 0.0, tail }
-        });
-        value.ratio = ratio;
+                let value = numerator / denom;
+                if value == f64::INFINITY {
+                    0.0
+                } else {
+                    value
+                }
+            };
+            let value = map.entry(key).or_insert_with(|| {
+                let mut tail = [0; 40];
+                tail[16..28].copy_from_slice(&seed);
+                tail[28..40].copy_from_slice(&seed);
+                Value { ratio: 0.0, tail }
+            });
+            value.ratio = ratio;
+        }
     }
-    Ok(())
 }
 
 #[cfg(test)]
@@ -124,5 +163,30 @@ mod tests {
         assert_eq!(m[&[2; 20]].ratio, boundary / 1e-6);
         assert_eq!(m[&[3; 20]].ratio, above / 1e-6);
         assert_eq!(m[&[4; 20]].ratio, 0.0);
+    }
+}
+
+#[test]
+fn returning_diagnostic_preserves_original_operands() {
+    let mut reports = 0;
+    for (initial, delta, expected, count) in [
+        (i64::MAX, i64::MAX, [1.0, 1.0], 1),
+        (i64::MIN, -1, [0.0, 0.0], 2),
+        (i64::MAX, 0, [1.0, 0.0], 2),
+    ] {
+        let mut map = BTreeMap::from([(
+            [1; 20],
+            Value {
+                ratio: 1.0,
+                tail: [7; 40],
+            },
+        )]);
+        let change = WeightChange::prepare(initial, delta, || reports += 1);
+        assert_eq!(reports, count);
+        change.write_back(&mut map, [2; 20], [3; 12]);
+        assert_eq!(map[&[1; 20]].ratio, expected[0]);
+        assert_eq!(map[&[2; 20]].ratio, expected[1]);
+        assert_eq!(map[&[1; 20]].tail, [7; 40]);
+        assert_eq!(&map[&[2; 20]].tail[16..], &[3; 24]);
     }
 }
