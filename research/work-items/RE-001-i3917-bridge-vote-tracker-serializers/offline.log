@@ -1,5 +1,5 @@
 RE-001 i3917 Bridge2 vote-tracker MessagePack serializers offline log
-date: 2026-12-17T12:11:31Z  head: 42c7505ff6
+date: 2026-12-17T12:29:24Z  head: b9f723d5ad
 
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
@@ -17,6 +17,11 @@ probe validator_set_votes_unit 0x367ee80..0x367f0f6: 630 B, 12 RELA fields (48 B
 probe withdrawal_votes_h256 0x367e750..0x367e9e8: 664 B, 14 RELA fields (56 B), 0 non-relocation differences, 4 distinct call targets
 probe withdrawal_votes_struct 0x3680740..0x3680a06: 710 B, 13 RELA fields (52 B), 0 non-relocation differences, 5 distinct call targets
 probe withdrawal_vote 0x44d6240..0x44d6372: 306 B, 9 RELA fields (36 B), 0 non-relocation differences, 4 distinct call targets
+probe buffered_votes_struct 0x3681900..0x3681cf6: 1014 B, 12 RELA fields (48 B), 0 non-relocation differences, 3 distinct call targets
+probe buffered_votes_h256 0x367fc60..0x3680086: 1062 B, 13 RELA fields (52 B), 0 non-relocation differences, 3 distinct call targets
+probe buffered_votes_sig 0x367f3a0..0x367f82a: 1162 B, 12 RELA fields (48 B), 0 non-relocation differences, 2 distinct call targets
+probe buffered_votes_unit 0x367d400..0x367d88a: 1162 B, 12 RELA fields (48 B), 0 non-relocation differences, 2 distinct call targets
+probe buffered_vote 0x44d5d30..0x44d5f63: 563 B, 8 RELA fields (32 B), 0 non-relocation differences, 3 distinct call targets
 control_no_adapter withdrawal_row104_a: 603 B, 11 RELA fields, 363 non-relocation differences, first at 0x36839d5
 control_no_adapter withdrawal_row104_b: 603 B, 11 RELA fields, 363 non-relocation differences, first at 0x3683c25
 control_no_adapter validator_set_row48_a: 615 B, 11 RELA fields, 362 non-relocation differences, first at 0x3684315
@@ -34,6 +39,11 @@ control_inlined_writers validator_set_votes_unit: 1226 B, 13 RELA fields, 1187 n
 control_inlined_writers withdrawal_votes_h256: 1221 B, 14 RELA fields, 1193 non-relocation differences, first at 0x367e750
 control_inlined_writers withdrawal_votes_struct: 1175 B, 13 RELA fields, 1142 non-relocation differences, first at 0x3680740
 control_inlined_writers withdrawal_vote: 615 B, 9 RELA fields, 589 non-relocation differences, first at 0x44d6245
+control_outlined_writers buffered_votes_struct: 640 B, 12 RELA fields, 942 non-relocation differences, first at 0x3681900
+control_outlined_writers buffered_votes_h256: 640 B, 12 RELA fields, 994 non-relocation differences, first at 0x367fc60
+control_outlined_writers buffered_votes_sig: 630 B, 12 RELA fields, 1097 non-relocation differences, first at 0x367f3a0
+control_outlined_writers buffered_votes_unit: 630 B, 12 RELA fields, 1097 non-relocation differences, first at 0x367d400
+control_outlined_writers buffered_vote: 306 B, 9 RELA fields, 518 non-relocation differences, first at 0x44d5d30
   withdrawal_row104_a +0x0035 t4 0x3d4f6d0 -> fde-start  rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>
   withdrawal_row104_a +0x0067 t4 0x3d50270 -> fde-start  rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>
   withdrawal_row104_a +0x0088 t2 0x45a108 -> rodata-literal-equal:4  .Lanon.12
@@ -138,10 +148,75 @@ control_inlined_writers withdrawal_vote: 615 B, 9 RELA fields, 589 non-relocatio
   withdrawal_vote +0x00db t2 0x7d16c8 -> rodata-literal-equal:3  anon.5.llvm
   withdrawal_vote +0x00e8 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
   withdrawal_vote +0x00fc t4 0x3d517e0 -> fde-start  rmp::encode::uint::write_uint::<&mut alloc::vec::Vec<u8>>
+  buffered_votes_struct +0x011d t4 0x44d5d30 -> fde-start  <vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc
+  buffered_votes_struct +0x0257 t4 0x4185510 -> fde-start  <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::
+  buffered_votes_struct +0x029e t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x02bf t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x02e3 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x0308 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x032f t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x0354 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x0375 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x039c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x03c1 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_struct +0x03e5 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x0144 t9 0x64e4d08 -> got-relative-fde:0x2eabb50  impl_serde::serialize::to_hex_raw
+  buffered_votes_h256 +0x014f t4 0x41c6610 -> fde-start  rmp::encode::str::write_str::<alloc::vec::Vec<u8>>
+  buffered_votes_h256 +0x027d t4 0x4165370 -> fde-start  <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::
+  buffered_votes_h256 +0x02c8 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x02e9 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x030d t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x0332 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x0359 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x037e t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x039f t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x03c9 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x03f1 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_h256 +0x0415 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x0220 t4 0x417e6e0 -> fde-start  <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::
+  buffered_votes_sig +0x026c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x029c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x02d3 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x0307 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x033a t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x036e t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x03a1 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x03d8 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x040c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x043c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_sig +0x0473 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x0220 t4 0x4182200 -> fde-start  <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::
+  buffered_votes_unit +0x026c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x029c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x02d3 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x0307 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x033a t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x036e t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x03a1 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x03d8 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x040c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x043c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_votes_unit +0x0473 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_vote +0x00bb t9 0x64e4d08 -> got-relative-fde:0x2eabb50  impl_serde::serialize::to_hex_raw
+  buffered_vote +0x00c6 t4 0x41c6610 -> fde-start  rmp::encode::str::write_str::<alloc::vec::Vec<u8>>
+  buffered_vote +0x0120 t4 0x3d51450 -> fde-start  rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>
+  buffered_vote +0x0178 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_vote +0x019c t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_vote +0x01ca t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_vote +0x01f5 t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+  buffered_vote +0x021f t4 0x43bd910 -> fde-start  <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
 chain validator_set_row48_a: collect_seq 0x4160910 calls 0x36811f0 at 0x4160c92
 chain validator_set_row48_b: collect_seq 0x41964c0 calls 0x367ee80 at 0x4196842
 chain withdrawal_row104_b: collect_seq 0x41625c0 calls 0x367e750 at 0x4162942
 chain withdrawal_row104_a: collect_seq 0x4186fd0 calls 0x3680740 at 0x4187352
+chain validator_set_row48_a_buffered: collect_seq 0x4160910 calls 0x367f3a0 at 0x4160e1b
+chain validator_set_row48_b_buffered: collect_seq 0x41964c0 calls 0x367d400 at 0x41969cb
+chain withdrawal_row104_b_buffered: collect_seq 0x41625c0 calls 0x367fc60 at 0x4162acb
+chain withdrawal_row104_a_buffered: collect_seq 0x4186fd0 calls 0x3681900 at 0x41874db
+own collect_seq buffered_votes_h256 -> 0x4165370
+own collect_seq buffered_votes_sig -> 0x417e6e0
+own collect_seq buffered_votes_struct -> 0x4185510
+own collect_seq buffered_votes_unit -> 0x4182200
 own collect_seq validator_set_row48_a -> 0x4160910
 own collect_seq validator_set_row48_b -> 0x41964c0
 own collect_seq validator_set_votes_sig -> 0x4170970
@@ -151,7 +226,11 @@ own collect_seq withdrawal_row104_b -> 0x41625c0
 own collect_seq withdrawal_votes_h256 -> 0x414b670
 own collect_seq withdrawal_votes_struct -> 0x414da30
 
-$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0*(3683980|3683bd0|36842c0|3685e30|41c6110|3d4f6d0|3d50270|4186fd0|41625c0|4160910|41964c0)\.\."
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0*(3683980|3683bd0|36842c0|3685e30|41c6110|3d4f6d0|3d50270|4186fd0|41625c0|4160910|41964c0|3681900|367fc60|367f3a0|367d400|44d5d30)\.\."
+001580c0 000000000000003c 001580c4 FDE cie=00000000 pc=000000000367d400..000000000367d88a
+00158394 000000000000003c 00158398 FDE cie=00000000 pc=000000000367f3a0..000000000367f82a
+00158424 000000000000004c 00158428 FDE cie=00000000 pc=000000000367fc60..0000000003680086
+001586d0 000000000000004c 001586d4 FDE cie=00000000 pc=0000000003681900..0000000003681cf6
 00158aa8 000000000000004c 00158aac FDE cie=00000000 pc=0000000003683980..0000000003683bc9
 00158af8 000000000000004c 00158afc FDE cie=00000000 pc=0000000003683bd0..0000000003683e19
 00158be0 000000000000004c 00158be4 FDE cie=00000000 pc=00000000036842c0..0000000003684518
@@ -159,6 +238,7 @@ $ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0*(3683980|3683bd0|36842c
 001b7454 0000000000000048 001b7458 FDE cie=00000000 pc=0000000003d4f6d0..0000000003d4f999
 001b756c 0000000000000048 001b7570 FDE cie=00000000 pc=0000000003d50270..0000000003d50539
 001d6438 0000000000000048 001d643c FDE cie=00000000 pc=00000000041c6110..00000000041c6606
+0021b40c 0000000000000040 0021b410 FDE cie=00000000 pc=00000000044d5d30..00000000044d5f63
 005e7a00 0000000000000050 002512d8 FDE cie=0039672c pc=0000000004160910..0000000004161158
 005e7c44 0000000000000050 0025151c FDE cie=0039672c pc=00000000041625c0..0000000004162e08
 005ea5ec 0000000000000050 00253ec4 FDE cie=0039672c pc=0000000004186fd0..0000000004187818
@@ -187,16 +267,17 @@ $ objdump -d --no-show-raw-insn --start-address=0x41ab1d0 --stop-address=0x41ab2
 $ python3 /home/user/bin/overlaps.py | wc -l
 0
 
-$ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer -v
+$ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_buffered_controls_differ -v
 test_objects_equal_outside_relocations (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations) ... ok
 test_callees_shared_and_own (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own) ... ok
 test_negative_controls_differ (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ) ... ok
 test_registered_windows (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows) ... ok
 test_call_chain (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain) ... ok
 test_h256_hex_writer (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer) ... ok
+test_buffered_controls_differ (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_buffered_controls_differ) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 2.066s
+Ran 7 tests in 5.096s
 
 OK
 
