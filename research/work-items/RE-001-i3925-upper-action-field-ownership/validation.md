@@ -27,3 +27,8 @@ Capstone version is recorded in offline.log. Native target was not executed.
   as an unresolved repository check; generated files were not hand-edited.
 - `/workspace/bin/swarm_push.sh`: rejected the same pre-existing packet digest
   mismatch. Used the explicitly requested PR fallback; no check bypass flag.
+- Rebased onto 08c2d52f10 after PR #11495 reported generated-file conflicts;
+  kept upstream generated files and reran make catalogue. Packet verifier passes
+  on that revision; make verify still fails on the same baseline digest mismatch.
+- Stopped the incomplete full-suite runner after rebase changed its input tree
+  (it had reached at least 67/3400 files). This is not a full-suite result.
