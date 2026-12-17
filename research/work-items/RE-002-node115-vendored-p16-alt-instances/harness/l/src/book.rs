@@ -90,7 +90,7 @@ impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserSt
 #[derive(De)] #[serde(rename = "UserState")] pub struct FeeUserState {
     #[serde(default)] pub r: Option<User>, #[serde(default)] pub F: Option<UserFeeState>, #[serde(default)] pub m: L1Map<User, u64>, #[serde(default)] pub l: Option<Date>, #[serde(default)] pub T: L1Map<Token, UserTokenState>,
 }
-#[derive(De)] pub struct PerpData { #[serde(rename = "n", alias = "ntls")] pub ntls: SideMap<Ntl>, #[serde(rename = "s", alias = "szs")] pub szs: SideMap<Sz>, #[serde(rename = "P", alias = "position", default)] pub position: Szi, #[serde(rename = "p", alias = "px")] pub px: Px, #[serde(rename = "l", alias = "leverage")] pub leverage: exch::RawLeverage }
+#[derive(De)] pub struct PerpData { #[serde(rename = "n", alias = "ntls")] pub ntls: SideMap<Ntl>, #[serde(rename = "s", alias = "szs")] pub szs: SideMap<Sz>, #[serde(rename = "P", alias = "position", default)] pub position: Szi, #[serde(rename = "p", alias = "px")] pub px: Px, #[serde(rename = "l", alias = "leverage")] pub leverage: exch::RawLeverage, #[serde(skip)] pub extra: [u64; 20] }
 #[derive(De)] pub struct UserData { #[serde(default)] pub a: SeqMap<Perp, PerpData>, #[serde(default)] pub e: Ntl }
 #[derive(De)] pub struct OpenOrderTracker { #[serde(rename = "u", alias = "user_to_data")] pub user_to_data: SeqMap<User, UserData> }
 
