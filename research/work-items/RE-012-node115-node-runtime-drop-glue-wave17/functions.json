@@ -1,0 +1,18 @@
+[
+ {"role": "rayon job result holding two collect results", "rust_type": "rayon_core::job::JobResult<(CollectResult<Elem136>, CollectResult<Elem136>)>", "codegen_units": 2,
+  "symbol": "^_ZN4core3ptr\\d+drop_in_place\\$LT\\$rayon_core..job..JobResult\\$LT\\$\\$LP\\$rayon..iter..collect..consumer..CollectResult\\$LT\\$m..r2..Elem136", "bytes": 528,
+  "addresses": [
+   {"start": "0x4f32350", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x4f08c10, 0x4f0c700 and 0x4f0cab0 are rayon-core StackJob bodies (job.rs:230); the code that starts the job is not traced, so the component follows the part list"},
+   {"start": "0x562f990", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x565cb10, 0x565d3c0 and 0x5661fa0 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list"},
+   {"start": "0x5a4a420", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x59e7200, 0x59e7420 and 0x59e97c0 are rayon-core StackJob bodies (job.rs:230); the code that starts the job is not traced, so the component follows the part list"}]},
+ {"role": "map with an inline vector form and a tree form, after a hash list", "rust_type": "HashIndex", "codegen_units": 4,
+  "symbol": "drop_in_place\\$LT\\$m..s..HashIndex\\$GT\\$", "bytes": 328,
+  "addresses": [
+   {"start": "0x5a404e0", "component": "node-runtime", "dependency": "rust-core", "owner_evidence": "callers include 0x5a82670, whose locations name node/src/gossip_rpc.rs, and 0x5a5c610"}]},
+ {"role": "rayon job result holding two vector lists", "rust_type": "rayon_core::job::JobResult<(LinkedList<Vec<Elem48>>, LinkedList<Vec<Elem48>>)>", "codegen_units": 4,
+  "symbol": "^_ZN4core3ptr\\d+drop_in_place\\$LT\\$rayon_core..job..JobResult\\$LT\\$\\$LP\\$alloc..collections..linked_list", "bytes": 177,
+  "addresses": [
+   {"start": "0x5630350", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x5660df0, 0x5666770 and 0x5668210 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list"},
+   {"start": "0x5630510", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x5669a00 and 0x566b9c0 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list"},
+   {"start": "0x5634b30", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x565eca0, 0x5666d50 and 0x566a4d0 are rayon-core StackJob bodies (job.rs:119); the code that starts the job is not traced, so the component follows the part list"}]}
+]
