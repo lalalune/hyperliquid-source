@@ -1,0 +1,249 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "harness": "harness/src/main.rs",
+  "harness_sha256": "a514de248c087ee0952f60a2d2de50e40ad680b0c0ab3e0dac5b0adb3a3520e7",
+  "toolchain": "rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps",
+  "crates": "serde 1.0.229, rmp-serde 1.3.0, tikv-jemallocator 0.6.0 (harness/Cargo.lock)",
+  "negative_control": {
+    "change": "serialize only the tier schedule (no sibling D/E serializers)",
+    "sizes": [
+      3,
+      688,
+      1012
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-fees-maker-fraction-tier-rmp-5495d30",
+      "start": 88694064,
+      "end": 88694339,
+      "source_offset": 0,
+      "target_body_sha256": "597b9d17c6fb29666c7682982d0d86258ae9bc30bc1d0b76c1e0b2ca0e7932c7",
+      "source_body_sha256": "e29cfaf35e02674e372a6c035c10772278a73fcb2dcd7ac3ed61762a2a9d0862",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_map_len",
+          "symbol_va": 92070144
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_array_len",
+          "symbol_va": 92072864
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "maker_fraction_cutoff",
+          "symbol_va": 9608024
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "add",
+          "symbol_va": 9608045
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496
+        }
+      ],
+      "comparison": {
+        "bytes": 275,
+        "raw_equal_bytes": 247,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 243,
+        "equal_non_relocation_bytes": 243,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          100,
+          101,
+          102,
+          130,
+          131,
+          132,
+          133,
+          148,
+          149,
+          150,
+          167,
+          168,
+          169,
+          170,
+          193,
+          194,
+          195,
+          196,
+          211,
+          212,
+          213,
+          230,
+          231,
+          232,
+          233
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fees-maker-fraction-tier-rmp-2764510",
+      "start": 41305360,
+      "end": 41305635,
+      "source_offset": 0,
+      "target_body_sha256": "577abf5c0d154074fd472657b9cb7b6009bcc5f4f59733ab64e23a2df963abed",
+      "source_body_sha256": "e29cfaf35e02674e372a6c035c10772278a73fcb2dcd7ac3ed61762a2a9d0862",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_map_len",
+          "symbol_va": 39745136
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_array_len",
+          "symbol_va": 39745856
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "maker_fraction_cutoff",
+          "symbol_va": 6254663
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 39749456
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 39749024
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "add",
+          "symbol_va": 6254684
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 39749456
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 39749024
+        }
+      ],
+      "comparison": {
+        "bytes": 275,
+        "raw_equal_bytes": 243,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 243,
+        "equal_non_relocation_bytes": 243,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          53,
+          100,
+          101,
+          102,
+          103,
+          130,
+          131,
+          132,
+          133,
+          148,
+          149,
+          150,
+          151,
+          167,
+          168,
+          169,
+          170,
+          193,
+          194,
+          195,
+          196,
+          211,
+          212,
+          213,
+          214,
+          230,
+          231,
+          232,
+          233
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}
