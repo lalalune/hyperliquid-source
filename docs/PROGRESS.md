@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 52,787 | 184 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 125,594 | 420 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 135,086 | 310 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 136,114 | 312 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,769,767/4,827,095 (98.81%) | 4,148/7,090 (58.50%) | 7,090/7,090 (100.00%) |
-| node115 | rust-core | 4,816,645/4,858,280 (99.14%) | 7,690/10,644 (72.25%) | 10,644/10,644 (100.00%) |
+| node115 | rust-alloc | 4,770,391/4,827,743 (98.81%) | 4,148/7,091 (58.50%) | 7,091/7,091 (100.00%) |
+| node115 | rust-core | 4,816,786/4,858,437 (99.14%) | 7,690/10,645 (72.24%) | 10,645/10,645 (100.00%) |
 | node115 | rust-std | 440,253/452,865 (97.22%) | 553/1,021 (54.16%) | 1,021/1,021 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 10,849,119/11,089,606 (97.83%) | 34,673/42,485 (81.61%) | 42,485/42,485 (100.00%) |
@@ -79,12 +79,13 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Listener nonzero delay poll (0x5a2f760) | foundation | 784 | 772 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
+| node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 30,519,262/83,719,936 bytes (36.45400%). Raw-equal positions: 30,059,130/83,719,936 (35.90439%). Whole ELF reproduced: no.
+Compared .text: 30,521,095/83,719,936 bytes (36.45619%). Raw-equal positions: 30,060,823/83,719,936 (35.90641%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,142 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,146 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79249,5 +79250,9 @@ Of 135,313 node #115 unwind-index entries, 79,142 start at the address of a comp
 | [Bridge2 15-field state serializer (0x44d2370)](../research/work-items/RE-011-node115-bridge-identity-batch-14/records.json) | `0x44d2370..0x44d279a` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries | 960/1,066 (90.06%) |
 | [Bridge2 15-field state serializer (0x5afb950)](../research/work-items/RE-011-node115-bridge-identity-batch-14/records.json) | `0x5afb950..0x5afbd84` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries | 971/1,076 (90.24%) |
 | [Bridge2 15-field state serializer (0x291e600)](../research/work-items/RE-011-node115-bridge-identity-batch-14/records.json) | `0x291e600..0x291ea40` | Rust 1.95.0 bridge::serialize::serialize_state with typed MessagePack boundaries | 980/1,088 (90.07%) |
+| [Paired DEX registry scan and 48-byte row collection (0x2cf9fd0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2cf9fd0..0x2cfa1d2` | Independent Rust paired registry collector with projected cursors and outlined sort helpers | 464/514 (90.27%) |
+| [Paired DEX registry scan and 96-byte row collection (0x2cfa1e0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2cfa1e0..0x2cfa3e2` | Independent Rust paired registry collector with projected cursors and outlined sort helpers | 464/514 (90.27%) |
+| [Registry reduction of equal labels in 96-byte rows (0x2319d50)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2319d50..0x2319fd8` | Independent Rust dex-registry reduction, projected Annotation and tikv-jemallocator | 624/648 (96.30%) |
+| [Registry drop of 72-byte annotation payload (0x2311360)](../research/work-items/RE-007-node115-dex-registry-identity-batch-1/collect.json) | `0x2311360..0x23113fd` | Independent Rust dex-registry reduction, projected Annotation and tikv-jemallocator | 141/157 (89.81%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
