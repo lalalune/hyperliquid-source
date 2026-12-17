@@ -86,6 +86,25 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
                           collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
         self.assertEqual(collector['prior_candidate']['source']['length'], 529)
         self.assertEqual(collector['prior_candidate']['comparison_mode'], 'extent-mismatch')
+        # Issue #3920, RE-007 identity batches 1–3. Pin the DEX IDs,
+        # complete FDE lengths and raw agreement separately from dependency rows.
+        dex = {
+            'node115-fp-dexreg-user-state-scan-2c774c0': (0x2c774c0, 384, 338),
+            'node115-fp-dexreg-user-state-scan-560f890': (0x560f890, 384, 348),
+            'node115-i3920-hip3-field-2ce6f90': (0x2ce6f90, 197, 186),
+            'node115-i3920-hip3-field-44f8ed0': (0x44f8ed0, 197, 185),
+            'node115-i3920-hip3-field-56746c0': (0x56746c0, 197, 187),
+            'node115-i3920-hip3-field-2cea920': (0x2cea920, 252, 232),
+            'node115-i3920-hip3-field-44fbf10': (0x44fbf10, 252, 232),
+            'node115-i3920-hip3-field-2ce96a0': (0x2ce96a0, 415, 403),
+            'node115-i3920-hip3-field-44f7950': (0x44f7950, 415, 403),
+            'node115-i3920-hip3-field-5676d60': (0x5676d60, 415, 405),
+            'node115-i3920-symbol-446aef0': (0x446aef0, 120, 113),
+        }
+        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
+                          for r in fp_rows if r['component'] == 'dex-registry'
+                          and r['id'] in dex}, dex)
+        rebuilt_ids.update(dex)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))

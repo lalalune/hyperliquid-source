@@ -1,0 +1,14 @@
+[package]
+name="stage"
+version="0.1.0"
+edition="2021"
+[workspace]
+[[bin]]
+name="stage"
+path="stage.rs"
+[dependencies]
+tikv-jemallocator="=0.6.0"
+dex-registry={path="../../../src/dex-registry"}
+[profile.release]
+overflow-checks=true
+lto="thin"

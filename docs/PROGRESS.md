@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 38,693 | 154 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 130,052 | 294 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 134,732 | 309 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,413,782/83,719,936 bytes (36.32800%). Raw-equal positions: 29,929,061/83,719,936 (35.74903%). Whole ELF reproduced: no.
+Compared .text: 30,418,462/83,719,936 bytes (36.33359%). Raw-equal positions: 29,933,504/83,719,936 (35.75433%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,030 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,045 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79138,5 +79138,20 @@ Of 135,313 node #115 unwind-index entries, 79,030 start at the address of a comp
 | [ABCI apply depth exit (0x150d9b0)](../research/work-items/RE-009-node115-abci-execution-edges/compiled.json) | `0x150d9b0..0x150d9c8` | first-party clean-room rebuild | 18/24 (75.00%) |
 | [Consensus timeout_count (0x5200810)](../research/work-items/RE-008-node115-consensus-tree-writers/associated.json) | `0x5200810..0x5200b30` | independent Rust bincode-fork ordered key and certificate encoders | 775/800 (96.88%) |
 | [Consensus timeout_write (0x51ffde0)](../research/work-items/RE-008-node115-consensus-timed-map/records.json) | `0x51ffde0..0x520018c` | independent Rust bincode-fork timed vote map writer | 920/940 (97.87%) |
+| [HIP-3 sub_deployers field writer (0x2ce6f90)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2ce6f90..0x2ce7055` | Independent Rust HIP-3 field writer projection | 186/197 (94.42%) |
+| [HIP-3 sub_deployers field writer (0x44f8ed0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44f8ed0..0x44f8f95` | Independent Rust HIP-3 field writer projection | 185/197 (93.91%) |
+| [HIP-3 sub_deployers field writer (0x56746c0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x56746c0..0x5674785` | Independent Rust HIP-3 field writer projection | 187/197 (94.92%) |
+| [HIP-3 max_n_users_with_positions field writer (0x2cea920)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2cea920..0x2ceaa1c` | Independent Rust HIP-3 field writer projection | 232/252 (92.06%) |
+| [HIP-3 max_n_users_with_positions field writer (0x44fbf10)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44fbf10..0x44fc00c` | Independent Rust HIP-3 field writer projection | 232/252 (92.06%) |
+| [HIP-3 max_n_users_with_positions field writer (0x2ce96a0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2ce96a0..0x2ce983f` | Independent Rust HIP-3 field writer projection | 403/415 (97.11%) |
+| [HIP-3 max_n_users_with_positions field writer (0x44f7950)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44f7950..0x44f7aef` | Independent Rust HIP-3 field writer projection | 403/415 (97.11%) |
+| [HIP-3 max_n_users_with_positions field writer (0x5676d60)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x5676d60..0x5676eff` | Independent Rust HIP-3 field writer projection | 405/415 (97.59%) |
+| [DEX name prefix lookup by symbol (0x446aef0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-3/records.json) | `0x446aef0..0x446af68` | Independent Rust DEX symbol lookup projection | 113/120 (94.17%) |
+| [HIP-3 sub_deployers address tuple stage (0x2299050)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2299050..0x229916f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 273/287 (95.12%) |
+| [HIP-3 sub_deployers pair element writer (0x22927f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x22927f0..0x22929b5` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 428/453 (94.48%) |
+| [HIP-3 sub_deployers address tuple stage (0x41d3d00)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x41d3d00..0x41d3e1f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 271/287 (94.43%) |
+| [HIP-3 sub_deployers pair element writer (0x41c2c30)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x41c2c30..0x41c2df5` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 425/453 (93.82%) |
+| [HIP-3 sub_deployers address tuple stage (0x53207f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x53207f0..0x532090f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 273/287 (95.12%) |
+| [HIP-3 sub_deployers pair element writer (0x5312380)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x5312380..0x5312545` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 427/453 (94.26%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

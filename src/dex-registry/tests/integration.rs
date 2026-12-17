@@ -189,6 +189,14 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     let pdi1 = reg.register_hip3(hip3.clone(), 200).unwrap();
     assert_eq!(pdi1, Pdi(1));
     assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
+    for symbol in ["", "abc", ":abc", "abc：BTC"] {
+        assert_eq!(reg.pdi_by_symbol(symbol), Some(Pdi::MAIN));
+    }
+    for symbol in ["abc:", "abc:BTC", "abc:α:β"] {
+        assert_eq!(reg.pdi_by_symbol(symbol), Some(pdi1));
+    }
+    assert_eq!(reg.pdi_by_symbol("ABC:BTC"), None);
+    assert_eq!(reg.pdi_by_symbol("x:abc:BTC"), None);
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
     use dex_registry::registry::AssetRegistrationRoute::{Existing, PrepareNew};
@@ -914,4 +922,41 @@ fn main_oi_state_fields_match_node115_helpers() {
     let mut got = Vec::new();
     empty.encode_msgpack(WireMode::Array, &mut got);
     assert_eq!(got, b"\x81\xa4Main\x94\x90\x90\x92\x00\x00\x90");
+}
+
+#[test]
+fn permissions_use_outer_variant_order_before_star_subtags() {
+    // #115 0x35bf6cd..0x35bf6e4, 0x35bf750 and 0x4552da8..0x4552df6.
+    let mut permissions = SubDeployers::default();
+    for action in Hip3DeployAction::ALL.into_iter().rev() {
+        permissions.grant(action, [action as u8; 20]);
+    }
+    let tags: Vec<_> = permissions.permissions.keys().map(|&a| a as u8).collect();
+    assert_eq!(tags, (8..=22).chain(0..8).collect::<Vec<_>>());
+
+    let mut wire = Vec::new();
+    permissions.encode_msgpack(&mut wire);
+    let mut expected = vec![0xdc, 0, 23];
+    for tag in (8..=22).chain(0..8) {
+        let action = Hip3DeployAction::from_tag(tag).unwrap();
+        encode_sub_deployer_element(&mut expected, action, &permissions.permissions[&action]);
+    }
+    assert_eq!(wire, expected);
+}
+
+#[test]
+fn pending_tuple_uses_hint_and_unsigned_markers_only_once() {
+    use dex_registry::sub_deployers::encode_address_field;
+    let users = std::collections::BTreeSet::new();
+    let mut pending = Some(vec![0, 127, 128, 255]);
+    let mut out = Vec::new();
+    encode_address_field(&mut out, &mut pending, 5, &users);
+    assert_eq!(out, [0x95, 0, 127, 0xcc, 128, 0xcc, 255, 0x90]);
+    assert!(pending.is_none());
+    out.clear();
+    encode_address_field(&mut out, &mut pending, 16, &users);
+    assert_eq!(out, [0x90]);
+    out.clear();
+    encode_address_field(&mut out, &mut Some(Vec::new()), 16, &users);
+    assert_eq!(out, [0xdc, 0, 16, 0x90]);
 }
