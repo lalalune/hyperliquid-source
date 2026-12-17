@@ -27,5 +27,24 @@
     "work/w23/doctor.log",
     "work/w23/verify.log",
     "work/w23/reproduce.log"
-  ]
+  ],
+  "final_origin_main_after_fetch": "73554a0fc5dfef8d45202e6e06b6f009c626c443",
+  "final_reference_drift_check": {
+    "command": [
+      "git",
+      "diff",
+      "--name-only",
+      "origin/main",
+      "--",
+      "artifacts/node/115/hl-node",
+      "provenance/artifacts.json",
+      "tools/elf_index.py",
+      "tools/fde_extents.py",
+      "research/work-items/RE-011-i3921-info-api-web-data2-wave3-115",
+      "research/work-items/RE-012-node115-spot-state-json-schema",
+      "research/work-items/RE-004-node115-twap-state-number-text"
+    ],
+    "output": ""
+  },
+  "verified_implementation_commit": "81da4af0e5a5e730b213dc35ef80b0fffe6ce5d4"
 }
