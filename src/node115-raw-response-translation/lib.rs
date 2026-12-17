@@ -1,5 +1,6 @@
 //! Method-specific continuation after the separately credited JsonRpcResult
 //! decoder. This module does not parse arbitrary JSON or operate a transport.
+pub mod member;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Data {
     Null,
