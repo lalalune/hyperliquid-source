@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,119,128 | 5,501 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 64,666 | 150 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 64,919 | 104 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 121,171 | 223 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 121,503 | 224 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 232,765 | 629 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 405,411 | 723 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 765,577 | 2,113 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10338 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10339 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,393,561/83,719,936 | 76.91544% |
-| Target .text bytes raw-equal | 61,768,390/83,719,936 | 73.77979% |
-| Target .text bytes relocation-qualified | 64,249,085/83,719,936 | 76.74287% |
-| Whole-ELF bytes compared | 64,393,561/105,896,032 | 60.80829% |
-| Whole-ELF bytes raw-equal | 61,768,390/105,896,032 | 58.32928% |
-| First-party .text bytes compared | 17,414,608/83,719,936 | 20.80103% |
-| Indexed unwind starts with a comparison window at the same address | 122,520/135,313 | 90.54562% |
+| Target .text bytes compared | 64,393,893/83,719,936 | 76.91584% |
+| Target .text bytes raw-equal | 61,768,692/83,719,936 | 73.78015% |
+| Target .text bytes relocation-qualified | 64,249,417/83,719,936 | 76.74327% |
+| Whole-ELF bytes compared | 64,393,893/105,896,032 | 60.80860% |
+| Whole-ELF bytes raw-equal | 61,768,692/105,896,032 | 58.32956% |
+| First-party .text bytes compared | 17,414,940/83,719,936 | 20.80143% |
+| Indexed unwind starts with a comparison window at the same address | 122,521/135,313 | 90.54636% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,211/10,338 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,212/10,339 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,393,561/83,719,936 bytes (76.91544%). Raw-equal positions: 61,768,390/83,719,936 (73.77979%). Whole ELF reproduced: no.
+Compared .text: 64,393,893/83,719,936 bytes (76.91584%). Raw-equal positions: 61,768,692/83,719,936 (73.78015%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,521 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -112400,6 +112400,7 @@ Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a com
 | [ABCI greeting destructor (0x4f2d8c0)](../research/work-items/RE-012-node115-transport-abci-decode/records.json) | `0x4f2d8c0..0x4f2d8eb` | first-party rebuild | 37/43 (86.05%) |
 | [ABCI greeting destructor (0x4f34450)](../research/work-items/RE-012-node115-transport-abci-decode/records.json) | `0x4f34450..0x4f3447b` | first-party rebuild | 35/43 (81.40%) |
 | [Consensus message result destructor (0x26a97a0)](../research/work-items/RE-012-node115-transport-consensus-decode/records.json) | `0x26a97a0..0x26a97e2` | first-party rebuild | 58/66 (87.88%) |
+| [Writer delay table construction and representation selection (0x476be20)](../research/work-items/RE-012-i3911-delay-table/records.json) | `0x476be20..0x476bf6c` | first-party clean-room rebuild | 302/332 (90.96%) |
 | [Finite f64 ratio clamp, shared helper reached through GOT slot 0x64e0058 from the oracle price average 0x447fe90 and the vault deposit 0x44ae810 (vault caller l1/src/vault/mod.rs:382:34)](../research/work-items/RE-007-node115-vaults-identity-batch-7/windows.json) | `0x14ca350..0x14ca3e4` | first-party clean-room rebuild | 136/148 (91.89%) |
 | [vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x1828160)](../research/work-items/RE-008-i3925-vaults-field-visitors/windows.json) | `0x1828160..0x18282cb` | first-party clean-room rebuild | 363/363 (100.00%) |
 | [vaults vaults struct visit_bytes [subAccountUser, isDeposit, usd] (0x23c7d60)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x23c7d60..0x23c7eea` | first-party clean-room rebuild | 394/394 (100.00%) |

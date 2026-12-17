@@ -1,0 +1,22 @@
+bash research/work-items/RE-012-i3911-delay-table/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+running 3 tests
+test rendered_keys ... ok
+test tests::count_after_collision ... ok
+test tests::sort_and_storage_thresholds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-012-i3911-delay-table/check.py
+RE-012 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+table-a 0x476be20 332 raw 302 10 bindings, 332 flips rejected
+table-a 0x1508b00 767 raw 696 18 bindings, 767 flips rejected
+table-b 0x476be20 332 raw 302 10 bindings, 332 flips rejected
+table-b 0x1508b00 767 raw 696 18 bindings, 767 flips rejected
