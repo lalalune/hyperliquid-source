@@ -118,6 +118,7 @@ pub struct ParsedCommand {
 pub enum CliError {
     MissingSubcommand,
     UnknownSubcommand(String),
+    UnknownHelpTarget(String),
     UnknownOption(String),
     RepeatedOption(String),
     MissingOptionValue(String),
@@ -161,6 +162,12 @@ impl std::fmt::Display for CliError {
         match self {
             CliError::MissingSubcommand => write!(f, "missing subcommand (try --help)"),
             CliError::UnknownSubcommand(s) => write!(f, "unknown subcommand: {s}"),
+            // Positional help lookup uses its own kind-3 diagnostic (0x16371ac).
+            CliError::UnknownHelpTarget(target) => write!(
+                f,
+                "The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\t{} help <subcommands>...\n\nFor more information try --help",
+                node_runtime::cli::PROGRAM_NAME
+            ),
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
             CliError::RepeatedOption(o) => write!(
                 f,
@@ -323,10 +330,10 @@ where
                     [] => Ok(CliAction::Help),
                     [command] => Subcommand::parse(command)
                         .map(CliAction::CommandHelp)
-                        .ok_or_else(|| CliError::UnknownSubcommand(command.clone())),
+                        .ok_or_else(|| CliError::UnknownHelpTarget(command.clone())),
                     [first, extra, ..] => {
                         let unknown = if Subcommand::parse(first).is_some() { extra } else { first };
-                        Err(CliError::UnknownSubcommand(unknown.clone()))
+                        Err(CliError::UnknownHelpTarget(unknown.clone()))
                     }
                 };
             }
