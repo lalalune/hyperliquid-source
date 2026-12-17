@@ -3,8 +3,10 @@
 //! Recovery, nonce and expiry checks and their order are those of node #115
 //! (`0x3713300`, `0x54848e0`). A failure there rejects one action and the next
 //! still runs. An action whose effects this engine does not implement refuses
-//! the whole block before anything changes, because skipping it would give a
-//! wrong state without an error.
+//! the whole block, because skipping it would give a wrong state without an
+//! error. `plan` finds most of these. Whether an order trades depends on the
+//! actions before it, so `Plan::run` can refuse too, and its caller then
+//! restores the ledgers.
 //!
 //! The payload framing is local. The batch inside it is the #115 record form.
 
@@ -19,13 +21,18 @@ use action_wire::replay::{
 use action_wire::user::orders::{OrderAction, OrderId};
 use action_wire::user::{ContainerMode, NamedAction, SignedAction, SignedActionError};
 use action_wire::{ActionContext, Address};
+use exchange::action_dispatch::order_batch::Batch;
+use exchange::orchestrator::Exchange;
+use exchange::trading::OrderError;
 use chrono::{DateTime, Datelike, Timelike};
 use global_constants::ChainName;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_consensus::{RecoveryContext, verification_primitives};
 use node115_orderbook::matching::CancelError;
+use node115_orderbook::Books;
 
 use crate::ledgers::{Ledgers, put, take};
+use crate::perp_ledger::{self, PerpLedger};
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
 const MAGIC: [u8; 8] = *b"HLNACT01";
@@ -41,6 +48,8 @@ pub enum ActionResult {
     Noop,
     /// One entry per requested order. A failed row does not stop the others.
     Cancelled(Vec<Result<u64, CancelError>>),
+    /// One order ID or rejection per order, in the order of the action.
+    Placed(Vec<Result<u64, OrderError>>),
 }
 
 /// Payload of a block at `time_ms` with these actions.
@@ -53,6 +62,7 @@ pub fn encode_payload(time_ms: u64, actions: &[SignedAction<'_>]) -> Option<Vec<
 enum Step {
     Noop,
     Cancel(Vec<(u32, OrderId)>),
+    Order(Batch),
 }
 
 #[derive(Debug)]
@@ -119,13 +129,21 @@ pub(crate) fn plan(
         let refuse = |reason: &str| format!("action {index}: {reason}");
         let body = NamedAction::parse(record.action).ok_or_else(|| refuse("malformed"))?;
         let name = body.variant().wire_name;
-        let rows = match (name, OrderAction::decode(record.action)) {
-            ("noop", _) => None,
-            (_, Some(OrderAction::Cancel { cancels, f: false })) => {
-                Some(cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect())
-            }
-            (_, Some(OrderAction::CancelByCloid { cancels, f: false })) => {
-                Some(cancels.iter().map(|c| (c.asset, OrderId::Client(c.cloid))).collect())
+        let step = match (name, OrderAction::decode(record.action)) {
+            ("noop", _) => Step::Noop,
+            (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
+                cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
+            ),
+            (_, Some(OrderAction::CancelByCloid { cancels, f: false })) => Step::Cancel(
+                cancels.iter().map(|c| (c.asset, OrderId::Client(c.cloid))).collect(),
+            ),
+            (_, Some(OrderAction::Order { orders, grouping, builder }))
+                if !ledgers.perps.markets.is_empty() =>
+            {
+                Step::Order(
+                    perp_ledger::batch(&orders, grouping, builder.is_some())
+                        .map_err(|reason| refuse(reason))?,
+                )
             }
             _ => return Err(refuse(&format!("{name} is not implemented"))),
         };
@@ -138,7 +156,7 @@ pub(crate) fn plan(
             OrderId::Numeric(oid) => ledgers.triggers.get(*oid).is_some(),
             OrderId::Client(id) => ledgers.triggers.iter().any(|order| order.cloid == Some(*id)),
         };
-        if rows.iter().flatten().any(|(_, id): &(u32, OrderId)| is_trigger(id)) {
+        if matches!(&step, Step::Cancel(rows) if rows.iter().any(|(_, id)| is_trigger(id))) {
             return Err(refuse("cancelling a trigger order is not implemented"));
         }
         let signer = match record.recover_named_signer(selector(chain), &*CURVE) {
@@ -149,32 +167,51 @@ pub(crate) fn plan(
         actions.push(Planned {
             context: record.context(selector(chain)),
             signer,
-            step: rows.map_or(Step::Noop, Step::Cancel),
+            step,
         });
     }
     Ok(Some(Plan { time_ms, actions }))
 }
 
 impl Plan {
-    pub(crate) fn run(self, ledgers: &mut Ledgers) -> Vec<ActionResult> {
+    /// After an error the ledgers are in an undefined state.
+    pub(crate) fn run(self, ledgers: &mut Ledgers) -> Result<Vec<ActionResult>, String> {
         // 0x5483850 moves the clock only for a later block time.
         ledgers.replay.time_ms = ledgers.replay.time_ms.max(self.time_ms);
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
-        self.actions.into_iter().map(|action| action.run(clock, ledgers)).collect()
+        let Ledgers { books, perps, replay, .. } = ledgers;
+        perps.with_exchange(books, |ex, perps, books| {
+            let mut state = State { time_ms: replay.time_ms, replay, books, perps, ex };
+            let run = |(index, action): (usize, Planned)| {
+                action.run(clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
+            };
+            self.actions.into_iter().enumerate().map(run).collect()
+        })
     }
 }
 
+/// What actions change. `books` has the books of markets that `perps` does not
+/// list, and `ex` has the others.
+struct State<'a> {
+    time_ms: u64,
+    replay: &'a mut ReplayLedger,
+    books: &'a mut Books<u32>,
+    perps: &'a PerpLedger,
+    ex: &'a mut Exchange,
+}
+
 impl Planned {
-    fn run(self, clock: BlockClock, ledgers: &mut Ledgers) -> ActionResult {
+    fn run(self, clock: BlockClock, state: &mut State<'_>) -> Result<ActionResult, String> {
         let signer = match self.signer {
             Ok(signer) => signer,
-            Err(tag) => return ActionResult::Rejected(tag),
+            Err(tag) => return Ok(ActionResult::Rejected(tag)),
         };
         let weight = match &self.step {
             Step::Noop => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
+            Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
-        let replay = &mut ledgers.replay;
+        let replay = &mut *state.replay;
         let mut usage = replay.usage.get(&signer).copied().unwrap_or_default();
         let admitted = ReplayAdmission {
             counters: &mut replay.counters,
@@ -187,25 +224,40 @@ impl Planned {
             replay.usage.insert(signer, usage);
         }
         if let Err(error) = admitted {
-            return ActionResult::Rejected(error.tag());
+            return Ok(ActionResult::Rejected(error.tag()));
         }
-        let rows = match self.step {
-            Step::Noop => return ActionResult::Noop,
-            Step::Cancel(rows) if rows.len() > MAX_CANCELS => {
-                return ActionResult::Rejected(TAG_TOO_LONG);
+        Ok(match self.step {
+            Step::Noop => ActionResult::Noop,
+            Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
+            Step::Cancel(rows) => ActionResult::Cancelled(
+                rows.into_iter()
+                    .map(|(asset, id)| state.cancel(&signer, asset, id))
+                    .collect::<Result<_, _>>()?,
+            ),
+            Step::Order(batch) => {
+                perp_ledger::place(state.ex, state.perps, signer, state.time_ms, &batch)?
+                    .map_or_else(ActionResult::Rejected, ActionResult::Placed)
             }
-            Step::Cancel(rows) => rows,
-        };
+        })
+    }
+}
+
+impl State<'_> {
+    fn cancel(
+        &mut self,
+        user: &Address,
+        asset: u32,
+        id: OrderId,
+    ) -> Result<Result<u64, CancelError>, String> {
+        if self.perps.lists(asset) {
+            return perp_ledger::cancel(self.ex, user, asset, id);
+        }
         let sink = &mut NoopOverflowSink;
-        ActionResult::Cancelled(
-            rows.into_iter()
-                .map(|(asset, id)| match id {
-                    OrderId::Numeric(oid) => ledgers.books.cancel_order(&asset, &signer, oid, sink),
-                    OrderId::Client(id) => ledgers.books.cancel_by_cloid(&asset, &signer, id, sink),
-                })
-                .map(|result| result.map(|order| order.oid))
-                .collect(),
-        )
+        let removed = match id {
+            OrderId::Numeric(oid) => self.books.cancel_order(&asset, user, oid, sink),
+            OrderId::Client(id) => self.books.cancel_by_cloid(&asset, user, id, sink),
+        };
+        Ok(removed.map(|order| order.oid))
     }
 }
 

@@ -91,6 +91,7 @@ use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
 use crate::ledgers::Ledgers;
+use crate::perp_ledger::PerpLedger;
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
 const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115CP";
@@ -1301,6 +1302,15 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.books, get_mut: |l| &mut l.books }
     }
 
+    /// Perpetual markets on which blocks can place orders.
+    pub fn perps(&self) -> &PerpLedger {
+        &self.ledgers.perps
+    }
+
+    pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {
+        LedgerMut { engine: self, get: |l| &l.perps, get_mut: |l| &mut l.perps }
+    }
+
     pub fn open_orders_for_user(&self, user: &[u8; 20]) -> Vec<(u32, &OrderRecord)> {
         self.ledgers.books
             .open_orders_for_user(user)
@@ -1693,6 +1703,10 @@ impl NodeEngine {
 
         let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
             .map_err(EngineError::BlockActions)?;
+        self.last_action_results = match plan {
+            Some(plan) => self.run_actions(plan).map_err(EngineError::BlockActions)?,
+            None => Vec::new(),
+        };
 
         // Execute node #115 `Exchange::begin_block` (`0x2bdf8f0`) 7 periodic phases in VA order.
         self.last_begin_block_phases = BeginBlockPhase::SCHEDULE_ORDER
@@ -1700,8 +1714,6 @@ impl NodeEngine {
             .map(|phase| phase.name())
             .collect();
 
-        self.last_action_results =
-            plan.map_or_else(Vec::new, |plan| plan.run(&mut self.ledgers));
 
         // Deterministic rolling block digest using node115-abci-blake3
         let mut pre = Vec::with_capacity(64 + block.tx_payload.len());
@@ -1729,6 +1741,19 @@ impl NodeEngine {
         let root = self.compute_state_root()?;
         self.abci_state_root = root;
         Ok(root)
+    }
+
+    /// Run the actions of a block. The begin-block phases do not change the
+    /// ledgers here, so a block can still be refused at this point.
+    fn run_actions(&mut self, plan: block_actions::Plan) -> Result<Vec<ActionResult>, String> {
+        let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())?;
+        let results = plan.run(&mut self.ledgers);
+        if results.is_err() {
+            // Actions do not reach the adapter, and a copy lacks its warm slots.
+            std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
+            self.ledgers = before;
+        }
+        results
     }
 
     /// Convenience wrapper applying a monotonic block using current `(state_round, state_time)`
