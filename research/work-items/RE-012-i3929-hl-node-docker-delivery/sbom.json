@@ -3,11 +3,11 @@
   "issue": 3929,
   "target": "artifacts/node/115/hl-node",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "dockerfile_sha256": "2ff133c1a21b199ae63aca66b88f226e429e6e02320f28d5195fff739d16c4d7",
-  "cargo_toml_sha256": "9443ba669e55a5da7fb2dd7d8ea9a0322288a7e74b964261d44f425b44079cff",
-  "cargo_lock_sha256": "7c440e410cb8f398eb67151714186826c2278298dfc9598536695202b79ca95f",
-  "total_locked_packages": 352,
-  "linked_top_level_src_dirs": 313,
+  "dockerfile_sha256": "fef5232d6aded603edd721907496455c181b17d385a3ba8b715fdd6760fb58eb",
+  "cargo_toml_sha256": "afd582fbfb79caac17e0e76c85619a68f0f95d9aae6261189e6f3e19ebcf5321",
+  "cargo_lock_sha256": "2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c",
+  "total_locked_packages": 385,
+  "linked_top_level_src_dirs": 323,
   "remote_source_packages": [],
   "vendored_missing_license": [],
   "first_party_missing_license_count": 0,
@@ -26,6 +26,14 @@
       "name": "action-wire",
       "version": "0.1.0",
       "manifest": "src/action-wire/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "alt_u256",
+      "version": "0.0.0",
+      "manifest": "src/node115-alt-trading-action-deserialize/u256/Cargo.toml",
       "kind": "first-party",
       "license": "MIT",
       "source": null
@@ -79,9 +87,25 @@
       "source": null
     },
     {
+      "name": "bytes",
+      "version": "1.12.2",
+      "manifest": "src/net-utils/vendor/bytes-1.12.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "cc",
       "version": "1.12.0",
       "manifest": "src/node115-consensus/vendor/cc-1.12.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "manifest": "src/net-utils/vendor/cfg-if-1.0.5/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -100,6 +124,22 @@
       "manifest": "src/clearinghouse/Cargo.toml",
       "kind": "first-party",
       "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "const-hex",
+      "version": "1.20.0",
+      "manifest": "src/node115-db/vendor/const-hex-1.20.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.3.1",
+      "manifest": "src/node115-db/vendor/cpufeatures-0.3.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
       "source": null
     },
     {
@@ -138,6 +178,30 @@
       "name": "find-msvc-tools",
       "version": "0.1.16",
       "manifest": "src/node115-consensus/vendor/find-msvc-tools-0.1.16/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.34",
+      "manifest": "src/net-utils/vendor/futures-core-0.3.34/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.34",
+      "manifest": "src/net-utils/vendor/futures-task-0.3.34/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.31",
+      "manifest": "src/net-utils/vendor/futures-util-0.3.31/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
       "source": null
@@ -183,11 +247,35 @@
       "source": null
     },
     {
+      "name": "libc",
+      "version": "0.2.191",
+      "manifest": "src/net-utils/vendor/libc-0.2.191/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "lock_api",
+      "version": "0.4.14",
+      "manifest": "src/net-utils/vendor/lock_api-0.4.14/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
       "name": "memchr",
       "version": "2.8.3",
       "manifest": "src/node-runtime/vendor/memchr-2.8.3/Cargo.toml",
       "kind": "vendored",
       "license": "Unlicense OR MIT",
+      "source": null
+    },
+    {
+      "name": "mio",
+      "version": "1.2.5",
+      "manifest": "src/net-utils/vendor/mio-1.2.5/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
       "source": null
     },
     {
@@ -282,6 +370,38 @@
       "name": "node115-agent-erase-state",
       "version": "0.1.0",
       "manifest": "src/node115-agent-erase-state/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "node115-alt-chain-fields",
+      "version": "0.1.0",
+      "manifest": "src/node115-alt-chain-fields/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "node115-alt-trading-action-deserialize",
+      "version": "0.1.0",
+      "manifest": "src/node115-alt-trading-action-deserialize/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "node115-alt-trading-action-serialize",
+      "version": "0.1.0",
+      "manifest": "src/node115-alt-trading-action-serialize/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "node115-alt-trading-first-party",
+      "version": "0.1.0",
+      "manifest": "src/node115-alt-trading-first-party/Cargo.toml",
       "kind": "first-party",
       "license": "MIT",
       "source": null
@@ -751,9 +871,25 @@
       "source": null
     },
     {
+      "name": "node115-element-builder",
+      "version": "0.1.0",
+      "manifest": "src/node115-priority-three/element-builder/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "node115-elf-build-id",
       "version": "0.1.0",
       "manifest": "src/node115-elf-build-id/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "node115-entropy-provider",
+      "version": "0.1.0",
+      "manifest": "src/node115-entropy-provider/Cargo.toml",
       "kind": "first-party",
       "license": "MIT",
       "source": null
@@ -1623,6 +1759,14 @@
       "source": null
     },
     {
+      "name": "node115-overflow-event",
+      "version": "0.1.0",
+      "manifest": "src/node115-overflow-event/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "node115-owned-cstring",
       "version": "0.1.0",
       "manifest": "src/node115-owned-cstring/Cargo.toml",
@@ -1842,6 +1986,14 @@
       "name": "node115-raw-threshold",
       "version": "0.1.0",
       "manifest": "src/node115-raw-threshold/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "node115-read-admission",
+      "version": "0.1.0",
+      "manifest": "src/node115-l1-block-number-precompile/admission/Cargo.toml",
       "kind": "first-party",
       "license": "MIT",
       "source": null
@@ -2631,6 +2783,14 @@
       "source": null
     },
     {
+      "name": "node115-vaults-field-visitors",
+      "version": "0.1.0",
+      "manifest": "src/node115-vaults-field-visitors/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "node115-vote-choice-weight",
       "version": "0.1.0",
       "manifest": "src/node115-vote-choice-weight/Cargo.toml",
@@ -2679,11 +2839,67 @@
       "source": null
     },
     {
+      "name": "ntl_share_l1",
+      "version": "0.0.0",
+      "manifest": "src/node115-risk-ntl-share/l1/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "ntl_share_qtys",
+      "version": "0.0.0",
+      "manifest": "src/node115-risk-ntl-share/qtys/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "num-traits",
       "version": "0.2.19",
       "manifest": "src/node-runtime/vendor/num-traits-0.2.19/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "parking_lot",
+      "version": "0.12.3",
+      "manifest": "src/net-utils/vendor/parking_lot-0.12.3/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "manifest": "src/net-utils/vendor/parking_lot_core-0.9.12/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.19",
+      "manifest": "src/net-utils/vendor/pin-project-lite-0.2.19/Cargo.toml",
+      "kind": "vendored",
+      "license": "Apache-2.0 OR MIT",
+      "source": null
+    },
+    {
+      "name": "pin-utils",
+      "version": "0.1.1",
+      "manifest": "src/net-utils/vendor/pin-utils-0.1.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "probe",
+      "version": "0.0.0",
+      "manifest": "src/node115-risk-available-margin/Cargo.toml",
+      "kind": "first-party",
+      "license": "MIT",
       "source": null
     },
     {
@@ -2724,6 +2940,14 @@
       "manifest": "src/hl-node/vendor/rust_decimal-1.36.0/Cargo.toml",
       "kind": "vendored",
       "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "manifest": "src/net-utils/vendor/scopeguard-1.2.0/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
       "source": null
     },
     {
@@ -2783,6 +3007,14 @@
       "source": null
     },
     {
+      "name": "smallvec",
+      "version": "1.16.6",
+      "manifest": "src/net-utils/vendor/smallvec-1.16.6/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
       "name": "snap",
       "version": "1.1.1",
       "manifest": "src/node115-db/vendor/snap-1.1.1/Cargo.toml",
@@ -2791,11 +3023,43 @@
       "source": null
     },
     {
+      "name": "socket2",
+      "version": "0.6.5",
+      "manifest": "src/net-utils/vendor/socket2-0.6.5/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "strum",
+      "version": "0.26.2",
+      "manifest": "src/global-constants/vendor/strum-0.26.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
       "name": "syn",
       "version": "3.0.10",
       "manifest": "src/node-runtime/vendor/syn-3.0.10/Cargo.toml",
       "kind": "vendored",
       "license": "MIT OR Apache-2.0",
+      "source": null
+    },
+    {
+      "name": "tokio",
+      "version": "1.53.1",
+      "manifest": "src/net-utils/vendor/tokio-1.53.1/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
+      "source": null
+    },
+    {
+      "name": "tokio-macros",
+      "version": "2.7.2",
+      "manifest": "src/net-utils/vendor/tokio-macros-2.7.2/Cargo.toml",
+      "kind": "vendored",
+      "license": "MIT",
       "source": null
     },
     {

@@ -1,0 +1,13 @@
+eth_call 2->2 before=Acquired expected=Acquired got=Acquired reply={"jsonrpc":"2.0","id":7,"result":"0x"}
+eth_call 2->1 before=Acquired expected=Acquired got=Acquired reply={"jsonrpc":"2.0","id":7,"result":"0x"}
+eth_call 2->2 before=Pending expected=Pending got=Pending reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_call 2->1 before=Pending expected=Acquired got=Pending reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_call 2->2 before=RejectedOrTimedOut expected=RejectedOrTimedOut got=RejectedOrTimedOut reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_call 2->1 before=RejectedOrTimedOut expected=Acquired got=RejectedOrTimedOut reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_getLogs 2->2 before=Acquired expected=Acquired got=Acquired reply={"jsonrpc":"2.0","id":7,"result":[]}
+eth_getLogs 2->1 before=Acquired expected=Acquired got=Acquired reply={"jsonrpc":"2.0","id":7,"result":[]}
+eth_getLogs 2->2 before=Pending expected=Pending got=Pending reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_getLogs 2->1 before=Pending expected=Acquired got=Pending reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_getLogs 2->2 before=RejectedOrTimedOut expected=RejectedOrTimedOut got=RejectedOrTimedOut reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+eth_getLogs 2->1 before=RejectedOrTimedOut expected=Acquired got=RejectedOrTimedOut reply={"jsonrpc":"2.0","id":7,"error":{"code":-32000,"message":"expensive call rate limit exceeded"}}
+4 differences in 12 local checks
