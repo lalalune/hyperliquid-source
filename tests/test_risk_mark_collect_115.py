@@ -1,4 +1,4 @@
-"""Node 115 per-asset mark collection fold 0x24e5d00, its rayon helper 0x29f9d30 and join closure 0x2951bf0: extent-mismatch candidates are recorded honestly."""
+"""Node 115 per-asset mark collection fold 0x24e5d00, its rayon helper, join closure and two StackJob executes: extent-mismatch candidates are recorded honestly."""
 import hashlib
 import json
 import shutil
@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-mark-collect"
 CRATE = ROOT / "src" / "node115-risk-mark-collect"
-EXPECTED = ("0/3 complete FDEs relocation-qualified (0 raw-equal), 3073 target bytes, "
-            "0 raw-equal bytes, 0 non-relocation differences, 3 unmatched, "
+EXPECTED = ("0/5 complete FDEs relocation-qualified (0 raw-equal), 4059 target bytes, "
+            "0 raw-equal bytes, 0 non-relocation differences, 5 unmatched, "
             "0 negative controls rejected")
 
 
@@ -49,7 +49,8 @@ class MarkCollect115Test(unittest.TestCase):
         self.assertEqual(doc["target"]["sha256"],
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         expected = [(0x24E5D00, 0x24E5F87, 636, 647), (0x29F9D30, 0x29FA058, 565, 808),
-                    (0x2951BF0, 0x2952242, 1218, 1618)]
+                    (0x2951BF0, 0x2952242, 1218, 1618),
+                    (0x2A15D80, 0x2A15FAA, 543, 554), (0x2A17750, 0x2A17900, 690, 432)]
         self.assertEqual([(r["start"], r["end"], r["built_bytes"], r["target_fde_bytes"]) for r in doc["records"]],
                          expected)
         windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]

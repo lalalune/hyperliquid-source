@@ -42,6 +42,34 @@
    "start": "0x2951bf0",
    "role": "rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B)",
    "attribution": "Direct calls to helper 0x29f9d30 at 0x2951da8 and 0x2951f82; called from helper 0x29f9d30 (0x29f9eb7) and from 0x2a15e17 and 0x2a177e9 (calls.py). The build emits this instance twice (a second copy with an .llvm. suffix); the window compares the unsuffixed copy."
+  },
+  {
+   "id": "node115-risk-mark-collect-cross-exec-2a15d80",
+   "function": "rayon_core 1.12 <StackJob<SpinLatch, in_worker_cross closure> as Job>::execute for the mark-collection join",
+   "symbol": [
+    "_RNvXs2_",
+    "8StackJob",
+    "9SpinLatch",
+    "15in_worker_cross",
+    "17FilterMapConsumer"
+   ],
+   "start": "0x2a15d80",
+   "role": "rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B)",
+   "attribution": "Calls join closure 0x2951bf0 and 0x5bc0de0, which the registered SpinLatch job 0x2a153d0 also calls (calls.py)."
+  },
+  {
+   "id": "node115-risk-mark-collect-cold-exec-2a17750",
+   "function": "rayon_core 1.12 <StackJob<LatchRef<LockLatch>, in_worker_cold closure> as Job>::execute for the mark-collection join",
+   "symbol": [
+    "_RNvXs2_",
+    "8StackJob",
+    "9LockLatch",
+    "14in_worker_cold",
+    "17FilterMapConsumer"
+   ],
+   "start": "0x2a17750",
+   "role": "rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B)",
+   "attribution": "Calls join closure 0x2951bf0 and 0x2a0ea10 (inferred LockLatch set), not the SpinLatch callee 0x5bc0de0 (calls.py)."
   }
  ]
 }

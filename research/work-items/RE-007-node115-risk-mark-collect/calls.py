@@ -48,14 +48,14 @@ def main():
     rel = (blob[pos + 1].astype(np.int64) | blob[pos + 2].astype(np.int64) << 8
            | blob[pos + 3].astype(np.int64) << 16 | blob[pos + 4].astype(np.int64) << 24)
     rel = np.where(rel >= 1 << 31, rel - (1 << 32), rel)
-    for dst in (rec["start"], 0x29F9D30, 0x2951BF0):
+    doc = json.loads((PACKET / "records.json").read_text())
+    for other in doc["records"] + [{"start": 0x2A153D0, "end": 0x2A153D0 + target.fde_extent(0x2A153D0)}]:
+        dst = other["start"]
         hits = pos[text["addr"] + pos + 5 + rel == dst]
         print(f"e8 rel32 call sites targeting {dst:#x}: " + ", ".join(f"{text['addr'] + int(h):#x}" for h in hits))
-    helper = 0x29F9D30
-    size = target.fde_extent(helper)
-    calls = [f"{i.address:#x}->{i.op_str}" for i in md.disasm(target.read(helper, size), helper)
-             if i.mnemonic == "call" and not i.op_str.startswith(("qword", "r"))]
-    print(f"caller FDE {helper:#x} ({size} B) direct calls: " + ", ".join(calls))
+        calls = [f"{i.address:#x}->{i.op_str}" for i in md.disasm(target.read(dst, other["end"] - dst), dst)
+                 if i.mnemonic == "call" and i.op_str.startswith("0x")]
+        print(f"  FDE {dst:#x} ({other['end'] - dst} B) direct calls: " + ", ".join(calls))
     return 0
 
 
