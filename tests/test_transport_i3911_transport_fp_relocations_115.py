@@ -65,7 +65,7 @@ class TestTransportFpRelocations115(unittest.TestCase):
         placed_sha = hashlib.sha256((PACKET_DIR / "placed.bin").read_bytes()).hexdigest()
         comp_sha = hashlib.sha256((PACKET_DIR / "comparison.json").read_bytes()).hexdigest()
 
-        base_reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        base_reg = bp.load_registry(REPO_ROOT)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         packet_rel = "research/work-items/RE-012-i3911-transport-fp-relocations"
 
