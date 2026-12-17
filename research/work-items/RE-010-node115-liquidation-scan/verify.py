@@ -93,12 +93,15 @@ class Rig(base.Rig):
     def stop(self, m):
         raise StopIteration
 
+    def position_rows(self, positions):
+        """The first and third words of a position are carried, not read."""
+        return [words(token, 0x7777, borrow, 0x7777, supply) for token, (borrow, supply) in sorted(positions.items())]
+
     def place_all(self, users, layout):
         """Every account with its positions. The maps inside the rows alternate between trees and rings."""
         memory, rows = self.memory, []
         for at, (key, positions) in enumerate(sorted(users.items())):
-            entries = [words(token, 0x7777, borrow, 0x7777, supply) for token, (borrow, supply) in sorted(positions.items())]
-            self.place(OWN, entries, 0x20, trading.POSITION_NODE, (layout + at) % 2)
+            self.place(OWN, self.position_rows(positions), 0x20, trading.POSITION_NODE, (layout + at) % 2)
             rows.append((key, memory.bytes_at(OWN, 0x20) + base.CARRIED))
         if layout % 2:
             self.ring(USERS, [key + bytes(4) + data for key, data in rows], 0x50, max(1, len(rows) + layout // 2),
