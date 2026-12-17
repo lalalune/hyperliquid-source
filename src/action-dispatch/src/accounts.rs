@@ -43,6 +43,9 @@ pub struct AccountState {
     /// Bridge +0x80, keyed by withdrawal user and nonce.
     pub bridge_withdrawals:
         BTreeMap<bridge::BridgeRequestKey, crate::withdrawal_signing::WithdrawalVotes>,
+    /// Bridge +0xb8 and +0x1a0 for finalized withdrawal votes (arm 47).
+    pub finalization_votes: bridge::raw_signature_tracker::RawSignatureTracker,
+    pub finished_withdrawals: BTreeMap<bridge::BridgeRequestKey, [u8; 12]>,
     /// LinkStakingUser relationships at exchange +0x40a0.
     pub staking_links: BTreeMap<Address, node115_staking::link_staking_state::Link>,
     /// Keys inserted at +0xb78 by actions since the borrowed admission snapshot.

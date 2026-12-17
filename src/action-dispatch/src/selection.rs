@@ -1043,6 +1043,16 @@ impl Admission<'_> {
                     .accounts
                     .sign_withdrawal(original, &action.bytes[8..], context);
             }
+            47 => {
+                check_limit(word(48)?)?;
+                let payload = action.bytes.get(8..96).ok_or(DispatchError::Truncated)?;
+                return self.accounts.finalize_withdrawal(
+                    original,
+                    payload.try_into().unwrap(),
+                    context,
+                    !self.state.dexes.is_empty(),
+                );
+            }
             49 | 50 | 63 | 64 if context.mode_b9a == 3 => return Err(Rejected(0x91)),
             63 => {
                 let flag = *action.bytes.get(0x31).ok_or(DispatchError::Truncated)?;

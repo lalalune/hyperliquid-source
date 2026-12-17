@@ -3519,3 +3519,6 @@ fn role_dispatch_matches_inner_elf_decisions() {
     }
     assert_eq!(totals, [24, 48]);
 }
+
+#[path = "handler_admission/finalization.rs"]
+mod finalization;
