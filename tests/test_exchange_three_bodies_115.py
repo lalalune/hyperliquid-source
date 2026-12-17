@@ -109,8 +109,21 @@ class ExchangeThreeBodies(unittest.TestCase):
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         code = bytes.fromhex((packet / "rebuilt.hex").read_text())
         records = json.loads((packet / "bindings.json").read_text())["records"]
-        windows = {w["start"]: w for w in load_registry(
-            ROOT, "research/byte-windows.json")["windows"] if w["evidence"].startswith(str(packet.relative_to(ROOT)) + "/")}
+        evidence = str(packet.relative_to(ROOT) / "bindings.json")
+        windows = {}
+        for active in load_registry(ROOT, "research/byte-windows.json")["windows"]:
+            # Relocation packets retain the unlinked build as prior_candidate.
+            # Only follow it for the same registered #115 interval and digest.
+            candidate = active
+            if active["evidence"] != evidence:
+                candidate = active.get("prior_candidate", {})
+                if candidate.get("evidence") != evidence:
+                    continue
+                for key in ("id", "component", "target", "start", "end", "target_body_sha256", "dependency"):
+                    self.assertEqual(candidate.get(key), active.get(key), (active["id"], key))
+            self.assertEqual(candidate["target"], "node115")
+            self.assertNotIn(candidate["start"], windows)
+            windows[candidate["start"]] = candidate
         self.assertEqual(sorted(windows), starts if registered else [])
         total = 0
         for row in records:
@@ -127,6 +140,9 @@ class ExchangeThreeBodies(unittest.TestCase):
                 window = windows[start]
                 self.assertEqual(window["end"], end)
                 self.assertEqual(window["component"], "exchange")
+                self.assertEqual(window["target_body_sha256"], hashlib.sha256(linked).hexdigest())
+                self.assertEqual(window["source"]["path"], str(packet.relative_to(ROOT) / "rebuilt.hex"))
+                self.assertEqual(window["source"]["offset"], row["source_offset"])
                 self.assertEqual(window["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
             total += end - start
         self.assertEqual((len(records), total, len(code)), (len(starts), size, code_size or size))
