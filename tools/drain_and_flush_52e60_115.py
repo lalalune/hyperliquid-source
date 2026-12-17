@@ -188,6 +188,11 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     if build is None:
         def build(text):
             return (text, None)
+    elif not callable(build):
+        # Refuse before either drain runs: a malformed builder must not
+        # be silently accepted on a zero count, nor crash only after the
+        # pending lists have been drained on a nonzero count.
+        raise ValueError("build must be callable")
     ops = []
     ops.extend(drain(chunks_a, "A", 0x58, entry_guard=True))
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))

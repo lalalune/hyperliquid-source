@@ -214,3 +214,33 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
             assert name in str(exc)
         else:
             raise AssertionError("invalid callback field accepted")
+
+
+def test_flush_refuses_non_callable_build_before_draining():
+    # A malformed builder is refused at entry: not silently accepted
+    # when the count is zero, and not left to crash after both pending
+    # lists have been drained when the count is nonzero.
+    for bad in (123, "nope", [("a", None)]):
+        order = []
+
+        def chunks(label):
+            order.append(label)
+            yield ["e1"]
+
+        try:
+            flush(chunks("A"), chunks("B"), {}, {}, MOD, None, 0, 9,
+                  build=bad)
+        except ValueError as exc:
+            assert "build" in str(exc)
+        else:
+            raise AssertionError("non-callable build accepted on zero count")
+        assert order == []
+        records = {"r1": _rec(None, 12)}
+        try:
+            flush(chunks("A"), chunks("B"), records, {2: HEAD}, MOD,
+                  "r1", 1, 1, build=bad)
+        except ValueError as exc:
+            assert "build" in str(exc)
+        else:
+            raise AssertionError("non-callable build accepted")
+        assert order == []
