@@ -436,3 +436,52 @@ impl<'a> TransientImages<'a> {
         result.map(|_| ())
     }
 }
+
+/// Journal suffix of #115 0x29710e0 after the independent log cuts.
+/// Records hold the initialized backing store. Length is the logical
+/// journal length at +0x28 and cutoff is checkpoint word one.
+pub struct JournalImage<'r> {
+    pub records: &'r [[u8; 88]],
+    pub length: usize,
+    pub spec: u8,
+}
+
+impl JournalImage<'_> {
+    /// A valid caller supplies the transient context at +0xf0. Dispatch
+    /// other arms through the account callback with the native spec flag.
+    /// On a simulated failure the cut and newer updates remain visible.
+    pub fn revert<'a, E>(
+        &mut self,
+        cutoff: usize,
+        transient: &mut TransientImages<'a>,
+        state: &mut RestoreState,
+        mut allocate: impl FnMut(usize, usize) -> Option<Image<'a>>,
+        mut release: impl FnMut(SizedRelease),
+        mut other: impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+    ) -> Result<(), RevertError<E>> {
+        if cutoff >= self.length {
+            return Ok(());
+        }
+        let removed = &self.records[cutoff..self.length];
+        self.length = cutoff;
+        for raw in removed.iter().rev() {
+            if raw[0] == 12 {
+                break;
+            }
+            if let Some(record) = crate::Journal::decode(raw) {
+                transient
+                    .apply(state, &record, &mut allocate, &mut release)
+                    .map_err(RevertError::Transient)?;
+            } else {
+                other(raw, self.spec >= 3).map_err(RevertError::Other)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum RevertError<E> {
+    Transient(Failure<core::convert::Infallible>),
+    Other(E),
+}
