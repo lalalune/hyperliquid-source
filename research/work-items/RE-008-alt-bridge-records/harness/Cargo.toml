@@ -1,0 +1,17 @@
+[workspace]
+members = ["u", "l", "b"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+# Same options, fewer codegen units: the node merged its helper modules further than a small crate does.
+[profile.units8]
+inherits = "release"
+codegen-units = 8
+
+[profile.units4]
+inherits = "release"
+codegen-units = 4
