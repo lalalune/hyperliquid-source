@@ -1,0 +1,21 @@
+$ verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x23e33b0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x23e33c0
+control rejected: dropped relocation: bytes or extent differ at 0x23e33b0
+control rejected: wrong GOT slot: destination at 0x23e3463
+control rejected: wrong callee: destination at 0x23e34cf
+control rejected: duplicate window: duplicate window
+orderbook: 1 windows, 708 bytes, 672 raw-equal, 0 differences outside relocation fields
+call +0x11f: 0x24c6ea0 (455 bytes), in the credited copy 0x58f43e0: 0x57f7bd0 (455 bytes)
+call +0x172: 0x23f64c0 (433 bytes), in the credited copy 0x58f43e0: 0x59130b0 (433 bytes)
+call +0x1e7: 0x2444c50 (834 bytes), in the credited copy 0x58f43e0: 0x51e1590 (834 bytes)
+call +0x219: 0x23ce3e0 (8730 bytes), in the credited copy 0x58f43e0: 0x58e2a80 (3136 bytes)
+call +0x237: 0x2444c50 (834 bytes), in the credited copy 0x58f43e0: 0x51e1590 (834 bytes)
+call +0x259: 0x2dcb040 (1125 bytes), in the credited copy 0x58f43e0: 0x4ddc580 (733 bytes)
+call +0x274: 0x243a250 (112 bytes), in the credited copy 0x58f43e0: 0x5957d20 (202 bytes)
+call +0x2a7: 0x2444c50 (834 bytes), in the credited copy 0x58f43e0: 0x51e1590 (834 bytes)
+calls: 8, of which 1 reach a callee this build also reproduces
+callees not reproduced here: 0x23ce3e0/8730 0x23f64c0/433 0x243a250/112 0x2444c50/834 0x2dcb040/1125
+rc=0
