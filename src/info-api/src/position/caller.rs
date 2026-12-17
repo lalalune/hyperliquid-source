@@ -7,6 +7,8 @@ use std::num::NonZeroI64;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallerStop {
+    ContextSnapshot,
+    GroupIndex,
     Selection(super::SelectionStop),
     MarkIndex,
     MarkOrProduct,
@@ -43,9 +45,15 @@ pub fn project_position_scan<'a>(
     select: impl FnOnce(u32) -> [u64; 4],
     resolve: impl Fn(u64) -> Option<&'a [u8]>,
 ) -> Result<Option<PositionScan>, CallerStop> {
-    project_with_rows(position, asset, group, marks, assets, helper, |key| {
-        selected_rows(select(key), resolve).map_err(CallerStop::Tier)
-    })
+    project_with_rows(
+        position,
+        asset,
+        group,
+        marks,
+        assets,
+        helper.map(|pair| move || Ok(pair)),
+        |key| selected_rows(select(key), resolve).map_err(CallerStop::Tier),
+    )
 }
 
 pub(super) fn project_with_rows(
@@ -54,7 +62,7 @@ pub(super) fn project_with_rows(
     group: u64,
     marks: &[[u8; 96]],
     assets: &[[u8; 32]],
-    helper: Option<(i64, i64)>,
+    helper: Option<impl FnOnce() -> Result<(i64, i64), CallerStop>>,
     rows_for: impl FnOnce(u32) -> Result<Vec<super::RiskCandidateRow>, CallerStop>,
 ) -> Result<Option<PositionScan>, CallerStop> {
     let word = |i| u64::from_le_bytes(position[i..i + 8].try_into().unwrap());
@@ -102,9 +110,10 @@ pub(super) fn project_with_rows(
         margin: None,
         price: None,
     };
-    if let Some((helper_result, mode_zero_r8)) = helper {
+    if let Some(helper) = helper {
         let rows = rows_for(dword(56))?;
         let margin = position_margin(&rows, product).map_err(CallerStop::Margin)?;
+        let (helper_result, mode_zero_r8) = helper()?;
         let inputs = ScanInputs {
             helper_result,
             incoming_r8: if mode == 0 { mode_zero_r8 } else { 0 },

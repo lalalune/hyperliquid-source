@@ -79,10 +79,18 @@ impl TierStore<'_> {
         helper: Option<(i64, i64)>,
         resolve: impl Fn(u64) -> Option<&'a [u8]>,
     ) -> Result<Option<PositionScan>, CallerStop> {
-        project_with_rows(position, asset, group, marks, assets, helper, |key| {
-            let selected = self.select(key, &resolve).map_err(CallerStop::Selection)?;
-            selected_rows(selected, resolve).map_err(CallerStop::Tier)
-        })
+        project_with_rows(
+            position,
+            asset,
+            group,
+            marks,
+            assets,
+            helper.map(|pair| move || Ok(pair)),
+            |key| {
+                let selected = self.select(key, &resolve).map_err(CallerStop::Selection)?;
+                selected_rows(selected, resolve).map_err(CallerStop::Tier)
+            },
+        )
     }
 }
 

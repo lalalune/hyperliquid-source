@@ -8,6 +8,8 @@ use std::num::NonZeroI64;
 
 mod asset;
 mod caller;
+mod context;
+pub use context::PositionContext;
 mod store;
 pub use store::{SelectionStop, TierStore};
 pub use caller::{project_position_scan, CallerStop, PositionScan};
