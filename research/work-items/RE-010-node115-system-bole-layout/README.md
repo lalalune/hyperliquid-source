@@ -75,6 +75,34 @@ direct and timed calls bind to 0x2c74e40 and 0x560a550 respectively.
 
 Only the central entry belongs to the 105-FDE dossier. The harness
 retains opaque call boundaries. The callees, source location data,
-exception tables, full exchange layout and downstream effects remain
+personality implementation, full exchange layout and downstream effects remain
 outside the identity claim. No gate changes. The next open central
 entries are SpotSend and Hip3LiquidatorTransfer.
+
+## Cleanup and unwind records
+
+Run `python3 -B "$e/unwind.py"` from the same shell to reproduce
+[unwind.log](unwind.log). This rebuilds the code above, then checks two
+fresh Rust object sets against the ELF unwind index. The verifier applies
+the CIE backlink and PC-relative fields for function start, personality
+reference and exception table. It compares every byte of the resulting
+records, including padding. The central 84-byte FDE at 0x11899b0 uses
+the 32-byte CIE at 0x103d604. Its indirect personality reference uses
+slot 0x64efa28, relocated to 0x5cad7b0. The direct and timed 40-byte
+FDEs at 0xd713bc and 0xf7e7e0 share the 24-byte CIE at 0xca6ed8.
+Neither has a language-specific data area (LSDA).
+
+The central 40-byte LSDA at 0x26cdb4 matches the object without changes.
+Of five call-site ranges, two have landing pads. Offsets below are from
+0x2c0ba40. The call names describe the Rust reconstruction.
+
+| Protected range | Call offset | Callee | Landing pad | Action |
+| --- | --- | --- | --- | --- |
+| +0x28f..+0x2a7 | +0x2a2 | check1 (0x2c202b0) | +0x53e | 0 |
+| +0x541..+0x54e | +0x549 | drop (0x2474630) | +0x556 | 1 |
+
+The first path drops the iterator before resuming the unwind. If that
+drop unwinds, the second pad calls panic_in_cleanup. The verifier
+decodes the ranges, checks the call operands against the text evidence
+and rejects seven single-byte mutations across the records. These
+metadata comparisons add no text bytes or dossier entries.
