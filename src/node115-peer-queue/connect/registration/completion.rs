@@ -73,17 +73,7 @@ impl FirstPoll {
                 (socket, (u64::from(value as u32) << 32) | 2)
             }
         };
-        // 0x26ead80 takes the fd and leaves -1 for the caller's close guard.
-        let Socket { fd, words } = socket;
-        if fd != -1 {
-            let base = if words[0] as u8 == 0 { 0x240 } else { 0x160 };
-            reply(Effect::EpollDelete {
-                fd,
-                epoll_fd_offset: base + 0x40,
-            });
-            reply(Effect::Close(fd));
-        }
-        reply(Effect::Release(words));
+        socket.dispose(reply);
         if error == 0 {
             Completion::MissingError
         } else {
@@ -159,3 +149,21 @@ mod tests {
 }
 
 pub mod greeting;
+
+impl Socket {
+    fn dispose(self, mut reply: impl FnMut(Effect<'_>) -> i32) {
+        // 0x26ead80 takes the fd and leaves -1 for the caller's close guard.
+        let Socket { fd, words } = self;
+        if fd != -1 {
+            let base = if words[0] as u8 == 0 { 0x240 } else { 0x160 };
+            reply(Effect::EpollDelete {
+                fd,
+                epoll_fd_offset: base + 0x40,
+            });
+            reply(Effect::Close(fd));
+        }
+        reply(Effect::Release(words));
+    }
+}
+
+pub mod pending;
