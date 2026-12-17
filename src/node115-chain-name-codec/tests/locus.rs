@@ -61,3 +61,21 @@ fn unsupported_sequence_token_preserves_position() {
     assert_eq!(read_sequence_chain(b" , {", &mut at, &mut depth), None);
     assert_eq!((at, depth), (0, Some(0)));
 }
+
+#[test]
+fn outer_completion_is_atomic_on_depth_overflow_and_bad_offsets() {
+    for (mut at, mut depth) in [(0, Some(255)), (2, Some(1))] {
+        let initial = (at, depth);
+        assert_eq!(
+            finish_locus(
+                Container::Map,
+                b"}",
+                &mut at,
+                &mut depth,
+                Ok(node115_chain_name_codec::ChainName::Local)
+            ),
+            None
+        );
+        assert_eq!((at, depth), initial);
+    }
+}

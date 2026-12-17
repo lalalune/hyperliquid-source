@@ -86,3 +86,79 @@ pub fn read_sequence_chain(
     let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
     Some(SequenceChain::Separator { code, line, column })
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Container {
+    Map,
+    Sequence,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum Diagnostic {
+    Syntax(usize),
+    Message(&'static str),
+    Unknown(alloc::boxed::Box<str>),
+    InvalidType(alloc::boxed::Box<str>),
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct LocusError {
+    pub diagnostic: Diagnostic,
+    /// Zero requests position correction after checking the delimiter.
+    pub line: usize,
+    pub column: usize,
+}
+
+/// Finish an entered container after the visitor failed or all fields
+/// succeeded. Depth is the budget inside the container. The visitor's
+/// error wins, but even then the delimiter scan advances the reader.
+/// Invalid cursors and depth overflow leave both inputs unchanged.
+pub fn finish_locus(
+    form: Container,
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+    visit: Result<ChainName, LocusError>,
+) -> Option<Result<ChainName, LocusError>> {
+    if *cursor > input.len() {
+        return None;
+    }
+    if let Some(depth) = remaining {
+        *depth = depth.checked_add(1)?;
+    }
+    let mut at = skip(input, *cursor);
+    let code = match (form, input.get(at)) {
+        (Container::Map, Some(b'}')) | (Container::Sequence, Some(b']')) => {
+            at += 1;
+            None
+        }
+        (Container::Map, None) => Some(3),
+        (Container::Sequence, None) => Some(2),
+        (Container::Map, Some(b',')) => Some(21),
+        (Container::Sequence, Some(b',')) => {
+            at = skip(input, at + 1);
+            Some(if input.get(at) == Some(&b']') { 21 } else { 22 })
+        }
+        _ => Some(22),
+    };
+    *cursor = at;
+    Some(match visit {
+        Err(mut error) => {
+            if error.line == 0 {
+                (error.line, error.column) = reader_position(&input[..at]);
+            }
+            Err(error)
+        }
+        Ok(name) => match code {
+            None => Ok(name),
+            Some(code) => {
+                let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
+                Err(LocusError {
+                    diagnostic: Diagnostic::Syntax(code),
+                    line,
+                    column,
+                })
+            }
+        },
+    })
+}
