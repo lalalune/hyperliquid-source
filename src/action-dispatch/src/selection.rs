@@ -1181,26 +1181,39 @@ impl Admission<'_> {
                     mode: 2,
                 }
             }
-            56 | 74 => {
-                let system = arm.index == 56;
-                let offset = if system { 0x18 } else { 0x20 };
-                let token = checked_token(offset)?;
-                let kind = *action
-                    .bytes
-                    .get(offset + 8)
-                    .ok_or(DispatchError::Truncated)?;
+            56 => {
+                use crate::system_bole::{BoleInput, Guard};
+                // The native payload is complete. For short views preserve
+                // the token rejection before requiring the kind byte.
+                let Some(&kind) = action.bytes.get(0x20) else {
+                    checked_token(0x18)?;
+                    return Err(DispatchError::Truncated);
+                };
+                let input = BoleInput {
+                    amount: [word(8)?, word(16)?],
+                    token: word(0x18)? as usize,
+                    kind,
+                };
+                let (amount, token, kind) = input
+                    .convert::<LIMIT>(self.state.spot.frozen.len())
+                    .map_err(|error| match error {
+                        Guard::Token => Rejected(0xfa),
+                        Guard::Zero => Rejected(0x172),
+                        Guard::Overflow(value) => Overflow(value),
+                    })?;
+                HandlerArgs::SystemBole {
+                    amount,
+                    token,
+                    kind,
+                }
+            }
+            74 => {
+                let token = checked_token(0x20)?;
+                let kind = *action.bytes.get(0x28).ok_or(DispatchError::Truncated)?;
                 // 0x2c74a96 tests the optional string's capacity before its
                 // length. None skips parsing, including the decimal lookup.
-                let absent = if system { 0 } else { 1 << 63 };
-                let amount = if word(8)? == absent {
+                let amount = if word(8)? == 1 << 63 {
                     None
-                } else if system {
-                    let amount = word(16)?;
-                    check_limit(amount)?;
-                    if amount == 0 {
-                        return Err(Rejected(0x172));
-                    }
-                    Some(amount)
                 } else {
                     Some(context.units(
                         action.text(8)?,

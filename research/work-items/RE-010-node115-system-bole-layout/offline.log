@@ -1,0 +1,57 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+two independent rustc builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+central 0x2c0ba40..0x2c0bf9c raw 1319/1372, 14 checked relocations, non-relocation differences 13 -> 0
+direct 0x29491d0..0x29492ec raw 281/284, 1 checked relocations, non-relocation differences 13 -> 0
+timed 0x543a8a0..0x543a9bc raw 281/284, 1 checked relocations, non-relocation differences 13 -> 0
+test_complete_fdes (tests.test_action_dispatch_system_bole_layout_115.SystemBoleLayout.test_complete_fdes) ... ok
+test_destinations_and_masks (tests.test_action_dispatch_system_bole_layout_115.SystemBoleLayout.test_destinations_and_masks) ... ok
+test_direct_and_timed_use_distinct_callees (tests.test_action_dispatch_system_bole_layout_115.SystemBoleLayout.test_direct_and_timed_use_distinct_callees) ... ok
+test_frames_stores_and_extent (tests.test_action_dispatch_system_bole_layout_115.SystemBoleLayout.test_frames_stores_and_extent) ... ok
+test_complete_extents_and_unmatched_branches (tests.test_action_dispatch_evm_handlers_115.EvmHandlers.test_complete_extents_and_unmatched_branches) ... ok
+test_control_flow_and_frame_differences_are_checked (tests.test_action_dispatch_evm_handlers_115.EvmHandlers.test_control_flow_and_frame_differences_are_checked) ... ok
+test_each_linked_operand (tests.test_action_dispatch_evm_handlers_115.EvmHandlers.test_each_linked_operand) ... ok
+test_local_guards_cannot_be_masked (tests.test_action_dispatch_evm_handlers_115.EvmHandlers.test_local_guards_cannot_be_masked) ... ok
+test_timed_cannot_reuse_direct_binding (tests.test_action_dispatch_evm_handlers_115.EvmHandlers.test_timed_cannot_reuse_direct_binding) ... ok
+test_manifest_sha256_and_no_pycache (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+test_mid_instruction_arm_rejected (tests.test_action_dispatch_switches_115.DispatchSwitches.test_mid_instruction_arm_rejected) ... ok
+test_rebuild_and_trace_all_tables (tests.test_action_dispatch_switches_115.DispatchSwitches.test_rebuild_and_trace_all_tables) ...
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ok
+test_spot_user_low_byte_is_significant (tests.test_action_dispatch_switches_115.DispatchSwitches.test_spot_user_low_byte_is_significant) ... ok
+test_target_identity (tests.test_action_dispatch_switches_115.DispatchSwitches.test_target_identity) ... ok
+test_wrong_masked_call_still_fails_operand_check (tests.test_action_dispatch_switches_115.DispatchSwitches.test_wrong_masked_call_still_fails_operand_check) ... ok
+test_wrong_opcode_fails_even_with_all_relocations (tests.test_action_dispatch_switches_115.DispatchSwitches.test_wrong_opcode_fails_even_with_all_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.186s
+
+OK
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/evm_handlers.rs (work/cargo/debug/deps/evm_handlers-6125a7cdb7393a1f)
+
+running 5 tests
+test finalize_mode_precedes_the_token_and_forwards_the_original_prefix ... ok
+test system_bole_preserves_the_kind_and_ignores_the_absent_word ... ok
+test deploy_checks_token_before_using_the_twenty_byte_key ... ok
+test modify_uses_the_low_byte_and_never_creates_an_entry_for_two ... ok
+test schedule_bypasses_both_prior_keys_but_preserves_the_guard_error_word ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
