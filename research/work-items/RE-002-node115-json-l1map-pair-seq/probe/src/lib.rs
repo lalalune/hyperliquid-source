@@ -110,6 +110,13 @@ macro_rules! rows { ($($n:ident: $t:ty;)*) => { $(
     pub fn $n(s: Pretty<'_, '_>, it: &Vec<$t>) -> serde_json::Result<()> { s.collect_seq(it) }
 )* } }
 
+/// A row whose first word is not written: only the second and third fields form the pair.
+#[repr(C)]
+pub struct Kv<P, K, V>(pub P, pub K, pub V);
+impl<P, K: Serialize, V: Serialize> Serialize for Kv<P, K, V> {
+    #[inline]
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { (&self.1, &self.2).serialize(s) }
+}
 type U = std::num::NonZeroU64;
 type V = std::num::NonZeroI64;
 pairs! {
@@ -128,4 +135,4 @@ compact! {
     c_u64p_e: u64, E; c_u64p_w4: u64, W<4>; c_i64n_w6: I64, W<6>; c_u32_w8: N32, W<8>; c_i64_u64: V, N64;
     c_u32nz_w8: std::num::NonZeroU32, W<8>; c_u32_u32: u32, u32; c_str_bool: String, bool; c_str_str: String, String; c_str_i64: String, i64;
 }
-rows! { row_a20: A20; }
+rows! { row_a20: A20; row_kv_u64: Kv<u64, N64, N64>; }

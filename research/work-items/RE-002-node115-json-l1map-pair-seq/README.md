@@ -3,20 +3,20 @@
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Component allocation: foundation. Dependency: `vendored-crates` (serde_json 1.0.154, serde 1.0.229).
-Status: partial. This packet registers 77 of the 227 listed functions. Another 75 match too but were registered
-first by other packets and are not credited again here. 75 have no match yet.
+Status: partial. This packet registers 81 of the 227 listed functions. Another 75 match too but were registered
+first by other packets and are not credited again here. 71 have no match yet.
 No gate is claimed.
 
 | Metric | Value |
 | --- | ---: |
 | Listed uncompared FDEs | 227 (423,567 bytes) |
-| New windows | 77 (148,424 bytes) |
-| Equal outside relocation fields | 140,452 of 140,452 bytes |
-| Equal including the unresolved fields | 141,096 bytes |
-| Distinct compiled bodies | 18 |
-| Relocation fields checked | 1,993 |
+| New windows | 81 (155,052 bytes) |
+| Equal outside relocation fields | 146,632 of 146,632 bytes |
+| Equal including the unresolved fields | 147,314 bytes |
+| Distinct compiled bodies | 19 |
+| Relocation fields checked | 2,105 |
 | Listed FDEs matched here but registered first by another packet | 75 |
-| Listed FDEs without a compiled body | 75 |
+| Listed FDEs without a compiled body | 71 |
 
 The windows are in `research/byte-windows/dep-json-l1map-pair-seq.json`.
 
@@ -30,18 +30,21 @@ Which source produces the repeated `Serializer::collect_seq` functions at 0x2520
 Each matched function has the code of one generic:
 `<&mut serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>>::collect_seq`. In 77 windows the
 iterator is a two-state one: a `VecDeque` iterator of rows (tag 2) or a `BTreeMap` iterator. It
-yields `(&key, &value)`, and each pair is written as a two-element array. The other 3 windows
-(0x25204b0 and its copies) take a `&Vec` of 20-byte values written as hex.
+yields `(&key, &value)`, and each pair is written as a two-element array. The other windows take a `&Vec`:
+3 (0x25204b0 and its copies) of 20-byte values written as hex, and 4 (0x252fd60 and its copies) of
+24-byte rows whose words 1 and 2 are written as a pair of unsigned integers and whose word 0 is not written.
+A tuple cannot give that layout, because rustc keeps a tuple's last field last; the probe uses a
+`repr(C)` struct `Kv` with a hand-written `Serialize`. Which node type has that row is not established.
 
 `compare.py` compares a listed FDE with every compiled writer of the same length. It accepts a
 window only if every byte outside the relocation fields is equal and every field resolves as follows:
 
 | Field | Requirement | Count |
 | --- | --- | ---: |
-| memcpy GOT slot | the slot has a GLOB_DAT relocation for `memcpy` | 161 |
-| overflow panic GOT slot | the RELATIVE value is the add or sub overflow panic (0x1681da0, 0x1681e40) | 154 |
-| panic `Location` | same line and column in serde_json `src/ser.rs` as in the compiled body | 154 |
-| RawVec grow, itoa and string writers | the target callee equals the compiled callee outside its own relocation fields | 1,358 |
+| memcpy GOT slot | the slot has a GLOB_DAT relocation for `memcpy` | 189 |
+| overflow panic GOT slot | the RELATIVE value is the add or sub overflow panic (0x1681da0, 0x1681e40) | 158 |
+| panic `Location` | same line and column in serde_json `src/ser.rs` as in the compiled body | 158 |
+| RawVec grow, itoa and string writers | the target callee equals the compiled callee outside its own relocation fields | 1,434 |
 | `serialize_raw`, `btree_map::Iter::next` | the callee is a registered window for that function. For `next`, the `len` and `parent_idx` node offsets also equal the compiled ones, which depend on the key and value sizes | 104 |
 | value or key payload writer | the callee starts an FDE. It is **not identified** | 62 |
 
@@ -86,7 +89,7 @@ python3 $P/compare.py --match
 python3 tests/test_json_l1map_pair_seq_115.py
 ```
 
-`offline.log` holds two clean rebuilds and the registration run, including the 150 rejected starts and the reason for each. A start is reported as already registered only when this packet also matches it.
+`offline.log` holds two clean rebuilds and the registration run, including the 146 rejected starts and the reason for each. A start is reported as already registered only when this packet also matches it.
 
 ## Next step
 
