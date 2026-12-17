@@ -1,0 +1,148 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "7a20d6af666c352ee0ab526c4d672d237860366a0876650dd395111b61d4bd9f",
+  "fde": [
+    "0x2392200",
+    "0x2392308"
+  ],
+  "caller": "0x2bdc670",
+  "original_sha256": "483533a7ffcc753a1eca1d168a2e937f8523919de2a2d23a06e0c453a44be3a5",
+  "target_length": 264,
+  "source_length": 269,
+  "source_body_sha256": "5b0bbfa0879b3e0e5fa5797b4a5f80753074e29666314a63cf4700b66571faa4",
+  "comparison": "extent-mismatch",
+  "raw_equal": false,
+  "normalization_masks": [],
+  "two_build_objects_equal": true,
+  "test_profile_body_equal": true,
+  "target_calls": [
+    {
+      "instruction": "0x239223f",
+      "bytes": "ff153bd21404",
+      "role": "name_allocate",
+      "slot": "0x64df480",
+      "relocation_type": 8,
+      "addend": "0x6355830",
+      "helper_fde": [
+        "0x6355830",
+        "0x63558f2"
+      ],
+      "helper_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+    },
+    {
+      "instruction": "0x239225a",
+      "bytes": "ff15a8d21404",
+      "role": "memcpy",
+      "slot": "0x64df508",
+      "relocation_type": 6,
+      "addend": "0x0",
+      "symbol": "memcpy"
+    },
+    {
+      "instruction": "0x239228d",
+      "bytes": "e8ee408e00",
+      "role": "display_core",
+      "target": "0x2c76380"
+    },
+    {
+      "instruction": "0x2392302",
+      "bytes": "ff1590d11404",
+      "role": "name_allocation_failed",
+      "slot": "0x64df498",
+      "relocation_type": 8,
+      "addend": "0x141e264",
+      "helper_fde": [
+        "0x141e264",
+        "0x141e279"
+      ],
+      "helper_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+    }
+  ],
+  "source_relocations": [
+    {
+      "offset": 68,
+      "type": 9,
+      "addend": -4,
+      "symbol": "name_allocate"
+    },
+    {
+      "offset": 95,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcpy"
+    },
+    {
+      "offset": 146,
+      "type": 9,
+      "addend": -4,
+      "symbol": "display_core"
+    },
+    {
+      "offset": 265,
+      "type": 9,
+      "addend": -4,
+      "symbol": "name_allocation_failed"
+    }
+  ],
+  "static_facts": 39,
+  "corruptions_rejected": [
+    "0x18",
+    "0x1c",
+    "0x1e",
+    "0x24",
+    "0x2d",
+    "0x68",
+    "0x6e",
+    "0x73",
+    "0x78",
+    "0x87",
+    "0x8a",
+    "0x8d",
+    "0x92",
+    "0x9b",
+    "0xde",
+    "0xe2",
+    "0xfa",
+    "0x14",
+    "0x38",
+    "0x3c",
+    "0x51",
+    "0x54",
+    "0x57",
+    "0x82",
+    "0x99",
+    "0xff",
+    "0xa0",
+    "0xa8",
+    "0xac",
+    "0xb1",
+    "0xb5",
+    "0xba",
+    "0xbe",
+    "0xc3",
+    "0xc8",
+    "0xcd",
+    "0xd2",
+    "0xd6",
+    "0xda"
+  ],
+  "synthetic_wrapper_vectors": 413,
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7"
+  },
+  "limits": "Unplaced external core/allocator, unmatched complete bodies; no target execution or full action identity."
+}
+
+running 1 test
+test boundary_clone_forwarding_and_partial_reply_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+Repository checks: make doctor verify exit 0; analysis_ready=true, exact_rebuild_ready=false.
+Verified 9654 existing evidence manifests and 70560 entries.
+Initial git pull --ff-only origin main exit 1: fatal: fetch-pack: invalid index-pack output
+Two timeout 45 git fetch origin main attempts: exit 124, empty output.
