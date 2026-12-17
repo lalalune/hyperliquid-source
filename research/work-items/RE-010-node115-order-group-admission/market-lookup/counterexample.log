@@ -1,0 +1,11 @@
+Initial candidate 10000..=99_999_999
+d8d6905434660c6b06df55c8b8a02802fb476ffebb9b7d21c3aada24290150eb  src/node115-order-group-admission/src/conversion.rs
+0x4488990 c3 ret
+00000000064e5a90  0000000000000008 R_X86_64_RELATIVE                         4488820
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+10587654 6 0 255 (99900000, 9223372036854775807, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+Traceback (most recent call last):
+  File "<repo>/research/work-items/RE-010-node115-order-group-admission/market-lookup/replay.py", line 138, in <module>
+    assert actual == expected
+           ^^^^^^^^^^^^^^^^^^
+AssertionError
