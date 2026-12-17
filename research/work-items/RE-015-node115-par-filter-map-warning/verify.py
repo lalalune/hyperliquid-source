@@ -35,6 +35,8 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 FN_VA, FN_END = 0x46DC2D0, 0x46DC44F
 SYM = "3pfm24check_par_filter_map_res17h"
 STATIC_CONFIG = 0x64F06C0
+FMT_VA, FMT_END = 0x41CA780, 0x41CA7F8
+FMT_SYM = "LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt"
 FORCE_RECORDS = "research/work-items/RE-015-node115-static-config-force-instances/records.json"
 EMIT_RELOCS = "-C link-arg=-Wl,--emit-relocs"
 DATA_REL_RO = {
@@ -151,10 +153,54 @@ def build() -> None:
                      for r in sec.iter_relocations() if va <= r["r_offset"] < va + n), key=lambda r: r["offset"])
     ops = dict((o["field"], o["target"]) for o in operands(code, va))
     data_refs = dict((str(f), e.read(t, 64).hex()) for f, t in sorted(ops.items()) if e.section_of(t) == ".rodata")
-    out = dict(fn=dict(symbol=name, size=n, sha256=sha(code), relocations=relocs, data=data_refs))
+    out = dict(fn=dict(symbol=name, size=n, sha256=sha(code), relocations=relocs, data=data_refs),
+               callees=harness_callees(e, symtab, relocs, 2))
     (HERE / "ours.bin").write_bytes(code)
+    fmt = [k for k in out["callees"] if FMT_SYM in k]
+    require(len(fmt) == 1, "formatter symbol: %d hits" % len(fmt))
+    (HERE / "formatter.bin").write_bytes(bytes.fromhex(out["callees"][fmt[0]]["code"]))
     (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
     print("build: fn", name, n, "B sha256", sha(code), "relocations", len(relocs))
+
+
+def harness_callees(e: Elf, symtab, relocs: list, depth: int) -> dict:
+    """Bodies of the harness pfm-crate text functions named by relocations, followed `depth` levels (for callee-chain checks)."""
+    st = e.elf.get_section_by_name(".symtab")
+    funcs = dict((s.name, (s["st_value"], s["st_size"])) for s in st.iter_symbols()
+                 if s["st_info"]["type"] == "STT_FUNC" and s["st_size"] and s["st_value"])
+    sec = e.elf.get_section_by_name(".rela.text")
+    out = dict()
+    todo = [(r["symbol"], depth) for r in relocs if "pfm.." in r["symbol"]]
+    while todo:
+        sym, d = todo.pop(0)
+        if d == 0 or sym in out or sym not in funcs or funcs[sym][1] > 512:
+            continue
+        va, n = funcs[sym]
+        sub = sorted((dict(offset=r["r_offset"] - va, width=4, kind=r["r_info_type"], addend=r["r_addend"], symbol=symtab.get_symbol(r["r_info_sym"]).name)
+                      for r in sec.iter_relocations() if va <= r["r_offset"] < va + n), key=lambda r: r["offset"])
+        body = e.read(va, n)
+        data = dict((str(o["field"]), e.read(o["target"], 64).hex()) for o in operands(body, va) if e.section_of(o["target"]) == ".rodata")
+        out[sym] = dict(size=n, code=body.hex(), relocations=sub, data=data)
+        todo += [(x["symbol"], d - 1) for x in sub]
+    return out
+
+
+def callee_chain(node: Elf, callees: dict, sym: str, va: int) -> str:
+    """Masked-compare the harness callee `sym` with the node body at `va`, then follow its text calls one level."""
+    c = callees[sym]
+    ours = bytes.fromhex(c["code"])
+    fields = [r["offset"] for r in c["relocations"]]
+    require(masked(node.read(va, len(ours)), fields) == masked(ours, fields), "callee %s differs from node %s" % (sym, hex(va)))
+    nested = []
+    for o in operands(node.read(va, len(ours)), va):
+        hits = [r["symbol"] for r in c["relocations"] if r["offset"] == o["field"]]
+        if hits and hits[0] in callees and node.section_of(o["target"]) == ".text":
+            k = callees[hits[0]]
+            kb = bytes.fromhex(k["code"])
+            kf = [r["offset"] for r in k["relocations"]]
+            require(masked(node.read(o["target"], len(kb)), kf) == masked(kb, kf), "nested callee %s differs from node %s" % (hits[0], hex(o["target"])))
+            nested.append("%s %d B masked-equal at %s" % (hits[0], len(kb), hex(o["target"])))
+    return "harness callee %s %d B masked-equal over %d fields%s" % (sym, len(ours), len(fields), ("; calls " + "; ".join(nested)) if nested else "")
 
 
 def window_at(reg, va: int):
@@ -216,6 +262,9 @@ def check_operand(node: Elf, meta: dict, reg: list, force_text: str, o: dict) ->
         return row
     w = window_at(reg, t)
     row["check"] = "code address%s" % ("; registered window %s (%s)" % (w["id"], w["component"]) if w else ", not a registered window")
+    sym = [r["symbol"] for r in meta["fn"]["relocations"] if r["offset"] == o["field"]]
+    if sec == ".text" and sym and sym[0] in meta.get("callees", {}):
+        row["callee_chain"] = callee_chain(node, meta["callees"], sym[0], t)
     return row
 
 
@@ -241,6 +290,44 @@ def analyze() -> dict:
     fields = [r["offset"] for r in relocs]
     twins = [hex(f["start"]) for f in fdes if f["end"] - f["start"] == len(code) and f["start"] != FN_VA
              and masked(node.read(f["start"], len(code)), fields) == masked(ours, fields)]
+    fmt_sym = [k for k in meta["callees"] if FMT_SYM in k]
+    require(len(fmt_sym) == 1, "formatter symbol missing from ours.json")
+    fb = (HERE / "formatter.bin").read_bytes()
+    fmeta = meta["callees"][fmt_sym[0]]
+    require(fb.hex() == fmeta["code"], "formatter.bin does not match ours.json")
+    require(fde_end(data, FMT_VA) == FMT_END and len(fb) == FMT_END - FMT_VA, "formatter FDE extent changed")
+    fnode = node.read(FMT_VA, len(fb))
+    frel = fmeta["relocations"]
+    fcmp = byte_progress.compare(fb, fnode, frel)
+    require(fcmp["relocation_qualified"], "formatter non-relocation bytes differ")
+    require([x["field"] for x in operands(fnode, FMT_VA)] == [x["offset"] for x in fmeta["relocations"]], "formatter fields differ")
+    ffields = [x["offset"] for x in fmeta["relocations"]]
+    ftwins = [hex(f["start"]) for f in fdes if f["end"] - f["start"] == len(fb) and f["start"] != FMT_VA
+              and masked(node.read(f["start"], len(fb)), ffields) == masked(fb, ffields)]
+    frow = [r for r in rows if r["node_target"] == hex(FMT_VA)]
+    require(len(frow) == 1 and "callee_chain" in frow[0], "formatter callee chain not checked")
+    frod = []
+    for o in operands(fnode, FMT_VA):
+        sec = node.section_of(o["target"])
+        if sec == ".rodata":
+            ref = bytes.fromhex(fmeta["data"][str(o["field"])])
+            k = template_len(ref)
+            if ref.startswith(b"[...]"):
+                require(node.read(o["target"], 5) == b"[...]", "formatter suffix literal differs")
+                frod.append("+%d %s literal [...] equal to the harness" % (o["field"], hex(o["target"])))
+            else:
+                require(k > 1 and node.read(o["target"], k) == ref[:k], "formatter template differs at %s" % hex(o["target"]))
+                frod.append("+%d %s format template %d B equal to the harness: %s" % (o["field"], hex(o["target"]), k, ref[:k].hex()))
+        elif sec == ".data.rel.ro":
+            slots = [node.relative.get(o["target"] + 8 * i) for i in range(6)]
+            names = ["drop", "size", "align", "write_str", "write_char", "write_fmt"]
+            regd = [(nm, hex(x) if x else None, (window_at(reg, x) or dict()).get("id")) for nm, x in zip(names, slots)]
+            frod.append("+%d %s writer vtable (observation): %s" % (o["field"], hex(o["target"]),
+                        ", ".join("%s=%s%s" % (nm, x, " [%s]" % w if w else "") for nm, x, w in regd)))
+    formatter = dict(start=hex(FMT_VA), end=hex(FMT_END), size=len(fb), node_sha256=sha(fnode), ours_symbol=fmt_sym[0],
+                     ours_sha256=sha(fb), relocation_fields=len(frel), raw_equal_bytes=fcmp["raw_equal_bytes"],
+                     relocation_qualified=True, relocations=fmeta["relocations"], callee_chain=frow[0]["callee_chain"],
+                     data_checks=frod, masked_equal_siblings_not_credited=ftwins)
     return dict(
         target=TARGET_REL, target_sha256=TARGET_SHA256,
         function=dict(start=hex(FN_VA), end=hex(FN_END), size=FN_END - FN_VA, node_sha256=sha(code),
@@ -250,6 +337,7 @@ def analyze() -> dict:
         relocations=[dict(offset=r["offset"], width=4, kind=r["kind"], addend=r["addend"], symbol=r["symbol"]) for r in relocs],
         operands=rows,
         masked_equal_twins=twins,
+        formatter=formatter,
     )
 
 
@@ -269,6 +357,16 @@ def main() -> None:
     for r in rec["operands"]:
         print("  +%d %s %s -> %s: %s" % (r["field"], r["mnem"], r["section"], r.get("got_destination", r["node_target"]), r["check"]))
     print("masked-equal twins:", rec["masked_equal_twins"])
+    g = rec["formatter"]
+    print("formatter %s..%s %d B relocation_fields=%d raw_equal_bytes=%d relocation_qualified=%s" % (
+        g["start"], g["end"], g["size"], g["relocation_fields"], g["raw_equal_bytes"], g["relocation_qualified"]))
+    print("  chain:", g["callee_chain"])
+    for x in g["data_checks"]:
+        print("  data:", x)
+    print("  masked-equal siblings (other inner callees, not credited):", len(g["masked_equal_siblings_not_credited"]))
+    for r in rec["operands"]:
+        if "callee_chain" in r:
+            print("  +%d %s: %s" % (r["field"], r["node_target"], r["callee_chain"]))
 
 
 if __name__ == "__main__":

@@ -639,3 +639,78 @@ pub mod far_k64_vm160 {
         *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
     }
 }
+
+/// 24-byte value stand-in for 0x4dc2420: a Vec of 16-byte plain elements, signed 32-bit key.
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_a(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_b(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ki32_vv16_c(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) -> Vec<[u64; 2]> {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_ki32_vv16 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ki32_vv16_m(m: &mut L1Map<i32, Vec<[u64; 2]>>, k: &i32, v: &Vec<[u64; 2]>) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// 128-byte value stand-in for 0x2db7800: 80 plain bytes, a String at offset 0x50 (repr(C) keeps it there), then
+/// 24 plain bytes.
+#[repr(C)]
+#[derive(Clone)]
+pub struct S128(pub [u64; 10], pub String, pub [u64; 3]);
+
+#[unsafe(no_mangle)]
+pub fn k64_vs128_a(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs128_b(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs128_c(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) -> S128 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_k64_vs128 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn k64_vs128_m(m: &mut L1Map<u64, S128>, k: &u64, v: &S128) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_a(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_b(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka16_v64_c(m: &mut L1Map<[u8; 16], u64>, k: &[u8; 16], v: &u64) -> u64 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}

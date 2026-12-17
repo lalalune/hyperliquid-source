@@ -296,7 +296,7 @@ impl PerpLedger {
     }
 }
 
-fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
+pub(crate) fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
     let at = DateTime::from_timestamp_millis(time_ms.try_into().ok()?)?;
     let date = l1_shared::daycount_date::node115_date_from_ce_days(at.num_days_from_ce());
     ExchangeTime::from_words([date, at.num_seconds_from_midnight(), at.nanosecond()])

@@ -73,3 +73,197 @@ exit 0
 $ python3 research/work-items/RE-009-node115-abci-third-writer-field-copies/register.py
 ok 21 windows 1999 B
 exit 0
+
+== 2026-12-17T13:02:57Z, tree b30c817e3f: rerun after 2f18821a6e moved twin sources to placed.bin; record.py now uses the build source via prior_candidate, adds tier-2 callee binding ==
+$ python3 research/work-items/RE-009-node115-abci-third-writer-field-copies/record.py --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x3c13960 7009 B, two-level callee tree 272 functions
+0x3d2e7f0 289 token_to_first_time_enabled_as_quote twin node115-fp-i3923-abci-l1map-w2-29401a0 279 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x412fcb0', '0x2226f60', 'tier-2 callee (normalized shape, equal callee shapes), 1445 B')] chain [(['0x3d2e7f0', '0x3c13960'], '0x422ee82')]
+0x3d2ea50 96 ots twin node115-abci-i3923-w1-serfield-282f3f0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d2ea50', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d2ed90 96 dtl twin node115-abci-i3923-w1-serfield-293c4c0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d2ed90', '0x3c13960'], '0x422ee82')]
+0x3d2f630 92 pvs twin node115-abci-i3923-w1-serfield-2ce84f0 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x36cb410', '0x276ee60', 'shape-equal callee, 276 B')] chain [(['0x3d2f630', '0x3c13960'], '0x422ee82')]
+0x3d2f690 92 jvt twin node115-abci-i3923-w1-serfield-2ce9de0 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3684750', '0x28a7cd0', 'shape-equal callee, 583 B')] chain [(['0x3d2f690', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d2f6f0 92 spot_twap_tracker twin node115-abci-i3923-w1-serfield-5673650 81 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x38c7bd0', '0x5a0cae0', 'shape-equal callee, 766 B')] chain [(['0x3d2f6f0', '0x3c13960'], '0x422ee82')]
+0x3d2f9c0 92 staking_link_tracker twin node115-abci-i3923-w1-serfield-5675030 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x46a02f0', '0x5363e30', 'shape-equal callee, 434 B')] chain [(['0x3d2f9c0', '0x3c13960'], '0x422ee82')]
+0x3d2faf0 96 tto twin node115-abci-i3923-w1-serfield-282fbd0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d2faf0', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d2fdc0 316 i twin node115-fp-i3923-abci-w8-2ce8220 300 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x4199910', '0x226a6d0', 'shape-equal callee, 701 B'), ('0x43bd550', '0x231dc90', 'shape-equal callee, 233 B'), ('0x43bd910', '0x231e050', 'shape-equal callee, 142 B')] chain [(['0x3d2fdc0', '0x3d2f090', '0x3c13960'], '0x422ee82')]
+0x3d30460 131 aux twin node115-fp-i3923-abci-struct-prim-w3-2b711e0 121 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3d50270', '0x25e7940', 'shape-equal callee, 713 B')] chain [(['0x3d30460', '0x3c13960'], '0x422ee82')]
+0x3d30630 96 otq twin node115-abci-i3923-w1-serfield-282e480 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d30630', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d30970 280 validator_to_staged_rewards twin node115-fp-i3923-abci-l1map-w2-2ce75d0 270 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x4142870', '0x225fdf0', 'tier-2 callee (normalized shape, equal callee shapes), 1131 B')] chain [(['0x3d30970', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d32130 92 delegations twin node115-abci-i3923-w1-serfield-5675d30 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x4223490', '0x5b07290', 'shape-equal callee, 663 B')] chain [(['0x3d32130', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d32d80 280 user_to_evm_to_l1_wei_remaining twin node115-fp-i3923-abci-l1map-w2-2ce7750 270 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x418bc00', '0x2233ea0', 'tier-2 callee (normalized shape, equal callee shapes), 1131 B')] chain [(['0x3d32d80', '0x3c13960'], '0x422ee82')]
+0x3d33100 92 tem twin node115-abci-i3923-w1-serfield-4e0df60 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x4491230', '0x547d200', 'shape-equal callee, 431 B')] chain [(['0x3d33100', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d33160 96 qts twin node115-abci-i3923-w1-serfield-282ee90 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d33160', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d33570 92 vtg twin node115-abci-i3923-w1-serfield-2ce8550 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3686540', '0x28a7570', 'shape-equal callee, 597 B')] chain [(['0x3d33570', '0x3c13960'], '0x422ee82')]
+0x3d33630 92 staking twin node115-abci-i3923-w1-serfield-2ce8f80 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x36c6550', '0x276b8a0', 'shape-equal callee, 767 B')] chain [(['0x3d33630', '0x3c13960'], '0x422ee82')]
+0x3d33690 92 jailed_signers twin node115-abci-i3923-w1-serfield-5673950 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x420b3f0', '0x4d748f0', 'shape-equal callee, 508 B')] chain [(['0x3d33690', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d33750 92 validator_l1_vote_tracker twin node115-abci-i3923-w1-serfield-2cea710 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3690ec0', '0x275ce30', 'shape-equal callee, 897 B')] chain [(['0x3d33750', '0x3c13960'], '0x422ee82')]
+0x3d33c60 92 hyperliquidity twin node115-abci-i3923-w1-serfield-5677460 81 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x38bd690', '0x5188d10', 'shape-equal callee, 524 B')] chain [(['0x3d33c60', '0x3c13960'], '0x422ee82')]
+0x3d348d0 92 sub_account_tracker twin node115-abci-i3923-w1-serfield-2cea8c0 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x366bfa0', '0x274c780', 'shape-equal callee, 301 B')] chain [(['0x3d348d0', '0x3c13960'], '0x422ee82')]
+0x3d350d0 96 disabled_precompiles twin node115-abci-i3923-w1-serfield-2ce68d0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d350d0', '0x3c13960'], '0x422ee82')]
+0x3d35130 280 token_fees_collected twin node115-fp-i3923-abci-l1map-w2-233b250 270 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x412f840', '0x22423e0', 'tier-2 callee (normalized shape, equal callee shapes), 1131 B')] chain [(['0x3d35130', '0x3c13960'], '0x422ee82')]
+0x3d35af0 325 eebl twin node115-fp-i3923-abci-w8-2339870 309 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x420c210', '0x27564f0', 'shape-equal callee, 279 B'), ('0x43bd550', '0x231dc90', 'shape-equal callee, 233 B'), ('0x43bd910', '0x231e050', 'shape-equal callee, 142 B')] chain [(['0x3d35af0', '0x3c13960'], '0x422ee82')]
+0x3d36480 92 pending_withdrawals twin node115-abci-i3923-w1-serfield-2ce8d40 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x36cc890', '0x2771e90', 'shape-equal callee, 671 B')] chain [(['0x3d36480', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d364e0 96 uac twin node115-abci-i3923-w1-serfield-2b70dc0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d364e0', '0x3c13960'], '0x422ee82')]
+not registered {'copy': '0x366c3a0', 'bytes': 353, 'reason': 'rip-relative data references other than the key', 'refs': (5, 5)}
+not registered {'copy': '0x3686540', 'bytes': 597, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'name'", 'twins': ['node115-fp-i3923-abci-struct-w4-28a7570', 'node115-fp-i3923-abci-struct-w4-5372500']}
+not registered {'copy': '0x3690ec0', 'bytes': 897, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'prune_bucket_guard'", 'twins': ['node115-fp-i3923-abci-w9-275ce30', 'node115-fp-i3923-abci-w9-518c8d0']}
+not registered {'copy': '0x36c6550', 'bytes': 767, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'epoch_states'", 'twins': ['node115-fp-i3923-abci-w9-276b8a0', 'node115-fp-i3923-abci-w9-51a77c0']}
+not registered {'copy': '0x37bb6a0', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'extra_destination_fractions'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2830170']}
+not registered {'copy': '0x38bd690', 'bytes': 524, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'spot_to_range'", 'twins': ['node115-fp-i3923-abci-struct-w4-5188d10']}
+not registered {'copy': '0x38c7bd0', 'bytes': 766, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'running_heap'", 'twins': ['node115-fp-i3923-abci-w9-5a0cae0']}
+not registered {'copy': '0x3d2e6a0', 'bytes': 333, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'native_token_reserve'", 'twins': ['node115-fp-i3923-abci-w8-2ce6e40', 'node115-fp-i3923-abci-w8-5678520']}
+not registered {'copy': '0x3d2e920', 'bytes': 298, 'reason': 'no shape twin with the same key', 'key': "b'pmr'", 'twin_keys': ["b'uaR'"]}
+not registered {'copy': '0x3d2eab0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_states'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce8bb0']}
+not registered {'copy': '0x3d2ebe0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_evm_state'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9400']}
+not registered {'copy': '0x3d2ed00', 'bytes': 138, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d2eeb0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'vpv'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce67b0']}
+not registered {'copy': '0x3d2efd0', 'bytes': 92, 'reason': 'no shape twin with the same key', 'key': "b'hil'", 'twin_keys': ["b'blp'", "b'bog'", "b'ctr'", "b'eec'", "b'jvt'", "b'msc'"]}
+not registered {'copy': '0x3d2f750', 'bytes': 295, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'vlt'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2b70e20']}
+not registered {'copy': '0x3d2ff00', 'bytes': 333, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'scheduled_freeze_height'", 'twins': ['node115-fp-i3923-abci-w8-2ceabe0']}
+not registered {'copy': '0x3d30a90', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'proposals'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9e40']}
+not registered {'copy': '0x3d316f0', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'blp'", 'twins': ['node115-abci-i3923-w1-serfield-2b70d60']}
+not registered {'copy': '0x3d322a0', 'bytes': 333, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'native_token'", 'twins': ['node115-fp-i3923-abci-w8-233a1b0', 'node115-fp-i3923-abci-w8-5b6b9f0']}
+not registered {'copy': '0x3d32ba0', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'bridge2'", 'twins': ['node115-abci-i3923-w1-serfield-2ce7060', 'node115-abci-i3923-w1-serfield-56782b0']}
+not registered {'copy': '0x3d32c00', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'retired_signers'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9cc0']}
+not registered {'copy': '0x3d33000', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'hyper_evm'", 'twins': ['node115-abci-i3923-w1-serfield-2ce8fe0']}
+not registered {'copy': '0x3d33060', 'bytes': 145, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'aci'", 'twins': ['node115-fp-i3923-abci-struct-prim-w3-2ce8b10', 'node115-fp-i3923-abci-struct-prim-w3-5675d90']}
+not registered {'copy': '0x3d331c0', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'funding_err_dur_guard'", 'twins': ['node115-abci-i3923-w1-serfield-2ce8360', 'node115-abci-i3923-w1-serfield-5673740']}
+not registered {'copy': '0x3d33220', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'uts'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9280']}
+not registered {'copy': '0x3d33bc0', 'bytes': 145, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'total_fees_collected'", 'twins': ['node115-fp-i3923-abci-struct-prim-w3-293d7c0']}
+not registered {'copy': '0x3d342e0', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d34340', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'uaR'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2b70f50']}
+not registered {'copy': '0x3d34a30', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'dts'", 'twins': ['node115-fp-i3923-abci-l1map-w2-28304e0']}
+not registered {'copy': '0x3d34b50', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'evm_transfer_escrows'", 'twins': ['node115-fp-i3923-abci-l1map-w2-233aba0']}
+not registered {'copy': '0x3d34f10', 'bytes': 304, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d35370', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d35c40', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'collected_builder_fees'", 'twins': ['node115-fp-i3923-abci-l1map-w2-293f620']}
+not registered {'copy': '0x3d35d60', 'bytes': 295, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'ta2'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2940cc0']}
+not registered {'copy': '0x3d35e90', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d35ef0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'validator_to_state'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce83c0']}
+not registered {'copy': '0x3d36540', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_display_name'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce6550']}
+not registered {'copy': '0x3d36910', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'default_hip3_limits'", 'twins': ['node115-abci-i3923-w1-serfield-2cea860', 'node115-abci-i3923-w1-serfield-5679b90']}
+not registered {'copy': '0x3d36a40', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'token_name_to_canonical_deployer'", 'twins': ['node115-fp-i3923-abci-l1map-w2-293c6a0']}
+not registered {'copy': '0x3d36f80', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_scheduled_cancel'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9150']}
+not registered {'copy': '0x3d375a0', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d37710', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'token_to_pending_evm_contract'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2339b60']}
+not registered {'copy': '0x420b5f0', 'bytes': 511, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'epoch_values'", 'twins': ['node115-fp-i3923-abci-w9-4d74d40']}
+not registered {'copy': '0x4309650', 'bytes': 145, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'system_nonce'", 'twins': ['node115-fp-i3923-abci-struct-prim-w3-282efd0', 'node115-fp-i3923-abci-struct-prim-w3-4e0cab0']}
+not registered {'copy': '0x46a02f0', 'bytes': 434, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_staking_link2'", 'twins': ['node115-fp-i3923-abci-w9-5363e30']}
+registered 27 copies 3769 B; rejected 45
+compiled.json 0564aee13992da96cd20ee774ff18e47d141e0c95667435c1c84c0d16060b055
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-third-writer-field-copies/register.py
+ok 27 windows 3769 B
+exit 0
+
+== 2026-12-17T13:11:30Z, tree 179719f2b8: roots widened to 0x3c13960, 0x422ed40, 0x5480950, 0x5481900 ==
+$ python3 research/work-items/RE-009-node115-abci-third-writer-field-copies/record.py --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+roots [('0x3c13960', 7009), ('0x422ed40', 740), ('0x5480950', 3388), ('0x5481900', 3388)] two-level callee tree 473 functions
+0x3d2e7f0 289 token_to_first_time_enabled_as_quote twin node115-fp-i3923-abci-l1map-w2-29401a0 279 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x412fcb0', '0x2226f60', 'tier-2 callee (normalized shape, equal callee shapes), 1445 B')] chain [(['0x3d2e7f0', '0x3c13960'], '0x422ee82')]
+0x3d2ea50 96 ots twin node115-abci-i3923-w1-serfield-282f3f0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d2ea50', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d2ed90 96 dtl twin node115-abci-i3923-w1-serfield-293c4c0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d2ed90', '0x3c13960'], '0x422ee82')]
+0x3d2f630 92 pvs twin node115-abci-i3923-w1-serfield-2ce84f0 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x36cb410', '0x276ee60', 'shape-equal callee, 276 B')] chain [(['0x3d2f630', '0x3c13960'], '0x422ee82')]
+0x3d2f690 92 jvt twin node115-abci-i3923-w1-serfield-2ce9de0 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3684750', '0x28a7cd0', 'shape-equal callee, 583 B')] chain [(['0x3d2f690', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d2f6f0 92 spot_twap_tracker twin node115-abci-i3923-w1-serfield-5673650 81 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x38c7bd0', '0x5a0cae0', 'shape-equal callee, 766 B')] chain [(['0x3d2f6f0', '0x3c13960'], '0x422ee82')]
+0x3d2f9c0 92 staking_link_tracker twin node115-abci-i3923-w1-serfield-5675030 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x46a02f0', '0x5363e30', 'shape-equal callee, 434 B')] chain [(['0x3d2f9c0', '0x3c13960'], '0x422ee82')]
+0x3d2faf0 96 tto twin node115-abci-i3923-w1-serfield-282fbd0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d2faf0', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d2fdc0 316 i twin node115-fp-i3923-abci-w8-2ce8220 300 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x4199910', '0x226a6d0', 'shape-equal callee, 701 B'), ('0x43bd550', '0x231dc90', 'shape-equal callee, 233 B'), ('0x43bd910', '0x231e050', 'shape-equal callee, 142 B')] chain [(['0x3d2fdc0', '0x3d2f090', '0x3c13960'], '0x422ee82')]
+0x3d30460 131 aux twin node115-fp-i3923-abci-struct-prim-w3-2b711e0 121 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3d50270', '0x25e7940', 'shape-equal callee, 713 B')] chain [(['0x3d30460', '0x3c13960'], '0x422ee82')]
+0x3d30630 96 otq twin node115-abci-i3923-w1-serfield-282e480 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d30630', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d30970 280 validator_to_staged_rewards twin node115-fp-i3923-abci-l1map-w2-2ce75d0 270 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x4142870', '0x225fdf0', 'tier-2 callee (normalized shape, equal callee shapes), 1131 B')] chain [(['0x3d30970', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d32130 92 delegations twin node115-abci-i3923-w1-serfield-5675d30 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x4223490', '0x5b07290', 'shape-equal callee, 663 B')] chain [(['0x3d32130', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d32d80 280 user_to_evm_to_l1_wei_remaining twin node115-fp-i3923-abci-l1map-w2-2ce7750 270 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x418bc00', '0x2233ea0', 'tier-2 callee (normalized shape, equal callee shapes), 1131 B')] chain [(['0x3d32d80', '0x3c13960'], '0x422ee82')]
+0x3d33100 92 tem twin node115-abci-i3923-w1-serfield-4e0df60 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x4491230', '0x547d200', 'shape-equal callee, 431 B')] chain [(['0x3d33100', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d33160 96 qts twin node115-abci-i3923-w1-serfield-282ee90 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d33160', '0x3d33cc0', '0x3c13960'], '0x422ee82')]
+0x3d33570 92 vtg twin node115-abci-i3923-w1-serfield-2ce8550 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3686540', '0x28a7570', 'shape-equal callee, 597 B')] chain [(['0x3d33570', '0x3c13960'], '0x422ee82')]
+0x3d33630 92 staking twin node115-abci-i3923-w1-serfield-2ce8f80 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x36c6550', '0x276b8a0', 'shape-equal callee, 767 B')] chain [(['0x3d33630', '0x3c13960'], '0x422ee82')]
+0x3d33690 92 jailed_signers twin node115-abci-i3923-w1-serfield-5673950 82 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x420b3f0', '0x4d748f0', 'shape-equal callee, 508 B')] chain [(['0x3d33690', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d33750 92 validator_l1_vote_tracker twin node115-abci-i3923-w1-serfield-2cea710 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x3690ec0', '0x275ce30', 'shape-equal callee, 897 B')] chain [(['0x3d33750', '0x3c13960'], '0x422ee82')]
+0x3d33c60 92 hyperliquidity twin node115-abci-i3923-w1-serfield-5677460 81 raw-equal [('0x41c6110', '0x57cf860', 'rmp write_str copy'), ('0x38bd690', '0x5188d10', 'shape-equal callee, 524 B')] chain [(['0x3d33c60', '0x3c13960'], '0x422ee82')]
+0x3d348d0 92 sub_account_tracker twin node115-abci-i3923-w1-serfield-2cea8c0 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x366bfa0', '0x274c780', 'shape-equal callee, 301 B')] chain [(['0x3d348d0', '0x3c13960'], '0x422ee82')]
+0x3d34c70 352 pmi twin node115-fp-i3923-abci-w10-2ce88f0 333 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x43bd550', '0x231dc90', 'shape-equal callee, 233 B'), ('0x43bd910', '0x231e050', 'shape-equal callee, 142 B')] chain [(['0x3d34c70', '0x3c13960'], '0x422ee82')]
+0x3d350d0 96 disabled_precompiles twin node115-abci-i3923-w1-serfield-2ce68d0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d350d0', '0x3c13960'], '0x422ee82')]
+0x3d35130 280 token_fees_collected twin node115-fp-i3923-abci-l1map-w2-233b250 270 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x412f840', '0x22423e0', 'tier-2 callee (normalized shape, equal callee shapes), 1131 B')] chain [(['0x3d35130', '0x3c13960'], '0x422ee82')]
+0x3d35af0 325 eebl twin node115-fp-i3923-abci-w8-2339870 309 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x420c210', '0x27564f0', 'shape-equal callee, 279 B'), ('0x43bd550', '0x231dc90', 'shape-equal callee, 233 B'), ('0x43bd910', '0x231e050', 'shape-equal callee, 142 B')] chain [(['0x3d35af0', '0x3c13960'], '0x422ee82')]
+0x3d36480 92 pending_withdrawals twin node115-abci-i3923-w1-serfield-2ce8d40 81 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy'), ('0x36cc890', '0x2771e90', 'shape-equal callee, 671 B')] chain [(['0x3d36480', '0x3d30d90', '0x3c13960'], '0x422ee82')]
+0x3d364e0 96 uac twin node115-abci-i3923-w1-serfield-2b70dc0 83 raw-equal [('0x41c6110', '0x25e8750', 'rmp write_str copy')] chain [(['0x3d364e0', '0x3c13960'], '0x422ee82')]
+0x56761a0 298 user_to_display_name twin node115-fp-i3923-abci-l1map-w2-2ce6550 287 raw-equal [('0x57cf860', '0x25e8750', 'rmp write_str copy'), ('0x52d81d0', '0x221fac0', 'shape-equal callee, 660 B')] chain [(['0x56761a0'], '0x54810af'), (['0x56761a0'], '0x548205f')]
+not registered {'copy': '0x366c3a0', 'bytes': 353, 'reason': 'rip-relative data references other than the key', 'refs': (5, 5)}
+not registered {'copy': '0x3686540', 'bytes': 597, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'name'", 'twins': ['node115-fp-i3923-abci-struct-w4-28a7570', 'node115-fp-i3923-abci-struct-w4-5372500']}
+not registered {'copy': '0x3690ec0', 'bytes': 897, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'prune_bucket_guard'", 'twins': ['node115-fp-i3923-abci-w9-275ce30', 'node115-fp-i3923-abci-w9-518c8d0']}
+not registered {'copy': '0x36c6550', 'bytes': 767, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'epoch_states'", 'twins': ['node115-fp-i3923-abci-w9-276b8a0', 'node115-fp-i3923-abci-w9-51a77c0']}
+not registered {'copy': '0x37bb6a0', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'extra_destination_fractions'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2830170']}
+not registered {'copy': '0x38bd690', 'bytes': 524, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'spot_to_range'", 'twins': ['node115-fp-i3923-abci-struct-w4-5188d10']}
+not registered {'copy': '0x38c7bd0', 'bytes': 766, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'running_heap'", 'twins': ['node115-fp-i3923-abci-w9-5a0cae0']}
+not registered {'copy': '0x3d2e6a0', 'bytes': 333, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'native_token_reserve'", 'twins': ['node115-fp-i3923-abci-w8-2ce6e40', 'node115-fp-i3923-abci-w8-5678520']}
+not registered {'copy': '0x3d2e920', 'bytes': 298, 'reason': 'no shape twin with the same key', 'key': "b'pmr'", 'twin_keys': ["b'uaR'"]}
+not registered {'copy': '0x3d2eab0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_states'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce8bb0']}
+not registered {'copy': '0x3d2ebe0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_evm_state'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9400']}
+not registered {'copy': '0x3d2ed00', 'bytes': 138, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d2eeb0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'vpv'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce67b0']}
+not registered {'copy': '0x3d2efd0', 'bytes': 92, 'reason': 'no shape twin with the same key', 'key': "b'hil'", 'twin_keys': ["b'blp'", "b'bog'", "b'ctr'", "b'eec'", "b'jvt'", "b'msc'"]}
+not registered {'copy': '0x3d2f750', 'bytes': 295, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'vlt'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2b70e20']}
+not registered {'copy': '0x3d2ff00', 'bytes': 333, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'scheduled_freeze_height'", 'twins': ['node115-fp-i3923-abci-w8-2ceabe0']}
+not registered {'copy': '0x3d30a90', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'proposals'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9e40']}
+not registered {'copy': '0x3d316f0', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'blp'", 'twins': ['node115-abci-i3923-w1-serfield-2b70d60']}
+not registered {'copy': '0x3d322a0', 'bytes': 333, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'native_token'", 'twins': ['node115-fp-i3923-abci-w8-233a1b0', 'node115-fp-i3923-abci-w8-5b6b9f0']}
+not registered {'copy': '0x3d32ba0', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'bridge2'", 'twins': ['node115-abci-i3923-w1-serfield-2ce7060', 'node115-abci-i3923-w1-serfield-56782b0']}
+not registered {'copy': '0x3d32c00', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'retired_signers'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9cc0']}
+not registered {'copy': '0x3d33000', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'hyper_evm'", 'twins': ['node115-abci-i3923-w1-serfield-2ce8fe0']}
+not registered {'copy': '0x3d33060', 'bytes': 145, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'aci'", 'twins': ['node115-fp-i3923-abci-struct-prim-w3-2ce8b10', 'node115-fp-i3923-abci-struct-prim-w3-5675d90']}
+not registered {'copy': '0x3d331c0', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'funding_err_dur_guard'", 'twins': ['node115-abci-i3923-w1-serfield-2ce8360', 'node115-abci-i3923-w1-serfield-5673740']}
+not registered {'copy': '0x3d33220', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'uts'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9280']}
+not registered {'copy': '0x3d33bc0', 'bytes': 145, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'total_fees_collected'", 'twins': ['node115-fp-i3923-abci-struct-prim-w3-293d7c0']}
+not registered {'copy': '0x3d342e0', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d34340', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'uaR'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2b70f50']}
+not registered {'copy': '0x3d34a30', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'dts'", 'twins': ['node115-fp-i3923-abci-l1map-w2-28304e0']}
+not registered {'copy': '0x3d34b50', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'evm_transfer_escrows'", 'twins': ['node115-fp-i3923-abci-l1map-w2-233aba0']}
+not registered {'copy': '0x3d34f10', 'bytes': 304, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d35370', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d35c40', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'collected_builder_fees'", 'twins': ['node115-fp-i3923-abci-l1map-w2-293f620']}
+not registered {'copy': '0x3d35d60', 'bytes': 295, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'ta2'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2940cc0']}
+not registered {'copy': '0x3d35e90', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d35ef0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'validator_to_state'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce83c0']}
+not registered {'copy': '0x3d36540', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_display_name'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce6550']}
+not registered {'copy': '0x3d36910', 'bytes': 92, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'default_hip3_limits'", 'twins': ['node115-abci-i3923-w1-serfield-2cea860', 'node115-abci-i3923-w1-serfield-5679b90']}
+not registered {'copy': '0x3d36a40', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'token_name_to_canonical_deployer'", 'twins': ['node115-fp-i3923-abci-l1map-w2-293c6a0']}
+not registered {'copy': '0x3d36f80', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_scheduled_cancel'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9150']}
+not registered {'copy': '0x3d375a0', 'bytes': 86, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x3d37710', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'token_to_pending_evm_contract'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2339b60']}
+not registered {'copy': '0x420b5f0', 'bytes': 511, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'epoch_values'", 'twins': ['node115-fp-i3923-abci-w9-4d74d40']}
+not registered {'copy': '0x420c210', 'bytes': 279, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'n'", 'twins': ['node115-fp-i3923-abci-w10-27564f0', 'node115-fp-i3923-abci-w10-5184630']}
+not registered {'copy': '0x4309650', 'bytes': 145, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'system_nonce'", 'twins': ['node115-fp-i3923-abci-struct-prim-w3-282efd0', 'node115-fp-i3923-abci-struct-prim-w3-4e0cab0']}
+not registered {'copy': '0x46a02f0', 'bytes': 434, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_staking_link2'", 'twins': ['node115-fp-i3923-abci-w9-5363e30']}
+not registered {'copy': '0x4da9070', 'bytes': 219, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x4da94e0', 'bytes': 233, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x4da9cc0', 'bytes': 218, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x4da9f80', 'bytes': 219, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x4daa060', 'bytes': 233, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x4daa150', 'bytes': 233, 'reason': 'no shape twin with the same key', 'key': 'None', 'twin_keys': ['None']}
+not registered {'copy': '0x56733f0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_states'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce8bb0']}
+not registered {'copy': '0x56739b0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'retired_signers'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9cc0']}
+not registered {'copy': '0x5673cd0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_scheduled_cancel'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9150']}
+not registered {'copy': '0x5673e00', 'bytes': 295, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'vlt'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2b70e20']}
+not registered {'copy': '0x5674390', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'extra_destination_fractions'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2830170']}
+not registered {'copy': '0x56744b0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'collected_builder_fees'", 'twins': ['node115-fp-i3923-abci-l1map-w2-293f620']}
+not registered {'copy': '0x5675e90', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'validator_to_state'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce83c0']}
+not registered {'copy': '0x5676020', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'user_to_evm_state'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9400']}
+not registered {'copy': '0x56762d0', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'vpv'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce67b0']}
+not registered {'copy': '0x5676c30', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'proposals'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9e40']}
+not registered {'copy': '0x5677e30', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'u'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2830040']}
+not registered {'copy': '0x56789c0', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'validator_to_staged_rewards'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce75d0']}
+not registered {'copy': '0x5678ae0', 'bytes': 298, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'uaR'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2b70f50']}
+not registered {'copy': '0x5679bf0', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'uts'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2ce9280']}
+not registered {'copy': '0x5b68120', 'bytes': 286, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'evm_transfer_escrows'", 'twins': ['node115-fp-i3923-abci-l1map-w2-233aba0']}
+not registered {'copy': '0x5b683d0', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'token_to_pending_evm_contract'", 'twins': ['node115-fp-i3923-abci-l1map-w2-2339b60']}
+not registered {'copy': '0x5b69840', 'bytes': 280, 'reason': 'same-key twin callees not shape-equal or body not qualified', 'key': "b'token_fees_collected'", 'twins': ['node115-fp-i3923-abci-l1map-w2-233b250']}
+registered 29 copies 4419 B; rejected 69
+compiled.json ca03e681a04a2026bf0f6f399721bac6b5b8ea87595c0f0a7fb8dbd9946f632b
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-third-writer-field-copies/register.py
+ok 29 windows 4419 B
+exit 0

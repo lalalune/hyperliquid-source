@@ -8,3 +8,4 @@ run sha256sum research/catalogue/byte-coverage.json research/byte-windows.json
 run python3 -B $P/census.py $P/census.json
 run sha256sum $P/census.json
 run python3 -B $P/summary.py
+run python3 -B $P/delta.py

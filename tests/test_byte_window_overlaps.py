@@ -44,6 +44,26 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertIn('not readable', proc.stderr)
 
+    def test_inverted_window_is_not_a_clean_report(self):
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [
+                {'id': 'inv', 'target': 'node115',
+                 'start': 0x2000, 'end': 0x1000},
+                {'id': 'inside', 'target': 'node115',
+                 'start': 0x1800, 'end': 0x1900},
+            ]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('malformed range', proc.stderr)
+
+    def test_empty_window_is_not_a_clean_report(self):
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [{'id': 'empty', 'target': 'node115',
+                          'start': 0x1000, 'end': 0x1000}]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('malformed range', proc.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

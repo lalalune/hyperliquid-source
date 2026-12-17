@@ -193,7 +193,7 @@ fn plan(
 }
 
 /// `0x36a0200` on the fields it reads.
-fn accrue(reserve: &mut Reserve, now: [u32; 3], fee_rate: u64) {
+pub(crate) fn accrue(reserve: &mut Reserve, now: [u32; 3], fee_rate: u64) {
     let mut record = ReserveRecord([0; 0xb0]);
     let (borrow, supply) = (reserve.borrow_state, reserve.supply_state);
     let words = reserve.balances.into_iter().zip([0x18, 0x20, 0x28]);

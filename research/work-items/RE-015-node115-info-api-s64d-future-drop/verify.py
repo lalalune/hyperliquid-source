@@ -1,4 +1,4 @@
-"""Compare rustc drop glue of a minimal boxed-future model with the #115 info-api destructor 0x29efee0, vtable included. Static; runs no node code."""
+"""Compare rustc drop glue of a minimal boxed-future model with five #115 info-api future destructors, vtables included. Static; runs no node code."""
 import argparse
 import copy
 import hashlib
@@ -28,10 +28,23 @@ BUILD = ["cargo", "+1.95.0", "rustc", "-p", "mybin", "--bin", "mybin", "--releas
          "--offline", "--locked", "--", "-C", "save-temps"]
 DEALLOC, UNWIND = 0x64DF4A0, 0x63F0A50
 ANCHORS = {"_rjem_sdallocx": DEALLOC, "_Unwind_Resume": UNWIND}
-CALLERS = {0x29EFEE0: [0x297CAF6]}
-VTABLE, POLL, FUTURE_SIZE, FUTURE_ALIGN = 0x6443030, 0x297DFE0, 112, 8
+VTABLES = {
+    0x29E1380: [(0x6442780, 56, 8, 0x2978FD0), (0x6442B20, 56, 8, 0x297ABC0), (0x6442B80, 56, 8, 0x2979680),
+                (0x6442C80, 56, 8, 0x29789A0), (0x6442CE0, 56, 8, 0x2978CD0), (0x6442DC0, 56, 8, 0x2979F50)],
+    0x29E1D20: [(0x6442820, 64, 8, 0x297A7D0)],
+    0x29EE240: [(0x6442700, 96, 8, 0x29799D0)],
+    0x29EFBF0: [(0x64428E0, 80, 8, 0x2979800), (0x6442900, 80, 8, 0x29786D0), (0x64429E0, 80, 8, 0x29781A0),
+                (0x6442B00, 80, 8, 0x2979170), (0x6442D60, 80, 8, 0x29787E0)],
+    0x29EFEE0: [(0x6443030, 112, 8, 0x297DFE0)],
+}
+CALLERS = {0x29E1380: [], 0x29E1D20: [], 0x29EE240: [], 0x29EFBF0: [], 0x29EFEE0: [0x297CAF6]}
+CLOSURE = r"\$u7b\$\$u7b\$closure\$u7d\$\$u7d\$\$GT\$"
 DROPS = [
-    ("own", r"_ZN4core3ptr\d+drop_in_place\$LT\$mylib\.\.Handler\.\.bp\.\.\$u7b\$\$u7b\$closure\$u7d\$\$u7d\$\$GT\$", 0x29EFEE0, 0x29EFFBB),
+    ("own", r"_ZN4core3ptr\d+drop_in_place\$LT\$mylib\.\.Inner\.\.q_str\.\." + CLOSURE, 0x29E1380, 0x29E139B),
+    ("own", r"_ZN4core3ptr\d+drop_in_place\$LT\$mylib\.\.Inner\.\.q_str_u64\.\." + CLOSURE, 0x29E1D20, 0x29E1D3B),
+    ("own", r"_ZN4core3ptr\d+drop_in_place\$LT\$mylib\.\.Inner\.\.q\.\." + CLOSURE, 0x29EE240, 0x29EE28B),
+    ("own", r"_ZN4core3ptr\d+drop_in_place\$LT\$mylib\.\.Inner\.\.q_str_a20\.\." + CLOSURE, 0x29EFBF0, 0x29EFC0B),
+    ("own", r"_ZN4core3ptr\d+drop_in_place\$LT\$mylib\.\.Handler\.\.bp\.\." + CLOSURE, 0x29EFEE0, 0x29EFFBB),
 ]
 
 
@@ -109,30 +122,31 @@ def relative_slots(raw, rows):
             if kind & 0xFFFFFFFF == 8}
 
 
-def node_vtable(node):
-    """(drop, size, align, poll) of the node vtable VTABLE."""
+def node_vtables(node, start):
+    """Every node vtable whose drop slot is start, as (slot, size, align, poll)."""
     slots = relative_slots(node.data, node.sections)
-    size, align = struct.unpack("<QQ", node.read(VTABLE + 8, 16))
-    return slots[VTABLE], size, align, slots[VTABLE + 24]
+    return [(slot, *struct.unpack("<QQ", node.read(slot + 8, 16)), slots[slot + 24])
+            for slot in sorted(s for s, add in slots.items() if add == start)]
 
 
-def linked_layout(binary):
-    """[size, align] from every vtable of the linked harness whose drop slot is the rebuilt glue."""
+def linked_layouts(binary):
+    """start -> [size, align] from the vtables of the linked harness whose drop slot is the rebuilt glue."""
     raw = binary.read_bytes()
     rows = sections(raw)
-    drops = []
-    for line in subprocess.run(["nm", binary], capture_output=True, text=True, check=True).stdout.splitlines():
-        parts = line.split()
-        if len(parts) == 3 and any(re.match(p, parts[2]) for _, p, _, _ in DROPS):
-            drops.append(int(parts[0], 16))
-    require(len(drops) == 1, "one linked copy of the glue")
-    out = set()
-    for slot, add in relative_slots(raw, rows).items():
-        if add == drops[0]:
-            row = next(s for s in rows if s["address"] and s["address"] <= slot + 8 < s["address"] + s["size"])
-            out.add(struct.unpack_from("<QQ", raw, row["offset"] + slot + 8 - row["address"]))
-    require(len(out) == 1, "one harness vtable layout")
-    return list(out.pop())
+    slots = relative_slots(raw, rows)
+    names = subprocess.run(["nm", binary], capture_output=True, text=True, check=True).stdout.splitlines()
+    out = dict()
+    for _, pattern, start, _ in DROPS:
+        drops = [int(p[0], 16) for p in (line.split() for line in names) if len(p) == 3 and re.match(pattern, p[2])]
+        require(len(drops) == 1, "one linked copy of %#x glue" % start)
+        found = set()
+        for slot, add in slots.items():
+            if add == drops[0]:
+                row = next(s for s in rows if s["address"] and s["address"] <= slot + 8 < s["address"] + s["size"])
+                found.add(struct.unpack_from("<QQ", raw, row["offset"] + slot + 8 - row["address"]))
+        require(len(found) == 1, "one harness vtable layout for %#x" % start)
+        out[start] = list(found.pop())
+    return out
 
 
 def plain(symbol):
@@ -148,7 +162,7 @@ def build(name, target_dir):
     for path in harness.rglob("*.rs"):
         path.touch()
     subprocess.run(BUILD, cwd=harness, env=env, check=True)
-    table = linked_layout(target_dir / "release/mybin")
+    layouts = linked_layouts(target_dir / "release/mybin")
     found = {}
     for path in sorted((target_dir / "release/deps").glob("mybin-*.o")):
         raw = path.read_bytes()
@@ -158,7 +172,7 @@ def build(name, target_dir):
             for which, pattern, start, _ in DROPS:
                 if which == name and any(re.match(pattern, n) for n in names):
                     body = (bytes(code), [{"offset": o, "kind": k, "addend": a, "width": 4} for o, k, a in rows],
-                            [plain(s) for s in relocation_symbols(raw, names[0])], plain(names[0]), table)
+                            [plain(s) for s in relocation_symbols(raw, names[0])], plain(names[0]), layouts[start])
                     require(found.setdefault(start, body)[:2] == body[:2], "local copies differ")
     return found
 
@@ -171,7 +185,7 @@ def generate(node, target_dir):
     for which, _, start, end in sorted(DROPS, key=lambda r: r[2]):
         require(start in found, f"{start:#x} drop glue missing")
         code, relocations, symbols, symbol, table = found[start]
-        require(table == [FUTURE_SIZE, FUTURE_ALIGN], "harness future layout")
+        require(table == [VTABLES[start][0][1], 8], "harness future layout")
         target = node.read(start, end - start)
         require(len(code) == len(target), f"{start:#x} length {len(code)}")
         result = compare(code, target, relocations)
@@ -207,8 +221,8 @@ def check(doc, blob, node):
         require(row["source_offset"] == offset, "body offset")
         code, target = blob[offset:offset + end - start], node.read(start, end - start)
         offset += end - start
-        require(row["harness_vtable_size_align"] == [FUTURE_SIZE, FUTURE_ALIGN], "harness layout")
-        require(node_vtable(node) == (start, FUTURE_SIZE, FUTURE_ALIGN, POLL), "node vtable")
+        require(node_vtables(node, start) == VTABLES[start], "node vtables")
+        require(all(v[1:3] == (row["harness_vtable_size_align"][0], 8) for v in VTABLES[start]), "harness layout")
         require(sha(target) == row["target_sha256"] and sha(code) == row["source_body_sha256"], "body digest")
         result = compare(code, target, row["relocations"])
         require(result["relocation_qualified"], "bytes differ outside relocations")
@@ -244,7 +258,7 @@ def controls(doc, blob, node):
         "shortened extent": edit(lambda d: d["records"][0].update(end=d["records"][0]["end"] - 1)),
         "changed source": edit(lambda d: d["sources"].update({next(iter(d["sources"])): "0" * 64})),
         "missing record": edit(lambda d: d["records"].pop()),
-        "changed harness future size": edit(lambda d: d["records"][0].update(harness_vtable_size_align=[104, 8])),
+        "changed harness future size": edit(lambda d: d["records"][0].update(harness_vtable_size_align=[48, 8])),
         "allocator renamed to unwinder": edit(rename),
     }
     for name, (bad, data) in cases.items():
@@ -278,6 +292,12 @@ def main():
         print("rebuild: identical bodies and records")
     if args.self_test:
         print(f"{controls(doc, bodies, node)} negative controls rejected")
+    from byte_progress import load_registry
+    windows = [w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"]
+    for start, rows in VTABLES.items():
+        for slot, size, _, poll in rows:
+            owner = [(w["component"], w["id"]) for w in windows if w["start"] <= poll < w["end"]]
+            print("vtable %#x -> drop %#x size %d poll %#x in %s" % (slot, start, size, poll, owner))
     for r in doc["records"]:
         print(f"{r['start']:#x}..{r['end']:#x} {r['harness']}: {r['symbol']}")
     rows = [r["comparison"] for r in doc["records"]]

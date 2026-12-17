@@ -40,7 +40,9 @@ use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
+use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
+use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
 use crate::trades::Trading;
 use crate::spot_send::TokenIds;
@@ -108,6 +110,8 @@ pub(crate) struct Ledgers {
     pub validators: ValidatorLifecycleState,
     /// The stakes of earlier rounds, which give the epoch.
     pub epochs: EpochTracker,
+    /// Who signs for the L1, and who votes on bridge deposits.
+    pub l1_validators: L1Validators,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -363,6 +367,7 @@ impl Ledgers {
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
             epochs: EpochTracker::default(),
+            l1_validators: L1Validators::default(),
         }
     }
 
@@ -471,6 +476,8 @@ impl Ledgers {
             self.epochs.encode(),
             Trading::encode(self.perps.trading.as_ref()),
             schedule_cancel::encode(&self.scheduled_cancels),
+            Funding::encode(self.perps.trading.as_ref().and_then(|trading| trading.funding.as_ref())),
+            self.l1_validators.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -598,6 +605,14 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.scheduled_cancels = schedule_cancel::decode(input)?;
+        }
+        if !input.is_empty()
+            && let Some(funding) = Funding::decode(input)?
+        {
+            out.perps.trading.as_mut().ok_or("funding without trades")?.funding = Some(funding);
+        }
+        if !input.is_empty() {
+            out.l1_validators = L1Validators::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -736,6 +751,7 @@ mod tests {
         l.validators = validators::sample();
         l.epochs = EpochTracker::sample();
         l.scheduled_cancels = schedule_cancel::sample();
+        l.l1_validators = L1Validators::sample();
         l
     }
 
@@ -803,7 +819,19 @@ mod tests {
 
     /// The state before scheduled cancels were stored.
     fn without_schedules() -> Ledgers {
-        Ledgers { scheduled_cancels: Tracker::default(), ..full() }
+        Ledgers { scheduled_cancels: Tracker::default(), ..without_funding() }
+    }
+
+    /// The state before samples of funding were stored.
+    fn without_funding() -> Ledgers {
+        let mut ledgers = without_l1_validators();
+        ledgers.perps.trading.as_mut().unwrap().funding = None;
+        ledgers
+    }
+
+    /// The state before the validators of the L1 were stored.
+    fn without_l1_validators() -> Ledgers {
+        Ledgers { l1_validators: L1Validators::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -900,6 +928,7 @@ mod tests {
         assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
         assert_eq!(after.epochs.encode(), before.epochs.encode());
         assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
+        assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -940,6 +969,8 @@ mod tests {
             without_epochs(),
             without_trading(),
             without_schedules(),
+            without_funding(),
+            without_l1_validators(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

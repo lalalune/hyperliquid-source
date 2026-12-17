@@ -1,0 +1,17 @@
+RE-012 replay cold-quorum load: raw command log (bash -x of build.sh, sha256, verify.py, experiments.py). Compiler warning blocks from vendored crates are filtered out; everything else is verbatim.
++ cd research/work-items/RE-012-node115-replay-cold-quorum-load
++ bash build.sh /tmp/rlo
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum ../../../artifacts/node/115/hl-node
++ cut -c1-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ python3 -B verify.py --model /tmp/rlo/hl --check
+{"replay-load": {"target_bytes": 970, "model_bytes": 967, "target_instructions": 184, "model_instructions": 183, "aligned_equal_instructions": 181, "residual_hunks": 4}, "controls_rejected": 4}
++ python3 -B verify.py --check
+{"replay-load": {"target_bytes": 970, "model_bytes": 967, "target_instructions": 184, "model_instructions": 183, "aligned_equal_instructions": 181, "residual_hunks": 4}, "controls_rejected": 4}
++ python3 -B experiments.py /tmp/rle
+{"variant": "baseline", "model_bytes": 967, "model_instructions": 183, "aligned_equal_instructions": 181, "residual_hunks": 4}
+{"variant": "one statement: .unwrap()? keeps the path drop in both arms", "model_bytes": 989, "model_instructions": 185, "aligned_equal_instructions": 93, "residual_hunks": 30}
+{"variant": "no spare slot before n", "model_bytes": 967, "model_instructions": 183, "aligned_equal_instructions": 180, "residual_hunks": 5}
+{"variant": "make_parts cannot unwind", "model_bytes": 787, "model_instructions": 154, "aligned_equal_instructions": 59, "residual_hunks": 20}
+{"variant": "Live drop cannot unwind (no dyn boxes)", "model_bytes": 961, "model_instructions": 182, "aligned_equal_instructions": 180, "residual_hunks": 5}

@@ -160,13 +160,13 @@ pub(crate) struct Send {
 }
 
 /// Send from one perpetual balance to another (`0x2457b20`, `0x2bfb080`). The
-/// errors are as above.
+/// errors are as above. `unpaid` is the mark in `activation_fee`.
 pub(crate) fn send(
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
     last_sends: &mut BTreeMap<Address, u64>,
     native_token: Option<usize>,
-    user: Address,
+    (user, unpaid): (Address, bool),
     request: &Send,
 ) -> Result<Result<(), u16>, String> {
     let mut bytes = [0; 0x78];
@@ -207,7 +207,7 @@ pub(crate) fn send(
         Err(tag) => return Ok(Err(tag)),
     };
 
-    let fee = activation_fee(house, spot, user, to);
+    let fee = activation_fee(house, spot, (user, unpaid), to);
     // `0x4482740`, with both comparisons before any change.
     if units <= fee {
         return Ok(Err(TAG_LESS_THAN_FEE));
@@ -231,17 +231,17 @@ pub(crate) fn send(
 }
 
 /// `0x2bfad60`. An account is new if it has no row in the perpetual or the spot
-/// table. Two inputs of #115 are not stored here: the contract linked to the
-/// first token, whose sends are free, and the mark of accounts it has funded,
-/// which pay for their first send to anyone.
+/// table. A sender with the mark of `L1Validators::unpaid` pays for a send to
+/// anyone. One input of #115 is not stored here: the contract linked to the
+/// first token, whose sends are free and mark the accounts they make.
 pub(crate) fn activation_fee(
     house: &PerpDexClearinghouse,
     spot: &SpotClearinghouse,
-    from: Address,
+    (from, unpaid): (Address, bool),
     to: Address,
 ) -> u64 {
     let known = house.funding.accounts.contains_key(&to) || spot.user_states.contains_key(&to);
-    let free = exempt(&to) || known || is_token_system(&to) || exempt(&from);
+    let free = exempt(&to) || !unpaid && (known || is_token_system(&to)) || exempt(&from);
     if free { 0 } else { ACTIVATION_FEE }
 }
 
@@ -301,7 +301,7 @@ mod tests {
 
         fn send_text(&mut self, from: Address, to: &str, amount: &str, time: u64) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), amount: amount.into(), time };
-            send(&mut self.house, &self.spot, &mut self.last, self.native, from, &request)
+            send(&mut self.house, &self.spot, &mut self.last, self.native, (from, false), &request)
         }
 
         fn balance(&self, user: Address) -> Option<i64> {
@@ -348,7 +348,8 @@ mod tests {
 
     #[test]
     fn only_new_accounts_have_a_fee() {
-        let fee = |from, to| activation_fee(&State::new().house, &SpotClearinghouse::default(), from, to);
+        let fee_of = |from, to| activation_fee(&State::new().house, &SpotClearinghouse::default(), from, to);
+        let fee = |from, to| fee_of((from, false), to);
         assert_eq!((fee(USER, NEW), fee(USER, KNOWN)), (1_000_000, 0));
         let ends = [(0x20, 99_999), (0x30, 1_000_000), (0x31, 1_000_000), (0x32, 99_999)];
         for (prefix, end) in ends {
@@ -359,6 +360,11 @@ mod tests {
             let want = if prefix == 0x20 { 1_000_000 } else { 0 };
             assert_eq!(fee(prefixed(prefix, 0), NEW), want);
         }
+
+        // An account made by a deposit pays for its first send to anyone.
+        let first = |from, to| fee_of((from, true), to);
+        assert_eq!((first(USER, KNOWN), first(USER, prefixed(0x20, 0))), (1_000_000, 1_000_000));
+        assert_eq!((first(USER, prefixed(0x30, 0)), first(prefixed(0x30, 0), KNOWN)), (0, 0));
 
         let mut s = State::new();
         assert_eq!(s.send(USER, NEW, "1", 1), Ok(Err(0x5e)));

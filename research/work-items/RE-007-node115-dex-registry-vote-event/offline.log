@@ -1,0 +1,60 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); [print(hex(a), hex(f[a]), f[a]-a) for a in (0x2c02dd0, 0x54f2b10, 0x44d7b10, 0x3fbb2a0, 0x2c97170, 0x5631820)]"
+0x2c02dd0 0x2c03083 691
+0x54f2b10 0x54f2dc3 691
+0x44d7b10 0x44d7f07 1015
+0x3fbb2a0 0x3fbb420 384
+0x2c97170 0x2c972db 363
+0x5631820 0x563198b 363
+
+$ python3 rebuild.py --write --self-test --source-negatives --unregistered-copy --write-delta /tmp/vote-delta.json 2>/dev/null
+neg_freeze_state negative node115-fp-dexreg-vote-event-2c02dd0: compiled lengths [647] vs target 691, qualified=0
+neg_readonly_sink negative node115-fp-dexreg-vote-event-2c02dd0: compiled lengths [638] vs target 691, qualified=0
+neg_light_ev negative node115-fp-dexreg-vote-event-2c02dd0: compiled lengths [620] vs target 691, qualified=0
+unregistered second copy 0x54f2b10: _ZN17dexreg_vote_event11dexreg_vote relocation_qualified=True raw_equal_bytes=627/691
+PASS: 1/1 dex-registry vote-event FDE verified (691 B first-party; raw_equal=616/691 B, reloc=76 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 1/1 dex-registry vote-event FDE verified (691 B first-party; raw_equal=616/691 B, reloc=76 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x2c02dd0 --stop-address=0x2c02f9e ../../../artifacts/node/115/hl-node | grep -E "0x28\]|0xccccccccccccccc|0xba0|0x3f08|0x60\]|0x68\]|0x1a2|cmp    al|0x7d0|0x7c8|0x156|0x4c0|0x20\]|0x8000000000000000|0x14$|0xb9b|0xb0$|call" | cut -c1-110
+ 2c02de6:	4c 8b 61 28          	mov    r12,QWORD PTR [rcx+0x28]
+ 2c02dea:	48 b8 cc cc cc cc cc 	movabs rax,0xccccccccccccccc
+ 2c02e03:	48 81 c6 a0 0b 00 00 	add    rsi,0xba0
+ 2c02e0a:	4d 8d 86 08 3f 00 00 	lea    r8,[r14+0x3f08]
+ 2c02e11:	41 8b 46 68          	mov    eax,DWORD PTR [r14+0x68]
+ 2c02e1c:	49 8b 46 60          	mov    rax,QWORD PTR [r14+0x60]
+ 2c02e38:	ff 15 2a 4c 8e 03    	call   QWORD PTR [rip+0x38e4c2a]        # 64e7a68 <__register_atfork@plt+0xf5e
+ 2c02e5c:	81 f9 a2 01 00 00    	cmp    ecx,0x1a2
+ 2c02e68:	3c 01                	cmp    al,0x1
+ 2c02e70:	49 83 be d0 07 00 00 	cmp    QWORD PTR [r14+0x7d0],0x0
+ 2c02e7e:	4d 8b 6f 20          	mov    r13,QWORD PTR [r15+0x20]
+ 2c02e97:	4d 8b a6 c8 07 00 00 	mov    r12,QWORD PTR [r14+0x7c8]
+ 2c02e9e:	66 c7 44 24 50 56 01 	mov    WORD PTR [rsp+0x50],0x156
+ 2c02eaa:	e8 61 d9 8d 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2c02eaf:	f2 41 0f 10 84 24 c0 	movsd  xmm0,QWORD PTR [r12+0x4c0]
+ 2c02efb:	48 b8 00 00 00 00 00 	movabs rax,0x8000000000000000
+ 2c02f0d:	bf 14 00 00 00       	mov    edi,0x14
+ 2c02f12:	ff 15 68 c5 8d 03    	call   QWORD PTR [rip+0x38dc568]        # 64df480 <__register_atfork@plt+0xed8
+ 2c02f21:	49 8d 4e 60          	lea    rcx,[r14+0x60]
+ 2c02f25:	49 81 c6 9b 0b 00 00 	add    r14,0xb9b
+ 2c02f44:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 2c02f49:	48 c7 44 24 28 01 00 	mov    QWORD PTR [rsp+0x28],0x1
+ 2c02f6e:	ba b0 00 00 00       	mov    edx,0xb0
+ 2c02f76:	ff 15 8c c5 8d 03    	call   QWORD PTR [rip+0x38dc58c]        # 64df508 <__register_atfork@plt+0xed9
+ 2c02f91:	ff 15 39 3b 8e 03    	call   QWORD PTR [rip+0x38e3b39]        # 64e6ad0 <__register_atfork@plt+0xf4f
+ 2c02f97:	66 c7 03 a2 01       	mov    WORD PTR [rbx],0x1a2
+
+$ objdump -s --start-address=0x4599a0 --stop-address=0x4599a8 ../../../artifacts/node/115/hl-node | tail -1
+ 4599a0 00000000 80842e41                    .......A        
+
+$ python3 - < twin_scan.py
+0x2c02dd0 calls ['GOT:44d7b10', '0x44e0810', 'GOT:6355830', 'GOT:memcpy@GLIBC_2.14', 'GOT:3fbb2a0', 'GOT:141e251', 'GOT:1680c30', '0x44e0810', '0x63f0a50', 'GOT:1680cab', '0x2c97170', '0x63f0a50']
+0x54f2b10 calls ['GOT:44d7b10', '0x44e0810', 'GOT:6355830', 'GOT:memcpy@GLIBC_2.14', 'GOT:3fbb2a0', 'GOT:141e251', 'GOT:1680c30', '0x44e0810', '0x63f0a50', 'GOT:1680cab', '0x5631820', '0x63f0a50']
+FDEs of 691 B: 29 with > 500 equal bytes vs 0x2c02dd0: [('0x2c02dd0', 691), ('0x54f2b10', 616)]
+

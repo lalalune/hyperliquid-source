@@ -10,10 +10,10 @@
    "end": 95481771,
    "target_body_sha256": "6a84e9dee28cdfd32319c68f7e306ab84609fd763c6c71c760c1f3404e2e27a9",
    "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h8272a166b35c99a8E",
-   "source_va": 192752,
+   "source_va": 193744,
    "source_offset": 0,
    "source_length": 123,
-   "source_body_sha256": "af38f229849389c7fdd72353acc6e445d77e219aaf06a281fa9c2c3aaf94cd1b",
+   "source_body_sha256": "18a58d50a4b3be9bb858ffaad22fc02c7920971dc000bdf13fe2e37941f679c9",
    "relocations": [
     {
      "offset": 49,
@@ -113,7 +113,7 @@
      "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h5c02c333432525fdE",
      "source_length": 123,
      "same_length": true,
-     "source_body_sha256": "bd0d6521d57d8b2e94f4d3455d19e642fddee3e82511e66513c3e94b759dd69f",
+     "source_body_sha256": "075624bd5ffb66eeb2555ea56a30332afe34dc368931808ad44761dcf3461316",
      "comparison": {
       "bytes": 123,
       "raw_equal_bytes": 111,
@@ -145,7 +145,7 @@
      "source_symbol": "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17hb7c15451c54fc92cE",
      "source_length": 123,
      "same_length": true,
-     "source_body_sha256": "c1fde6ce594e9c73e21ca632c61cf1d0e931965cb0630b8be56762bd3cdd559a",
+     "source_body_sha256": "d132a72dd245447e890c5d1b9c1c01c65647243789370b04954cdd7cf8445bef",
      "comparison": {
       "bytes": 123,
       "raw_equal_bytes": 111,
@@ -184,6 +184,422 @@
      "start": 95481648,
      "end": 95481771,
      "lsda": 4136336,
+     "section": ".text"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place of Result<Option<Vec<Loaded>>, E> with E a u8-tagged error enum owning an io::Error or a String",
+   "start": 92117408,
+   "end": 92117556,
+   "target_body_sha256": "8e9719865b566e6bb0868f6e6b09a6040527b331c587de443d8fb959881dc0f3",
+   "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17he66247f2d153567eE",
+   "source_va": 193584,
+   "source_offset": 123,
+   "source_length": 148,
+   "source_body_sha256": "d48d6817a46b7b81ee16e8779f38edc8a7923cc253fcdd57434c7de2240e7e87",
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "type": 4,
+     "addend": 32364
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 144,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h7848b991bec58571E",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 33,
+     "direct_call": 95750544
+    },
+    {
+     "offset": 62,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 109,
+     "direct_call": 92150128
+    },
+    {
+     "offset": 136,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 144,
+     "direct_call": 104794704
+    }
+   ],
+   "source_data_bytes": {},
+   "comparison": {
+    "bytes": 148,
+    "raw_equal_bytes": 134,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 128,
+    "equal_non_relocation_bytes": 128,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     33,
+     34,
+     35,
+     62,
+     63,
+     64,
+     109,
+     110,
+     136,
+     137,
+     138,
+     144,
+     145,
+     146
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17h7ee5dfe3ca8b8984E",
+     "source_length": 148,
+     "same_length": true,
+     "source_body_sha256": "bacc35849d91b6d8410e7eded089489ae11d158e55b82674df632e6bd2ed6dad",
+     "comparison": {
+      "bytes": 148,
+      "raw_equal_bytes": 134,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 128,
+      "equal_non_relocation_bytes": 128,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       33,
+       34,
+       35,
+       62,
+       63,
+       64,
+       109,
+       110,
+       136,
+       137,
+       138,
+       144,
+       145,
+       146
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr131drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$17hef5b2442ce4fe626E",
+     "source_length": 148,
+     "same_length": true,
+     "source_body_sha256": "8d19b7eb4d001b23c724079badc3da0c0dabde2a265ca628323dd08ad08c828d",
+     "comparison": {
+      "bytes": 148,
+      "raw_equal_bytes": 134,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 128,
+      "equal_non_relocation_bytes": 128,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       33,
+       34,
+       35,
+       62,
+       63,
+       64,
+       109,
+       110,
+       136,
+       137,
+       138,
+       144,
+       145,
+       146
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 92671767,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 92117408,
+     "end": 92117556,
+     "lsda": 3991580,
+     "section": ".text"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place of Result<Vec<Committed>, E2> with E2 a u8-tagged error enum owning Strings",
+   "start": 94640944,
+   "end": 94641114,
+   "target_body_sha256": "280293935b7a54669cb043a0514d88f10e7c9d569b564a0384064668c90f719f",
+   "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17he2d173ac1ddda775E",
+   "source_va": 193408,
+   "source_offset": 271,
+   "source_length": 170,
+   "source_body_sha256": "9e496589c97aab1d340467488635e85d2987c888a6cddb009f8ac674336e22ef",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb01722a6d1f162e2E",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 24,
+     "direct_call": 95738720
+    },
+    {
+     "offset": 95,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 122,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 158,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 166,
+     "direct_call": 104794704
+    }
+   ],
+   "source_data_bytes": {},
+   "comparison": {
+    "bytes": 170,
+    "raw_equal_bytes": 155,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 150,
+    "equal_non_relocation_bytes": 150,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     24,
+     25,
+     26,
+     95,
+     96,
+     97,
+     122,
+     123,
+     124,
+     158,
+     159,
+     160,
+     166,
+     167,
+     168
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17heb376d6fc5bfad8bE",
+     "source_length": 170,
+     "same_length": true,
+     "source_body_sha256": "662f74d8b2a0d07bedad421c21117c63f64fbc77650d5b99fcf55cd051f90f9e",
+     "comparison": {
+      "bytes": 170,
+      "raw_equal_bytes": 155,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 150,
+      "equal_non_relocation_bytes": 150,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       24,
+       25,
+       26,
+       95,
+       96,
+       97,
+       122,
+       123,
+       124,
+       158,
+       159,
+       160,
+       166,
+       167,
+       168
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$17h5988978923af47a8E",
+     "source_length": 170,
+     "same_length": true,
+     "source_body_sha256": "9e496589c97aab1d340467488635e85d2987c888a6cddb009f8ac674336e22ef",
+     "comparison": {
+      "bytes": 170,
+      "raw_equal_bytes": 155,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 150,
+      "equal_non_relocation_bytes": 150,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       24,
+       25,
+       26,
+       95,
+       96,
+       97,
+       122,
+       123,
+       124,
+       158,
+       159,
+       160,
+       166,
+       167,
+       168
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94344554,
+     "opcode": 232
+    },
+    {
+     "pc": 94344705,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94640944,
+     "end": 94641114,
+     "lsda": 4084464,
      "section": ".text"
     }
    ]

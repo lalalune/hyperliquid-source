@@ -5,16 +5,16 @@ $ cargo +1.95.0 --version
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 
 $ RE015_PFM_TARGET_DIR=/tmp/re015-pfm-log python3 research/work-items/RE-015-node115-par-filter-map-warning/verify.py --build
-build: fn _ZN3pfm24check_par_filter_map_res17h5c6b45e51a079b89E 383 B sha256 a6574a87746d4fb783bb8b8f0eca5dfe9cdb29af07d1899cb75e5355d7303b46 relocations 16
+build: fn _ZN3pfm24check_par_filter_map_res17h5c6b45e51a079b89E 383 B sha256 0cf9c453cdbfa1acb387d90ab97d5548e8ec2053ae8d80cd287751d988f3e786 relocations 16
 fn 0x46dc2d0..0x46dc44f 383 B relocation_fields=16 raw_equal_bytes=321 relocation_qualified=True internal_branches=2
   +33 lea .rodata -> 0x7db7f2: rodata literal 'large par_filter_map res' equal to the harness
   +81 lea .text -> 0x41ca900: code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)
-  +103 lea .text -> 0x41ca780: code address, not a registered window
+  +103 lea .text -> 0x41ca780: code address; registered window node115-foundation-limited-display-debug-usize-41ca780 (foundation)
   +130 lea .rodata -> 0x447168: rodata format template 37 B equal to the harness: c00e204040205b7265735f6c656e3a20c00f5d2040205b6f7269675f6c656e3a20c0015d00
   +146 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
   +153 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
   +197 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
-  +250 movzx .bss -> 0x64ffe80: crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511
+  +250 movzx .bss -> 0x64ffe80: crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.5414108165290600171
   +272 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
   +279 lea .data.rel.ro -> 0x6411248: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
   +295 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
@@ -24,18 +24,26 @@ fn 0x46dc2d0..0x46dc44f 383 B relocation_fields=16 raw_equal_bytes=321 relocatio
   +371 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
   +379 call .plt -> 0x63f0a50: code address, not a registered window
 masked-equal twins: []
+formatter 0x41ca780..0x41ca7f8 120 B relocation_fields=5 raw_equal_bytes=102 relocation_qualified=True
+  chain: harness callee _ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B masked-equal over 5 fields; calls _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE 421 B masked-equal at 0x46dcde0
+  data: +38 0x6482698 writer vtable (observation): drop=None, size=None, align=None, write_str=0x14cd3b0 [node115-fp-foundation-bucket-limited_write_str], write_char=0x41c6bb0 [node115-abci-evm-checkpoint-write-char-41c6bb0], write_fmt=0x41c6cf0 [node115-abci-evm-checkpoint-write-fmt-41c6cf0]
+  data: +45 0x43b857 format template 2 B equal to the harness: c000
+  data: +103 0x7c7014 literal [...] equal to the harness
+  masked-equal siblings (other inner callees, not credited): 86
+  +81 0x41ca900: harness callee _ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B masked-equal over 5 fields
+  +103 0x41ca780: harness callee _ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B masked-equal over 5 fields; calls _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE 421 B masked-equal at 0x46dcde0
 
 $ python3 research/work-items/RE-015-node115-par-filter-map-warning/verify.py --check
 check: records.json reproduces
 fn 0x46dc2d0..0x46dc44f 383 B relocation_fields=16 raw_equal_bytes=321 relocation_qualified=True internal_branches=2
   +33 lea .rodata -> 0x7db7f2: rodata literal 'large par_filter_map res' equal to the harness
   +81 lea .text -> 0x41ca900: code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)
-  +103 lea .text -> 0x41ca780: code address, not a registered window
+  +103 lea .text -> 0x41ca780: code address; registered window node115-foundation-limited-display-debug-usize-41ca780 (foundation)
   +130 lea .rodata -> 0x447168: rodata format template 37 B equal to the harness: c00e204040205b7265735f6c656e3a20c00f5d2040205b6f7269675f6c656e3a20c0015d00
   +146 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
   +153 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
   +197 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
-  +250 movzx .bss -> 0x64ffe80: crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511
+  +250 movzx .bss -> 0x64ffe80: crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.5414108165290600171
   +272 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
   +279 lea .data.rel.ro -> 0x6411248: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
   +295 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
@@ -45,12 +53,20 @@ fn 0x46dc2d0..0x46dc44f 383 B relocation_fields=16 raw_equal_bytes=321 relocatio
   +371 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
   +379 call .plt -> 0x63f0a50: code address, not a registered window
 masked-equal twins: []
+formatter 0x41ca780..0x41ca7f8 120 B relocation_fields=5 raw_equal_bytes=102 relocation_qualified=True
+  chain: harness callee _ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B masked-equal over 5 fields; calls _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE 421 B masked-equal at 0x46dcde0
+  data: +38 0x6482698 writer vtable (observation): drop=None, size=None, align=None, write_str=0x14cd3b0 [node115-fp-foundation-bucket-limited_write_str], write_char=0x41c6bb0 [node115-abci-evm-checkpoint-write-char-41c6bb0], write_fmt=0x41c6cf0 [node115-abci-evm-checkpoint-write-fmt-41c6cf0]
+  data: +45 0x43b857 format template 2 B equal to the harness: c000
+  data: +103 0x7c7014 literal [...] equal to the harness
+  masked-equal siblings (other inner callees, not credited): 86
+  +81 0x41ca900: harness callee _ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B masked-equal over 5 fields
+  +103 0x41ca780: harness callee _ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B masked-equal over 5 fields; calls _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE 421 B masked-equal at 0x46dcde0
 
 $ python3 research/work-items/RE-015-node115-par-filter-map-warning/formatters.py /tmp/re015-pfm-log/release/app
+_ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B vs node 0x41ca780: masked-equal True over 5 fields
+_ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B vs node 0x41ca900: masked-equal False over 5 fields
 _ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B vs node 0x41ca780: masked-equal False over 5 fields
 _ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B vs node 0x41ca900: masked-equal True over 5 fields
-_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E 120 B vs node 0x41ca780: masked-equal True over 5 fields
-_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E 120 B vs node 0x41ca900: masked-equal False over 5 fields
 
 $ python3 research/work-items/RE-015-node115-par-filter-map-warning/variants.py
 warning: function `set_flag` is never used

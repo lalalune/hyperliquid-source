@@ -1,15 +1,18 @@
-RE-008 node 115 consensus: drop of Result<Option<Vec<Loaded>>, anyhow::Error> 0x5b0ef30 (relocation-qualified, 123 B)
+RE-008 node 115 consensus: drops of Result<Option<Vec<Loaded>>, anyhow::Error> 0x5b0ef30 and Result<Option<Vec<Loaded>>, E> 0x57d99a0, drop of Result<Vec<Committed>, E2> 0x5a41b30 (relocation-qualified, 441 B)
 =====================================================================================================================
 
-Lane: consensus approach B (issue 3926). One complete .text FDE, 0x5b0ef30..0x5b0efab, newly registered in
-research/byte-windows.json as node115-fp-re008-loaded-result-drop-5b0ef30. No registered window, inline or in
-any research/byte-windows/*.json shard, overlapped it before registration; overlaps.py output in offline.log is empty.
+Lane: consensus approach B (issue 3926). Three complete .text FDEs, 0x5b0ef30..0x5b0efab, 0x57d99a0..0x57d9a34 (first follow-up) and 0x5a41b30..0x5a41bda
+(second follow-up), newly registered in research/byte-windows.json as node115-fp-re008-loaded-result-drop-5b0ef30,
+-57d99a0 and -5a41b30. No registered window, inline or in any research/byte-windows/*.json shard, overlapped any
+of them before registration; overlaps.py output in offline.log is empty.
 
 Result
 ------
 | target | extent | bytes | non-relocation bytes equal | relocation bytes |
 |---|---|---|---|---|
 | 0x5b0ef30 | 0x5b0ef30..0x5b0efab | 123 | 107/107 | 16 (2 PLT32, 2 GOTPCREL) |
+| 0x57d99a0 | 0x57d99a0..0x57d9a34 | 148 | 128/128 | 20 (3 PLT32, 2 GOTPCREL) |
+| 0x5a41b30 | 0x5a41b30..0x5a41bda | 170 | 150/150 | 20 (2 PLT32, 3 GOTPCREL) |
 
 Controls: node codegen-units 1 and 16, messages crate kept at 5, both reproduce the same body. Drop glue of
 this kind does not depend on the codegen-unit count, so the controls are not discriminating.
@@ -23,7 +26,16 @@ Observations
   Landing pad: free the buffer and resume.
 * 0x5b50990 is <Vec<Loaded> as Drop>::drop, matched and registered by
   RE-008-node115-consensus-identity-batch-16 (node115-fp-consensus-5b50990); Loaded is 400 = 0x190 bytes there.
-* One direct caller, 0x59f93c9 in FDE 0x59f73d0, which references consensus/network.rs 206, 207, 215
+* 0x57d99a0: read the tag byte at +0. Tag 0x12 is Ok: the capacity at +8 is the Option niche (MIN is None);
+  otherwise call 0x5b50990 and free capacity * 0x190 bytes at +0x10. Tags below 0xf and tag 0x10 own nothing,
+  tag 0xf tail-jumps to drop_in_place<std::io::Error> 0x57e1970 for the word at +0x10, any other tag frees a byte
+  buffer (capacity +8, pointer +0x10). One direct caller, 0x5860f17 in FDE 0x5860e10, which has no consensus Location
+  reference; its only direct caller is 0x59f8f34 in FDE 0x59f73d0 (consensus/network.rs, rpc.rs), see offline.log.
+* 0x5a41b30: read the tag byte at +0. Tag 0x2e is Ok: call <Vec<Committed> as Drop>::drop 0x5b4db60 (batch 16,
+  Committed is 432 = 0x1b0 bytes) and free capacity * 0x1b0 bytes at +0x10. Tag 0x10 frees two byte buffers
+  (capacity +8 / pointer +0x10, then +0x20 / +0x28), tags 0x13 and 0x20 free one at +8 / +0x10, the rest own
+  nothing. Two direct callers, 0x59f956a and 0x59f9601, both in FDE 0x59f73d0.
+* 0x5b0ef30: one direct caller, 0x59f93c9 in FDE 0x59f73d0, which references consensus/network.rs 206, 207, 215
   and consensus/rpc.rs 244, 263 (rebuild.py --attribution in offline.log).
 
 Inferences
@@ -31,14 +43,26 @@ Inferences
 * The value is a Result whose Ok side is Option<Vec<Loaded>> and whose Err side is anyhow::Error: the
   niche values and the inlined vtable-slot drop fit that type exactly. The Loaded layout is the batch-16
   stand-in; this packet does not prove its field names.
+* 0x57d99a0 is a Result whose Err side is an error enum with a one-byte tag and at least 18 variants; Ok takes
+  the first free tag value 0x12. The stand-in Ee = { V0(u8), V1..V14, V15(u64, io::Error), V16([u64; 3]),
+  V17(String) } fixes only what the drop reads: V0(u8) keeps the tag one byte wide, V16 forces a tagged
+  layout instead of a niche in the String. The real error type and its other payloads are unknown.
+* 0x5a41b30 is a Result whose Err side has a one-byte tag and at least 46 variants (Ok takes tag 0x2e). Stand-in
+  Eg = { V0(u8), V1([u64; 6]), V2..V15, V16(String, String), V17, V18, V19(String), V20..V31, V32(String),
+  V33..V45 }; V1 only forces a tagged layout. The Ok test stays separate from the three-case error chain only
+  when drop_in_place<Eg> also has a user of its own (one::<Eg>); without it LLVM folds all four cases into one
+  jump table.
+* drop_in_place<std::io::Error> stays out of line only with a second user in the crate (one::<std::io::Error>);
+  with a single caller it is inlined and the body grows to 311 bytes.
 * The out-of-line Vec::drop call with an inline free reproduces only when the types and their users live in
   an upstream crate and the global allocator in the downstream crate, as in batch 16. An earlier single-crate
   harness either tail-jumped to drop_in_place<Vec<T>> or inlined the element loop.
 
 Source
 ------
-messages/src/lib.rs is RE-008-node115-consensus-identity-batch-16/source/messages.rs with one added user,
-one::<Result<Option<Vec<Loaded>>, anyhow::Error>>. src/main.rs is that packet node.rs with
+messages/src/lib.rs is RE-008-node115-consensus-identity-batch-16/source/messages.rs with five added users,
+one::<Result<Option<Vec<Loaded>>, anyhow::Error>>, one::<Result<Option<Vec<Loaded>>, Ee>>, one::<std::io::Error>,
+one::<Result<Vec<Committed>, Eg>> and one::<Eg>, and the Ee and Eg stand-in enums. src/main.rs is that packet node.rs with
 extern crate tikv_jemallocator and a bin main. anyhow 1.0.105 is the real crate.
 
 Unknowns

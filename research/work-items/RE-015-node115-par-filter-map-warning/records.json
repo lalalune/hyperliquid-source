@@ -7,7 +7,7 @@
   "size": 383,
   "node_sha256": "7257b716e80f2fcc51befcb4572fab8740885101a32e0ea5ca7f509d2685db73",
   "ours_symbol": "_ZN3pfm24check_par_filter_map_res17h5c6b45e51a079b89E",
-  "ours_sha256": "a6574a87746d4fb783bb8b8f0eca5dfe9cdb29af07d1899cb75e5355d7303b46",
+  "ours_sha256": "0cf9c453cdbfa1acb387d90ab97d5548e8ec2053ae8d80cd287751d988f3e786",
   "relocation_fields": 16,
   "raw_equal_bytes": 321,
   "relocation_qualified": true,
@@ -33,7 +33,7 @@
    "width": 4,
    "kind": 2,
    "addend": -4,
-   "symbol": "_ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17he9c7f68bd83db0d1E"
+   "symbol": "_ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E"
   },
   {
    "offset": 130,
@@ -68,7 +68,7 @@
    "width": 4,
    "kind": 2,
    "addend": -4,
-   "symbol": "_ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511"
+   "symbol": "_ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.5414108165290600171"
   },
   {
    "offset": 272,
@@ -140,14 +140,16 @@
    "mnem": "lea",
    "node_target": "0x41ca900",
    "section": ".text",
-   "check": "code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)"
+   "check": "code address; registered window node115-fp-abci-evm-checkpoint-message-41ca900 (abci)",
+   "callee_chain": "harness callee _ZN84_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hae8c4ecc438096fbE 120 B masked-equal over 5 fields"
   },
   {
    "field": 103,
    "mnem": "lea",
    "node_target": "0x41ca780",
    "section": ".text",
-   "check": "code address, not a registered window"
+   "check": "code address; registered window node115-foundation-limited-display-debug-usize-41ca780 (foundation)",
+   "callee_chain": "harness callee _ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B masked-equal over 5 fields; calls _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE 421 B masked-equal at 0x46dcde0"
   },
   {
    "field": 130,
@@ -185,7 +187,7 @@
    "mnem": "movzx",
    "node_target": "0x64ffe80",
    "section": ".bss",
-   "check": "crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.8124448867837676511"
+   "check": "crate-private AtomicBool in .bss, harness symbol _ZN3pfm4FLAG17h1851db52a9f5ec8aE.0.llvm.5414108165290600171"
   },
   {
    "field": 272,
@@ -247,5 +249,147 @@
    "check": "code address, not a registered window"
   }
  ],
- "masked_equal_twins": []
+ "masked_equal_twins": [],
+ "formatter": {
+  "start": "0x41ca780",
+  "end": "0x41ca7f8",
+  "size": 120,
+  "node_sha256": "ddeb74e554810d8ca3f87646e6534992389be50c6bc7a4a6fddb00a69da9c7be",
+  "ours_symbol": "_ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E",
+  "ours_sha256": "79d9430eb20fb1499cac39adf322bc637a5149b4ff4aa99b7b250bb9591160d0",
+  "relocation_fields": 5,
+  "raw_equal_bytes": 102,
+  "relocation_qualified": true,
+  "relocations": [
+   {
+    "offset": 26,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE"
+   },
+   {
+    "offset": 38,
+    "width": 4,
+    "kind": 2,
+    "addend": 4916,
+    "symbol": ""
+   },
+   {
+    "offset": 45,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": ".Lanon.e14efc795ae42015465fd1a4ffaf8d8c.1"
+   },
+   {
+    "offset": 61,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+   },
+   {
+    "offset": 103,
+    "width": 4,
+    "kind": 2,
+    "addend": 21596,
+    "symbol": ""
+   }
+  ],
+  "callee_chain": "harness callee _ZN82_$LT$pfm..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h6b82a28dac1ba941E 120 B masked-equal over 5 fields; calls _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5745bb049656f6cbE 421 B masked-equal at 0x46dcde0",
+  "data_checks": [
+   "+38 0x6482698 writer vtable (observation): drop=None, size=None, align=None, write_str=0x14cd3b0 [node115-fp-foundation-bucket-limited_write_str], write_char=0x41c6bb0 [node115-abci-evm-checkpoint-write-char-41c6bb0], write_fmt=0x41c6cf0 [node115-abci-evm-checkpoint-write-fmt-41c6cf0]",
+   "+45 0x43b857 format template 2 B equal to the harness: c000",
+   "+103 0x7c7014 literal [...] equal to the harness"
+  ],
+  "masked_equal_siblings_not_credited": [
+   "0x14ce4e0",
+   "0x14ce560",
+   "0x14ce5e0",
+   "0x14ce660",
+   "0x14ce6e0",
+   "0x14ce7e0",
+   "0x14ce860",
+   "0x14ce8e0",
+   "0x14ce960",
+   "0x25ffc10",
+   "0x25ffc90",
+   "0x25ffd10",
+   "0x25ffd90",
+   "0x25ffe10",
+   "0x25ffe90",
+   "0x25fff10",
+   "0x25fff90",
+   "0x2600010",
+   "0x2600090",
+   "0x2600110",
+   "0x2600190",
+   "0x2600210",
+   "0x2600290",
+   "0x2600310",
+   "0x2600390",
+   "0x2600410",
+   "0x2600490",
+   "0x2600510",
+   "0x2600590",
+   "0x2600690",
+   "0x2600710",
+   "0x2600790",
+   "0x2600810",
+   "0x2600890",
+   "0x2600910",
+   "0x2600990",
+   "0x2600a10",
+   "0x41ca180",
+   "0x41ca200",
+   "0x41ca280",
+   "0x41ca300",
+   "0x41ca380",
+   "0x41ca400",
+   "0x41ca480",
+   "0x41ca500",
+   "0x41ca580",
+   "0x41ca600",
+   "0x41ca680",
+   "0x41ca700",
+   "0x41ca800",
+   "0x41ca880",
+   "0x41ca980",
+   "0x41caa00",
+   "0x41caa80",
+   "0x41cab00",
+   "0x41cab80",
+   "0x41cac00",
+   "0x4769ef0",
+   "0x4769ff0",
+   "0x476a070",
+   "0x476a0f0",
+   "0x476a170",
+   "0x58296a0",
+   "0x5829720",
+   "0x58297a0",
+   "0x5829820",
+   "0x58298a0",
+   "0x5829920",
+   "0x58299a0",
+   "0x5829a20",
+   "0x5829aa0",
+   "0x5829b20",
+   "0x5829ba0",
+   "0x5829c20",
+   "0x5829ca0",
+   "0x5829d20",
+   "0x5829da0",
+   "0x5829e20",
+   "0x5829ea0",
+   "0x5829f20",
+   "0x5829fa0",
+   "0x582a020",
+   "0x582a0a0",
+   "0x582a120",
+   "0x582a1a0",
+   "0x582a2a0"
+  ]
+ }
 }
