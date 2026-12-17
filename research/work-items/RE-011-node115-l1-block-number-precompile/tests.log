@@ -1,11 +1,22 @@
-    Finished `release` profile [optimized] target(s) in 18.14s
-     Running unittests lib.rs (src/node115-l1-block-number-precompile/target/release/deps/node115_l1_block_number_precompile-58995ea8ccc98a6e)
+    Finished `release` profile [optimized] target(s) in 16.45s
+     Running unittests lib.rs (src/node115-l1-block-number-precompile/target/release/deps/node115_l1_block_number_precompile-8b1689fc5c413939)
 
 running 2 tests
 test tests::boundaries ... ok
 test tests::word_and_charge ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (src/node115-l1-block-number-precompile/target/release/deps/adversarial_115-97c3fffb615b1667)
+
+running 5 tests
+test exact_2000_byte_cap_accepts_and_2001_or_larger_always_oog ... ok
+test input_bytes_content_is_ignored_while_length_drives_exact_gas_formula ... ok
+test static_callback_pointer_matches_direct_method_and_ignores_preceding_words ... ok
+test admission_stage_gas_boundary_rejects_before_output_charge ... ok
+test zero_and_max_block_numbers_encode_as_big_endian_u256 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests node115_l1_block_number_precompile
 
