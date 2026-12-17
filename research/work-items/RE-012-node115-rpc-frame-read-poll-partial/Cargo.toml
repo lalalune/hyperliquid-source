@@ -7,6 +7,9 @@ version = "0.1.0"
 publish = false
 license = "MIT"
 
+[features]
+connect = ["net-utils/roots-connect"]
+
 [dependencies]
 tokio = { version = "=1.53.1", features = ["full"] }
 net-utils = { path = "net-utils", features = ["tcp-client", "channels", "tcp-reports"] }

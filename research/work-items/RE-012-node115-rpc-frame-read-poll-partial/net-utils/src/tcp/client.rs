@@ -76,7 +76,8 @@ impl Client {
             seconds,
             &format!("TcpClient connect {}", self.description),
         )
-        .await??;
+        .await?;
+        let stream = stream?;
         self.stream = Some(stream);
         Ok(())
     }

@@ -15,7 +15,7 @@ pub(super) async fn connect<T>(
 ) -> Result<T> {
     // Binding the future first builds it in place: 0x5ab2680 copies the
     // 0x270-byte image once into its state (frame 0x8f8), not twice.
-    let measured = measure(operation, seconds, label, false);
+    let measured = measure_connect(operation, seconds, label, false);
     Ok(measured.await?.0)
 }
 
@@ -42,6 +42,27 @@ struct Measurement {
 
 fn since(start: Instant) -> Duration {
     start.elapsed()
+}
+
+async fn measure_connect<T>(
+    operation: impl Future<Output = T>,
+    seconds: f64,
+    label: &str,
+    transfer: bool,
+) -> Result<(T, Measurement)> {
+    let limit = duration_from_seconds(seconds);
+    let start = Instant::now();
+    // The timer and operation are dropped before error formatting or
+    // the second clock read (0x5ab2afd and 0x5ab3670).
+    let output = timeout(limit, operation)
+        .await
+        .map_err(|error| anyhow!("lu::timeout {label}: {error}"))?;
+    let measurement = Measurement {
+        elapsed: since(start),
+        seconds,
+        transfer,
+    };
+    Ok((output, measurement))
 }
 
 async fn measure<T>(

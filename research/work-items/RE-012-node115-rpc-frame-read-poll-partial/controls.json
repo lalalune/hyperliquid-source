@@ -67,5 +67,34 @@
    "anyhow::Error::msg(format!(",
    "anyhow::anyhow!(format!("
   ]
+ ],
+ "connect_landed": [],
+ "connect_units_24": [
+  [
+   "Cargo.toml",
+   "[profile.release.package.net-utils]\ncodegen-units = 1",
+   "[profile.release.package.net-utils]\ncodegen-units = 24"
+  ]
+ ],
+ "connect_shared_measure": [
+  [
+   "net-utils/src/tcp/deadline.rs",
+   "    let measured = measure_connect(operation, seconds, label, false);",
+   "    let measured = measure(operation, seconds, label, false);"
+  ]
+ ],
+ "connect_await_joined": [
+  [
+   "net-utils/src/tcp/client.rs",
+   "        .await?;\n        let stream = stream?;\n",
+   "        .await??;\n"
+  ]
+ ],
+ "connect_elapsed_by_reference": [
+  [
+   "net-utils/src/tcp/deadline.rs",
+   "        elapsed: since(start),",
+   "        elapsed: start.elapsed(),"
+  ]
  ]
 }
