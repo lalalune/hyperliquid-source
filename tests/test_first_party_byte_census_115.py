@@ -83,10 +83,67 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(endpoint['sha256'], ep['target_body_sha256'])
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
+        for stem, starts in [('formatting', (0x2cd48d0, 0x2ced620, 0x57d1010, 0x581ea50, 0x5aa92e0, 0x5ab5b50)),
+                             ('greeting-polls', (0x5823750,))]:
+            evidence = f'research/work-items/RE-002-node115-tokio-tcp-{stem}-link/linked-comparison.json'
+            expected = {f'node115-tokio-tcp-{stem}-{a:x}' for a in starts}
+            retained = {0x2cd48d0, 0x57d1010, 0x581ea50, 0x5aa92e0}
+            for addr in starts:
+                row, = [r for r in fp_rows if r['start'] == addr]
+                self.assertTrue(row['raw_equal'])
+                self.assertEqual(row['component'], 'serialization' if addr == 0x5823750 else 'transport')
+                if addr == 0x5823750:
+                    self.assertEqual(row['id'], 'node115-fp-i3929-serialization-enc-to-vec-5823750')
+                    self.assertEqual(row['evidence'], evidence)
+                    prev = row['prior_candidate']
+                    self.assertIn('RE-005-i3929-serialization-encode-to-vec-and-u8x20/', prev['evidence'])
+                    old = json.loads((ROOT / prev['evidence']).read_bytes())['records'][5]
+                    self.assertEqual(old['id'], row['id'])
+                    self.assertEqual(old['target_body_sha256'], row['target_body_sha256'])
+                    candidate, = [x for x in json.loads((ROOT / evidence).read_bytes())['records']
+                                  if x['start'] == addr]
+                    self.assertEqual(old['source_body_sha256'], candidate['unlinked_sha256'])
+                    self.assertEqual(prev['source']['body_sha256'], candidate['unlinked_sha256'])
+                    self.assertEqual([(f['offset'], f['type'], f['addend']) for f in old['relocations']],
+                                     [(p, k, a) for p, k, _, _, a in candidate['builds'][0]['fields']])
+                elif addr in retained:
+                    self.assertEqual(row['id'], f'node115-fp-gossip-greeting-{addr:x}')
+                    self.assertIn('RE-012-node115-transport-greeting-formatters/', row['evidence'])
+                elif addr == 0x5ab5b50:
+                    self.assertEqual(row['id'], 'node115-upper-twin-5ab5b50')
+                    self.assertIn('RE-001-node115-upper-twins/', row['prior_candidate']['evidence'])
+                    self.assertEqual(row['evidence'], evidence)
+                else:
+                    self.assertEqual(row['id'], f'node115-tokio-tcp-{stem}-{addr:x}')
+                    self.assertEqual(row['evidence'], evidence)
+                rebuilt_ids.add(row['id'])
+            records = json.loads((ROOT / evidence).read_bytes())['records']
+            self.assertEqual({r['id'] for r in records if r['status'] == 'new' and 'dependency' not in r}, expected)
+        for stem, addresses in [('limited-display', (0x2600090, 0x582a1a0, 0x2600210, 0x5829da0, 0x24a6610)),
+                                ('socket-addresses', (0x5c8b650, 0x5c8b7a0))]:
+            evidence = f'research/work-items/RE-002-node115-tokio-{stem}-link/linked-comparison.json'
+            comparison = {r['start']: r for r in json.loads((ROOT / evidence).read_bytes())['records']}
+            self.assertEqual(set(comparison), set(addresses))
+            for addr in addresses:
+                r, = [x for x in coverage['windows'] if x['start'] == addr]
+                body = comparison[r['start']]
+                self.assertEqual((r['id'], r['target_body_sha256']), (body['id'], body['sha256']))
+                self.assertEqual(r['prior_candidate']['source']['body_sha256'], body['prior_sha256'])
+                self.assertTrue(r['raw_equal'])
+                self.assertEqual(r.get('dependency'), body.get('dependency'))
+                if addr in (0x2600210, 0x5829da0):
+                    self.assertIn('RE-009-node115-abci-diagnostic-placement/', r['evidence'])
+                elif addr in (0x2600090, 0x582a1a0):
+                    self.assertIn('RE-012-i3911-transport-fp-bound-relocations/', r['evidence'])
+                else:
+                    self.assertEqual(r['evidence'], evidence)
+            if stem == 'socket-addresses':
+                for addr, name in zip(addresses, ['getsockname', 'getpeername'], strict=True):
+                    self.assertEqual(comparison[addr]['builds'][0]['fields'][0][2], name)
         rebuilt_ids.update(constants)
         collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
         self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
-                          collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
+                          collector['non_relocation_bytes']), (0x3713300, 547, 519, 519))
         self.assertEqual(collector['prior_candidate']['source']['length'], 529)
         self.assertEqual(collector['prior_candidate']['comparison_mode'], 'extent-mismatch')
         # Issue #3920, RE-007 identity batches 1–3. Pin the DEX IDs,
@@ -94,14 +151,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         dex = {
             'node115-fp-dexreg-user-state-scan-2c774c0': (0x2c774c0, 384, 338),
             'node115-fp-dexreg-user-state-scan-560f890': (0x560f890, 384, 348),
-            'node115-i3920-hip3-field-2ce6f90': (0x2ce6f90, 197, 186),
-            'node115-i3920-hip3-field-44f8ed0': (0x44f8ed0, 197, 185),
-            'node115-i3920-hip3-field-56746c0': (0x56746c0, 197, 187),
-            'node115-i3920-hip3-field-2cea920': (0x2cea920, 252, 232),
-            'node115-i3920-hip3-field-44fbf10': (0x44fbf10, 252, 232),
-            'node115-i3920-hip3-field-2ce96a0': (0x2ce96a0, 415, 403),
-            'node115-i3920-hip3-field-44f7950': (0x44f7950, 415, 403),
-            'node115-i3920-hip3-field-5676d60': (0x5676d60, 415, 405),
+            'node115-i3920-hip3-field-2ce6f90': (0x2ce6f90, 197, 194),
+            'node115-i3920-hip3-field-44f8ed0': (0x44f8ed0, 197, 193),
+            'node115-i3920-hip3-field-56746c0': (0x56746c0, 197, 193),
+            'node115-i3920-hip3-field-2cea920': (0x2cea920, 252, 244),
+            'node115-i3920-hip3-field-44fbf10': (0x44fbf10, 252, 244),
+            'node115-i3920-hip3-field-2ce96a0': (0x2ce96a0, 415, 411),
+            'node115-i3920-hip3-field-44f7950': (0x44f7950, 415, 411),
+            'node115-i3920-hip3-field-5676d60': (0x5676d60, 415, 411),
             'node115-i3920-symbol-446aef0': (0x446aef0, 120, 113),
         }
         self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
@@ -129,10 +186,29 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
-        # c569c9eb8 aligns the TCP decoder without matching its first error
-        # return. Require its exact negative result and qualify every other row.
+        # Check the exact differences in the greeting decoder and the two
+        # IpSemaphore methods. Every other first-party window must qualify.
         greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
-        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows if r is not greeting))
+        ip_failures = {
+            0x47710e0: ('ip-semaphore-constructor', 1402, 1196, 48),
+            0x4774c50: ('lock-site-wrapper', 603, 504, 16),
+        }
+        for address, (packet, size, equal, residual) in ip_failures.items():
+            row, = [r for r in fp_rows if r['start'] == address]
+            self.assertEqual(row['component'], 'transport')
+            if row['relocation_qualified']:
+                continue
+            evidence = f'research/work-items/RE-012-node115-{packet}/records.json'
+            self.assertEqual(row['evidence'], evidence)
+            record = json.loads((ROOT / evidence).read_bytes())['records'][0]
+            self.assertEqual(row['target_body_sha256'], record['target_body_sha256'])
+            self.assertEqual(row['source']['body_sha256'], record['source_body_sha256'])
+            self.assertEqual((row['bytes'], row['raw_equal_bytes'], len(row['non_relocation_difference_offsets'])),
+                             (size, equal, residual))
+            self.assertEqual(row['non_relocation_difference_offsets'],
+                             record['comparison']['non_relocation_difference_offsets'])
+        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
+                            if r is not greeting and r['start'] not in ip_failures))
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')

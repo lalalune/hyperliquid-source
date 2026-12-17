@@ -1,0 +1,14 @@
+RE-002 node #115 Tokio native TLS connector drops
+GNU readelf (GNU Binutils) 2.47
+First and second pinned input extractions
+7e58b66a1370ab7f4d8fe2081c11987bbdfa3e9e3ac695f3dc8618e683f5df7d linked-code.bin
+01e19110a33ff95a5c3146977be68be784823c40cce255d253408ac97ac2ec29 linked-comparison.json
+7e58b66a1370ab7f4d8fe2081c11987bbdfa3e9e3ac695f3dc8618e683f5df7d linked-code.bin
+01e19110a33ff95a5c3146977be68be784823c40cce255d253408ac97ac2ec29 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-w2-thinlto-14d41f0 0x14d41f0 0x14d42f7 raw 221 prior 247 exact 263 different 0 78a3233f06bd93e4bc7ae20324aacdfab785443bcc352d60a542ee6772719660
+node115-w2-thinlto-15dca90 0x15dca90 0x15dcb86 raw 194 prior 226 exact 246 different 0 6b124944e9901f770280fb69215320a1d58aa9491fa7c79ad92995b9c41255d3
+node115-zforks-thinlto-rust-core-16dced0 0x16dced0 0x16dcfbd raw 189 prior 189 exact 237 different 0 094746a5a8f956d4cb3551f63ac57d148d15c862a66ad86eceeb328b911b7a15
+Fields 44 prior 16 shifted 44 alternatives 112 326
+Single-bit failures 746

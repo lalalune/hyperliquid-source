@@ -137,3 +137,15 @@ temporary registry, then run the original comparisons including failures.
 The consolidation also checks the 23 selected #3929 records, eight of
 which refined earlier placements. Only the previously unresolved
 four-byte fields can differ when a linked body supersedes a peer result.
+
+The three hashbrown Wave 20 packets replace 82 unattributed-A candidates
+covering 20,970 bytes of node #115. They recover 2,174 previously differing
+positions after placement. A match does not distinguish request types
+whose generated code and layouts agree. The original rows remain available
+as prior candidates.
+
+Replaying the full set on 01575904e0 would also have discarded six #3906
+foundation placements. The replay now validates those candidates against
+the pinned inputs and checks that only the 12 placed operands changed.
+All six rows (1,787 bytes, 37 unresolved operands) remain partial and
+receive no additional credit here.

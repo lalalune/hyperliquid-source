@@ -54,7 +54,7 @@ class RustVendorWave6Census115Tests(unittest.TestCase):
             self.assertIn(rec['dependency'], self.mod.ALLOWED_DEPS)
 
     def test_disjoint_from_registry_and_siblings_or_registered(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         other = [
             (w['start'], w['end'])
             for w in bw['windows']

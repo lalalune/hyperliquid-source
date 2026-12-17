@@ -81,7 +81,7 @@ class CollectionReferences(unittest.TestCase):
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
             superseded.append(a)
             live[a] = prior
-        self.assertEqual(len(superseded), 835)
+        self.assertEqual(len(superseded), 869)
         self.assertTrue({0x243A180, 0x243AB00, 0x26B56D0, 0x29F2270, 0x29F48D0, 0x2ABDA90, 0x2AC6F60}
                         <= set(superseded))
         self.assertTrue({0x1C64F90, 0x34B0ED0, 0x1CB9350, 0x34C8530, 0x351B730, 0x4C7F7F0,
