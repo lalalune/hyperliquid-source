@@ -33,6 +33,18 @@ class DirectCallClosure115(unittest.TestCase):
         self.assertEqual(self.summary["uncompared_targets"], len(self.rows))
         self.assertEqual(self.summary["sole_component_targets"], sum(c["sole_component_targets"] for c in per))
 
+    def test_location_path_classes_reproduce(self):
+        spec2 = importlib.util.spec_from_file_location("closure_paths", PACKET / "paths.py")
+        paths = importlib.util.module_from_spec(spec2)
+        spec2.loader.exec_module(paths)
+        summary, rows = paths.build()
+        saved = json.loads((PACKET / "paths.json").read_text())
+        self.assertEqual(json.loads(json.dumps({"by_sole_component": summary, "targets": rows})), saved)
+        self.assertEqual(paths.path_class("/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs"), "vendored")
+        self.assertEqual(paths.path_class("l1/src/exchange/impl_user.rs"), "first-party")
+        self.assertEqual(paths.path_class("z_forks/bincode-fork/src/enc/write.rs"), "fork")
+        self.assertEqual(paths.label(["std", "vendored"]), "vendored-path")
+
 
 if __name__ == "__main__":
     unittest.main()

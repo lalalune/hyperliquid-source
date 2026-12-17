@@ -1,0 +1,47 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-prange-57f2e20",
+   "label": "VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key) (RE-006 level priority range)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92220960,
+   "end": 92221350,
+   "target_body_sha256": "a38ddf462a30dc714e6711103fd8c9f14dada348e2fc1b8d20c164c3497210ff",
+   "source": {
+    "path": "research/work-items/RE-006-node115-priority-range/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "a38ddf462a30dc714e6711103fd8c9f14dada348e2fc1b8d20c164c3497210ff"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE raw-equal to a rustc 1.95.0 ThinLTO probe instance with no relocations (RE-006 priority range)",
+   "evidence": "research/work-items/RE-006-node115-priority-range/README.md",
+   "relocations": null,
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-re006-prange-57f30a0",
+   "label": "VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key) (RE-006 level priority range)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92221600,
+   "end": 92221990,
+   "target_body_sha256": "33b7b9df0d8c02bcd34ea89ee4abf934fd107b12cf9375f892a4ad85bbf55350",
+   "source": {
+    "path": "research/work-items/RE-006-node115-priority-range/bodies.bin",
+    "encoding": "binary",
+    "offset": 390,
+    "body_sha256": "33b7b9df0d8c02bcd34ea89ee4abf934fd107b12cf9375f892a4ad85bbf55350"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE raw-equal to a rustc 1.95.0 ThinLTO probe instance with no relocations (RE-006 priority range)",
+   "evidence": "research/work-items/RE-006-node115-priority-range/README.md",
+   "relocations": null,
+   "dependency": "rust-alloc"
+  }
+ ]
+}
