@@ -40,7 +40,7 @@ fn sample_hip3(name: &str, deployer: [u8; 20], sub_deployers: SubDeployers) -> D
             oi_sz_cap_per_perp: 2,
             max_transfer_ntl2: 3,
             max_under_initial_margin_transfer_ntl2: 4,
-            daily_px_range: 5,
+            daily_px_range: std::num::NonZeroU64::new(5).unwrap(),
             max_n_users_with_positions: 6,
         },
         schema: Box::new(Hip3Schema {

@@ -17,6 +17,7 @@ use clearinghouse::spot_clearinghouse::{
 };
 use evm::{EvmAccountRecord, EvmStateAdapter};
 use global_constants::ChainName;
+use node115_base::bucket_guard::BucketGuard;
 use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
@@ -73,6 +74,9 @@ pub(crate) struct Ledgers {
     pub evm: EvmStateAdapter,
     pub replay: ReplayLedger,
     pub perps: PerpLedger,
+    /// `begin_block_logic_guard`. #115 reads its period from the state. Without
+    /// one, blocks do no begin-block work.
+    pub begin_block: BucketGuard,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -317,6 +321,7 @@ impl Ledgers {
             evm: new_evm(),
             replay: ReplayLedger::default(),
             perps: PerpLedger::default(),
+            begin_block: BucketGuard::new(0),
         }
     }
 
@@ -398,6 +403,8 @@ impl Ledgers {
         put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
         put_twaps(&mut markets, &self.twaps);
         put(&mut markets, self.bole_orders);
+        let mut guard = Vec::new();
+        put(&mut guard, (self.begin_block.bucket_millis, self.begin_block.last_bucket));
         let mut sections = vec![
             out,
             markets,
@@ -405,6 +412,7 @@ impl Ledgers {
             encode_evm(&self.evm),
             self.replay.encode(),
             self.perps.encode(),
+            guard,
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -498,6 +506,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps = PerpLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            (out.begin_block.bucket_millis, out.begin_block.last_bucket) = take(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -625,6 +636,7 @@ mod tests {
         l.evm.end_transaction();
         l.replay = ReplayLedger::sample();
         l.perps = PerpLedger::sample();
+        l.begin_block = BucketGuard { bucket_millis: 77, last_bucket: 78 };
         l
     }
 
@@ -664,9 +676,14 @@ mod tests {
         b
     }
 
+    /// The state before the begin-block guard was stored.
+    fn without_guard() -> Ledgers {
+        Ledgers { begin_block: BucketGuard::new(0), ..full() }
+    }
+
     /// The state before perpetual markets were stored.
     fn without_perps() -> Ledgers {
-        Ledgers { perps: PerpLedger::default(), ..full() }
+        Ledgers { perps: PerpLedger::default(), ..without_guard() }
     }
 
     /// The state before signed actions were executed.
@@ -722,6 +739,7 @@ mod tests {
         assert_eq!(after.evm, before.evm);
         assert_eq!(after.replay, before.replay);
         assert_eq!(after.perps, before.perps);
+        assert_eq!(after.begin_block, before.begin_block);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -745,6 +763,7 @@ mod tests {
             without_evm(),
             without_replay(),
             without_perps(),
+            without_guard(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

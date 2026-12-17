@@ -1,10 +1,38 @@
-# offline.log: ledger-recorder-emulation (RE-005, #3917)
-date (UTC): 2026-12-17T06:52:57Z
-repository base: bb58753485e8d33f5f6c95bdd7ea91abe8fd68a4
+# offline.log: ledger-recorder-emulation (RE-005, #3917), review fix: clock sweep
+date (UTC): 2026-12-17T07:30:57Z
+repository base: a52f6bd1f4d28b30446796922bf360161aca6682
 host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
 tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
 target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Static interpretation and offline tests only. The node binary was read as bytes and never executed.
+
+## review confirmation: rust_mutants.py (22 mutants) against the test before clock_sweep.tsv was checked
+## (same repository base, test file at its a52f6bd1f content; run earlier in this session)
+mutant clock read before the None test (0x51fb369): killed by model_matches_the_interpreted_collector_and_recorder
+mutant event line given a second reading (0x51ca572): killed by model_matches_the_interpreted_collector_and_recorder
+mutant buffer prepends (0x51ca541): killed by model_matches_the_interpreted_collector_and_recorder
+mutant block line without a block time (0x51ca582): killed by model_matches_the_interpreted_collector_and_recorder
+mutant local_time from the first reading (0x51ca59d): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant shift only for byte 1 (0x51ca5a3): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant shift of 0.01 s (0x4593e0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant leap second always left (0x162a9a0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant no midnight carry (0x162a9a0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant no day 366 (0x16290d0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant no year rollover (0x16290d0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant old year flags kept (0x16290d0): killed by model_matches_the_interpreted_collector_and_recorder, shifted_local_time_follows_the_clock_rows
+mutant overflow keeps the clock (0x4679d0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant block number byte-swapped (0x51ca742): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant leap second kept at exactly 1.9e9 (B1/M2, setl 0x162a9e7): SURVIVED
+mutant carry only above 1e9 (B2, cmp 0x162aa25): SURVIVED
+mutant carry always taken (M1, jbe 0x162aa2b): SURVIVED
+mutant no century rule in the new year's flags (B3/M3, table 0x46be3b): SURVIVED
+mutant last year 262141 (B4, add 0x1629259): SURVIVED
+mutant leap second only above 1e9 (B5, cmp 0x162a9c9): SURVIVED
+mutant day 366 by year % 4 instead of the flag bit (M4, shl 0x16290f2): SURVIVED
+mutant weekday code of the new year off by one day (table 0x46be3b): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+15/22 mutants killed
+exit 1
+bc7eb3104400ce5deaf8602ee32da0a50fa520c9eab5407ea0e2fd615ed7530b  src/bridge/src/finalized_withdrawal.rs
 
 ## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-emulation/verify.py
 shift byte: event_line_shift == event_line
@@ -19,6 +47,13 @@ control recorder_stride_0xf0         0x51ca544 0xf8 -> 0xf0: 28 rows changed
 control recorder_block_time_from_0xc 0x51ca585 0x08 -> 0x0c: 7 rows changed
 control recorder_shift_je_to_jne     0x51ca5a7 0x84 -> 0x85: 63 rows changed
 control recorder_block_number_lane_0x120 0x51ca746 0x28 -> 0x20: 63 rows changed
+sweep control leap_test_cmp_1e9_plus_1   0x162a9cb 0x00->0x01: 8 rows changed, first subsec:2026-182:23415+1000000000
+sweep control leap_leave_setl_to_setle   0x162a9e9 0x9c->0x9e: 8 rows changed, first subsec:2026-182:23415+1900000000
+sweep control carry_cmp_1e9              0x162aa27 0xff->0x00,0x162aa28 0xc9->0xca: 16 rows changed, first subsec:2026-182:23415+900000000
+sweep control carry_jbe_to_jb            0x162aa2b 0x76->0x72: 8 rows changed, first subsec:2026-182:23415+899999999
+sweep control day_366_flag_bit_2         0x16290f4 0x1c->0x1d: 143 rows changed, first subsec:2026-365:86399+900000000
+sweep control max_year_262141            0x162925b 0x01->0x02: 1 rows changed, first limit:262141-365:86399+950000000
+sweep control year_flags_2100_leap       0x46be9f 0x0b->0x03: 2 rows changed, first year_class:2099-365:86399+950000000
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 keys 0x4e3c5a0>0x50e24f0>0x51cb290: time@+0xe8, hash@+0xc8, inner@+0x0
 keys 0x4e3be20>0x50e1d60>0x51ce1a0: local_time@+0x100, block_time@+0x10c, block_number@+0xf8, events@+0x0
@@ -43,36 +78,42 @@ rows 140 (7 delta rows x 20 recorder states), controls detected 9/9
   none:dealloc:users:0x14:0
   none_buffer:dealloc:users:0x14:0
   some_min_plus_1_event_line:now>event_line>dealloc:users:0x14:0
-oracle.tsv matches
+clock sweep 653 rows {'subsec': 136, 'year_class': 497, 'limit': 20}, 2 saturated, YEAR_TO_FLAGS 400/400 entries, sweep controls detected 7/7
+oracle.tsv and clock_sweep.tsv match
 PASS
-exit 0
+exit 0 (44 s)
 
 ## cargo test --offline --locked --manifest-path src/bridge/Cargo.toml --test ledger_recorder_emulated
-     Running tests/ledger_recorder_emulated.rs (src/bridge/target/debug/deps/ledger_recorder_emulated-3de936b3d979907c)
+running 3 tests
 test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
-test shifted_local_time_follows_the_clock_rows ... ok
 test model_matches_the_interpreted_collector_and_recorder ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 exit 0
 
 ## cargo test --offline --locked --release --manifest-path src/bridge/Cargo.toml --test ledger_recorder_emulated
-     Running tests/ledger_recorder_emulated.rs (src/bridge/target/release/deps/ledger_recorder_emulated-222472ba934c151c)
+running 3 tests
 test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
-test shifted_local_time_follows_the_clock_rows ... ok
 test model_matches_the_interpreted_collector_and_recorder ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 exit 0
 
 ## cargo test --offline --locked --manifest-path src/bridge/Cargo.toml (whole crate, result lines)
-      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      7 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      7 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      4 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      3 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
-      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      6 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      4 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      3 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 exit 0
 
 ## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-emulation/rust_mutants.py
@@ -81,7 +122,7 @@ mutant event line given a second reading (0x51ca572): killed by model_matches_th
 mutant buffer prepends (0x51ca541): killed by model_matches_the_interpreted_collector_and_recorder
 mutant block line without a block time (0x51ca582): killed by model_matches_the_interpreted_collector_and_recorder
 mutant local_time from the first reading (0x51ca59d): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
-mutant shift only for byte 1 (0x51ca5a3): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+mutant shift only for byte 1 (0x51ca5a3): killed by model_matches_the_interpreted_collector_and_recorder, shifted_local_time_follows_the_clock_rows
 mutant shift of 0.01 s (0x4593e0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
 mutant leap second always left (0x162a9a0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
 mutant no midnight carry (0x162a9a0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
@@ -90,19 +131,20 @@ mutant no year rollover (0x16290d0): killed by shifted_local_time_follows_the_cl
 mutant old year flags kept (0x16290d0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
 mutant overflow keeps the clock (0x4679d0): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
 mutant block number byte-swapped (0x51ca742): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
-14/14 mutants killed
+mutant leap second kept at exactly 1.9e9 (B1/M2, setl 0x162a9e7): killed by shifted_local_time_follows_the_clock_rows
+mutant carry only above 1e9 (B2, cmp 0x162aa25): killed by shifted_local_time_follows_the_clock_rows
+mutant carry always taken (M1, jbe 0x162aa2b): killed by shifted_local_time_follows_the_clock_rows
+mutant no century rule in the new year's flags (B3/M3, table 0x46be3b): killed by shifted_local_time_follows_the_clock_rows
+mutant last year 262141 (B4, add 0x1629259): killed by shifted_local_time_follows_the_clock_rows
+mutant leap second only above 1e9 (B5, cmp 0x162a9c9): killed by shifted_local_time_follows_the_clock_rows
+mutant day 366 by year % 4 instead of the flag bit (M4, shl 0x16290f2): killed by shifted_local_time_follows_the_clock_rows
+mutant weekday code of the new year off by one day (table 0x46be3b): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+22/22 mutants killed
+exit 0
+finalized_withdrawal.rs after the run: bc7eb3104400ce5deaf8602ee32da0a50fa520c9eab5407ea0e2fd615ed7530b (HEAD bc7eb3104400ce5deaf8602ee32da0a50fa520c9eab5407ea0e2fd615ed7530b)
+
+## rustfmt --edition 2021 --check src/bridge/tests/ledger_recorder_emulated.rs
 exit 0
 
-## sibling mutant scripts after the model change (last lines)
-## finalized-withdrawal-ledger-event
-mutant hash from the input (0x2c02f86): killed by decision_records_one_withdraw_delta_from_native_lanes
-13/13 mutants killed
-## finalized-withdrawal-emulation
-mutant errors forwarded only with flag 1 (0x2c02e62): killed by model_matches_all_three_interpreted_instantiations
-15/15 mutants killed
-
-## rustfmt --edition 2021 --check src/bridge/src/finalized_withdrawal.rs src/bridge/tests/ledger_recorder_emulated.rs
-exit 0
-
-## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (lines naming the changed files)
+## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (lines naming the changed test)
 0

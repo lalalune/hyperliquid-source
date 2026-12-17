@@ -1,5 +1,79 @@
 {
  "clock_max": "ded6ff7f7f510100ffc99a3b",
+ "clock_sweep": {
+  "base": "decide/block_line_shift",
+  "classes": {
+   "limit": 20,
+   "subsec": 136,
+   "year_class": 497
+  },
+  "controls": [
+   {
+    "first": "subsec:2026-182:23415+1000000000",
+    "name": "leap_test_cmp_1e9_plus_1",
+    "patches": {
+     "0x162a9cb": "0x00->0x01"
+    },
+    "rows_changed": 8
+   },
+   {
+    "first": "subsec:2026-182:23415+1900000000",
+    "name": "leap_leave_setl_to_setle",
+    "patches": {
+     "0x162a9e9": "0x9c->0x9e"
+    },
+    "rows_changed": 8
+   },
+   {
+    "first": "subsec:2026-182:23415+900000000",
+    "name": "carry_cmp_1e9",
+    "patches": {
+     "0x162aa27": "0xff->0x00",
+     "0x162aa28": "0xc9->0xca"
+    },
+    "rows_changed": 16
+   },
+   {
+    "first": "subsec:2026-182:23415+899999999",
+    "name": "carry_jbe_to_jb",
+    "patches": {
+     "0x162aa2b": "0x76->0x72"
+    },
+    "rows_changed": 8
+   },
+   {
+    "first": "subsec:2026-365:86399+900000000",
+    "name": "day_366_flag_bit_2",
+    "patches": {
+     "0x16290f4": "0x1c->0x1d"
+    },
+    "rows_changed": 143
+   },
+   {
+    "first": "limit:262141-365:86399+950000000",
+    "name": "max_year_262141",
+    "patches": {
+     "0x162925b": "0x01->0x02"
+    },
+    "rows_changed": 1
+   },
+   {
+    "first": "year_class:2099-365:86399+950000000",
+    "name": "year_flags_2100_leap",
+    "patches": {
+     "0x46be9f": "0x0b->0x03"
+    },
+    "rows_changed": 2
+   }
+  ],
+  "rows": 653,
+  "saturated": 2,
+  "year_to_flags": {
+   "address": "0x46be3b",
+   "common": 303,
+   "entries": 400
+  }
+ },
  "controls": [
   {
    "address": "0x51fb370",

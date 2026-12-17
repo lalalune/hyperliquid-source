@@ -1,0 +1,48 @@
+{
+ "work_item": "RE-007-node115-dex-registry-limit-integer-types",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "readers": {
+  "0x1d772e0": [
+   "u64"
+  ],
+  "0x1d77620": [
+   "usize"
+  ],
+  "0x1e3e440": [
+   "a nonzero u64"
+  ]
+ },
+ "hip3_state_integer_reader": "usize",
+ "hip3_limits": [
+  {
+   "field": "total_oi_cap2",
+   "element_call": "0x1f17f2f",
+   "expecting": "u64"
+  },
+  {
+   "field": "oi_sz_cap_per_perp",
+   "element_call": "0x1f1801d",
+   "expecting": "u64"
+  },
+  {
+   "field": "max_transfer_ntl2",
+   "element_call": "0x1f180b3",
+   "expecting": "u64"
+  },
+  {
+   "field": "max_under_initial_margin_transfer_ntl2",
+   "element_call": "0x1f18875",
+   "expecting": "u64"
+  },
+  {
+   "field": "daily_px_range",
+   "element_call": "0x1f189b6",
+   "expecting": "a nonzero u64"
+  },
+  {
+   "field": "max_n_users_with_positions",
+   "element_call": "0x1f18a23",
+   "expecting": "usize"
+  }
+ ]
+}

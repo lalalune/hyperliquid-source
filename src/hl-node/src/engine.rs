@@ -406,7 +406,7 @@ fn chain_to_u8(chain: ChainName) -> u8 {
     }
 }
 
-fn chain_to_staking_chain(chain: ChainName) -> StakingChain {
+pub(crate) fn chain_to_staking_chain(chain: ChainName) -> StakingChain {
     match chain {
         ChainName::Local => StakingChain::Local,
         ChainName::Sandbox => StakingChain::Sandbox,
@@ -1310,6 +1310,12 @@ impl NodeEngine {
     /// Perpetual markets on which blocks can place orders.
     pub fn perps(&self) -> &PerpLedger {
         &self.ledgers.perps
+    }
+
+    /// Period and last bucket of the begin-block work, which pays out staking
+    /// withdrawals. Blocks take no `cWithdraw` while the period is 0.
+    pub fn begin_block_guard_mut(&mut self) -> LedgerMut<'_, BucketGuard> {
+        LedgerMut { engine: self, get: |l| &l.begin_block, get_mut: |l| &mut l.begin_block }
     }
 
     pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {

@@ -35,8 +35,9 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
   registered window. The callee rows are reached through the
   resolved relocations of the matched `0x3cc9c90` body.
 * For each relocation the log lists the destination and whether a window is registered there. All Rust callees of the
-  six fixed-size entries are registered. `0x2db2090` calls four unregistered functions (`0x235c990`, `0x23ab0b0`,
-  `0x246df60`, `0x24fb630`). The `0x3cc9c90` callees `0x3dd33c0`, `0x4556ea0` and `0x38825b0` are matched
+  six fixed-size entries are registered. `0x2db2090` calls `0x235c990`, `0x23ab0b0`, `0x246df60` and `0x24fb630`,
+  which this packet does not match. offline.log shows which windows were registered at the recorded run. The
+  registration state is reported only; it is not part of records.json, because other packets keep registering. The `0x3cc9c90` callees `0x3dd33c0`, `0x4556ea0` and `0x38825b0` are matched
   here. `0x38825b0` itself calls `0x3dc7ab0`, which is not registered.
 * All entry symbols are local (`t`) in the build. The three callees are global (`T`).
 
