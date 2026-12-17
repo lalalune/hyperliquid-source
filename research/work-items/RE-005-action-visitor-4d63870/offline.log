@@ -1,0 +1,45 @@
+RE-005 #3912 static Action visitor comparison, Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+Capstone 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-action-visitor-4d63870/build.sh work/vis5-a
+    Finished `release` profile [optimized] target(s) in 57.81s
+bash research/work-items/RE-005-action-visitor-4d63870/build.sh work/vis5-b
+    Finished `release` profile [optimized] target(s) in 53.94s
+bash research/work-items/RE-005-action-visitor-4d63870/build.sh work/du5-a du
+    Finished `release` profile [optimized] target(s) in 41.69s
+bash research/work-items/RE-005-action-visitor-4d63870/build.sh work/du5-b du
+    Finished `release` profile [optimized] target(s) in 40.04s
+python3 -B research/work-items/RE-005-action-visitor-4d63870/link.py --builds work/vis5-a work/vis5-b work/du5-a work/du5-b --write --register
+registry entries changed elsewhere and left alone: []
+0x4d63870 two builds match object, fields, described helper bodies and unwind records
+0x4d63350 two builds match object, fields, described helper bodies and unwind records
+0x4d63410 two builds match object, fields, described helper bodies and unwind records
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 paired table 0x649bac8 helper 0x47d2d80
+0x4d63870 0x4d67522 object, previous, placed raw bytes [15470, 15534, 15538]
+CFI bytes 1231 LSDA ffff011000c0780000c0781a937900da78580000
+Stable 00/ff, rejected 5 alternatives, 17 changed fields, both endpoints and +/-1 extent
+0x4d63350 0x4d6340b object, previous, placed raw bytes [163, 183, 187]
+CFI bytes 51 LSDA ffff010d004d00004d1a9c010067540000
+Stable 00/ff, rejected 5 alternatives, 6 changed fields, both endpoints and +/-1 extent
+0x4d63410 0x4d63450 object, previous, placed raw bytes [56, 60, 64]
+CFI bytes 11 LSDA None
+Stable 00/ff, rejected 5 alternatives, 2 changed fields, both endpoints and +/-1 extent
+python3 -B research/work-items/RE-005-action-visitor-4d63870/link.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 paired table 0x649bac8 helper 0x47d2d80
+0x4d63870 0x4d67522 object, previous, placed raw bytes [15470, 15534, 15538]
+CFI bytes 1231 LSDA ffff011000c0780000c0781a937900da78580000
+Stable 00/ff, rejected 5 alternatives, 17 changed fields, both endpoints and +/-1 extent
+0x4d63350 0x4d6340b object, previous, placed raw bytes [163, 183, 187]
+CFI bytes 51 LSDA ffff010d004d00004d1a9c010067540000
+Stable 00/ff, rejected 5 alternatives, 6 changed fields, both endpoints and +/-1 extent
+0x4d63410 0x4d63450 object, previous, placed raw bytes [56, 60, 64]
+CFI bytes 11 LSDA None
+Stable 00/ff, rejected 5 alternatives, 2 changed fields, both endpoints and +/-1 extent
