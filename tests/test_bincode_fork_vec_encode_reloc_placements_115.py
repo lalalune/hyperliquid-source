@@ -72,9 +72,16 @@ class VecEncodePlacement(unittest.TestCase):
         rows = {r["start"]: r for r in byte_progress.load_registry(ROOT)["windows"]}
         for i, w in enumerate(self.committed["windows"]):
             row = rows[int(w["start"], 16)]
-            self.assertEqual(w["linked_sha256"], row["source"]["body_sha256"])
-            self.assertEqual(None if w["raw_equal"] else ["windows", i, "relocations"],
-                             row["relocations"] and row["relocations"]["pointer"])
+            if row["evidence"].startswith(str(PACKET.relative_to(ROOT))):
+                self.assertEqual(w["linked_sha256"], row["source"]["body_sha256"])
+                self.assertEqual(None if w["raw_equal"] else ["windows", i, "relocations"],
+                                 row["relocations"] and row["relocations"]["pointer"])
+            else:
+                self.assertIsNone(row.get("relocations"))
+                self.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"])
+                prior = row["prior_candidate"]
+                self.assertEqual(w["linked_sha256"], prior["source"]["body_sha256"])
+                self.assertEqual(["windows", i, "relocations"], prior["relocations"]["pointer"])
 
 
 if __name__ == "__main__":

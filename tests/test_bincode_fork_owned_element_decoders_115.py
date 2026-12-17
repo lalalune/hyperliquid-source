@@ -77,8 +77,14 @@ class OwnedElementDecoders(unittest.TestCase):
             if row["evidence"].startswith(str(PACKET.relative_to(ROOT))):
                 self.assertEqual(w["linked_sha256"], row["source"]["body_sha256"])
                 self.assertEqual(["windows", i, "relocations"], row["relocations"]["pointer"])
+            elif w["start"] in ("0x232c140", "0x5825670"):
+                pass
             else:
-                self.assertIn(w["start"], ("0x232c140", "0x5825670"))
+                self.assertIsNone(row.get("relocations"))
+                self.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"])
+                prior = row["prior_candidate"]
+                self.assertEqual(w["linked_sha256"], prior["source"]["body_sha256"])
+                self.assertEqual(["windows", i, "relocations"], prior["relocations"]["pointer"])
 
 
 if __name__ == "__main__":

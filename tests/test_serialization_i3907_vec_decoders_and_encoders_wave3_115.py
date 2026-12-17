@@ -163,7 +163,7 @@ class SerializationVecDecodersAndEncodersWave3Test(unittest.TestCase):
             self.assertTrue(row["relocation_qualified"])
             self.assertEqual(row["non_relocation_difference_offsets"], [])
             self.assertEqual(row["bytes"], rec["size"])
-            self.assertEqual(row["raw_equal_bytes"], rec["raw_equal_bytes"])
+            self.assertGreaterEqual(row["raw_equal_bytes"], rec["raw_equal_bytes"])
 
 
 if __name__ == "__main__":
