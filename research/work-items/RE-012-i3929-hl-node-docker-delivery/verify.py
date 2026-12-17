@@ -42,7 +42,7 @@ def check_dockerfile_text(text: str) -> list[str]:
             errors.append(f"FROM line missing immutable @sha256 digest pin: {ln}")
     if not any("rust:1.95.0" in ln for ln in from_lines):
         errors.append("Builder stage must pin rust:1.95.0")
-    for req in ("--offline", "--locked", "--release", "USER ", "VOLUME ", "HEALTHCHECK "):
+    for req in ("--offline", "--locked", "--release", "collect-notices.sh", "/usr/share/doc/hl-node", "USER ", "VOLUME ", "HEALTHCHECK "):
         if req not in text:
             errors.append(f"Dockerfile missing required directive/flag: {req.strip()}")
     if re.search(r"^\s*USER\s+(0|root)\b", text, re.MULTILINE):
@@ -179,16 +179,20 @@ def verify(root: Path) -> dict:
         "Reproducible binary SHA-256 MATCH!",
         "platform=linux/amd64 user=hluser",
         "uid=10000(hluser) gid=10000(hluser)",
+        "notices_root_license=OK",
+        "rust_stdlib_notices=6",
+        "missing=0",
         '"status":"ok"',
-        '"type":"exchangeStatus"',
+        '"specialStatuses":null',
         '"result":"0x3e6"',
         '"id":10',
         '"id":11',
         '413 Payload Too Large',
         '"status":"shutting_down"',
         "Container exit code after /shutdown: 0",
-        "check-reachability ok:",
-        "translate-abci-state ok:",
+        "Boot #2 restart exit code after /shutdown: 0",
+        "Container exit code after SIGKILL: 137",
+        "Post-SIGKILL recovery exit code after /shutdown: 0",
         "Negative control (corrupted lt_hashes.json) exit code: 4",
         "REPRO_DOCKER_ACCEPTANCE_PASSED",
     ):
