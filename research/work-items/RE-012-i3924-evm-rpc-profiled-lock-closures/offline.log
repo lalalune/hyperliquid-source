@@ -1,0 +1,40 @@
+$ python3 research/work-items/RE-012-i3924-evm-rpc-profiled-lock-closures/verify.py --write
+rebuilt: 4 functions equal the committed bodies
+0x2a35070..0x2a3518f   287 B,  11 relocation fields, 2 unproven: equal outside relocations
+    unproven +0xc3 jmp -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0xe0 call -> 0x64e01f8 (rebuilt: _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h60aa01958e76c67fE)
+0x2a353d0..0x2a35637   615 B,  25 relocation fields, 3 unproven: equal outside relocations
+    unproven +0xcc call -> 0x64e22b0 (rebuilt: _ZN10node_calls8Limiters6select17hf317e696da7eb673E)
+    unproven +0x1ae call -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0x1d4 call -> 0x64e01f8 (rebuilt: _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h60aa01958e76c67fE)
+0x2a366a0..0x2a36bb2  1298 B,  42 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x37c call -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0x3c5 call -> 0x64e7058 (rebuilt: _ZN10node_calls8Tracking6record17h909b192585bc78e9E)
+    unproven +0x3e6 mov -> 0x64e0918 (rebuilt: GOT data pointer)
+    unproven +0x471 lea -> 0x64f01c0 (rebuilt: data)
+0x2a3eb60..0x2a3f072  1298 B,  42 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x37c call -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0x3c5 call -> 0x64e7058 (rebuilt: _ZN10node_calls8Tracking6record17h909b192585bc78e9E)
+    unproven +0x3e6 mov -> 0x64e0918 (rebuilt: GOT data pointer)
+    unproven +0x471 lea -> 0x64f01c0 (rebuilt: data)
+OK: 4 functions, 3498 bytes, 120 relocation fields, 13 destinations with unproven content
+$ python3 research/work-items/RE-012-i3924-evm-rpc-profiled-lock-closures/verify.py --build
+rebuilt: 4 functions equal the committed bodies
+0x2a35070..0x2a3518f   287 B,  11 relocation fields, 2 unproven: equal outside relocations
+    unproven +0xc3 jmp -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0xe0 call -> 0x64e01f8 (rebuilt: _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h60aa01958e76c67fE)
+0x2a353d0..0x2a35637   615 B,  25 relocation fields, 3 unproven: equal outside relocations
+    unproven +0xcc call -> 0x64e22b0 (rebuilt: _ZN10node_calls8Limiters6select17hf317e696da7eb673E)
+    unproven +0x1ae call -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0x1d4 call -> 0x64e01f8 (rebuilt: _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h60aa01958e76c67fE)
+0x2a366a0..0x2a36bb2  1298 B,  42 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x37c call -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0x3c5 call -> 0x64e7058 (rebuilt: _ZN10node_calls8Tracking6record17h909b192585bc78e9E)
+    unproven +0x3e6 mov -> 0x64e0918 (rebuilt: GOT data pointer)
+    unproven +0x471 lea -> 0x64f01c0 (rebuilt: data)
+0x2a3eb60..0x2a3f072  1298 B,  42 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x37c call -> 0x64e1028 (rebuilt: _ZN10node_calls13sample_one_in17hbe91b2aab1f3202eE)
+    unproven +0x3c5 call -> 0x64e7058 (rebuilt: _ZN10node_calls8Tracking6record17h909b192585bc78e9E)
+    unproven +0x3e6 mov -> 0x64e0918 (rebuilt: GOT data pointer)
+    unproven +0x471 lea -> 0x64f01c0 (rebuilt: data)
+OK: 4 functions, 3498 bytes, 120 relocation fields, 13 destinations with unproven content

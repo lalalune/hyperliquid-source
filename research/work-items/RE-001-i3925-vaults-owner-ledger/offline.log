@@ -1,0 +1,73 @@
+$ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/verify.py
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows 426 extents equal .eh_frame, cited facts re-derived 287
+action-type      compared  86   35962 B   uncompared  11   68300 B
+body             compared  11    9699 B   uncompared   8   22794 B
+decoder          compared  62  154173 B   uncompared  10   76973 B
+derive           compared  83   41779 B   uncompared  23   27824 B
+derive-unplaced  compared  10    3764 B   uncompared   0       0 B
+drop             compared   6    2198 B   uncompared   4    3121 B
+generic          compared   6   11316 B   uncompared  26   45728 B
+open             compared   3     631 B   uncompared   6    2003 B
+other            compared   3    1948 B   uncompared  68   98194 B
+controls: all 426 extended extents and all 287 altered facts rejected
+$ python3 -B research/work-items/RE-001-i3925-vaults-owner-ledger/callers.py 369a210 3714110 14ca350 46dba10 593e680
+0x369a210 size 434 vaults||Vault amount third address lookup with eager LazyLock fallback (0x369a210) slots ['0x64e6498:.got']
+    0x276209a call via 0x64e6498 in 0x2761fe0 774 UNREGISTERED
+    0x276262a call via 0x64e6498 in 0x2762570 774 UNREGISTERED
+    0x2a8901e call via 0x64e6498 in 0x2a88c90 1087 UNREGISTERED
+    0x2a8a39e call via 0x64e6498 in 0x2a8a360 658 UNREGISTERED
+    0x2c321de call via 0x64e6498 in 0x2c31c70 2536 UNREGISTERED
+    0x2c64baa call via 0x64e6498 in 0x2c64870 4362 UNREGISTERED
+    0x2f0eeca call via 0x64e6498 in 0x2f0eeb0 478 UNREGISTERED
+    0x38e60ca call via 0x64e6498 in 0x38e5d00 1964 UNREGISTERED
+    0x44a95da call via 0x64e6498 in 0x44a9430 895 vaults||vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs)
+    0x539680a call via 0x64e6498 in 0x538cd30 44573 UNREGISTERED
+    0x53a162a call via 0x64e6498 in 0x5397b50 44573 UNREGISTERED
+    0x5492536 call via 0x64e6498 in 0x5492440 3027 UNREGISTERED
+    0x558945e call via 0x64e6498 in 0x55890d0 1087 UNREGISTERED
+    0x558989e call via 0x64e6498 in 0x5589510 1087 UNREGISTERED
+    0x55a22fe call via 0x64e6498 in 0x55a22c0 655 UNREGISTERED
+    0x55a258e call via 0x64e6498 in 0x55a2550 655 UNREGISTERED
+    0x55e3ca2 call via 0x64e6498 in 0x55e3770 4960 UNREGISTERED
+    0x276234f call via 0x64e6498 in 0x27622f0 630 UNREGISTERED
+    0x296b3ab call via 0x64e6498 in 0x296a390 11270 UNREGISTERED
+    0x2a8a037 call via 0x64e6498 in 0x2a8a000 851 UNREGISTERED
+    0x2bb30ab call via 0x64e6498 in 0x2bb2ec0 1247 UNREGISTERED
+    0x2be7dd7 call via 0x64e6498 in 0x2bdf8f0 46769 UNREGISTERED
+    0x2be8b6b call via 0x64e6498 in 0x2bdf8f0 46769 UNREGISTERED
+    0x2be9973 call via 0x64e6498 in 0x2bdf8f0 46769 UNREGISTERED
+    0x2c771f7 call via 0x64e6498 in 0x2c767d0 3312 UNREGISTERED
+    0x53950d3 call via 0x64e6498 in 0x538cd30 44573 UNREGISTERED
+    0x539fef3 call via 0x64e6498 in 0x5397b50 44573 UNREGISTERED
+    0x547d61b call via 0x64e6498 in 0x547d430 1247 UNREGISTERED
+    0x547dafb call via 0x64e6498 in 0x547d910 1247 UNREGISTERED
+    0x54b42eb call via 0x64e6498 in 0x54a9c70 51762 UNREGISTERED
+0x3714110 size 49 vaults||Vault amount third-store fallback ThirdValue::default (0x3714110) slots ['0x64fb8b0:.data']
+    0x369766d lea via 0x64fb8b0 in 0x36961e0 11506 UNREGISTERED
+    0x369a385 lea via 0x64fb8b0 in 0x369a210 434 vaults||Vault amount third address lookup with eager LazyLock fallback (0x369a210)
+    0x2a86d0a lea via 0x64fb8b0 in 0x2a84e60 13374 UNREGISTERED
+    0x3697aea lea via 0x64fb8b0 in 0x36961e0 11506 UNREGISTERED
+    0x36995d6 lea via 0x64fb8b0 in 0x3699410 515 UNREGISTERED
+    0x369a35e lea via 0x64fb8b0 in 0x369a210 434 vaults||Vault amount third address lookup with eager LazyLock fallback (0x369a210)
+    0x369c016 lea via 0x64fb8b0 in 0x369be70 3476 UNREGISTERED
+    0x369c07e lea via 0x64fb8b0 in 0x369be70 3476 UNREGISTERED
+    0x2a8681f lea via 0x64fb8b0 in 0x2a84e60 13374 UNREGISTERED
+    0x369959c lea via 0x64fb8b0 in 0x3699410 515 UNREGISTERED
+    0x369b4f4 lea via 0x64fb8b0 in 0x369b360 744 UNREGISTERED
+    0x369b608 lea via 0x64fb8b0 in 0x369b360 744 UNREGISTERED
+    0x55838fc lea via 0x64fb8b0 in 0x5582180 12547 UNREGISTERED
+    0x5583eac lea via 0x64fb8b0 in 0x5582180 12547 UNREGISTERED
+    0x5586a0c lea via 0x64fb8b0 in 0x5585290 12547 UNREGISTERED
+    0x5586fbc lea via 0x64fb8b0 in 0x5585290 12547 UNREGISTERED
+0x14ca350 size 148 vaults||vaults checked ratio helper (RE-007 i3925-b7 reconstruction; called from l1/src/vault/mod. slots ['0x64e0058:.got']
+    0x5472f3c pcmpeqb xmm0, xmmword ptr [rip - 0x501f304] in 0x5472d50 629 evm||HyperEvm::FieldVisitor::visit_str (RMP #3)
+    0x44807b9 call via 0x64e0058 in 0x447fe90 4671 UNREGISTERED
+    0x4480895 call via 0x64e0058 in 0x447fe90 4671 UNREGISTERED
+    0x44af279 call via 0x64e0058 in 0x44ae810 2769 UNREGISTERED
+0x46dba10 size 399 UNREGISTERED slots ['0x64e7878:.got']
+    0x2bdd46e call via 0x64e7878 in 0x2bdd3b0 1794 UNREGISTERED
+    0x54a465e call via 0x64e7878 in 0x54a45a0 1794 UNREGISTERED
+    0x54a4d6e call via 0x64e7878 in 0x54a4cb0 1794 UNREGISTERED
+0x593e680 size 573 l1-shared||same compiled body as node115-fp-ser3-consensus-58dc9d0 (0x58dc9d0), but 4 of 14 callee/da slots []
+    0x4fff34d call 0x593e680 in 0x4ffef60 1886 foundation|vendored-crates|serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x4ffef60); element types are la

@@ -1,18 +1,25 @@
-# RE-004: two #115 quantity scaling functions and the clamp they share
+# RE-004: six #115 quantity scaling functions and the clamp they share
 
 Issue #3908, component `assets`. Target: Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 ## Result
 
-| Function | Size | Raw-equal | Outside relocation fields | Registry |
+| Function | Component | Size | Raw-equal | Registry |
 |---|---|---|---|---|
-| 0x46dc0b0..0x46dc2c7 | 535 B | 471 B | equal | new window |
-| 0x46a6aa0..0x46a6b4a | 170 B | 138 B | equal | already registered; its source is replaced |
+| 0x46dc0b0..0x46dc2c7 | assets | 535 B | 471 B | new window |
+| 0x46a6aa0..0x46a6b4a | assets | 170 B | 138 B | already registered, source corrected |
+| 0x2bde660..0x2bde713 | assets | 179 B | 143 B | already registered, source corrected |
+| 0x54a70a0..0x54a7153 | assets | 179 B | 145 B | already registered, source corrected |
+| 0x44811d0..0x44812b0 | risk | 224 B | 201 B | already registered, source corrected |
+| 0x44812b0..0x4481374 | risk | 196 B | 172 B | already registered, source corrected |
 
-0x46dc0b0 adds 535 compared bytes. 0x46a6aa0 adds none: the earlier source
-(`RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches`) used
-`(i64::MAX as f64).next_down()` as the upper bound. #115 loads 2^63 from
+All six are equal outside relocation fields. Only 0x46dc0b0 adds compared bytes
+(535). The earlier sources of the other five used
+`(i64::MAX as f64).next_down()` as the upper bound (packets
+`RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches`,
+`RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches` and
+`RE-007-node115-risk-exchange-vaults-logic-byte-matches`). #115 loads 2^63 from
 0x459360, both for the test and for the clamp. The bytes were equal outside the
 relocation fields, so the wrong constant went unnoticed.
 
@@ -22,11 +29,14 @@ called functions. `offline.log` has the output.
 
 ## Observations
 
-- Both functions check the sign of an i64 and panic with `TryFromIntError` at
+- The four assets functions check the sign of an i64 and panic with `TryFromIntError` at
   `l1/src/qtys/mod.rs:847:1`. Column 1 fits a macro call at item level.
 - The product with the f64 factor becomes 0 when it is not finite. Otherwise it is
-  limited to [-2^63, 2^63] and cast to i64 with saturation. The checked
-  quantity is then limited to at least 0.
+  limited to [-2^63, 2^63] and cast to i64 with saturation. 0x46a6aa0
+  and 0x46dc0b0 then limit the checked quantity to at least 0. 0x2bde660 and
+  0x54a70a0 scale by one minus the fraction and keep the sign.
+- 0x44811d0 and 0x44812b0 scale by the f64 at +0x4e0 of their first argument and
+  limit the result to plus or minus i64::MAX / 100.
 - 0x46dc0b0 takes a 0x88-byte record by pointer and returns a copy. It scales the
   words at +0x60 (sign-checked), +0x78 and +0x80. The words at +0x68 and +0x70
   and all other fields are copied.

@@ -11,17 +11,21 @@ fn scale(x: i64, k: f64) -> i64 {
 }
 
 /// An unsigned quantity is stored as i64. Reading it back checks the sign.
-macro_rules! unsigned_scale {
+macro_rules! unsigned_check {
     ($name:ident) => {
         #[inline]
-        fn $name(x: i64, k: f64) -> i64 {
+        fn $name(x: i64) {
             u64::try_from(x).unwrap();
-            scale(x, k).max(0)
         }
     };
 }
 
-/*LINE847*/unsigned_scale!(scale_unsigned);
+/*LINE847*/unsigned_check!(check_unsigned);
+
+fn scale_unsigned(x: i64, k: f64) -> i64 {
+    check_unsigned(x);
+    scale(x, k).max(0)
+}
 
 #[derive(Clone, Copy)]
 #[repr(C)]
@@ -66,4 +70,49 @@ pub fn scale_record(record: Record, k: f64) -> Record {
     let mut out = record;
     out.totals = totals.scaled(k);
     out
+}
+
+/// Quantity times (1 - fraction), with the same sign check. The result can be negative.
+#[export_name = "scale_by_remainder"]
+#[inline(never)]
+pub fn scale_by_remainder(x: i64, fraction: f64) -> i64 {
+    check_unsigned(x);
+    scale(x, 1.0 - fraction)
+}
+
+#[repr(C)]
+pub struct Rated {
+    pub other: [u64; 0x9c],
+    pub rate: f64,
+}
+
+const LIMIT: i64 = i64::MAX / 100;
+
+fn limited(v: i64) -> i64 {
+    if v.abs() > LIMIT {
+        v.clamp(-LIMIT, LIMIT)
+    } else {
+        v
+    }
+}
+
+/// Values above u64::MAX / 100 are returned unscaled.
+#[export_name = "scale_u64_by_rate"]
+#[inline(never)]
+pub fn scale_u64_by_rate(r: &Rated, v: u64) -> u64 {
+    if v > u64::MAX / 100 {
+        return v;
+    }
+    let x = limited(finite_clamp(v as f64 * r.rate, i64::MIN as f64, i64::MAX as f64) as i64);
+    if x > 0 {
+        x as u64
+    } else {
+        0
+    }
+}
+
+#[export_name = "scale_i64_by_rate"]
+#[inline(never)]
+pub fn scale_i64_by_rate(r: &Rated, v: i64) -> i64 {
+    limited(scale(v, r.rate))
 }
