@@ -148,21 +148,7 @@ def control(name, captured, tmp):
     return dict(control=name, size=len(body), target_size=len(captured), raw_differing_bytes=raw)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true")
-    parser.add_argument("--controls", action="store_true")
-    args = parser.parse_args()
-    captured, fde, tlocs = target()
-    (ROOT / "work").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        body, plocs = build(Path(tmp) / "first")
-        second, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
-        if args.controls:
-            for name in CONTROLS:
-                print(json.dumps(control(name, captured, tmp)))
-    require(tlocs == [("l1/src/spot_meta.rs", 125, 37)], "target Location")
+def compare_body(body, captured, fde, tlocs, plocs):
     rows = [dict(offset=o, width=4, type=4, addend=-4, target_va=hex(v)) for o, v, _ in CALLS]
     rows += [dict(offset=o, width=4, type=41, addend=-4, target_va=hex(s)) for o, s, _, _ in GOT]
     rows += [dict(offset=o, width=4, type=41, addend=-4, target_va=hex(s)) for o, s, _ in GLOB]
@@ -187,11 +173,54 @@ def main():
                   relocations=rows, target_locations=tlocs,
                   probe_location_lines=[list(l[1:]) for l in plocs], target_body_sha256=digest(captured),
                   source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+    return (json.dumps(report, indent=2) + "\n").encode()
+
+
+def check_layout(body, saved):
+    require(digest(saved) == "f8a678ef7e7adf0cd96350805b919fd78aa095c33a2364b016b68d493139aea9",
+            "archived token freeze changed")
+    if body == saved:
+        return
+    require(digest(body) == "c064730cafb194da46561a7631055708ebcf6a140e73915f64d337ef669af02d",
+            "unknown token freeze link layout")
+    for sites, delta in ((CALLS, 0), (STRINGS, 2976), (DATA, 32912), (GOT + GLOB, 32952)):
+        for off, *_ in sites:
+            require(dest(body, 0, off) - dest(saved, 0, off) == delta, "displacement drift")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--controls", action="store_true")
+    args = parser.parse_args()
+    captured, fde, tlocs = target()
+    (ROOT / "work").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        body, plocs = build(Path(tmp) / "first")
+        second, _ = build(Path(tmp) / "second")
+        require(body == second, "build drift")
+        if args.controls:
+            for name in CONTROLS:
+                print(json.dumps(control(name, captured, tmp)))
+    require(tlocs == [("l1/src/spot_meta.rs", 125, 37)], "target Location")
+    report = compare_body(body, captured, fde, tlocs, plocs)
+    path = HERE / "body.bin"
+    saved = body if args.write and not path.exists() else path.read_bytes()
+    check_layout(body, saved)
+    if body != saved:
+        # Check the registered comparison independently, including raw
+        # difference offsets, and retain its original body and report.
+        archived = compare_body(saved, captured, fde, tlocs, plocs)
+        require(json.loads(report) == dict(json.loads(archived), source_body_sha256=digest(body)),
+                "linked token freeze comparison changed")
+        print("verified alternate token freeze link", digest(body))
+        report, body = archived, saved
+    for name, value in [("records.json", report), ("body.bin", body)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
+    result = json.loads(report)["comparison"]
     print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
 
 

@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-identity-batch-8",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".LCPI_0#1": "0x452020",
+    ".LCPI_1#1": "0x4537f0",
+    ".text._ZN20evm_identity_batch_812map_get_slotE#1": "0x5be1140",
+    ".text._ZN20evm_identity_batch_813AccountsTable3getE#1": "0x3d48970",
+    ".text._ZN20evm_identity_batch_814ContractsTable3getE#1": "0x3d48830",
+    ".text._ZN20evm_identity_batch_815map_get_accountE#1": "0x5be2460",
+    ".text._ZN20evm_identity_batch_89hash_u256E#1": "0x5be2d40",
+    ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1": "0x435059c",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN24evm_identity_batch_8_ext11FOLD_SECRETE#1": "0x64dfa78",
+    "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1": "0x64e6c78",
+    "_ZN24evm_identity_batch_8_ext24calc_next_block_base_feeE#1": "0x64df860",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1": "0x64e4fa8",
+    "_rjem_sdallocx#1": "0x64df4a0"
+  },
+  "callee_facts": {
+    "keccak_empty_hex": "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+  },
+  "records": [
+    {
+      "id": "node115-evm-next-base-fee-42131e0",
+      "label": "HyperEVM parent block next base fee clamped to 100_000_000 (0x42131e0)",
+      "component": "evm",
+      "start": 69284320,
+      "end": 69284389,
+      "source_offset": 0,
+      "target_body_sha256": "24b71c18a3a5aa5252e16b832953d7ecffbe1744f3a17fe79e0fba679287835b",
+      "source_body_sha256": "9be04caca8b8d1aa8243cdbd29e67196e75d52abfd2226e9cd1a1ee3c4639ee2",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext24calc_next_block_base_feeE#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 69,
+        "raw_equal_bytes": 65,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 65,
+        "equal_non_relocation_bytes": 65,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          38,
+          39,
+          40,
+          41
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-code-by-hash-43c8ec0",
+      "label": "HyperEVM EvmDb::code_by_hash_ref contract lookup with EMPTY_BYTECODE fallback (0x43c8ec0)",
+      "component": "evm",
+      "start": 71077568,
+      "end": 71077745,
+      "source_offset": 69,
+      "target_body_sha256": "d2b8852a7c1abed559a92caaae5a6fef129d66aeb4a7a13ff83baad99305187d",
+      "source_body_sha256": "464647c9c408a2d73e0e729cccdf56b17560525fca95ab4db516a972e20c8987",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_814ContractsTable3getE#1"
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 162,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 177,
+        "raw_equal_bytes": 153,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 153,
+        "equal_non_relocation_bytes": 153,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          41,
+          42,
+          43,
+          44,
+          99,
+          100,
+          101,
+          102,
+          106,
+          107,
+          108,
+          109,
+          143,
+          144,
+          145,
+          146,
+          157,
+          158,
+          159,
+          160,
+          162,
+          163,
+          164,
+          165
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-load-code-433c5d0",
+      "label": "HyperEVM AccountInfo::load_code twin A with KECCAK_EMPTY fast path (0x433c5d0)",
+      "component": "evm",
+      "start": 70501840,
+      "end": 70502131,
+      "source_offset": 246,
+      "target_body_sha256": "a484deae29d09b638c973f98e3f5363bd4c5cfbc0f43632892d79f8ca2fe42ff",
+      "source_body_sha256": "9c10cd8824755a56542688a317fc48ae26bcc04a87eac74dbbd6d9cf8bb5d3c4",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI_0#1"
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI_1#1"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_814ContractsTable3getE#1"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1"
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 291,
+        "raw_equal_bytes": 256,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 255,
+        "equal_non_relocation_bytes": 255,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          59,
+          60,
+          61,
+          62,
+          123,
+          124,
+          125,
+          126,
+          181,
+          182,
+          183,
+          184,
+          198,
+          199,
+          200,
+          201,
+          242,
+          243,
+          244,
+          245,
+          260,
+          261,
+          262,
+          263,
+          265,
+          266,
+          267,
+          287,
+          288,
+          289,
+          290
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-load-code-433c700",
+      "label": "HyperEVM AccountInfo::load_code twin B with KECCAK_EMPTY fast path (0x433c700)",
+      "component": "evm",
+      "start": 70502144,
+      "end": 70502435,
+      "source_offset": 537,
+      "target_body_sha256": "6aa27f5d13b8d60e20c92178c55280163eb37dbb94b06400b4b6c06ec6e8dc65",
+      "source_body_sha256": "9c10cd8824755a56542688a317fc48ae26bcc04a87eac74dbbd6d9cf8bb5d3c4",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI_0#1"
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI_1#1"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_814ContractsTable3getE#1"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slowE#1"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext14EMPTY_BYTECODEE#1"
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initializeE#1"
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 291,
+        "raw_equal_bytes": 256,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 255,
+        "equal_non_relocation_bytes": 255,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          59,
+          60,
+          61,
+          62,
+          123,
+          124,
+          125,
+          126,
+          181,
+          182,
+          183,
+          184,
+          198,
+          199,
+          200,
+          201,
+          242,
+          243,
+          244,
+          245,
+          260,
+          261,
+          262,
+          263,
+          265,
+          266,
+          267,
+          287,
+          288,
+          289,
+          290
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-basic-ref-43c8f80",
+      "label": "HyperEVM EvmDb::basic_ref account lookup (0x43c8f80)",
+      "component": "evm",
+      "start": 71077760,
+      "end": 71078085,
+      "source_offset": 828,
+      "target_body_sha256": "8548472eb341d3f88591469ab06efa55e0d0b7ab2916dfe05cd5a9586d697c63",
+      "source_body_sha256": "a991426c83e424f611351b16d168615aaa83a38734c64350dfe604279124092e",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_813AccountsTable3getE#1"
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 325,
+        "raw_equal_bytes": 317,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 317,
+        "equal_non_relocation_bytes": 317,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          41,
+          42,
+          43,
+          44,
+          116,
+          117,
+          118,
+          119
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-evm-cache-storage-5be3340",
+      "label": "revm CacheState::storage foldhash lookup (0x5be3340)",
+      "component": "evm",
+      "start": 96351040,
+      "end": 96351229,
+      "source_offset": 1153,
+      "target_body_sha256": "736b0e616f831d141689c9ef90ddf7fe2ebff943486e49c1e0f5bceb7f7eb293",
+      "source_body_sha256": "529f483e13313eff6963785a9a693ebf05933c6767daa4997babd2a619c2f7c9",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_815map_get_accountE#1"
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN24evm_identity_batch_8_ext11FOLD_SECRETE#1"
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_89hash_u256E#1"
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN20evm_identity_batch_812map_get_slotE#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 189,
+        "raw_equal_bytes": 174,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 173,
+        "equal_non_relocation_bytes": 173,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          48,
+          49,
+          50,
+          74,
+          75,
+          76,
+          77,
+          139,
+          140,
+          141,
+          142
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}
