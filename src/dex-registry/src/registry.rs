@@ -9,6 +9,7 @@ pub mod admission;
 pub mod asset;
 pub mod decimal;
 pub mod oracle;
+pub mod tables;
 
 use crate::{
     disabled_state_codec::DisabledState,
