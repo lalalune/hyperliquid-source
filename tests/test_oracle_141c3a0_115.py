@@ -14,6 +14,7 @@ tools/run_tests.py, which routes this script-style file to a direct
 interpreter invocation. Prints "<n> checks pass" on success.
 """
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -88,6 +89,27 @@ def main():
     CHECKS[0] += 1
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class Oracle141c3a0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-backslash-root-prefix-141c3a0-115', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_excerpt(_S(''))
+        with self.assertRaises(ValueError):
+            tool.fail(_S('x'))
+        self.assertEqual(tool.parse_excerpt(''), [])
+
 
 
 if __name__ == "__main__":
