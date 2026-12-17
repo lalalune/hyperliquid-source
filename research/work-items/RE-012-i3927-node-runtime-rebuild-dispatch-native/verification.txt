@@ -1,0 +1,19 @@
+RE-012 #3927 / node #115 / offline Linux x86-64
+Baseline: make doctor verify > work/re012-next/doctor-verify.log 2>&1: PASS
+Doctor: analysis_ready=true; exact_rebuild_ready=false (manifests/locks, target build provenance and accepted full reconstruction still missing).
+No-argument command in each root: python3 research/work-items/RE-012-i3927-node-runtime-rebuild-dispatch-native/replay.py
+PASS root=/home/user/jobs/2; receipt SHA-256=7fd6bb59a818f9f06b0ab580baa3159eea8addef2794d4c1d5a3905d51b769ca
+PASS root=/home/user/jobs/2/work/re012-next/isolate-one; receipt SHA-256=7fd6bb59a818f9f06b0ab580baa3159eea8addef2794d4c1d5a3905d51b769ca
+PASS root=/home/user/jobs/2/work/re012-next/different/deep/isolate-two; receipt SHA-256=7fd6bb59a818f9f06b0ab580baa3159eea8addef2794d4c1d5a3905d51b769ca
+{"comparison": {"mode": "extent-mismatch", "target_length": 493, "source_length": 507, "normalization_masks": [], "identity_credit": 0}, "checks": [{"opt": "0", "cases": 40367, "trace_sha256": "2f9e9512b716b64f1f132a42151868e716b9e224c39368651b288b7f8d8af823", "double_unwind_abort_traces": ["AT", "BFX", "BX", "DT", "HX", "SFX", "SX"]}, {"opt": "3", "cases": 40367, "trace_sha256": "2f9e9512b716b64f1f132a42151868e716b9e224c39368651b288b7f8d8af823", "double_unwind_abort_traces": ["AT", "BFX", "BX", "DT", "HX", "SFX", "SX"]}], "compiled_checks": {"cases": 40592, "coverage": {"instructions": 113, "total": 113, "conditional_edges": 26}, "lsda_controls": 7}, "source_controls": ["outer", "buffer", "clear", "body", "reference", "order"], "target_controls": 9, "coverage": {"instructions": 110, "total": 110, "conditional_edges": 28}}
+Final: make verify > work/re012-next/verify-final.log 2>&1: PASS
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10825 evidence-packet manifests and 79333 entries (1 grandfathered rows reference no committed file).
+rustfmt --edition 2021 --check native.rs probe.rs: PASS (packet paths)
+sha256sum -c MANIFEST.sha256: PASS; git diff --check and staged diff check: PASS
+Python 3.12.3; pyelftools 0.33; Capstone 5.0.7
+No full make test/catalogue run: coordinator-owned. No inventory/literal changes; make reproduce not applicable. No target execution or networking.
+Initial staged diff check rejected one extra EOF blank line and three disassembly trailing spaces. Removed whitespace; generator now strips empty-operand line endings. This changes no instruction or comparison receipt. Final checks rerun before commit.
+Final formatted no-argument replay: PASS; receipt identical to all three prior roots.
