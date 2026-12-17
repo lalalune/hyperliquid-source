@@ -1,22 +1,79 @@
 {
+ "depth": 2,
  "windows": [
+  {
+   "id": "node115-alt-decode2-25cefa0",
+   "start": 39645088,
+   "end": 39645480,
+   "bytes": 392,
+   "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "ambiguous",
+   "masked_body_equal": true,
+   "sites": {
+    "equal-local": 4,
+    "equal": 4,
+    "data-different": 1
+   },
+   "different": true,
+   "examples": [
+    "+0x87 .data.rel.ro 0x6431d90 word3 0x25eb5f0 vs .data.rel.ro 0x6431d50 word3 0x25eba20"
+   ]
+  },
+  {
+   "id": "node115-alt-decode2-2b93ec0",
+   "start": 45694656,
+   "end": 45695048,
+   "bytes": 392,
+   "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "ambiguous",
+   "masked_body_equal": true,
+   "sites": {
+    "equal-local": 4,
+    "equal": 4,
+    "data-different": 1
+   },
+   "different": true,
+   "examples": [
+    "+0x87 .data.rel.ro 0x644b9f8 word3 0x2c7cd80 vs .data.rel.ro 0x6431d50 word3 0x25eba20"
+   ]
+  },
+  {
+   "id": "node115-alt-decode2-2d114a0",
+   "start": 47256736,
+   "end": 47257128,
+   "bytes": 392,
+   "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "ambiguous",
+   "masked_body_equal": true,
+   "sites": {
+    "equal-local": 4,
+    "equal": 4,
+    "data-different": 1
+   },
+   "different": true,
+   "examples": [
+    "+0x87 .data.rel.ro 0x644f878 word3 0x2d4a440 vs .data.rel.ro 0x6431d50 word3 0x25eba20"
+   ]
+  },
   {
    "id": "node115-alt-decode2-41fad00",
    "start": 69184768,
    "end": 69185160,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x6482f58 word7 0x4229400 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482f58 word3 0x4229370 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -25,17 +82,19 @@
    "end": 69185560,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x6482df8 word7 0x4228ef0 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482df8 word3 0x4229370 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -44,17 +103,19 @@
    "end": 69186488,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x6482d38 word7 0x4228fb0 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482d38 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -63,17 +124,19 @@
    "end": 69186888,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x6482e78 word7 0x4229100 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482e78 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -82,15 +145,20 @@
    "end": 69187672,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 2,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
-   "different": false,
-   "examples": []
+   "different": true,
+   "examples": [
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482a98 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
+   ]
   },
   {
    "id": "node115-alt-decode2-41fb860",
@@ -98,17 +166,19 @@
    "end": 69188072,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x6482cd8 word7 0x4229890 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482cd8 word3 0x4229540 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -117,15 +187,20 @@
    "end": 69189352,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 2,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
-   "different": false,
-   "examples": []
+   "different": true,
+   "examples": [
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482cb8 word3 0x4228e40 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
+   ]
   },
   {
    "id": "node115-alt-decode2-41fd790",
@@ -133,17 +208,19 @@
    "end": 69196056,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x6482bd8 word7 0x4228ef0 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x64622f0 word6 0x38db6c0 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x6482bd8 word3 0x4228fd0 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x2f7fe90 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -152,15 +229,20 @@
    "end": 81138824,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 2,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
-   "different": false,
-   "examples": []
+   "different": true,
+   "examples": [
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x649a858 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
+   ]
   },
   {
    "id": "node115-alt-decode2-4d61550",
@@ -168,17 +250,19 @@
    "end": 81139416,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x649a898 word7 0x4d9bee0 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x649a898 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -187,17 +271,19 @@
    "end": 81139816,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x649a818 word7 0x4d9c5d0 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x649a818 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -206,17 +292,19 @@
    "end": 81140216,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x649a7b8 word7 0x4d9c170 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x649a7b8 word3 0x4d9c0a0 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -225,15 +313,20 @@
    "end": 81140696,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 2,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
-   "different": false,
-   "examples": []
+   "different": true,
+   "examples": [
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x649a878 word3 0x4d9c730 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
+   ]
   },
   {
    "id": "node115-alt-decode2-50b3780",
@@ -241,17 +334,19 @@
    "end": 84621576,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x64a0100 word7 0x50d9380 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x64a0100 word3 0x50d9290 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -260,15 +355,20 @@
    "end": 84621976,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 2,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
-   "different": false,
-   "examples": []
+   "different": true,
+   "examples": [
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x64a00e0 word3 0x50d9290 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
+   ]
   },
   {
    "id": "node115-alt-decode2-50b5fd0",
@@ -276,17 +376,19 @@
    "end": 84631896,
    "bytes": 392,
    "reference": "node115-alt-decode2-25cdde0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 4,
-    "data-pointer-copy": 1,
-    "data-different": 1,
-    "code-copy": 2,
+    "data-different": 2,
+    "code-different": 2,
     "equal": 1
    },
    "different": true,
    "examples": [
-    "+0x87 .data.rel.ro 0x64a0160 word7 0x50d9400 vs .data.rel.ro 0x6431d50 word7 0x25ebbb0"
+    "+0x69 .data.rel.ro 0x6497718 word6 0x5941d70 vs .data.rel.ro 0x641ccb0 word6 0x26a14d0",
+    "+0x87 .data.rel.ro 0x64a0160 word3 0x50d8f90 vs .data.rel.ro 0x6431d50 word3 0x25eba20",
+    "+0x9a call/jmp 0x47d2d20 (93 B) vs 0x17fbb40 (93 B)"
    ]
   },
   {
@@ -295,15 +397,16 @@
    "end": 50876583,
    "bytes": 6727,
    "reference": "node115-alt-decode5-19cf7e0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 203,
-    "data-different": 29,
+    "data-different": 36,
     "equal": 25,
-    "code-copy": 29,
-    "code-different": 7,
+    "code-different": 30,
     "data-equal64": 16,
-    "data-pointer-copy": 13
+    "code-copy": 6,
+    "data-pointer-copy": 6
    },
    "different": true,
    "examples": [
@@ -318,15 +421,16 @@
    "end": 79543479,
    "bytes": 6727,
    "reference": "node115-alt-decode5-19cf7e0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 203,
-    "data-different": 18,
+    "data-different": 25,
     "equal": 25,
-    "code-copy": 35,
+    "code-different": 30,
     "data-equal64": 21,
-    "data-pointer-copy": 19,
-    "code-different": 1
+    "code-copy": 6,
+    "data-pointer-copy": 12
    },
    "different": true,
    "examples": [
@@ -341,12 +445,13 @@
    "end": 63191237,
    "bytes": 325,
    "reference": "node115-fp-i3908-assets-rmp-w3-2925e40",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-copy": 4,
+    "code-copy": 2,
     "equal-local": 1,
     "data-different": 2,
-    "code-different": 2,
+    "code-different": 4,
     "data-equal64": 1,
     "equal": 1
    },
@@ -363,6 +468,7 @@
    "end": 63198532,
    "bytes": 340,
    "reference": "node115-fp-i3908-assets-rmp-w3-2927600",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "code-copy": 2,
@@ -384,12 +490,13 @@
    "end": 71982955,
    "bytes": 459,
    "reference": "node115-fp-i3908-assets-rmp-w3-2d3b6c0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-copy": 3,
+    "code-copy": 2,
     "equal-local": 5,
     "data-different": 3,
-    "code-different": 7,
+    "code-different": 8,
     "equal": 1
    },
    "different": true,
@@ -405,6 +512,7 @@
    "end": 81231352,
    "bytes": 760,
    "reference": "node115-fp-i3908-assets-rmp-w3-3bfdf80",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "code-different": 8,
@@ -424,12 +532,12 @@
    "end": 87424252,
    "bytes": 316,
    "reference": "node115-fp-i3908-assets-rmp-w3-28979c0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-different": 5,
+    "code-different": 6,
     "equal-local": 1,
-    "data-different": 3,
-    "code-copy": 1
+    "data-different": 3
    },
    "different": true,
    "examples": [
@@ -444,13 +552,13 @@
    "end": 87554667,
    "bytes": 459,
    "reference": "node115-fp-i3908-assets-rmp-w3-2d3b6c0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-different": 9,
+    "code-different": 10,
     "equal-local": 5,
     "data-different": 3,
-    "equal": 1,
-    "code-copy": 1
+    "equal": 1
    },
    "different": true,
    "examples": [
@@ -465,13 +573,13 @@
    "end": 87716682,
    "bytes": 522,
    "reference": "node115-fp-i3908-assets-rmp-w3-46af5c0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-different": 11,
+    "code-different": 12,
     "equal-local": 7,
     "equal": 2,
-    "data-different": 3,
-    "code-copy": 1
+    "data-different": 3
    },
    "different": true,
    "examples": [
@@ -486,12 +594,12 @@
    "end": 94530462,
    "bytes": 734,
    "reference": "node115-fp-i3908-assets-rmp-w3-2923f90",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-different": 11,
+    "code-different": 12,
     "equal-local": 11,
     "equal": 1,
-    "code-copy": 1,
     "data-different": 4
    },
    "different": true,
@@ -507,14 +615,14 @@
    "end": 94535797,
    "bytes": 325,
    "reference": "node115-fp-i3908-assets-rmp-w3-2925e40",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-different": 5,
+    "code-different": 6,
     "equal-local": 1,
     "data-different": 2,
     "data-equal64": 1,
-    "equal": 1,
-    "code-copy": 1
+    "equal": 1
    },
    "different": true,
    "examples": [
@@ -529,6 +637,7 @@
    "end": 94542148,
    "bytes": 340,
    "reference": "node115-fp-i3908-assets-rmp-w3-2927600",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "code-different": 8,
@@ -549,12 +658,12 @@
    "end": 95423195,
    "bytes": 987,
    "reference": "node115-fp-i3908-assets-rmp-w3-276b430",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
-    "code-different": 10,
+    "code-different": 16,
     "equal-local": 14,
     "data-equal64": 7,
-    "code-copy": 6,
     "data-different": 2
    },
    "different": true,
@@ -570,6 +679,7 @@
    "end": 88902634,
    "bytes": 618,
    "reference": "node115-fp-i3908-b16-assets-54c8710",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 6,
@@ -587,6 +697,7 @@
    "end": 94375092,
    "bytes": 436,
    "reference": "node115-fp-i3908-b5-assets-2891af0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 5,
@@ -605,6 +716,7 @@
    "end": 94375527,
    "bytes": 423,
    "reference": "node115-fp-i3908-b5-assets-3be28a0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "equal-local": 5,
@@ -618,11 +730,33 @@
    ]
   },
   {
+   "id": "node115-re004-qtyagg-assets-5afb3b0",
+   "start": 95400880,
+   "end": 95401370,
+   "bytes": 490,
+   "reference": "node115-re004-qtyagg-assets-22f0280",
+   "split_verdict": "ambiguous",
+   "masked_body_equal": true,
+   "sites": {
+    "equal-local": 9,
+    "data-equal64": 3,
+    "equal": 1,
+    "data-different": 3
+   },
+   "different": true,
+   "examples": [
+    "+0x96 .data.rel.ro 0x64bc890 word3 0x43e33a vs .data.rel.ro 0x642d3e0 word3 0x448ed3",
+    "+0x113 .data.rel.ro 0x64bc890 word3 0x43e33a vs .data.rel.ro 0x642d3e0 word3 0x448ed3",
+    "+0x17a .data.rel.ro 0x64bc890 word3 0x43e33a vs .data.rel.ro 0x642d3e0 word3 0x448ed3"
+   ]
+  },
+  {
    "id": "node115-re004-wei-settle-assets-55debb0",
    "start": 90041264,
    "end": 90041635,
    "bytes": 371,
    "reference": "node115-re004-wei-settle-assets-2c619b0",
+   "split_verdict": "different",
    "masked_body_equal": true,
    "sites": {
     "code-different": 2,

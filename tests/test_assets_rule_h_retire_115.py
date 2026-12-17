@@ -1,4 +1,4 @@
-"""RE-004: rule (h) retirement of 28 assets twin windows (research/work-items/RE-004-node115-rule-h-retire)."""
+"""RE-004: rule (h) retirement of 37 assets twin windows (research/work-items/RE-004-node115-rule-h-retire)."""
 import hashlib
 import json
 import subprocess
@@ -21,14 +21,14 @@ class AssetsRuleHRetire115(unittest.TestCase):
         from byte_progress import load_registry
         ids = {w["id"] for w in load_registry(ROOT)["windows"]}
         retired = json.loads((PKT / "retired.json").read_text())["retired"]
-        self.assertEqual(len(retired), 28)
-        self.assertEqual(sum(r["bytes"] for r in retired), 25181)
+        self.assertEqual(len(retired), 37)
+        self.assertEqual(sum(r["bytes"] for r in retired), 28807)
         for r in retired:
             self.assertNotIn(r["id"], ids)
             self.assertIn(r["reference"], ids)
         verdicts = json.loads((PKT / "verdicts.json").read_text())["windows"]
         kept = [v["id"] for v in verdicts if not v["different"]]
-        self.assertEqual(len(kept), 5)
+        self.assertEqual(len(kept), 0)
         for i in kept:
             self.assertIn(i, ids)
 
@@ -38,7 +38,7 @@ class AssetsRuleHRetire115(unittest.TestCase):
         out_json = tmp / "re004-rule-h-verdicts.json"
         out = subprocess.run([sys.executable, str(PKT / "check.py"), "--json", str(out_json)],
                              capture_output=True, text=True, check=True).stdout
-        self.assertIn("windows 33 different 28 bytes_different 25181", out)
+        self.assertIn("depth 2 windows 37 bytes 28807 different 37 bytes_different 28807", out)
         got = json.loads(out_json.read_text())
         out_json.unlink()
         self.assertEqual(got, json.loads((PKT / "verdicts.json").read_text()))
