@@ -7,6 +7,7 @@ pub mod inline_fields;
 pub mod optional_tail;
 pub mod optional_widths;
 pub mod paired_bytes;
+pub mod queue;
 pub mod sentinel_pair;
 pub mod tag95;
 pub mod tag95_drain;
