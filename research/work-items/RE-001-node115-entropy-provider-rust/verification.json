@@ -3,10 +3,14 @@
   "compiled_mutants": {
     "adapter-nonzero-status-seed": {
       "failing_rows": [
+        "adapter/f-above-u32",
+        "adapter/f-below-i32",
         "adapter/f-eagain",
         "adapter/f-eof",
         "adapter/f-errno0",
         "adapter/f-overcount",
+        "adapter/g-above-u32",
+        "adapter/g-below-i32",
         "adapter/g-eagain",
         "adapter/g-efault",
         "adapter/g-enosys-cached",
@@ -59,6 +63,8 @@
         "adapter/i-poll-eintr",
         "adapter/i-poll-zero",
         "adapter/i-race",
+        "adapter/p-above-i32",
+        "adapter/p-below-i32-enosys",
         "adapter/p-einval",
         "adapter/p-enosys",
         "adapter/p-eperm",
@@ -156,6 +162,19 @@
       ],
       "models": "a cache word above 32 bits is treated as uninitialized"
     },
+    "fill-result-i32": {
+      "failing_rows": [
+        "adapter/f-above-u32",
+        "adapter/f-below-i32",
+        "adapter/g-above-u32",
+        "adapter/g-below-i32",
+        "f-above-u32",
+        "f-below-i32",
+        "g-above-u32",
+        "g-below-i32"
+      ],
+      "models": "both fill loops test only the low 32 bits of the result"
+    },
     "has-cache-only-1": {
       "failing_rows": [
         "adapter/g-cache-2",
@@ -172,10 +191,14 @@
     },
     "overcount-clamped": {
       "failing_rows": [
+        "adapter/f-above-u32",
         "adapter/f-overcount",
+        "adapter/g-above-u32",
         "adapter/g-overcount",
         "adapter/g-split-overcount",
+        "f-above-u32",
         "f-overcount",
+        "g-above-u32",
         "g-overcount",
         "g-split-overcount"
       ],
@@ -210,6 +233,15 @@
         "p-errno0"
       ],
       "models": "probe caches 0 after errno <= 0"
+    },
+    "probe-result-i32": {
+      "failing_rows": [
+        "adapter/p-above-i32",
+        "adapter/p-below-i32-enosys",
+        "p-above-i32",
+        "p-below-i32-enosys"
+      ],
+      "models": "the probe tests only the low 32 bits of the result"
     },
     "retry-errno-5": {
       "failing_rows": [
@@ -300,16 +332,16 @@
   "sources_sha256": {
     "Cargo.lock": "a9412a974d34f59b975d98a66d57d4451c434ff2c98cc9a7f1678897c1cec231",
     "Cargo.toml": "3a64df2e5fa7641c61537f7e28728b6547cd40dc665f54ff9beafffc70541797",
-    "src/lib.rs": "ef3b47a82ef2f63fec4c31bf967147ee578f3f75b1a187b9b76d1a8841504fb0",
+    "src/lib.rs": "1c4e35109ae30239a1ebb761248eb2052a641b92b04b04d4fbdba3e0053f6ab8",
     "tests/reseed_composition.rs": "ec1cd89e721e433458721cb7086be8d00d54d79246e12da169b7da69b3fc2827",
-    "tests/target_vectors.rs": "ca4c4af4aae623f0153c4ec7b8984e06ea6dca8516c98e2c071819bc8dbe4034"
+    "tests/target_vectors.rs": "c962ba39ce3034054b9d1eb350baa5a2f72ef948362be9b6f1a77c725402d89d"
   },
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "vectors": {
     "emulation_executed_instructions": 196,
     "emulation_instructions": 202,
     "path": "research/work-items/RE-001-node115-entropy-provider-emulation/vectors.tsv",
-    "rows": 47,
-    "sha256": "71def4b4a12c165f198454dfbca06cce65e098b1a90c1ffde191b839e1061b4f"
+    "rows": 53,
+    "sha256": "e1641987187277c657be6efc8eb0ef9939a85348961c9859fc594b1e6622165b"
   }
 }
