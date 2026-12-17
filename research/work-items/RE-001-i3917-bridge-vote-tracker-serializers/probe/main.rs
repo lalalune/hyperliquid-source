@@ -1,5 +1,5 @@
 use vt_probe::*;
-fn mk<K, V>() -> VoteTrackerInner<NoopHardQuorumPolicy, K, V> {
+fn mk<K, V, A, B, S>() -> VoteTrackerInner<NoopHardQuorumPolicy, K, V, A, B, S> {
     VoteTrackerInner { name: String::new(), hsc: NoopHardQuorumPolicy, i: L1Map::Small(Default::default()) }
 }
 fn main() {

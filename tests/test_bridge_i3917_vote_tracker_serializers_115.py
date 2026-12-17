@@ -18,8 +18,11 @@ FUNCS = dict(
     withdrawal_row104_b=(0x3683bd0, 0x3683e19, "node115-i3917-bridge-vote-tracker-ser-3683bd0", "0x41625c0"),
     validator_set_row48_a=(0x36842c0, 0x3684518, "node115-i3917-bridge-vote-tracker-ser-36842c0", "0x4160910"),
     validator_set_row48_b=(0x3685e30, 0x3686088, "node115-i3917-bridge-vote-tracker-ser-3685e30", "0x41964c0"),
+    validator_set_votes_sig=(0x36811f0, 0x3681466, "node115-i3917-bridge-vote-key-state-ser-36811f0", "0x4170970"),
+    validator_set_votes_unit=(0x367ee80, 0x367f0f6, "node115-i3917-bridge-vote-key-state-ser-367ee80", "0x416d870"),
 )
-SHARED = dict(write_map_len="0x3d4f6d0", write_array_len="0x3d50270", write_str="0x41c6110")
+SHARED = dict(write_map_len="0x3d4f6d0", write_array_len="0x3d50270", write_str="0x41c6110",
+              serialize_newtype_variant="0x41ab1d0")
 
 
 def target_body(start, end):
@@ -45,24 +48,31 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         for name, (start, end, _wid, _own) in FUNCS.items():
             body = (PACKET / (name + ".o.bin")).read_bytes()
             rows = self.records["probe"][name]["relocations"]
-            self.assertEqual(len(rows), 11, name)
+            nrel = 12 if "votes" in name else 11
+            self.assertEqual(len(rows), nrel, name)
             result = compare(body, target_body(start, end), rows)
             self.assertTrue(result["relocation_qualified"], name)
-            self.assertEqual(result["non_relocation_bytes"], end - start - 44, name)
+            self.assertEqual(result["non_relocation_bytes"], end - start - 4 * nrel, name)
 
     def test_callees_shared_and_own(self):
         for name, (_s, _e, _wid, own) in FUNCS.items():
             rows = self.records["probe"][name]["relocations"]
             calls = [r for r in rows if r["type"] == 4]
-            self.assertEqual(sorted(set(r["check"] for r in rows)), ["fde-start", "rodata-literal-equal:1",
-                                                                     "rodata-literal-equal:3", "rodata-literal-equal:4"])
+            checks = set(r["check"] for r in rows)
+            self.assertTrue(checks <= {"fde-start", "rodata-literal-equal:1", "rodata-literal-equal:3",
+                                      "rodata-literal-equal:4", "rodata-literal-equal:12"}, name)
             for r in calls:
                 if "collect_seq" in r["symbol"]:
                     self.assertEqual(r["destination"], own, name)
                 else:
-                    key = re.search(r"::(write_[a-z_]+)::", r["symbol"]).group(1)
+                    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant)::", r["symbol"]).group(1)
                     self.assertEqual(r["destination"], SHARED[key], (name, key))
-        self.assertEqual(len(set(f[3] for f in FUNCS.values())), 4)
+        self.assertEqual(len(set(f[3] for f in FUNCS.values())), len(FUNCS))
+
+    def test_call_chain(self):
+        chain = self.records["call_chain"]
+        self.assertEqual(chain["validator_set_row48_a"]["calls"], "0x36811f0")
+        self.assertEqual(chain["validator_set_row48_b"]["calls"], "0x367ee80")
 
     def test_negative_controls_differ(self):
         for key in ("control_no_adapter", "control_inlined_writers"):
