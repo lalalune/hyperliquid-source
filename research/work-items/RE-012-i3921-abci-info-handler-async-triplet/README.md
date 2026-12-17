@@ -58,6 +58,15 @@
   field-captured request structs, `if/else` and `match` length tests, `Option`-wrapped futures, no-op `Drop` wrappers on scalar captures,
   and an extra droppable ZST parameter (first: 123 lines; last: 122 lines with the correct `+0x42` guard but no `self` flag; with a droppable `self` too: 4 flags).
 
+## Inner poll `0x297e360` (first inner vtable `0x6442e50`)
+
+- `reproducer_inner_main.rs` changes two things from the outer reproducer. The inner `#[async_trait]` method `G::g` runs on a `self` type **without** drop glue
+  (target: one saved byte flag at `+0x41`, cleared at entry). The innermost `H::go` future captures only `(data, a, b)` and awaits once (target box 0x38, state at `+0x30`).
+- Result: **151 target vs 143 reproducer instructions, 72 differing diff lines** (`comparison-inner.diff`; compared symbol `<Z2<T> as G>::g::{{closure}}`).
+  The innermost box layout matches (Vec `+0`, 16 bytes `+0x18`, u64 `+0x28`, state `+0x30`). What remains: register choice (`rbp`/`r15`), the stack slot of the
+  saved 16 bytes (`rsp+0x10` vs `rsp+0x80`), and a second 16-byte move of the Ready payload through `rsp+0x80` in the target (frame 0x108 vs 0xf8).
+- Passing `(a, b)` as one tuple to `H::go` is worse (94 lines).
+
 ## Reproduce
 
 ```sh
