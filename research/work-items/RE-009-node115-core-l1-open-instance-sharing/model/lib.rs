@@ -1,10 +1,10 @@
 // Clean-room model of the node 115 core L1 RocksDB open (0x57c6530, 2,948 B). MIT.
-// Inferred from static disassembly only; names are ours. Lines starting with @[ are attributes
-// (the packet escapes the hash sign). Types DbHome/EvmDb/Kind come from the EVM-state packet model.
+// Inferred from static disassembly only; names are ours.
+// Types DbHome/EvmDb/Kind come from the EVM-state packet model.
 use dbt::{DbHome, EvmDb, Kind};
 use rocksdb::{BlockBasedOptions, Cache, Options, DB};
 
-@[inline(never)]
+#[inline(never)]
 pub fn open_core(home: &DbHome, kind: Kind, cache_gb: Option<u64>) -> EvmDb {
     let dir = { let d = home.dirs[&kind].clone(); home.check_core(); d };
     let mut bbo = BlockBasedOptions::default();

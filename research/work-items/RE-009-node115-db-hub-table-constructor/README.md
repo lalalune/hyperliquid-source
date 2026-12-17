@@ -31,7 +31,7 @@ Static mode reads the ELF, `readelf -rW` RELATIVE relocations and `objdump -d`; 
 
 ## Implementation and comparison
 
-`model/` holds an independent clean-room harness (`base.rs.in`, `lib.rs.in`, `main.rs.in`, `kind.rs`; `@[` stands for an attribute opener). Findings from the model, each confirmed by rebuild:
+`model/` holds an independent clean-room harness (`base.rs`, `lib.rs`, `main.rs`, `kind.rs`, plain Rust). `offline.log` holds the raw output of `verify.py --rebuild` with the rustc version; the static pass and the rebuild numbers above come from it. Findings from the model, checked against that rebuild:
 
 - `new` must be crate-private (`pub(crate)`) so the lazy static stays hidden and is accessed RIP-direct as in the target; a `pub` generic exports the static and forces `GOTPCREL`.
 - `codegen-units = 256` keeps the instantiation outside the unit of its callers, so LLVM does not promote the `hub` argument (with 16 units it became `(root, height)` in two registers).

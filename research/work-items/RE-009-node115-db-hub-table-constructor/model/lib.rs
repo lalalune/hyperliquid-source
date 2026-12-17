@@ -30,7 +30,7 @@ pub struct DbTable<V> {
 }
 
 impl<V> DbTable<V> {
-    @[inline(never)]
+    #[inline(never)]
     pub(crate) fn new(kind: DbKind, hub: &DbHub) -> Self {
         let shard = kind.shard();
         let _ = *LAZY_FLAG;
@@ -53,15 +53,15 @@ impl<V> DbTable<V> {
 
 pub mod ma {
     use super::*;
-    @[inline(never)]
+    #[inline(never)]
     pub fn mk_a(kind: DbKind, hub: &DbHub) -> DbTable<u64> { DbTable::new(kind, hub) }
-    @[inline(never)]
+    #[inline(never)]
     pub fn mk_b(kind: DbKind, hub: &DbHub) -> DbTable<String> { DbTable::new(kind, hub) }
 }
 pub mod mb {
     use super::*;
-    @[inline(never)]
+    #[inline(never)]
     pub fn mk_a2(kind: DbKind, hub: &DbHub) -> DbTable<u64> { DbTable::new(kind, hub) }
-    @[inline(never)]
+    #[inline(never)]
     pub fn mk_b2(kind: DbKind, hub: &DbHub) -> DbTable<String> { DbTable::new(kind, hub) }
 }
