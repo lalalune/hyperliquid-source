@@ -72,9 +72,10 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
-    # The temp qword is a pointer slot: a plain integer 0 (or
-    # 2**64 wrapping to it) is the null delete[] skips, exactly
-    # like None. Opaque/nonzero values stay live.
+    # Pointer slots are qwords: a plain integer 0 (or 2**64
+    # wrapping to it) is the null the walks terminate on and
+    # delete[] skips, exactly like None. Opaque/nonzero values
+    # stay live.
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -111,13 +112,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     head_now = head
     # Phase A: +0x10 chain to the last non-null node, kind must be 0.
     if _exact(flag0, "flag0") & 0xFFFFFFFF != 0:
-        if head_now is None:
+        if _is_null_qword(head_now):
             raise OutOfRangeError("map::at")
         cur = head_now
         while True:
             last = cur
             cur = cur.next
-            if cur is None:
+            if _is_null_qword(cur):
                 break
         if last is SENTINEL:
             raise OutOfRangeError("map::at")
@@ -133,7 +134,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     # Phase 1: kind-0 nodes step via alt, kind-nonzero nodes are
     # candidates descending via next; candidate kind must be <= 1.
     if _exact(flag1, "flag1") & 0xFFFFFFFF != 0:
-        if head_now is None:
+        if _is_null_qword(head_now):
             raise OutOfRangeError("map::at")
         cand = SENTINEL
         cur = head_now
@@ -142,13 +143,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
                 break
             if _kind(cur) == 0:
                 nxt = cur.alt
-                if nxt is None:
+                if _is_null_qword(nxt):
                     break
                 cur = nxt
             else:
                 cand = cur
                 nxt = cur.next
-                if nxt is None:
+                if _is_null_qword(nxt):
                     break
                 cur = nxt
         if cand is SENTINEL:
@@ -164,7 +165,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         head_now = head
     # Phase 2: kind-at-most-1 nodes step via alt, kind-above-1 nodes
     # are candidates descending via next; candidate kind must be <= 2.
-    if head_now is None:
+    if _is_null_qword(head_now):
         raise OutOfRangeError("map::at")
     cand = SENTINEL
     cur = head_now
@@ -173,13 +174,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             break
         if _kind(cur) <= 1:
             nxt = cur.alt
-            if nxt is None:
+            if _is_null_qword(nxt):
                 break
             cur = nxt
         else:
             cand = cur
             nxt = cur.next
-            if nxt is None:
+            if _is_null_qword(nxt):
                 break
             cur = nxt
     if cand is SENTINEL:
