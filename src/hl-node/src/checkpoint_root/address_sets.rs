@@ -1,21 +1,22 @@
 //! RE-009-i11359 compact Address sets, ELF VAs 0x5330f90 and 0x5330b20.
 //! The descriptor contains a root ID, tree height and total member count.
-use node115_abci::abci_hash::{Blake3Hasher, ReductionNode, ReductionRow, blake3_hash};
+use super::Stream;
+use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn word(b: &[u8], at: usize) -> Option<u64> {
     Some(u64::from_le_bytes(b.get(at..at + 8)?.try_into().ok()?))
 }
 
-struct Members<'a> {
+struct Members<'a, 's> {
     nodes: &'a BTreeMap<u64, &'a [u8]>,
-    visited: BTreeSet<u64>,
+    visited: &'s mut BTreeSet<u64>,
     addresses: BTreeSet<[u8; 20]>,
     count: usize,
-    digest: Blake3Hasher,
+    digest: &'s mut Stream,
 }
 
-impl Members<'_> {
+impl Members<'_, '_> {
     fn visit(&mut self, id: u64, height: u64, parent: u64, edge: usize) -> Option<()> {
         if id == 0 || !self.visited.insert(id) {
             return None;
@@ -43,16 +44,21 @@ impl Members<'_> {
                 if self.addresses.len() == self.count || !self.addresses.insert(key) {
                     return None;
                 }
-                self.digest.update(&key);
+                self.digest.append(&key);
             }
         }
         Some(())
     }
 }
 
-fn subtree(field: &[u8], nodes: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
+pub(super) fn append_members(
+    field: &[u8],
+    nodes: &BTreeMap<u64, &[u8]>,
+    visited: &mut BTreeSet<u64>,
+    digest: &mut Stream,
+) -> Option<()> {
     let count = usize::try_from(word(field, 16)?).ok()?;
-    let mut children = Vec::with_capacity(2);
+
     if count != 0 {
         let height = word(field, 8)?;
         // Every accepted internal node has at least two children, and
@@ -63,19 +69,25 @@ fn subtree(field: &[u8], nodes: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> 
         }
         let mut members = Members {
             nodes,
-            visited: BTreeSet::new(),
+            visited,
             addresses: BTreeSet::new(),
             count,
-            digest: Blake3Hasher::new(),
+            digest,
         };
         members.visit(word(field, 0)?, height, 0, 0)?;
         if members.addresses.len() != count {
             return None;
         }
-        children.push(ReductionRow {
-            index: 0,
-            value: ReductionNode::Leaf(members.digest.finalize()),
-        });
+    }
+    Some(())
+}
+
+fn subtree(field: &[u8], nodes: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
+    let mut members = Stream::new();
+    append_members(field, nodes, &mut BTreeSet::new(), &mut members)?;
+    let mut children = Vec::with_capacity(2);
+    if let Some(value) = members.finish() {
+        children.push(ReductionRow { index: 0, value });
     }
     children.push(ReductionRow {
         index: 1,

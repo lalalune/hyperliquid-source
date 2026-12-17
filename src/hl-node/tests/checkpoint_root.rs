@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 16);
+        assert_eq!(report.missing_slots().count(), 15);
         assert_eq!(
             report
                 .slots()
@@ -71,14 +71,15 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 32, 33, 34, 36, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 54, 55, 56,
-                57
+                30, 32, 33, 34, 35, 36, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 54, 55,
+                56, 57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 16/59 slots"));
+        assert!(text.contains("missing 15/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
-        assert!(text.contains("[35] multi_sig_tracker"));
+        assert!(!text.contains("[35] multi_sig_tracker"));
+        assert!(text.contains("[39] validator_l1_vote_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
         for line in LEAVES.lines() {
@@ -699,7 +700,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 18);
+    assert_eq!(report.missing_slots().count(), 17);
 }
 
 #[test]
@@ -1898,4 +1899,69 @@ fn reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks(
             .capture
             .is_none()
     );
+}
+
+#[test]
+fn multi_sig_map_concatenates_members_but_counts_each_tree_individually() {
+    let mut image = compact_image();
+    let base = 0x4018;
+    let wrap = |map| branch([(0, map)]);
+    assert_eq!(
+        captured(&with_buffers(&image, &[]), 35),
+        &wrap(branch([(2, reference_word(0))]))
+    );
+    let mut rows = [0xd8; 168];
+    // Two nonempty sets share one address, and one empty set has stale words.
+    for (i, key, id, count, n) in [(2, 1u8, 7, 2, 96u64), (0, 2, 7, 0, 58), (1, 3, 8, 1, 14)] {
+        let record = &mut rows[i * 56..(i + 1) * 56];
+        record[..20].fill(key);
+        set_descriptor(record, 24, id, 0, count);
+        record[48..].copy_from_slice(&n.to_le_bytes());
+    }
+    let left = set_node(0, 0, &[4, 5], &[]);
+    let right = set_node(0, 0, &[4], &[]);
+    map_descriptor(&mut image, base, 3, 6, 2, 3);
+    let inputs = [
+        (6, rows.as_slice()),
+        (7, left.as_slice()),
+        (8, right.as_slice()),
+    ];
+    let from_ring = with_buffers(&image, &inputs);
+    let keys = digest(&[[1; 20], [2; 20], [3; 20]].concat());
+    let members = digest(&[[4; 20], [5; 20], [4; 20]].concat());
+    let sets = branch([(0, members), (1, word_stream(&[2, 0, 1]))]);
+    let values = branch([(0, sets), (1, word_stream(&[96, 58, 14]))]);
+    let expected = wrap(branch([(0, keys), (1, values), (2, word_stream(&[3]))]));
+    assert_eq!(captured(&from_ring, 35), &expected);
+    assert!(
+        with_buffers(&image, &inputs[..2])
+            .slots()
+            .nth(35)
+            .unwrap()
+            .capture
+            .is_none()
+    );
+
+    let mut root = vec![0u8; 0x248];
+    root[0x246] = 3;
+    for (i, src) in [2, 0, 1].into_iter().enumerate() {
+        let entry = &rows[src * 56..(src + 1) * 56];
+        root[0x168 + 20 * i..0x168 + 20 * (i + 1)].copy_from_slice(&entry[..20]);
+        root[32 * i..32 * (i + 1)].copy_from_slice(&entry[24..]);
+    }
+    map_descriptor(&mut image, base, 1 << 63, 1, 0, 3);
+    let tree = with_buffers(&image, &[(1, &root), (7, &left), (8, &right)]);
+    assert_eq!(tree, from_ring);
+    root[64..72].copy_from_slice(&7u64.to_le_bytes());
+    root[80..88].copy_from_slice(&2u64.to_le_bytes());
+    let bad = with_buffers(&image, &[(1, &root), (7, &left)]);
+    assert!(bad.slots().nth(35).unwrap().capture.is_none());
+    map_descriptor(&mut image, base, 3, 6, 0, 1);
+    let counts_only = branch([(1, reference_word(0))]);
+    let expected = wrap(branch([
+        (0, digest(&[2; 20])),
+        (1, branch([(0, counts_only), (1, word_stream(&[58]))])),
+        (2, reference_word(1)),
+    ]));
+    assert_eq!(captured(&with_buffers(&image, &inputs[..1]), 35), &expected);
 }
