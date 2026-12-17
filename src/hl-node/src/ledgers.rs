@@ -634,8 +634,9 @@ impl Ledgers {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bridge::finalize_vote::FinalizationAction;
     use bridge::{
-        BridgeRequestKey, BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
+        BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
         Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
     };
 
@@ -793,11 +794,20 @@ mod tests {
         for nonce in [1, 2, 3] {
             b.request_withdrawal([58; 20], [62; 20], 10 + nonce, nonce).unwrap();
         }
-        let key = |word| BridgeRequestKey { address: [58; 20], word };
+        let action = |nonce, hash| FinalizationAction {
+            hash: [hash; 32],
+            nonce,
+            amount: 10 + nonce,
+            user: [58; 20],
+            destination: [62; 20],
+        };
         let signer = |_: &_, _: &_| Some([52; 20]);
         b.sign_withdrawal([52; 20], [58; 20], [62; 20], 11, 1, [63; 65], &two, signer).unwrap();
-        b.vote_withdrawal_finalized([52; 20], key(1), at, &two).unwrap();
-        b.vote_withdrawal_finalized([52; 20], key(3), at, &one).unwrap();
+        for hash in [67, 68] {
+            b.vote_withdrawal_finalized([52; 20], &action(1, hash), at, &two).unwrap();
+        }
+        b.vote_withdrawal_finalized([52; 20], &action(3, 67), at, &one).unwrap();
+        b.sign_withdrawal([52; 20], [58; 20], [62; 20], 12, 2, [64; 65], &one, signer).unwrap();
         let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() };
         b.sign_validator_set_update([52; 20], &next, &next, [65; 65], &two, signer).unwrap();
         b.vote_validator_set_finalized([52; 20], &next, &next, &two).unwrap();

@@ -265,16 +265,23 @@ fn withdrawal_request_signing_adversarial_errors_and_finalization() {
         word: nonce,
     };
     let fin_time = BridgeTime::new(2000, 5, 500);
+    let action = bridge::finalize_vote::FinalizationAction {
+        hash: [7; 32],
+        nonce,
+        amount: 2_500,
+        user,
+        destination: dest,
+    };
     assert!(matches!(
-        state.vote_withdrawal_finalized([0x11; 20], key.clone(), fin_time, &valset),
+        state.vote_withdrawal_finalized([0x11; 20], &action, fin_time, &valset),
         Ok(BridgeVoteOutcome::Pending { votes: 1, .. })
     ));
     assert!(matches!(
-        state.vote_withdrawal_finalized([0x22; 20], key.clone(), fin_time, &valset),
+        state.vote_withdrawal_finalized([0x22; 20], &action, fin_time, &valset),
         Ok(BridgeVoteOutcome::Pending { votes: 2, .. })
     ));
     assert!(matches!(
-        state.vote_withdrawal_finalized([0x33; 20], key.clone(), fin_time, &valset),
+        state.vote_withdrawal_finalized([0x33; 20], &action, fin_time, &valset),
         Ok(BridgeVoteOutcome::QuorumReached { votes: 3, .. })
     ));
     assert!(!state.pending_withdrawals.contains_key(&key));
