@@ -336,3 +336,107 @@ fn mark_precedes_selector_and_check() {
         })
     );
 }
+
+/// First tier access after the metadata lookup at 0x3d198f2. For trees
+/// the owner supplies the leaf reached by following the first child at
+/// each level. For rings the slice spans capacity, including unused rows.
+pub enum TierRows<'a> {
+    Tree(Option<&'a [u8; 452]>),
+    Ring {
+        storage: &'a [[u8; 40]],
+        head: usize,
+        len: usize,
+    },
+}
+
+impl TierRows<'_> {
+    /// Requires valid storage and a head below twice the capacity for
+    /// nonempty rings, as in the single subtraction at 0x3d199c2.
+    pub fn limit(&self, special_user: bool, weight: u64) -> u64 {
+        let first = match self {
+            Self::Tree(Some(leaf)) if leaf[450..452] != [0, 0] => leaf[24],
+            Self::Ring { storage, head, len } if *len != 0 => {
+                let index = head.checked_sub(storage.len()).unwrap_or(*head);
+                storage[index][32]
+            }
+            _ => 0,
+        };
+        let base: u64 = match first {
+            0..=9 => 500_000_000_000,
+            10..=19 => 2_000_000_000_000,
+            20..=24 => 5_000_000_000_000,
+            _ => 30_000_000_000_000,
+        };
+        let adjusted = if special_user { base * 3 } else { base };
+        adjusted.saturating_mul(weight)
+    }
+}
+
+impl PriceCheck {
+    /// 0x5b00f70 writes the reused helper image. The closure binds the
+    /// selected market and receives the tagged user, asset and weight.
+    /// On failure the caller forwards this entire image.
+    pub fn notional(
+        &self,
+        mut slot: Image,
+        limit: impl FnOnce([u8; 21], u64, u64) -> u64,
+    ) -> Image {
+        let status: u16 =
+            if u128::from(self.upper) * u128::from(self.lots) > u128::from(u64::MAX / 10) {
+                0x6d
+            } else {
+                let mut tagged = [1; 21];
+                tagged[1..].copy_from_slice(&self.user);
+                let cap = limit(tagged, self.asset, self.weight);
+                let maximum = cap.min(i64::MAX as u64 - 1);
+                if u128::from(self.basis) * u128::from(self.lots) > u128::from(maximum) {
+                    slot[8..16].copy_from_slice(&(cap as f64 / 1_000_000.0).to_le_bytes());
+                    0x6c
+                } else {
+                    0x1a2
+                }
+            };
+        slot[..2].copy_from_slice(&status.to_le_bytes());
+        slot
+    }
+}
+
+#[test]
+fn limit_route_reuses_client_slot_for_notional() {
+    let mut row = [0; 56];
+    row[9] = 2;
+    row[0] = 1;
+    row[16..24].copy_from_slice(&50_000_000_000_100u64.to_le_bytes());
+    row[24..32].copy_from_slice(&100_000_000u64.to_le_bytes());
+    row[36] = 1;
+    row[37..53].fill(7);
+    let order = Converted::scale(&row, 0, 0).unwrap();
+    let mut slot = [0xdd; 112];
+    slot[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+    let slot = after_lookup(&row, slot, [0; 112]).unwrap();
+    let PriceRoute::Limit {
+        check: Some(request),
+        ..
+    } = order
+        .price_route(&row, [5; 20], 1, &[[0; 96]], [0; 112])
+        .unwrap()
+    else {
+        panic!()
+    };
+    let result = request.notional(slot, |user, asset, weight| {
+        assert_eq!(
+            (user[0], &user[1..], asset, weight),
+            (1, &[5; 20][..], 0, 1)
+        );
+        TierRows::Tree(None).limit(false, weight)
+    });
+    let mut expected = slot;
+    expected[..2].copy_from_slice(&[0x6c, 0]);
+    expected[8..16].copy_from_slice(&500_000f64.to_le_bytes());
+    assert_eq!(result, expected);
+    let too_large = PriceCheck {
+        upper: u64::MAX,
+        ..request
+    };
+    assert_eq!(too_large.notional(slot, |_, _, _| unreachable!())[0], 0x6d);
+}
