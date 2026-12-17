@@ -1,5 +1,6 @@
 //! #115 0x55650b0 through rejection or the next preparation handoff.
 pub mod market_flags;
+pub mod spot_limits;
 use super::{
     batch::{Book, Error, Snapshot},
     storage::{Buffers, Heap, Storage},
@@ -358,7 +359,7 @@ pub enum SpotChecked {
 }
 
 impl SpotOrder {
-    fn check_size(
+    fn before_capacity(
         &self,
         token: u64,
         checks: &impl SpotChecks,
@@ -385,17 +386,38 @@ impl SpotOrder {
         if checks.blocked_token(token) {
             return Some(0x192);
         }
-        let Some(capacity) = checks.capacity(token) else {
-            return Some(0x6a);
+        None
+    }
+
+    fn check_size(
+        &self,
+        checks: &impl SpotChecks,
+        blocked: impl FnOnce(u64) -> bool,
+        limits: Option<&spot_limits::SpotLimits<'_>>,
+    ) -> Result<Option<u16>, Error> {
+        let token = self.base_token;
+        if let Some(status) = self.before_capacity(token, checks, blocked) {
+            return Ok(Some(status));
+        }
+        let capacity = match limits {
+            Some(state) => state.capacities.get(token).copied(),
+            None => checks.capacity(token),
         };
-        if checks
-            .amount(token, self.lots)
-            .is_some_and(|amount| amount <= capacity / 2)
-        {
+        let Some(capacity) = capacity else {
+            return Ok(Some(0x6a));
+        };
+        let amount = match limits {
+            Some(state) => state
+                .metadata
+                .checked_amount(token, self.lots)
+                .map_err(|cause| Error::Row { index: 0, cause })?,
+            None => checks.amount(token, self.lots),
+        };
+        Ok(if amount.is_some_and(|amount| amount <= capacity / 2) {
             None
         } else {
             Some(0x6b)
-        }
+        })
     }
 }
 
@@ -409,7 +431,9 @@ impl Scaled {
         heap: &mut impl Heap,
         checks: &impl SpotChecks,
     ) -> Result<SpotChecked, Error> {
-        self.check_with(input, heap, checks, |market| checks.blocked_market(market))
+        self.check_with(input, heap, checks, None, |market| {
+            checks.blocked_market(market)
+        })
     }
 
     /// Resolve the quote flag directly from the market snapshot. Other
@@ -421,7 +445,22 @@ impl Scaled {
         checks: &impl SpotChecks,
         markets: &market_flags::MarketFlags,
     ) -> Result<SpotChecked, Error> {
-        self.check_with(input, heap, checks, |market| {
+        self.check_with(input, heap, checks, None, |market| {
+            markets.flag(market as usize) != 0
+        })
+    }
+
+    /// Use one frozen snapshot for scaling, quote flags and capacity.
+    /// User and token classification still come from checks.
+    pub fn check_limited(
+        self,
+        input: &[u8; 88],
+        heap: &mut impl Heap,
+        checks: &impl SpotChecks,
+        markets: &market_flags::MarketFlags,
+        limits: &spot_limits::SpotLimits<'_>,
+    ) -> Result<SpotChecked, Error> {
+        self.check_with(input, heap, checks, Some(limits), |market| {
             markets.flag(market as usize) != 0
         })
     }
@@ -431,6 +470,7 @@ impl Scaled {
         input: &[u8; 88],
         heap: &mut impl Heap,
         checks: &impl SpotChecks,
+        limits: Option<&spot_limits::SpotLimits<'_>>,
         blocked: impl FnOnce(u64) -> bool,
     ) -> Result<SpotChecked, Error> {
         let mut order = match self {
@@ -451,7 +491,7 @@ impl Scaled {
             order.slot[8..16].copy_from_slice(&trigger.to_le_bytes());
             order.slot[..9].copy_from_slice(&variant);
         }
-        let failure = order.check_size(order.base_token, checks, blocked);
+        let failure = order.check_size(checks, blocked, limits)?;
         order.slot[..2].copy_from_slice(&failure.unwrap_or(0x1a2).to_le_bytes());
         if failure == Some(0x193) {
             order.slot[2] = 7;
