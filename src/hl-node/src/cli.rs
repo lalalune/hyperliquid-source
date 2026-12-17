@@ -610,3 +610,39 @@ impl ParsedCommand {
         Ok(Some(NonValidatorStartup { chain, artifacts }))
     }
 }
+
+/// Owned inputs for the next stage of mode-2 startup. The artifact
+/// policy and selected roots are separate inputs, even on cache hits.
+#[cfg(unix)]
+pub struct NonValidatorGossip<L> {
+    pub listener: L,
+    pub artifacts: node_runtime::GossipArtifacts,
+    pub gossip: node_runtime::gossip_config::GossipStartup,
+}
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project the successful bind route through gossip config selection.
+    /// The caller owns retries and supplies the completed listener. This
+    /// projection assumes intervening time-lock and setup checks succeed.
+    pub async fn bind_and_resolve<L, F>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        // 0x2aebe02 suspends on tag 2. Do not consult the override yet.
+        let listener = bind(self.listen_address()).await;
+        // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
+        // supplied vector would take a different path at 0x5644ffc.
+        let gossip =
+            node_runtime::gossip_config::GossipStartup::resolve(directory, self.chain, None)?;
+        Ok(NonValidatorGossip {
+            listener,
+            artifacts: self.artifacts,
+            gossip,
+        })
+    }
+}

@@ -59,3 +59,123 @@ fn required_policy_crosses_first_poll_or_stops_startup() {
         assert_eq!(startup.listen_address().to_string(), "0.0.0.0:4001");
     }
 }
+
+#[cfg(unix)]
+mod ready {
+    use super::*;
+    use node_runtime::gossip_config::{GossipStartup, OVERRIDE_GOSSIP_CONFIG_FILENAME};
+    use std::{
+        cell::Cell,
+        fs,
+        future::poll_fn,
+        pin::pin,
+        task::{Context, Poll, Waker},
+    };
+
+    fn prepare(chain: Chain) -> hl_node::cli::NonValidatorStartup {
+        command(chain.as_str(), "run-non-validator")
+            .prepare_non_validator(|_| {
+                Ok(GossipArtifact {
+                    index: 73,
+                    ..Default::default()
+                })
+            })
+            .unwrap()
+            .unwrap()
+    }
+
+    fn context() -> Context<'static> {
+        Context::from_waker(Waker::noop())
+    }
+
+    #[test]
+    fn absent_vector_selects_chain_table_after_bind() {
+        let dir = std::env::temp_dir().join(format!("absent-override-{}", std::process::id()));
+        assert!(!dir.exists());
+        for (chain, octets) in [
+            (Chain::Sandbox, vec![[54, 95, 235, 126]]),
+            (
+                Chain::Testnet,
+                vec![[13, 231, 133, 202], [54, 249, 160, 165]],
+            ),
+            (Chain::Mainnet, vec![]),
+        ] {
+            let future = prepare(chain).bind_and_resolve(&dir, |addr| {
+                assert_eq!(addr.to_string(), "0.0.0.0:4001");
+                std::future::ready(41u32)
+            });
+            let Poll::Ready(result) = pin!(future).poll(&mut context()) else {
+                panic!("unexpected suspension")
+            };
+            if chain == Chain::Mainnet {
+                assert!(matches!(result, Err(NodeError::MissingConfigFln(_))));
+            } else {
+                let ready = result.unwrap();
+                assert_eq!(ready.listener, 41);
+                let GossipStartup::Fixed(cfg) = ready.gossip else {
+                    panic!("expected fallback")
+                };
+                assert_eq!(cfg.chain, chain);
+                assert_eq!(
+                    cfg.root_node_ips
+                        .iter()
+                        .map(|ip| ip.octets())
+                        .collect::<Vec<_>>(),
+                    octets
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn pending_listener_defers_override_and_retains_policy() {
+        let dir = std::env::temp_dir().join(format!("mode2-override-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+        fs::write(&path, b"{").unwrap();
+        let count = Cell::new(0);
+        let future = prepare(Chain::Mainnet).bind_and_resolve(&dir, |_| {
+            poll_fn(|_| {
+                count.set(count.get() + 1);
+                if count.get() == 1 {
+                    Poll::Pending
+                } else {
+                    Poll::Ready(17)
+                }
+            })
+        });
+        let mut future = pin!(future);
+        assert!(future.as_mut().poll(&mut context()).is_pending());
+        fs::write(
+            &path,
+            br#"{"root_node_ips":[{"Ip":"192.0.2.3"}],"try_new_peers":false,"chain":"Mainnet"}"#,
+        )
+        .unwrap();
+        let Poll::Ready(Ok(ready)) = future.poll(&mut context()) else {
+            panic!("did not resolve override")
+        };
+        assert_eq!(count.get(), 2);
+        assert_eq!(ready.listener, 17);
+        assert_eq!(ready.artifacts.snapshot().index, 73);
+        let GossipStartup::Override(file) = ready.gossip else {
+            panic!("expected override")
+        };
+        assert_eq!(file.current().root_node_ips[0].octets(), [192, 0, 2, 3]);
+        let mismatch =
+            br#"{"root_node_ips":[{"Ip":"192.0.2.3"}],"try_new_peers":false,"chain":"Sandbox"}"#;
+        for (text, wrong_chain) in [(b"{".as_slice(), false), (mismatch.as_slice(), true)] {
+            fs::write(&path, text).unwrap();
+            let future = prepare(Chain::Testnet).bind_and_resolve(&dir, |_| std::future::ready(()));
+            let Poll::Ready(Err(err)) = pin!(future).poll(&mut context()) else {
+                panic!("accepted invalid override")
+            };
+            if wrong_chain {
+                assert!(matches!(err, NodeError::Config(_)))
+            } else {
+                assert!(matches!(err, NodeError::InvalidConfigFln { .. }))
+            }
+        }
+        fs::remove_file(path).unwrap();
+        fs::remove_dir(&dir).unwrap();
+    }
+}
