@@ -1,0 +1,14 @@
+[package]
+name = "hl_boxerror_probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+axum-core = "=0.3.4"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 1

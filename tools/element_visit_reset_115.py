@@ -54,6 +54,12 @@ def element_visit_reset(obj, visit):
     # stored before the first visit, as the routine does.
     if begin != end and (end < begin or (end - begin) % STEP != 0):
         raise ValueError("range is not a non-negative multiple of 0x180")
+    # A non-callable visit on a non-empty range must refuse before
+    # field 0 is zeroed, not after: the TypeError would otherwise
+    # leave the object half-reset (0x00 stored, 0x10 never reset).
+    # On the empty range visit is never called, so it stays unread.
+    if begin != end and not callable(visit):
+        raise ValueError("visit must be callable on a non-empty range")
     obj[0x00] = 0
     if begin == end:
         return []

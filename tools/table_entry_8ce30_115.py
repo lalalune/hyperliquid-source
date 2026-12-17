@@ -61,6 +61,12 @@ def table_entry(owner, index):
         return None
     if begin is None:
         raise ValueError("null table base with a non-equal end")
+    # The base is the documented list of entry qwords. Indexing
+    # alone aliases other shapes: a str base returns a character,
+    # bytes a byte value, and a dict its value at the index key --
+    # none of which is an entry load.
+    if type(begin) is not list:
+        raise ValueError("table base must be a list of entry qwords")
     if isinstance(index, bool) or not isinstance(index, int):
         raise ValueError("index must be an integer")
     # The index arrives in rsi: read at qword width (-1 is the
