@@ -132,6 +132,20 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py
 }
 [exit 0]
 
+== candidate build: unwind and reference-census packets re-derived on it
+$ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --siblings work/re015-cgu-order/target/release/app
+{
+ "unwind": {
+  "keys": 11,
+  "differing_keys": []
+ },
+ "census": {
+  "keys": 17,
+  "differing_keys": []
+ }
+}
+[exit 0]
+
 == control A: committed cgu-data-identity harness (hand-written Display/FromStr with inline(never), fn-item initializer, read_aws_name)
 $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --rebuild --src research/work-items/RE-015-node115-constants-cgu-data-identity/harness --summary-only
 {

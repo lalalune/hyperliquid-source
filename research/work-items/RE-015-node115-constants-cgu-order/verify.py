@@ -133,6 +133,26 @@ def analyse(app: Path) -> dict:
                 rows=rows, summary=evaluate(rows), positional=positional(app, rows))
 
 
+def siblings(app: Path) -> dict:
+    """Re-derive the unwind and reference-census summaries on this build and compare with their committed ones."""
+    out = dict()
+    for name, rel in (("unwind", "RE-015-node115-constants-cgu-unwind-identity"),
+                      ("census", "RE-015-node115-constants-cgu-reference-census")):
+        path = ROOT / "research/work-items" / rel / "verify.py"
+        spec = importlib.util.spec_from_file_location("re015_sib_" + name, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        rec, blob = mod.analyse(app)
+        if name == "unwind":
+            new = rec["summary"]
+            old = json.loads((path.parent / "records.json").read_text())["summary"]
+        else:
+            new, old = mod.check_committed(rec, blob), mod.check_committed()
+        diff = sorted(k for k in set(new) | set(old) if new.get(k) != old.get(k))
+        out[name] = dict(keys=len(old), differing_keys=diff)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
@@ -140,7 +160,13 @@ def main() -> None:
     ap.add_argument("--src", type=Path, help="build this harness tree instead of harness/")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--summary-only", action="store_true")
+    ap.add_argument("--siblings", type=Path, help="re-run the unwind and census analyses on this built harness binary")
     a = ap.parse_args()
+    if a.siblings:
+        res = siblings(a.siblings)
+        print(json.dumps(res, indent=1))
+        assert not any(v["differing_keys"] for v in res.values()), "sibling summary differs"
+        return
     if a.rebuild or a.app:
         app = a.app or build((a.src or HERE / "harness").resolve(), ROOT / "work/re015-cgu-order")
         rec = analyse(app)
