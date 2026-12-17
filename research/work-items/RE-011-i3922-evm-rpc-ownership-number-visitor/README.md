@@ -113,6 +113,55 @@ when comparing saved metadata, so checkout relocation does not demand identical
 Cargo identities. Actual symbol names remain in the record; no instruction or
 binding normalization is added by this metadata handling.
 
+## Reproducing the Expected table at visitor offset 0x4c6
+
+The archived whole-function record at SHA-256
+`63b2784df9c41ef9e92c04af0e573f32a593f45605665634b9701b4028835840`
+has anonymous section ordinal 22 at relocation index 21. Moving the source
+root can exchange two ordinals. Both tables have *identical* 32-byte contents
+before relocation, so comparing those bytes or a demangled method name alone
+would also accept the wrong request.
+
+In two source roots the fresh compiler produced the following orderings
+under the same lockfile, profile, compiler and flags. Both fresh builds per
+root agree on every raw name and byte. `binding-samples.json` retains each
+root's two distinct tables and resolved methods in selection order. The
+original observation is still checked by digest. It did not include saved
+compiler objects, so the historical name alone cannot prove the binding.
+
+| Source root | Selected table | Sibling rejected | Selected string |
+| --- | --- | --- | --- |
+| A | .23 | .22 | struct ParamsObject |
+| B | .22 | .23 | struct ParamsObject |
+
+The replay follows the visitor's PC32 at +1222 (addend -4), then the table's
+single R_X86_64_64 fixup at +24. It resolves the exact mangled Expected::fmt
+symbol across the saved objects and follows the complete 25-byte function's
+single PC32 at +14 to the 19-byte literal. Both target visitors independently
+address tables at `0x6424e30` and `0x6426f70`. Each has one R_X86_64_RELATIVE
+at +24 to the full FDE `0x29b02f0..0x29b0309`. Its RIP-relative operand points
+to `0x602031`, the same literal. Applying the compiler PC32 at this VA produces
+the exact 25 target bytes. Only after these checks does saved-result comparison
+accept the other ordinal for this one field. All 46 visitor fixups, both
+target binding lists and all masks remain as before.
+
+Each build rejects the real sibling (`struct Control`) and 76 single-byte
+bit flips across the full table, method and text. Additional checks in both
+roots redirected the actual visitor to its sibling in memory, exchanged the
+two table method references, and changed the method addend. All failed.
+Changing the stored ordinal without its matching object, changing the field
+type, offset or addend, inventing ordinal 24 or renaming a different field
+also failed in both roots.
+
+Fresh raw results and nested bindings go under `work/number-visitor-replay/`.
+The two roots can be reproduced by copying this packet, `tools/*.py`,
+`src/node115-block-number-text`, `src/node-runtime/vendor` and the pinned
+`artifacts/node/115/hl-node` at their repository-relative paths under a
+different source prefix and following the replay instructions there. Compiler
+ordinals depend on the chosen absolute path. Each replay verifies its actual
+binding independently of which ordering appears. No additional function or
+registry credit is claimed.
+
 ## Replay and validation
 
 From repository root, with Python 3, Capstone, pyelftools and rustc 1.95.0:
@@ -126,7 +175,7 @@ The no-argument replay authenticates the complete target, creates isolated fresh
 build directories under ignored `work/`, checks source and target extents and
 real relocations, runs only the independent source fixtures, and compares its
 results to the record. It never rewrites tracked files. All paths derive from
-the script location. `--record` prints initial observations to stdout.
+the script location. `--record` prints the verified fresh observations to stdout.
 
 `make doctor verify` and `make reproduce` passed. Exact commands, exploratory
 mismatches and errors, final replay and precommit overlap results are retained
