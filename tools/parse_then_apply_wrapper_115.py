@@ -72,6 +72,12 @@ def parse_kv_text(text):
     return Status(code, message), {} if code else entries
 
 
+def _not_found(prefix, key):
+    # Both 0x60beff1 and 0x60c1b0e call the #115 status constructor.
+    # 0x61cf720..0x61cf730 writes 0x203a only for a nonempty second slice.
+    return Status(NOT_FOUND, prefix + (": " + key if key else ""))
+
+
 def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     """Model of the apply loop 0x60c18b0 (#4237) as the wrapper drives it.
 
@@ -81,7 +87,8 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     options_base_first_byte: the byte at options_base + 0x00.
     arg5: the wrapper's opaque arg5; the per-entry apply requires it
         non-null on the value-parse path (else kNotFound
-        'Could not find option' + key). Pass None to model a null arg5.
+        'Could not find option: ' followed by the key). None or an integer
+        with its low 64 bits clear models a null arg5.
     overflow: dict or None. Non-null: unknown keys are diverted into
         it (operator[] assign). None: unknown keys error or skip.
 
@@ -96,7 +103,7 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
             if record.get("verification", 0) == VERIFICATION_SKIP:
                 continue
             if _is_null_pointer(arg5):
-                return Status(NOT_FOUND, NOT_FOUND_OPTION + key), applied, overflow
+                return _not_found(NOT_FOUND_OPTION, key), applied, overflow
             applied[key] = value
             continue
         if overflow is not None:
@@ -105,7 +112,7 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
         if _byte(options_base_first_byte,
                  "options base first byte") != 0:
             continue
-        return Status(NOT_FOUND, UNRECOGNIZED + key), applied, overflow
+        return _not_found(UNRECOGNIZED, key), applied, overflow
     return Status(OK), applied, overflow
 
 
