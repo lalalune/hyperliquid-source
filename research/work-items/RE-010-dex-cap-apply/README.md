@@ -109,3 +109,58 @@ Used tools.byte_windows_io.replace_windows with an empty window delta to
 refresh that digest to 1982278376477aab94efffe35b7c7f2bca4bf9faa5d8a03201c473ca01a07019.
 No risk window, evidence or code changed. The DEX registration itself uses
 tools/register_census_delta.py and the fp-dex-registry shard.
+
+## Direct insert and remove calls in the same build
+
+Follow-up on base 0614a082f4. The first comparison above uses two
+five-byte map adapters and reports a one-byte insert extent mismatch.
+[The second verifier](joint.py) reuses the repository's MIT
+[alternative L1Map](../RE-001-node115-alt-l1map-insert/src/l1_map.rs)
+in a temporary copy of the probe and replaces both adapters with direct
+method calls. It checks that each PLT32 references a single defined
+STT_FUNC in another codegen unit and compares that exact symbol.
+Two fresh builds for each setting reproduce all three complete bodies
+together. Both parent object hashes remain unchanged. These are two
+separate compiler configurations, with no inference about the original
+build flags. No new windows, registry edits or gate changes.
+
+| Codegen units | Caller | Remove (+0x106) | Insert (+0x202) |
+|---|---|---|---|
+| 16 | 0x2c44900 | 0x2dcd2b0, 726/750 | 0x2dc3ef0, 1033/1085 |
+| 6 | 0x55a6f90 | 0x4ddda90, 594/613 | 0x4dd5560, 1040/1085 |
+
+Fractions show unplaced equal bytes. [Joint comparison](joint.json)
+retains all differences, source and target hashes and nested destinations.
+All differences are inside four-byte ELF relocation fields. Every insert
+has 13 fields, each remove has six. Omitting one field rejects each
+body. Redirecting either caller edge to its opposite copy survives
+masking and fails the link check. The 16-unit remove is too long for
+the upper copy and the six-unit remove too short for the lower one.
+
+Within each group, insert and remove reference the same from_iter
+and dying_next symbols and addresses. Their binary_search_by symbols
+are distinct. The initial requirement of identical symbol names failed.
+Both definitions are relocation-free and equal all 289 bytes at
+0x24c5280 in the lower group or 0x57f47c0 in the upper group.
+This permits a shared destination. The linker mechanism is unresolved.
+
+The two caller and four map LSDAs match in full. The first exact
+FDE check failed on lower remove. That object has an 88-byte FDE
+versus 84 in the node. The verifier checks the complete 63-byte CFI
+suffix after the LSDA pointer plus four extra zero bytes on the object
+side and records both raw FDEs. It excludes length, CIE, PC and LSDA
+placement there. The other five full FDEs match after placement.
+The borrowed iterator adapter, nested destinations beyond the checked
+edges, constant and error type identity, and integrated linking remain
+open. No claim of simultaneous closure of both groups.
+
+After the dependency build in Reproduce, run from the root
+
+```sh
+p=research/work-items/RE-010-dex-cap-apply
+python3 -uB "$p/joint.py" work/caps-deps
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+[Offline log](joint.log) includes the CFI difference and search hashes.
+All flags except codegen units are as in the primary comparison.
