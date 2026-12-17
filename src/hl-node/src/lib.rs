@@ -18,6 +18,7 @@ pub mod l1_validators;
 mod withdraw3;
 pub mod l4_snapshot;
 mod ledgers;
+mod isolated_margin;
 pub mod leverage;
 pub mod loopback_sync;
 mod modify;

@@ -51,6 +51,7 @@ use crate::epochs::EpochTracker;
 use crate::engine::chain_to_staking_chain;
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
+use crate::isolated_margin;
 use crate::leverage;
 use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
@@ -122,6 +123,7 @@ enum Step {
     DustingOptOut(bool),
     ApproveAgent { agent: Address, name: Option<String> },
     Leverage(leverage::Request),
+    IsolatedMargin(isolated_margin::Request),
     /// In milliseconds. `None` removes the time.
     ScheduleCancel(Option<u64>),
     Modify(modify::Request),
@@ -313,6 +315,12 @@ pub(crate) fn plan(
             ("updateLeverage", _) if !ledgers.perps.markets.is_empty() => match body.l1_action() {
                 Some(L1Action::UpdateUserLeverage { asset, is_cross, leverage }) if leverage != 0 => {
                     Step::Leverage(leverage::Request { asset, is_cross, leverage })
+                }
+                _ => return Err(refuse("malformed")),
+            },
+            ("updateIsolatedMargin", _) if !ledgers.perps.markets.is_empty() => match body.l1_action() {
+                Some(L1Action::UpdateIsolatedMargin { asset, ntli, .. }) => {
+                    Step::IsolatedMargin(isolated_margin::Request { asset, ntli })
                 }
                 _ => return Err(refuse("malformed")),
             },
@@ -693,6 +701,7 @@ impl Planned {
             | Step::DustingOptOut(_)
             | Step::ApproveAgent { .. }
             | Step::Leverage(_)
+            | Step::IsolatedMargin(_)
             | Step::ScheduleCancel(_)
             | Step::Delegate(_)
             | Step::Validator(_)
@@ -806,6 +815,8 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
+                .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
+            Step::IsolatedMargin(request) => isolated_margin::update(state.venue, signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::ScheduleCancel(time) => {
                 schedule_cancel::request(state.scheduled_cancels, state.venue, signer, time, state.time_ms)
