@@ -471,3 +471,61 @@ pub fn output_selector(
     }
     Ok(())
 }
+
+/// Two matching optional slots and the final word at worker stack +0x90.
+/// None leaves the slot payload unspecified, even when the tail is zero.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotEndpoints {
+    pub slots: [Option<SnapshotRecord>; 2],
+    pub tail: u64,
+}
+
+pub trait AccumulatorEffects: OutputEffects {
+    /// Read the first two words of the accumulator updated by insert.
+    fn header(&self) -> [u64; 2];
+    /// Only requested for a populated sentinel representation.
+    fn endpoint_words(&self) -> [u64; 2];
+    fn discard_endpoints(&mut self, va: u64, endpoints: SnapshotEndpoints);
+    fn discard_ring(&mut self, va: u64);
+}
+
+/// Continue the explicit worker through its normal epilogue. The effect
+/// provider owns the same accumulator across insertion, output and cleanup.
+pub fn finish_selector(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+    arguments: [u64; 2],
+    effects: &mut impl AccumulatorEffects,
+) -> Result<(), SelectorOutcome> {
+    output_selector(which, input, raw_mode, context_word, arguments, effects)?;
+    let (ring, endpoints) = match dispatch(which, input, raw_mode, context_word).outer.path {
+        OuterPath::Worker0 | OuterPath::Worker3 => (0x25006c0, 0x2480b30),
+        OuterPath::Worker1 | OuterPath::Worker2 => (0x24ff0b0, 0x24832e0),
+        OuterPath::Special => unreachable!(),
+    };
+    let [tag, base] = effects.header();
+    if tag == ALL {
+        let (slot, tail) = if base == 0 {
+            (None, 0)
+        } else {
+            let [extra, tail] = effects.endpoint_words();
+            (Some([0, base, extra]), tail)
+        };
+        effects.discard_endpoints(
+            endpoints,
+            SnapshotEndpoints {
+                slots: [slot; 2],
+                tail,
+            },
+        );
+    } else {
+        effects.discard_ring(ring);
+        let [capacity, address] = effects.header();
+        if capacity != 0 {
+            effects.release([address, capacity.wrapping_mul(96), 0]);
+        }
+    }
+    Ok(())
+}
