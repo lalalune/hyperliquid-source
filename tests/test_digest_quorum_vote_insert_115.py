@@ -73,6 +73,18 @@ class DigestQuorumVoteInsertTests(unittest.TestCase):
         # call 0x537b870 rel32 low byte +1
         self._rejects(self._patch(0x5afab8f + 1, b'\xdd'))
 
+    def test_missing_second_store_handler_call_rejected(self):
+        # nop the first direct call to handler2_a (0x5869400): its
+        # census is reported in the packet, so losing a caller must
+        # be refused instead of silently rewriting it
+        self._rejects(self._patch(0x5549090, b'\x90'))
+
+    def test_pinned_tables_are_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x58625b1] = '00'
+        with self.assertRaises(TypeError):
+            packet.SLOTS[0x64e0ad8] = 0
+
     def test_slot_relocation_target_rejected(self):
         # store +0x18 lea -> +0x19
         self._rejects(self._patch(0x537b96c + 3, b'\x19'))
