@@ -1,0 +1,85 @@
+RE-009 Linux AMD64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE 4468e30..44699c0 insns=646
+FDE 1500a60..1500b83 insns=65
+FDE 1500d20..1500e43 insns=65
+FDE 5c9c810..5c9ca28 insns=125
+FDE 5c78cd0..5c78d82 insns=58
+FDE 141e960..141eada insns=106
+FDE 5cad670..5cad748 insns=51
+FDE 5c9f780..5c9fa97 insns=173
+4468e8f call qword ptr [rip + 0x2077a93] -> 64e0928 0x1500a60
+44692a6 call qword ptr [rip + 0x20776a4] -> 64e0950 0x1500d20
+4469308 call qword ptr [rip + 0x2077642] -> 64e0950 0x1500d20
+1500a7d call qword ptr [rip + 0x4fdfead] -> 64e0930 0x5c9c810
+1500af2 call qword ptr [rip + 0x4fdfe38] -> 64e0930 0x5c9c810
+1500a83 cmp dword ptr [rsp + 0x10], 2
+1500a88 jne 0x1500aa5
+1500aa3 jmp 0x1500acb
+1500ad8 xor eax, eax
+1500af8 cmp dword ptr [rsp + 0x10], 2
+1500afd jne 0x1500b1a
+1500b1a mov eax, 0xf000
+1500b1f and eax, dword ptr [rsp + 0x48]
+1500b23 cmp eax, 0x4000
+1500b28 sete al
+1500d3d call qword ptr [rip + 0x4fdfbed] -> 64e0930 0x5c9c810
+1500db2 call qword ptr [rip + 0x4fdfb78] -> 64e0930 0x5c9c810
+1500d43 cmp dword ptr [rsp + 0x10], 2
+1500d48 jne 0x1500d65
+1500d63 jmp 0x1500d8b
+1500d98 xor eax, eax
+1500db8 cmp dword ptr [rsp + 0x10], 2
+1500dbd jne 0x1500dda
+1500dda mov eax, 0xf000
+1500ddf and eax, dword ptr [rsp + 0x48]
+1500de3 cmp eax, 0x8000
+1500de8 sete al
+5c9c826 cmp rdx, 0x17f
+5c9c82d ja 0x5c9ca14
+5c9c846 mov byte ptr [rbp + r14 - 0x250], 0
+5c9c910 cmp byte ptr [rbp + rcx - 0x250], 0
+5c9c918 je 0x5c9c927
+5c9c927 mov rdx, rcx
+5c9c92a cmp rdx, r14
+5c9c92d jne 0x5c9c9c8
+5c9c9c8 lea rax, [rip + 0x8265e9] -> 64c2fb8 0x64c2fb8
+5c9c9d3 mov qword ptr [rbx], 2
+5c9ca14 lea rcx, [rip + 0x10c55] -> 5cad670 0x5cad670
+5c9ca21 call 0x5c78cd0
+5c78cdf mov r15, rcx
+5c78ce9 call qword ptr [rip + 0x866a29] -> 64df718 0x141e960
+141ea60 cmp byte ptr [r13 + rax], 0
+141ea66 je 0x141ea9d
+141eaa0 mov qword ptr [rbx], r14
+141eaab mov qword ptr [rbx + 0x18], rcx
+141ea8e movabs rax, 0x8000000000000000
+141ea98 mov qword ptr [rbx], rax
+5c78cf6 neg rax
+5c78cf9 jno 0x5c78d25
+5c78d25 lea rax, [rip + 0x84a28c] -> 64c2fb8 0x64c2fb8
+5c78d31 mov qword ptr [r12], 2
+5c78d11 call r15
+5c9c941 mov esi, 0xffffff9c
+5c9c946 xor ecx, ecx
+5c9c948 call 0x5c9f780
+5c9c94d cmp dword ptr [rbp - 0xd0], 3
+5c9c954 jne 0x5c9c9eb
+5c9c99e call qword ptr [rip + 0x84ffd4] -> 64ec978 stat64
+5cad68b mov esi, 0xffffff9c
+5cad690 xor ecx, ecx
+5cad692 call 0x5c9f780
+5cad697 cmp dword ptr [rbp - 0xc0], 3
+5cad69e jne 0x5cad707
+5cad6dd call qword ptr [rip + 0x83f295] -> 64ec978 stat64
+5c9f826 mov edi, esi
+5c9f828 mov rsi, rdx
+5c9f82b mov edx, ecx
+5c9f82d mov ecx, 0xfff
+5c9f832 call qword ptr [rip + 0x84d168] -> 64ec9a0 statx
+5c9f905 movzx eax, word ptr [rbp - 0x114]
+5c9f90c mov dword ptr [rbx + 0x38], eax
+rejected flip 5c9c829: 5c9c826 cmp rdx, 0x17e expected cmp rdx, 0x17f
+rejected flip 5c9c92e: 5c9c92d je 0x5c9c9c8 expected jne 0x5c9c9c8
+rejected flip 5c78cf9: 5c78cf9 jo 0x5c78d25 expected jno 0x5c78d25
+rejected flip 5cad691: 5cad690 xor eax, ecx expected xor ecx, ecx
+rejected flip 5c9f82c: 5c9f82b mov ebx, ecx expected mov edx, ecx
