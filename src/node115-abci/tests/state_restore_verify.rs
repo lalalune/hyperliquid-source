@@ -843,7 +843,7 @@ fn checkpoint_prefix_preserves_backing_and_routes_read_failures() {
     for (bytes, left, expected) in [
         (&[0xde, 0x12, 0x34, 42][..], 1, Ok(Map(0x1234))),
         (&[0x91, 42], 1, Ok(Array(1))),
-        (&[0xc0], 1, Ok(Deferred)),
+        (&[0xc7], 1, Ok(Deferred)),
         (&[0xc1, 42], 1, Err(DecoderError::Rmp([0xc102, 0, 0, 0]))),
         (&[], 0, Err(DecoderError::Rmp([0, 0x64622f0, 0, 0]))),
         (&[0xdd, 1, 2, 3], 0, Err(DecoderError::Rmp([1, 0x64622f0, 0, 0]))),
@@ -889,4 +889,28 @@ fn checkpoint_body_shortage_keeps_bytes_and_uses_inline_error() {
             })
             .unwrap();
     }
+}
+
+#[test]
+fn scalar_reads_keep_visitor_width_and_drain_short_fields() {
+    use node115_abci::state::restore::{CheckpointPrefix::Scalar, CheckpointScalar::*};
+    let bytes = vec![
+        0xc0, 0xc3, 127, 0xe0, 0xd1, 0x80, 0, 0xca, 0xff, 0xc0, 0, 1, 0xcf, 1, 2,
+    ];
+    CheckpointFormat::Rmp
+        .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+            for value in [
+                Null, Bool(true), U8(127), I8(-32), I16(i16::MIN), F32Bits(0xffc00001),
+            ] {
+                assert_eq!(input.read_prefix(), Ok(Scalar(value)));
+            }
+            for stage in [1, 0] {
+                assert_eq!(
+                    input.read_prefix(),
+                    Err(DecoderError::Rmp([stage, 0x64622f0, 0, 0]))
+                );
+            }
+            Ok(())
+        })
+        .unwrap();
 }

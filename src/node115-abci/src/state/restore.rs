@@ -66,12 +66,31 @@ pub enum DecoderInput<'a> {
     },
 }
 
+/// Arguments to the scalar visitors at 0x341ff00. Reading the argument
+/// does not imply acceptance by the checkpoint visitor. Preserve float bits.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointScalar {
+    Null,
+    Bool(bool),
+    U8(u8),
+    U16(u16),
+    U32(u32),
+    U64(u64),
+    I8(i8),
+    I16(i16),
+    I32(i32),
+    I64(i64),
+    F32Bits(u32),
+    F64Bits(u64),
+}
+
 /// First dispatch in the checkpoint Rmp decoder, before visiting any elements.
 #[derive(Debug, PartialEq, Eq)]
 pub enum CheckpointPrefix<'a> {
     /// Raw bytes before the string validation call at 0x3267467.
     Str(&'a [u8]),
     Binary(&'a [u8]),
+    Scalar(CheckpointScalar),
     Map(u32),
     Array(u32),
     /// Unsupported dispatch. The caller still owns the entire input.
@@ -95,10 +114,11 @@ impl<'a> DecoderInput<'a> {
         let eof = |stage| DecoderError::Rmp([stage, 0x64622f0, 0, 0]);
         let (&marker, rest) = cursor.split_first().ok_or_else(|| eof(0))?;
         let width = match marker {
-            0x80..=0xbf | 0xc1 => 0,
-            0xc4 | 0xd9 => 1,
-            0xc5 | 0xda | 0xdc | 0xde => 2,
-            0xc6 | 0xdb | 0xdd | 0xdf => 4,
+            0x00..=0xc3 | 0xe0..=0xff => 0,
+            0xc4 | 0xcc | 0xd0 | 0xd9 => 1,
+            0xc5 | 0xcd | 0xd1 | 0xda | 0xdc | 0xde => 2,
+            0xc6 | 0xca | 0xce | 0xd2 | 0xdb | 0xdd | 0xdf => 4,
+            0xcb | 0xcf | 0xd3 => 8,
             _ => return Ok(Deferred),
         };
         let Some((field, tail)) = rest.split_at_checked(width) else {
@@ -107,6 +127,34 @@ impl<'a> DecoderInput<'a> {
             return Err(eof(1));
         };
         *cursor = tail;
+        use CheckpointScalar as S;
+        let scalar = match marker {
+            0x00..=0x7f => S::U8(marker),
+            0xe0..=0xff => S::I8(marker as i8),
+            0xc0 => S::Null,
+            0xc2 | 0xc3 => S::Bool(marker == 0xc3),
+            0xca => S::F32Bits(u32::from_be_bytes(field.try_into().unwrap())),
+            0xcb => S::F64Bits(u64::from_be_bytes(field.try_into().unwrap())),
+            0xcc => S::U8(field[0]),
+            0xcd => S::U16(u16::from_be_bytes(field.try_into().unwrap())),
+            0xce => S::U32(u32::from_be_bytes(field.try_into().unwrap())),
+            0xcf => S::U64(u64::from_be_bytes(field.try_into().unwrap())),
+            0xd0 => S::I8(field[0] as i8),
+            0xd1 => S::I16(i16::from_be_bytes(field.try_into().unwrap())),
+            0xd2 => S::I32(i32::from_be_bytes(field.try_into().unwrap())),
+            0xd3 => S::I64(i64::from_be_bytes(field.try_into().unwrap())),
+            _ => return Self::read_compound(marker, field, cursor),
+        };
+        Ok(Scalar(scalar))
+    }
+
+    fn read_compound(
+        marker: u8,
+        field: &[u8],
+        cursor: &mut &'a [u8],
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let tail = *cursor;
         let count = field.iter().fold(0u32, |n, &b| (n << 8) | u32::from(b));
         match marker {
             0x80..=0x8f => Ok(Map(u32::from(marker & 15))),
