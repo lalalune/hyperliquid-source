@@ -1,9 +1,11 @@
 """Tests for RE-002-node115-collections-monomorph-census."""
+import copy
 import hashlib
 import importlib.util
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,6 +144,88 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
                 self.assertFalse(check(bad, model, owner, original))
             for bad in (dict(model, body=model['body'][2:]), dict(model, fields=model['fields'][1:])):
                 self.assertFalse(check(row, bad, owner, original))
+
+    def test_pinned_helper_snapshot_requires_original_and_linked_bytes(self):
+        path = PACKET.parent / self.mod.HELPER_SNAPSHOT
+        row = next(r for r in json.loads(path.read_bytes())
+                   if r['id'] == 'node115-coll-w12-2ef3770')
+        original = next(w for w in self.doc['windows'] if w['id'] == row['id'])
+        owner = next(w for w in byte_progress.load_registry(ROOT)['windows']
+                     if w['id'] == row['id'])
+        check = self.mod.repeats_helper_snapshot
+        self.assertTrue(check(path, row, owner, original))
+        src = row['source']
+        body = (ROOT / src['path']).read_bytes()[src['offset']:src['offset'] + src['length']]
+        offset = self.text['offset'] + row['start'] - self.text['address']
+        self.assertEqual(self.fde_by_start[row['start']], row['end'])
+        self.assertEqual(body, self.target[offset:offset + row['end'] - row['start']])
+        self.assertFalse(check(path.with_name('unreviewed.json'), row, owner, original))
+        self.assertFalse(check(path, row, None, original))
+        self.assertFalse(check(path, row, owner, None))
+        for field, value in (('id', 'other'), ('target', 'other'),
+                             ('start', row['start'] + 1), ('end', row['end'] - 1),
+                             ('target_body_sha256', '0' * 64), ('relocations', [])):
+            with self.subTest(field=field):
+                self.assertFalse(check(path, dict(row, **{field: value}), owner, original))
+                self.assertFalse(check(path, row, dict(owner, **{field: value}), original))
+        for field in ('id', 'target', 'start', 'end', 'target_body_sha256'):
+            self.assertFalse(check(path, row, owner, dict(original, **{field: None})))
+            bad = copy.deepcopy(owner)
+            bad['prior_candidate'][field] = None
+            self.assertFalse(check(path, row, bad, original))
+        bad = copy.deepcopy(owner)
+        bad['prior_candidate']['source']['body_sha256'] = '0' * 64
+        self.assertFalse(check(path, row, bad, original))
+        self.assertFalse(check(path, row, owner, dict(original, source_body_sha256='0' * 64)))
+        # Preserve the pin: neither edited snapshot bytes nor linked code corruption
+        # may turn a conflicting record into an ignored reference.
+        read_bytes = Path.read_bytes
+        for corrupt_path, index in ((path, 0), (ROOT / src['path'], src['offset'])):
+            def corrupted(p):
+                data = read_bytes(p)
+                if p == corrupt_path:
+                    data = bytearray(data)
+                    data[index] ^= 1
+                    return bytes(data)
+                return data
+            with patch.object(Path, 'read_bytes', corrupted):
+                self.assertFalse(check(path, row, owner, original))
+
+    def test_pinned_instruction_export_matches_target_not_a_source_claim(self):
+        path = PACKET.parent / self.mod.TARGET_OBSERVATIONS
+        row = next(r for r in json.loads(path.read_bytes())['windows']
+                   if r['start'] == '0x43bbcd0')
+        original = next(w for w in self.doc['windows'] if w['start'] == 0x43bbcd0)
+        check = self.mod.repeats_target_observation
+        self.assertTrue(check(path, row, original))
+        body = b''.join(bytes.fromhex(r[1]) for r in row['rows'])
+        offset = self.text['offset'] + original['start'] - self.text['address']
+        self.assertEqual(self.fde_by_start[original['start']], original['end'])
+        self.assertEqual(body, self.target[offset:offset + len(body)])
+        owner = next(w for w in byte_progress.load_registry(ROOT)['windows']
+                     if w['id'] == original['id'])
+        src = owner['source']
+        self.assertEqual((ROOT / src['path']).read_bytes()[src['offset']:src['offset'] + src['length']], body)
+        self.assertEqual(owner['prior_candidate']['source']['body_sha256'], original['source_body_sha256'])
+        self.assertFalse(check(path.with_name('unreviewed.json'), row, original))
+        self.assertFalse(check(path, row, None))
+        for bad in (dict(row, source='compiled.o'), dict(row, id=original['id']),
+                    dict(row, start='0x43bbcd1'), dict(row, end='0x43bbd33'),
+                    dict(row, rows=row['rows'][:-1])):
+            self.assertFalse(check(path, bad, original))
+        for field, value in (('target', 'other'), ('start', original['start'] + 1),
+                             ('end', original['end'] - 1), ('target_body_sha256', '0' * 64)):
+            self.assertFalse(check(path, row, dict(original, **{field: value})))
+        for index in (0, 1):  # corrupt instruction address or instruction bytes
+            bad = copy.deepcopy(row)
+            bad['rows'][0][index] = '0x43bbcd1' if index == 0 else '4056'
+            self.assertFalse(check(path, bad, original))
+        read_bytes = Path.read_bytes
+        def corrupted(p):
+            data = read_bytes(p)
+            return data + b' ' if p == path else data
+        with patch.object(Path, 'read_bytes', corrupted):
+            self.assertFalse(check(path, row, original))
 
     def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
         check = self.mod.raw_length_mismatch

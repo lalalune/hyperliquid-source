@@ -237,3 +237,6 @@ impl TwapEngine {
 
 #[path = "twap_result_reducer.rs"]
 pub mod result_reducer;
+
+#[path = "twap_secondary_take.rs"]
+pub mod secondary_take;
