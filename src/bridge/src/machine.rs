@@ -653,7 +653,7 @@ impl Bridge2State {
     /// 1. Compares proposed vs expected validator set -> mismatch returns `0x37` (`0x44d8067`).
     /// 2. If `target_epoch <= current_validator_epoch`, returns Ok no-op `0x1a2` (`0x44d807c`).
     /// 3. Records vote into `validator_set_finalized_votes` (`+0x128`) and checks quorum (`0x3f0e920`).
-    /// 4. On quorum: advances `current_validator_epoch = target_epoch` (`0x44d80da`) and prunes
+    /// 4. A new quorum advances `current_validator_epoch = target_epoch` (`0x44d80da`) and prunes
     ///    `validator_set_signatures` (`+0xf0`) at or below `target_epoch` (`0x44d8105`).
     pub fn vote_validator_set_finalized(
         &mut self,
@@ -681,9 +681,12 @@ impl Bridge2State {
             .validator_set_finalized_votes
             .entry(target_epoch)
             .or_default();
+        // 0x368c0cb..0x368c11b records the voter even if the active
+        // weights already give the existing votes a quorum.
+        let already_quorate = has_bridge_quorum_for_voters(voters, valset);
         voters.insert(validator_hot);
         let votes = voters.len();
-        if has_bridge_quorum_for_voters(voters, valset) {
+        if !already_quorate && has_bridge_quorum_for_voters(voters, valset) {
             self.current_validator_epoch = target_epoch;
             self.validator_set_signatures
                 .retain(|&ep, _| ep > target_epoch);

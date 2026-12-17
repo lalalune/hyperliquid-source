@@ -4,7 +4,7 @@
 - Target release and full SHA-256: Linux x86-64 hl-node 115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Issue: #3929 (denominator growth, upper half of `.text`, at or above 0x3c04e80)
 - Claim status: observation (byte comparison against independently compiled bodies) plus explicit unknowns
-- Registry: 222 new windows, 9,131 bytes, in the shard `research/byte-windows/foundation-l1map-drop-variants.json` (ids `node115-l1mapdrop-variant-*`). None overlaps another registered window (`overlaps.py` prints nothing).
+- Registry: 130 windows, 5,343 bytes, in the shard `research/byte-windows/foundation-upper-l1map-drop-variants.json` (ids `node115-upper-l1mapdrop-*`). None overlaps another registered window (`overlaps.py` prints nothing). See "Shard restore" below: the first registration had 222 windows / 9,131 bytes.
 
 ## Question
 
@@ -37,6 +37,10 @@ See `offline.log` for the commands and raw output.
 | BTreeMap tail-call fields | 222, to 37 distinct FDE starts |
 | Tail-call destinations that are registered windows labelled as BTreeMap drop glue | 222 (`<BTreeMap as Drop>::drop` or `drop_in_place::<BTreeMap<..>>`, sysroot packets) |
 | Candidates rejected on a destination check | 0 |
+
+## Shard restore (2026-12-17)
+
+The first registration (222 windows, 9,131 bytes) used the shard file `research/byte-windows/foundation-l1map-drop-variants.json` and the id prefix `node115-l1mapdrop-variant-`. Commit 9a64b87d36 (packet `RE-001-node115-foundation-l1map-drop-variants`) wrote its own windows to the same shard file with the same id prefix, which removed all 222 windows of this packet from the registry. `build.py` now uses its own shard `foundation-upper-l1map-drop-variants.json` and prefix `node115-upper-l1mapdrop-`. Rerunning `--match --register` with the same committed bodies re-registers 130 windows (5,343 bytes, 4,417 raw-equal, 12 row sizes, 23 distinct BTreeMap-drop tail-call destinations, all registered as BTreeMap drop glue). The other 92 starts were registered by other packets while they were absent from the registry (49 by `RE-001-i3906-foundation-l1map-drops-wave1`, 43 by `RE-002-node115-elf-rmp-message-readers`). They stay with those packets. The census and commands are in `offline.log`. The table in Result describes the first run. The current `windows.json` summary holds the restored numbers.
 
 ## Inferences
 

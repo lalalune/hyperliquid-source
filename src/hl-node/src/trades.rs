@@ -777,13 +777,74 @@ mod tests {
         // Half of 10 USD moves to the position, which also pays the fee.
         let held = s.perps.trading.as_ref().unwrap().position(&B, 0).unwrap();
         assert_eq!((s.perps.balances[&B], held.isolated_balance), (5_000_000, 5_000_000 - 10_000_000 - 5_000));
-        assert!(s.run(choose(3, false)).is_err());
+        // The balance of 4.995 is enough for a third, but not for a half again.
+        assert_eq!(s.run(choose(3, true)), Ok(Err(0x48)));
+        s.run(choose(3, false)).unwrap().unwrap();
+        assert_eq!(s.run(choose(2, false)), Ok(Err(0x4a)));
+        for (mark_px, result) in [(10_009, Err(0x4a)), (10_010, Ok(()))] {
+            s.perps.markets[0].mark_px = mark_px;
+            assert_eq!(s.run(choose(2, false)), Ok(result));
+        }
+        s.perps.markets[0].mark_px = 10_000;
+        assert_eq!(s.perps.trading.as_ref().unwrap().position(&B, 0), Some(held));
         // Closing it gives all of it back.
         s.ok(C, order(true, 10_000, 1_000));
         s.ok(B, order(false, 10_000, 1_000));
         assert_eq!((s.perps.balances[&B], s.held(B)), (9_990_000, (0, 0)));
         s.run(choose(3, true)).unwrap().unwrap();
         assert_eq!(s.perps.leverage(&B, 0).map(|c| (c.is_cross, c.leverage)), Some((true, 3)));
+    }
+
+    #[test]
+    fn the_leverage_of_open_cross_positions_needs_their_margin() {
+        let mut s = State::new();
+        let market = PerpMarket { name: "DEF".into(), ..s.perps.markets[0].clone() };
+        s.perps.markets.push(market);
+        for asset in [0, 1] {
+            s.ok(A, Order { asset, ..order(false, 10_000, 1_000) });
+            s.ok(B, Order { asset, ..order(true, 10_000, 1_000) });
+        }
+        // The margin of an order does not count.
+        s.perps.balances.insert(B, 0);
+        s.ok(B, order(true, 9_000, 1_200));
+        let positions = |s: &State| {
+            let trading = s.perps.trading.as_ref().unwrap();
+            [A, B].map(|user| [0, 1].map(|asset| trading.position(&user, asset)))
+        };
+        let before = positions(&s);
+        let set = |s: &mut State, cash: i64, leverage, is_cross| {
+            s.perps.balances.insert(B, cash);
+            let request = leverage::Request { asset: 1, is_cross, leverage };
+            let result = s.run(|venue| leverage::update(venue, B, request)).unwrap();
+            result.map(|()| s.perps.leverage(&B, 1).map(|c| (c.leverage, c.margin_table)).unwrap())
+        };
+        // Both are worth 10 USD. One needs 1 USD and the other 5.
+        assert_eq!(set(&mut s, -14_000_001, 2, true), Err(0x49));
+        assert_eq!(set(&mut s, -14_000_000, 2, true), Ok((2, 50)));
+        assert_eq!(set(&mut s, -14_000_000, 2, false), Err(0x48));
+        // More leverage is always fine up to that of the size.
+        assert_eq!(set(&mut s, -30_000_000, 3, true), Ok((3, 50)));
+        let tier = |lower_bound, max_leverage| TradeTier {
+            margin: MarginTier { lower_bound, max_leverage, maintenance_deduction: 0 },
+            cap: None,
+        };
+        s.perps.margin_tables.insert(50, vec![tier(0, 10), tier(10_000_000, 5)]);
+        assert_eq!(set(&mut s, 0, 6, true), Err(0x53));
+        assert_eq!(set(&mut s, 0, 5, true), Ok((5, 50)));
+        s.perps.margin_tables.insert(50, vec![tier(0, 10), tier(10_000_001, 5)]);
+        assert_eq!(set(&mut s, 0, 6, true), Ok((6, 50)));
+        // Another table of the market needs its maintenance margin: 0.5 and 1 USD.
+        s.perps.markets[1].margin_table = 51;
+        s.perps.margin_tables.insert(51, vec![tier(0, 10), tier(10_000_000, 5)]);
+        assert_eq!(set(&mut s, 0, 6, true), Err(0x53));
+        s.perps.margin_tables.insert(51, vec![tier(0, 5)]);
+        assert_eq!(set(&mut s, 0, 6, true), Err(0x46));
+        assert_eq!(set(&mut s, -18_500_001, 5, true), Err(0x52));
+        // Less leverage needs 1 and 2 USD too.
+        assert_eq!(set(&mut s, -18_500_000, 5, true), Err(0x49));
+        assert_eq!(set(&mut s, -17_000_000, 5, true), Ok((5, 51)));
+        assert_eq!(positions(&s), before);
+        assert_eq!(s.perps.trading.as_ref().unwrap().position(&B, 1).unwrap().size, 1_000);
     }
 
     #[test]

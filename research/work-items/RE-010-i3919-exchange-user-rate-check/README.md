@@ -17,7 +17,8 @@ Observations (from verify.py; raw output in offline.log)
 
 - Relocation operands bind to: indexmap IndexMap::hash 0x2b6e540 (foundation window, called with the two
   RandomState keys at +0x9e8/+0x9f0 and the key pointer), IndexMapCore::entry 0x26f7eb0 (foundation
-  window), Entry::or_insert_with 0x26f6ff0 (not registered, 1158 B), and the foundation base
+  window), the out-of-line entry completion 0x26f6ff0 (not registered, 1158 B; or_insert_with in the
+  probe, the node may use or_default with an inlined insert), and the foundation base
   PeriodCounter::record through a GOT slot whose RELATIVE value is 0x420bdc0 (window
   node115-fp-foundation-period-counter-420bdc0; source src/node115-base/src/bucket_guard/period_counter.rs).
 - 14 direct call sites. 0x2c6bcbc lies in the registered exchange window
@@ -45,7 +46,8 @@ Unknowns
 
 - The real names of the map, the counters and the error variant.
 - The owner of the 13 unregistered caller FDEs (action handlers in 0x2c2c..0x2c75).
-- Entry::or_insert_with 0x26f6ff0 and its default value constructor are not rebuilt here.
+- The entry completion callee 0x26f6ff0 (or_insert_with or or_default) and the default value it builds
+  are not identified or rebuilt here.
 
 Reproduce
 ---------

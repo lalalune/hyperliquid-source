@@ -74,5 +74,14 @@ class JsonReaders(Packet):
     batch, own = 10, (18, 68034)
 
 
+class SecondCopies(Packet):
+    batch, own = 11, (7, 29638)
+
+    def test_library_rows_are_called_from_a_credited_reader(self):
+        for w in self.doc['windows']:
+            if w['dependency']:
+                self.assertIn('called_from', w)
+
+
 if __name__ == '__main__':
     unittest.main()

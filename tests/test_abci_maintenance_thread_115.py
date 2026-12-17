@@ -19,6 +19,8 @@ ELSEWHERE = {0x2DEFF30, 0x2DF41C0}
 SYMBOL_ONLY = {"0x22f30d0", "0x57d0b70", "0x56266a0"}
 SPAWNS = {0x2D46820: (0x6451280, 0x2DEFF30, 0x2DD4F10), 0x56141F0: (0x64AA788, 0x562DE30, 0x561F970),
           0x56150D0: (0x64AA7C8, 0x562DE30, 0x5620120)}
+# They share a source body with a registered window but reach other callees.
+RETIRED = {0x2E05B40, 0x56141F0, 0x56150D0, 0x56438E0}
 
 
 def sha(data):
@@ -99,8 +101,10 @@ class AbciMaintenanceThread115(unittest.TestCase):
 
     def test_windows_are_disjoint_and_dependency_tagged(self):
         mine = {w["start"]: w for w in self.windows if w["id"].startswith(PREFIX)}
-        self.assertEqual(set(mine), set(self.records) - ELSEWHERE)
+        self.assertEqual(set(mine), set(self.records) - ELSEWHERE - RETIRED)
         for start, r in self.records.items():
+            if start in RETIRED:
+                continue
             over = [o for o in self.windows if o["target"] == "node115" and o["start"] < r["end"] and o["end"] > start]
             self.assertEqual([(o["start"], o["end"]) for o in over], [(start, r["end"])])
             if start not in ELSEWHERE:
