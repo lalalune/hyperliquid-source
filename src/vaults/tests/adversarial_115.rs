@@ -194,3 +194,30 @@ fn sub_account_cap_case_insensitive_dedup_and_modify() {
     assert_eq!(modify_sub_account(&mut existing, addr(1), "Renamed"), Ok(TAG_SUCCESS));
     assert_eq!(existing[0].label, "Renamed");
 }
+
+/// `0x366b0d0` calls the guard at `0x366b1e7` without the renamed address, and
+/// the loop at `0x366b40d..0x366b446` compares every row of the master. #115
+/// therefore rejects an account's own label, including a case-only change.
+#[test]
+fn modify_sub_account_rejects_its_own_label() {
+    let mut existing = vec![
+        ExistingSubAccount { address: addr(1), label: "Alpha".to_string() },
+        ExistingSubAccount { address: addr(2), label: "beta".to_string() },
+    ];
+    let before = existing.clone();
+    for label in ["Alpha", "ALPHA", "Beta"] {
+        let err = modify_sub_account(&mut existing, addr(1), label).unwrap_err();
+        assert_eq!(err.tag(), 0xe6);
+        assert_eq!(existing, before);
+    }
+    // The label guard runs before the row search, so an unknown address
+    // with a taken label is also a duplicate.
+    assert_eq!(
+        modify_sub_account(&mut existing, addr(9), "alpha"),
+        Err(SubAccountReject::DuplicateLabel)
+    );
+    assert_eq!(
+        modify_sub_account(&mut existing, addr(9), "gamma"),
+        Err(SubAccountReject::SubAccountNotFound)
+    );
+}
