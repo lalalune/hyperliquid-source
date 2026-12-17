@@ -80,7 +80,7 @@ def decode_call(raw, site, target):
 def model(x, base, index, count):
     """Register-level rule, including all unsigned 64-bit wraparound."""
     mask = (1 << 64)-1
-    if not all(isinstance(v,int) and 0 <= v <= mask for v in (x,base,index,count)):
+    if not all(type(v) is int and 0 <= v <= mask for v in (x,base,index,count)):
         raise ValueError('expected four u64 words')
     if count == 0:
         first = end = wrap = 0

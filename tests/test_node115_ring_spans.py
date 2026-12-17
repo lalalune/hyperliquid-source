@@ -111,3 +111,13 @@ class RingSpansTests(unittest.TestCase):
             self.assertNotEqual(result.returncode,0);self.assertFalse(out.exists())
 
 if __name__ == '__main__': unittest.main()
+
+class RingSpansShapeTests(unittest.TestCase):
+    def test_bool_words_refused(self):
+        # The four operands are u64 register words: bool is not a
+        # u64 word spelling and must fail closed, matching the
+        # strict type-is-int gates of the sibling node115 models.
+        for args in ((True,100,0,1),(10,100,8,True),(10,True,8,2),(10,100,True,2)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.model(*args)
+        self.assertEqual(subject.model(10,100,8,2),(548,660,100,100))
