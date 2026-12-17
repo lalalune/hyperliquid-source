@@ -5,6 +5,7 @@
 //! 0x5a44740: the future of async fn x2<T>((&u64, u64), T) awaiting y2<T>(T, five u64, bool), which builds
 //! OuterG { f: t, inner } and then a 40-byte local held across the yield; T = F, a 0x4d8-byte stand-in whose fields
 //! sit in UnsafeCell so F has no niche (with a niche rustc moves F to offset 0 of x2's future).
+//! 0x5a486d0: the future of async fn y3<T>(four u64, T, two u64, bool), same body as y, dropped on its own.
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -54,8 +55,10 @@ pub async fn x<T>(p: (&'static u64, u64), t: T) -> usize { let (a, b) = (*p.0, p
 #[inline(never)] pub fn rt_poll<Q: std::future::Future<Output = usize>>(q: Q) -> usize { let rt = tokio::runtime::Builder::new_current_thread().build().unwrap(); rt.block_on(q) }
 pub async fn y2<T>(t: T, k1: u64, k2: u64, k3: u64, k4: u64, k5: u64, c: bool) -> usize { let o = OuterG { f: t, inner: mi(1) }; let z = [k1 ^ 1, k2 ^ 2, k3 ^ 3, k4 ^ 4, k5 ^ 5]; tokio::task::yield_now().await; eatq(o) + c as usize + black_box(z)[4] as usize }
 pub async fn x2<T>(p: (&'static u64, u64), t: T) -> usize { let (a, b) = (*p.0, p.1); y2(t, a, b, a, b, a, a == 1).await }
+pub async fn y3<T>(a: u64, a2: u64, a3: u64, a4: u64, t: T, k: u64, q: u64, b: bool) -> usize { let o = OuterG { f: t, inner: mi(k + q + a + a2 + a3 + a4) }; tokio::task::yield_now().await; eatq(o) + b as usize }
 static NN: u64 = 5;
 fn main() {
+    let n3 = black_box(4u64); black_box(eatx(y3(n3, n3, n3, n3, fut([n3; 11]), n3, n3, n3 == 1))); black_box(rt_poll(y3(n3, n3, n3, n3, fut([n3; 11]), n3, n3, n3 == 2)));
     let nn = black_box(3u64); black_box(eatx(x((&NN, nn), fut([nn; 11])))); black_box(eatx(x2((&NN, nn), mf(nn))));
     black_box(rt_poll(x((&NN, nn), fut([nn; 11])))); black_box(rt_poll(x2((&NN, nn), mf(nn))));
     let n = black_box(std::env::args().count() as u64);
