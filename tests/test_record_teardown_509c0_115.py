@@ -61,6 +61,21 @@ def main():
           [("delete_array", 0x70, "y")],
           "+0x70 alone, +0x80 null skipped")
 
+    # The buffer slots are qword pointers: a null spelled as the
+    # plain integer 0 (the initializer shape) or wrapping to it is
+    # skipped like None, on either slot.
+    check(teardown_record(Record("n1", flag=1, buffer_80=0,
+                                 buffer_70=2 ** 64)) ==
+          [("condition_variable", "destroy")],
+          "null qword buffers skipped like None")
+    check(teardown_record(Record("n2", buffer_80=0, buffer_70="y")) ==
+          [("delete_array", 0x70, "y")],
+          "+0x80 null qword skipped, +0x70 still freed")
+    check(teardown_record(Record("n3", buffer_80="x",
+                                 buffer_70=2 ** 64)) ==
+          [("delete_array", 0x80, "x")],
+          "+0x70 null qword skipped, +0x80 still freed")
+
     # Full order: condition variable first, then +0x80, then +0x70.
     check(teardown_record(Record("g", flag=1, buffer_80="x",
                                  buffer_70="y")) ==
@@ -90,6 +105,8 @@ def main():
     expect_raises(lambda: Record("l", flag=True), "bool flag raises")
     expect_raises(lambda: Record("k", buffer_80=123),
                   "non-string buffer token raises")
+    expect_raises(lambda: Record("k2", buffer_80=True),
+                  "bool buffer token raises")
 
     print("%d checks pass" % CHECKS[0])
 
