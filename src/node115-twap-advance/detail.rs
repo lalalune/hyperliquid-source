@@ -1,5 +1,6 @@
-//! Logical fields written by the 696-byte TWAP event owner. The 712-byte
-//! owner has a different asset resolver and decimal convention.
+//! TWAP detail and start handoff for the 696 and 712 byte event layouts.
+#[path = "wide.rs"]
+pub mod wide;
 use crate::{Moment, Tracker, start};
 
 #[path = "../node115-packed-millis/lib.rs"]
@@ -128,6 +129,11 @@ pub fn start_with_event(
     let [date, seconds, nanos] = request.time;
     let millis = packed_millis::convert(date, seconds, nanos).clamped;
     let detail = describe(market, &request, millis, 0, 0)?;
+    append(tracker, events, request, detail);
+    Ok(())
+}
+
+fn append(tracker: &mut Tracker, events: &mut Vec<Started>, request: Request, detail: Detail) {
     events.push(Started {
         tag: 4,
         detail,
@@ -144,5 +150,4 @@ pub fn start_with_event(
         request.duration,
         request.due,
     );
-    Ok(())
 }
