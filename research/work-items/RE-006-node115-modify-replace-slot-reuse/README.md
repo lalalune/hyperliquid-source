@@ -32,10 +32,10 @@ its summary byte for byte (`--write` regenerates it). Nothing from the target is
 
 ## Evidence
 
-Coordinates are ELF virtual addresses. `records.json` holds 11 FDE identities, 13 direct calls, 44
-instruction facts, 5 caller censuses, 5 walks, 10 reaching-definition rows, 1 import load, 1
+Coordinates are ELF virtual addresses. `records.json` holds 11 FDE identities, 14 direct calls, 46
+instruction facts, 5 caller censuses, 6 walks, 13 reaching-definition rows, 1 import load, 1
 frame-slot census, 2 incoming-slot censuses, 2 dominator rows, 9 CFG regions with a whole-`.text`
-reachability summary, 2 guards and 13 corruption controls.
+reachability summary, 4 guards and 17 corruption controls.
 
 ### (a) Placement journal
 
@@ -56,12 +56,23 @@ placement `0x5593810` calls at `0x55939de`, `0x5593a37` and `0x5593bcc`, builds 
    `mov rcx, [rsp+0xed0]` (`0x5903fa3`) feeds ring append `0x5911890` at `0x5903fab` (walk). The
    post-match removals load the same slot into R8 (`0x5903a89`, `0x5903b84`), so their kind-3
    records go to the same journal.
-4. **Ring append `0x5911890`.** RCX is spilled to `[rsp+0x20]` at `0x59118c0`. A slot reaching row
-   shows this is the only definition on every path to `sub rsp, 8` (`0x59119b5`). The slot's
-   frame census has one writer and one reviewed low pointer (`lea rdx, [rsp+7]` at `0x5911afe`,
-   on a panic path that ends in `ud2`). A walk then protects `[rsp+0x28]` and RCX from
-   `mov rcx, [rsp+0x28]` (`0x59119c4`) to the shared-insert call `0x59119d1`; `push 0`
-   (`0x59119cf`) comes after the reload.
+4. **Ring append `0x5911890`.** RCX is spilled to `[rsp+0x20]` at `0x59118c0`. The slot's frame
+   census has one writer and one reviewed low pointer (`lea rdx, [rsp+7]` at `0x5911afe`, on a
+   panic path that ends in `ud2`). `cmp dword [r12+0xd8], 1` (`0x591192e`) and
+   `jne 0x5911998` (`0x5911937`) split the body into two arms. Two guard rows show that each
+   shared-insert call lies on one arm only: cutting the fallthrough removes `0x5911a3f`, and
+   cutting the taken edge removes `0x59119d1`. Both arms pass the journal:
+   - **`!= 1` arm.** A slot reaching row shows the spill is the only definition on every path to
+     `sub rsp, 8` (`0x59119b5`). A walk then protects `[rsp+0x28]` and RCX from
+     `mov rcx, [rsp+0x28]` (`0x59119c4`) to the call `0x59119d1`; `push 0` (`0x59119cf`) comes
+     after the reload.
+   - **`== 1` arm** (added for review finding 1). This arm has no `sub rsp, 8`. A slot reaching
+     row shows the spill is the only definition of `[rsp+0x20]` on every path to
+     `mov rcx, [rsp+0x20]` (`0x5911a2e`). A walk protects RCX from there to the call `0x5911a3f`;
+     the two pushes (`0x5911a39`, `0x5911a3b`) come after the reload.
+
+   Register reaching rows at both calls give `0x59119c4` and `0x5911a2e` as the only RCX
+   definitions on every path.
 5. **Shared insert `0x58df360`.** RCX (`entry`) is copied to R13 at `0x58df377`. R13 is the only
    definition at the length load, the buffer load and the length store. The record is built at
    `[rsp+0x40]` with kind 2 (`0x58df4c3`). The insert then:
@@ -149,7 +160,7 @@ see unresolved) must be identified before `LevelDiffEvent::OrderRemoved` is chan
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 13 corruption controls is
+`verification.json` records the result. All facts pass, and each of the 17 corruption controls is
 rejected by its expected family:
 
 - stores to either incoming slot and a pointer to `rsp+0x700` are rejected by `incoming`;
@@ -160,7 +171,16 @@ rejected by its expected family:
 - an inverted list A guard is rejected by `guards`;
 - another GOT slot loaded as `memcpy` is rejected by `import_calls`;
 - the ring append calling the `0x2c8` insert is rejected by `calls`;
-- an unlink head store to `+0x18` is rejected by `insns`.
+- an unlink head store to `+0x18` is rejected by `insns`;
+- on the `== 1` arm, reloading `[rsp+0x18]` as the journal (`0x5911a32` `20`→`18`) is rejected by
+  `insns`. A journal-register clobber at `0x5911a33` is rejected by `paths`, and a second spill
+  write at `0x5911989` is rejected by `reaching`;
+- removing the arm split (`jne` at `0x5911937` → `nop`) is rejected by `guards`.
+
+**Review correction (finding 1).** The first version of this packet proved the journal only on the
+`!= 1` arm (call `0x59119d1`). Before this fix, the `0x5911a32` overlay and the `0x5911a33` clobber
+both passed all 13 fact families (reproduced by running the families on each overlay). The new
+facts and controls above close that gap. The earlier claims and controls are unchanged.
 
 FDE body hashes are skipped for overlays. The reachability graph is built once from the
 authenticated image.
