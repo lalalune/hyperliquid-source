@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 32);
+        assert_eq!(report.missing_slots().count(), 29);
         assert_eq!(
             report
                 .slots()
@@ -70,12 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 37, 38, 42, 43, 45,
-                46, 47, 50, 51, 54, 55
+                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 28, 29, 30, 33, 37, 38,
+                42, 43, 45, 46, 47, 50, 51, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 32/59 slots"));
+        assert!(text.contains("missing 29/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -596,4 +596,69 @@ fn hil_modes_keep_a_single_nested_child_before_the_optional_half_life() {
         absent,
         Node115RootReport::from_compact_exchange(&image, 41).unwrap()
     );
+}
+
+#[test]
+fn all_three_gas_auctions_share_the_nested_option_and_six_group_layout() {
+    let q = |value| {
+        branch([
+            (0, reference_word(value)),
+            (1, ReductionNode::Leaf(blake3_hash(&[]))),
+        ])
+    };
+    for (index, offset) in [(28, 0x3a00), (29, 0x3a40), (30, 0x3a80)] {
+        let mut image = compact_image();
+        for (i, word) in [
+            0u64,
+            1,
+            37,
+            1 << 63,
+            0x1020304050607080,
+            u64::MAX,
+            0xfedcba9876543210,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let pos = offset + 8 + i * 8;
+            image[pos..pos + 8].copy_from_slice(&word.to_le_bytes());
+        }
+        image[offset + 4..offset + 8].fill(0xff);
+        for tag in [0u32, 1, 2, 0x101, 0x102] {
+            image[offset..offset + 4].copy_from_slice(&tag.to_le_bytes());
+            let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            let none = branch([(1, reference_word(0))]);
+            let end = if tag == 1 {
+                branch([(0, q(0)), (1, reference_word(1))])
+            } else {
+                none.clone()
+            };
+            let payload = branch([
+                (0, branch([(0, reference_word(37)), (1, reference_word(1))])),
+                (1, q(0x1020304050607080)),
+                (2, end),
+                (3, reference_word(u64::MAX)),
+                (4, reference_word(1 << 63)),
+                (5, q(0xfedcba9876543210)),
+            ]);
+            let expected = if tag == 2 {
+                none
+            } else {
+                branch([(0, payload), (1, reference_word(1))])
+            };
+            assert_eq!(captured(&report, index), &expected);
+            let mut poisoned = image.clone();
+            if tag == 2 {
+                poisoned[offset + 4..offset + 64].fill(0x81);
+            } else if tag != 1 {
+                poisoned[offset + 8..offset + 16].fill(0x81);
+            } else {
+                poisoned[offset + 4..offset + 8].fill(0x81);
+            }
+            assert_eq!(
+                Node115RootReport::from_compact_exchange(&poisoned, 41).unwrap(),
+                report
+            );
+        }
+    }
 }

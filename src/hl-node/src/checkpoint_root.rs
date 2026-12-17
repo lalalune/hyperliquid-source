@@ -4,6 +4,7 @@
 //! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
 //! A missing input must never become an empty or omitted capture in the fold.
 
+mod auctions;
 mod bucket_guards;
 mod clocks;
 mod funding_error;
@@ -138,6 +139,7 @@ impl Node115RootReport {
             .chain(pmi::rows(image))
             .chain(risk_settings::rows(image))
             .chain(hil::rows(image))
+            .chain(auctions::rows(image))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
