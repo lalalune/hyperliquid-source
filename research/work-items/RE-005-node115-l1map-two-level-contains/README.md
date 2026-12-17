@@ -10,6 +10,12 @@ L1Map keyed by u64 at receiver+0, and on a miss builds an error value with u16 t
 (0x9b), passes it to the error drop glue 0x36dae30 and returns false. On a hit it tests
 membership of the key in the L1Map keyed by 32-byte arrays at the start of the found value.
 
+Attribution: the receiver has the layout of the staking validator snapshot store described in
+[staking-snapshot-members-115](../staking-snapshot-members-115/README.md) (epoch word at +0x58,
+B-tree or ring of 0x38-byte epoch rows, 0x30-byte snapshot values, 0x68-byte key rows),
+the same store read by the membership lookup 0x36c8430. The window is therefore registered
+under component staking, not action-wire (inference from the equal layout; callers unknown).
+
 **Result: the function matches the candidate byte-for-byte outside relocation fields**
 (458/458 non-relocation bytes, 4 relocation fields; 460/474 bytes raw-equal). The CFI
 rows are equal and neither side has an LSDA. One window is newly registered:
