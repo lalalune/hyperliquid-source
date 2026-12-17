@@ -343,7 +343,8 @@ fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
     drop(engine);
 
     let orders = |node: &Node| {
-        let query = format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&user));
+        // The book of asset 7 has no market, so `openOrders` cannot show it.
+        let query = format!(r#"{{"type":"webData2","user":"{}"}}"#, format_hex_20(&user));
         let reply = http_post(node.http, "/info", &query).unwrap();
         assert_eq!(reply.status_code, 200, "{}", reply.body);
         [1, 2].map(|oid| reply.body.contains(&format!("\"oid\":{oid}")))

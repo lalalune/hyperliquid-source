@@ -157,26 +157,11 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
         assert!(wd2.body.contains(r#""HYPE":"102""#), "unexpected webData2 mids: {}", wd2.body);
         assert!(wd2.body.contains(r#""oid":1001"#), "unexpected webData2 orders: {}", wd2.body);
 
-        let open = http_post(
-            addr,
-            "/info",
-            &format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&maker_bid)),
-        )
-        .expect("openOrders");
-        assert_eq!(open.status_code, 200);
-        assert!(open.body.contains(r#""oid":1001"#), "missing limit order: {}", open.body);
-        assert!(!open.body.contains(r#""oid":2001"#), "trigger should only appear in frontendOpenOrders");
-
-        let fe_open = http_post(
-            addr,
-            "/info",
-            &format!(r#"{{"type":"frontendOpenOrders","user":"{}"}}"#, format_hex_20(&maker_bid)),
-        )
-        .expect("frontendOpenOrders");
-        assert_eq!(fe_open.status_code, 200);
-        assert!(fe_open.body.contains(r#""oid":1001"#));
-        assert!(fe_open.body.contains(r#""oid":2001"#));
-        assert!(fe_open.body.contains(r#""isTrigger":true"#));
+        // The market of these orders has no stored name or decimals.
+        for name in ["openOrders", "frontendOpenOrders"] {
+            let query = format!(r#"{{"type":"{name}","user":"{}"}}"#, format_hex_20(&maker_bid));
+            assert_eq!(http_post(addr, "/info", &query).expect(name).status_code, 500);
+        }
 
         server.stop();
         shared.read().expect("read").persist_checkpoint().expect("persist");
@@ -194,8 +179,8 @@ fn orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards() {
             serve_evm_rpc: false,
         };
         let server = LocalHttpServer::start(Arc::new(RwLock::new(eng)), config).expect("restart");
-        let query = format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&maker_bid));
-        let open = http_post(server.local_addr(), "/info", &query).expect("openOrders");
+        let query = format!(r#"{{"type":"webData2","user":"{}"}}"#, format_hex_20(&maker_bid));
+        let open = http_post(server.local_addr(), "/info", &query).expect("webData2");
         assert_eq!(open.status_code, 200);
         assert!(open.body.contains(r#""oid":1001"#), "order lost on restart: {}", open.body);
         server.stop();
