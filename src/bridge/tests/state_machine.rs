@@ -17,16 +17,19 @@ fn sample_valset(epoch: u64) -> ValidatorSetSnapshot {
         epoch,
         validators: vec![
             ValidatorStake {
+                key: [0x11; 32],
                 hot_address: [0x11; 20],
                 cold_address: [0xa1; 20],
                 power: 100,
             },
             ValidatorStake {
+                key: [0x22; 32],
                 hot_address: [0x22; 20],
                 cold_address: [0xa2; 20],
                 power: 100,
             },
             ValidatorStake {
+                key: [0x33; 32],
                 hot_address: [0x33; 20],
                 cold_address: [0xa3; 20],
                 power: 100,
@@ -83,18 +86,20 @@ fn quorum_strict_two_thirds_and_u128_overflow_boundaries() {
         epoch: 1,
         validators: vec![
             ValidatorStake {
+                key: [0x01; 32],
                 hot_address: [0x01; 20],
                 cold_address: [0x11; 20],
                 power: u64::MAX,
             },
             ValidatorStake {
+                key: [0x02; 32],
                 hot_address: [0x02; 20],
                 cold_address: [0x22; 20],
                 power: 1,
             },
         ],
     };
-    let voters: BTreeSet<[u8; 20]> = [[0x01; 20], [0x02; 20]].into_iter().collect();
+    let voters: BTreeSet<[u8; 32]> = [[0x01; 32], [0x02; 32]].into_iter().collect();
     assert!(!has_bridge_quorum_for_voters(&voters, &overflow_valset));
 }
 
@@ -312,18 +317,21 @@ fn validator_set_signing_finalization_and_pruning_match_node115() {
     let valset_e1 = sample_valset(1);
     let mut wrong_e1 = sample_valset(1);
     wrong_e1.validators[0].power = 999;
+    let update_e0 = valset_e0.update().unwrap();
+    let update_e1 = valset_e1.update().unwrap();
+    let wrong_update_e1 = wrong_e1.update().unwrap();
 
     let mut state = Bridge2State::new(ChainName::Mainnet, BRIDGE2_MAINNET_ADDRESS);
-    assert_eq!(state.current_validator_epoch, 0);
+    state.open_signature_round(0).unwrap();
 
     // Mismatched expected validator set -> 0x37
     let err_sign_mm = state
         .sign_validator_set_update(
             [0x11; 20],
-            &wrong_e1,
-            &valset_e1,
+            &wrong_update_e1,
             [1u8; 65],
             &valset_e0,
+            Some(&update_e1),
             |_, _| Some([0x11; 20]),
         )
         .unwrap_err();
@@ -332,14 +340,15 @@ fn validator_set_signing_finalization_and_pruning_match_node115() {
     // Sign epoch 1 across 3 validators
     for hot in [[0x11; 20], [0x22; 20], [0x33; 20]] {
         assert!(state
-            .sign_validator_set_update(hot, &valset_e1, &valset_e1, [2u8; 65], &valset_e0, |_, _| Some(hot))
+            .sign_validator_set_update(hot, &update_e1, [2u8; 65], &valset_e0, Some(&update_e1), |_, _| Some(hot))
             .is_ok());
     }
-    assert_eq!(state.validator_set_signatures.get(&1).map(|m| m.len()), Some(3));
+    assert_eq!(state.validator_set_signatures.get(&1).map(|r| r.signatures.len()), Some(3));
+    assert_eq!(state.validator_set_signatures.get(&1).map(|r| r.decided), Some(true));
 
     // Stale/current epoch 0 finalization vote -> NoOp Ok 0x1a2 (0x44d807c)
     assert_eq!(
-        state.vote_validator_set_finalized([0x11; 20], &valset_e0, &valset_e0, &valset_e0),
+        state.vote_validator_set_finalized([0x11; 20], &update_e0, &valset_e0, Some(&update_e0)),
         Ok(BridgeVoteOutcome::NoOp {
             ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
         })
@@ -347,24 +356,23 @@ fn validator_set_signing_finalization_and_pruning_match_node115() {
 
     // Mismatched finalization payload -> 0x37 (0x44d8067)
     let err_fin_mm = state
-        .vote_validator_set_finalized([0x11; 20], &wrong_e1, &valset_e1, &valset_e0)
+        .vote_validator_set_finalized([0x11; 20], &wrong_update_e1, &valset_e0, Some(&update_e1))
         .unwrap_err();
     assert_eq!(err_fin_mm.discriminant(), Some(BRIDGE2_ERR_VALIDATOR_SET_MISMATCH));
 
-    // Finalize epoch 1 -> advances current_validator_epoch and prunes validator_set_signatures[1]
+    // Finalize epoch 1 -> prunes validator_set_signatures below 1, retains round 1 (0x368a570)
     for hot in [[0x11; 20], [0x22; 20]] {
         assert!(matches!(
-            state.vote_validator_set_finalized(hot, &valset_e1, &valset_e1, &valset_e0),
+            state.vote_validator_set_finalized(hot, &update_e1, &valset_e0, Some(&update_e1)),
             Ok(BridgeVoteOutcome::Pending { .. })
         ));
     }
-    assert_eq!(state.current_validator_epoch, 0);
     assert!(matches!(
-        state.vote_validator_set_finalized([0x33; 20], &valset_e1, &valset_e1, &valset_e0),
+        state.vote_validator_set_finalized([0x33; 20], &update_e1, &valset_e0, Some(&update_e1)),
         Ok(BridgeVoteOutcome::QuorumReached { votes: 3, .. })
     ));
-    assert_eq!(state.current_validator_epoch, 1);
-    assert!(!state.validator_set_signatures.contains_key(&1));
+    assert!(!state.validator_set_signatures.contains_key(&0));
+    assert!(state.validator_set_signatures.contains_key(&1));
 
     // Pruning test matching 0x44d7860..0x44d7b10 (exact 3-word BridgeTime <= cutoff)
     let t_old = BridgeTime::new(-10, 50, 100);
@@ -420,19 +428,21 @@ fn validator_epoch_crossing_after_reweight() {
         let mut next = sample_valset(1);
         next.validators[0].power = power;
         let target = sample_valset(2);
-        state.validator_set_signatures.entry(2).or_default();
+        let next_u = next.update().unwrap();
+        let target_u = target.update().unwrap();
+        state.open_signature_round(1).unwrap();
+        state.open_signature_round(2).unwrap();
         state
-            .vote_validator_set_finalized([0x11; 20], &target, &target, &initial)
+            .vote_validator_set_finalized([0x11; 20], &target_u, &initial, Some(&target_u))
             .unwrap();
         for hot in [0x11, 0x22, 0x33] {
             state
-                .vote_validator_set_finalized([hot; 20], &next, &next, &initial)
+                .vote_validator_set_finalized([hot; 20], &next_u, &initial, Some(&next_u))
                 .unwrap();
         }
-        assert_eq!(state.current_validator_epoch, 1);
         let before = state.clone();
         assert_eq!(
-            state.vote_validator_set_finalized([0x11; 20], &target, &target, &next),
+            state.vote_validator_set_finalized([0x11; 20], &target_u, &next, Some(&target_u)),
             Ok(BridgeVoteOutcome::Pending {
                 votes: 1,
                 ok_discriminant: 0x1a2,
@@ -441,7 +451,7 @@ fn validator_epoch_crossing_after_reweight() {
         assert_eq!(state, before);
 
         let result = state
-            .vote_validator_set_finalized([0x22; 20], &target, &target, &next)
+            .vote_validator_set_finalized([0x22; 20], &target_u, &next, Some(&target_u))
             .unwrap();
         if power == 400 {
             assert_eq!(
@@ -451,8 +461,8 @@ fn validator_epoch_crossing_after_reweight() {
                     ok_discriminant: 0x1a2,
                 }
             );
-            assert_eq!(state.current_validator_epoch, 2);
-            assert!(!state.validator_set_signatures.contains_key(&2));
+            assert!(!state.validator_set_signatures.contains_key(&1));
+            assert!(state.validator_set_signatures.contains_key(&2));
         } else {
             assert_eq!(
                 result,
@@ -466,7 +476,8 @@ fn validator_epoch_crossing_after_reweight() {
                 .validator_set_finalized_votes
                 .get_mut(&2)
                 .unwrap()
-                .insert([0x22; 20]);
+                .voters
+                .insert([0x22; 32]);
             assert_eq!(state, expected);
         }
     }

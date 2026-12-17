@@ -20,6 +20,7 @@ fn pending() -> (Bridge2State, BridgeRequestKey, ValidatorSetSnapshot) {
         .unwrap();
     let validators = (1..=3)
         .map(|id| ValidatorStake {
+            key: [id; 32],
             hot_address: [id; 20],
             cold_address: [id + 4; 20],
             power: 1,
@@ -56,7 +57,7 @@ fn membership_change_cannot_itself_finalize() {
             }
         );
         assert!(state.pending_withdrawals.contains_key(&key));
-        assert!(state.withdrawal_finalized_votes[&key][&ACTION.hash].contains(&[2; 20]));
+        assert!(state.withdrawal_finalized_votes[&key][&ACTION.hash].contains(&[2; 32]));
         assert!(state.finished_withdrawal_to_time.is_empty());
     }
     snapshot.epoch += 1;
