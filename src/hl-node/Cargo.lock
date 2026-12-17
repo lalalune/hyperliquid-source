@@ -230,10 +230,12 @@ dependencies = [
  "node-runtime",
  "node115-abci",
  "node115-abci-checkpoint-replay-fixture",
+ "node115-abstraction-kind-decoder",
  "node115-assets",
  "node115-base",
  "node115-bole-entry-prefix",
  "node115-book-order-unlink",
+ "node115-bulk-path-tree",
  "node115-checked-read32-projection",
  "node115-cli-validators",
  "node115-client-blocks-error",
@@ -244,6 +246,7 @@ dependencies = [
  "node115-evm-scaled-precompile-selector",
  "node115-execution-publication",
  "node115-fees",
+ "node115-finite-ratio-clamp",
  "node115-first-party-byte-census",
  "node115-fixed20-record-encoder",
  "node115-gossip-response-composed",
@@ -255,6 +258,7 @@ dependencies = [
  "node115-link-staking-logical-state",
  "node115-liquidity-bucket",
  "node115-msgpack-number-identifier",
+ "node115-noop-preimage",
  "node115-octet-record-encoder",
  "node115-orderbook",
  "node115-packed-date-difference",
@@ -275,6 +279,7 @@ dependencies = [
  "node115-signed-bound-kernel",
  "node115-slice20-equal",
  "node115-sponge-permutation",
+ "node115-sstore-journaled",
  "node115-stake-count-gate",
  "node115-stake-cursor",
  "node115-staking",
@@ -406,6 +411,10 @@ dependencies = [
  "node115-digest-vote-admission",
  "node115-raw-history-retention",
 ]
+
+[[package]]
+name = "node115-abstraction-kind-decoder"
+version = "0.1.0"
 
 [[package]]
 name = "node115-action-admission-binding"
@@ -587,6 +596,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-builder-approval"
+version = "0.1.0"
+
+[[package]]
+name = "node115-bulk-path-tree"
 version = "0.1.0"
 
 [[package]]
@@ -880,6 +893,10 @@ name = "node115-file-write-lifecycle"
 version = "0.1.0"
 
 [[package]]
+name = "node115-finite-ratio-clamp"
+version = "0.1.0"
+
+[[package]]
 name = "node115-first-party-byte-census"
 version = "0.1.0"
 
@@ -1154,6 +1171,17 @@ name = "node115-nonce-text"
 version = "0.1.0"
 dependencies = [
  "node115-nonce-ring",
+]
+
+[[package]]
+name = "node115-noop-permutation-adapter"
+version = "0.1.0"
+
+[[package]]
+name = "node115-noop-preimage"
+version = "0.1.0"
+dependencies = [
+ "node115-noop-permutation-adapter",
 ]
 
 [[package]]
@@ -1542,6 +1570,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-spot-scalar-conversions"
+version = "0.1.0"
+
+[[package]]
+name = "node115-sstore-journaled"
 version = "0.1.0"
 
 [[package]]

@@ -395,12 +395,119 @@ fn handle_info_request(
                 )
             }
         }
-        InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders => format!(
-            "{{\"type\":\"{wire_name}\",\"height\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"orders\":[]}}",
-            eng.latest_height(),
-            eng.active_trigger_count(),
-            eng.active_twap_count(),
-        ),
+        InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders => {
+            if let Some(user_str) = extract_json_string_field(body, b"user")
+                && let Ok(user) = parse_address20(&user_str)
+            {
+                let mut orders: Vec<serde_json::Value> = eng
+                    .open_orders_for_user(&user)
+                    .into_iter()
+                    .map(|(asset, rec)| {
+                        serde_json::json!({
+                            "asset": asset,
+                            "oid": rec.oid,
+                            "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
+                            "limitPx": rec.limit_px.0.to_string(),
+                            "sz": rec.sz.0.to_string(),
+                            "origSz": rec.orig_sz.0.to_string(),
+                            "reduceOnly": rec.reduce_only,
+                            "timestamp": rec.timestamp,
+                            "isTrigger": false,
+                        })
+                    })
+                    .collect();
+                if kind == InfoRequestKind::FrontendOpenOrders {
+                    for trig in eng.trigger_orders_for_user(&user) {
+                        orders.push(serde_json::json!({
+                            "oid": trig.oid,
+                            "side": if trig.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
+                            "limitPx": trig.limit_px.0.to_string(),
+                            "sz": trig.sz.0.to_string(),
+                            "reduceOnly": trig.reduce_only,
+                            "timestamp": trig.timestamp,
+                            "isTrigger": true,
+                            "triggerPx": trig.trigger.trigger_px.0.to_string(),
+                            "isPositionTpsl": trig.is_position_tpsl,
+                        }));
+                    }
+                }
+                serde_json::json!({
+                    "type": wire_name,
+                    "height": eng.latest_height(),
+                    "user": format_hex_20(&user),
+                    "activeTriggers": eng.active_trigger_count(),
+                    "activeTwaps": eng.active_twap_count(),
+                    "orders": orders,
+                })
+                .to_string()
+            } else {
+                format!(
+                    "{{\"type\":\"{wire_name}\",\"height\":{},\"activeTriggers\":{},\"activeTwaps\":{},\"orders\":[]}}",
+                    eng.latest_height(),
+                    eng.active_trigger_count(),
+                    eng.active_twap_count(),
+                )
+            }
+        }
+        InfoRequestKind::ApprovedBuilders => {
+            if let Some(user_str) = extract_json_string_field(body, b"user")
+                && let Ok(user) = parse_address20(&user_str)
+            {
+                let builders: Vec<serde_json::Value> = eng
+                    .approved_builders_for_user(&user)
+                    .into_iter()
+                    .map(|(b, rate)| serde_json::json!({"builder": format_hex_20(&b), "maxFeeRate": rate}))
+                    .collect();
+                serde_json::json!({
+                    "type": "approvedBuilders",
+                    "height": eng.latest_height(),
+                    "user": format_hex_20(&user),
+                    "builders": builders,
+                })
+                .to_string()
+            } else {
+                format!(
+                    "{{\"type\":\"approvedBuilders\",\"height\":{},\"builders\":[]}}",
+                    eng.latest_height(),
+                )
+            }
+        }
+        InfoRequestKind::WebData2 => {
+            let mut mids = serde_json::Map::new();
+            let tokens = eng.spot_tokens();
+            for (asset, mid) in eng.all_book_mids() {
+                let coin = tokens
+                    .get(asset as usize)
+                    .map(|t| t.name.clone())
+                    .unwrap_or_else(|| asset.to_string());
+                mids.insert(coin, serde_json::Value::String(mid.0.to_string()));
+            }
+            let open_orders: Vec<serde_json::Value> = extract_json_string_field(body, b"user")
+                .and_then(|s| parse_address20(&s).ok())
+                .map(|user| {
+                    eng.open_orders_for_user(&user)
+                        .into_iter()
+                        .map(|(asset, rec)| {
+                            serde_json::json!({
+                                "asset": asset,
+                                "oid": rec.oid,
+                                "side": if rec.side == node115_assets::pdi::Side::Bid { "B" } else { "A" },
+                                "limitPx": rec.limit_px.0.to_string(),
+                                "sz": rec.sz.0.to_string(),
+                            })
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            serde_json::json!({
+                "type": "webData2",
+                "chain": eng.chain_display(),
+                "height": eng.latest_height(),
+                "mids": serde_json::Value::Object(mids),
+                "openOrders": open_orders,
+            })
+            .to_string()
+        }
         InfoRequestKind::DelegatorSummary | InfoRequestKind::Delegations => {
             if let Some(user_str) = extract_json_string_field(body, b"user")
                 && let Ok(user) = parse_address20(&user_str)
