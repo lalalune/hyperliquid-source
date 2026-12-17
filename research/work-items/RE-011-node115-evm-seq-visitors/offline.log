@@ -1,0 +1,47 @@
+$ cargo +1.95.0 --version; rustc +1.95.0 -Vv
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-011-node115-evm-seq-visitors/run.py --verify --rebuild OUT/a/release/deps OUT/b/release/deps OUT/c/release/deps
+verified 35 windows 30761 bytes 28352 raw-equal
+$ windows
+0x17fe3e0 1110 993 evm - <<alt_evm_decode::BlockBodyWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_cor
+0x1815400 246 223 foundation vendored-crates <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_evm_primitives::Uint<256: us
+0x1828400 833 738 evm - <<alt_evm_decode::node::BuildBlockContext as serde_core::de::Deserialize>::deserialize::__Visitor as
+0x183af40 332 294 evm - <<alt_evm_decode::node::EvmState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_co
+0x183c860 3696 3469 foundation vendored-crates <<alt_evm_decode::Header as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::
+0x1841970 736 671 evm - <<alt_evm_decode::node::SendToEvmData as serde_core::de::Deserialize>::deserialize::__Visitor as ser
+0x184df80 507 472 evm - <<alt_evm_decode::node::L1ToEvmNativeTokenTransfer as serde_core::de::Deserialize>::deserialize::__V
+0x22eb9a0 266 242 evm - <alt_evm_decode::node::EvmBlock as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decod
+0x22ebbf0 114 102 evm - <alt_evm_decode::node::TransactionSigned as serde_core::de::Deserialize>::deserialize::<&mut rmp_ser
+0x2f82500 1110 995 evm - <<alt_evm_decode::BlockBodyWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_cor
+0x2f83e10 2175 2035 evm - <<alt_evm_decode::TxEip7702Wire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_cor
+0x2f86900 598 536 evm - <<alt_evm_decode::SealedBlockWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_c
+0x2f86c30 408 369 evm - <<alt_evm_decode::SealedHeaderWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_
+0x2f8df80 1070 1003 evm - <<alt_evm_decode::SignedAuthorizationWire as serde_core::de::Deserialize>::deserialize::__Visitor as
+0x2fa04f0 246 223 foundation vendored-crates <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_evm_primitives::Uint<256: us
+0x2fc0cd0 332 294 evm - <<alt_evm_decode::node::EvmState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_co
+0x2fc35c0 3696 3467 foundation vendored-crates <<alt_evm_decode::Header as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::
+0x2fc83f0 736 670 evm - <<alt_evm_decode::node::SendToEvmData as serde_core::de::Deserialize>::deserialize::__Visitor as ser
+0x2fd4940 507 472 evm - <<alt_evm_decode::node::L1ToEvmNativeTokenTransfer as serde_core::de::Deserialize>::deserialize::__V
+0x4212c50 266 242 evm - <alt_evm_decode::node::EvmBlock as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decod
+0x4213160 114 102 evm - <alt_evm_decode::node::TransactionSigned as serde_core::de::Deserialize>::deserialize::<&mut rmp_ser
+0x47d53f0 1110 988 evm - <<alt_evm_decode::BlockBodyWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_cor
+0x47d6d00 2175 2035 evm - <<alt_evm_decode::TxEip7702Wire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_cor
+0x47d9740 598 534 evm - <<alt_evm_decode::SealedBlockWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_c
+0x47d9a70 408 369 evm - <<alt_evm_decode::SealedHeaderWire as serde_core::de::Deserialize>::deserialize::__Visitor as serde_
+0x47e0cc0 1070 1003 evm - <<alt_evm_decode::SignedAuthorizationWire as serde_core::de::Deserialize>::deserialize::__Visitor as
+0x47f02b0 246 223 foundation vendored-crates <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_evm_primitives::Uint<256: us
+0x48017b0 833 736 evm - <<alt_evm_decode::node::BuildBlockContext as serde_core::de::Deserialize>::deserialize::__Visitor as
+0x4813180 332 293 evm - <<alt_evm_decode::node::EvmState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_co
+0x4814940 3696 3467 foundation vendored-crates <<alt_evm_decode::Header as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::
+0x48255c0 507 472 evm - <<alt_evm_decode::node::L1ToEvmNativeTokenTransfer as serde_core::de::Deserialize>::deserialize::__V
+0x5af82c0 266 245 evm - <alt_evm_decode::node::EvmBlock as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decod
+0x5af83d0 150 132 evm - <alt_evm_decode::node::EvmBlock as serde_core::de::Deserialize>::deserialize::<serde_core::de::value
+0x5af8470 114 103 evm - <alt_evm_decode::node::TransactionSigned as serde_core::de::Deserialize>::deserialize::<&mut rmp_ser
+0x5af84f0 158 140 evm - <alt_evm_decode::node::TransactionSigned as serde_core::de::Deserialize>::deserialize::<serde_core::
