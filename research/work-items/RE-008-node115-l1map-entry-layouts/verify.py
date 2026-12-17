@@ -41,6 +41,7 @@ LAYOUTS = {
     "ka20_m80": {"key": "[u8; 20]", "value": "M80", "targets": [0x3CCB770]},
     "k64_vs3q2": {"key": "u64", "value": "(std::collections::BTreeSet<u64>, [u64; 8])", "targets": [0x3CCCB60]},
     "ka20_vmap": {"key": "[u8; 20]", "value": "L1Map<[u8; 32], [u64; 8]>", "targets": [0x2DB1CB0, 0x2DB23F0, 0x2DB38B0, 0x2DB9660, 0x2DBA200, 0x3CD5840]},
+    "ka32_vm72": {"key": "[u8; 32]", "value": "(L1Map<u64, [u64; 3]>, [u64; 5])", "targets": [0x3CC8AF0], "binding": "T"},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
@@ -298,7 +299,7 @@ def main():
                   "candidate.rs", "-o", "down.so", *LINK]]
     reports, recs = [], []
     for name, spec in LAYOUTS.items():
-        assert built[name][4] == ["t"], (name, built[name][4])
+        assert built[name][4] == [spec.get("binding", "t")], (name, built[name][4])
         for start in spec["targets"]:
             label = "L1Map<" + spec["key"] + ", " + spec["value"] + ">::entry (" + name + ")"
             rep, rec = compare(data, fdes, by_start, built[name], start, "source-" + name + ".hex", label)

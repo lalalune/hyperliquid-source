@@ -4,6 +4,7 @@ capstone 5.0.7
 Hip3DeployAction serializer (variant table 0x5fbdf4)     0x28c25c0..0x28c34c3  3843 B sha256 f4837a356e50ddf09629ea0c752965af50fe030ab2f1dc59833cf4a9d459a5ca
 Hip3DeployAction -> deploy dispatcher adapter            0x29467e0..0x2947ff0  6160 B sha256 387ad094bfeb01913eb0641c0fb5adc019abf5794d1480114c163b9e8020d077
 identity record lookup (from 0x2946814)                  0x2a8a770..0x2a8a8df   367 B sha256 c12695472dcd13f494ac4b26abcc09f4a94d8602c6de5e9867b23e49c4b390dc
+router whose arm 68 calls the adapter (0x2bdca84)        0x2bdbaa0..0x2bdcb65  4293 B sha256 ea08d00ce4d8d6465adf2ea24caf9773a859a01cea7bb790feb3b5102b371ced
 caller of the adapter (0x2c1c9e1)                        0x2c1c680..0x2c1cbc9  1353 B sha256 f913229d93630e8d2eae5677b84956dbb8b6ee8ac1a44b7630e41645181d4081
 anchors:
   0x29467f1  mov r15, rcx                               state kept in r15
@@ -59,6 +60,13 @@ anchors:
   0x294703a  jmp 0x29475a1                              arm 17 -> nested block
   0x29475f5  lea rcx, [rip - 0x234906c] -> 0x5fe590     nested table of arm 17
   0x2947603  jmp rax                                    nested dispatch of arm 17
+  0x2bdca61  add r12, 8                                 router 0x2bdbaa0: value = Action+8
+  0x2bdca72  movaps xmmword ptr [rsp], xmm0             router: identity bytes 0..15 at rsp
+  0x2bdca76  lea rdi, [rsp + 0x70]                      router: out
+  0x2bdca7b  mov rdx, rsp                               router: identity copy
+  0x2bdca7e  mov rsi, r12                               router: Hip3DeployAction value
+  0x2bdca81  mov rcx, r15                               router: state
+  0x2bdca84  call 0x29467e0                             router -> adapter
   0x2c4693c  cmp al, 2                                  registration gate in 0x2c46270: byte below 2 passes
   0x46f1c4b  lea rsi, [rip - 0x3f139c3] -> 0x7de28f     Display arm of status 0x185: text
   0x46f1c52  mov edx, 0x2e                              its length 46
@@ -94,6 +102,8 @@ GOT 0x64e71a8 relocates to 0x64fd9b0; file dword at +0x40 = 3
 linear sweep of the adapter: 1234 instructions, 6160 of 6160 bytes
 arm table entries 0..17: 0x294685f 0x2946eb1 0x2946d2c 0x2946e3d 0x2946be3 0x294703f 0x29470b3 0x2946e81 0x2947113 0x2946cfc 0x29470e3 0x2946ad2 0x2946ccc 0x2947083 0x2946a93 0x2946d6c 0x29469a7 0x2946ff9
 direct branches from outside into the nested block 0x294759c..0x2947605: 0x2947008->0x294759c, 0x294703a->0x29475a1; instruction before it: jmp 0x294766c; arm entries in it: none
+static references to 0x2c47660: call at 0x294767d (fn 0x29467e0)
+static references to 0x29467e0: call at 0x2bdca84 (fn 0x2bdbaa0), call at 0x2c1c9e1 (fn 0x2c1c680)
 abc-one-item         call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 1, malloc(22), same bytes, len 1 | malloc:3;malloc:22 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
 empty-name-no-items  call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 0, dangling 0x1, len 0 | cap 0, dangling 0x1, len 0 | none | +0x0,+0x18..+0x1f,+0x30..+0x37 | rax out | 3/3
 three-items          call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 3, malloc(66), same bytes, len 3 | malloc:3;malloc:66 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3

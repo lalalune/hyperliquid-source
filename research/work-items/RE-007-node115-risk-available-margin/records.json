@@ -25,7 +25,7 @@
   ],
   "sources": {
     "src/node115-risk-available-margin/src/lib.rs": "9f532e16ff3c94f52fb45bde7692805aafa765992fbc986bb45276bc6d26aa5d",
-    "src/node115-risk-available-margin/src/am.rs": "93be20ef1bdce5f2f5682ca7fe59ce0b731209f1251d7118287f5b45519aa0f1",
+    "src/node115-risk-available-margin/src/am.rs": "28d4d32957ade372adf22d4fcb303d6c5aa89978d380769b13112dd14845561f",
     "src/clearinghouse/src/position_summary.rs": "c2aaff638716fc4a88eb5b54e7bfdad80db6e5042fc81b0653615b98de077583",
     "src/clearinghouse/src/margin_resolver.rs": "f9a24cf880c182e36f939d9b5a398e0dd62ce36e8e9184f1544020e227c2b10a",
     "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07",
@@ -141,15 +141,15 @@
         {
           "offset": 209,
           "kind": 9,
-          "source_symbol": "_ZN5probe2am13cross_summary17h7c3a1c047bd8d46aE",
+          "source_symbol": "_ZN5probe2am13cross_summary17h9fe336aa1c967ec1E",
           "linked": "0x64e6d20",
           "slot_value": "0x3beb980",
-          "role": "cross-margin account fold (stand-in body, not compared)"
+          "role": "cross-margin account fold (window 2, extent mismatch)"
         },
         {
           "offset": 269,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.9",
+          "source_symbol": ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.11",
           "linked": "0x64765a0",
           "location": [
             "l1/src/qtys/impl_ntl.rs",
@@ -183,21 +183,21 @@
         {
           "offset": 551,
           "kind": 2,
-          "source_symbol": ".rodata..Lanon.921650636ef4ef7d11b653c91e2fa4d0.3",
+          "source_symbol": ".rodata..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.3",
           "linked": "0x7bc44d",
           "literal": "called `Result::unwrap()` on an `Err` value"
         },
         {
           "offset": 558,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.2",
+          "source_symbol": ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.2",
           "linked": "0x6478138",
           "role": "dyn Debug vtable of the unwrap error (contents not compared)"
         },
         {
           "offset": 565,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.8",
+          "source_symbol": ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.10",
           "linked": "0x6476588",
           "location": [
             "l1/src/qtys/mod.rs",
@@ -216,14 +216,14 @@
         {
           "offset": 588,
           "kind": 2,
-          "source_symbol": ".rodata..Lanon.921650636ef4ef7d11b653c91e2fa4d0.6",
+          "source_symbol": ".rodata..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.8",
           "linked": "0x7bad6b",
           "literal": "internal error: entered unreachable code"
         },
         {
           "offset": 595,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.7",
+          "source_symbol": ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.9",
           "linked": "0x6476570",
           "location": [
             "l1/src/clearinghouse/user_state.rs",
@@ -242,7 +242,7 @@
         {
           "offset": 613,
           "kind": 2,
-          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.5",
+          "source_symbol": ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.5",
           "linked": "0x6476558",
           "location": [
             "l1/src/clearinghouse/oracle/oracle.rs",
@@ -347,6 +347,45 @@
         45,
         294
       ]
+    },
+    {
+      "id": "node115-risk-available-margin-cross-3beb980",
+      "component": "risk",
+      "role": "UserState cross-margin account fold: walk positions, skip isolated unless all, saturating sums of per-position figures (extent mismatch: built size differs from 994 B)",
+      "function": "probe::am::cross_summary",
+      "start": 62830976,
+      "end": 62831970,
+      "fde": {
+        "fde": 15003496,
+        "cie": 13266648,
+        "start": 62830976,
+        "end": 62831970,
+        "lsda": null
+      },
+      "file_offset": 62826880,
+      "source_offset": 626,
+      "built_bytes": 1479,
+      "target_fde_bytes": 994,
+      "source_body_sha256": "f2ef13e99234f42c93f1f12513cefa3f898ecfafb0dbad76cd40e3d0cb1b9d95",
+      "target_body_sha256": "dc0fa79ea0f26ce952051901ca3051f87e43242681eaaaf550c585d2c6eaf7ad",
+      "status": "unmatched-extent",
+      "relocations": null,
+      "target_btree_next_calls": [
+        "0x3bebb05"
+      ],
+      "build_callees": [
+        ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.5",
+        ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.6",
+        ".data.rel.ro..Lanon.c89954c6f86c05cafe6f1bfc8d13abcf.7",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+        "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+        "_ZN5probe16position_summary7summary17h497b4a320535c07bE",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.1.llvm.4010170068594541433",
+        "anon.abaa76db04adccc39c4fc892f76b0e23.3.llvm.4010170068594541433"
+      ],
+      "codegen_objects": 16,
+      "note": "Target calls btree_map::Iter<u64, Position>::next 0x37c5ba0 (548 B, 16 direct callers) out of line; this single-crate build inlines that step through crate-local ThinLTO, so the extents differ. Extent mismatch only: no byte comparison or credit."
     }
   ]
 }

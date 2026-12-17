@@ -16,12 +16,13 @@ The census and reaching-definition scans use capstone CFGs with jump tables reso
    walk starts with r12 = self+0x50 and the parent walk with r14 = self+0x28 (SEEDS, each checked by a
    reaching-definition census). The three drops that receive a pointer into their caller's state (0x2c826a0,
    0x2ca5a00, 0x2ca66b0) are walked from their entry with the caller's rdi and known bytes (DROPS);
-3. evaluates the loader's enum dispatch (0x2cc1457..0x2cc151d) on the tag the walk stores, and checks that it
-   selects the stated outcomes; decodes the four variant names the loader logs;
+3. executes the decoded enum dispatch (0x2cc1457..0x2cc151d), its logged copy (0x2cc1349..0x2cc1363) and the
+   name-table reads (0x2cc1363..0x2cc137c) on concrete inputs, the walk's stored tag among them, and checks the
+   indices, the branch outcomes against the stated ones and the four variant names the loader logs;
 4. derives the census: writers of the loader's self+0x18/+0x20/+0xe0 and of [rsp+0x20], the tag/payload
    definitions at the join 0x2cc1295, the output-pointer slots of the loader and the parent, and the
    reaching definitions of the selector rdi and the parent-call rdi in both pollers;
-5. compares everything with the claims below and with facts.json, and checks that each of twenty-seven one-byte
+5. compares everything with the claims below and with facts.json, and checks that each of thirty-four one-byte
    patches breaks a claim.
 
     python3 verify.py            derive, compare and run the patch controls
@@ -129,6 +130,14 @@ PATCHES = [
     (0x2CA66C2 + 2, 0x03, 0x01, "wrapper drop runs its child drop in state 1 instead of 3"),
     (0x2CC11C1 + 3, 0x50, 0x58, "r12 definition self+0x50 -> self+0x58"),
     (0x2CBBC79 + 3, 0x28, 0x30, "parent r14 definition self+0x28 -> self+0x30"),
+    # review of 9fcbf4d04a, the dispatch and the name tables evaluated from decoded operands
+    (0x2CC147F + 3, 0x02, 0x01, "dispatch cmp rcx, 2 -> 1"),
+    (0x2CC1472 + 1, 0x02, 0x03, "dispatch default index mov eax, 2 -> 3"),
+    (0x2CC1462 + 9, 0x80, 0x40, "dispatch movabs 2^63 -> 2^62"),
+    (0x2CC147B + 3, 0xFE, 0xFD, "dispatch lea rcx, [rax-2] -> [rax-3]"),
+    (0x2CC136A + 3, 0xC1, 0x81, "name-length table scale 8 -> 4"),
+    (0x2CC1375 + 3, 0x82, 0xC2, "name-offset table scale 4 -> 8"),
+    (0x2CC135A + 1, 0x02, 0x03, "logged default index mov eax, 2 -> 3"),
 ]
 
 
@@ -347,7 +356,8 @@ def hops(code):
         result_380=text(flow.load(("*" + OUT, 0x380))),
         result_head=[["%#x" % va, text(p["rsi"])] for va, label, p in stores],
         into_calls=pointers_into(flow, [("*" + SELF, 0, 1 << 20), ("rsp", 0x20, 0x28), ("*" + OUT, 0, 0x3B8)]),
-        into_box=pointers_into(flow, [("*" + BOX, 0, 0x42C8)]))
+        into_box=pointers_into(flow, [("*" + BOX, 0, 0x42C8)]),
+        tag=as_int(flow.load(("*" + SELF, 0x18))), **{"rbx at 0x2cc1354": as_int(flow.seen.get(0x2CC1354))})
     out["loader fresh arm"] = info
 
     def loader_returns(f, arguments):       # the loader's walk leaves these bytes in its self (the parent's rsi)
@@ -678,9 +688,103 @@ def poller_census(code):
     return out
 
 
-def dispatch(code):
-    """Decode the dispatch, evaluate it on a tag, and decode the logged variant names."""
-    rows = []
+def execute(code, start, ends, regs, memory, limit=64):
+    """Run decoded instructions concretely from `start` until a VA in `ends`. A value is an int or a symbol
+    (name, offset); `memory` maps symbolic addresses to values, and integer addresses read the (patched) image.
+    Only the operations met in the dispatch and the name decode are supported; anything else halts.
+    Returns the end VA, the registers, and (jcc va, outcome, rax) for every conditional branch."""
+    regs, flags, trace, va = dict(regs), None, [], start
+
+    def add(v, k):
+        return (v[0], v[1] + k) if isinstance(v, tuple) else (v + k) & MASK[8]
+
+    def ea(op):
+        _, base, index, scale, disp, _ = op
+        v = disp
+        if base is not None:
+            v = add(regs[base], disp)
+        if index is not None:
+            require(isinstance(regs[index], int), "symbolic index at %#x" % va)
+            v = add(v, regs[index] * scale)
+        return v
+
+    def load(address, width, signed=False):
+        if isinstance(address, tuple):
+            require(address in memory and width == 8, "load %s at %#x" % (address, va))
+            return memory[address]
+        return int.from_bytes(code.read(address, width), "little", signed=signed) & MASK[8]
+
+    def read(op, width):
+        if op[0] == "i":
+            return op[1] & MASK[width]
+        if op[0] == "r":
+            v = regs[op[1]]
+            require(isinstance(v, int) or width == 8, "symbolic %d-byte operand at %#x" % (width, va))
+            return v if not isinstance(v, int) else v & MASK[width]
+        return load(ea(op), width)
+
+    for _ in range(limit):
+        if va in ends:
+            return va, regs, trace
+        r = x.decode(code.read, va)
+        a, b, w = r.a, r.b, r.width
+        if r.op == "jcc":
+            require(flags is not None, "unknown flags at %#x" % va)
+            taken = condition(r.cc, flags)
+            require(taken is not None, "condition at %#x" % va)
+            trace.append(("%#x" % va, "taken" if taken else "fall", regs.get(0)))
+            va = r.target if taken else r.next
+            continue
+        if r.op == "jmp":
+            va = r.target
+            continue
+        require(a is not None and a[0] == "r" and w in (4, 8), "unsupported %s at %#x" % (r.op, va))
+        if r.op == "mov":
+            regs[a[1]] = read(b, w)
+        elif r.op == "movsxd":
+            regs[a[1]] = load(ea(b), 4, signed=True) & MASK[8]
+        elif r.op == "lea":
+            regs[a[1]] = ea(b)
+        elif r.op in ("xor", "test", "cmp", "add"):
+            x_, y_ = read(a, w), read(b, w)
+            require(isinstance(x_, int) and isinstance(y_, int), "symbolic %s at %#x" % (r.op, va))
+            res = {"xor": x_ ^ y_, "test": x_ & y_, "cmp": x_ - y_, "add": x_ + y_}[r.op] & MASK[w]
+            top = 8 * w - 1
+            flags = dict(zf=res == 0, sf=bool(res >> top & 1), cf=r.op == "cmp" and x_ < y_,
+                         of=r.op == "cmp" and bool(((x_ ^ y_) & (x_ ^ res)) >> top & 1))
+            if r.op == "add":
+                flags = None
+            if r.op in ("xor", "add"):
+                regs[a[1]] = res
+        elif r.op == "cmov":
+            require(flags is not None and w == 8, "cmov at %#x" % va)
+            if condition(r.cc, flags):
+                regs[a[1]] = read(b, 8)
+        else:
+            require(False, "unsupported %s at %#x" % (r.op, va))
+        va = r.next
+    require(False, "no end reached from %#x" % start)
+
+
+TAGS = (1 << 63, (1 << 63) + 1, (1 << 63) + 2, (1 << 63) + 3, 0x10)
+DISPATCH_ENDS = (0x2CC1489, 0x2CC1523, 0x2CC1649)        # indices 2/3, index 0, index 1
+LOGGED_INDEX = (0x2CC1349, 0x2CC1363)                    # the logged copy of the index decoding
+NAME_DECODE = (0x2CC1363, 0x2CC137C)                     # rcx = length, rax = text, for index rax
+
+
+def as_int(value):
+    """The integer of an immediate-derived value of the walk (`imm:...`, or a pointer tuple based on one)."""
+    if isinstance(value, tuple) and value[0].startswith("*imm:"):
+        return (int(value[0][5:], 16) + value[1]) & MASK[8]
+    if isinstance(value, str) and value.startswith("imm:"):
+        return int(value[4:], 16)
+    return None
+
+
+def dispatch(code, stored, rbx):
+    """Evaluate the decoded dispatch on tags (the walk's stored tag among them), the logged index decoding with
+    the walk's rbx, and the decoded name tables for indices 0..3."""
+    rows, va = [], DISPATCH[0]
     for lo, hi in (DISPATCH, DISPATCH_TAIL):
         va = lo
         while va < hi:
@@ -688,28 +792,19 @@ def dispatch(code):
             rows.append(r)
             va = r.next
     shown = [["%#x" % r.va, r.op] + ([r.cc] if r.op == "jcc" else []) for r in rows]
-
-    def choose(tag):
-        index = (tag ^ (1 << 63)) if tag >> 63 else 2
-        outcome = {}
-        for r in rows:
-            if r.op != "jcc":
-                continue
-            if r.va == 0x2CC1483:
-                below = ((index - 2) % (1 << 64)) < 2
-                outcome["%#x" % r.va] = {2: below, 3: not below}.get(r.cc)
-            elif r.va == 0x2CC151D:
-                zero = index == 0
-                outcome["%#x" % r.va] = {4: zero, 5: not zero}.get(r.cc)
-        return [index, outcome]
-
+    outcomes, logged = {}, {}
+    for tag in TAGS + ((stored,) if stored not in TAGS else ()):
+        memory = {("rsp", 0): ("self", 0), ("self", 0x18): tag}
+        end, regs, trace = execute(code, DISPATCH[0], DISPATCH_ENDS, {4: ("rsp", 0)}, memory)
+        outcomes["%#x" % tag] = [trace[0][2], {t[0]: t[1] for t in trace}, "%#x" % end]
+        end, regs, _ = execute(code, LOGGED_INDEX[0], (LOGGED_INDEX[1],), {4: ("rsp", 0), 3: rbx}, memory)
+        logged["%#x" % tag] = regs[0]
     names = []
     for k in range(4):
-        length = struct.unpack("<Q", code.read(NAME_LENGTHS + 8 * k, 8))[0]
-        start = NAME_OFFSETS + struct.unpack("<i", code.read(NAME_OFFSETS + 4 * k, 4))[0]
-        names.append(code.read(start, length).decode())
-    return dict(instructions=shown, names=names,
-                outcomes={"%#x" % tag: choose(tag) for tag in (1 << 63, (1 << 63) + 1, (1 << 63) + 3, 0x10)})
+        _, regs, _ = execute(code, NAME_DECODE[0], (NAME_DECODE[1],), {0: k}, {})
+        require(isinstance(regs[1], int) and regs[1] < 0x100, "name length %s" % (regs[1],))
+        names.append(code.read(regs[0], regs[1]).decode("utf-8", "replace"))
+    return dict(instructions=shown, names=names, stored="%#x" % stored, outcomes=outcomes, logged=logged)
 
 
 def slots(image):
@@ -728,7 +823,11 @@ def slots(image):
 
 def analyse(image, patches=None):
     code = rl.Code(image, patches)
-    return dict(hops=hops(code), dispatch=dispatch(code), loader=loader_census(code), parent=parent_census(code),
+    h = hops(code)
+    f = h["loader fresh arm"]
+    stored, rbx = f.pop("tag"), f.pop("rbx at 0x2cc1354")
+    require(stored is not None and rbx is not None, "the walk's tag and logged-index rbx are immediates")
+    return dict(hops=h, dispatch=dispatch(code, stored, rbx), loader=loader_census(code), parent=parent_census(code),
                 child_drop=child_drop(code), pollers=poller_census(code), drops=drop_facts(code))
 
 
@@ -757,13 +856,18 @@ def expectations(facts):
                                                          {"rdi": "in:r15", "rsi": "rsp+0x140", "rdx": "rsp+0x1440"}]]
                                and f["result_head"] == [["0x2cc293a", "rsp+0x1e60"]])
     d = facts["dispatch"]
+    stored = d["stored"]
+    stated = PATHS["loader fresh arm"][2]
     yield "dispatch", (d["names"] == ["network upgrade", "fresh", "stale", "missing"]
-                       and d["outcomes"]["0x8000000000000001"] == [1, {"0x2cc1483": True, "0x2cc151d": True}]
-                       and d["outcomes"]["0x8000000000000000"] == [0, {"0x2cc1483": True, "0x2cc151d": False}]
-                       and d["outcomes"]["0x8000000000000003"][1]["0x2cc1483"] is False
-                       and d["outcomes"]["0x10"][1]["0x2cc1483"] is False
-                       and PATHS["loader fresh arm"][2][0x2CC1483] == "taken"
-                       and PATHS["loader fresh arm"][2][0x2CC151D] == "taken")
+                       and stored == "0x8000000000000001"
+                       and d["outcomes"][stored] == [1, {"0x2cc1483": "taken", "0x2cc151d": "taken"}, "0x2cc1649"]
+                       and {va: stated[int(va, 16)] for va in d["outcomes"][stored][1]} == d["outcomes"][stored][1]
+                       and d["outcomes"]["0x8000000000000000"] == [0, {"0x2cc1483": "taken", "0x2cc151d": "fall"},
+                                                                   "0x2cc1523"]
+                       and d["outcomes"]["0x8000000000000002"] == [2, {"0x2cc1483": "fall"}, "0x2cc1489"]
+                       and d["outcomes"]["0x8000000000000003"] == [3, {"0x2cc1483": "fall"}, "0x2cc1489"]
+                       and d["outcomes"]["0x10"] == [2, {"0x2cc1483": "fall"}, "0x2cc1489"]
+                       and d["logged"] == {t: o[0] for t, o in d["outcomes"].items()})
     p = h["parent ready"]
     yield "parent ready", (p["child"] == [["%#x" % LOADER, {"rdi": "rsp+0x6a0", "rsi": "*in:rbx+0x68", "rdx": "in:rbp"}]]
                            and p["result"] == dict(all=True, word_380="at:rsp+0xa20") and p["checked_box"] == "at:rsp+0xa20"
@@ -890,7 +994,7 @@ def main():
           "through 0x2cbbbe0 and 0x2cb6500, %d patch controls detected"
           % (len(PATHS), sum(len(p[2]) for p in PATHS.values()), sum(len(hops[name]["derived"]) for name in PATHS),
              len(DROPS), sum(hops[name]["branches"] for name in DROPS),
-             facts["dispatch"]["outcomes"]["0x8000000000000001"][0], facts["dispatch"]["names"][1], len(controls)))
+             facts["dispatch"]["outcomes"][facts["dispatch"]["stored"]][0], facts["dispatch"]["names"][1], len(controls)))
 
 
 if __name__ == "__main__":

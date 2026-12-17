@@ -1,4 +1,4 @@
-# RE-007 · UserState::available_margin in node #115 (partial)
+# RE-007 · UserState::available_margin and its cross fold in node #115 (partial)
 
 Issue #3916, component `risk`, lane risk-b (denominator growth). Linux x86-64
 `artifacts/node/115/hl-node`, SHA-256
@@ -12,7 +12,13 @@ extent. 569/626 bytes are raw-equal and 568/570 non-relocation bytes are equal. 
 differing bytes, at offsets 45 and 294, are both the disp8 of the stack slot that holds
 the search key (`[rsp+0x58]` in the rebuild, `[rsp+0x10]` in the target). The window is
 therefore **not** relocation-qualified and gets no match credit. It adds 626 B to the
-measured denominator with partial byte agreement. All 14 relocation fields resolve to
+measured denominator with partial byte agreement.
+
+A second newly registered window, `node115-risk-available-margin-cross-3beb980`, is the
+complete FDE `0x3beb980..0x3bebd62` (994 B) of the cross-margin fold that `0x3beb700`
+calls through the GOT. It is an **extent mismatch**: the rebuilt `cross_summary` is
+1479 B. No byte comparison is made and no credit is claimed; it adds 994 B to the measured
+denominator. All 14 relocation fields resolve to
 the expected destinations (table below), and two identical rebuilds are required.
 
 # Observations (from the binary)
@@ -36,7 +42,7 @@ the expected destinations (table below), and two identical rebuilds are required
 
 | Offset | Kind | Linked | Destination |
 | --- | --- | --- | --- |
-| 209 | GOTPCREL | 0x64e6d20 | 0x3beb980 cross-margin fold (rebuild uses a stand-in body) |
+| 209 | GOTPCREL | 0x64e6d20 | 0x3beb980 cross-margin fold (window 2) |
 | 269 | PC32 | 0x64765a0 | Location `l1/src/qtys/impl_ntl.rs:70:1` |
 | 281 | GOTPCREL | 0x64e4ea8 | 0x4524e40 saturation report |
 | 307 | PLT32 | 0x455cb20 | VecDeque binary_search_by (registered elsewhere) |
@@ -45,6 +51,18 @@ the expected destinations (table below), and two identical rebuilds are required
 | 558 | PC32 | 0x6478138 | Debug vtable of the unwrap error (contents not compared) |
 | 565, 595, 613 | PC32 | 0x6476588, 0x6476570, 0x6476558 | `qtys/mod.rs:847:1`, `user_state.rs:89:60`, `oracle.rs:433:18` |
 | 581, 606, 622 | GOTPCREL | 0x64df6a0, 0x64df730, 0x64df620 | 0x1680c30 unwrap_failed, 0x1680e60 panic, 0x1680cbf panic_bounds_check |
+
+Fold `0x3beb980` (observations; the call scan is in offline.log):
+
+- Seeds result words 0 and 3 from the `i64` at user state `+0x48`; words 1 and 2 start at 0.
+- Walks the positions map: the deque arm is inlined, the btree arm calls
+  `btree_map::Iter<u64, Position>::next` `0x37c5ba0` directly (one `e8` at `0x3bebb05`).
+  That instance is a 548 B FDE with 16 direct callers (node layout: values at 0, parent
+  at `0x2c0`, keys at `0x2c8`, len at `0x322`, edges at `0x328`).
+- Unless `edx` (all) is set, positions with mode != 0 are skipped. The 64-byte position
+  is copied, the oracle row `asset % 10000` is bounds-checked (`oracle.rs:433`), and
+  `0x448b800` is called through the GOT. Words 0..2 add the figures and word 3 adds the
+  isolated balance, each with a saturating add that reports through `0x4524e40`.
 
 # Reconstruction (inference)
 
@@ -58,6 +76,15 @@ instruction stream supports:
 - `position_summary::Position` now derives `Clone, Copy`, which yields the whole 64-byte
   copy. The summary body is unchanged: the three packets that build that file were rerun and
   only their recorded source digest changed (their offline logs show the rerun).
+- `cross_summary` is the real fold, not a stand-in. `UserState` is `repr(C)` with the
+  positions map, five unknown words and the balance at `+0x48`. Window 1 is unchanged by
+  this (same 626 B body, same two differing bytes; verify.py checks both).
+- The extent mismatch has a located cause: in this single-crate build rustc emits an
+  `available_externally` copy of `btree_map::Iter::next` into the fold codegen unit and
+  it is inlined there, while the target keeps the call (experiments.py). Building with `-C lto=off`
+  keeps the call (fold 937 B) but then `available_margin` changes to 522 B because the
+  btree lookup goes out of line, so that build is not used. `-C codegen-units=256` leaves the fold at
+  1479 B. Filter and for_each shapes of the loop did not help (1588 B and 1542 B). All of these come from experiments.py, logged in offline.log.
 - The Ntl subtraction is written with `overflowing_sub`, which gives the fall-through
   overflow block of the target; the report reuses `position_summary::report_saturation`
   (the same slot that `0x448b800` uses).
@@ -70,8 +97,9 @@ original type names are unknown.
 
 - The stack slot of the key (two bytes) is not reproduced. Several equivalent key and copy
   shapes were tried without closing it; none is logged as a measurement.
-- `0x3beb980` (994 B) and the PositionRiskRecord fold `0x3bebd70` (898 B) are not compared;
-  the stand-in only fixes the call signature.
+- `0x3beb980` is registered as an extent mismatch only. How the original build keeps the
+  shared `Iter::next` instance out of line (for example a shared generic from another crate)
+  is unknown. The PositionRiskRecord fold `0x3bebd70` (898 B) is not compared.
 - Panic locations, strings and slots are linked separately; data placement, unwind identity
   and full risk identity remain open.
 
@@ -81,6 +109,7 @@ original type names are unknown.
 python3 research/work-items/RE-007-node115-risk-available-margin/verify.py            # committed body vs target, no rustc
 python3 research/work-items/RE-007-node115-risk-available-margin/verify.py --rebuild  # needs rustc 1.95.0
 python3 -m unittest tests.test_risk_available_margin_115 -v
+python3 research/work-items/RE-007-node115-risk-available-margin/experiments.py      # 0x3beb980 build experiments
 python3 research/work-items/RE-007-node115-risk-available-margin/register.py          # idempotent
 ```
 

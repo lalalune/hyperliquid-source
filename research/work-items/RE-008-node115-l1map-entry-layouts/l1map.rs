@@ -551,3 +551,32 @@ pub fn ka32_vq8_b(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8])
 pub fn ka32_vq8_c(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) -> [u64; 8] {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+/// 72-byte value stand-in for 0x3cc8af0: a nested L1Map of plain 32-byte rows, then 40 bytes of plain data.
+/// The k64_vq3 layout above is its context user (the inner map type used directly with entry).
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_a(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_b(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_c(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) -> (L1Map<u64, [u64; 3]>, [u64; 5]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// A user in another module (another codegen unit) keeps this entry global (binding T). The global entry
+/// returns its sret pointer in rax, as 0x3cc8af0 does; the internal entry (without this user) does not.
+pub mod far_ka32_vm72 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ka32_vm72_m(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
