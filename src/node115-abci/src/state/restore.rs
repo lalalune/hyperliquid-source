@@ -276,6 +276,30 @@ impl DecoderError {
         self.rmp_detail(render)
     }
 
+    /// Resolve packed OS errors using a supplied XSI strerror_r result.
+    /// Other records follow checkpoint_detail. No host locale or pointer
+    /// lookup is required. Reject negative status (native panic path) and
+    /// unterminated fixtures instead of reading past the buffer.
+    pub fn checkpoint_detail_with_os(
+        &self,
+        strerror: impl FnOnce(i32, &mut [u8; 128]) -> i32,
+        render: impl FnOnce(RmpArgument) -> String,
+    ) -> Option<String> {
+        if let Self::Rmp([header, word, ..]) = *self {
+            if header as u8 <= 1 && word & 3 == 2 {
+                let code = (word >> 32) as i32;
+                let mut buffer = [0; 128];
+                if strerror(code, &mut buffer) < 0 {
+                    return None;
+                }
+                let end = buffer.iter().position(|&byte| byte == 0)?;
+                let message = String::from_utf8_lossy(&buffer[..end]);
+                return self.rmp_detail(|_| format!("{message} (os error {code})"));
+            }
+        }
+        self.checkpoint_detail(render)
+    }
+
     /// Detail hook for the nine table entries at 0x944260. Do not index
     /// beyond the table on success records or unrecognized fixture tags.
     pub fn rmp_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {

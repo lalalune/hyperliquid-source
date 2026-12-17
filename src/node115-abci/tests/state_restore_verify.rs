@@ -706,9 +706,8 @@ fn checkpoint_marker_uses_internal_tag_and_signed_payload() {
 
 #[test]
 fn inline_io_kind_uses_high_dword_and_preserves_read_stage() {
-    let detail = |stage, word| {
-        DecoderError::Rmp([stage, word, 0, 0]).checkpoint_detail(|_| unreachable!())
-    };
+    let detail =
+        |stage, word| DecoderError::Rmp([stage, word, 0, 0]).checkpoint_detail(|_| unreachable!());
     assert_eq!(
         detail(1, (37 << 32) | 3).unwrap(),
         "IO error while reading data: unexpected end of file"
@@ -719,4 +718,32 @@ fn inline_io_kind_uses_high_dword_and_preserves_read_stage() {
     );
     assert_eq!(detail(0, (42 << 32) | 3), None);
     assert_eq!(detail(1, u64::MAX), None);
+}
+
+#[test]
+fn packed_os_error_uses_signed_code_and_bounded_c_message() {
+    let error = DecoderError::Rmp([1, 0x8000_0000_ffff_fffe, 0, 0]);
+    let detail = |status, bytes: &[u8]| {
+        error.checkpoint_detail_with_os(
+            |code, buf| {
+                assert_eq!(code, i32::MIN);
+                assert_eq!(buf, &[0; 128]);
+                buf[..bytes.len()].copy_from_slice(bytes);
+                status
+            },
+            |_| unreachable!(),
+        )
+    };
+    assert_eq!(
+        detail(22, b"x\xff\0ignored").unwrap(),
+        "IO error while reading data: x� (os error -2147483648)"
+    );
+    assert_eq!(detail(-1, b"failure"), None);
+    assert_eq!(detail(0, &[1; 128]), None);
+    assert_eq!(
+        DecoderError::Rmp([0, 3, 0, 0])
+            .checkpoint_detail_with_os(|_, _| unreachable!(), |_| unreachable!())
+            .unwrap(),
+        "IO error while reading marker: entity not found"
+    );
 }
